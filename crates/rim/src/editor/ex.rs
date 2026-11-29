@@ -535,7 +535,7 @@ fn retab_line(s: &str, old: Tabs, new: Tabs, all: bool, et: bool, indent_only: b
 
 /// Writes through a temp file renamed over the target, so a failed write never truncates it.
 /// Symlinks are followed so the link survives and the temp file sits on the target's filesystem.
-pub(super) fn write_atomic(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: bool) -> io::Result<()> {
+pub(super) fn write_atomic(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: bool) -> io::Result<u64> {
     let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mut tmp = target.clone().into_os_string();
     tmp.push(".rim.tmp");
@@ -550,7 +550,7 @@ pub(super) fn write_atomic(path: &Path, text: &Text, eol: LineEnding, final_eol:
             let _ = fchown(&file, Some(meta.uid()), Some(meta.gid()));
         }
     }
-    let mut w = BufWriter::new(file);
+    let mut w = Counting(BufWriter::new(file), 0);
     // `ML_EMPTY`: a buffer created empty or emptied by an edit writes nothing.
     if !empty {
         text.write_to(&mut w, eol)?;
@@ -558,20 +558,51 @@ pub(super) fn write_atomic(path: &Path, text: &Text, eol: LineEnding, final_eol:
             w.write_all(eol.as_str().as_bytes())?;
         }
     }
-    w.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
-    fs::rename(&tmp, &target)
+    let n = w.1;
+    w.0.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+    fs::rename(&tmp, &target)?;
+    Ok(n)
 }
 
-fn append_to(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: bool) -> io::Result<()> {
+/// Counts the bytes written: the `NB` of the message of `:w`.
+struct Counting<W>(W, u64);
+
+impl<W: Write> Write for Counting<W> {
+    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+        let n = self.0.write(b)?;
+        self.1 += n as u64;
+        Ok(n)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
+    }
+}
+
+/// `msg_add_fileformat`, `msg_add_lines` of `bufwrite.c`: what follows the name in the message of a write.
+pub(super) fn written_msg(name: &str, new: bool, eol: LineEnding, noeol: bool, lines: usize, bytes: u64) -> String {
+    let ff = match eol {
+        LineEnding::Lf => "",
+        LineEnding::CrLf => "[dos]",
+        LineEnding::Cr => "[mac]",
+    };
+    let new = if new { "[New]" } else { "" };
+    let noeol = if noeol { "[noeol]" } else { "" };
+    let sp = if new.is_empty() && ff.is_empty() && noeol.is_empty() { "" } else { " " };
+    format!("\"{name}\" {new}{noeol}{ff}{sp}{lines}L, {bytes}B written")
+}
+
+fn append_to(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: bool) -> io::Result<u64> {
     let file = fs::OpenOptions::new().append(true).create(true).open(path)?;
-    let mut w = BufWriter::new(file);
+    let mut w = Counting(BufWriter::new(file), 0);
     if !empty {
         text.write_to(&mut w, eol)?;
         if final_eol {
             w.write_all(eol.as_str().as_bytes())?;
         }
     }
-    w.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()
+    let n = w.1;
+    w.0.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+    Ok(n)
 }
 
 /// Lines `:g` and `:normal` still have to visit, as `(start, end, alive)` (end: the next line's
@@ -2241,9 +2272,12 @@ impl Editor {
         // The last line of the buffer keeps its break on `'endofline'` alone (`bufwrite.c`).
         let final_eol = b + 1 < text.line_count() || !((o.binary || !o.fixendofline) && !o.endofline);
         let empty = self.buf.ml_empty();
+        let new = !path.exists();
         let res = if append { append_to(&path, &part, eol, final_eol, empty) } else { write_atomic(&path, &part, eol, final_eol, empty) };
-        res.map_err(|e| format!("Save failed: {e}"))?;
-        self.info(format!("\"{}\" {}L written", path.display(), b - a + 1));
+        let bytes = res.map_err(|e| format!("Save failed: {e}"))?;
+        let lines = if empty { 0 } else { b - a + 1 };
+        let name = if own { self.buf.path_name().unwrap_or_default() } else { super::buffers::shorten_fname(&path) };
+        self.info(written_msg(&name, new, eol, !final_eol, lines, bytes));
         Ok(())
     }
 

@@ -239,7 +239,7 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 
 | Command | Action |
 |---|---|
-| `:w` `:w!` | save, on a background thread (`"name" writing...`, then `"name" written (EOL)`); editing goes on meanwhile |
+| `:w` `:w!` | save, on a background thread (`"name" writing...`, then `"name" [New][noeol][dos] NL, NB written` as Neovim's `msg_add_lines` (`[New]` file did not exist, `[dos]`/`[mac]` the line ending)); editing goes on meanwhile |
 | `:q` | close the window; on the last one quit, refusing while any buffer has unsaved changes (`E37: No write since last change (add ! to override)`, or `... for buffer N "name" ...` for another buffer); waits for running saves first |
 | `:q!` | close the window / quit, discarding changes |
 | `:qa[ll]` `:qa!` | quit from any window (same check / discarding) |

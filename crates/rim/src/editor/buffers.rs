@@ -282,8 +282,16 @@ impl Buffer {
 pub(super) struct Saving {
     buf: usize,
     path: PathBuf,
+    /// `b_fname` as shown in the message.
+    name: String,
     eol: LineEnding,
-    handle: JoinHandle<io::Result<()>>,
+    /// Started under `:silent`: the outcome is not shown either.
+    silent: bool,
+    /// The file did not exist (`[New]`), the last line has no break (`[noeol]`), and the lines written.
+    new: bool,
+    noeol: bool,
+    lines: usize,
+    handle: JoinHandle<io::Result<u64>>,
     /// `Messages::seq` after the "writing" message: the write reports itself only if nothing else was shown since.
     seq: u64,
 }
@@ -1018,10 +1026,12 @@ impl Editor {
             return false;
         };
         let (text, eol) = (b.doc.text().clone(), b.doc.eol());
+        let name = b.path_name().unwrap_or_default();
         // The last line gets its line break unless `'binary'`/`'nofixendofline'` leave it to `'endofline'`.
         let final_eol = !((b.opts.binary || !b.opts.fixendofline) && !b.opts.endofline);
         let empty = b.ml_empty();
         let mut ok = self.wait_saves_where(|s| same_file(&s.path, &path));
+        let (new, noeol, lines) = (!path.exists(), !final_eol, if empty { 0 } else { text.line_count() });
         let handle = {
             let (path, text) = (path.clone(), text.clone());
             thread::spawn(move || ex::write_atomic(&path, &text, eol, final_eol, empty))
@@ -1029,7 +1039,7 @@ impl Editor {
         // A write is a command of its own in Neovim (`msg_scroll`): its message is never cut.
         self.info_whole(writing_msg(&path));
         let seq = self.msgs.seq;
-        self.saves.push(Saving { buf: id, path, eol, handle, seq });
+        self.saves.push(Saving { buf: id, path, name, eol, silent: self.scripts.msg_silent > 0, new, noeol, lines, handle, seq });
         // `u_update_save_nr`: the change this text ends with is the one of this write (`:earlier 1f`).
         // `unchanged()`, `save_file_ff()` and `u_unchanged()` as the write begins (`bufwrite.c`): later edits and the steps they
         // make count from here; a write that fails gives the flag back.
@@ -1074,10 +1084,10 @@ impl Editor {
         let scroll = mem::take(&mut self.msgs.scroll);
         for s in done {
             match s.handle.join().expect("the save thread does not panic") {
-                Ok(()) => {
+                Ok(bytes) => {
                     // Success does not cover what a later command reported; a failure does.
-                    if self.msgs.seq == s.seq {
-                        self.info_whole(format!("\"{}\" written ({})", s.path.display(), s.eol));
+                    if self.msgs.seq == s.seq && !s.silent {
+                        self.info_whole(ex::written_msg(&s.name, s.new, s.eol, s.noeol, s.lines, bytes));
                     }
                 }
                 Err(e) => {

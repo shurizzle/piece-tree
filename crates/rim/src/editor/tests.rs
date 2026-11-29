@@ -528,7 +528,7 @@ fn save_keeps_permissions_and_symlinks() {
     let mut e = Editor::open(link.clone()).unwrap();
     feed(&mut e, "rb:w\n");
     assert!(e.wait_saves());
-    assert_eq!(e.msg(), format!("\"{}\" written (LF)", link.display()));
+    assert_eq!(e.msg(), format!("\"{}\" 1L, {}B written", link.display(), fs::metadata(&path).unwrap().len()));
     assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
     assert_eq!(fs::read_to_string(&path).unwrap(), "b\n");
     assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o640);
@@ -2879,14 +2879,14 @@ fn saves_waited_for_and_their_messages() {
     feed(&mut e, ":b 2\nix\x1b:w\n:bd\n");
     assert_eq!((e.buf.id, e.buffers.len()), (1, 1), "{}", e.msg());
     feed(&mut e, "x:w\n:e\n");
-    assert_eq!(e.msg(), format!("\"{}\" written (LF)", a.display()));
+    assert!(e.msg().starts_with(&format!("\"{}\" ", a.display())) && e.msg().ends_with("B written"), "{}", e.msg());
     // A write ending later does not cover the message of a later command, but replaces its own.
     feed(&mut e, "ix\x1b:w\n:ls\n");
     assert!(e.wait_saves());
     assert!(e.msg().starts_with("  1 %a"), "{}", e.msg());
     feed(&mut e, ":w\n");
     assert!(e.wait_saves());
-    assert_eq!(e.msg(), format!("\"{}\" written (LF)", a.display()));
+    assert!(e.msg().starts_with(&format!("\"{}\" ", a.display())) && e.msg().ends_with("B written"), "{}", e.msg());
     assert!(e.open_more(dir.join("no/such/dir")).is_ok(), "a missing file is an empty buffer");
     assert!(e.open_more(dir.clone()).is_ok(), "a directory is entered later, as an empty buffer");
     fs::remove_dir_all(dir).unwrap();
@@ -6254,4 +6254,25 @@ fn fillchars_set_the_fold_chars() {
     assert_eq!(script(&mut e, &["set fcs=fold:"]), "E1512: Wrong number of characters for field \"fold\": fcs=fold:");
     assert_eq!(script(&mut e, &["set fcs=nope:x"]), "E474: Invalid argument: fcs=nope:x");
     assert_eq!(script(&mut e, &["set fcs=fold:\u{65e5}"]), "E1511: Wrong character width for field \"fold\": fcs=fold:\u{65e5}");
+}
+
+#[test]
+fn written_message_is_neovims() {
+    use super::ex::written_msg;
+    use piece_tree::LineEnding::{Cr, CrLf, Lf};
+    assert_eq!(written_msg("f", false, Lf, false, 2, 4), "\"f\" 2L, 4B written");
+    assert_eq!(written_msg("f", true, CrLf, false, 2, 6), "\"f\" [New][dos] 2L, 6B written");
+    assert_eq!(written_msg("f", false, Cr, true, 0, 0), "\"f\" [noeol][mac] 0L, 0B written");
+}
+
+#[test]
+fn silent_write_says_nothing_when_it_ends() {
+    let dir = temp_dir("silentw");
+    let path = dir.join("f.txt");
+    fs::write(&path, "a\n").unwrap();
+    let mut e = Editor::open(path).unwrap();
+    e.msgs.clear();
+    feed(&mut e, "x:silent w\n");
+    assert!(e.wait_saves());
+    assert_eq!(e.msg(), "");
 }
