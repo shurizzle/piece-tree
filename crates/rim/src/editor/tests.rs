@@ -6250,10 +6250,29 @@ fn fillchars_set_the_fold_chars() {
     let f = e.frame(10, 5);
     assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>().chars().next(), Some('v'));
     assert_eq!(f.rows[2].iter().map(|s| s.text.as_str()).collect::<String>().chars().next(), Some('|'));
-    assert_eq!(script(&mut e, &["set fcs=fold:xy"]), "E1512: Wrong number of characters for field \"fold\": fcs=fold:xy");
-    assert_eq!(script(&mut e, &["set fcs=fold:"]), "E1512: Wrong number of characters for field \"fold\": fcs=fold:");
+    assert_eq!(script(&mut e, &["set fcs=fold:xy"]), "E1511: Wrong number of characters for field \"fold\": fcs=fold:xy");
+    assert_eq!(script(&mut e, &["set fcs=fold:"]), "E1511: Wrong number of characters for field \"fold\": fcs=fold:");
     assert_eq!(script(&mut e, &["set fcs=nope:x"]), "E474: Invalid argument: fcs=nope:x");
-    assert_eq!(script(&mut e, &["set fcs=fold:\u{65e5}"]), "E1511: Wrong character width for field \"fold\": fcs=fold:\u{65e5}");
+    assert_eq!(script(&mut e, &["set fcs=fold:\u{65e5}"]), "E1512: Wrong character width for field \"fold\": fcs=fold:\u{65e5}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn fillchars_is_global_local() {
+    let mut e = ed("one\ntwo\nthree");
+    script(&mut e, &["set nonu nornu fdc=0", "2,3fold", "set fcs=fold:=", "setlocal fcs=fold:-"]);
+    let row = |e: &mut Editor| e.frame(24, 5).rows[1].iter().map(|s| s.text.as_str()).collect::<String>();
+    assert_eq!(row(&mut e), "+--  2 lines: two-------");
+    // `:set` leaves the window on the global value again; a refused value changes nothing.
+    script(&mut e, &["setlocal fcs=fold:-", "set fcs=fold:x"]);
+    assert_eq!(row(&mut e), "+--  2 lines: twoxxxxxxx");
+    script(&mut e, &["set fcs=fold:=", "setlocal fcs=fold:-"]);
+    assert!(script(&mut e, &["setlocal"]).contains("fillchars=fold:-"));
+    assert!(script(&mut e, &["setglobal"]).contains("fillchars=fold:="));
+    script(&mut e, &["setlocal fcs=fold:-"]);
+    assert!(script(&mut e, &["set fcs=fold:xy"]).starts_with("E1511"));
+    script(&mut e, &["redraw"]);
+    assert_eq!(row(&mut e), "+--  2 lines: two-------");
 }
 
 #[test]

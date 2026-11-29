@@ -243,7 +243,7 @@ impl Editor {
 
     /// The window-local options of the window are in `buf.opts` (`scrolloff`: the local value, else the global one).
     pub(super) fn win_in(&mut self) {
-        self.win.opts.store(&mut self.buf.opts, self.global_opts.scrolloff, self.global_opts.sidescrolloff);
+        self.win.opts.store(&mut self.buf.opts, &self.global_opts);
         self.buf.opts.win_height = self.win.rows;
         self.buf.opts.term_rows = self.term_rows;
     }
@@ -259,6 +259,11 @@ impl Editor {
         }
         if sidescrolloff {
             new.sidescrolloff = local.then_some(self.buf.opts.sidescrolloff);
+        }
+        // `did_set_global_chars_option`: `:set` leaves the window on the global value, `:setlocal` gives it its own.
+        new.fillchars = self.win.opts.fillchars.clone();
+        if named.contains(&"fillchars") {
+            new.fillchars = if local { self.buf.opts.fillchars.clone() } else { String::new() };
         }
         if !local {
             // The global value of a window option is written for the options the command named.
@@ -1201,7 +1206,7 @@ impl Editor {
     /// The global value of an option (`&g:name`).
     pub(super) fn global_option(&mut self, name: &str) -> Option<script::Value> {
         let mut g = self.global_opts.clone();
-        self.win.all_opts.store(&mut g, self.global_opts.scrolloff, self.global_opts.sidescrolloff);
+        self.win.all_opts.store(&mut g, &self.global_opts);
         g.lookup(name)
     }
 
@@ -1214,7 +1219,7 @@ impl Editor {
         let args = arg.to_string();
         // The global values, window options included, for `opt<` and for `:setglobal` to list.
         let mut global = self.global_opts.clone();
-        self.win.all_opts.store(&mut global, self.global_opts.scrolloff, self.global_opts.sidescrolloff);
+        self.win.all_opts.store(&mut global, &self.global_opts);
         let ctx = SetCtx { modeline: self.opt_modeline, cols: self.cols, scope };
         let old_ch = self.buf.opts.cmdheight;
         let old_ea = self.buf.opts.equalalways;

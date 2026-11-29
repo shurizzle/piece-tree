@@ -188,8 +188,11 @@ pub(super) struct Options {
     pub foldopen: String,
     pub foldclose: String,
     pub foldlevelstart: i64,
-    /// 'fillchars': the items that differ from the defaults (global; Neovim's is global-local).
+    /// 'fillchars': the items that differ from the defaults. The global value in `Editor.global_opts`; in the scratch of
+    /// `buf.opts` the one the window sees (`WinOpts::store`), which `copy_global` must not take for the global one.
     pub fillchars: String,
+    /// The window's own 'fillchars' (scratch, for the `:setlocal` listing).
+    pub local_fillchars: String,
     nobin_modeline: bool,
 }
 
@@ -296,6 +299,7 @@ impl Default for Options {
             fold: FoldOpts::default(),
             foldopen: "block,hor,mark,percent,quickfix,search,tag,undo".into(),
             fillchars: String::new(),
+            local_fillchars: String::new(),
             foldclose: String::new(),
             foldlevelstart: -1,
             nobin_modeline: true,
@@ -481,7 +485,6 @@ impl Options {
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
         (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
-        to.fillchars = self.fillchars.clone();
         to.cedit = self.cedit.clone();
         (to.mouse, to.mousescroll) = (self.mouse.clone(), self.mousescroll.clone());
         to.eadirection = self.eadirection.clone();
@@ -1089,7 +1092,11 @@ impl Options {
                 self.fold.column = opt_strings_flags(value, &ok, false).then(|| value.to_string()).ok_or_else(invalid)?;
             }
             "fillchars" => {
-                check_fillchars(value)?;
+                // A value that is refused leaves the window's own one alone (`win_out` looks at `touched`).
+                if let Err(e) = check_fillchars(value) {
+                    self.touched.pop();
+                    return Err(e);
+                }
                 self.fillchars = value.to_string();
             }
             "foldopen" => {
@@ -1133,6 +1140,9 @@ impl Options {
         let mut names: Vec<&str> = NAMES.iter().map(|n| n.0).collect();
         names.sort_unstable();
         let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
+        if ctx.scope == Scope::Local {
+            src.fillchars = src.local_fillchars.clone();
+        }
         let default = Options::default();
         let mut items = Vec::new();
         for n in names {
@@ -1422,7 +1432,7 @@ impl Default for SetCtx {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "list" | "smoothscroll" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat"
     )
@@ -1836,6 +1846,8 @@ pub struct WinOpts {
     pub sidescrolloff: Option<usize>,
     /// `'scroll'`: the lines `Ctrl+D` and `Ctrl+U` scroll; half the window height when its height changes.
     pub scroll: usize,
+    /// `'fillchars'` of the window (`w_p_fcs`), global-local: empty follows the global value.
+    pub fillchars: String,
     /// The fold options (`wo_fen`...).
     pub fold: FoldOpts,
 }
@@ -1843,14 +1855,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll, fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -1904,13 +1916,15 @@ impl WinOpts {
         }
     }
 
-    /// Fills the scratch fields of `o`; `scrolloff` is the local value or else `global`.
-    pub fn store(&self, o: &mut Options, global: usize, global_siso: usize) {
+    /// Fills the scratch fields of `o`; `scrolloff`, `sidescrolloff` and `fillchars` are the local value or else the one of `global`.
+    pub fn store(&self, o: &mut Options, global: &Options) {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
         (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
         o.smoothscroll = self.smoothscroll;
-        o.scrolloff = self.scrolloff.unwrap_or(global);
-        o.sidescrolloff = self.sidescrolloff.unwrap_or(global_siso);
+        o.scrolloff = self.scrolloff.unwrap_or(global.scrolloff);
+        o.sidescrolloff = self.sidescrolloff.unwrap_or(global.sidescrolloff);
+        o.local_fillchars = self.fillchars.clone();
+        o.fillchars = if self.fillchars.is_empty() { global.fillchars.clone() } else { self.fillchars.clone() };
         o.scroll = self.scroll;
         o.fold = self.fold.clone();
     }
@@ -1973,35 +1987,33 @@ fn check_fillchars(value: &str) -> Result<(), Cow<'static, str>> {
         };
         let s = &p[name.len() + 1..];
         if s.is_empty() {
-            return Err(format!("E1512: Wrong number of characters for field \"{name}\"").into());
+            return Err(format!("E1511: Wrong number of characters for field \"{name}\"").into());
         }
-        let (c, rest) = encoded_char(s).ok_or_else(|| Cow::Owned(format!("E1511: Wrong character width for field \"{name}\"")))?;
+        let (c, rest) = encoded_char(s).ok_or_else(|| Cow::Owned(format!("E1512: Wrong character width for field \"{name}\"")))?;
         if super::render::cell_width(c, 1) != 1 {
-            return Err(format!("E1511: Wrong character width for field \"{name}\"").into());
+            return Err(format!("E1512: Wrong character width for field \"{name}\"").into());
         }
         if !(rest.is_empty() || rest.starts_with(',')) {
-            return Err(format!("E1512: Wrong number of characters for field \"{name}\"").into());
+            return Err(format!("E1511: Wrong number of characters for field \"{name}\"").into());
         }
         p = rest.strip_prefix(',').unwrap_or(rest);
     }
     Ok(())
 }
 
-impl Options {
-    /// The char 'fillchars' gives for `item` (the last one named), or `default`.
-    pub fn fillchar(&self, item: &str, default: char) -> char {
-        let mut found = default;
-        let mut p = self.fillchars.as_str();
-        while !p.is_empty() {
-            let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else { break };
-            let Some((c, rest)) = encoded_char(&p[name.len() + 1..]) else { break };
-            if *name == item {
-                found = c;
-            }
-            p = rest.strip_prefix(',').unwrap_or(rest);
+/// The char the 'fillchars' value `spec` gives for `item` (the last one named), or `default`.
+pub fn fillchar(spec: &str, item: &str, default: char) -> char {
+    let mut found = default;
+    let mut p = spec;
+    while !p.is_empty() {
+        let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else { break };
+        let Some((c, rest)) = encoded_char(&p[name.len() + 1..]) else { break };
+        if *name == item {
+            found = c;
         }
-        found
+        p = rest.strip_prefix(',').unwrap_or(rest);
     }
+    found
 }
 
 #[cfg(test)]

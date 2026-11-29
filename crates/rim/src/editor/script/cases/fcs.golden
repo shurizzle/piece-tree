@@ -1,0 +1,495 @@
+NVIM v0.12.6
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:- | fold:- | 
+ |  | 
+fold:- | fold:- | 
+"---
+
+fold:- | fold:- | 
+fold:- | fold:- | 
+"---
+
+fold:- | fold:- | fold:=
+fold:= |  | fold:=
+fold:- | fold:- | fold:=
+"---
+
+fold:- | fold:- | fold:=
+fold:- | fold:- | fold:=
+"---
+
+fold:- | fold:- | fold:+
+fold:+ |  | fold:+
+fold:- | fold:- | fold:+
+"---
+
+fold:- | fold:- | fold:+
+fold:- | fold:- | fold:+
+"---
+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+"---
+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+"---
+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+"---
+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+"---
+
+fold:- | fold:- | fold:+
+fold:+ |  | fold:+
+fold:- | fold:- | fold:+
+"---
+
+fold:- | fold:- | fold:+
+fold:- | fold:- | fold:+
+"---
+
+fold:* |  | fold:*
+fold:* |  | fold:*
+fold:* |  | fold:*
+"---
+
+fold:* |  | fold:*
+fold:* |  | fold:*
+"---
+
+fold:* |  | fold:*
+fold:* |  | fold:*
+fold:* |  | fold:*
+"---
+
+fold:* |  | fold:*
+fold:* |  | fold:*
+"---
+
+fold:* |  | fold:*
+fold:* |  | fold:*
+fold:* |  | fold:*
+"---
+
+fold:* |  | fold:*
+fold:* |  | fold:*
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+"---
+
+fold:+ |  | fold:+
+fold:+ |  | fold:+
+"---
+
+foldsep:x | foldsep:x | 
+ |  | 
+foldsep:x | foldsep:x | 
+"---
+
+foldsep:x | foldsep:x | 
+foldsep:x | foldsep:x | 
+"---
+
+foldsep:x | foldsep:x | fold:=
+fold:= |  | fold:=
+foldsep:x | foldsep:x | fold:=
+"---
+
+foldsep:x | foldsep:x | fold:=
+foldsep:x | foldsep:x | fold:=
+"---
+
+foldsep:x | foldsep:x | fold:+
+fold:+ |  | fold:+
+foldsep:x | foldsep:x | fold:+
+"---
+
+foldsep:x | foldsep:x | fold:+
+foldsep:x | foldsep:x | fold:+
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+fold:= | fold:= | fold:=
+fold:= |  | fold:=
+fold:= | fold:= | fold:=
+"---
+
+fold:= | fold:= | fold:=
+fold:= | fold:= | fold:=
+"---
+
+fold:+ | fold:+ | fold:+
+fold:+ |  | fold:+
+fold:+ | fold:+ | fold:+
+"---
+
+fold:+ | fold:+ | fold:+
+fold:+ | fold:+ | fold:+
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+fold:# |  | fold:#
+fold:# |  | fold:#
+fold:# |  | fold:#
+"---
+
+fold:# |  | fold:#
+fold:# |  | fold:#
+"---
+
+fold:# |  | fold:#
+fold:# |  | fold:#
+fold:# |  | fold:#
+"---
+
+fold:# |  | fold:#
+fold:# |  | fold:#
+"---
+
+fold:# |  | fold:#
+fold:# |  | fold:#
+fold:# |  | fold:#
+"---
+
+fold:# |  | fold:#
+fold:# |  | fold:#
+"---
+
+foldopen:o | foldopen:o | 
+ |  | 
+foldopen:o | foldopen:o | 
+"---
+
+foldopen:o | foldopen:o | 
+foldopen:o | foldopen:o | 
+"---
+
+fold:=,foldopen:o | fold:=,foldopen:o | fold:=
+fold:= |  | fold:=
+fold:=,foldopen:o | fold:=,foldopen:o | fold:=
+"---
+
+fold:=,foldopen:o | fold:=,foldopen:o | fold:=
+fold:=,foldopen:o | fold:=,foldopen:o | fold:=
+"---
+
+fold:-,foldopen:o | fold:-,foldopen:o | fold:+
+fold:+ |  | fold:+
+fold:-,foldopen:o | fold:-,foldopen:o | fold:+
+"---
+
+fold:-,foldopen:o | fold:-,foldopen:o | fold:+
+fold:-,foldopen:o | fold:-,foldopen:o | fold:+
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+ |  | 
+"---
+
+ |  | 
+ |  | 
+"---
+
+eob:~ |  | eob:~
+eob:~ |  | eob:~
+eob:~ |  | eob:~
+"---
+
+eob:~ |  | eob:~
+eob:~ |  | eob:~
+"---
+
+eob:~ |  | eob:~
+eob:~ |  | eob:~
+eob:~ |  | eob:~
+"---
+
+eob:~ |  | eob:~
+eob:~ |  | eob:~
+"---
+
+fold:- | fold:- | eob:~
+eob:~ |  | eob:~
+fold:- | fold:- | eob:~
+"---
+
+fold:- | fold:- | eob:~
+fold:- | fold:- | eob:~
+"---
+
+fold:L | fold:L | 
+ |  | 
+fold:L | fold:L | 
+"---
+
+fold:L | fold:L | 
+fold:L | fold:L | 
+"---
+
+fold:L | fold:L | fold:=
+fold:= |  | fold:=
+fold:L | fold:L | fold:=
+"---
+
+fold:L | fold:L | fold:=
+fold:L | fold:L | fold:=
+"---
+
+fold:L | fold:L | fold:+
+fold:+ |  | fold:+
+fold:L | fold:L | fold:+
+"---
+
+fold:L | fold:L | fold:+
+fold:L | fold:L | fold:+
+"---
+
+fold:G |  | fold:G
+fold:G |  | fold:G
+fold:G |  | fold:G
+"---
+
+fold:G |  | fold:G
+fold:G |  | fold:G
+"---
+
+fold:G |  | fold:G
+fold:G |  | fold:G
+fold:G |  | fold:G
+"---
+
+fold:G |  | fold:G
+fold:G |  | fold:G
+"---
+
+fold:- | fold:- | fold:G
+fold:G |  | fold:G
+fold:- | fold:- | fold:G
+"---
+
+fold:- | fold:- | fold:G
+fold:- | fold:- | fold:G
+"---
+
+fold:B |  | fold:B
+fold:B |  | fold:B
+fold:B |  | fold:B
+"---
+
+fold:B |  | fold:B
+fold:B |  | fold:B
+"---
+
+fold:B |  | fold:B
+fold:B |  | fold:B
+fold:B |  | fold:B
+"---
+
+fold:B |  | fold:B
+fold:B |  | fold:B
+"---
+
+fold:B |  | fold:B
+fold:B |  | fold:B
+fold:B |  | fold:B
+"---
+
+fold:B |  | fold:B
+fold:B |  | fold:B
+"---
+
+Error in {file}:
+line    2:
+E1511: Wrong number of characters for field "fold": fcs=fold:xy
+ |  | 
+ |  | 
+ |  | 
+"---
+
+Error in {file}:
+line    1:
+E1511: Wrong number of characters for field "fold": fcs=fold:xy
+ |  | 
+ |  | 
+"---
+
+Error in {file}:
+line    3:
+E1511: Wrong number of characters for field "fold": fcs=fold:xy
+fold:= |  | fold:=
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+Error in {file}:
+line    2:
+E1511: Wrong number of characters for field "fold": fcs=fold:xy
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+Error in {file}:
+line    4:
+E1511: Wrong number of characters for field "fold": fcs=fold:xy
+fold:- | fold:- | fold:+
+fold:+ |  | fold:+
+fold:- | fold:- | fold:+
+"---
+
+Error in {file}:
+line    3:
+E1511: Wrong number of characters for field "fold": fcs=fold:xy
+fold:- | fold:- | fold:+
+fold:- | fold:- | fold:+
+"---
+
+Error in {file}:
+line    2:
+E1511: Wrong number of characters for field "foldsep": fcs=foldsep:
+ |  | 
+ |  | 
+ |  | 
+"---
+
+Error in {file}:
+line    1:
+E1511: Wrong number of characters for field "foldsep": fcs=foldsep:
+ |  | 
+ |  | 
+"---
+
+Error in {file}:
+line    3:
+E1511: Wrong number of characters for field "foldsep": fcs=foldsep:
+fold:= |  | fold:=
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+Error in {file}:
+line    2:
+E1511: Wrong number of characters for field "foldsep": fcs=foldsep:
+fold:= |  | fold:=
+fold:= |  | fold:=
+"---
+
+Error in {file}:
+line    4:
+E1511: Wrong number of characters for field "foldsep": fcs=foldsep:
+fold:- | fold:- | fold:+
+fold:+ |  | fold:+
+fold:- | fold:- | fold:+
+"---
+
+Error in {file}:
+line    3:
+E1511: Wrong number of characters for field "foldsep": fcs=foldsep:
+fold:- | fold:- | fold:+
+fold:- | fold:- | fold:+

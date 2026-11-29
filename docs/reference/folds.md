@@ -48,7 +48,6 @@ Port of Neovim 0.12.6 `fold.c` (and the fold branches of `move.c`, `normal.c`, `
   `del_bytes`, `do_join`: `fold_charwise_delete`), and the lines that come (`o`, `O`, `p`, `P`: `foldUpdate` gets the new lines only; a pure insert
   does not mark the folds below it as maybe small). `del_lines` that leaves the cursor past the end looks for a closed fold at the end while the
   folds have not moved: a fold that reaches past the end is `E315: ml_get: Invalid lnum` (`3J` near the end of the buffer).
-- 'fillchars' is global (Neovim's is global-local).
 - A 'foldtext' that returns a List has no highlights (only its text is shown).
 - The text of `foldtext()` is not drawn with `Folded` per chunk; `CursorLineFold` and the sign column do not exist.
 - `:mkview` and `put_folds` are not there (no `:mkview`).

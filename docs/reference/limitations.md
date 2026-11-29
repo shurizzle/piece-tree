@@ -58,4 +58,4 @@
 ## Verified properties
 
 Correctness of the library is backed by differential tests against `String`, invariant checks on every produced tree, persistence checks on old versions, Miri on the `unsafe` chunk code (including concurrent appends), and 100% line/function/branch coverage. Performance numbers are in [../guides/benchmarks.md](../guides/benchmarks.md). See [../guides/testing.md](../guides/testing.md).
-| Folds (see `reference/folds.md`, "Known differences") | Multi-step edits other than `J`, `cc`, `o`, `O`, `p` and charwise deletes with the methods `indent`, `expr` and `marker` (the state of recreated folds), no `syntax` and `diff` folds, 'fillchars' is global, 'foldtext' lists have no highlights | The other two-step changes of Neovim; syntax regions; window-local 'fillchars' |
+| Folds (see `reference/folds.md`, "Known differences") | Multi-step edits other than `J`, `cc`, `o`, `O`, `p` and charwise deletes with the methods `indent`, `expr` and `marker` (the state of recreated folds), no `syntax` and `diff` folds, 'foldtext' lists have no highlights | The other two-step changes of Neovim; syntax regions |

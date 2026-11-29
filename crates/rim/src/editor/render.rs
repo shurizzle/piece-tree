@@ -170,6 +170,12 @@ impl Editor {
         fdc.bytes().next().map_or(0, |d| usize::from(d.saturating_sub(b'0')))
     }
 
+    /// The char `'fillchars'` gives for `item` in this window: its own value, else the global one when it has none.
+    fn fillchar(&self, item: &str, default: char) -> char {
+        let w = &self.win.opts.fillchars;
+        super::options::fillchar(if w.is_empty() { &self.global_opts.fillchars } else { w }, item, default)
+    }
+
     /// The columns before the text: the fold column and the number column.
     pub(super) fn gutter_cols(&self, lines: usize, rows: usize) -> usize {
         self.fdc_count() + gutter_width(&self.win.opts, lines, rows)
@@ -184,9 +190,8 @@ impl Editor {
         // A column that is too narrow starts at the lowest level that fits.
         let first_level = (level - fdc - i64::from(closed) + 1).max(1);
         let closedcol = fdc.min(level);
-        let o = &self.global_opts;
-        let (open_c, closed_c, sep_c) = (o.fillchar("foldopen", FILL_FOLDOPEN), o.fillchar("foldclose", FILL_FOLDCLOSED), o.fillchar("foldsep", FILL_FOLDSEP));
-        let inner_c = Some(o.fillchar("foldinner", '\0')).filter(|&c| c != '\0');
+        let (open_c, closed_c, sep_c) = (self.fillchar("foldopen", FILL_FOLDOPEN), self.fillchar("foldclose", FILL_FOLDCLOSED), self.fillchar("foldsep", FILL_FOLDSEP));
+        let inner_c = Some(self.fillchar("foldinner", '\0')).filter(|&c| c != '\0');
         (0..fdc)
             .map(|i| {
                 if i >= level {
@@ -421,7 +426,7 @@ impl Editor {
                     used += cw;
                     shown.push_str(g);
                 }
-                shown.push_str(&self.global_opts.fillchar("fold", FILL_FOLD).to_string().repeat(text_w - used));
+                shown.push_str(&self.fillchar("fold", FILL_FOLD).to_string().repeat(text_w - used));
                 spans.push(Span { style: Style::Folded, text: shown });
                 if active && cursor_in {
                     cursor = (gutter, rows.len());
