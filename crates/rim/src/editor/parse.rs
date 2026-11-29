@@ -9,16 +9,26 @@ pub(super) const MAX_COUNT: usize = 1_000_000;
 
 /// Normal-mode keys after `normal_char` mapping: Ctrl+<letter> is its control char (Ctrl+D `\x04`,
 /// Ctrl+U `\x15`, ...; Tab is Ctrl+I `\x09`), Ctrl+^ is `\x1e`.
-pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gG\x04\x15nNfFtT;,%*#HML`'|(){}/?";
+pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} \x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
 /// Ctrl+R redo, Ctrl+V block, Ctrl+A/X numbers, Ctrl+G file info, Ctrl+W windows, Ctrl+^ alternate
 /// buffer, Ctrl+O/Ctrl+I jumps, Ctrl+E/Ctrl+Y lines and Ctrl+F/Ctrl+B pages of scroll.
-pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07&\x17\x1e\x0f\x09\x05\x19\x06\x02]";
+pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15]";
 /// Keys followed by a char argument.
 pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17]";
 /// Keys acting on the selection in Visual mode; any other key is parsed as a motion.
 pub(super) const VISUAL_KEYS: &str = "dxcsyJ<>~uUoIAvV\x16:";
 /// `g<c>` motions and commands, as keys `g_key(c)`.
-pub(super) const G_MOTIONS: &str = "onNjkeE";
+pub(super) const G_MOTIONS: &str = "onNjkeE0^mM$_\x7f";
+/// `<End>` typed after `g` (`g<End>` is `g$` that goes back over blanks); any other `<End>` is `$`.
+pub(super) const G_END_MARK: char = '\u{E0F0}';
+/// `<Home>` in Normal mode: `|` with no count (`nv_home`), not `0`.
+pub(super) const HOME_KEY: char = '\u{E0F2}';
+/// `<C-Home>` and `<C-End>` in Normal mode: `gg` and `G` then `$` (`nv_home`, `nv_end` with `CTRL`).
+pub(super) const CTRL_HOME_KEY: char = '\u{E0F3}';
+pub(super) const CTRL_END_KEY: char = '\u{E0F4}';
+/// The same keys as register text.
+const CTRL_HOME_CHAR: char = '\u{E320}';
+const CTRL_END_CHAR: char = '\u{E321}';
 pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,";
 
 /// Internal key for `g<c>`: a private-use char, so it never collides with a typed key.
@@ -134,6 +144,9 @@ pub(super) fn parse(s: &str) -> Parse {
         match it.next() {
             None => return Parse::Incomplete,
             Some('g') => {}
+            Some(G_END_MARK) => key = g_key('\x7f'),
+            // `g<Home>` is `g0`.
+            Some(HOME_KEY) => key = g_key('0'),
             Some(c) if G_MOTIONS.contains(c) || (op.is_none() && G_COMMANDS.contains(c)) => key = g_key(c),
             Some(_) => return Parse::Invalid,
         }
@@ -212,14 +225,18 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
         KeyCode::Char(c) => c,
         // Terminals send Ctrl+I as Tab.
         KeyCode::Tab => '\x09',
+        // Ctrl+H and Backspace are the same key in Normal mode (`nv_ctrlh`).
+        KeyCode::Backspace => '\x08',
         KeyCode::Left => 'h',
         KeyCode::Down => 'j',
         KeyCode::Up => 'k',
         KeyCode::Right => 'l',
-        KeyCode::Home => '0',
+        KeyCode::Home if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_HOME_KEY,
+        KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_END_KEY,
+        KeyCode::Home => HOME_KEY,
         KeyCode::End => '$',
-        KeyCode::PageDown => '\x04',
-        KeyCode::PageUp => '\x15',
+        KeyCode::PageDown => '\x06',
+        KeyCode::PageUp => '\x02',
         _ => return None,
     })
 }
@@ -228,16 +245,50 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
 const SPECIAL: [KeyCode; 9] =
     [KeyCode::Left, KeyCode::Right, KeyCode::Up, KeyCode::Down, KeyCode::Home, KeyCode::End, KeyCode::PageUp, KeyCode::PageDown, KeyCode::Delete];
 
+/// The mouse wheel keys (`<ScrollWheelUp>`, `<S-ScrollWheelDown>`, `<C-ScrollWheelLeft>`...) are `F(WHEEL_KEY + n)` keys and the private-use
+/// chars from U+E300: `n % 4` is the direction (up, down, left, right), `n / 4` the modifier (none, Shift, Ctrl).
+pub(super) const WHEEL_KEY: u8 = 240;
+const WHEEL_CHAR: u32 = 0xE300;
+
+/// The wheel key `<name>` is: its number, or none for another name.
+fn wheel_index(name: &str) -> Option<u32> {
+    let inner = name.strip_prefix('<')?.strip_suffix('>')?;
+    let (mods, base) = match inner.split_once('-') {
+        Some(("s", b)) => (1, b),
+        Some(("c", b)) => (2, b),
+        _ => (0, inner),
+    };
+    // `MouseDown` and `MouseUp` are the old names of `ScrollWheelUp` and `ScrollWheelDown`.
+    let dir = match base {
+        "scrollwheelup" | "mousedown" => 0,
+        "scrollwheeldown" | "mouseup" => 1,
+        "scrollwheelleft" => 2,
+        "scrollwheelright" => 3,
+        _ => return None,
+    };
+    Some(mods * 4 + dir)
+}
+
 /// The private-use char a string holds for the key `<Left>` and the like (`"\<Left>"`), the one `text_keys` turns back into
 /// the key; none for any other name.
 pub(super) fn special_key_char(name: &str) -> Option<char> {
-    let code = match name.to_ascii_lowercase().as_str() {
+    let lower = name.to_ascii_lowercase();
+    if let Some(n) = wheel_index(&lower) {
+        return char::from_u32(WHEEL_CHAR + n);
+    }
+    match lower.as_str() {
+        "<c-home>" => return Some(CTRL_HOME_CHAR),
+        "<c-end>" => return Some(CTRL_END_CHAR),
+        _ => {}
+    }
+    let code = match lower.as_str() {
         "<left>" => KeyCode::Left,
         "<right>" => KeyCode::Right,
         "<up>" => KeyCode::Up,
         "<down>" => KeyCode::Down,
         "<home>" => KeyCode::Home,
         "<end>" => KeyCode::End,
+        "<bs>" | "<backspace>" => KeyCode::Backspace,
         "<pageup>" => KeyCode::PageUp,
         "<pagedown>" => KeyCode::PageDown,
         "<del>" | "<delete>" => KeyCode::Delete,
@@ -257,6 +308,9 @@ pub(super) fn key_char(key: KeyEvent) -> Option<char> {
         KeyCode::Enter => '\r',
         KeyCode::Backspace => '\x7f',
         KeyCode::Tab => '\t',
+        KeyCode::Home if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_HOME_CHAR,
+        KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_END_CHAR,
+        KeyCode::F(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char"),
         code => char::from_u32(0xE200 + SPECIAL.iter().position(|&k| k == code)? as u32).expect("private-use char"),
     })
 }
@@ -269,6 +323,9 @@ pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
             '\r' | '\n' => KeyCode::Enter.into(),
             '\x7f' => KeyCode::Backspace.into(),
             c if (0xE200..0xE200 + SPECIAL.len() as u32).contains(&(c as u32)) => SPECIAL[c as usize - 0xE200].into(),
+            CTRL_HOME_CHAR => KeyEvent::new(KeyCode::Home, KeyModifiers::CONTROL),
+            CTRL_END_CHAR => KeyEvent::new(KeyCode::End, KeyModifiers::CONTROL),
+            c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => KeyCode::F(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into(),
             c => char_key(c),
         })
         .collect()

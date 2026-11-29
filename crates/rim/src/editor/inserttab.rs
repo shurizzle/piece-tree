@@ -160,7 +160,7 @@ impl Editor {
         // The column of the cursor, and the start of the last run of blanks before it.
         let tabs = o.tabs();
         let (mut vcol, mut space_vcol, mut space_at, mut prev_space) = (0, 0, 0, false);
-        for c in graphemes::cells(&line, 0, 0, tabs, usize::MAX, cursor) {
+        for c in graphemes::cells(&line, 0, 0, tabs, graphemes::Wrap::NONE, cursor) {
             if c.a >= cursor {
                 break;
             }

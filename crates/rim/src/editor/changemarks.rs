@@ -193,6 +193,12 @@ impl Editor {
     /// line, the others (`ONE_ADJUST_NODEL`: file marks, `'<`, `'>`, the jump and change lists) go to `first`; the cursor of
     /// another window shows on the line before (`ONE_ADJUST_CURSOR`). `'[` and `']` are not adjusted.
     pub(super) fn mark_adjust(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize) {
+        self.mark_adjust_tops(first, count, amount, after, true);
+    }
+
+    /// `mark_adjust`; `tops` is whether the top line of the other windows follows too (a join moves the marks of the line it removes
+    /// by `mark_col_adjust`, and the windows by the `del_lines` of it).
+    pub(super) fn mark_adjust_tops(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize, tops: bool) {
         if count == 0 && after == 0 {
             return;
         }
@@ -218,7 +224,31 @@ impl Editor {
         for w in self.windows.iter_mut().filter(|w| w.buf == id) {
             adjust_pos(&mut w.off, first, end, amount, after, Adj::Cursor);
         }
+        if tops {
+            self.adjust_other_tops(first, count, amount, after);
+        }
     }
+
+    /// The top line of the windows other than the current one (`mark_adjust_internal`): they scroll only so.
+    pub(super) fn adjust_other_tops(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize) {
+        let (end, id) = (first.saturating_add(count), self.buf.id);
+        for w in self.windows.iter_mut().filter(|w| w.buf == id) {
+            let (line1, line2, top) = (first + 1, end, w.top + 1);
+            if top >= line1 && top <= line2 {
+                match amount {
+                    None => w.top = line1.saturating_sub(1).max(1) - 1,
+                    Some(a) if top > line1 => w.top = (top as isize + a).max(1) as usize - 1,
+                    Some(_) => {}
+                }
+                w.topfill = 0;
+            } else if after != 0 && top > line2 {
+                w.top = (top as isize + after).max(1) as usize - 1;
+                w.topfill = 0;
+            }
+            w.view.valid = 0;
+        }
+    }
+
 
     /// `mark_col_adjust`: the marks in line `lnum` from column `mincol` on move `lnum_amount` lines and `col_amount` columns.
     pub(super) fn mark_col_adjust(&mut self, lnum: usize, mincol: usize, lnum_amount: isize, col_amount: isize, spaces_removed: usize) {
@@ -290,7 +320,8 @@ impl Editor {
                 let spaces_removed = ws - sp.min(ws);
                 let col_amount = sc as isize - ws as isize + sp as isize;
                 self.mark_col_adjust(sl + 1, 0, -1, col_amount, spaces_removed);
-                self.mark_adjust(sl + 2, usize::MAX, Some(-1), 0);
+                self.mark_adjust_tops(sl + 2, usize::MAX, Some(-1), 0, false);
+                self.adjust_other_tops(sl + 1, 1, None, -1);
             } else if ed.new_len == 0 {
                 let to_end = bs + ed.old_len == before.len();
                 if removed.starts_with('\n') && to_end {
@@ -308,7 +339,8 @@ impl Editor {
                         self.mark_adjust(sl + 1, r - 1, None, 1 - ri);
                     }
                     self.mark_col_adjust(sl + 1, 0, -1, sc as isize, 0);
-                    self.mark_adjust(sl + 2, usize::MAX, Some(-1), 0);
+                    self.mark_adjust_tops(sl + 2, usize::MAX, Some(-1), 0, false);
+                    self.adjust_other_tops(sl + 1, 1, None, -1);
                 }
             } else if ed.old_len == 0 && inserted.ends_with('\n') && sc == 0 && !(self.marks_below && inserted.starts_with('\n')) {
                 // `appended_lines_mark(sl - 1, i)`.
@@ -339,7 +371,7 @@ impl Editor {
                 let text = self.buf.doc.text();
                 let mut p = text.floor_char_boundary(range.end.saturating_sub(1));
                 // `decl` goes back over a line break to the last char of the line before it (an empty line has none: it stays).
-                if p > range.start && text.floor_char_boundary(p + 1) == p + 1 && text.slice(p..p + 1) == "\n" && text.slice(p - 1..p) != "\n" {
+                if p > range.start && text.floor_char_boundary(p + 1) == p + 1 && text.slice(p..p + 1) == "\n" && text.slice(text.floor_char_boundary(p - 1)..p) != "\n" {
                     p = text.floor_char_boundary(p - 1);
                 }
                 p.max(range.start)

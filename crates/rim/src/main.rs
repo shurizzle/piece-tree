@@ -58,6 +58,9 @@ fn run() -> io::Result<()> {
     let mut args = env::args_os().skip(1).map(PathBuf::from);
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    if let Ok((w, h)) = crossterm::terminal::size() {
+        editor.set_size(w.into(), h.into());
+    }
     // Asked before raw mode and the alternate screen: the query drives the terminal itself.
     if let Ok(ThemeMode::Light) = terminal_colorsaurus::theme_mode(QueryOptions::default()) {
         editor.set_background(Background::Light);

@@ -85,7 +85,7 @@ fn is_white(b: Option<&u8>) -> bool {
 }
 
 /// `block_prep`: the part of `line` that the block `op` covers; `is_del` for an operator that removes or replaces it.
-pub(super) fn block_prep(line: &str, tabs: Tabs, w: usize, op: &BlockOp, is_del: bool) -> BlockDef {
+pub(super) fn block_prep(line: &str, tabs: Tabs, w: graphemes::Wrap, op: &BlockOp, is_del: bool) -> BlockDef {
     let mut bd = BlockDef { is_max: op.is_max, ..BlockDef::default() };
     let mut cs = graphemes::cells(line, 0, 0, tabs, w, usize::MAX).peekable();
     let (mut vcol, mut incr, mut prev_pstart) = (0isize, 0isize, 0usize);
@@ -176,7 +176,7 @@ pub(super) fn block_prep(line: &str, tabs: Tabs, w: usize, op: &BlockOp, is_del:
 /// Byte at `at` of `s` as the cluster there: its length and its cells at virtual column `vcol`.
 fn cluster_at(s: &str, at: usize, vcol: usize, tabs: Tabs) -> (usize, usize) {
     match graphemes::iter(&s[at..]).next() {
-        Some(g) => (g.len(), graphemes::size(g, vcol, tabs, usize::MAX).0),
+        Some(g) => (g.len(), graphemes::size(g, vcol, tabs, graphemes::Wrap::NONE).0),
         None => (0, 1),
     }
 }
@@ -347,7 +347,7 @@ impl Editor {
         // `op_replace`.
         self.u_save_lines(op.start.0, op.end.0);
         let tabs = self.buf.opts.tabs();
-        let wide = graphemes::size(&c.to_string(), 0, tabs, usize::MAX).0 > 1;
+        let wide = graphemes::size(&c.to_string(), 0, tabs, graphemes::Wrap::NONE).0 > 1;
         let split = c == '\r' || c == '\n';
         let start_b = self.line_byte(op.start.0, op.start.1);
         // `mb_adjust_opend`: the end is the last byte of the char it is on.
@@ -864,7 +864,7 @@ impl Editor {
             // The blanks that fill the right side of the block.
             let mut spaces = y_width as isize + 1;
             for g in graphemes::iter(piece) {
-                spaces -= graphemes::size(g, 0, tabs, usize::MAX).0 as isize;
+                spaces -= graphemes::size(g, 0, tabs, graphemes::Wrap::NONE).0 as isize;
             }
             let spaces = spaces.max(0);
             let tc = textcol as usize;

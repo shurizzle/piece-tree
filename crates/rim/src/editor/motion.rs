@@ -1,6 +1,6 @@
 //! Motions: char iterators, words, finds, brackets, screen lines, marks and searches.
 
-use super::{Cmd, Editor, G_DOWN, G_END_BACK, G_END_BACK_BIG, G_UP, Kind, Pos, graphemes, search};
+use super::{Cmd, Editor, G_CARET, G_DOLLAR, G_DOWN, G_END, G_END_BACK, G_END_BACK_BIG, G_HOME, G_MID, G_MIDDLE, G_UNDER, G_UP, Kind, Pos, graphemes, search};
 
 /// First char of each cluster of a line, then its `\n` if it has one, from byte `b` on.
 struct FwdChars<'a> {
@@ -155,7 +155,7 @@ impl Editor {
     }
 
     /// `linetabsize`: cells of the line, its end excluded.
-    fn linetabsize(&self, line: usize) -> usize {
+    pub(super) fn linetabsize(&self, line: usize) -> usize {
         let s = self.buf.doc.text().line(line);
         graphemes::cells(&s, 0, 0, self.buf.opts.tabs(), self.wrap_w(), usize::MAX).last().map_or(0, |c| c.end())
     }
@@ -163,20 +163,30 @@ impl Editor {
     /// `nv_screengo`: `dist` screen rows down or up from the cursor. The column wanted keeps the rows (it is a virtual
     /// column of the whole line, so `gj` then `gk` come back), and `$` sticks to the last column of a row. Returns
     /// the position reached and whether the cursor could move that far; the column wanted is left as Neovim does.
-    fn screengo(&mut self, down: bool, dist: usize) -> ((usize, usize), bool) {
-        // Both widths are the text width: 'cpoptions' has no `n`.
-        let w = self.wrap_w().max(1);
+    pub(super) fn screengo(&mut self, down: bool, dist: usize) -> ((usize, usize), bool) {
+        // `width1` is the text width of the first row of a line, `width2` of the others (wider with 'cpoptions' `n` and a number
+        // column). A column wanted that goes below 0 is clipped to 0.
+        // Before the first frame the width is `usize::MAX`: a line is one huge row.
+        let wide = |w: usize| w.clamp(1, isize::MAX as usize / 4) as isize;
+        let (w1, w2) = (wide(self.wrap_w().first), wide(self.wrap_w().rest));
         let last = self.line_count() - 1;
         let mut line = self.win.line;
-        let mut linelen = self.linetabsize(line);
-        let mut cs = self.win.want_col;
-        let atend = cs == usize::MAX;
-        let rows_to = |linelen: usize| if linelen > w { ((linelen - w - 1) / w + 1) * w + w } else { w };
+        let mut linelen = self.linetabsize(line) as isize;
+        let atend = self.win.want_col == usize::MAX;
+        let neg = self.win.want_neg;
+        let mut cs = if atend {
+            0
+        } else if neg.0 < 0 && !self.win.want_set && self.win.want_col == 0 && (neg.1, neg.2) == (line, self.win.col) {
+            neg.0
+        } else {
+            self.win.want_col.min(isize::MAX as usize) as isize
+        };
+        let rows_to = |linelen: isize| if linelen > w1 { ((linelen - w1 - 1) / w2 + 1) * w2 + w1 } else { w1 };
         if atend {
-            let vcol = self.cursor_vcols().2;
-            cs = w - 1;
+            let vcol = self.cursor_vcols().2 as isize;
+            cs = w1 - 1;
             if vcol > cs {
-                cs += ((vcol - cs - 1) / w + 1) * w;
+                cs += ((vcol - cs - 1) / w2 + 1) * w2;
             }
         } else {
             cs = cs.min(rows_to(linelen) - 1);
@@ -184,58 +194,158 @@ impl Editor {
         let mut ok = true;
         for _ in 0..dist {
             if !down {
-                if cs >= w {
-                    cs -= w;
+                if cs >= w1 {
+                    // This is negative when the rows after the first are the wider ones: coladvance clips it to column 0.
+                    cs -= w2;
                 } else {
                     if line == 0 {
                         ok = false;
                         break;
                     }
                     line -= 1;
-                    linelen = self.linetabsize(line);
-                    if linelen > w {
-                        cs += ((linelen - w - 1) / w + 1) * w;
+                    linelen = self.linetabsize(line) as isize;
+                    if linelen > w1 {
+                        cs += ((linelen - w1 - 1) / w2 + 1) * w2;
                     }
                 }
-            } else if cs.saturating_add(w) < rows_to(linelen) {
-                cs += w;
+            } else if cs + w2 < rows_to(linelen) {
+                cs += w2;
             } else {
                 if line >= last {
                     ok = false;
                     break;
                 }
                 line += 1;
-                cs %= w;
-                linelen = self.linetabsize(line);
+                cs %= w2;
+                // Below the number column when the first row is the narrower one.
+                if cs >= w1 {
+                    cs -= w2;
+                }
+                linelen = self.linetabsize(line) as isize;
             }
         }
+        // shortcut: the column wanted is kept as a count of cells, not negative, so a clipped column 0 is stored as 0 (Neovim keeps
+        // the negative value until the next command); store it as it is when a signed column wanted exists.
+        let negative = cs.min(0);
+        let cs = cs.max(0) as usize;
+        let (w1, w2) = (w1 as usize, w2 as usize);
         let mut col = self.coladvance(line, cs);
         if col > 0 && self.win.opts.wrap {
             // A char split at the end of the last row: advance a row, do not stay in it or move two.
             let virtcol = self.vcols_at((line, col)).2;
             let text = self.buf.doc.text().line(line);
             let c = text[graphemes::byte_of(&text, col)..].chars().next().map_or(0, |c| c as u32);
-            if down && virtcol < cs && cs <= w && !super::messages::utf_printable(c) && c > 255 && col < graphemes::count(&text).saturating_sub(1) {
+            if down && virtcol < cs && cs <= w1 && !super::messages::utf_printable(c) && c > 255 && col < graphemes::count(&text).saturating_sub(1) {
                 col += 1;
             }
-            if virtcol > cs && (if cs < w { cs > w / 2 } else { (cs - w) % w > w / 2 }) {
+            if virtcol > cs && (if cs < w1 { cs > w1 / 2 } else { (cs - w1) % w2 > w2 / 2 }) {
                 col -= 1;
             }
         }
         // Stick in the last column.
         self.win.want_col = if atend { usize::MAX } else { cs };
+        self.win.want_neg = (negative, line, col);
         ((line, col), ok)
     }
 
+    /// Whether 'whichwrap' lets `key` (`h`, `l`, Space, Backspace, an arrow key) cross a line boundary.
+    fn wraps(&self, key: char) -> bool {
+        let ww = &self.buf.opts.whichwrap;
+        match key {
+            ' ' => ww.contains('s'),
+            '\x08' => ww.contains('b'),
+            'l' => if self.arrow_key { ww.contains('>') } else { ww.contains('l') },
+            'h' => if self.arrow_key { ww.contains('<') } else { ww.contains('h') },
+            _ => false,
+        }
+    }
+
+    /// The end of `g<End>`: back over the blanks and the NUL (`ascii_iswhite_or_nul`, `oneleft`); the column wanted is the one it
+    /// ends on when it moved.
+    fn g_end_back(&mut self, mut pos: Pos) -> Pos {
+        let from = pos;
+        while pos.1 > 0 && (pos.1 >= self.line_chars(pos.0) || matches!(self.char_at(pos), ' ' | '\t')) {
+            pos.1 -= 1;
+        }
+        if pos != from {
+            self.win.want_set = true;
+        }
+        pos
+    }
+
     pub(super) fn motion(&mut self, cmd: &Cmd) -> Option<(Pos, Kind)> {
+        // `nv_home`, `nv_end` with `CTRL`: `nv_goto` (`gg`, `G`); then `nv_dollar` for `<C-End>` (the count is the line only).
+        if cmd.key == super::parse::CTRL_HOME_KEY {
+            return self.motion(&Cmd { key: 'g', ..*cmd });
+        }
+        if cmd.key == super::parse::CTRL_END_KEY {
+            let last = self.line_count() - 1;
+            let l = cmd.count.map_or(last, |c| (c - 1).min(last));
+            (self.win.want_col, self.win.want_set) = (usize::MAX, false);
+            return Some(((l, self.line_chars(l).saturating_sub(1)), Kind::Inclusive));
+        }
+        if cmd.key == super::parse::HOME_KEY {
+            // `nv_home`: `count0 = 1`, then `nv_pipe`.
+            return self.motion(&Cmd { key: '|', count: None, ..*cmd });
+        }
         let Cmd { key, count, op, arg, .. } = *cmd;
+        self.no_adj_op_end = false;
         let n = count.unwrap_or(1);
         let (line, col) = (self.win.line, self.win.col);
         let last = self.line_count() - 1;
         let vertical = |e: &Self, l: usize| ((l, e.col_wanted(l)), Kind::Linewise);
         let first = |e: &Self, l: usize| ((l, e.first_non_blank(l)), Kind::Linewise);
-        let half = (self.win.rows / 2).max(1);
         Some(match key {
+            // `nv_right` and `nv_left` for the keys that can wrap to the next or the previous line ('whichwrap').
+            ' ' | 'l' if key == ' ' || self.wraps(key) => {
+                let visual = matches!(self.mode, super::Mode::Visual(_));
+                let wrap = self.wraps(key);
+                let (mut l, mut c, mut inclusive) = (line, col, false);
+                for _ in 0..n {
+                    let len = self.line_chars(l);
+                    // `oneright` does not go on to the NUL, a Visual selection does (`past_line`).
+                    if if visual { c < len } else { c + 1 < len } {
+                        c += 1;
+                        continue;
+                    }
+                    if wrap && l < last {
+                        // The line break counts as a char for an operator: first the last char, then the break.
+                        if op.is_some() && !inclusive && len > 0 {
+                            inclusive = true;
+                        } else {
+                            (l, c, inclusive) = (l + 1, 0, false);
+                        }
+                        continue;
+                    }
+                    if op.is_some() && len > 0 {
+                        inclusive = true;
+                    }
+                    break;
+                }
+                ((l, c), if inclusive { Kind::Inclusive } else { Kind::Exclusive })
+            }
+            'h' | '\x08' if key == '\x08' || self.wraps(key) => {
+                let wrap = self.wraps(key);
+                let (mut l, mut c) = (line, col);
+                for _ in 0..n {
+                    if c > 0 {
+                        c -= 1;
+                        continue;
+                    }
+                    if wrap && l > 0 {
+                        l -= 1;
+                        c = self.coladvance(l, usize::MAX);
+                        // The line break before the first char is deleted too: the cursor goes on the NUL.
+                        if matches!(op, Some('d' | 'c')) && c < self.line_chars(l) {
+                            c += 1;
+                            self.no_adj_op_end = true;
+                        }
+                        continue;
+                    }
+                    break;
+                }
+                ((l, c), Kind::Exclusive)
+            }
             'h' => ((line, col.saturating_sub(n)), Kind::Exclusive),
             'l' => ((line, (col + n).min(self.line_chars(line))), Kind::Exclusive),
             // `cursor_down` and `cursor_up` fail on the last and the first line, so `dj` there changes nothing.
@@ -243,12 +353,6 @@ impl Editor {
             'k' if line == 0 => return None,
             'j' => vertical(self, (line + n).min(last)),
             'k' => vertical(self, line.saturating_sub(n)),
-            // Half a screen of rows, not lines, so wrapped lines count for what they show.
-            '\x04' | '\x15' => {
-                let (k, _) = self.cursor_row();
-                let (l, _) = self.step_rows(line, k, key == '\x04', half);
-                vertical(self, l)
-            }
             // With 'nowrap' `gj` and `gk` work just like `j` and `k`.
             G_DOWN | G_UP if !self.win.opts.wrap => {
                 if (key == G_DOWN && line >= last) || (key == G_UP && line == 0) {
@@ -266,33 +370,123 @@ impl Editor {
                 }
                 (pos, if inclusive { Kind::Inclusive } else { Kind::Exclusive })
             }
+            // `nv_g_home_m_cmd`: "g0", "g^" and "gm" are "0", "^" and the middle of the row of the cursor.
+            G_HOME | G_CARET | G_MID => {
+                let w = self.wrap_w();
+                let wrap = self.win.opts.wrap && !w.is_none();
+                let mut i = if wrap {
+                    let (w1, w2) = (w.first, w.rest);
+                    let vcol = self.cursor_vcols().2;
+                    if vcol >= w1 && w2 > 0 { (vcol - w1) / w2 * w2 + w1 } else { 0 }
+                } else {
+                    self.win.left
+                };
+                if key == G_MID {
+                    let off2 = if wrap && i > 0 { w.rest - w.first } else { 0 };
+                    i += (self.win.text_w + off2) / 2;
+                }
+                let mut c = self.coladvance(line, i);
+                self.win.want_set = true;
+                if op.is_none() {
+                    self.coladvance_cached(line, c, i);
+                }
+                if key == G_CARET {
+                    // `oneright` does not go past the last char.
+                    while c + 1 < self.line_chars(line) && matches!(self.char_at((line, c)), ' ' | '\t') {
+                        c += 1;
+                    }
+                }
+                ((line, c), Kind::Exclusive)
+            }
+            // "gM": the middle of the line, or `count` percent of it.
+            G_MIDDLE => {
+                let cells = self.linetabsize(line);
+                let to = if count.is_some_and(|c| c > 0 && c <= 100) { cells * n / 100 } else { cells / 2 };
+                self.win.want_set = true;
+                let c = self.coladvance(line, to);
+                if op.is_none() {
+                    self.coladvance_cached(line, c, to);
+                }
+                ((line, c), Kind::Exclusive)
+            }
+            // `nv_g_dollar_cmd`: "$" for the screen row.
+            G_DOLLAR | G_END => {
+                let (pos, kind) = {
+                let w = self.wrap_w();
+                if self.win.opts.wrap && !w.is_none() {
+                    self.win.want_col = usize::MAX;
+                    if n == 1 {
+                        // `update_curswant_force`: the column wanted is the one the cursor ends on.
+                        (self.win.want_col, self.win.want_set) = (0, true);
+                        let (w1, w2) = (w.first, w.rest);
+                        let vcol = self.cursor_vcols().2;
+                        let mut i = w1 - 1;
+                        if vcol >= w1 {
+                            i += ((vcol - w1) / w2 + 1) * w2;
+                        }
+                        let mut c = self.coladvance(line, i);
+                        // A char that got split at the end of the row does not go on to the next one.
+                        if c > 0 && self.vcols_at((line, c)).2 > i {
+                            c -= 1;
+                        }
+                        ((line, c), Kind::Inclusive)
+                    } else {
+                        let (pos, ok) = self.screengo(true, n - 1);
+                        if !ok {
+                            // `clearopbeep`, but `<End>` still goes back over the blanks.
+                            (self.win.line, self.win.col) = if key == G_END { self.g_end_back(pos) } else { pos };
+                            return None;
+                        }
+                        (pos, Kind::Inclusive)
+                    }
+                } else {
+                    (self.win.want_col, self.win.want_set) = (0, true);
+                    let l = (line + n - 1).min(last);
+                    let i = self.win.left + self.win.text_w - 1;
+                    let mut c = self.coladvance(l, i);
+                    // The char that does not fit moves one back.
+                    let (a, e, _) = self.vcols_at((l, c));
+                    if c > 0 && e - a > 1 && e > self.win.left + self.win.text_w {
+                        c -= 1;
+                    }
+                    ((l, c), Kind::Inclusive)
+                }
+            
+                };
+                // `<End>` goes back over blanks (`ascii_iswhite_or_nul`, `oneleft`).
+                let pos = if key == G_END { self.g_end_back(pos) } else { pos };
+                (pos, kind)
+            }
+            // `nv_g_underscore_cmd`: the last non-blank of the line `count - 1` lines down.
+            G_UNDER => {
+                if n > 1 && line >= last {
+                    // `curswant` is `MAXCOL` before `cursor_down` fails.
+                    (self.win.want_col, self.win.want_set) = (usize::MAX, false);
+                    return None;
+                }
+                let l = (line + n - 1).min(last);
+                let mut c = self.line_chars(l).saturating_sub(1);
+                while c > 0 && matches!(self.char_at((l, c)), ' ' | '\t') {
+                    c -= 1;
+                }
+                ((l, c), Kind::Inclusive)
+            }
             '0' => ((line, 0), Kind::Exclusive),
             '^' => ((line, self.first_non_blank(line)), Kind::Exclusive),
             '$' => {
+                // `cursor_down` fails on the last line: the cursor stays and the operator is dropped.
+                if n > 1 && line >= last {
+                    (self.win.want_col, self.win.want_set) = (usize::MAX, false);
+                    return None;
+                }
                 let l = (line + n - 1).min(last);
                 ((l, self.line_chars(l).saturating_sub(1)), Kind::Inclusive)
             }
             // 'startofline' is off in Neovim: `G`, `gg`, `H`, `M`, `L` and `N%` keep the column the cursor wanted (`beginline(BL_SOL | BL_FIX)`).
             'g' | 'G' => vertical(self, count.map_or(if key == 'g' { 0 } else { last }, |c| (c - 1).min(last))),
-            // `scrolloff` lines stay between them and the screen edge, but at the text's ends.
-            'H' => {
-                let so = if self.win.top > 0 { self.scrolloff() } else { 0 };
-                vertical(self, (self.win.top + (n - 1).max(so)).min(self.bottom_line()))
-            }
-            'L' => {
-                let bottom = self.bottom_line();
-                let so = if bottom < last { self.scrolloff() } else { 0 };
-                vertical(self, bottom.saturating_sub((n - 1).max(so)).max(self.win.top.min(bottom)))
-            }
-            'M' => {
-                // The line on the middle screen row of what is shown.
-                let (top, bottom) = (self.win.top.min(last), self.bottom_line());
-                let shown: usize = (top..=bottom).map(|l| self.height_to(l, self.win.rows + 1)).sum::<usize>().saturating_sub(self.win.top_sub);
-                let (mut row, mut l) = ((shown.max(1) - 1) / 2 + self.win.top_sub, top);
-                while l < bottom && row >= self.height_to(l, self.win.rows + 1) {
-                    row -= self.height_to(l, self.win.rows + 1);
-                    l += 1;
-                }
+            // `nv_scroll`: `cursor_correct` keeps `scrolloff` lines between the cursor and the window edge, except with an operator.
+            'H' | 'M' | 'L' => {
+                let l = self.nv_scroll_line(key, n, op.is_none());
                 vertical(self, l)
             }
             // `N%` goes to N percent of the lines, rounded up (vim).
@@ -334,7 +528,8 @@ impl Editor {
                 (p, Kind::Exclusive)
             }
             G_END_BACK | G_END_BACK_BIG => {
-                let (p, ok) = self.bckend_word((line, col), n, key == G_END_BACK_BIG, false);
+                let (p, ok, finished) = self.bckend_word((line, col), n, key == G_END_BACK_BIG, false);
+                self.ge_early = !finished;
                 if !ok {
                     self.beep_flush();
                     if op.is_some() {
@@ -409,11 +604,6 @@ impl Editor {
         })
     }
 
-    /// `scrolloff` as it applies to the window: at most half the screen.
-    pub(super) fn scrolloff(&self) -> usize {
-        self.win.opts.scrolloff.unwrap_or(self.global_opts.scrolloff).min(self.win.rows.saturating_sub(1) / 2)
-    }
-
     /// Char boundary at or before byte `b`, clamped to the text (`go`, `:goto`).
     pub(super) fn byte_pos(&self, b: usize) -> usize {
         self.buf.doc.text().floor_char_boundary(b)
@@ -427,24 +617,39 @@ impl Editor {
     /// Moves the cursor to a motion's target in Normal or Visual mode; jumps set the `''` mark.
     pub(super) fn move_to(&mut self, key: char, to: Pos) {
         // `nv_goto` sets the mark whether the cursor moves or not.
-        if JUMPS.contains(key) && (to != (self.win.line, self.win.col) || matches!(key, 'G' | 'g')) {
+        // `<C-Home>` and `<C-End>` set the mark as `gg` and `G` do, but `checkpcmark` takes it back when the cursor ends where it was.
+        let ctrl_goto = matches!(key, super::parse::CTRL_HOME_KEY | super::parse::CTRL_END_KEY) && to != (self.win.line, self.win.col);
+        if ctrl_goto || (JUMPS.contains(key) && (to != (self.win.line, self.win.col) || matches!(key, 'G' | 'g'))) {
             self.set_jump();
         }
+        let key = match key {
+            super::parse::HOME_KEY => '|',
+            super::parse::CTRL_HOME_KEY => 'g',
+            super::parse::CTRL_END_KEY => '$',
+            k => k,
+        };
+        let from = (self.win.line, self.win.col);
         self.win.line = to.0;
+        // `nv_pipe` and `nv_scroll` go through `beginline`, which ends with `adjust_skipcol`.
+        if key == '|' {
+            self.win.col = 0;
+            self.adjust_skipcol();
+        }
         let col = to.1.min(self.line_chars(to.0).saturating_sub(1));
         match key {
             // `coladvance` already allows the position past the end where the mode does (Visual).
-            'j' | 'k' | '\x04' | '\x15' | G_DOWN | G_UP | '|' | 'g' | 'G' | 'H' | 'M' | 'L' => self.win.col = to.1.min(self.line_chars(to.0)),
+            'j' | 'k' | G_DOWN | G_UP | '|' | 'g' | 'G' | 'H' | 'M' | 'L' => self.win.col = to.1.min(self.line_chars(to.0)),
+            G_HOME | G_CARET | G_MID | G_MIDDLE | G_DOLLAR | G_END => self.win.col = to.1.min(self.line_chars(to.0)),
             '$' => {
                 // `coladvance(MAXCOL)`: in Visual mode the cursor goes on the position past the last char.
                 self.win.col = if matches!(self.mode, super::Mode::Visual(_)) { self.line_chars(to.0) } else { col };
                 (self.win.want_col, self.win.want_set) = (usize::MAX, false);
             }
             // `oneright`/`oneleft` set `w_set_curswant` only when they moved.
-            'h' | 'l' => {
+            'h' | 'l' | ' ' | '\x08' => {
                 // `nv_right`: in Visual mode `l` goes on to the position past the last char (`past_line`).
-                let col = if key == 'l' && matches!(self.mode, super::Mode::Visual(_)) { to.1.min(self.line_chars(to.0)) } else { col };
-                let moved = (self.win.line, self.win.col) != (to.0, col);
+                let col = if matches!(key, 'l' | ' ' | 'h' | '\x08') && matches!(self.mode, super::Mode::Visual(_)) { to.1.min(self.line_chars(to.0)) } else { col };
+                let moved = from != (to.0, col);
                 self.win.col = col;
                 self.win.want_set |= moved;
                 // `nv_left`, `nv_right`: nothing moved at all.
@@ -452,7 +657,18 @@ impl Editor {
                     self.beep_flush();
                 }
             }
+            // `fwd_word` that fails on the last word leaves the cursor on the NUL, where Visual mode may stay (`check_cursor_col`).
+            'w' | 'W' if matches!(self.mode, super::Mode::Visual(_)) => {
+                self.win.col = to.1.min(self.line_chars(to.0));
+                self.win.want_set = true;
+            }
             _ => self.set_col(col),
+        }
+        // `oneright`, `oneleft`, `beginline`, `bck_word`, `bckend_word` and `nv_screengo` end with `adjust_skipcol`.
+        // `bckend_word` leaves early (no `adjust_skipcol`) at the start of the file or an `eol` stop.
+        let early = std::mem::take(&mut self.ge_early) && matches!(key, G_END_BACK | G_END_BACK_BIG);
+        if !early && matches!(key, G_HOME | G_CARET | G_MID | G_MIDDLE | ' ' | '\x08' | 'h' | 'l' | 'b' | 'B' | '0' | '^' | '_' | '+' | '-' | '\r' | 'H' | 'M' | 'L' | 'G' | 'g' | G_END_BACK | G_END_BACK_BIG | G_DOWN | G_UP) {
+            self.adjust_skipcol();
         }
     }
 

@@ -24,7 +24,8 @@ const CWD_CORPORA: &[&str] = &["expandone", "arglist", "cmdarg", "bufopts", "rea
 /// relative name, a wildcard) for reading.
 pub(in crate::editor) static CWD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
 
-const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[276, 279, 280, 281]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[488, 495, 653]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[])];
+// `insarrow.typed`: `3iab<Down>`; `layout`: see limitations.md.
+const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[])];
 
 /// The lines of `s` in order.
 fn sorted_lines(s: &str) -> String {
@@ -68,12 +69,16 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
         let mut e = ed("");
         // The unit tests start with the old look (`Options::start`): a case runs with the defaults of Neovim, as the oracle does.
         let defaults = crate::editor::options::Options::default();
-        let win = crate::editor::options::WinOpts::load(&defaults, None);
+        let win = crate::editor::options::WinOpts::load(&defaults, None, None);
         (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
         // Neovim starts with one buffer, number 1, without a name.
         e.buf.path = None;
         // Neovim's headless window is 80 columns wide (no frame is drawn here, so the width a wrapped line needs is set by hand).
         e.win.text_w = 80;
+        // 24 lines: the window, its status row and the command line.
+        e.win.rows = 22;
+        // Neovim has drawn its screen when a script runs: `:resize` works.
+        e.screen_drawn = true;
         e.headless = true;
         // Neovim starts in its first buffer: nothing is alternate.
         e.win.alt = None;
@@ -96,7 +101,7 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
                         }
                         // Neovim's main loop (`normal_check`) updates `curswant` before it reads the next typed line, as the
                         // `:` key does in rim.
-                        e.update_curswant();
+                        e.update_topline_cursor();
                         e.run_command(line);
                     }
                 }
@@ -591,6 +596,90 @@ fn escapes_cases_match_neovim() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
 #[test]
+fn topline_cases_match_neovim() {
+    run("topline", include_str!("cases/topline.vim"), include_str!("cases/topline.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn layout_cases_match_neovim() {
+    run("layout", include_str!("cases/layout.vim"), include_str!("cases/layout.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn saveview_cases_match_neovim() {
+    run("saveview", include_str!("cases/saveview.vim"), include_str!("cases/saveview.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn scroll_cases_match_neovim() {
+    run("scroll", include_str!("cases/scroll.vim"), include_str!("cases/scroll.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn page_cases_match_neovim() {
+    run("page", include_str!("cases/page.vim"), include_str!("cases/page.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn sidescroll_cases_match_neovim() {
+    run("sidescroll", include_str!("cases/sidescroll.vim"), include_str!("cases/sidescroll.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn editview_cases_match_neovim() {
+    run("editview", include_str!("cases/editview.vim"), include_str!("cases/editview.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn scrolljump_cases_match_neovim() {
+    run("scrolljump", include_str!("cases/scrolljump.vim"), include_str!("cases/scrolljump.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn inactive_cases_match_neovim() {
+    run("inactive", include_str!("cases/inactive.vim"), include_str!("cases/inactive.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn countins_cases_match_neovim() {
+    run("countins", include_str!("cases/countins.vim"), include_str!("cases/countins.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn wheel_cases_match_neovim() {
+    run("wheel", include_str!("cases/wheel.vim"), include_str!("cases/wheel.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn splitmove_cases_match_neovim() {
+    run("splitmove", include_str!("cases/splitmove.vim"), include_str!("cases/splitmove.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn cmdheight0_cases_match_neovim() {
+    run("cmdheight0", include_str!("cases/cmdheight0.vim"), include_str!("cases/cmdheight0.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn smoothscroll_cases_match_neovim() {
+    run("smoothscroll", include_str!("cases/smoothscroll.vim"), include_str!("cases/smoothscroll.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
 fn wincell_cases_match_neovim() {
     run("wincell", include_str!("cases/wincell.vim"), include_str!("cases/wincell.golden"));
 }
@@ -785,4 +874,32 @@ fn undoflags_cases_match_neovim() {
 #[test]
 fn undosub_cases_match_neovim() {
     run("undosub", include_str!("cases/undosub.vim"), include_str!("cases/undosub.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn cpon_cases_match_neovim() {
+    run("cpon", include_str!("cases/cpon.vim"), include_str!("cases/cpon.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn lastst_cases_match_neovim() {
+    run("lastst", include_str!("cases/lastst.vim"), include_str!("cases/lastst.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn lastst3_cases_match_neovim() {
+    run("lastst3", include_str!("cases/lastst3.vim"), include_str!("cases/lastst3.golden"));
+}
+
+#[test]
+fn gscreen_cases_match_neovim() {
+    run("gscreen", include_str!("cases/gscreen.vim"), include_str!("cases/gscreen.golden"));
+}
+
+#[test]
+fn wrapkeys_cases_match_neovim() {
+    run("wrapkeys", include_str!("cases/wrapkeys.vim"), include_str!("cases/wrapkeys.golden"));
 }

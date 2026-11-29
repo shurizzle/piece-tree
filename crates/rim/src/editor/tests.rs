@@ -44,11 +44,16 @@ fn reg(e: &Editor) -> (String, bool) {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn gutter_fits_the_widest_number() {
-    assert_eq!(gutter_width(1), 2);
-    assert_eq!(gutter_width(9), 2);
-    assert_eq!(gutter_width(10), 3);
-    assert_eq!(gutter_width(999), 4);
-    assert_eq!(gutter_width(1000), 5);
+    let mut o = crate::editor::options::WinOpts { number: true, numberwidth: 1, ..Default::default() };
+    assert_eq!([1, 9, 10, 999, 1000].map(|n| gutter_width(&o, n, 9)), [2, 2, 3, 4, 5]);
+    // 'numberwidth' is the least: 4 leaves room for 999.
+    o.numberwidth = 4;
+    assert_eq!([1, 9, 10, 999, 1000].map(|n| gutter_width(&o, n, 9)), [4, 4, 4, 4, 5]);
+    // 'relativenumber' alone counts the rows of the window.
+    (o.number, o.relativenumber, o.numberwidth) = (false, true, 1);
+    assert_eq!(gutter_width(&o, 5000, 22), 3);
+    o.relativenumber = false;
+    assert_eq!(gutter_width(&o, 5000, 22), 0);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -107,6 +112,7 @@ fn line_motions() {
     assert_eq!(pos(&run(s, "llljjk")), (1, 3));
     let mut e = ed(&"x\n".repeat(20));
     e.win.rows = 10;
+    e.comp_scroll();
     feed(&mut e, "\x04");
     assert_eq!(e.win.line, 5);
     feed(&mut e, "\x15\x15");
@@ -575,8 +581,9 @@ fn frame_shows_relative_numbers_status_and_cursor() {
 fn frame_scrolls_vertically() {
     let s: String = (1..=20).map(|i| format!("l{i}\n")).collect();
     let (rows, cursor, _) = snapshot(&s, "10j", 20, 4);
-    assert_eq!(rows[..3], [" 2 l9", " 1 l10", "11 l11"]);
-    assert_eq!(cursor, (3, 2));
+    // A jump far from the window puts the cursor line in the middle (`scroll_cursor_halfway`; Neovim: `w0` is 10).
+    assert_eq!(rows[..3], [" 1 l10", "11 l11", " 1 l12"]);
+    assert_eq!(cursor, (3, 1));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -601,7 +608,7 @@ fn frame_renders_wide_chars_tabs_and_controls() {
     let (rows, cursor, _) = snapshot("日本語abc", ":set nowrap\nll", 6, 2);
     assert_eq!((rows[0].as_str(), cursor), ("1 本語", (4, 0)));
     let (rows, cursor, _) = snapshot("日本語abc", ":set nowrap\nlll", 6, 2);
-    assert_eq!((rows[0].as_str(), cursor), ("1  語a", (5, 0)));
+    assert_eq!((rows[0].as_str(), cursor), ("1 語ab", (4, 0)));
     // Combining marks take no cell.
     assert_eq!(snapshot("e\u{301}x", "", 20, 2).0[0], "1 e\u{301}x");
     assert_eq!(snapshot("e\u{301}x", "ll", 20, 2).1, (3, 0));
@@ -801,7 +808,7 @@ fn scroll_lines_and_pages() {
     feed(&mut e, "\x06");
     assert_eq!((top(&mut e), e.win.line), ("8".into(), 8));
     feed(&mut e, "\x02");
-    assert_eq!((top(&mut e), e.win.line), ("4".into(), 8));
+    assert_eq!((top(&mut e), e.win.line), ("4".into(), 9));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -946,7 +953,8 @@ fn frame_wraps_long_lines() {
     // Cursor at the end of a full row stays on screen.
     assert_eq!(snapshot("abcd", "A", 6, 3).1, (5, 0));
     // nowrap: sideways scroll again.
-    assert_eq!(snapshot("abcdefghij", ":set nowrap\n$", 6, 3).0[0], "1 ghij");
+    // Far off: the cursor goes in the middle (`curs_columns`, recorded in `cases/sidescroll.vim`).
+    assert_eq!(snapshot("abcdefghij", ":set nowrap\n$", 6, 3).0[0], "1 hij");
     assert_eq!(snapshot("abcdefghij", ":set nowrap\n:set wrap\n$", 6, 4).0[2], "  ij");
 }
 
@@ -979,10 +987,11 @@ fn wrap_screen_rows_motions_and_scroll() {
     assert_eq!(pos(&w(s, "L", 8)).0, 3);
     assert_eq!(pos(&w(s, "L", 7)).0, 2);
     assert_eq!(pos(&w(s, "M", 8)).0, 1);
-    // Ctrl-D moves half a screen of rows (3 here).
-    assert_eq!(pos(&w(s, "\x04", 7)).0, 1);
-    assert_eq!(pos(&w(s, "\x04\x04", 7)).0, 3);
-    assert_eq!(pos(&w(s, "G\x15", 7)).0, 2);
+    // Ctrl-D (`pagescroll`): the window scrolls half a screen of rows without showing more of the end of the text, the line
+    // that is partly shown goes too, and the cursor moves as many rows as were asked.
+    for (keys, line) in [("\x04", 2), ("\x04\x04", 4), ("G\x15", 2)] {
+        assert_eq!(pos(&w(s, keys, 7)).0, line, "{keys:?}");
+    }
     // A cursor line taller than the screen scrolls inside itself.
     let mut e = w("abcdefghijklmnop", "$", 3);
     assert_eq!(screen(&e.frame(6, 3))[..2], ["  ijkl", "  mnop"]);
@@ -1148,7 +1157,7 @@ fn cursor_line_is_padded_and_drawn_on_its_background() {
     assert_eq!(out.matches("\x1b[38;5;214m").count(), 1);
     assert_eq!(out.matches("\x1b[38;5;243m").count(), 2);
     let mut e = run(&"x\n".repeat(10), "8j");
-    assert_eq!(e.frame(10, 4).cursor_line, Some(2..3));
+    assert_eq!(e.frame(10, 4).cursor_line, Some(1..2));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1470,7 +1479,8 @@ fn screen_line_motions_and_scrolling() {
     let mut e = ed(&lines(20));
     let top = |e: &mut Editor| screen(&e.frame(10, 6))[0].clone();
     feed(&mut e, "10G");
-    assert_eq!(top(&mut e), " 4 l6");
+    // A far jump centres the cursor line (Neovim: `w0` is 8).
+    assert_eq!(top(&mut e), " 2 l8");
     feed(&mut e, "zt");
     assert_eq!(top(&mut e), "10 l10");
     feed(&mut e, "zz");
@@ -1764,7 +1774,7 @@ fn the_defaults_are_neovims() {
     use super::options::{Options, WinOpts};
     let mut e = ed("\tx\ny");
     let defaults = Options::default();
-    let win = WinOpts::load(&defaults, None);
+    let win = WinOpts::load(&defaults, None, None);
     (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
     let f = e.frame(20, 4);
     assert_eq!(screen(&f)[..3], ["        x", "y", "[ /nonexistent/rim-te]"]);
@@ -2098,9 +2108,9 @@ fn segments_fast_path_matches_the_generic_one() {
     use super::{graphemes::Tabs, layout::segments};
     // Same rows with and without the ASCII fast path (a trailing non-ASCII char forces the generic one).
     for (line, w) in [("", 4), ("abc", 4), ("abcd", 4), ("abcde", 4), ("abcdefgh", 4), ("abcdefghi", 1), ("abc", usize::MAX)] {
-        let fast = segments(line, w, Tabs::every(4));
+        let fast = segments(line, w.into(), Tabs::every(4));
         let padded = format!("{line}é");
-        let slow = segments(&padded, w, Tabs::every(4));
+        let slow = segments(&padded, w.into(), Tabs::every(4));
         let strip = |v: &[(usize, &str)]| v.iter().map(|&(i, s)| (i, s.trim_end_matches('é').to_string())).collect::<Vec<_>>();
         let mut want = strip(&slow);
         if want.last().is_some_and(|(_, s)| s.is_empty()) && want.len() > 1 {
@@ -2147,14 +2157,14 @@ fn segments_fast_path_matches_the_generic_one() {
             })
             .collect();
         let (w, ts) = ([1, 2, 3, 7, 20, 100, usize::MAX][next(7) as usize], 1 + next(8) as usize);
-        let got: Vec<_> = segments(&line, w, Tabs::every(ts)).into_iter().map(|(i, s)| (i, s.to_string())).collect();
+        let got: Vec<_> = segments(&line, w.into(), Tabs::every(ts)).into_iter().map(|(i, s)| (i, s.to_string())).collect();
         assert_eq!(got, naive(&line, w, ts), "{line:?} w={w} ts={ts}");
     }
     // A Tab goes to the next stop: after `a` it takes 3 cells and ends the row.
-    assert_eq!(segments("a\tb", 4, Tabs::every(4)), [(0, "a\t"), (2, "b")]);
+    assert_eq!(segments("a\tb", 4.into(), Tabs::every(4)), [(0, "a\t"), (2, "b")]);
     // One that does not fit is in both rows; a wide char at the edge leaves a filler and is in both too.
-    assert_eq!(segments("abc\td", 4, Tabs::every(8)), [(0, "abc\t"), (3, "\t"), (4, "d")]);
-    assert_eq!(segments("ab\u{65e5}", 3, Tabs::every(4)), [(0, "ab\u{65e5}"), (2, "\u{65e5}")]);
+    assert_eq!(segments("abc\td", 4.into(), Tabs::every(8)), [(0, "abc\t"), (3, "\t"), (4, "d")]);
+    assert_eq!(segments("ab\u{65e5}", 3.into(), Tabs::every(4)), [(0, "ab\u{65e5}"), (2, "\u{65e5}")]);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2179,7 +2189,7 @@ fn layout_kept_across_edits_matches_a_fresh_one() {
         let mut layout = Layout::default();
         for _ in 0..6 {
             // Lay out part of the line, as a frame would, then edit it.
-            let (l, rows) = layout.sync(&line, &Text::new(), 0, w, Tabs::every(ts));
+            let (l, rows) = layout.sync(&line, &Text::new(), 0, w.into(), Tabs::every(ts));
             assert_eq!(l, line);
             match next(3) {
                 0 => rows.ensure(l, next(8) as usize),
@@ -2193,10 +2203,10 @@ fn layout_kept_across_edits_matches_a_fresh_one() {
                 line.insert(at, alphabet[next(8) as usize]);
             }
         }
-        let (l, rows) = layout.sync(&line, &Text::new(), 0, w, Tabs::every(ts));
+        let (l, rows) = layout.sync(&line, &Text::new(), 0, w.into(), Tabs::every(ts));
         rows.extend(l, |_| false);
         let got: Vec<_> = (0..rows.len()).map(|k| rows.row(l, k)).collect();
-        assert_eq!(got, segments(&line, w, Tabs::every(ts)), "{line:?} w={w} ts={ts}");
+        assert_eq!(got, segments(&line, w.into(), Tabs::every(ts)), "{line:?} w={w} ts={ts}");
     }
 }
 
@@ -2702,13 +2712,14 @@ fn windows_split_move_and_close() {
             "1 one",
             "2 two",
             "[ /nonexistent/rim-te]",
+            "3 zero",
             "2 one",
             "1 two",
-            "4 three",
             " /nonexistent/rim-te",
             "",
         ]
     );
+    // A window that is not the current one keeps its top line (`mark_adjust` moves it), the cursor line may be out of it.
     assert_eq!(f.cursor, (5, 0));
     feed(&mut e, "\x17j");
     assert_eq!((e.win.id, pos(&e)), (1000, (3, 0)));
@@ -2717,7 +2728,8 @@ fn windows_split_move_and_close() {
     feed(&mut e, ":vs\n");
     assert_eq!(e.window_ids(), [1002, 1001, 1000]);
     let f = e.frame(21, 7);
-    assert_eq!(screen(&f)[..3], ["1 zero    │1 zero", "1 one     │1 one", "[ /nonexist]│ /nonexist"]);
+    // Recorded with Neovim (`lines=7`): the windows of the top row have 3 rows, the bottom one 1.
+    assert_eq!(screen(&f)[..3], ["1 zero    │1 zero", "1 one     │1 one", "2 two     │2 two"]);
     assert_eq!(f.cursor_cols, 0..10);
     feed(&mut e, "\x17l");
     assert_eq!(e.win.id, 1001);
@@ -3066,10 +3078,15 @@ fn messagesopt_sets_history_and_prompt() {
 fn laststatus_showmode_and_showcmd() {
     let mut e = run("a\nb\nc", ":sp\n");
     let rows = screen(&e.frame(30, 8));
-    assert!(rows[2].starts_with("[ /nonexistent") && rows[7].is_empty(), "{rows:?}");
+    // Recorded with Neovim (`lines=8 ls=1`, `:sp`): the new window has 3 rows, the old one 2.
+    assert!(rows[3].starts_with("[ /nonexistent") && rows[7].is_empty(), "{rows:?}");
     feed(&mut e, ":set ls=0\n");
-    assert_eq!(screen(&e.frame(30, 8))[..7].iter().filter(|r| r.contains("nonexistent")).count(), 0);
-    feed(&mut e, "2d");
+    // 'laststatus' 0: only the window at the bottom has no status row (`last_status_rec`).
+    let rows = screen(&e.frame(30, 8));
+    assert_eq!(rows[..7].iter().filter(|r| r.contains("nonexistent")).count(), 1, "{rows:?}");
+    assert!(!rows[6].contains("nonexistent"), "{rows:?}");
+    // The ruler is in the message row for the window without a status row.
+    feed(&mut e, "\x17j2d");
     let last = screen(&e.frame(40, 4)).pop().unwrap();
     assert!(last.contains("2d") && last.ends_with("Ln 1, Col 1"), "{last}");
     feed(&mut e, "\x1bvj");
@@ -3473,6 +3490,7 @@ fn start_with_no_file_or_stdin() {
 #[test]
 fn command_line_window_opens_with_the_history_and_the_typed_line() {
     let mut e = ed("a\nb");
+    e.set_size(20, 10);
     feed(&mut e, ":set cwh=3\n:foo\n:set nu\n:ab\x06");
     assert_eq!((&e.mode, e.cmdwin.is_some(), e.window_ids().len()), (&Mode::Normal, true, 2));
     assert_eq!((text(&e).as_str(), e.win.line, e.buf.name().as_str(), e.buf.is_dirty()), ("set cwh=3\nfoo\nset nu\nab", 3, "[Command Line]", false));
@@ -3572,7 +3590,7 @@ fn windows_resize_with_keys_and_commands() {
     e.buf.opts.winwidth = 1;
     let sizes = |e: &mut Editor, w: usize| {
         e.frame(w, 21);
-        e.win_rects().iter().map(|(_, r)| (r.w, r.h)).collect::<Vec<_>>()
+        e.frame_rects().iter().map(|(_, r)| (r.w, r.h)).collect::<Vec<_>>()
     };
     feed(&mut e, ":sp\n");
     assert_eq!(sizes(&mut e, 30), [(30, 10), (30, 10)]);
@@ -3597,7 +3615,7 @@ fn windows_resize_with_keys_and_commands() {
     assert_eq!(e.msg(), "Invalid argument: x");
     // A split or a close evens the sizes out again.
     feed(&mut e, ":sp\n");
-    assert_eq!(sizes(&mut e, 30).iter().map(|s| s.1).collect::<Vec<_>>(), [6, 6, 8]);
+    assert_eq!(sizes(&mut e, 30).iter().map(|s| s.1).collect::<Vec<_>>(), [7, 7, 6]);
     feed(&mut e, "\x17c");
     assert_eq!(sizes(&mut e, 30), [(30, 10), (30, 10)]);
     // Widths: `:vsplit` in the top window, then `Ctrl+W >`, `<`, `|` and `:vertical resize`.
@@ -3623,6 +3641,7 @@ fn windows_resize_with_keys_and_commands() {
 #[test]
 fn winfixheight_winfixwidth_and_cmdwinheight_resize_open_windows() {
     let mut e = ed(&lines(30));
+    e.set_size(30, 21);
     let heights = |e: &mut Editor| {
         e.frame(30, 21);
         e.win_rects().iter().map(|(_, r)| r.h).collect::<Vec<_>>()
@@ -3642,14 +3661,15 @@ fn winfixheight_winfixwidth_and_cmdwinheight_resize_open_windows() {
     heights(&mut e);
     feed(&mut e, ":set wfw\n:set wfw?\n");
     assert_eq!(e.msg(), "  winfixwidth");
-    // `:set cwh=N` changes the height of an open command-line window.
+    // `'cmdwinheight'` is the height of a command-line window when it opens; setting it later changes nothing (`win_split(p_cwh)`).
     let mut e = ed("a");
+    e.set_size(30, 21);
     feed(&mut e, "q:");
     heights(&mut e);
     assert_eq!(e.win_rects().last().map(|(_, r)| r.h), Some(8));
     feed(&mut e, ":set cwh=3\n");
     heights(&mut e);
-    assert_eq!(e.win_rects().last().map(|(_, r)| r.h), Some(4));
+    assert_eq!(e.win_rects().last().map(|(_, r)| r.h), Some(8));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -3942,7 +3962,7 @@ fn completion_sources() {
     assert!(cand(&e, "e $HOME/").is_some_and(|c| !c.1.is_empty() && c.1.iter().all(|i| i.starts_with("$HOME/"))));
     assert!(cand(&e, "e ~/").is_some_and(|c| !c.1.is_empty() && c.1.iter().all(|i| i.starts_with("~/"))));
     // Options: names, `no` and `inv` forms, values, and the part after a comma.
-    assert_eq!(cand(&e, "set nu").map(|c| c.1), Some(v(&["number"])));
+    assert_eq!(cand(&e, "set nu").map(|c| c.1), Some(v(&["number", "numberwidth"])));
     assert!(cand(&e, "set nonu").unwrap().1 == v(&["nonumber"]) && cand(&e, "set invw").unwrap().1.contains(&"invwrap".to_string()));
     assert_eq!(cand(&e, "set bg="), Some((7, v(&["dark", "light"]))));
     assert_eq!(cand(&e, "set wim=lo").map(|c| c.1), Some(v(&["longest", "longest:full"])));
@@ -4193,7 +4213,7 @@ fn equalalways_winheight_winwidth_and_the_least_sizes() {
     let narrow = |e: &mut Editor| e.buf.opts.winwidth = 1;
     let sizes = |e: &mut Editor, w: usize| {
         e.frame(w, 21);
-        e.win_rects().iter().map(|(_, r)| (r.w, r.h)).collect::<Vec<_>>()
+        e.frame_rects().iter().map(|(_, r)| (r.w, r.h)).collect::<Vec<_>>()
     };
     // `noequalalways`: a split takes half of the window it splits, the others keep their size.
     let mut e = ed(&lines(30));
@@ -4216,13 +4236,13 @@ fn equalalways_winheight_winwidth_and_the_least_sizes() {
     feed(&mut e, "\x17c");
     assert_eq!(sizes(&mut e, 31), [(15, 20), (15, 20)]);
     feed(&mut e, ":set ea\n:vs\n");
-    assert_eq!(sizes(&mut e, 31).iter().map(|s| s.0).collect::<Vec<_>>(), [9, 9, 11]);
+    assert_eq!(sizes(&mut e, 31).iter().map(|s| s.0).collect::<Vec<_>>(), [10, 10, 9]);
     // `winheight` and `winwidth` grow the window that is entered when others can give.
     let mut e = ed(&lines(30));
     sizes(&mut e, 40);
     feed(&mut e, ":set wh=12\n:sp\n:sp\n");
-    // The window a split enters gets its 12 rows and the status row; the others give.
-    assert_eq!(sizes(&mut e, 40), [(40, 13), (40, 2), (40, 5)]);
+    // The window a split enters gets its 12 rows and the status row; the others give (recorded with Neovim: [13, 4, 3]).
+    assert_eq!(sizes(&mut e, 40), [(40, 13), (40, 4), (40, 3)]);
     feed(&mut e, "\x17j");
     assert_eq!(sizes(&mut e, 40)[1].1, 13, "12 rows and the status row");
     feed(&mut e, "\x17j");
@@ -4240,7 +4260,8 @@ fn equalalways_winheight_winwidth_and_the_least_sizes() {
     feed(&mut e, ":set wh=3 wmh=3\n:sp\n\x17_");
     assert_eq!(sizes(&mut e, 31), [(31, 16), (31, 4)]);
     feed(&mut e, ":set wmh=1 wiw=5 wmw=5\n:vs\n\x17|");
-    assert_eq!(sizes(&mut e, 31)[..2], [(25, 10), (5, 10)], "a split evens the heights out again");
+    // Neovim: a vertical split evens only the widths out, the heights stay (recorded: [[25,16],[5,16],[31,4]]).
+    assert_eq!(sizes(&mut e, 31)[..2], [(25, 16), (5, 16)]);
     feed(&mut e, ":set wh=0\n");
     assert_eq!(e.msg(), "E487: Argument must be positive: wh=0");
 }
@@ -4338,11 +4359,13 @@ fn mouse_clicks_drags_wheel_and_windows() {
     assert_eq!(e.msg(), "E474: Invalid argument: mousescroll=bad");
     // Windows: a click in another window enters it; the wheel scrolls the one under it.
     let mut e = ed(&lines(30));
+    e.set_size(31, 8);
     feed(&mut e, ":vs\n");
     e.frame(31, 8);
     assert_eq!(e.window_ids().len(), 2);
     let other = e.window_ids()[1];
-    click(&mut e, 20, 2, 0);
+    // The window entered has 'winwidth' columns (20): the other one starts at column 21.
+    click(&mut e, 25, 2, 0);
     assert_eq!((e.win.id, pos(&e).0), (other, 2));
     let first = e.window_ids()[0];
     e.mouse(ev(K::ScrollDown, 3, 2), t0);
@@ -4415,7 +4438,8 @@ fn winheight_applies_to_every_way_of_entering_a_window() {
     let mut e = ed(&lines(30));
     heights(&mut e);
     feed(&mut e, ":sp\n:sp\n:set wh=12\n");
-    assert_eq!(heights(&mut e), [6, 6, 8]);
+    // Recorded with Neovim (20 rows): the window that is current is made 12 rows high now, the others give what they can.
+    assert_eq!(heights(&mut e), [13, 2, 5]);
     // `:q` leaves the window: the one entered gets its rows.
     feed(&mut e, ":q\n");
     assert!(heights(&mut e)[0] >= 13 || heights(&mut e).len() == 2);
@@ -5982,11 +6006,175 @@ fn grapheme_scan_cost() {
             let start = Instant::now();
             let mut cells = 0usize;
             for _ in 0..20 {
-                cells += graphemes::cells(t, 0, 0, graphemes::Tabs::every(8), usize::MAX, usize::MAX).map(|c| c.cells).sum::<usize>();
+                cells += graphemes::cells(t, 0, 0, graphemes::Tabs::every(8), graphemes::Wrap::NONE, usize::MAX).map(|c| c.cells).sum::<usize>();
             }
             std::hint::black_box(cells);
             best = best.min(start.elapsed().as_nanos() as f64 / (20 * t.chars().count()) as f64);
         }
         println!("{name}: {best:.2} ns per char");
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_size_of_the_terminal_is_known_before_the_first_frame() {
+    // The init file runs in a window of the real size: `50G` puts the cursor line in the middle of it.
+    let mut e = ed(&lines(100));
+    e.set_size(40, 12);
+    feed(&mut e, "50G");
+    e.update_topline();
+    assert_eq!(e.win.top, 44);
+    let f = e.frame(40, 12);
+    assert_eq!(e.win.top, 44);
+    drop(f);
+}
+
+
+
+#[cfg_attr(miri, ignore = "safe editor logic")]
+#[test]
+fn horizontal_wheel_shift_wheel_and_scroll_options() {
+    use crossterm::event::{MouseEvent, MouseEventKind as K};
+    let t0 = std::time::Instant::now();
+    let wheel = |e: &mut Editor, kind, mods| e.mouse(MouseEvent { kind, column: 5, row: 2, modifiers: mods }, t0);
+    // A window that does not wrap: the wheel to the right scrolls `mousescroll` hor columns, Shift a whole window width.
+    let mut e = ed(&"x".repeat(200));
+    e.frame(30, 8);
+    feed(&mut e, ":set nowrap nonumber\n");
+    e.frame(30, 8);
+    wheel(&mut e, K::ScrollRight, KeyModifiers::NONE);
+    assert_eq!(e.win.left, 6);
+    wheel(&mut e, K::ScrollRight, KeyModifiers::SHIFT);
+    // `w_view_width`: the whole width of the window, the number column too.
+    assert_eq!(e.win.left, 6 + 30);
+    wheel(&mut e, K::ScrollLeft, KeyModifiers::NONE);
+    assert_eq!(e.win.left, 30);
+    // `zh`/`zl` keep the cursor in what is shown; `zs`/`ze` put it at the edges.
+    // The keys run one after the other: the window is not redrawn between them, so `zl` goes on from the column it had.
+    feed(&mut e, "0zl");
+    assert_eq!(e.win.left, 31);
+    // Shift+wheel in Normal mode is a page (`pagescroll`), Ctrl the same.
+    let mut e = ed(&lines(100));
+    e.frame(30, 12);
+    wheel(&mut e, K::ScrollDown, KeyModifiers::SHIFT);
+    assert!(e.win.top >= 9, "a page, got {}", e.win.top);
+    // 'window' and 'scroll' are what `CTRL-F` and `CTRL-D` use.
+    let mut e = ed(&lines(100));
+    e.frame(30, 12);
+    feed(&mut e, ":set scroll=2\n\x04");
+    assert_eq!(e.win.line, 2);
+    feed(&mut e, ":set window=5\n\x06");
+    assert_eq!(e.win.top, 2 + 3);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn cpo_n_wrapped_rows_start_under_the_number() {
+    let mut e = ed("abcdefghijklmnopqrstuvwxyz\nxy");
+    feed(&mut e, ":set number numberwidth=2 cpoptions+=n\n");
+    let f = e.frame(9, 6);
+    // `win_col_off2`: the first row has the text width, the rows after it the whole window.
+    assert_eq!(screen(&f)[..5], ["1 abcdefg", "hijklmnop", "qrstuvwxy", "z", "1 xy"]);
+    // `p` is the 16th cell: the 9th of the second row, which has no number column.
+    feed(&mut e, "15l");
+    let f = e.frame(9, 6);
+    assert_eq!(f.cursor, (8, 1));
+    // `gj` adds `width2` to the column wanted (`nv_screengo`): it is a column of the whole line, so on the screen it moves
+    // right by the width of the number column.
+    feed(&mut e, "0gj");
+    assert_eq!(pos(&e), (0, 9));
+    feed(&mut e, "gj");
+    assert_eq!(pos(&e), (0, 18));
+    feed(&mut e, "gkgk");
+    assert_eq!(pos(&e), (0, 0));
+    // Without 'cpoptions' `n` every row has the text width.
+    feed(&mut e, ":set cpoptions-=n\n");
+    let f = e.frame(9, 6);
+    assert_eq!(screen(&f)[..3], ["1 abcdefg", "  hijklmn", "  opqrstu"]);
+}
+
+#[test]
+fn wrap_rows_and_borders() {
+    use super::graphemes::Wrap;
+    let w = Wrap::new(7, 9);
+    assert_eq!([w.row_of(0), w.row_of(6), w.row_of(7), w.row_of(15), w.row_of(16)], [0, 0, 1, 1, 2]);
+    assert_eq!([w.row_start(0), w.row_start(1), w.row_start(2)], [0, 7, 16]);
+    assert_eq!([w.at_border(5), w.at_border(6), w.at_border(7), w.at_border(15), w.at_border(16)], [false, true, false, true, false]);
+    assert!(!Wrap::NONE.at_border(usize::MAX - 1) && Wrap::NONE.is_none());
+    assert_eq!((w.row_width(0), w.row_width(3)), (7, 9));
+    assert_eq!(Wrap::from(4), Wrap::new(4, 4));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_fixed_height_window_split_with_laststatus_1_leaves_a_row_unused() {
+    let mut e = ed("a\nb");
+    feed(&mut e, ":set laststatus=1 winfixheight\n");
+    e.frame(80, 24);
+    feed(&mut e, ":new\n");
+    e.frame(80, 24);
+    // Recorded with Neovim (`lines=24 ls=1`, `:set wfh`, `:new`): 11 and 9 text rows, the status rows, and a row left over.
+    let text = |e: &Editor| e.win_rects().iter().map(|(_, r)| r.h - 1).collect::<Vec<_>>();
+    let heights: Vec<usize> = text(&e);
+    assert_eq!(heights, [11, 9]);
+    // Closing the new window keeps the row unused: the window is 22 rows high and the top frame 23.
+    feed(&mut e, ":close\n");
+    e.frame(80, 24);
+    assert_eq!(text(&e), [22]);
+    // A height that is not the one of the top frame is made of its rows (`frame_new_height` with `set_ch`): the command line gets one.
+    feed(&mut e, ":resize 22\n");
+    e.frame(80, 24);
+    assert_eq!((text(&e), e.buf.opts.cmdheight), (vec![22], 2));
+    feed(&mut e, ":resize 23\n");
+    e.frame(80, 24);
+    assert_eq!((text(&e), e.buf.opts.cmdheight), (vec![23], 1));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn laststatus_without_room_keeps_the_layout() {
+    let mut e = ed("a\nb");
+    feed(&mut e, ":set laststatus=0 winminheight=0\n");
+    e.frame(80, 8);
+    feed(&mut e, ":resize 3\n");
+    e.frame(80, 8);
+    feed(&mut e, ":sp\n");
+    e.frame(80, 8);
+    let text = |e: &Editor| e.win_rects().iter().map(|(_, r)| r.h - 1).collect::<Vec<_>>();
+    assert_eq!(text(&e), [1, 1]);
+    // Neovim: `E36: Not enough room` for the status row of the bottom window, which keeps its size.
+    feed(&mut e, ":set laststatus=2\n");
+    assert_eq!(text(&e), [1, 1]);
+    // Closing a window gives the other the rows: its text and its status row.
+    feed(&mut e, ":close\n");
+    e.frame(80, 8);
+    assert_eq!(text(&e), [2]);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn laststatus_3_draws_separators_and_one_status_line() {
+    let mut e = ed("a\nb");
+    feed(&mut e, ":set laststatus=3\n:sp\n");
+    let rows = screen(&e.frame(60, 8));
+    // Two windows: the one above has a horizontal separator instead of its status row, the one below none, and the single status
+    // line of the current window is the last row of the windows (`global_stl_height`), with the ruler in it.
+    assert!(rows[3].chars().all(|c| c == '─') && rows[3].chars().count() == 60, "{rows:?}");
+    assert!(rows[6].contains("nonexistent") && rows[6].contains("Ln 1, Col 1"), "{rows:?}");
+    assert_eq!(rows.iter().filter(|r| r.contains("nonexistent")).count(), 1, "{rows:?}");
+    assert!(!rows[7].contains("Ln 1, Col 1"), "{rows:?}");
+    // Side by side: the vertical separator covers the text rows only and the global line is below both.
+    feed(&mut e, ":only\n:vs\n");
+    let rows = screen(&e.frame(60, 8));
+    assert!(rows[..6].iter().all(|r| r.contains('│')), "{rows:?}");
+    assert!(!rows[6].contains('│') && rows[6].contains("nonexistent"), "{rows:?}");
+    // The separators that meet get a joining character.
+    feed(&mut e, ":wincmd l\n:sp\n");
+    let rows = screen(&e.frame(60, 8));
+    assert!(rows.iter().any(|r| r.contains('┤') || r.contains('├')), "{rows:?}");
+    // `:set laststatus=2` goes back to a status row for each window.
+    feed(&mut e, ":set laststatus=2\n");
+    let rows = screen(&e.frame(60, 8));
+    assert!(rows.iter().filter(|r| r.contains("nonexistent")).count() >= 2, "{rows:?}");
+    assert!(!rows.iter().any(|r| r.contains('─')), "{rows:?}");
 }

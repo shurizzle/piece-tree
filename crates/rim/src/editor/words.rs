@@ -182,24 +182,24 @@ impl Editor {
         (p, true)
     }
 
-    /// `bckend_word(count, bigword, eol)`: `ge` and `gE`.
-    pub(super) fn bckend_word(&self, from: Pos, count: usize, big: bool, eol: bool) -> (Pos, bool) {
+    /// `bckend_word(count, bigword, eol)`: `ge` and `gE`. The last value is whether it ran to its end: only then it calls `adjust_skipcol`.
+    pub(super) fn bckend_word(&self, from: Pos, count: usize, big: bool, eol: bool) -> (Pos, bool, bool) {
         let mut p = from;
         for _ in 0..count {
             let sclass = self.cls(p, big);
             let i = self.dec_cur(&mut p);
             if i == -1 {
-                return (p, false);
+                return (p, false, false);
             }
             if eol && i == 1 {
-                return (p, true);
+                return (p, true, false);
             }
             // Before the start of the word.
             if sclass != 0 {
                 while self.cls(p, big) == sclass {
                     let i = self.dec_cur(&mut p);
                     if i == -1 || (eol && i == 1) {
-                        return (p, true);
+                        return (p, true, false);
                     }
                 }
             }
@@ -210,10 +210,10 @@ impl Editor {
                 }
                 let i = self.dec_cur(&mut p);
                 if i == -1 || (eol && i == 1) {
-                    return (p, true);
+                    return (p, true, false);
                 }
             }
         }
-        (p, true)
+        (p, true, true)
     }
 }

@@ -60,13 +60,12 @@ impl Editor {
         for o in [&mut w.opts, &mut w.all_opts] {
             (o.winfixheight, o.winfixwidth) = (false, false);
         }
-        // The status row is part of the height, when windows have one.
-        // shortcut: the height stays what it was at opening, when windows can be resized
-        w.fixed_h = Some(self.buf.opts.cmdwinheight + usize::from(self.buf.opts.laststatus != 0));
         self.windows.push(w);
         let split = self.split.clone();
         self.split = Split::col(vec![split.clone(), Split::Win(win)]);
         self.cmdwin = Some(CmdWin { kind, prev_win, win, buf, split });
+        // `win_split(p_cwh, WSP_BOT)`: 'cmdwinheight' rows at the bottom of the screen.
+        self.win_set_size(win, false, self.buf.opts.cmdwinheight);
         self.win_enter(win);
         let col = graphemes::col_of(typed, pos.min(typed.len()));
         (self.win.line, self.win.col) = (self.line_count() - 1, col);

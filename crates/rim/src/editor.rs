@@ -37,6 +37,8 @@ mod substitute;
 mod syntax;
 mod undo;
 mod wild;
+mod frames;
+mod topline;
 mod wordclass;
 mod words;
 mod windows;
@@ -78,6 +80,13 @@ const G_DOWN: char = parse::g_key('j');
 const G_END_BACK: char = parse::g_key('e');
 const G_END_BACK_BIG: char = parse::g_key('E');
 const G_UP: char = parse::g_key('k');
+const G_HOME: char = parse::g_key('0');
+const G_CARET: char = parse::g_key('^');
+const G_MID: char = parse::g_key('m');
+const G_MIDDLE: char = parse::g_key('M');
+const G_DOLLAR: char = parse::g_key('$');
+const G_UNDER: char = parse::g_key('_');
+const G_END: char = parse::g_key('\x7f');
 const G_SUBST: char = parse::g_key('&');
 const G_VISUAL: char = parse::g_key('v');
 const G_INSERT: char = parse::g_key('i');
@@ -294,6 +303,29 @@ pub struct Editor {
     saves: Vec<buffers::Saving>,
     /// Window area and cursor cell of the last frame, for `Ctrl+W hjkl`.
     screen: windows::Rect,
+    /// `Rows`: the lines of the terminal; the windows have what 'cmdheight' leaves.
+    term_rows: usize,
+    /// `min_set_ch`: the 'cmdheight' that was set, the least a window layout gives the command line back to.
+    min_set_ch: usize,
+    /// `bckend_word` (`ge`) returned before its end: `move_to` does not call `adjust_skipcol`.
+    ge_early: bool,
+    /// `topframe->fr_height`: the height the top frame has (0: the area). It is not always the area nor the rows the frames use: the
+    /// frames can sum to less (`win_split_ins` of a single window with 'winfixheight' that gets its status row takes the status row off
+    /// twice: a row stays unused) and the frame can be higher than the screen (`frame_setheight` adds the rows between the last window
+    /// and the command line to it after they were counted in it). `win_equal` spreads this height.
+    top_h: usize,
+    /// A single window that is lower than the top frame: the rows the frames added up to less than `top_h` when the other windows
+    /// were closed (`frame_flatten` keeps the height of the top frame, the window keeps its own).
+    /// `w_height` less the height of its frame, for the windows that are not as high as their frame: Neovim sets the height of a
+    /// window and of its frame apart (a single window keeps its height when the other windows are closed, the old window of a vertical
+    /// split keeps it when the new one takes the whole frame). A frame that is resized sets its windows right again (`touched`).
+    dh: std::collections::BTreeMap<usize, isize>,
+    /// The windows whose frame a `Frame` operation resized (`frame_new_height` sets the window height from the frame).
+    touched: std::cell::RefCell<Vec<usize>>,
+    /// `win_splitmove` between `winframe_remove` and the end of `win_split_ins`: the top frame is not flattened yet (`FrameCtx::unflat`).
+    unflat_root: bool,
+    /// `need_status` of the `win_split_ins` that is making room for a window (see `FrameCtx::unflat_status`).
+    unflat_status: isize,
     /// Columns of the terminal as the last frame had them (80 before the first): where a message is cut to fit the row.
     cols: usize,
     cursor_cell: (usize, usize),
@@ -309,6 +341,10 @@ pub struct Editor {
     anchor: Pos,
     /// Normal-mode keys typed so far, re-parsed on every key.
     pending: String,
+ /// Depth of `run_keys_as`: the keys come from `exec_normal`, not from the terminal.
+ exec_normal: usize,
+ /// 'smoothscroll', which a page scroll turns on while it scrolls (`scroll_with_sms`); no option of it exists.
+ sms: bool,
     regs: Registers,
     /// Register named by the current command's `"x` prefix.
     cur_reg: Option<char>,
@@ -336,6 +372,8 @@ pub struct Editor {
     /// The edit is the text of a charwise `op_delete`: over line breaks it is `del_lines` of the lines between and a `do_join` of
     /// the last one, never `deleted_lines_mark` of whole lines (the marks of the first line stay).
     marks_chardel: bool,
+    /// `del_bytes(.., fixpos)` is running.
+    del_fixpos: bool,
     /// The last printable key of an Insert mode was one typed in a row: Neovim changes such a batch in one call.
     ins_batch: bool,
     /// `Insstart`: where the Insert mode began (typed text goes after it).
@@ -444,6 +482,12 @@ pub struct Editor {
     insert_pending: Option<char>,
     /// `Ctrl+O` in Insert mode: one Normal command runs, then Insert resumes; the cursor before it.
     insert_one: Option<Pos>,
+    /// The key being handled is `<Left>` or `<Right>`, which 'whichwrap' lists apart from `h` and `l`.
+    arrow_key: bool,
+    /// `old_col` of `normal_cmd`: `w_curswant` when the command began, which `do_pending_operator` goes back to after a linewise delete.
+    old_col: usize,
+    /// `CA_NO_ADJ_OP_END`: the motion that runs ends on purpose in column 0 of a later line (`dh` over a line break).
+    no_adj_op_end: bool,
     /// Command-line history of `:` (0), `/`/`?` (1) and `=` (2), oldest first; the entry being shown by
     /// Up/Down and the text typed before the first of them.
     history: [Vec<String>; 3],
@@ -509,6 +553,14 @@ impl Editor {
             next_win: FIRST_WIN_ID,
             saves: Vec::new(),
             screen: windows::Rect { x: 0, y: 0, w: 80, h: 23 },
+            term_rows: 24,
+            min_set_ch: 1,
+            ge_early: false,
+            top_h: 0,
+            dh: std::collections::BTreeMap::new(),
+            touched: std::cell::RefCell::new(Vec::new()),
+            unflat_root: false,
+            unflat_status: 0,
             cols: 80,
             cursor_cell: (0, 0),
             prevwin: None,
@@ -518,6 +570,8 @@ impl Editor {
             mode: Mode::Normal,
             anchor: (0, 0),
             pending: String::new(),
+ exec_normal: 0,
+ sms: false,
             regs: Registers::default(),
             cur_reg: None,
             reg_one: false,
@@ -531,6 +585,7 @@ impl Editor {
             marks_split: false,
             marks_below: false,
             marks_chardel: false,
+            del_fixpos: false,
             ins_batch: false,
             ins_start: None,
             ins_start_orig: None,
@@ -588,6 +643,9 @@ impl Editor {
             change_off: None,
             insert_pending: None,
             insert_one: None,
+            arrow_key: false,
+            old_col: 0,
+            no_adj_op_end: false,
             history: Default::default(),
             hist_at: None,
             wild: None,
@@ -909,7 +967,7 @@ impl Editor {
     /// `update_curswant`: the column wanted is the cursor's virtual column, when the cursor moved since it was taken.
     pub(super) fn update_curswant(&mut self) {
         if self.win.want_set {
-            self.win.want_col = self.cursor_vcols().2;
+            self.win.want_col = self.validate_virtcol();
             self.win.want_set = false;
         }
     }
@@ -970,6 +1028,25 @@ impl Editor {
         }
         if let Some(e) = self.buf.doc.last_edits().last().copied() {
             (self.changed, self.change_off) = (true, Some(e.start));
+            // `changed_common`: the windows keep what an edit does not touch.
+            let first = self.buf.doc.last_edits()[0];
+            let lnum = before.offset_to_line(first.start);
+            let col = graphemes::col_of(&before.line(lnum), first.start - before.line_to_offset(lnum));
+            let xtra = self.buf.doc.text().line_count() as isize - before.line_count() as isize;
+            let after = self.buf.doc.text().clone();
+            // The first line below the lines the edit changed (`lnume` of `changed_lines`): a range that ends at the start of a line does not
+            // reach it.
+            let end = first.start + first.old_len;
+            let end_line = before.offset_to_line(end);
+            let lnume = if end > first.start && end_line < before.line_count() && end == before.line_to_offset(end_line) { end_line } else { end_line + 1 };
+            // Lines removed from the middle of a line (join, charwise delete) and not as whole lines.
+            let joined = first.start != before.line_to_offset(lnum) || first.start + first.old_len != (if lnume < before.line_count() { before.line_to_offset(lnume) } else { before.len() });
+            // `del_bytes` with `fixpos`: the cursor is already left of the deleted text when the change is reported.
+            let at_end = first.new_len == 0 && xtra == 0 && first.start + first.old_len == before.line_to_offset(lnum) + before.line(lnum).len();
+            let bump = self.del_fixpos && at_end && self.win.col > 0 && self.win.line == lnum;
+            self.win.col -= usize::from(bump);
+            self.changed_common(lnum, lnume, col, xtra, joined, &after);
+            self.win.col += usize::from(bump);
             self.map_marks(&before);
             // `changed_lines`/`changed_bytes`: the change list follows each edit (only the first one of an undo step can start
             // a new entry), so a later edit of the same command does not take the place of an older entry.
@@ -1190,24 +1267,6 @@ impl Editor {
         self.win.jump_idx = jumps.len();
     }
 
-    /// `Ctrl+E`/`Ctrl+Y` (`lines`) and `Ctrl+F`/`Ctrl+B` (pages): scrolls the window `n` lines or
-    /// pages down (`down`) or up; the cursor moves only to stay on screen.
-    fn scroll(&mut self, down: bool, n: usize, pages: bool) {
-        let last = self.line_count() - 1;
-        let step = if pages { n * self.win.rows.saturating_sub(2).max(1) } else { n };
-        self.win.top_sub = 0;
-        self.win.top = if down { (self.win.top + step).min(last) } else { self.win.top.saturating_sub(step) };
-        let so = self.scrolloff();
-        let lo = if self.win.top > 0 { self.win.top + so } else { 0 };
-        let bottom = self.bottom_line();
-        let hi = if bottom < last { bottom.saturating_sub(so) } else { last };
-        let line = self.win.line.clamp(lo.min(hi), hi.max(lo.min(last)));
-        if line != self.win.line {
-            self.win.line = line;
-            self.win.col = self.col_wanted(line);
-        }
-    }
-
     fn store_reg(&mut self, text: String, kind: RegKind, yank: bool) {
         let name = self.cur_reg.take();
         self.regs.store(name, Reg { text, kind }, yank, self.reg_one);
@@ -1232,12 +1291,32 @@ impl Editor {
                 return true;
             }
         }
+        // `nv_mousescroll`: a wheel key is a command of its own.
+        if let KeyCode::F(n @ parse::WHEEL_KEY..=251) = key.code {
+            // A command waiting for its argument (`i`, `z`, `"`) takes the key as it: nothing it knows, so it fails.
+            if self.pending.chars().any(|c| !c.is_ascii_digit()) {
+                self.pending.clear();
+                self.win.want_set = true;
+                self.beep_flush();
+                return true;
+            }
+            self.pending.clear();
+            self.wheel_key(n - parse::WHEEL_KEY);
+            return true;
+        }
+        // `insert_check`: before a key Insert mode makes the top line and the cursor cell valid (not while a count repeats the text).
+        if matches!(self.mode, Mode::Insert) && self.insert_repeat.0 <= 1 {
+            self.update_topline();
+            self.validate_cursor();
+        }
         self.key_typed = !self.replaying && self.macro_depth == 0;
         self.may_sync_undo();
         let win_before = self.win.id;
         let before = mem::discriminant(&self.mode);
         let was_expr = matches!(self.mode, Mode::Expr(_));
         let in_visual = matches!(self.mode, Mode::Visual(_));
+        // `nv_visual` stopping Visual mode (`end_visual_mode`) leaves the column wanted alone.
+        let toggle_off = in_visual && self.pending.is_empty() && matches!(normal_char(key), Some('v' | 'V' | '\x16'));
         let more = self.key_inner(key);
         // `normal_redraw`: the buffer was used when a Normal mode command ended.
         // Neovim reads the clock at every pass of its Normal mode loop (once per key too), which this is; 23 ns against about 1 us
@@ -1246,7 +1325,7 @@ impl Editor {
             self.buf.last_used = undo::now();
         }
         // `nv_esc` and the operators: leaving Visual mode takes the column wanted from the cursor again.
-        if in_visual && !matches!(self.mode, Mode::Visual(_)) {
+        if in_visual && !toggle_off && !matches!(self.mode, Mode::Visual(_)) {
             self.win.want_set = true;
         }
         // The message row now shows the mode or the command line.
@@ -1292,7 +1371,12 @@ impl Editor {
         // A `:` does not: the command line runs with the column the last command left, which `beginline` of an ex command reads.
         let colon = key == KeyEvent::from(KeyCode::Char(':')) && self.pending.is_empty();
         if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && !colon {
-            self.update_curswant();
+            // `exec_normal`: `:normal` and `feedkeys()` run `update_topline_cursor` before each command.
+            if self.exec_normal > 0 && self.pending.is_empty() {
+                self.update_topline_cursor();
+            } else {
+                self.update_curswant();
+            }
         }
         let was_visual = matches!(self.mode, Mode::Visual(_));
         match self.mode {
@@ -1364,6 +1448,11 @@ impl Editor {
         // `r<CR>` replaces the chars by a line break.
         let enter_after_r = key.code == KeyCode::Enter && self.pending.ends_with('r');
         let Some(c) = normal_char(key).or(enter_after_r.then_some('\r')) else { return };
+        self.arrow_key = matches!(key.code, KeyCode::Left | KeyCode::Right);
+        if self.pending.is_empty() {
+            self.old_col = self.win.want_col;
+        }
+        let c = if key.code == KeyCode::End && self.pending.ends_with('g') { parse::G_END_MARK } else { c };
         // `"=`: the expression is typed now, the command that uses its value follows.
         if c == '=' && self.pending.ends_with('"') {
             return self.start_expr(cmdline::ExprFrom::Normal);
@@ -1451,6 +1540,11 @@ impl Editor {
             };
             match op {
                 Some(op) => {
+                    // The jump motions set the previous context mark with an operator too (`setpcmark`).
+                    let moved = to != (self.win.line, self.win.col);
+                    if (moved && (motion::JUMPS.contains(key) || matches!(key, parse::CTRL_HOME_KEY | parse::CTRL_END_KEY))) || matches!(key, 'G' | 'g') {
+                        self.set_jump();
+                    }
                     // `use_reg_one`: these motions send a delete inside a line to `"1` too.
                     self.reg_one = matches!(key, 'n' | 'N' | '%' | '(' | ')' | '{' | '}');
                     let (from, to, kind) = self.exclusive_rule((self.win.line, self.win.col), to, kind);
@@ -1511,8 +1605,14 @@ impl Editor {
             }
             '\x0f' => self.jump_list(true, n),
             '\x09' => self.jump_list(false, n),
-            '\x05' | '\x19' => self.scroll(key == '\x05', n, false),
-            '\x06' | '\x02' => self.scroll(key == '\x06', n, true),
+            '\x05' | '\x19' => self.scroll_redraw(key == '\x05', n),
+            // `nv_page` and `nv_halfpage`
+            '\x06' | '\x02' => {
+                self.pagescroll(key == '\x06', n, false);
+            }
+            '\x04' | '\x15' => {
+                self.pagescroll(key == '\x04', count.unwrap_or(0), true);
+            }
             G_OLDER_CHANGE | G_NEWER_CHANGE => self.change_list(key == G_OLDER_CHANGE, n),
             // `nv_gv_cmd`: no selection (or one past the end of the text) is a beep, with no message.
             // While Visual mode goes on the last area is the one it began with (`b_visual` is set when it ends).
@@ -1574,22 +1674,56 @@ impl Editor {
                     _ => VKind::Block,
                 });
             }
-            '~' if len == 0 => self.beep_flush(),
+            '~' if len == 0 && !self.buf.opts.whichwrap.contains('~') => self.beep_flush(),
             '~' => {
-                // `n_swapchar`.
+                // `n_swapchar`: the chars are swapped one by one, `inc_cursor` after each; at the NUL 'whichwrap' `~` goes on to the
+                // next line.
                 self.u_save_cursor();
-                let end = (self.win.col + n).min(len);
-                let range = self.range((self.win.line, self.win.col), (self.win.line, end), Kind::Exclusive);
-                let s = toggle_case(&self.buf.doc.text().slice(range.clone()));
-                let start = range.start;
-                self.edit_replace(range, &s);
-                // `n_swapchar`: `'[` the first char, `']` the cursor's column less one (the cursor ends on the char after the last one, or
-                // on the last char of the line after `check_cursor`), `'.` the first.
-                let c = if end >= len { len.saturating_sub(1) } else { end };
-                let last = self.mark_off(self.win.line, c.saturating_sub(1));
-                self.set_op_marks(start, last);
-                self.set_dot(start);
-                self.set_col(end);
+                let wrap = self.buf.opts.whichwrap.contains('~');
+                let (mut l, mut c) = (self.win.line, self.win.col);
+                let start = self.offset();
+                // (line, first col, end col) of what is swapped.
+                let mut spans: Vec<(usize, usize, usize)> = Vec::new();
+                for _ in 0..n {
+                    let ll = self.line_chars(l);
+                    if c < ll {
+                        match spans.last_mut() {
+                            Some(s) if s.0 == l && s.2 == c => s.2 = c + 1,
+                            _ => spans.push((l, c, c + 1)),
+                        }
+                        c += 1;
+                    } else if l + 1 < self.line_count() {
+                        (l, c) = (l + 1, 0);
+                    }
+                    if c >= self.line_chars(l) {
+                        if wrap && l + 1 < self.line_count() {
+                            (l, c) = (l + 1, 0);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                // From the last line up, so that the columns of the others stay right.
+                let mut did_change = false;
+                for &(sl, a, b) in spans.iter().rev() {
+                    let range = self.range((sl, a), (sl, b), Kind::Exclusive);
+                    let old = self.buf.doc.text().slice(range.clone()).into_owned();
+                    let s = toggle_case(&old);
+                    did_change |= s != old;
+                    self.edit_replace(range, &s);
+                }
+                // `check_cursor`: the cursor goes back onto the last char of its line.
+                let col = c.min(self.line_chars(l).saturating_sub(1));
+                // `'[` the first char, `']` the cursor's column less one, `'.` the first.
+                if did_change {
+                    // `b_op_end` is the cursor less one byte (not one char).
+                    let at = self.mark_off(l, col);
+                    let last = if at > self.mark_off(l, 0) { at - 1 } else { at };
+                    self.set_op_marks(start, last);
+                    self.set_dot(start);
+                }
+                (self.win.line, self.win.col) = (l, col);
+                self.win.want_set = true;
             }
             'r' => {
                 // Vim refuses when fewer than `count` chars remain.
@@ -1667,15 +1801,8 @@ impl Editor {
                 },
                 r => self.play_macro(r, n),
             },
-            'z' => {
-                self.win.top_sub = 0;
-                match arg() {
-                    'z' => self.win.top = self.win.line.saturating_sub((self.win.rows - 1) / 2),
-                    't' => self.win.top = self.win.line,
-                    'b' => self.win.top = (self.win.line + 1).saturating_sub(self.win.rows),
-                    _ => {}
-                }
-            }
+            // `nv_zet`
+            'z' => self.nv_zet(arg(), count.unwrap_or(0)),
             _ => unreachable!("parse yields only known keys"),
         }
         if matches!(key, 'i' | 'a' | 'I' | 'A' | 'o' | 'O' | 'R' | G_INSERT) {
@@ -1806,7 +1933,7 @@ impl Editor {
     /// line before, at its last char (inclusive), or, when the start is in the indent, takes whole lines.
     fn exclusive_rule(&mut self, from: Pos, to: Pos, kind: Kind) -> (Pos, Pos, Kind) {
         let (a, b) = sorted(from, to);
-        if kind != Kind::Exclusive || b.1 != 0 || b.0 <= a.0 {
+        if mem::take(&mut self.no_adj_op_end) || kind != Kind::Exclusive || b.1 != 0 || b.0 <= a.0 {
             return (from, to, kind);
         }
         // `oap->end_adjusted`: a linewise delete or shift then keeps the cursor where the operator left it.
@@ -1825,7 +1952,9 @@ impl Editor {
     /// `do_pending_operator`: an operator typed in Normal mode. With 'nostartofline' (Neovim's default) a linewise `d`,
     /// `<` or `>` goes back to the column the cursor wanted before it ran (`:d` and `:>` do not).
     fn operate_pending(&mut self, op: char, from: Pos, to: Pos, kind: Kind) {
-        let old_col = self.win.want_col;
+        let old_col = self.old_col;
+        // `do_pending_operator`: `w_set_curswant = true`.
+        self.win.want_set = true;
         let adjusted = mem::take(&mut self.end_adjusted);
         // `do_pending_operator`: the cursor is at the start of the region when the operator runs (what `uh_cursor` is).
         let start = sorted(from, to).0;
@@ -1854,7 +1983,35 @@ impl Editor {
             return;
         }
         let (old_lines, regname) = (self.line_count() as i64, self.cur_reg);
+        if let Some(f) = case_fn(op)
+            && kind == Kind::Exclusive
+            && a == b
+        {
+            // `op_tilde` goes one char back from the end of an exclusive area (`dec`) also when the area is empty: that is the char
+            // under the cursor on the first line, or the end of the line before, so the rest of the cursor line is changed.
+            let end = if b.1 > 0 { (b.0, b.1 - 1) } else if b.0 > 0 { (b.0 - 1, self.line_chars(b.0 - 1)) } else { b };
+            let len = self.line_chars(a.0);
+            let stop = if end.0 == a.0 { (end.1 + 1).min(len) } else { len }.max(a.1);
+            let range = self.range(a, (a.0, stop), Kind::Exclusive);
+            let old = self.buf.doc.text().slice(range.clone()).into_owned();
+            let s = f(&old);
+            let changed = s != old;
+            self.u_save_lines(a.0, a.0);
+            let tick = self.buf.changedtick;
+            let start_off = self.offset_of(a);
+            self.edit_replace(range, &s);
+            self.buf.changedtick = tick + u64::from(changed);
+            self.set_op_marks(start_off, self.mark_off(end.0, end.1));
+            if changed {
+                self.set_dot(start_off);
+            }
+            (self.win.line, self.win.col) = a;
+            self.win.want_set = true;
+            return;
+        }
         let range = self.range(a, b, kind);
+        // The byte column of the start in the line as it is now: a linewise delete leaves that column in the marks.
+        let a_byte = self.line_byte(a.0, a.1.min(self.line_chars(a.0)));
         let (start_off, end_pos_off) = (range.start, self.offset_of(b));
         if let Some(f) = case_fn(op) {
             let s = f(&self.buf.doc.text().slice(range.clone()));
@@ -1897,6 +2054,7 @@ impl Editor {
             if kind != Kind::Inclusive {
                 self.u_save_line(a.0);
             }
+            self.win.want_set = true;
             return;
         }
         // `op_change` calls it first: an empty region yanks nothing, and Insert mode starts all the same.
@@ -1928,6 +2086,8 @@ impl Editor {
                 self.u_clearline();
                 self.win.line = a.0.min(self.line_count() - 1);
                 self.set_col(self.first_non_blank(self.win.line));
+                // `beginline(BL_WHITE | BL_FIX)` ends with `adjust_skipcol`, with the cursor on the first non-blank.
+                self.adjust_skipcol();
             }
             ('c', Kind::Linewise) => {
                 // Autoindent: the first line keeps its indent.
@@ -1967,7 +2127,10 @@ impl Editor {
                         self.u_save_lines(a.0, b.0);
                     }
                     self.marks_chardel = true;
+                    // `del_bytes(.., fixpos)`: a delete up to the end of the line moves the cursor left before it reports the change.
+                    self.del_fixpos = op == 'd' && a.0 == b.0 && !matches!(self.mode, Mode::Visual(_));
                     self.edit_delete(range);
+                    self.del_fixpos = false;
                     self.marks_chardel = false;
                     // Over line breaks: `truncate_line`, `del_lines` of the lines between (when there are any), `del_bytes` and
                     // `do_join` (two); within a line one `del_bytes`.
@@ -2008,8 +2171,13 @@ impl Editor {
                 self.set_op_marks(s, e);
             }
         } else if op == 'd' || op == 'c' {
-            self.put_mark('[', a.0, a.1);
-            self.put_mark(']', a.0, a.1);
+            if kind == Kind::Linewise && op == 'd' {
+                self.buf.marks.insert('[', buffers::Mark { line: a.0, col: a_byte });
+                self.buf.marks.insert(']', buffers::Mark { line: a.0, col: a_byte });
+            } else {
+                self.put_mark('[', a.0, a.1);
+                self.put_mark(']', a.0, a.1);
+            }
             // `del_lines` or `do_join` made the last change: the line after the start of a delete over line breaks.
             if (kind == Kind::Linewise && op == 'd') || (kind != Kind::Linewise && b.0 > a.0) {
                 self.put_mark('.', if kind == Kind::Linewise { a.0 } else { a.0 + 1 }, 0);
@@ -2235,6 +2403,9 @@ impl Editor {
                     off += self.cluster_len((self.win.line, self.win.col));
                 }
                 self.edit_insert(off, &s);
+                // `do_put` moves the cursor past the char before it reports the change, so the change is before the cursor.
+                self.changed_cline_bef_curs();
+                self.clear_botline();
                 (self.win.line, self.win.col) = self.pos_of(off + s.len() - 1);
                 self.win.want_set = true;
                 self.msgmore(s.matches('\n').count() as i64);
@@ -2313,6 +2484,12 @@ impl Editor {
         self.put_off('>', sb);
         self.buf.last_visual = Some((kind, self.mark_at(self.offset_of(self.anchor)), self.mark_at(self.offset())));
         if key.code == KeyCode::Esc {
+            // A command that waits for its argument (`i`, `a`, `"`) takes the Esc as it: it fails and Visual mode goes on.
+            if self.pending.chars().any(|c| !c.is_ascii_digit()) {
+                self.pending.clear();
+                self.beep_flush();
+                return self.finish();
+            }
             self.pending.clear();
             self.mode = Mode::Normal;
             return self.finish();
@@ -2320,6 +2497,11 @@ impl Editor {
         // `r<CR>` in Visual block mode splits the lines.
         let enter_after_r = key.code == KeyCode::Enter && kind == VKind::Block && self.pending.ends_with('r');
         let Some(c) = normal_char(key).or(enter_after_r.then_some('\r')) else { return };
+        self.arrow_key = matches!(key.code, KeyCode::Left | KeyCode::Right);
+        if self.pending.is_empty() {
+            self.old_col = self.win.want_col;
+        }
+        let c = if key.code == KeyCode::End && self.pending.ends_with('g') { parse::G_END_MARK } else { c };
         if self.pending == "\"" {
             if valid_reg(c) {
                 self.pending.push(c);
@@ -2367,7 +2549,7 @@ impl Editor {
             {
                 if matches!(cmd.key, G_NEXT | G_PREV) {
                     self.select_match(None, cmd.key == G_NEXT);
-                } else if cmd.key == G_VISUAL {
+                } else if cmd.key == G_VISUAL || matches!(cmd.key, '\x05' | '\x19' | '\x06' | '\x02' | '\x04' | '\x15' | 'z') {
                     self.normal(cmd);
                 } else if parse::is_motion(cmd.key) {
                     match self.motion(&cmd) {
@@ -2385,15 +2567,26 @@ impl Editor {
     /// empty line takes its line break, like vim.
     fn visual_range(&self, kind: VKind, a: Pos, b: Pos) -> (Pos, Pos, Kind) {
         if kind == VKind::Line {
-            ((a.0, 0), (b.0, 0), Kind::Linewise)
+            // A cursor before the anchor is where the region starts, column and all (`oap->start`): `Vky` leaves it there, `Vjy` goes to
+            // the start of the line.
+            let col = if (self.win.line, self.win.col) == a && self.anchor != a { a.1 } else { 0 };
+            ((a.0, col), (b.0, 0), Kind::Linewise)
         } else if b.1 >= self.line_chars(b.0) && b.0 + 1 < self.line_count() {
             (a, (b.0 + 1, 0), Kind::Exclusive)
+        } else if b.1 >= self.line_chars(b.0) {
+            // On the NUL of the last line the area is not inclusive (`do_pending_operator`): it ends before it.
+            (a, b, Kind::Exclusive)
         } else {
             (a, b, Kind::Inclusive)
         }
     }
 
     fn visual_op(&mut self, c: char, kind: VKind, n: usize) {
+        // `do_pending_operator`: "w_virtcol may have been updated" when the cursor goes back to the start. A linewise area that starts at the
+        // cursor keeps it; the others do not (as Neovim's results say).
+        if kind != VKind::Line || (self.win.line, self.win.col) >= self.anchor {
+            self.win.view.valid &= !topline::VALID_VIRTCOL;
+        }
         let cur = (self.win.line, self.win.col);
         let (a, b) = sorted(self.anchor, cur);
         self.mode = Mode::Normal;
@@ -2422,7 +2615,7 @@ impl Editor {
             ':' => self.enter_line(Mode::Command("'<,'>".into())),
             '<' | '>' if kind == VKind::Block => self.block_shift(c == '>', n),
             '<' | '>' => {
-                let old_col = self.win.want_col;
+                let old_col = self.old_col;
                 self.shift(a.0, b.0, c == '>', n, if kind == VKind::Line { 0 } else { a.1 });
                 // The same 'nostartofline' rule as `operate_pending`.
                 self.win.col = self.coladvance(self.win.line, old_col);
@@ -2620,15 +2813,21 @@ impl Editor {
                     self.edit_delete(start..start + len);
                 }
             }
-            // `ins_left`, `ins_right`: 'whichwrap' has no `[` and `]` (Neovim's default `b,s`), so they stop at the line ends.
+            // `ins_left`, `ins_right`: 'whichwrap' with `[` and `]` lets them cross a line break.
             KeyCode::Left => {
                 if self.win.col > 0 {
                     self.set_col(self.win.col - 1);
+                } else if self.buf.opts.whichwrap.contains('[') && self.win.line > 0 {
+                    self.win.line -= 1;
+                    self.set_col(self.line_chars(self.win.line));
                 }
             }
             KeyCode::Right => {
                 if self.win.col < self.line_chars(self.win.line) {
                     self.set_col(self.win.col + 1);
+                } else if self.buf.opts.whichwrap.contains(']') && self.win.line + 1 < self.line_count() {
+                    self.win.line += 1;
+                    self.set_col(0);
                 }
             }
             // `cursor_up`, `cursor_down` fail on the first and the last line: nothing moves.
@@ -2888,17 +3087,28 @@ impl Editor {
             // `get_last_insert`: what was typed (an Enter is a line break).
             self.last_insert = Some(keys.iter().filter_map(|k| match k.code { KeyCode::Char(c) => Some(c), KeyCode::Enter => Some('\n'), KeyCode::Tab => Some('\t'), _ => None }).collect());
         }
-        for _ in 1..n {
+        for r in 1..n {
+            // `insert_check`: with the last repeat left (`count <= 1`) the top line follows the cursor before every key.
+            let last = r + 1 == n;
+            if last {
+                self.update_topline_cursor();
+            }
             if open {
                 self.open_line(true);
             }
             // Each repeat is typed ahead as one run: `'.` is where the last one began.
             self.ins_batch = false;
             for (i, &k) in keys.iter().enumerate() {
+                if last {
+                    self.update_topline_cursor();
+                }
                 self.peek_key = keys.get(i + 1).copied();
                 self.insert_key(k);
             }
             self.peek_key = None;
+            if last {
+                self.update_topline_cursor();
+            }
         }
         self.insert_keys.clear();
         let block = self.finish_block_insert();
@@ -3555,7 +3765,10 @@ impl Editor {
     }
 
     fn move_vertical(&mut self, delta: isize) {
-        self.update_curswant();
+        // `insert_check` takes the column wanted from the cursor before each key only when no count repeats the insert (`count <= 1`).
+        if !(self.mode == Mode::Insert && self.insert_repeat.0 > 1) {
+            self.update_curswant();
+        }
         let last = self.line_count() - 1;
         self.win.line = self.win.line.saturating_add_signed(delta).min(last);
         self.win.col = self.col_wanted(self.win.line);

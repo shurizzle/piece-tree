@@ -243,16 +243,22 @@ impl Editor {
 
     /// The window-local options of the window are in `buf.opts` (`scrolloff`: the local value, else the global one).
     pub(super) fn win_in(&mut self) {
-        self.win.opts.store(&mut self.buf.opts, self.global_opts.scrolloff);
+        self.win.opts.store(&mut self.buf.opts, self.global_opts.scrolloff, self.global_opts.sidescrolloff);
+        self.buf.opts.win_height = self.win.rows;
+        self.buf.opts.term_rows = self.term_rows;
     }
 
     /// After an option was set: the window takes the scratch fields back. `:set` (not `local`, a modeline) writes the
     /// window's global values too, and a `scrolloff` it names clears the local one (the global value is set by
     /// `on_global`); a modeline gives the window its own `scrolloff` and leaves the global one.
-    pub(super) fn win_out(&mut self, local: bool, scrolloff: bool) {
-        let mut new = WinOpts::load(&self.buf.opts, self.win.opts.scrolloff);
+    pub(super) fn win_out(&mut self, local: bool, scrolloff: bool, sidescrolloff: bool) {
+        let named = self.buf.opts.touched.clone();
+        let mut new = WinOpts::load(&self.buf.opts, self.win.opts.scrolloff, self.win.opts.sidescrolloff);
         if scrolloff {
             new.scrolloff = local.then_some(self.buf.opts.scrolloff);
+        }
+        if sidescrolloff {
+            new.sidescrolloff = local.then_some(self.buf.opts.sidescrolloff);
         }
         if !local {
             // The global value of a window option is written for the options the command named.
@@ -260,7 +266,36 @@ impl Editor {
             self.win.all_opts.take_named(&new, &touched);
         }
         self.buf.opts.touched.clear();
-        self.win.opts = new;
+        // The width of the number column goes into the text width at once (`win_col_off` is worked out when it is used).
+        let full = self.win.text_w.saturating_add(super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows));
+        let old = std::mem::replace(&mut self.win.opts, new);
+        if self.screen_drawn && self.win.text_w != usize::MAX {
+            self.win.text_w = full.saturating_sub(super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows)).max(1);
+        }
+        let o = &self.win.opts;
+        // `did_set_smoothscroll`: no part of the top line is skipped without it.
+        if old.smoothscroll && !o.smoothscroll {
+            self.win.top_sub = 0;
+        }
+        // `check_redraw` of the options that redraw the window (`kOptFlagRedrWin`): the cursor, the bottom line and the top line are
+        // worked out again.
+        // `did_set_option` calls `check_redraw` for any option it sets, changed or not.
+        let redraws = ["number", "relativenumber", "numberwidth", "wrap", "list", "smoothscroll", "cpoptions"];
+        // `did_set_option`: an option that redraws the windows or has `curswant` makes the wanted column be worked out again from the
+        // cursor (not after `$`).
+        const CURSWANT: [&str; 55] = [
+            "ambiwidth", "arabic", "arabicshape", "breakat", "breakindent", "breakindentopt", "cmdheight", "concealcursor", "conceallevel", "cpoptions", "diff",
+            "diffexpr", "diffopt", "display", "emoji", "fileencoding", "fileformat", "fillchars", "foldclose", "foldcolumn", "foldenable", "foldexpr", "foldignore",
+            "foldlevel", "foldlevelstart", "foldmarker", "foldmethod", "foldminlines", "foldnestmax", "foldopen", "foldtext", "guitablabel", "guitabtooltip",
+            "isprint", "keymap", "laststatus", "linebreak", "list", "listchars", "number", "numberwidth", "relativenumber", "rightleft", "rightleftcmd",
+            "scrollback", "showbreak", "showtabline", "signcolumn", "smoothscroll", "statuscolumn", "synmaxcol", "tabstop", "vartabstop", "virtualedit", "wrap",
+        ];
+        if self.win.want_col != usize::MAX && named.iter().any(|n| CURSWANT.contains(n)) {
+            self.win.want_set = true;
+        }
+        if named.iter().any(|n| redraws.contains(n)) || (old.number, old.relativenumber, old.numberwidth, old.wrap, old.list, old.smoothscroll) != (o.number, o.relativenumber, o.numberwidth, o.wrap, o.list, o.smoothscroll) {
+            self.changed_window_setting();
+        }
     }
 
     /// Before an option is read or set: `opts.fileformat` takes the line ending of the document.
@@ -773,17 +808,23 @@ impl Editor {
             }
             _ if abbr(n, "new", "new") || abbr(n, "vne", "vnew") => {
                 let old = self.win.id;
-                self.split_window(n.starts_with('v'));
-                let r = if a.is_empty() { self.enew(bang, true, true) } else { self.edit_file(a, bang, false) };
-                self.old_window_alt(old, a);
-                r
+                if self.split_window(n.starts_with('v')) {
+                    let r = if a.is_empty() { self.enew(bang, true, true) } else { self.edit_file(a, bang, false) };
+                    self.old_window_alt(old, a);
+                    r
+                } else {
+                    Ok(())
+                }
             }
             _ if abbr(n, "sp", "split") || abbr(n, "vs", "vsplit") => {
                 let old = self.win.id;
-                self.split_window(n.starts_with('v'));
-                let r = if a.is_empty() { Ok(()) } else { self.edit_file(a, bang, false) };
-                self.old_window_alt(old, a);
-                r
+                if self.split_window(n.starts_with('v')) {
+                    let r = if a.is_empty() { Ok(()) } else { self.edit_file(a, bang, false) };
+                    self.old_window_alt(old, a);
+                    r
+                } else {
+                    Ok(())
+                }
             }
             _ if abbr(n, "e", "edit") && !a.is_empty() => self.edit_file(a, bang, true),
             _ if abbr(n, "ls", "ls") || abbr(n, "buffers", "buffers") || abbr(n, "files", "files") => {
@@ -1046,11 +1087,15 @@ impl Editor {
             _ if abbr(sub, "sp", "split") => {
                 // The modifier leaves the file name to be expanded here.
                 let rest = &self.expand_filename(rest, true)?;
-                self.split_window(true);
+                if !self.split_window(true) {
+                    return Ok(());
+                }
                 if rest.is_empty() { Ok(()) } else { self.edit_file(rest, false, false) }
             }
             _ if abbr(sub, "new", "new") => {
-                self.split_window(true);
+                if !self.split_window(true) {
+                    return Ok(());
+                }
                 self.enew(false, true, true)
             }
             _ => Err(format!("Not an editor command: vertical {arg}")),
@@ -1094,7 +1139,7 @@ impl Editor {
     /// The global value of an option (`&g:name`).
     pub(super) fn global_option(&mut self, name: &str) -> Option<script::Value> {
         let mut g = self.global_opts.clone();
-        self.win.all_opts.store(&mut g, self.global_opts.scrolloff);
+        self.win.all_opts.store(&mut g, self.global_opts.scrolloff, self.global_opts.sidescrolloff);
         g.lookup(name)
     }
 
@@ -1107,15 +1152,79 @@ impl Editor {
         let args = arg.to_string();
         // The global values, window options included, for `opt<` and for `:setglobal` to list.
         let mut global = self.global_opts.clone();
-        self.win.all_opts.store(&mut global, self.global_opts.scrolloff);
+        self.win.all_opts.store(&mut global, self.global_opts.scrolloff, self.global_opts.sidescrolloff);
         let ctx = SetCtx { modeline: self.opt_modeline, cols: self.cols, scope };
+        let old_ch = self.buf.opts.cmdheight;
+        let old_ea = self.buf.opts.equalalways;
+        let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
+        let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
         let (text, err) = self.buf.opts.set_all_from(&args, Some(&global), ctx);
         // `tabstop_set` gives its message before the one of the option.
         if let Some(m) = self.buf.opts.first_error.take() {
             self.error(m);
         }
         self.ff_out();
-        self.win_out(local, super::options::Options::names_scrolloff(&args));
+        self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"));
+        // `changed_window_setting`: the virtual column worked out for the cursor is not right when what a Tab or a char takes changed.
+        if ["tabstop", "vartabstop", "list", "wrap", "listchars"].iter().any(|n| super::options::Options::names(&args, n)) {
+            self.win.view.valid &= !super::topline::VALID_VIRTCOL;
+        }
+        // `did_set_laststatus`: the bottom windows get or lose their status row.
+        if self.screen_drawn && old_ls != self.buf.opts.laststatus {
+            self.laststatus_changed(&old_rects, &old_below, old_ls);
+        }
+        // `did_set_cmdheight`: the windows give their rows to the command line.
+        if super::options::Options::names(&args, "cmdheight") && self.buf.opts.cmdheight != old_ch {
+            // The rows the windows need, and one for the command line, are kept: a taller command line is cut.
+            let new = self.buf.opts.cmdheight;
+            let mut min = 0;
+            let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
+            let most = self.term_rows as isize - (min + isize::from(new > 0)) + 1;
+            if self.screen_drawn && new as isize > most {
+                let most = most.max(0) as usize;
+                self.buf.opts.cmdheight = most;
+                self.on_global(|g| g.cmdheight = most);
+            }
+            if self.buf.opts.cmdheight != old_ch {
+                self.command_height(old_ch, self.buf.opts.cmdheight);
+            }
+        }
+        // `did_set_winminheight`: 'winminheight' is reduced until the windows and the command line fit; `E36` once.
+        if self.screen_drawn && err.is_none() && super::options::Options::names(&args, "winminheight") {
+            let mut first = true;
+            while self.buf.opts.winminheight > 0 {
+                let mut min = 0;
+                let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
+                let needed = min + isize::from(self.buf.opts.laststatus == 3) + isize::from(self.buf.opts.cmdheight > 0);
+                if self.term_rows as isize - self.buf.opts.cmdheight as isize >= needed {
+                    break;
+                }
+                let less = self.buf.opts.winminheight - 1;
+                self.buf.opts.winminheight = less;
+                self.on_global(|g| g.winminheight = less);
+                if first {
+                    self.error("E36: Not enough room");
+                    first = false;
+                }
+            }
+        }
+        // `did_set_equalalways`: the windows are made equal when it is turned on.
+        if self.buf.opts.equalalways && !old_ea && self.screen_drawn {
+            let dir = match self.buf.opts.eadirection.as_str() {
+                "ver" => 'v',
+                "hor" => 'h',
+                _ => 'b',
+            };
+            let (before, before_status) = (self.win_rects(), true);
+            self.win_equal(self.win.id, false, dir, &before);
+            self.layout_cur = Some(self.win.id);
+            self.layout_changed(&before, before_status);
+            self.layout_cur = None;
+        }
+        // `did_set_winheight` and `did_set_winwidth`: the current window is made as big as they say, now.
+        if super::options::Options::names(&args, "winheight") || super::options::Options::names(&args, "winwidth") {
+            self.enforce_win_size();
+        }
         if !local {
             self.on_global(|g| {
                 // `opt<` copies the global value to the local one: for the global options it changes nothing.
@@ -1125,11 +1234,7 @@ impl Editor {
             });
         }
         self.share_global();
-        // A window that keeps its size (`winfixheight`) is laid out as it is now.
-        let rects = self.win_rects();
-        self.sync_winfix(&rects);
         shown.push(text);
-        self.sync_cmdwin_height();
         shown.retain(|s| !s.is_empty());
         // What was shown before the error stays.
         if !shown.is_empty() || err.is_none() {
@@ -1538,6 +1643,7 @@ impl Editor {
             self.macro_depth += 1;
             self.ex_normal += 1;
         }
+        self.exec_normal += 1;
         // `ex_normal` does not end Visual mode: a Visual selection started by the keys (or before them) stays.
         let visual = matches!(self.mode, Mode::Visual(_));
         if !visual {
@@ -1560,9 +1666,11 @@ impl Editor {
             self.macro_depth -= 1;
             self.ex_normal -= 1;
         }
-        // `ex_normal` ends with `update_topline_cursor`: the column wanted is the cursor's again (keys of `feedkeys()` are no `:normal`).
+        self.exec_normal -= 1;
+        // `ex_normal` ends with `update_topline_cursor`: the window shows the cursor and the column wanted is the cursor's again
+        // (keys of `feedkeys()` are no `:normal`).
         if !typed {
-            self.update_curswant();
+            self.update_topline_cursor();
         }
     }
 

@@ -244,7 +244,7 @@ impl Editor {
                 "filetype" | "ft" => filetype::ALL.to_vec(),
                 "wildmode" | "wim" => MODE_WORDS.iter().copied().chain(["list:full", "list:longest", "longest:full"]).collect(),
                 "wildoptions" | "wop" => vec!["pum", "tagfile", "fuzzy"],
-                "laststatus" | "ls" => vec!["0", "1", "2"],
+                "laststatus" | "ls" => vec!["0", "1", "2", "3"],
                 "messagesopt" | "mopt" => vec!["hit-enter", "wait:", "history:"],
                 "fileformat" | "ff" => vec!["unix", "dos", "mac"],
                 _ => return Cand { start: word, items: Vec::new() },

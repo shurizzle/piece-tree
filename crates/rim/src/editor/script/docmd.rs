@@ -259,6 +259,8 @@ pub(in crate::editor) struct State {
     pub emsg_silent: u32,
     /// `cmdmod.cmod_flags & CMOD_HIDE` of the command being run.
     pub cmod_hide: bool,
+    /// `cmdmod.cmod_split` of the command being run (`cmdline::WSP_*`).
+    pub cmod_split: u8,
     /// `emsg_noredir`: an error under `:silent!` is not written to a redirection either (`execute()`).
     pub emsg_noredir: bool,
     /// The Lists `execute()` runs line by line: the List and the index of the next item (`GetListLineCookie`), kept in `for_watch` like a `:for` does.
@@ -748,6 +750,7 @@ impl Editor {
         let mut saved_msg_silent: Option<u32> = None;
         let mut did_esilent = 0;
         let mut saved_hide = self.scripts.cmod_hide;
+        let saved_split = self.scripts.cmod_split;
         'doend: {
             // 1. Blanks and `:`, the command modifiers.
             let (s, mods) = match cmdline::parse_modifiers(cmdline) {
@@ -759,6 +762,7 @@ impl Editor {
             };
             // `apply_cmdmod`; each command starts with the modifiers it has itself (`CLEAR_POINTER(cmod)`).
             saved_hide = std::mem::replace(&mut self.scripts.cmod_hide, mods.hide);
+            self.scripts.cmod_split = mods.split;
             if mods.silent || mods.unsilent {
                 saved_msg_silent = Some(self.scripts.msg_silent);
             }
@@ -783,7 +787,12 @@ impl Editor {
                 if n == 0 && t.starts_with(['@', '!', '=', '>', '<', '&', '~', '#']) { 1 } else { n }
             };
             let peek = cmdline::skip_range(s);
-            let addr_t = cmdline::lookup(&peek[..name_of(peek)]).map_or(AddrType::Lines, |d| cmdline::addr_type(d.long));
+            let found = cmdline::lookup(&peek[..name_of(peek)]);
+            let mut addr_t = found.as_ref().map_or(AddrType::Lines, |d| cmdline::addr_type(d.long));
+            // `:wincmd` counts what its argument says.
+            if found.as_ref().is_some_and(|d| d.long == "wincmd") {
+                addr_t = cmdline::wincmd_addr_type(peek[name_of(peek)..].trim_start_matches([' ', '\t']));
+            }
             let range = match self.parse_cmd_address(s, addr_t, skip) {
                 Ok(r) => r,
                 Err(e) => {
@@ -1197,6 +1206,7 @@ impl Editor {
         self.scripts.cmdlinep = saved_cmdlinep;
         // `undo_cmdmod`
         self.scripts.cmod_hide = saved_hide;
+        self.scripts.cmod_split = saved_split;
         if let Some(save) = saved_msg_silent {
             if !self.scripts.did_emsg || self.scripts.msg_silent > save {
                 self.scripts.msg_silent = save;

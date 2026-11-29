@@ -414,16 +414,73 @@ impl Tabs<'_> {
     }
 }
 
-/// `(cells, head)` of a char of `cw` cells at virtual column `vcol` in a window that wraps at `w` cells
-/// (`usize::MAX` when it does not): a double-width char that would start in the last cell of a row takes
-/// that cell as a filler (`head`) and is drawn on the next row (`charsize_fast_impl`, `in_win_border`).
+/// Where a window wraps: the cells of the first row of a line (`width1`) and of the rows after it (`width2`). They differ
+/// with `'cpoptions'` `n` and a number column: the wrapped rows then use the cells under the number too (`win_col_off2`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Wrap {
+    pub first: usize,
+    pub rest: usize,
+}
+
+impl Wrap {
+    /// A window that does not wrap: a line is one row.
+    pub const NONE: Wrap = Wrap { first: usize::MAX, rest: usize::MAX };
+
+    pub const fn new(first: usize, rest: usize) -> Wrap {
+        Wrap { first, rest }
+    }
+
+    pub fn is_none(self) -> bool {
+        self.first == usize::MAX
+    }
+
+    /// Row of a line that virtual column `vcol` is in.
+    pub fn row_of(self, vcol: usize) -> usize {
+        if vcol < self.first { 0 } else { 1 + (vcol - self.first) / self.rest }
+    }
+
+    /// Virtual column row `k` starts at (`usize::MAX` when there is no such row).
+    pub fn row_start(self, k: usize) -> usize {
+        if k == 0 {
+            0
+        } else {
+            (k - 1).checked_mul(self.rest).and_then(|n| n.checked_add(self.first)).unwrap_or(usize::MAX)
+        }
+    }
+
+    /// Width of row `k`.
+    pub fn row_width(self, k: usize) -> usize {
+        if k == 0 { self.first } else { self.rest }
+    }
+
+    /// Whether `vcol` is the last cell of a row (`in_win_border`).
+    pub fn at_border(self, vcol: usize) -> bool {
+        if self.is_none() || vcol + 1 < self.first {
+            false
+        } else if vcol + 1 == self.first {
+            true
+        } else {
+            (vcol - self.first) % self.rest == self.rest - 1
+        }
+    }
+}
+
+impl From<usize> for Wrap {
+    fn from(w: usize) -> Wrap {
+        Wrap { first: w, rest: w }
+    }
+}
+
+/// `(cells, head)` of a char of `cw` cells at virtual column `vcol` in a window that wraps at `w` (`Wrap::NONE` when it
+/// does not): a double-width char that would start in the last cell of a row takes that cell as a filler (`head`) and is
+/// drawn on the next row (`charsize_fast_impl`, `in_win_border`).
 #[inline]
-pub(super) fn fit(cw: usize, vcol: usize, w: usize) -> (usize, usize) {
-    if cw == 2 && w != usize::MAX && vcol % w == w - 1 { (3, 1) } else { (cw, 0) }
+pub(super) fn fit(cw: usize, vcol: usize, w: Wrap) -> (usize, usize) {
+    if cw == 2 && w.at_border(vcol) { (3, 1) } else { (cw, 0) }
 }
 
 /// `(cells, head)` of cluster `g` at virtual column `vcol` (`charsize`): a Tab by its stop, the others by `fit`.
-pub(super) fn size(g: &str, vcol: usize, tabs: Tabs, w: usize) -> (usize, usize) {
+pub(super) fn size(g: &str, vcol: usize, tabs: Tabs, w: Wrap) -> (usize, usize) {
     if g.starts_with('\t') {
         (tabs.pad(vcol), 0)
     } else if g.starts_with(|c: char| c.is_ascii_control()) {
@@ -466,13 +523,13 @@ pub(super) struct Cells<'a> {
     run: Range<usize>,
     vcol: usize,
     tabs: Tabs<'a>,
-    w: usize,
+    w: Wrap,
 }
 
 /// The cells of `s` from byte `from` (a cluster boundary) at virtual column `vcol`; `w` is the wrap width
 /// (`usize::MAX` without `wrap`). Runs of simple chars are read up to byte `limit` only (a cluster may end past
 /// it), so a caller that stops early does not scan the rest of a long line.
-pub(super) fn cells<'a>(s: &'a str, from: usize, vcol: usize, tabs: Tabs<'a>, w: usize, limit: usize) -> Cells<'a> {
+pub(super) fn cells<'a>(s: &'a str, from: usize, vcol: usize, tabs: Tabs<'a>, w: Wrap, limit: usize) -> Cells<'a> {
     Cells { s, spans: Spans { s, i: from, limit: s.ceil_char_boundary(limit.min(s.len())) }, run: 0..0, vcol, tabs, w }
 }
 
@@ -504,7 +561,7 @@ impl Iterator for Cells<'_> {
 
 /// `(start, end)` virtual columns of the cells of the first cluster after `col` clusters of `s`
 /// (`getvcol`'s start and end + 1): past the last cluster the cell of the line end, one wide.
-pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: usize) -> (usize, usize) {
+pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, usize) {
     let (mut vcol, mut left) = (0, col);
     for (a, e, n, run) in spans(s) {
         let r = &s[a..e];
@@ -528,7 +585,7 @@ pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: usize) -> (usize, u
 
 /// Index of the cluster of `s` (laid out from `vcol`) whose cells hold virtual column `target`; the cluster
 /// count when `target` is past the end.
-pub(super) fn col_at_vcol(s: &str, vcol: usize, tabs: Tabs, w: usize, target: usize) -> usize {
+pub(super) fn col_at_vcol(s: &str, vcol: usize, tabs: Tabs, w: Wrap, target: usize) -> usize {
     let mut n = 0;
     for c in cells(s, 0, vcol, tabs, w, usize::MAX) {
         if c.end() > target {
@@ -540,7 +597,8 @@ pub(super) fn col_at_vcol(s: &str, vcol: usize, tabs: Tabs, w: usize, target: us
 }
 
 /// Virtual column where cluster `col` of `s` starts.
-pub(super) fn screen_col(s: &str, col: usize, tabs: Tabs, w: usize) -> usize {
+#[cfg(test)]
+pub(super) fn screen_col(s: &str, col: usize, tabs: Tabs, w: Wrap) -> usize {
     cell_range(s, col, tabs, w).0
 }
 
@@ -844,8 +902,8 @@ mod tests {
             }
             front.extend(back.into_iter().rev());
             assert_eq!(front, want, "{s:?}");
-            let cells: usize = cells(&s, 0, 0, Tabs::every(4), usize::MAX, usize::MAX).map(|c| c.cells).sum();
-            assert_eq!(screen_col(&s, starts.len(), Tabs::every(4), usize::MAX), cells, "{s:?}");
+            let cells: usize = cells(&s, 0, 0, Tabs::every(4), Wrap::NONE, usize::MAX).map(|c| c.cells).sum();
+            assert_eq!(screen_col(&s, starts.len(), Tabs::every(4), Wrap::NONE), cells, "{s:?}");
         }
     }
 
@@ -996,7 +1054,7 @@ mod tests {
         assert_eq!(count(s), 29);
         assert_eq!(byte_of(s, 27), 27);
         assert_eq!(byte_of(s, 28), 30);
-        assert_eq!(screen_col(s, 27, Tabs::every(4), usize::MAX), 28);
+        assert_eq!(screen_col(s, 27, Tabs::every(4), Wrap::NONE), 28);
         assert_eq!(width("e\u{301}", 4), 1);
         assert_eq!(width("\u{65e5}", 4), 2);
         assert_eq!(width("\u{1f468}\u{200d}\u{1f469}", 4), 2);

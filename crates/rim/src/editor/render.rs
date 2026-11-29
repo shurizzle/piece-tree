@@ -150,8 +150,14 @@ impl Editor {
     }
 
     /// Wrap width of the last frame, `usize::MAX` without `wrap` (a line is then one row).
-    pub(super) fn wrap_w(&self) -> usize {
-        if self.win.opts.wrap { self.win.text_w } else { usize::MAX }
+    pub(super) fn wrap_w(&self) -> super::graphemes::Wrap {
+        if !self.win.opts.wrap {
+            return super::graphemes::Wrap::NONE;
+        }
+        // `win_col_off2`: with 'cpoptions' `n` and a number column the wrapped rows start under it.
+        let o = &self.win.opts;
+        let off2 = if (o.number || o.relativenumber) && self.buf.opts.cpoptions.contains('n') { self.gutter() } else { 0 };
+        super::graphemes::Wrap::new(self.win.text_w, self.win.text_w.saturating_add(off2))
     }
 
     /// Runs `f` on line `n` and its rows. The rows of the cursor line and of huge lines are kept between
@@ -159,7 +165,7 @@ impl Editor {
     pub(super) fn with_rows<R>(&self, n: usize, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
         let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
         let text = self.buf.doc.text();
-        if w != usize::MAX {
+        if !w.is_none() {
             let mut layouts = self.win.layout.borrow_mut();
             if let Some((line, rows)) = layouts.cached(text, n, w, tabs) {
                 return f(line, rows);
@@ -177,21 +183,7 @@ impl Editor {
 
     /// Screen rows of line `n` at the last frame's width, counted up to `cap` (at least 1).
     pub(super) fn height_to(&self, n: usize, cap: usize) -> usize {
-        if self.wrap_w() == usize::MAX { 1 } else { self.with_rows(n, |l, r| r.height_to(l, cap)) }
-    }
-
-    /// Last line shown whole on the screen (the top line when it alone does not fit).
-    pub(super) fn bottom_line(&self) -> usize {
-        let last = self.line_count() - 1;
-        let (mut used, mut bottom) = (0, self.win.top.min(last));
-        for n in self.win.top..=last {
-            used += self.height_to(n, self.win.rows + 1).saturating_sub(if n == self.win.top { self.win.top_sub } else { 0 });
-            if used > self.win.rows {
-                break;
-            }
-            bottom = n;
-        }
-        bottom
+        if self.wrap_w().is_none() { 1 } else { self.with_rows(n, |l, r| r.height_to(l, cap)) }
     }
 
     /// `getvcol` of the cursor: the first virtual column of its cluster, the one after the last, and the one the
@@ -220,7 +212,7 @@ impl Editor {
         let w = self.wrap_w();
         self.with_rows(self.win.line, |line, rows| {
             let k = rows.row_of(line, cur);
-            (k, if w == usize::MAX { cur } else { cur - k * w })
+            (k, if w.is_none() { cur } else { cur - w.row_start(k) })
         })
     }
 
@@ -255,62 +247,40 @@ impl Editor {
     /// `active` draws the selection and the cursor line.
     pub(super) fn window_rows(&mut self, w: usize, h: usize, active: bool) -> Pane {
         let w = w.max(1);
+        let before = (self.win.rows, self.win.text_w);
         self.win.rows = h.max(1);
+        if before.0 != self.win.rows {
+            self.comp_scroll();
+        }
         let vts = self.buf.opts.vts_array.clone();
         let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts };
 
         let text = self.buf.doc.text().clone();
         let wrap = self.win.opts.wrap;
         let (nu, rnu) = (self.win.opts.number, self.win.opts.relativenumber);
-        let gutter = if nu || rnu { gutter_width(self.line_count()) } else { 0 };
+        let gutter = gutter_width(&self.win.opts, self.line_count(), self.win.rows);
         let text_w = w.saturating_sub(gutter).max(1);
         self.win.text_w = text_w;
-
-        // Heights are capped: only whether a line fits matters, and a line is laid out no further.
-        // The top line also counts the rows scrolled off its top.
-        let cap = self.win.rows + 1;
-        let (mut top, mut top_sub) = (self.win.top, self.win.top_sub);
-        // scrolloff: lines kept above and below the cursor line, at most half the screen.
-        let so = self.scrolloff();
-        let below = (self.win.line + so).min(text.line_count() - 1);
-        if self.win.line < top + so {
-            (top, top_sub) = (self.win.line.saturating_sub(so).min(top), 0);
-        } else {
-            // Every line takes at least one row, so `top` cannot be above this; then drop rows until
-            // the cursor line and the `scrolloff` lines below it fit.
-            let t = top.max((below + 1).saturating_sub(self.win.rows));
-            if t != top {
-                (top, top_sub) = (t, 0);
-            }
-            let mut used = (top..=below).map(|n| self.height_to(n, cap + if n == top { top_sub } else { 0 })).sum::<usize>();
-            used = used.saturating_sub(top_sub);
-            while used > self.win.rows && top < self.win.line {
-                used -= self.height_to(top, cap + top_sub).saturating_sub(top_sub);
-                (top, top_sub) = (top + 1, 0);
-            }
+        // A window that has another size than it had (the terminal changed) works everything out again.
+        if before != (self.win.rows, self.win.text_w) && before.1 != usize::MAX {
+            self.changed_window_setting();
         }
+
+        if active {
+            // `normal_redraw`: the top line, `w_skipcol` and `w_leftcol` of the window that has the cursor, and then
+            // `update_screen` works `w_botline` out.
+            self.update_topline();
+            self.validate_cursor();
+            self.comp_botline();
+        } else {
+            // `win_update`: a window that is not the current one shows from the top line it has (`mark_adjust` moves it).
+            self.win.top = self.win.top.min(text.line_count().saturating_sub(1));
+        }
+
         let (kc, cx) = self.cursor_row();
-        if top == self.win.line {
-            // A cursor line taller than the screen scrolls by rows inside itself, but not past its end.
-            if kc < top_sub {
-                top_sub = kc;
-            } else if kc >= top_sub + self.win.rows {
-                top_sub = kc + 1 - self.win.rows;
-            }
-            top_sub = top_sub.min(self.height_to(self.win.line, top_sub + self.win.rows).saturating_sub(self.win.rows));
-        }
-        (self.win.top, self.win.top_sub) = (top, top_sub);
-        if wrap {
-            self.win.left = 0;
-        } else {
-            let (cs, ce, _) = self.cursor_vcols();
-            if cs < self.win.left {
-                self.win.left = cs;
-            } else if ce > self.win.left + text_w {
-                self.win.left = ce - text_w;
-            }
-        }
-
+        let ww = self.wrap_w();
+        // With 'cpoptions' `n` the rows after the first start under the number column.
+        let under = |k: usize| wrap && k > 0 && ww.rest > ww.first;
         let block = if active { self.block_cells() } else { None };
         let hl = self.highlight();
         let visible = self.win.top..(self.win.top + self.win.rows).min(text.line_count());
@@ -325,7 +295,7 @@ impl Editor {
                 rows.push(Vec::new());
                 continue;
             }
-            let skip = if n == self.win.top { self.win.top_sub } else { 0 };
+            let skip = if n == self.win.top { self.skip_rows() } else { 0 };
             let want = self.win.rows - rows.len();
             let sel = if active { self.selection(n) } else { 0..0 };
             let matches = matches.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
@@ -344,13 +314,13 @@ impl Editor {
             self.with_rows(n, |s, r| {
                 r.ensure(s, skip + want - 1);
                 if n == self.win.line {
-                    let x = if wrap { cx.min(text_w - 1) } else { cx.saturating_sub(self.win.left) };
-                    cursor = (gutter + x, (rows.len() + kc.saturating_sub(skip)).min(self.win.rows - 1));
+                    let x = if wrap { cx.min(ww.row_width(kc) - 1) } else { cx.saturating_sub(self.win.left) };
+                    cursor = (if under(kc) { 0 } else { gutter } + x, (rows.len() + kc.saturating_sub(skip)).min(self.win.rows - 1));
                 }
                 for k in skip..(skip + want).min(r.len()) {
                     let (start, seg) = r.row(s, k);
                     let mut spans = Vec::new();
-                    if gutter > 0 {
+                    if gutter > 0 && !under(k) {
                         if k == 0 {
                             let style = if n == self.win.line { Style::CurrentNumber } else { Style::Number };
                             let number = format!("{:>width$} ", line_number(n, self.win.line, nu, rnu), width = gutter - 1);
@@ -360,8 +330,8 @@ impl Editor {
                         }
                     }
                     let last = r.done() && k + 1 == r.len();
-                    let (lo, wr) = if wrap { (k * text_w, text_w) } else { (self.win.left, usize::MAX) };
-                    spans.extend(row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), lo, text_w, tabs, wr, last, self.win.opts.list));
+                    let (lo, wr) = if wrap { (ww.row_start(k), ww) } else { (self.win.left, graphemes::Wrap::NONE) };
+                    spans.extend(row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list));
                     if active && n == self.win.line && self.win.opts.cursorline {
                         // Explicit padding: erasing with a background color is not portable (no BCE everywhere).
                         let used: usize = spans.iter().map(|s| str_width(&s.text)).sum();
@@ -393,21 +363,49 @@ impl Editor {
         )
     }
 
+    /// `Rows`: 'window' is the lines of the screen less one unless it was set (`set_shellsize`).
+    fn set_term_rows(&mut self, h: usize) {
+        self.term_rows = h;
+        for o in [&mut self.buf.opts, &mut self.global_opts] {
+            o.term_rows = h;
+            if o.window >= h || !o.window_set {
+                o.window = h.saturating_sub(1);
+            }
+        }
+    }
+
+    /// The size of the terminal, known before the first frame: the init file and the commands of the command line then run in
+    /// windows of their real size (`scroll_cursor_halfway` and the like need it), as they do in Neovim.
+    pub fn set_size(&mut self, w: usize, h: usize) {
+        self.set_term_rows(h);
+        let area = Rect { x: 0, y: 0, w: w.max(1), h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
+        self.screen_changed(area);
+        (self.cols, self.screen_drawn) = (area.w, true);
+        let rects = self.win_rects();
+        let status = 1usize;
+        if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
+            self.win.rows = r.h.saturating_sub(status).max(1);
+            self.win.text_w = r.w.saturating_sub(super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows)).max(1);
+        }
+    }
+
     /// Lays out a `w`×`h` screen: the windows, then the status or command row.
     pub fn frame(&mut self, w: usize, h: usize) -> Frame {
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
         let w = w.max(1);
-        let area = Rect { x: 0, y: 0, w, h: h.saturating_sub(1).max(1) };
-        self.screen = area;
+        self.set_term_rows(h);
+        let area = Rect { x: 0, y: 0, w, h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
+        self.screen_changed(area);
         self.cols = w;
         self.screen_drawn = true;
-        let mut rects = Vec::new();
-        self.split.rects(area, &|id| self.fixed_size(id), self.win_mins(), &mut rects);
-        self.sync_winfix(&rects);
+        let rects = self.win_rects();
         let single = rects.len() == 1;
         // `laststatus`: a status row per window, never, only with several windows, or always.
-        let has_status = self.has_status(rects.len());
+        let has_status = true;
+        // The message row shows the ruler when the current window has no status row to show it: with 'laststatus' 0 the windows at
+        // the bottom have their (hidden) status row below the screen area.
+        let cur_status = self.buf.opts.laststatus == 3 || self.below_of(self.win.id) == 1 && rects.iter().find(|(id, _)| *id == self.win.id).is_none_or(|(_, r)| r.y + r.h <= area.h);
         // Each screen row: segments by column, each exactly as wide as its window.
         let mut grid: Vec<Vec<(usize, Vec<Span>)>> = (0..area.h).map(|_| Vec::new()).collect();
         let mut put = |x: usize, y: usize, spans: Vec<Span>| {
@@ -415,6 +413,10 @@ impl Editor {
                 row.push((x, spans));
             }
         };
+        // 'laststatus' 3: one status line at the bottom for the current window; the windows that are not at the bottom have a
+        // horizontal separator instead of their status row (`global_stl_height`, `draw_hsep_win`).
+        let global = self.buf.opts.laststatus == 3;
+        let (mut global_text, mut hseps, mut vseps) = (String::new(), Vec::new(), Vec::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols) = ((0, 0), 0..0, 0..w);
         for (id, r) in rects {
             let text_h = if has_status { r.h.saturating_sub(1).max(1) } else { r.h };
@@ -425,8 +427,6 @@ impl Editor {
                 self.with_window(id, |e| (e.window_rows(r.w, text_h, false), e.window_status()))
             };
             if active {
-                // The redraw works out where the cursor is (`curs_columns`): `winnr('l')` and the like read it.
-                (self.win.wcol, self.win.wrow) = pane.cursor;
                 cursor = (r.x + pane.cursor.0, r.y + pane.cursor.1);
                 cursor_rows = r.y + pane.cursor_rows.start..r.y + pane.cursor_rows.end;
                 cursor_cols = r.x..r.x + r.w;
@@ -441,14 +441,67 @@ impl Editor {
                 }
                 put(r.x, r.y + i, spans);
             }
-            if has_status {
+            if global {
+                if active {
+                    global_text = status;
+                }
+                if r.y + r.h < area.h {
+                    hseps.push((r.x, r.x + r.w, r.y + text_h));
+                }
+            } else if self.below_of(id) == 1 {
                 let style = if active { Style::Status } else { Style::StatusNc };
                 put(r.x, r.y + text_h, vec![Span { style, text: fit(&status, r.w) }]);
             }
             if r.x + r.w < w {
-                for y in r.y..r.y + r.h {
-                    put(r.x + r.w, y, vec![Span { style: Style::Split, text: "│".into() }]);
+                let end = if global { r.y + text_h } else { r.y + r.h };
+                if global {
+                    vseps.push((r.x + r.w, r.y, end));
+                } else {
+                    for y in r.y..end {
+                        put(r.x + r.w, y, vec![Span { style: Style::Split, text: "│".into() }]);
+                    }
                 }
+            }
+        }
+        if global {
+            let is_h = |x: usize, y: usize| hseps.iter().any(|&(x0, x1, hy)| hy == y && (x0..x1).contains(&x));
+            let is_v = |x: usize, y: usize| vseps.iter().any(|&(vx, y0, y1)| vx == x && (y0..y1).contains(&y));
+            // The cells where a horizontal separator ends at a vertical one (or at the corner of its window) get the character that
+            // joins them (`draw_sep_connectors_win`).
+            let mut joins = Vec::new();
+            for &(x0, x1, y) in &hseps {
+                put(x0, y, vec![Span { style: Style::Split, text: "─".repeat(x1 - x0) }]);
+                if x0 > 0 {
+                    joins.push((x0 - 1, y));
+                }
+                if x1 < w {
+                    joins.push((x1, y));
+                }
+            }
+            joins.sort_unstable();
+            joins.dedup();
+            for &(x, y0, y1) in &vseps {
+                for y in y0..y1 {
+                    if !joins.contains(&(x, y)) {
+                        put(x, y, vec![Span { style: Style::Split, text: "│".into() }]);
+                    }
+                }
+            }
+            for (x, y) in joins {
+                let (l, r, u, d) = (x > 0 && is_h(x - 1, y), is_h(x + 1, y), y > 0 && is_v(x, y - 1), is_v(x, y + 1));
+                let glyph = match (l, r, u, d) {
+                    (true, true, true, true) => "┼",
+                    (true, true, false, true) => "┬",
+                    (true, true, true, false) => "┴",
+                    (true, false, true, true) => "┤",
+                    (false, true, true, true) => "├",
+                    (true, _, false, false) | (_, true, false, false) => "─",
+                    _ => "│",
+                };
+                put(x, y, vec![Span { style: Style::Split, text: glyph.into() }]);
+            }
+            if area.h > 0 {
+                put(0, area.h - 1, vec![Span { style: Style::Status, text: fit(&global_text, w) }]);
             }
         }
         self.cursor_cell = cursor;
@@ -474,11 +527,15 @@ impl Editor {
             lines.resize(lines.len().max(row + 1), String::new());
             let n = lines.len();
             let cmd_rows: Vec<Vec<Span>> = lines.into_iter().map(|text| vec![Span { style: Style::Plain, text }]).collect();
-            (cmd_rows, (x, area.h + 1 - n + row), true)
+            (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), true)
+        } else if self.buf.opts.cmdheight == 0 && self.msgs.text().is_empty() {
+            // 'cmdheight' 0: no mode, ruler or pending keys, the row is the windows' until a message needs it.
+            (Vec::new(), cursor, self.mode == Mode::Insert)
         } else {
-            (vec![self.message_row(w, has_status)], cursor, self.mode == Mode::Insert)
+            (vec![self.message_row(w, cur_status)], cursor, self.mode == Mode::Insert)
         };
-        rows.truncate(rows.len().saturating_sub(cmd_rows.len() - 1));
+        // With 'cmdheight' 0 the command line and the messages are drawn over the last rows of the windows.
+        rows.truncate(rows.len().saturating_sub(cmd_rows.len().saturating_sub(usize::from(self.buf.opts.cmdheight > 0))));
         let cmd_start = rows.len();
         rows.extend(cmd_rows);
         for (y, x, spans) in self.wild_draw(w, cmd_start) {
@@ -525,6 +582,10 @@ impl Editor {
                     (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), false);
                 }
             }
+        }
+        // The rest of a command line taller than a row: 'cmdheight'.
+        for _ in 1..self.buf.opts.cmdheight {
+            rows.push(Vec::new());
         }
         Frame {
             rows,
@@ -737,14 +798,19 @@ pub(super) fn draw(f: &Frame, out: &mut impl Write) -> io::Result<()> {
     out.flush()
 }
 
-/// Columns taken by line numbers for a text of `lines` lines: digits plus one space.
-pub(super) fn gutter_width(lines: usize) -> usize {
-    lines.ilog10() as usize + 2
+/// `win_col_off` for the number column: `number_width` (the digits of the last line, or of the window height for `'relativenumber'`
+/// alone, at least `'numberwidth'` minus one) and the space after it; 0 without `'number'` and `'relativenumber'`.
+pub(super) fn gutter_width(o: &super::options::WinOpts, lines: usize, rows: usize) -> usize {
+    if !o.number && !o.relativenumber {
+        return 0;
+    }
+    let lnum = if o.relativenumber && !o.number { rows } else { lines };
+    (lnum.max(1).ilog10() as usize + 1).max(o.numberwidth.saturating_sub(1)) + 1
 }
 
 /// vim `number`/`relativenumber`: both → absolute on the cursor line and distances elsewhere
 /// (counts for `j`/`k`/`dj` read off the gutter); `number` → absolute; `relativenumber` → distances,
-/// `0` on the cursor line. Distances never exceed `line_count`, so `gutter_width` still fits.
+/// `0` on the cursor line. Distances never exceed `line_count`, so the column still fits (`'relativenumber'` alone: the distances are at most the window height).
 pub(super) fn line_number(line: usize, cursor: usize, nu: bool, rnu: bool) -> usize {
     if !rnu || (nu && line == cursor) { line + 1 } else { line.abs_diff(cursor) }
 }
@@ -771,7 +837,7 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
 /// width (a lone combining mark) is drawn on a space, and a wide cluster cut by the edge shows as
 /// spaces.
 #[allow(clippy::too_many_arguments)]
-fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, left: usize, width: usize, tabs: graphemes::Tabs, wrap: usize, last: bool, list: bool) -> Vec<Span> {
+fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, left: usize, width: usize, tabs: graphemes::Tabs, wrap: graphemes::Wrap, last: bool, list: bool) -> Vec<Span> {
     let mut spans: Vec<Span> = Vec::new();
     let (mut x, mut i) = (vcol0, 0);
     let right = left + width;

@@ -96,9 +96,9 @@ impl Editor {
         (w.top, w.left)
     }
 
-    fn win_number_opt(&self, id: usize) -> bool {
-        let w = self.win_ref(id);
-        w.opts.number || w.opts.relativenumber
+    /// `win_col_off` of the number column of window `id` of `height` rows.
+    fn win_col_off_of(&self, id: usize, lines: usize, height: usize) -> usize {
+        crate::editor::render::gutter_width(&self.win_ref(id).opts, lines, height)
     }
 
     fn win_vars_of(&self, id: usize) -> super::Vars {
@@ -131,7 +131,7 @@ impl Editor {
             let mut used = 0;
             let mut bottom = top as i64 - 1;
             for n in top..=last {
-                used += e.height_to(n, height + 1).saturating_sub(if n == top { e.win.top_sub } else { 0 });
+                used += e.height_to(n, height + 1).saturating_sub(if n == top { e.skip_rows() } else { 0 });
                 if used > height {
                     break;
                 }
@@ -277,13 +277,12 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
             continue;
         }
         let Some(r) = rects.iter().find(|(w, _)| *w == id).map(|(_, r)| *r) else { continue };
-        let status = usize::from(e.has_status(ids.len()));
+        let status = 1usize;
         let (top, left) = e.win_view_of(id);
         let buf = e.win_buf(id);
         let lines = e.buffer(buf).map_or(0, |b| b.doc.text().line_count());
         let height = r.h.saturating_sub(status);
-        let number = e.win_number_opt(id);
-        let textoff = if number { crate::editor::render::gutter_width(lines) } else { 0 };
+        let textoff = e.win_col_off_of(id, lines, height);
         let botline = e.win_botline(id, height, r.w.saturating_sub(textoff));
         let vars = e.win_vars_of(id);
         out.push(dict(vec![

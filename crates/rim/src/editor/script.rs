@@ -477,6 +477,7 @@ impl Editor {
         use super::options::OptKind;
         self.opts_in();
         let scrolloff = super::options::long(name) == Some("scrolloff");
+        let sidescrolloff = super::options::long(name) == Some("sidescrolloff");
         let Some(kind) = self.buf.opts.kind(name) else { return Err(format!("E355: Unknown option: {name}")) };
         let op = (op != '=').then_some(op);
         if op.is_some() && ((kind != OptKind::Text && op == Some('.')) || (kind == OptKind::Text && op != Some('.'))) {
@@ -505,14 +506,14 @@ impl Editor {
                 if kind == OptKind::Flag {
                     self.buf.opts.set_flag(name, n != 0);
                     self.ff_out();
-                    self.win_out(self.opt_local, scrolloff);
+                    self.win_out(self.opt_local, scrolloff, sidescrolloff);
                     self.on_global(|g| g.set_flag(name, n != 0));
                     self.share_global();
                     Ok(None)
                 } else {
                     self.on_global(|g| { let _ = g.set_number(name, n); });
                     let r = self.buf.opts.set_number(name, n).err().map(String::from);
-                    self.win_out(self.opt_local, scrolloff);
+                    self.win_out(self.opt_local, scrolloff, sidescrolloff);
                     self.share_global();
                     Ok(r)
                 }

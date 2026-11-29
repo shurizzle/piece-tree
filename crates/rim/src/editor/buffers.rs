@@ -868,8 +868,8 @@ impl Editor {
             }
             return false;
         };
-        if split {
-            self.split_window(false);
+        if split && !self.split_window(false) {
+            return false;
         }
         // Going to the current buffer: nothing to do.
         if buf == self.buf.id {

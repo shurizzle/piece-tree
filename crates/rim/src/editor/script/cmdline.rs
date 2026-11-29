@@ -89,7 +89,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("fir", "first", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
     c("la", "last", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
     c("rew", "rewind", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-    c("winc", "wincmd", NEEDARG | EXTRA | RANGE | COUNT | TRLBAR),
+    c("winc", "wincmd", NEEDARG | EXTRA | NOSPC | RANGE | COUNT),
     c("on", "only", BANG | RANGE | COUNT | TRLBAR),
     c("dig", "digraphs", BANG | EXTRA | TRLBAR),
     c("res", "resize", RANGE | EXTRA | TRLBAR),
@@ -272,6 +272,17 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     }
 }
 
+/// `get_wincmd_addr_type`: what the number before `:wincmd` counts depends on its argument.
+pub(super) fn wincmd_addr_type(arg: &str) -> super::range::AddrType {
+    use super::range::AddrType::{Buffers, None, Other, Windows};
+    match arg.chars().next() {
+        Some('\x1e' | '^') => Buffers,
+        Some('\x11' | 'q' | '\x03' | 'c' | '\x0f' | 'o' | '\x17' | 'w' | 'W' | 'x' | '\x18') => Windows,
+        Some('\x1a' | 'z' | 'P' | 't' | '\x14' | 'b' | '\x02' | 'p' | '\x10' | '=' | '\r') => None,
+        _ => Other,
+    }
+}
+
 /// `getargcmd`: a `+cmd` at the start of `arg`, and what is left after it: the command (`$` for a bare `+`) with the
 /// backslashes before a blank or a backslash taken out.
 pub(in crate::editor) fn getargcmd(arg: &str) -> (Option<String>, &str) {
@@ -359,7 +370,14 @@ pub(super) struct Mods {
     pub vertical: bool,
     /// `:hide cmd` (`CMOD_HIDE`): a buffer the command leaves stays loaded.
     pub hide: bool,
+    /// `cmod_split`: `WSP_TOP` (`:topleft`), `WSP_BOT` (`:botright`), `WSP_ABOVE` (`:aboveleft`, `:leftabove`), `WSP_BELOW` (`:belowright`, `:rightbelow`).
+    pub split: u8,
 }
+
+pub(in crate::editor) const WSP_TOP: u8 = 1;
+pub(in crate::editor) const WSP_BOT: u8 = 2;
+pub(in crate::editor) const WSP_ABOVE: u8 = 4;
+pub(in crate::editor) const WSP_BELOW: u8 = 8;
 
 /// `parse_command_modifiers`: what is left of `text` after the modifiers, or where the line goes on
 /// when it has no command (`Err`: a comment, an empty command, a newline).
@@ -388,8 +406,11 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
         let start = pos;
         // Where the text goes on after a modifier (none: the next word is not one).
         let next: Option<usize> = match text[p..].bytes().next() {
-            Some(b'a') => check(start, "aboveleft", 3),
-            Some(b'b') => check(start, "belowright", 3).or_else(|| check(start, "browse", 3)).or_else(|| check(start, "botright", 2)),
+            Some(b'a') => check(start, "aboveleft", 3).inspect(|_| mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE),
+            Some(b'b') => check(start, "belowright", 3)
+                .inspect(|_| mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW)
+                .or_else(|| check(start, "browse", 3))
+                .or_else(|| check(start, "botright", 2).inspect(|_| mods.split = (mods.split & !WSP_TOP) | WSP_BOT)),
             Some(b'c') => check(start, "confirm", 4),
             Some(b'k') => check(start, "keepmarks", 3).or_else(|| check(start, "keepalt", 5)).or_else(|| check(start, "keeppatterns", 5)).or_else(|| check(start, "keepjumps", 5)),
             // `:filter {pat} cmd` is not supported: it is then no modifier, as when it has no pattern.
@@ -402,9 +423,9 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
                     None
                 }
             }),
-            Some(b'l') => check(start, "lockmarks", 3).or_else(|| check(start, "leftabove", 5)),
+            Some(b'l') => check(start, "lockmarks", 3).or_else(|| check(start, "leftabove", 5).inspect(|_| mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE)),
             Some(b'n') => check(start, "noautocmd", 3).or_else(|| check(start, "noswapfile", 3)),
-            Some(b'r') => check(start, "rightbelow", 6),
+            Some(b'r') => check(start, "rightbelow", 6).inspect(|_| mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW),
             Some(b's') => check(start, "sandbox", 3).or_else(|| {
                 let n = check(start, "silent", 3)?;
                 mods.silent = true;
@@ -419,7 +440,7 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
             Some(b't') => check(p, "tab", 3).map(|n| {
                 let m = n + (text[n..].len() - text[n..].trim_start_matches(|c: char| c.is_ascii_digit()).len());
                 m + (text[m..].len() - skipwhite(&text[m..]).len())
-            }).or_else(|| check(start, "topleft", 2)),
+            }).or_else(|| check(start, "topleft", 2).inspect(|_| mods.split = (mods.split & !WSP_BOT) | WSP_TOP)),
             Some(b'u') => check(start, "unsilent", 3).inspect(|_| mods.unsilent = true),
             // The level of `:verbose` is `cmod_verbose`; rim has no 'verbose' messages.
             Some(b'v') => check(start, "vertical", 4).inspect(|_| mods.vertical = true).or_else(|| check(p, "verbose", 4)),
@@ -1107,6 +1128,15 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
             None => whole(arg),
         },
         "normal" | "vertical" => whole(arg),
+        // `ex_wincmd`: one character (two after `g`), then a `|` may follow; anything else is an error of the command.
+        "wincmd" => {
+            let n = if arg.starts_with(['g', '\x07']) { 2 } else { 1 };
+            let end = arg.char_indices().nth(n).map_or(arg.len(), |(i, _)| i);
+            match check_nextcmd(&arg[end..]) {
+                Some(next) => (arg[..end].to_string(), Some(next.to_string())),
+                None => whole(arg),
+            }
+        }
         "global" | "vglobal" => {
             // Only a newline ends them (and a backslash in front of it does not).
             let mut v: Vec<u8> = arg.as_bytes().to_vec();

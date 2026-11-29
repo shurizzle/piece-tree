@@ -14,6 +14,7 @@ pub enum Background {
 pub(super) struct Options {
     pub number: bool,
     pub relativenumber: bool,
+    pub numberwidth: usize,
     pub cursorline: bool,
     /// `'winfixheight'` and `'winfixwidth'`: the window keeps its height or width when the others are laid out.
     pub winfixheight: bool,
@@ -67,6 +68,8 @@ pub(super) struct Options {
     pub shiftwidth: usize,
     /// Tabs show as `>` and spaces, line ends as `$`.
     pub list: bool,
+    /// 'smoothscroll': scroll by screen lines in a window that wraps.
+    pub smoothscroll: bool,
     /// Searches ignore case; with `smartcase`, only while the pattern has no uppercase letter.
     pub ignorecase: bool,
     pub smartcase: bool,
@@ -75,6 +78,15 @@ pub(super) struct Options {
     pub incsearch: bool,
     /// Lines kept above and below the cursor when scrolling.
     pub scrolloff: usize,
+    /// `'sidescrolloff'`, `'sidescroll'`, `'scrolljump'`, `'window'`; `scroll` and `win_height` are the scratch of the window's `'scroll'` and height.
+    pub sidescrolloff: usize,
+    pub sidescroll: usize,
+    pub scrolljump: isize,
+    pub window: usize,
+    pub window_set: bool,
+    pub scroll: usize,
+    pub win_height: usize,
+    pub term_rows: usize,
     /// Changes of more lines than this are reported (`'report'`).
     pub report: usize,
     /// Selects the built-in highlight groups (`:highlight`).
@@ -98,6 +110,8 @@ pub(super) struct Options {
     pub msg_history: usize,
     /// `shortmess`: flags that shorten messages (`T`: cut the middle of a long one, `t`: the start of a file message).
     pub shortmess: String,
+    /// 'cpoptions' (`CPO_VIM` by default).
+    pub cpoptions: String,
     /// `'modifiable'`: the text can be changed (`E21` otherwise).
     pub modifiable: bool,
     /// `'readonly'`: writing the file needs `!` (`E45`); a change warns once (`W10`).
@@ -112,6 +126,8 @@ pub(super) struct Options {
     pub more: bool,
     /// Rows of the command-line window (`cmdwinheight`).
     pub cmdwinheight: usize,
+    /// Rows of the command line (`cmdheight`); a window layout that does not fill the screen makes it taller.
+    pub cmdheight: usize,
     /// Command-line completion: show a menu, what each press of `wildchar` does, the menu style and
     /// matching (`pum`, `fuzzy`), file names that never match, the key that completes.
     pub wildmenu: bool,
@@ -134,6 +150,10 @@ pub(super) struct Options {
     /// and the lines and columns the wheel scrolls (`ver:N,hor:N`).
     pub mouse: String,
     pub mousescroll: String,
+    /// 'eadirection': `both`, `ver` or `hor`.
+    pub eadirection: String,
+    /// 'whichwrap': the keys that cross a line boundary (`b`, `s`, `h`, `l`, `<`, `>`, `[`, `]`, `~`).
+    pub whichwrap: String,
     pub equalalways: bool,
     pub winheight: usize,
     pub winminheight: usize,
@@ -161,6 +181,7 @@ impl Default for Options {
         Self {
             number: false,
             relativenumber: false,
+            numberwidth: 4,
             cursorline: false,
             winfixheight: false,
             winfixwidth: false,
@@ -189,11 +210,20 @@ impl Default for Options {
             expandtab: false,
             shiftwidth: 8,
             list: false,
+            smoothscroll: false,
             ignorecase: false,
             smartcase: false,
             hlsearch: true,
             incsearch: true,
             scrolloff: 0,
+            sidescrolloff: 0,
+            sidescroll: 1,
+            scrolljump: 1,
+            window: 23,
+            window_set: false,
+            scroll: 11,
+            win_height: 22,
+            term_rows: 24,
             report: 2,
             background: Background::Dark,
             termguicolors: false,
@@ -206,6 +236,7 @@ impl Default for Options {
             msg_wait: None,
             msg_history: 500,
             shortmess: "ltToOCF".into(),
+            cpoptions: "aABceFs_".into(),
             buftype: String::new(),
             mopt: "hit-enter,history:500,progress:c".into(),
             modifiable: true,
@@ -213,6 +244,7 @@ impl Default for Options {
             bufhidden: String::new(),
             more: true,
             cmdwinheight: 7,
+            cmdheight: 1,
             wildmenu: true,
             wildmode: "full".into(),
             wildoptions: "pum,tagfile".into(),
@@ -226,6 +258,8 @@ impl Default for Options {
             cedit: "\u{6}".into(),
             mouse: "nvi".into(),
             mousescroll: "ver:3,hor:6".into(),
+            eadirection: "both".into(),
+            whichwrap: "b,s".into(),
             equalalways: true,
             winheight: 1,
             winminheight: 1,
@@ -278,6 +312,7 @@ pub(super) fn tabstop_set(arg: &str) -> Result<Vec<usize>, String> {
 pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("number", Some("nu"), true),
     ("relativenumber", Some("rnu"), true),
+    ("numberwidth", Some("nuw"), false),
     ("cursorline", Some("cul"), true),
     ("wrap", None, true),
     ("winfixheight", Some("wfh"), true),
@@ -302,11 +337,17 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("expandtab", Some("et"), true),
     ("shiftwidth", Some("sw"), false),
     ("list", None, true),
+    ("smoothscroll", Some("sms"), true),
     ("ignorecase", Some("ic"), true),
     ("smartcase", Some("scs"), true),
     ("hlsearch", Some("hls"), true),
     ("incsearch", Some("is"), true),
     ("scrolloff", Some("so"), false),
+    ("sidescrolloff", Some("siso"), false),
+    ("sidescroll", Some("ss"), false),
+    ("scrolljump", Some("sj"), false),
+    ("window", Some("wi"), false),
+    ("scroll", Some("scr"), false),
     ("report", None, false),
     ("background", Some("bg"), false),
     ("termguicolors", Some("tgc"), true),
@@ -318,8 +359,10 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("more", None, true),
     ("buftype", Some("bt"), false),
     ("cmdwinheight", Some("cwh"), false),
+    ("cmdheight", Some("ch"), false),
     ("messagesopt", Some("mopt"), false),
     ("shortmess", Some("shm"), false),
+    ("cpoptions", Some("cpo"), false),
     ("wildmenu", Some("wmnu"), true),
     ("wildmode", Some("wim"), false),
     ("wildoptions", Some("wop"), false),
@@ -333,6 +376,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("cedit", None, false),
     ("mouse", None, false),
     ("mousescroll", None, false),
+    ("eadirection", Some("ead"), false),
+    ("whichwrap", Some("ww"), false),
     ("equalalways", Some("ea"), true),
     ("winheight", Some("wh"), false),
     ("winminheight", Some("wmh"), false),
@@ -357,9 +402,14 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
 impl Options {
     /// Whether `args` of `:set` name `scrolloff`.
     pub fn names_scrolloff(args: &str) -> bool {
+        Self::names(args, "scrolloff")
+    }
+
+    /// Whether `args` of `:set` name the option `name` (a long name).
+    pub fn names(args: &str, name: &str) -> bool {
         args.split_whitespace().any(|a| {
             let a = a.strip_prefix("no").or_else(|| a.strip_prefix("inv")).unwrap_or(a);
-            long(&a[..a.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(a.len())]) == Some("scrolloff")
+            long(&a[..a.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(a.len())]) == Some(name)
         })
     }
 
@@ -371,12 +421,15 @@ impl Options {
         (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
         to.mopt = self.mopt.clone();
         to.shortmess = self.shortmess.clone();
+        to.cpoptions = self.cpoptions.clone();
         to.smarttab = self.smarttab;
         to.hidden = self.hidden;
         (to.shell, to.suffixes, to.isfname) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone());
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.undoreload = self.undoreload;
         to.cmdwinheight = self.cmdwinheight;
+        to.cmdheight = self.cmdheight;
+        (to.sidescroll, to.scrolljump, to.window, to.window_set) = (self.sidescroll, self.scrolljump, self.window, self.window_set);
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
@@ -384,6 +437,8 @@ impl Options {
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
         to.cedit = self.cedit.clone();
         (to.mouse, to.mousescroll) = (self.mouse.clone(), self.mousescroll.clone());
+        to.eadirection = self.eadirection.clone();
+        to.whichwrap = self.whichwrap.clone();
         (to.equalalways, to.winheight, to.winminheight, to.winwidth, to.winminwidth) = (self.equalalways, self.winheight, self.winminheight, self.winwidth, self.winminwidth);
     }
 
@@ -421,7 +476,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "cursorline", "wrap", "list", "winfixheight", "winfixwidth"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -439,8 +494,25 @@ impl Options {
     /// `set_option` for a Number option: its range is checked (`validate_num_option`).
     pub fn set_number(&mut self, name: &str, n: i64) -> Result<(), Cow<'static, str>> {
         let name = long(name).ok_or("E355: Unknown option")?;
-        let n = self.validate_num(name, n)?;
-        self.set_value(name, &n.to_string())
+        self.set_checked(name, n)
+    }
+
+    /// `validate_num_option` then the value; an invalid `'scrolljump'` or `'scroll'` is given its default after the error.
+    fn set_checked(&mut self, name: &str, n: i64) -> Result<(), Cow<'static, str>> {
+        match self.validate_num(name, n) {
+            Ok(n) => self.set_value(name, &n.to_string()),
+            Err(m) => {
+                let default = match name {
+                    "scrolljump" => Some(1),
+                    "scroll" => Some((self.win_height as i64 / 2).max(1)),
+                    _ => None,
+                };
+                if let Some(d) = default {
+                    let _ = self.set_value(name, &d.to_string());
+                }
+                Err(m.into())
+            }
+        }
     }
 
     /// `set_option` for a String option.
@@ -488,7 +560,7 @@ impl Options {
     pub fn start() -> Self {
         #[cfg(test)]
         {
-            Self { number: true, relativenumber: true, cursorline: true, tabstop: 4, shiftwidth: 0, expandtab: true, laststatus: 1, ..Self::default() }
+            Self { number: true, relativenumber: true, numberwidth: 1, cursorline: true, tabstop: 4, shiftwidth: 0, expandtab: true, laststatus: 1, ..Self::default() }
         }
         #[cfg(not(test))]
         Self::default()
@@ -658,6 +730,7 @@ impl Options {
             "splitbelow" => Some(&mut self.splitbelow),
             "splitright" => Some(&mut self.splitright),
             "list" => Some(&mut self.list),
+            "smoothscroll" => Some(&mut self.smoothscroll),
             "ignorecase" => Some(&mut self.ignorecase),
             "smartcase" => Some(&mut self.smartcase),
             "hlsearch" => Some(&mut self.hlsearch),
@@ -699,7 +772,9 @@ impl Options {
             "undolevels" => format!("undolevels={}", self.undolevels),
             "undoreload" => format!("undoreload={}", self.undoreload),
             "varsofttabstop" => format!("varsofttabstop={}", self.varsofttabstop),
+            "numberwidth" => format!("numberwidth={}", self.numberwidth),
             "list" => on(self.list, name),
+            "smoothscroll" => on(self.smoothscroll, name),
             "ignorecase" => on(self.ignorecase, name),
             "smartcase" => on(self.smartcase, name),
             "hlsearch" => on(self.hlsearch, name),
@@ -712,6 +787,8 @@ impl Options {
             "equalalways" => on(self.equalalways, name),
             "mouse" => format!("mouse={}", self.mouse),
             "mousescroll" => format!("mousescroll={}", self.mousescroll),
+            "eadirection" => format!("eadirection={}", self.eadirection),
+            "whichwrap" => format!("whichwrap={}", self.whichwrap),
             "winheight" => format!("winheight={}", self.winheight),
             "winminheight" => format!("winminheight={}", self.winminheight),
             "winwidth" => format!("winwidth={}", self.winwidth),
@@ -732,6 +809,7 @@ impl Options {
             "isfname" => format!("isfname={}", self.isfname),
             "suffixes" => format!("suffixes={}", self.suffixes),
             "shortmess" => format!("shortmess={}", self.shortmess),
+            "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
             "wildchar" => format!("wildchar={}", key_name(self.wildchar)),
             "wildcharm" => format!("wildcharm={}", key_name(self.wildcharm)),
@@ -740,12 +818,18 @@ impl Options {
             "cedit" => format!("cedit={}", self.cedit),
             "laststatus" => format!("laststatus={}", self.laststatus),
             "cmdwinheight" => format!("cmdwinheight={}", self.cmdwinheight),
+            "cmdheight" => format!("cmdheight={}", self.cmdheight),
             "buftype" => format!("buftype={}", self.buftype),
             "messagesopt" => format!("messagesopt={}", self.mopt),
             "tabstop" => format!("tabstop={}", self.tabstop),
             "vartabstop" => format!("vartabstop={}", self.vartabstop),
             "shiftwidth" => format!("shiftwidth={}", self.shiftwidth),
             "scrolloff" => format!("scrolloff={}", self.scrolloff),
+            "sidescrolloff" => format!("sidescrolloff={}", self.sidescrolloff),
+            "sidescroll" => format!("sidescroll={}", self.sidescroll),
+            "scrolljump" => format!("scrolljump={}", self.scrolljump),
+            "window" => format!("window={}", self.window),
+            "scroll" => format!("scroll={}", self.scroll),
             "report" => format!("report={}", self.report),
             "background" => format!("background={}", if self.background == Background::Dark { "dark" } else { "light" }),
             "compactat" => format!("compactat={}", self.compactat),
@@ -795,8 +879,25 @@ impl Options {
             "filetype" => self.filetype = value.bytes().all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c)).then(|| value.to_string()).ok_or_else(invalid)?,
             "shiftwidth" => self.shiftwidth = value.parse().map_err(|_| invalid())?,
             "scrolloff" => self.scrolloff = value.parse().map_err(|_| invalid())?,
+            "sidescrolloff" => self.sidescrolloff = value.parse().map_err(|_| invalid())?,
+            "sidescroll" => self.sidescroll = value.parse().map_err(|_| invalid())?,
+            "scrolljump" => self.scrolljump = value.parse().map_err(|_| invalid())?,
+            "window" => {
+                // `did_set_window`: out of the screen it is `Rows - 1`.
+                let n: isize = value.parse().map_err(|_| invalid())?;
+                let rows = self.term_rows.max(2);
+                (self.window, self.window_set) = (if n < 1 || n as usize >= rows { rows - 1 } else { n as usize }, true);
+            }
+            "scroll" => self.scroll = value.parse().map_err(|_| invalid())?,
             "report" => self.report = value.parse().map_err(|_| invalid())?,
             "messagesopt" => self.set_messagesopt(value).ok_or_else(invalid)?,
+            "cpoptions" => {
+                // `did_set_cpoptions`: every char is one of `CPO_VI`.
+                if let Some(c) = value.chars().find(|c| !"aAbBcCdDeEfFiIJKlLmMnoOpPqrRsStuvWxXyZ$!%+>;~_".contains(*c)) {
+                    return Err(format!("E539: Illegal character <{c}>").into());
+                }
+                self.cpoptions = value.to_string();
+            }
             "shortmess" => {
                 // `did_set_option_listflag`: each char must be a flag.
                 if let Some(c) = value.chars().find(|c| !SHM_ALL.contains(*c)) {
@@ -837,10 +938,25 @@ impl Options {
                 }
                 self.mouse = value.to_string();
             }
+            "eadirection" => {
+                // `opt_ead_values`
+                if !matches!(value, "both" | "ver" | "hor") {
+                    return Err("E474: Invalid argument".into());
+                }
+                self.eadirection = value.to_string();
+            }
+            // `did_set_whichwrap`: `did_set_option_listflag` with `WW_ALL` and the comma.
+            "whichwrap" => {
+                if let Some(c) = value.chars().find(|c| !"bshl<>[]~,".contains(*c)) {
+                    return Err(format!("E539: Illegal character <{c}>").into());
+                }
+                self.whichwrap = value.to_string();
+            }
             "mousescroll" => {
                 did_set_mousescroll(value)?;
                 self.mousescroll = value.to_string();
             }
+            "numberwidth" => self.numberwidth = value.parse().map_err(|_| invalid())?,
             "winheight" => self.winheight = value.parse().map_err(|_| invalid())?,
             "winwidth" => self.winwidth = value.parse().map_err(|_| invalid())?,
             "winminheight" => self.winminheight = value.parse().map_err(|_| invalid())?,
@@ -851,6 +967,7 @@ impl Options {
             "pumheight" => self.pumheight = value.parse().map_err(|_| invalid())?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
+            "cmdheight" => self.cmdheight = value.parse().map_err(|_| invalid())?,
             // `opt_bt_values`; `terminal` is for a buffer that is one (`did_set_buftype`), and rim has none.
             "buftype" => {
                 if !opt_strings_flags(value, &["", "acwrite", "help", "nofile", "nowrite", "quickfix", "terminal", "prompt"], false) || value.starts_with('t') {
@@ -907,6 +1024,7 @@ impl Options {
     /// `validate_num_option` for the number options: the message when `n` is out of range.
     fn validate_num(&self, name: &str, n: i64) -> Result<i64, &'static str> {
         const POSITIVE: &str = "E487: Argument must be positive";
+        const E_SCROLL: &str = "E49: Invalid scroll size";
         const WINHEIGHT: &str = "E591: 'winheight' cannot be smaller than 'winminheight'";
         const WINWIDTH: &str = "E592: 'winwidth' cannot be smaller than 'winminwidth'";
         // Many number options assume their value is in the signed int range.
@@ -916,7 +1034,11 @@ impl Options {
         let (win_h, win_w) = (self.winheight as i64, self.winwidth as i64);
         let (min_h, min_w) = (self.winminheight as i64, self.winminwidth as i64);
         match name {
-            "report" | "shiftwidth" | "scrolloff" if n < 0 => Err(POSITIVE),
+            "report" | "shiftwidth" | "scrolloff" | "sidescroll" if n < 0 => Err(POSITIVE),
+            "sidescrolloff" if n < 0 => Err(POSITIVE),
+            "scrolljump" if n < -100 || n >= self.term_rows as i64 => Err(E_SCROLL),
+            "scroll" if n == 0 => Ok((self.win_height as i64 / 2).max(1)),
+            "scroll" if n < 0 || (n > self.win_height as i64 && self.win_height > 0) => Err(E_SCROLL),
             "winheight" if n < 1 => Err(POSITIVE),
             "winheight" if min_h > n => Err(WINHEIGHT),
             "winminheight" if n < 0 => Err(POSITIVE),
@@ -926,6 +1048,9 @@ impl Options {
             "winminwidth" if n < 0 => Err(POSITIVE),
             "winminwidth" if n > win_w => Err(WINWIDTH),
             "cmdwinheight" if n < 1 => Err(POSITIVE),
+            "cmdheight" if n < 0 => Err(POSITIVE),
+            "numberwidth" if n < 1 => Err(POSITIVE),
+            "numberwidth" if n > 20 => Err("E474: Invalid argument"),
             "tabstop" if n < 1 => Err(POSITIVE),
             "tabstop" if n > 9999 => Err("E474: Invalid argument"),
             _ => Ok(n),
@@ -1016,7 +1141,7 @@ impl Options {
             }
             if self.is_number(name) {
                 let n = from.num_value(name);
-                return (argp, self.validate_num(name, n).map_err(Cow::from).and_then(|n| self.set_value(name, &n.to_string())));
+                return (argp, self.set_checked(name, n));
             }
             let v = from.show(name);
             let value = v.split_once('=').map_or("", |x| x.1).to_string();
@@ -1057,7 +1182,7 @@ impl Options {
                 Op::Remove => old.wrapping_sub(n),
                 Op::None => n,
             };
-            return (argp, self.validate_num(name, n).map_err(Cow::from).and_then(|n| self.set_value(name, &n.to_string())));
+            return (argp, self.set_checked(name, n));
         }
         let old = self.show(name).split_once('=').map(|x| x.1.to_string()).unwrap_or_default();
         let (new, used) = stropt_get_newval(meta(name), &old, value, op);
@@ -1157,7 +1282,7 @@ impl Default for SetCtx {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "list" | "scrolloff" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "list" | "smoothscroll" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat"
     )
@@ -1273,7 +1398,8 @@ fn meta(name: &str) -> Meta {
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
-        "shortmess" | "mouse" => Meta { flaglist: true, ..m },
+        "shortmess" | "mouse" | "cpoptions" => Meta { flaglist: true, ..m },
+        "whichwrap" => Meta { comma: true, flaglist: true, ..m },
         _ => m,
     }
 }
@@ -1553,25 +1679,31 @@ fn stropt_get_newval(m: Meta, orig: &str, value: &str, mut op: Op) -> (String, u
 pub struct WinOpts {
     pub number: bool,
     pub relativenumber: bool,
+    pub numberwidth: usize,
     pub cursorline: bool,
     pub wrap: bool,
     pub list: bool,
+    pub smoothscroll: bool,
     pub winfixheight: bool,
     pub winfixwidth: bool,
     pub scrolloff: Option<usize>,
+    /// `'sidescrolloff'`, global-local as `'scrolloff'`.
+    pub sidescrolloff: Option<usize>,
+    /// `'scroll'`: the lines `Ctrl+D` and `Ctrl+U` scroll; half the window height when its height changes.
+    pub scroll: usize,
 }
 
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, cursorline: o.cursorline, wrap: o.wrap, list: o.list, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
-    pub fn load(o: &Options, scrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, cursorline: o.cursorline, wrap: o.wrap, list: o.list, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff }
+    pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -1583,6 +1715,12 @@ impl WinOpts {
         if has("relativenumber") {
             self.relativenumber = from.relativenumber;
         }
+        if has("numberwidth") {
+            self.numberwidth = from.numberwidth;
+        }
+        if has("scroll") {
+            self.scroll = from.scroll;
+        }
         if has("cursorline") {
             self.cursorline = from.cursorline;
         }
@@ -1591,6 +1729,9 @@ impl WinOpts {
         }
         if has("list") {
             self.list = from.list;
+        }
+        if has("smoothscroll") {
+            self.smoothscroll = from.smoothscroll;
         }
         if has("winfixheight") {
             self.winfixheight = from.winfixheight;
@@ -1601,10 +1742,13 @@ impl WinOpts {
     }
 
     /// Fills the scratch fields of `o`; `scrolloff` is the local value or else `global`.
-    pub fn store(&self, o: &mut Options, global: usize) {
+    pub fn store(&self, o: &mut Options, global: usize, global_siso: usize) {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
-        (o.winfixheight, o.winfixwidth) = (self.winfixheight, self.winfixwidth);
+        (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
+        o.smoothscroll = self.smoothscroll;
         o.scrolloff = self.scrolloff.unwrap_or(global);
+        o.sidescrolloff = self.sidescrolloff.unwrap_or(global_siso);
+        o.scroll = self.scroll;
     }
 }
 

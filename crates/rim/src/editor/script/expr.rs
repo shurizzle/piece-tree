@@ -929,6 +929,8 @@ impl Editor {
         } else if scope_local && crate::editor::options::long(name) == Some("scrolloff") {
             // A global-local option has no local value until it is set: -1.
             Some(Value::Int(self.win.opts.scrolloff.map_or(-1, |n| n as i64)))
+        } else if scope_local && crate::editor::options::long(name) == Some("sidescrolloff") {
+            Some(Value::Int(self.win.opts.sidescrolloff.map_or(-1, |n| n as i64)))
         } else {
             self.buf.opts.lookup(name)
         };

@@ -119,6 +119,7 @@ const FUNCS: &[Func] = &[
     func("mapnew", 2, 2, |e, a| filter_map(e, a, FilterMap::Mapnew)),
     func("max", 1, 1, |e, a| max_min(e, &a[0], true)),
     func("min", 1, 1, |e, a| max_min(e, &a[0], false)),
+    func("mode", 0, 1, f_mode),
     func("nr2char", 1, 2, f_nr2char),
     func("pow", 2, 2, f_pow),
     func("printf", 1, 20, |e, a| Value::Str(e.f_printf_impl(&a[0], &a[1..]).into())),
@@ -159,7 +160,14 @@ const FUNCS: &[Func] = &[
     func("winbufnr", 1, 1, f_winbufnr),
     func("bufwinid", 1, 1, |e, a| buf_win_common(e, a, false)),
     func("bufwinnr", 1, 1, |e, a| buf_win_common(e, a, true)),
+    func("wincol", 0, 0, f_wincol),
+    func("winheight", 1, 1, f_winheight),
+    func("winrestview", 1, 1, f_winrestview),
+    func("winsaveview", 0, 0, f_winsaveview),
+    func("winwidth", 1, 1, f_winwidth),
+    func("winline", 0, 0, f_winline),
     func("winnr", 0, 1, f_winnr),
+    func("winlayout", 0, 1, f_winlayout),
     func("visualmode", 0, 1, f_visualmode),
     func("undotree", 0, 1, f_undotree),
 ];
@@ -1938,7 +1946,7 @@ fn f_strdisplaywidth(e: &mut Editor, a: &[Value]) -> Value {
     let col = a.get(1).map_or(0, |v| e.nr(v));
     // `linetabsize_col(col, s) - col`; a negative column is taken as it is by the tab stops.
     let start = col.max(0) as usize;
-    let end = graphemes::cells(&s, 0, start, e.buf.opts.tabs(), usize::MAX, usize::MAX).last().map_or(start, |c| c.end());
+    let end = graphemes::cells(&s, 0, start, e.buf.opts.tabs(), graphemes::Wrap::NONE, usize::MAX).last().map_or(start, |c| c.end());
     int(end as i64 - start as i64)
 }
 
@@ -2026,6 +2034,27 @@ fn f_bufnr(e: &mut Editor, a: &[Value]) -> Value {
         return int(e.buflist_add(&name) as i64);
     }
     int(found.map_or(-1, |id| id as i64))
+}
+
+/// `winlayout()`: `['leaf', id]`, or `['row'|'col', [layouts...]]` for the windows of the (only) tab page.
+fn f_winlayout(e: &mut Editor, a: &[Value]) -> Value {
+    fn walk(s: &super::super::windows::Split) -> Value {
+        use super::super::windows::Split;
+        let (kind, kids) = match s {
+            Split::Win(id) => return Value::list(vec![Value::Str("leaf".into()), int(*id as i64)]),
+            Split::Row(v) => ("row", v),
+            Split::Col(v) => ("col", v),
+        };
+        Value::list(vec![Value::Str(kind.into()), Value::list(kids.iter().map(|c| walk(&c.node)).collect())])
+    }
+    // A tab page number: only the first (and the current) one exists.
+    if let Some(v) = a.first() {
+        let n = e.nr(v);
+        if n != 0 && n != 1 {
+            return Value::list(Vec::new());
+        }
+    }
+    walk(&e.split)
 }
 
 /// `get_winnr` for the current tab page.
@@ -2616,11 +2645,10 @@ fn f_has(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `var2fpos`: the position a `col()`/`line()`/`getline()` argument names, as (line, byte column), both 0-based.
 /// `dollar_lnum`: `"$"` is the last line (else the last column of the cursor line).
-// shortcut: `w0` and `w$` are the top line and the last line of the window rows, not of a laid-out frame (wrapped lines); a mark has no column (rim marks lines only), so it is column 0
 fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) -> Option<(usize, usize)> {
-    let (cur_line, cur_col, top, rows) = match winid {
-        Some(id) if id != e.win.id => e.windows.iter().find(|w| w.id == id).map(|w| (w.line, w.col, w.top, w.rows))?,
-        _ => (e.win.line, e.win.col, e.win.top, e.win.rows),
+    let (cur_line, cur_col) = match winid {
+        Some(id) if id != e.win.id => e.windows.iter().find(|w| w.id == id).map(|w| (w.line, w.col))?,
+        _ => (e.win.line, e.win.col),
     };
     let count = e.line_count();
     let byte_col = |e: &Editor, line: usize, col: usize| -> usize { crate::editor::graphemes::byte_of(&e.buf.doc.text().line(line), col) };
@@ -2684,9 +2712,21 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
         });
     }
     if b.first() == Some(&b'w') && dollar_lnum {
+        // `update_topline` for `w0`, `validate_botline_win` for `w$`, in the window the line is asked of.
+        let id = winid.unwrap_or(e.win.id);
         match b.get(1) {
-            Some(b'0') => return Some((top, 0)),
-            Some(b'$') => return Some(((top + rows).saturating_sub(1).min(count.saturating_sub(1)), 0)),
+            Some(b'0') => return Some((e.with_window(id, |e| {
+                e.update_topline();
+                e.win.top
+            }), 0)),
+            Some(b'$') => {
+                let botline = e.with_window(id, |e| {
+                    e.validate_botline();
+                    e.win.view.botline
+                });
+                // A first line that does not fit has no last line shown: 0.
+                return (botline >= 2).then(|| (botline as usize - 2, 0));
+            }
             _ => {}
         }
     } else if b.first() == Some(&b'$') {
@@ -2729,6 +2769,122 @@ fn f_getline(e: &mut Editor, a: &[Value]) -> Value {
 fn win_id(e: &Editor, id: i64) -> Option<usize> {
     let id = usize::try_from(id).ok()?;
     (id == e.win.id || e.windows.iter().any(|w| w.id == id)).then_some(id)
+}
+
+/// `f_wincol`: `validate_cursor(curwin)`, then the column of the cursor in the window, from 1.
+fn f_wincol(e: &mut Editor, _: &[Value]) -> Value {
+    e.validate_cursor();
+    int(e.win.wcol as i64 + 1)
+}
+
+/// `f_winsaveview`: the cursor and the view of the current window. `topline` is the top line as the last `update_topline` left it.
+fn f_winsaveview(e: &mut Editor, _: &[Value]) -> Value {
+    const MAXCOL: i64 = 0x7fff_ffff;
+    let byte = crate::editor::graphemes::byte_of(&e.buf.doc.text().line(e.win.line), e.win.col) as i64;
+    let coladd = if (e.win.coladd.1, e.win.coladd.2) == (e.win.line, e.win.col) { e.win.coladd.0 } else { 0 };
+    e.update_curswant();
+    let curswant = if e.win.want_col == usize::MAX { MAXCOL } else { e.win.want_col as i64 };
+    let skipcol = if e.win.opts.wrap { e.win.top_sub as i64 } else { 0 };
+    let mut d = DictMap::new();
+    for (k, v) in [
+        ("lnum", e.win.line as i64 + 1),
+        ("col", byte),
+        ("coladd", coladd),
+        ("curswant", curswant),
+        ("topline", e.win.top as i64 + 1),
+        ("topfill", e.win.topfill),
+        ("leftcol", e.win.left as i64),
+        ("skipcol", skipcol),
+    ] {
+        d.insert(k.into(), int(v));
+    }
+    Value::dict(d)
+}
+
+/// `f_winrestview`: puts back what `winsaveview()` gave; the keys the Dictionary has.
+fn f_winrestview(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Dict(d) = &a[0] else {
+        e.check_arg(false, "E1206: Dictionary", 0);
+        return int(0);
+    };
+    let get = |e: &mut Editor, k: &str| {
+        let v = d.borrow().get(k).cloned();
+        v.map(|v| e.nr(&v))
+    };
+    let nl = e.line_count() as i64;
+    if let Some(n) = get(e, "lnum") {
+        // `check_cursor`: the line is in the text.
+        e.win.line = (n.clamp(1, nl) - 1) as usize;
+        e.win.col = e.win.col.min(e.line_chars(e.win.line).saturating_sub(1));
+    }
+    if let Some(n) = get(e, "col") {
+        let text = e.buf.doc.text().line(e.win.line);
+        let col = crate::editor::graphemes::col_of(&text, (n.max(0) as usize).min(text.len()));
+        e.win.col = col.min(e.line_chars(e.win.line).saturating_sub(1));
+    }
+    if let Some(n) = get(e, "coladd") {
+        e.win.coladd = (n, e.win.line, e.win.col);
+    }
+    if let Some(n) = get(e, "curswant") {
+        e.win.want_col = if n >= 0x7fff_ffff { usize::MAX } else { n.max(0) as usize };
+        e.win.want_set = false;
+    }
+    if let Some(n) = get(e, "topline") {
+        // `set_topline`; the checks at the end keep it in the text.
+        e.set_topline(n.clamp(1, nl) as isize);
+    }
+    if let Some(n) = get(e, "topfill") {
+        e.win.topfill = n;
+    }
+    if let Some(n) = get(e, "leftcol") {
+        e.win.left = n.max(0) as usize;
+    }
+    if let Some(n) = get(e, "skipcol")
+        && e.win.opts.wrap
+        && e.win.text_w > 0
+    {
+        e.win.top_sub = n.max(0) as isize;
+    }
+    // `changed_window_setting`: the top line is checked again.
+    e.changed_window_setting();
+    int(0)
+}
+
+/// `f_winheight` and `f_winwidth`: `w_view_height` (without the status row) and `w_view_width` of a window, -1 when there is none.
+fn f_winheight(e: &mut Editor, a: &[Value]) -> Value {
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return int(-1) };
+    let rects = e.win_rects();
+    let status = 1usize;
+    int(rects.iter().find(|(w, _)| *w == id).map_or(-1, |(_, r)| r.h.saturating_sub(status) as i64))
+}
+
+fn f_winwidth(e: &mut Editor, a: &[Value]) -> Value {
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return int(-1) };
+    int(e.win_rects().iter().find(|(w, _)| *w == id).map_or(-1, |(_, r)| r.w as i64))
+}
+
+/// `f_winline`: the row of the cursor in the window, from 1.
+fn f_winline(e: &mut Editor, _: &[Value]) -> Value {
+    e.validate_cursor();
+    int(e.win.wrow as i64 + 1)
+}
+
+/// `mode()`: the mode the editor is in; with a non-zero argument the full name (`niI` for the one command of `Ctrl+O`).
+fn f_mode(e: &mut Editor, a: &[Value]) -> Value {
+    use crate::editor::{Mode, VKind};
+    let full = a.first().is_some_and(|v| e.nr(v) != 0);
+    let s = match &e.mode {
+        Mode::Normal if e.insert_one.is_some() => if full { "niI" } else { "n" },
+        Mode::Normal => "n",
+        Mode::Insert if e.replacing.is_some() => "R",
+        Mode::Insert => "i",
+        Mode::Visual(VKind::Char) => "v",
+        Mode::Visual(VKind::Line) => "V",
+        Mode::Visual(VKind::Block) => "\x16",
+        Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => "c",
+        Mode::Confirm => if full { "r?" } else { "r" },
+    };
+    Value::Str(s.into())
 }
 
 fn f_line(e: &mut Editor, a: &[Value]) -> Value {

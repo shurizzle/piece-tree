@@ -56,6 +56,11 @@ pub(super) struct Messages {
     pub listing: bool,
     /// Something was shown since the command line started (`msg_didout`): the next message starts a new row.
     pub didout: bool,
+    /// 'cmdheight' is 0 (set by `capture_msg`): `msg_start` of the first message writes its newline to the terminal, not to what
+    /// `:redir` collects (`msg_use_printf()`).
+    pub ch0: bool,
+    /// Something was written to the redirection since the start (`msg_didout` of the C code, as far as `msg_start` looks at it).
+    pub wrote: bool,
     /// Everything shown while capturing, as `:redir` collects it (tests compare it with Neovim's).
     pub redir: Option<String>,
     /// `:redir => var`: the name and what was shown since it started (`redir_ga`).
@@ -220,7 +225,10 @@ impl Messages {
                 pads += pad;
             }
         } else {
-            sink.push('\n');
+            // `msg_start`: with 'cmdheight' 0 and nothing written yet the newline goes to the terminal, not to the redirection.
+            if !(self.ch0 && !self.wrote) {
+                sink.push('\n');
+            }
             self.redir_col = 0;
             // `msg_start` only writes the newline: under `:silent` that also moves `msg_col` (to 0), when an error switched
             // the messages on it is where the silent message before left it.
@@ -231,6 +239,7 @@ impl Messages {
             }
         }
         self.start_col = 0;
+        self.wrote |= !text.is_empty();
         if self.listing && self.silent {
             // The blanks after the one that follows the name.
             pads += text.lines().map(|l| l.split_once(' ').map_or(0, |(_, r)| r.len() - r.trim_start_matches(' ').len())).sum::<usize>();
@@ -319,6 +328,7 @@ impl Editor {
     /// `Messages::capture` for what is written now, knowing whether `:silent` is on.
     pub(super) fn capture_msg(&mut self, text: &str, append: bool) {
         self.msgs.silent = self.scripts.msg_silent != 0;
+        self.msgs.ch0 = self.buf.opts.cmdheight == 0;
         self.msgs.capture(text, append);
     }
 
@@ -366,7 +376,9 @@ impl Editor {
     fn sc_col(&self) -> usize {
         let mut leaves = Vec::new();
         self.split.leaves(&mut leaves);
-        let status = self.has_status(leaves.len());
+        // `comp_col`: `last_stl_height(false) > 0`.
+        let ls = self.buf.opts.laststatus;
+        let status = ls > 1 || (ls == 1 && leaves.len() > 1);
         let mut sc = if status { 0 } else { 18 };
         if self.buf.opts.showcmd {
             sc += if status { 11 } else { 10 };

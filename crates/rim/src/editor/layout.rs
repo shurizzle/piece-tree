@@ -10,7 +10,7 @@ use piece_tree::Text;
 
 use std::rc::Rc;
 
-use super::graphemes::{self, Tabs};
+use super::graphemes::{self, Tabs, Wrap};
 
 /// Where a row of a line starts: the first cluster with a cell in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,12 +25,12 @@ pub(super) struct RowStart {
 }
 
 /// Row starts of one line at one width, found on demand. The virtual column runs on over the whole line
-/// as in Neovim, so row `k` shows the cells `k * w..(k + 1) * w`: a Tab goes over the edge into the next
+/// as in Neovim, so row `k` shows the cells `w.row_start(k)..w.row_start(k + 1)`: a Tab goes over the edge into the next
 /// row, and a wide char that would start in the last cell of a row leaves it as a filler and is drawn
 /// on the next one (`charsize_fast_impl`).
 #[derive(Debug)]
 pub(super) struct Rows {
-    w: usize,
+    w: Wrap,
     ts: usize,
     vts: Rc<[usize]>,
     /// The first is the start of the line.
@@ -45,9 +45,9 @@ pub(super) struct Rows {
 }
 
 impl Rows {
-    pub fn new(w: usize, tabs: Tabs) -> Self {
+    pub fn new(w: Wrap, tabs: Tabs) -> Self {
         // Without a width limit a line is one row and there is nothing to lay out.
-        Self { w, ts: tabs.ts, vts: tabs.vts.into(), starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w == usize::MAX }
+        Self { w, ts: tabs.ts, vts: tabs.vts.into(), starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w.is_none() }
     }
 
     /// Rows found so far (all of them once `done`).
@@ -84,7 +84,7 @@ impl Rows {
                 let room = if bytes.get(b + room).is_none_or(u8::is_ascii) { room } else { room - 1 };
                 if room > 0 {
                     // Every byte is a cell: a row starts at each multiple of `w` inside the chunk.
-                    while let Some(d) = (self.starts.len().checked_mul(w)).and_then(|bound| bound.checked_sub(x)).filter(|&d| d < room) {
+                    while let Some(d) = w.row_start(self.starts.len()).checked_sub(x).filter(|&d| d < room) {
                         self.starts.push(RowStart { col: i + d, b: b + d, vcol: x + d, prev_end: b + d });
                     }
                     (x, b, i, window) = (x + room, b + room, i + room, 16);
@@ -98,7 +98,7 @@ impl Rows {
                 if c.a >= end {
                     break;
                 }
-                let (r0, r1) = (c.vcol / w, (c.end() - 1) / w);
+                let (r0, r1) = (w.row_of(c.vcol), w.row_of(c.end() - 1));
                 for m in self.starts.len()..=r1 {
                     self.starts.push(RowStart { col: i, b: c.a, vcol: c.vcol, prev_end: if r0 < m { c.e } else { c.a } });
                 }
@@ -126,7 +126,7 @@ impl Rows {
 
     /// Index of the row showing virtual column `vcol` (the last row when the line ends before it), laid out.
     pub fn row_of(&mut self, line: &str, vcol: usize) -> usize {
-        let k = if self.w == usize::MAX { 0 } else { vcol / self.w };
+        let k = if self.w.is_none() { 0 } else { self.w.row_of(vcol) };
         self.ensure(line, k);
         k.min(self.starts.len() - 1)
     }
@@ -144,7 +144,7 @@ impl Rows {
             self.starts.pop();
         }
         let s = self.starts[self.starts.len() - 1];
-        (self.b, self.i, self.x, self.window, self.done) = (s.b, s.col, s.vcol, 16, self.w == usize::MAX);
+        (self.b, self.i, self.x, self.window, self.done) = (s.b, s.col, s.vcol, 16, self.w.is_none());
     }
 }
 
@@ -160,7 +160,7 @@ pub(super) struct Layout {
 
 impl Layout {
     /// The cached rows, when they already describe line `n` of `text` at width `w`.
-    pub fn cached(&mut self, text: &Text, n: usize, w: usize, tabs: Tabs) -> Option<(&str, &mut Rows)> {
+    pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
         let hit = self.at.as_ref().is_some_and(|(t, l)| *l == n && t.ptr_eq(text));
         let rows = self.rows.as_mut().filter(|r| hit && r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts)?;
         Some((&self.line, rows))
@@ -169,7 +169,7 @@ impl Layout {
     /// Makes the cached rows describe `line`, line `n` of `text`, at width `w`: it keeps the rows that
     /// end before the first byte differing from the text they came from, and returns the cached copy
     /// with its rows.
-    pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: usize, tabs: Tabs) -> (&str, &mut Rows) {
+    pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> (&str, &mut Rows) {
         let rows = match self.rows.take() {
             Some(mut r) if r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts => {
                 if self.line != line {
@@ -208,7 +208,7 @@ impl Layouts {
     const SLOTS: usize = 4;
 
     /// The cached rows, when some slot already describes line `n` of `text` at width `w`.
-    pub fn cached(&mut self, text: &Text, n: usize, w: usize, tabs: Tabs) -> Option<(&str, &mut Rows)> {
+    pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
         let i = self.slots.iter_mut().position(|l| l.cached(text, n, w, tabs).is_some())?;
         let slot = self.slots.remove(i);
         self.slots.push(slot);
@@ -216,7 +216,7 @@ impl Layouts {
     }
 
     /// Slot of line `n` (an older version of it, or the least recently used one), synced to `line`.
-    pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: usize, tabs: Tabs) -> (&str, &mut Rows) {
+    pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> (&str, &mut Rows) {
         let slot = match self.slots.iter().position(|l| l.at.as_ref().is_some_and(|(_, l)| *l == n)) {
             Some(i) => self.slots.remove(i),
             None if self.slots.len() == Self::SLOTS => self.slots.remove(0),
@@ -244,7 +244,7 @@ fn common_prefix(a: &[u8], b: &[u8]) -> usize {
 /// Rows of `line` at text width `w`: cluster index and text of each (a Tab over the edge is in both rows), and an
 /// empty line is one row.
 #[cfg(test)]
-pub(super) fn segments<'a>(line: &'a str, w: usize, tabs: Tabs) -> Vec<(usize, &'a str)> {
+pub(super) fn segments<'a>(line: &'a str, w: Wrap, tabs: Tabs) -> Vec<(usize, &'a str)> {
     let mut rows = Rows::new(w, tabs);
     rows.extend(line, |_| false);
     (0..rows.len()).map(|k| rows.row(line, k)).collect()
