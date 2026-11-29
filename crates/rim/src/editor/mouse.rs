@@ -8,7 +8,7 @@ use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use super::{
     Editor, Mode, Pos, VKind, graphemes,
     objects::Obj,
-    render::gutter_width,
+
     windows::Rect,
 };
 
@@ -69,7 +69,7 @@ impl Editor {
     /// The line and cluster at `x` cells from the left of the current window and `row` rows from
     /// its top.
     fn pos_at(&self, x: usize, row: usize) -> Pos {
-        let gutter = gutter_width(&self.win.opts, self.line_count(), self.win.rows);
+        let gutter = self.gutter();
         let cell = x.saturating_sub(gutter);
         let tabs = self.buf.opts.tabs();
         let (line, k) = self.step_rows(self.win.top, self.skip_rows(), true, row);
@@ -161,9 +161,31 @@ impl Editor {
         if matches!(self.mode, Mode::Visual(_)) {
             self.mode = Mode::Normal;
         }
+        let same_win = id == self.win.id;
         if id != self.win.id {
             self.win_enter(id);
             self.enforce_win_size();
+        }
+        // A click in the fold column: `+` opens the fold, any other mark closes it, a blank is a plain click (`MOUSE_FOLD_OPEN`/`_CLOSE`).
+        let fdc = self.fdc_count().min(r.w.saturating_sub(1));
+        if x - r.x < fdc {
+            let (line, _) = self.pos_at(self.gutter(), y - r.y);
+            let mark = self.fold_column_text(line as i64 + 1, fdc).chars().nth(x - r.x);
+            if let Some(mark) = mark.filter(|&c| c != ' ') {
+                let saved = (self.win.line, self.win.col);
+                self.win.line = line;
+                if mark == '+' {
+                    self.open_fold(line as i64 + 1, 1);
+                } else {
+                    self.close_fold(line as i64 + 1, 1);
+                }
+                // The cursor stays where it was when the window is the same.
+                if same_win {
+                    (self.win.line, self.win.col) = saved;
+                }
+                self.fold_adjust_cursor();
+                return;
+            }
         }
         let (line, col) = self.pos_at(x - r.x, y - r.y);
         (self.win.line, self.win.col, self.win.want_set) = (line, col, true);

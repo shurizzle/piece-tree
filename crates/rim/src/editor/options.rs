@@ -2,6 +2,7 @@
 
 use std::borrow::Cow;
 
+use super::fold::FoldOpts;
 use super::highlight::Env;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,6 +40,8 @@ pub(super) struct Options {
     pub hidden: bool,
     /// `'smarttab'` (global): Tab and Backspace in an indent work by `shiftwidth`.
     pub smarttab: bool,
+    /// 'startofline' (global): `G`, `gg`, `dd` and the like go to the first non-blank, not the column the cursor wanted.
+    pub startofline: bool,
     /// `'softtabstop'`: Tab and Backspace in Insert mode move by this many columns (0: off, negative: `shiftwidth`).
     pub softtabstop: i64,
     /// `'undolevels'`: how many undo steps are kept (-1: none).
@@ -98,6 +101,12 @@ pub(super) struct Options {
     /// Kind of file, detected from the name when the buffer opens; empty when unknown.
     /// Kind of file, detected from the name when the buffer opens; empty when unknown.
     pub filetype: String,
+    /// 'commentstring': the comment marks `foldtext()` removes (`%s` stands for the text).
+    pub commentstring: String,
+    /// 'comments': the strings that start a comment line (`get_leader_len`).
+    pub comments: String,
+    /// 'formatoptions': how `J`, `gq` and typing treat comments (`has_format_option`).
+    pub formatoptions: String,
     /// Windows get a status row: never (0), only with several windows (1), always (2).
     pub laststatus: i64,
     /// The message row shows the mode (`-- INSERT --`) and the pending keys.
@@ -173,6 +182,14 @@ pub(super) struct Options {
     pub binary: bool,
     /// The `'nobin'` copies of `'expandtab'` and `'modeline'` (`set_options_bin`).
     nobin_expandtab: bool,
+    /// The window-local fold options (`w_p_fen`...), scratch fields like the other window options.
+    pub fold: FoldOpts,
+    /// `'foldopen'`, `'foldclose'` and `'foldlevelstart'` (global).
+    pub foldopen: String,
+    pub foldclose: String,
+    pub foldlevelstart: i64,
+    /// 'fillchars': the items that differ from the defaults (global; Neovim's is global-local).
+    pub fillchars: String,
     nobin_modeline: bool,
 }
 
@@ -192,6 +209,7 @@ impl Default for Options {
             first_error: None,
             touched: Vec::new(),
             smarttab: true,
+            startofline: false,
             hidden: true,
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
             shell: std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "sh".into()),
@@ -229,6 +247,9 @@ impl Default for Options {
             termguicolors: false,
             compactat: 10_000,
             filetype: String::new(),
+            commentstring: String::new(),
+            comments: "s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:•".into(),
+            formatoptions: "tcqj".into(),
             laststatus: 2,
             showmode: true,
             showcmd: true,
@@ -272,6 +293,11 @@ impl Default for Options {
             fixendofline: true,
             binary: false,
             nobin_expandtab: true,
+            fold: FoldOpts::default(),
+            foldopen: "block,hor,mark,percent,quickfix,search,tag,undo".into(),
+            fillchars: String::new(),
+            foldclose: String::new(),
+            foldlevelstart: -1,
             nobin_modeline: true,
         }
     }
@@ -313,6 +339,20 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("number", Some("nu"), true),
     ("relativenumber", Some("rnu"), true),
     ("numberwidth", Some("nuw"), false),
+    ("foldenable", Some("fen"), true),
+    ("foldlevel", Some("fdl"), false),
+    ("foldlevelstart", Some("fdls"), false),
+    ("foldmethod", Some("fdm"), false),
+    ("foldminlines", Some("fml"), false),
+    ("foldnestmax", Some("fdn"), false),
+    ("foldmarker", Some("fmr"), false),
+    ("foldignore", Some("fdi"), false),
+    ("foldexpr", Some("fde"), false),
+    ("foldtext", Some("fdt"), false),
+    ("foldcolumn", Some("fdc"), false),
+    ("foldopen", Some("fdo"), false),
+    ("fillchars", Some("fcs"), false),
+    ("foldclose", Some("fcl"), false),
     ("cursorline", Some("cul"), true),
     ("wrap", None, true),
     ("winfixheight", Some("wfh"), true),
@@ -320,6 +360,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("tabstop", Some("ts"), false),
     ("vartabstop", Some("vts"), false),
     ("smarttab", Some("sta"), true),
+    ("startofline", Some("sol"), true),
     ("hidden", Some("hid"), true),
     ("modifiable", Some("ma"), true),
     ("readonly", Some("ro"), true),
@@ -353,6 +394,9 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("termguicolors", Some("tgc"), true),
     ("compactat", None, false),
     ("filetype", Some("ft"), false),
+    ("commentstring", Some("cms"), false),
+    ("comments", Some("com"), false),
+    ("formatoptions", Some("fo"), false),
     ("laststatus", Some("ls"), false),
     ("showmode", Some("smd"), true),
     ("showcmd", Some("sc"), true),
@@ -423,6 +467,7 @@ impl Options {
         to.shortmess = self.shortmess.clone();
         to.cpoptions = self.cpoptions.clone();
         to.smarttab = self.smarttab;
+        to.startofline = self.startofline;
         to.hidden = self.hidden;
         (to.shell, to.suffixes, to.isfname) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone());
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
@@ -435,6 +480,8 @@ impl Options {
         to.jumpoptions = self.jumpoptions.clone();
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
+        (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
+        to.fillchars = self.fillchars.clone();
         to.cedit = self.cedit.clone();
         (to.mouse, to.mousescroll) = (self.mouse.clone(), self.mousescroll.clone());
         to.eadirection = self.eadirection.clone();
@@ -460,7 +507,7 @@ impl Options {
     /// Whether `name` is a Number option (a String option can hold digits only: `'vartabstop'` set to `5`).
     fn is_number(&self, name: &str) -> bool {
         matches!(name, "wildchar" | "wildcharm")
-            || (!matches!(name, "vartabstop" | "varsofttabstop") && self.show(name).split_once('=').is_some_and(|(_, v)| v.parse::<i64>().is_ok()))
+            || (!matches!(name, "vartabstop" | "varsofttabstop" | "foldcolumn" | "foldexpr") && self.show(name).split_once('=').is_some_and(|(_, v)| v.parse::<i64>().is_ok()))
     }
 
     /// The value of a Number option.
@@ -722,8 +769,10 @@ impl Options {
             "wrap" => Some(&mut self.wrap),
             "winfixheight" => Some(&mut self.winfixheight),
             "winfixwidth" => Some(&mut self.winfixwidth),
+            "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
             "smarttab" => Some(&mut self.smarttab),
+            "startofline" => Some(&mut self.startofline),
             "hidden" => Some(&mut self.hidden),
             "modifiable" => Some(&mut self.modifiable),
             "readonly" => Some(&mut self.readonly),
@@ -761,8 +810,23 @@ impl Options {
             "wrap" => on(self.wrap, name),
             "winfixheight" => on(self.winfixheight, name),
             "winfixwidth" => on(self.winfixwidth, name),
+            "foldenable" => on(self.fold.enable, name),
+            "foldlevel" => format!("foldlevel={}", self.fold.level),
+            "foldlevelstart" => format!("foldlevelstart={}", self.foldlevelstart),
+            "foldmethod" => format!("foldmethod={}", self.fold.method),
+            "foldminlines" => format!("foldminlines={}", self.fold.minlines),
+            "foldnestmax" => format!("foldnestmax={}", self.fold.nestmax),
+            "foldmarker" => format!("foldmarker={}", self.fold.marker),
+            "foldignore" => format!("foldignore={}", self.fold.ignore),
+            "foldexpr" => format!("foldexpr={}", self.fold.expr),
+            "foldtext" => format!("foldtext={}", self.fold.text),
+            "foldcolumn" => format!("foldcolumn={}", self.fold.column),
+            "foldopen" => format!("foldopen={}", self.foldopen),
+            "fillchars" => format!("fillchars={}", self.fillchars),
+            "foldclose" => format!("foldclose={}", self.foldclose),
             "expandtab" => on(self.expandtab, name),
             "smarttab" => on(self.smarttab, name),
+            "startofline" => on(self.startofline, name),
             "hidden" => on(self.hidden, name),
             "modifiable" => on(self.modifiable, name),
             "readonly" => on(self.readonly, name),
@@ -834,6 +898,9 @@ impl Options {
             "background" => format!("background={}", if self.background == Background::Dark { "dark" } else { "light" }),
             "compactat" => format!("compactat={}", self.compactat),
             "filetype" => format!("filetype={}", self.filetype),
+            "commentstring" => format!("commentstring={}", self.commentstring),
+            "comments" => format!("comments={}", self.comments),
+            "formatoptions" => format!("formatoptions={}", self.formatoptions),
             _ => unreachable!("every option name of `long` is shown"),
         }
     }
@@ -875,6 +942,50 @@ impl Options {
                 }
             }
             "compactat" => self.compactat = value.parse().map_err(|_| invalid())?,
+            "commentstring" => self.commentstring = value.to_string(),
+            // `did_set_comments`: flags (`COM_ALL`, digits, `-`), a colon, then a string that is not empty. As in C, a flag error is
+            // overwritten by `E525` when a comma follows the char after it.
+            "comments" => {
+                let b = value.as_bytes();
+                let at = |i: usize| b.get(i).copied().unwrap_or(0);
+                let mut s = 0;
+                while at(s) != 0 {
+                    let mut err: Option<String> = None;
+                    while at(s) != 0 && at(s) != b':' {
+                        if !b"nbsmexflrO".contains(&at(s)) && !at(s).is_ascii_digit() && at(s) != b'-' {
+                            err = Some(format!("E539: Illegal character <{}>", at(s) as char));
+                            break;
+                        }
+                        s += 1;
+                    }
+                    let c = at(s);
+                    s += 1;
+                    if c == 0 {
+                        err = Some("E524: Missing colon".into());
+                    } else if at(s) == b',' || at(s) == 0 {
+                        err = Some("E525: Zero length string".into());
+                    }
+                    if let Some(e) = err {
+                        return Err(e.into());
+                    }
+                    while at(s) != 0 && at(s) != b',' {
+                        s += usize::from(at(s) == b'\\' && at(s + 1) != 0);
+                        s += 1;
+                    }
+                    s += usize::from(at(s) == b',');
+                    while at(s) == b' ' {
+                        s += 1;
+                    }
+                }
+                self.comments = value.to_string();
+            }
+            // `did_set_formatoptions`: `did_set_option_listflag` with `FO_ALL`.
+            "formatoptions" => {
+                if let Some(c) = value.chars().find(|c| !"tcro/q2vlb1mMBn,aw]jp".contains(*c)) {
+                    return Err(format!("E539: Illegal character <{c}>").into());
+                }
+                self.formatoptions = value.to_string();
+            }
             // `valid_filetype`: letters, digits and `.-_`.
             "filetype" => self.filetype = value.bytes().all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c)).then(|| value.to_string()).ok_or_else(invalid)?,
             "shiftwidth" => self.shiftwidth = value.parse().map_err(|_| invalid())?,
@@ -957,6 +1068,35 @@ impl Options {
                 self.mousescroll = value.to_string();
             }
             "numberwidth" => self.numberwidth = value.parse().map_err(|_| invalid())?,
+            "foldlevel" => self.fold.level = value.parse().map_err(|_| invalid())?,
+            "foldlevelstart" => self.foldlevelstart = value.parse().map_err(|_| invalid())?,
+            "foldminlines" => self.fold.minlines = value.parse().map_err(|_| invalid())?,
+            "foldnestmax" => self.fold.nestmax = value.parse().map_err(|_| invalid())?,
+            "foldmethod" => self.fold.method = opt_strings_flags(value, &["manual", "expr", "marker", "indent", "syntax", "diff"], false).then(|| value.to_string()).ok_or_else(invalid)?,
+            // `did_set_foldmarker`: a comma, with something on both sides of it.
+            "foldmarker" => {
+                let Some(p) = value.find(',') else { return Err("E536: Comma required".into()) };
+                if p == 0 || p + 1 == value.len() {
+                    return Err(invalid());
+                }
+                self.fold.marker = value.to_string();
+            }
+            "foldignore" => self.fold.ignore = value.to_string(),
+            "foldexpr" => self.fold.expr = value.to_string(),
+            "foldtext" => self.fold.text = value.to_string(),
+            "foldcolumn" => {
+                let ok = ["auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7", "auto:8", "auto:9", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+                self.fold.column = opt_strings_flags(value, &ok, false).then(|| value.to_string()).ok_or_else(invalid)?;
+            }
+            "fillchars" => {
+                check_fillchars(value)?;
+                self.fillchars = value.to_string();
+            }
+            "foldopen" => {
+                let ok = ["all", "block", "hor", "mark", "percent", "quickfix", "search", "tag", "insert", "undo", "jump"];
+                self.foldopen = opt_strings_flags(value, &ok, true).then(|| value.to_string()).ok_or_else(invalid)?;
+            }
+            "foldclose" => self.foldclose = opt_strings_flags(value, &["all"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "winheight" => self.winheight = value.parse().map_err(|_| invalid())?,
             "winwidth" => self.winwidth = value.parse().map_err(|_| invalid())?,
             "winminheight" => self.winminheight = value.parse().map_err(|_| invalid())?,
@@ -1282,8 +1422,8 @@ impl Default for SetCtx {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "list" | "smoothscroll" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "buftype"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "list" | "smoothscroll" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat"
     )
 }
@@ -1393,6 +1533,9 @@ fn meta(name: &str) -> Meta {
     let m = Meta::default();
     match name {
         "vartabstop" | "varsofttabstop" | "mousescroll" => Meta { comma: true, ..m },
+        "foldmarker" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "foldopen" | "foldclose" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "fillchars" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "isfname" => Meta { comma: true, nodup: true, ..m },
         "shell" => Meta { expand: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" => Meta { comma: true, onecomma: true, nodup: true, ..m },
@@ -1400,6 +1543,8 @@ fn meta(name: &str) -> Meta {
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
         "shortmess" | "mouse" | "cpoptions" => Meta { flaglist: true, ..m },
         "whichwrap" => Meta { comma: true, flaglist: true, ..m },
+        "comments" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "formatoptions" => Meta { flaglist: true, ..m },
         _ => m,
     }
 }
@@ -1691,19 +1836,21 @@ pub struct WinOpts {
     pub sidescrolloff: Option<usize>,
     /// `'scroll'`: the lines `Ctrl+D` and `Ctrl+U` scroll; half the window height when its height changes.
     pub scroll: usize,
+    /// The fold options (`wo_fen`...).
+    pub fold: FoldOpts,
 }
 
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll, fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -1736,6 +1883,22 @@ impl WinOpts {
         if has("winfixheight") {
             self.winfixheight = from.winfixheight;
         }
+        for (n, copy) in [
+            ("foldenable", &(|a: &mut FoldOpts, b: &FoldOpts| a.enable = b.enable) as &dyn Fn(&mut FoldOpts, &FoldOpts)),
+            ("foldlevel", &|a, b| a.level = b.level),
+            ("foldmethod", &|a, b| a.method = b.method.clone()),
+            ("foldminlines", &|a, b| a.minlines = b.minlines),
+            ("foldnestmax", &|a, b| a.nestmax = b.nestmax),
+            ("foldmarker", &|a, b| a.marker = b.marker.clone()),
+            ("foldignore", &|a, b| a.ignore = b.ignore.clone()),
+            ("foldexpr", &|a, b| a.expr = b.expr.clone()),
+            ("foldtext", &|a, b| a.text = b.text.clone()),
+            ("foldcolumn", &|a, b| a.column = b.column.clone()),
+        ] {
+            if has(n) {
+                copy(&mut self.fold, &from.fold);
+            }
+        }
         if has("winfixwidth") {
             self.winfixwidth = from.winfixwidth;
         }
@@ -1749,6 +1912,7 @@ impl WinOpts {
         o.scrolloff = self.scrolloff.unwrap_or(global);
         o.sidescrolloff = self.sidescrolloff.unwrap_or(global_siso);
         o.scroll = self.scroll;
+        o.fold = self.fold.clone();
     }
 }
 
@@ -1773,6 +1937,71 @@ enum Op {
     Add,
     Prepend,
     Remove,
+}
+
+/// The items of 'fillchars' (`fcs_tab`).
+const FCS_ITEMS: &[&str] = &[
+    "stl", "stlnc", "wbr", "horiz", "horizup", "horizdown", "vert", "vertleft", "vertright", "verthoriz", "fold", "foldopen", "foldclose", "foldsep", "foldinner", "diff",
+    "msgsep", "eob", "lastline", "trunc", "truncrl",
+];
+
+/// `get_encoded_char_adv`: the char at the start of `s` (or the one a `\x`, `\u` or `\U` escape gives), and the rest.
+fn encoded_char(s: &str) -> Option<(char, &str)> {
+    let b = s.as_bytes();
+    if b.first() == Some(&b'\\') && matches!(b.get(1), Some(b'x' | b'u' | b'U')) {
+        let n = match b[1] {
+            b'x' => 2,
+            b'u' => 4,
+            _ => 8,
+        };
+        let digits: String = s[2..].chars().take_while(char::is_ascii_hexdigit).take(n).collect();
+        if !digits.is_empty() {
+            let c = u32::from_str_radix(&digits, 16).ok().and_then(char::from_u32)?;
+            return Some((c, &s[2 + digits.len()..]));
+        }
+    }
+    let c = s.chars().next()?;
+    Some((c, &s[c.len_utf8()..]))
+}
+
+/// `set_chars_option` for 'fillchars' (the check round): every item is `name:char` with a char one cell wide.
+fn check_fillchars(value: &str) -> Result<(), Cow<'static, str>> {
+    let mut p = value;
+    while !p.is_empty() {
+        let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else {
+            return Err("E474: Invalid argument".into());
+        };
+        let s = &p[name.len() + 1..];
+        if s.is_empty() {
+            return Err(format!("E1512: Wrong number of characters for field \"{name}\"").into());
+        }
+        let (c, rest) = encoded_char(s).ok_or_else(|| Cow::Owned(format!("E1511: Wrong character width for field \"{name}\"")))?;
+        if super::render::cell_width(c, 1) != 1 {
+            return Err(format!("E1511: Wrong character width for field \"{name}\"").into());
+        }
+        if !(rest.is_empty() || rest.starts_with(',')) {
+            return Err(format!("E1512: Wrong number of characters for field \"{name}\"").into());
+        }
+        p = rest.strip_prefix(',').unwrap_or(rest);
+    }
+    Ok(())
+}
+
+impl Options {
+    /// The char 'fillchars' gives for `item` (the last one named), or `default`.
+    pub fn fillchar(&self, item: &str, default: char) -> char {
+        let mut found = default;
+        let mut p = self.fillchars.as_str();
+        while !p.is_empty() {
+            let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else { break };
+            let Some((c, rest)) = encoded_char(&p[name.len() + 1..]) else { break };
+            if *name == item {
+                found = c;
+            }
+            p = rest.strip_prefix(',').unwrap_or(rest);
+        }
+        found
+    }
 }
 
 #[cfg(test)]

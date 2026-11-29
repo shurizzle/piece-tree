@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use super::{Editor, Pos, class, graphemes};
+use super::{Editor, Pos};
 
 /// A text object's extent.
 #[derive(Debug, PartialEq, Eq)]
@@ -15,50 +15,6 @@ pub(super) enum Obj {
 
 /// Objects a repeat in Visual mode grows outward (`vi(i(`).
 pub(super) const NESTED: &str = "()b[]{}B<>tfca";
-
-/// Sentence pieces inside a paragraph: char index ranges, `true` for sentences, `false` for blank gaps.
-fn sentences(chars: &[char]) -> Vec<(Range<usize>, bool)> {
-    let (mut spans, mut i) = (Vec::new(), 0);
-    let blank = |i: usize| chars[i].is_whitespace();
-    while i < chars.len() {
-        let start = i;
-        if blank(i) {
-            while i < chars.len() && blank(i) {
-                i += 1;
-            }
-            spans.push((start..i, false));
-            continue;
-        }
-        // A sentence ends at `.`/`!`/`?`, closing chars `)]"'`, then a blank or the end.
-        let mut end = None;
-        while i < chars.len() {
-            if ".!?".contains(chars[i]) {
-                let mut k = i + 1;
-                while k < chars.len() && ")]\"'".contains(chars[k]) {
-                    k += 1;
-                }
-                if k == chars.len() || blank(k) {
-                    end = Some(k);
-                    break;
-                }
-                i = k;
-            } else {
-                i += 1;
-            }
-        }
-        let end = end.unwrap_or_else(|| {
-            // Unterminated: up to the last non-blank.
-            let mut e = chars.len();
-            while e > start && blank(e - 1) {
-                e -= 1;
-            }
-            e
-        });
-        spans.push((start..end, true));
-        i = end;
-    }
-    spans
-}
 
 /// Byte offsets of the quotes `q` in `line`, skipping those escaped by an odd number of backslashes.
 fn quotes(line: &str, q: char) -> Vec<usize> {
@@ -103,10 +59,43 @@ fn tag_pairs(s: &str) -> Vec<(Range<usize>, Range<usize>)> {
 
 impl Editor {
     pub(super) fn text_object(&self, around: bool, obj: char, n: usize) -> Option<Obj> {
+        self.obj_inclusive.set(None);
         let (open, close) = match obj {
-            'w' | 'W' => return self.word_object(around, obj == 'W', n),
-            'p' => return Some(self.paragraph_object(around, n)),
-            's' => return self.sentence_object(around, n),
+            'w' | 'W' => {
+                let cur = (self.win.line, self.win.col);
+                let (start, end, inclusive) = match self.current_word(cur, None, n, around, obj == 'W') {
+                    Ok(r) => r,
+                    Err((_, p)) => {
+                        self.obj_fail.set(Some(p));
+                        return None;
+                    }
+                };
+                // The area runs from the smaller position to the larger; an inclusive end on the NUL takes nothing (`op_yank`'s
+                // `is_oneChar`, `del_bytes` stops at the end of the line).
+                let (start, end) = if end < start { (end, start) } else { (start, end) };
+                let to = if inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+                self.obj_inclusive.set(Some(inclusive));
+                self.obj_end_nul.set((inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+                return Some(Obj::Chars(self.offset_of(start)..to));
+            }
+            'p' => {
+                return match self.current_par(self.win.line, None, n, around) {
+                    Ok((a, b, _)) => Some(Obj::Lines(a as usize, b as usize)),
+                    Err(l) => {
+                        self.obj_fail.set(l.map(|l| (l as usize, 0)));
+                        None
+                    }
+                };
+            }
+            's' => {
+                let (start, end, inclusive) = self.current_sent(self.sent_p(self.win.line, self.win.col), None, n, around);
+                let (start, end) = (self.sent_pos(start), self.sent_pos(end));
+                let (start, end) = if end < start { (end, start) } else { (start, end) };
+                let to = if inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+                self.obj_inclusive.set(Some(inclusive));
+                self.obj_end_nul.set((inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+                return Some(Obj::Chars(self.offset_of(start)..to));
+            }
             't' => return self.tag_object(around, n),
             'f' | 'c' | 'a' => return self.syntax_object(around, obj, n).map(Obj::Chars),
             '"' | '\'' | '`' => return self.quote_object(around, obj),
@@ -116,52 +105,151 @@ impl Editor {
             '<' | '>' => ('<', '>'),
             _ => return None,
         };
-        self.bracket_object(around, open, close, n)
+        let cur = (self.win.line, self.win.col);
+        let (start, end, inclusive) = match self.current_block(cur, None, n, around, open, close) {
+            Ok(r) => r,
+            Err(()) => return None,
+        };
+        let to = if inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+        self.obj_inclusive.set(Some(inclusive));
+        self.obj_end_nul.set(None);
+        Some(Obj::Chars(self.offset_of(start)..to))
     }
 
-    /// `iw`: `n` runs of one word class (blanks are a run too); `aw`: words with their trailing
-    /// blanks, or the leading ones when there are none. Stays in the cursor line.
-    fn word_object(&self, around: bool, big: bool, n: usize) -> Option<Obj> {
-        let line = self.buf.doc.text().line(self.win.line);
-        let cls = |c: char| if big { u32::from(!c.is_whitespace()) } else { class(c) };
-        // Everything works on byte positions in the line, moving only as far as the object extends.
-        // Clusters are classed by their first char.
-        let col = self.win.col.min(self.line_chars(self.win.line).checked_sub(1)?);
-        let at = |b: usize| line[b..].chars().next();
-        // Start of the cluster before `b` if it is of class `c`.
-        let before = |b: usize, c: u32| (b > 0).then(|| graphemes::prev(&line, b)).filter(|&p| at(p).is_some_and(|ch| cls(ch) == c));
-        let blank = |b: usize| at(b).is_some_and(|c| cls(c) == 0);
-        // End (exclusive) of the run starting at `b`.
-        let run = |b: usize| {
-            let c = cls(at(b).expect("a run starts on a char"));
-            let mut e = b;
-            while at(e).is_some_and(|ch| cls(ch) == c) {
-                e = graphemes::next(&line, e);
-            }
-            e
-        };
-        let bcol = self.line_byte(self.win.line, col);
-        let mut start = bcol;
-        while let Some(p) = before(start, cls(at(bcol).expect("col is a char"))) {
-            start = p;
+    /// `incl`: `inc`, once more when it ended on the NUL (so on the first char of the next line); -1 at the end of the text.
+    fn incl(&self, p: &mut Pos) -> super::words::Step {
+        let mut r = self.inc_cur(p);
+        if r >= 1 && p.1 > 0 {
+            r = self.inc_cur(p);
         }
-        let mut end = bcol;
-        for _ in 0..n {
-            if end >= line.len() {
+        r
+    }
+
+    /// `decl`: `dec`, once more when it went to the NUL of the line before (so on its last char).
+    fn decl(&self, p: &mut Pos) -> super::words::Step {
+        let mut r = self.dec_cur(p);
+        if r == 1 && p.1 > 0 {
+            r = self.dec_cur(p);
+        }
+        r
+    }
+
+    /// `back_in_line`: back to the start of the word or the white space under `p`, in its line.
+    fn back_in_line(&self, mut p: Pos, big: bool) -> Pos {
+        let sclass = self.cls(p, big);
+        while p.1 > 0 {
+            p.1 -= 1;
+            if self.cls(p, big) != sclass {
+                p.1 += 1;
                 break;
             }
-            let on_blank = blank(end);
-            end = run(end);
-            if around && end < line.len() && blank(end) != on_blank {
-                end = run(end);
-            } else if around && !on_blank {
-                while let Some(p) = before(start, 0) {
-                    start = p;
+        }
+        p
+    }
+
+    /// `current_word` (`iw`, `aw`, `iW`, `aW`): from the cursor `cur`, with the Visual anchor `vis` when Visual mode is active. Returns
+    /// the new anchor (the start of the area for an operator), the cursor, and whether the end is inclusive; `None` when it fails.
+    pub(super) fn current_word(&self, cur: Pos, vis: Option<Pos>, mut count: usize, include: bool, big: bool) -> Result<(Pos, Pos, bool), (Pos, Pos)> {
+        let (mut cursor, mut anchor) = (cur, vis);
+        let (mut start_pos, mut inclusive, mut include_white) = (cur, true, false);
+        let mut op_start = cur;
+        // When Visual mode is not active, or when the area is only one character, the word and/or white space under the cursor is
+        // selected.
+        if vis.is_none() || vis == Some(cursor) {
+            cursor = self.back_in_line(cursor, big);
+            start_pos = cursor;
+            if (self.cls(cursor, big) == 0) == include {
+                // On white space and it is included, or on a word that is not: find the end of the word.
+                let (p, ok) = self.end_word(cursor, 1, big, true, true);
+                cursor = p;
+                if !ok {
+                    return Err((anchor.unwrap_or(op_start), cursor));
+                }
+            } else {
+                // Find the start of the next word; a single-char word that ends at the first column of the next line backs up to
+                // the end of the line.
+                (cursor, _) = self.fwd_word(cursor, 1, big, true);
+                if cursor.1 == 0 {
+                    self.decl(&mut cursor);
+                } else {
+                    cursor.1 -= 1;
+                }
+                if include {
+                    include_white = true;
+                }
+            }
+            if vis.is_some() {
+                anchor = Some(start_pos);
+            } else {
+                op_start = start_pos;
+            }
+            count -= 1;
+        }
+        // When the count is still > 0, extend with more objects.
+        while count > 0 {
+            inclusive = true;
+            if anchor.is_some_and(|v| cursor < v) {
+                // In Visual mode with the cursor at the start: move the cursor back.
+                if self.decl(&mut cursor) == -1 {
+                    return Err((anchor.unwrap_or(op_start), cursor));
+                }
+                if include != (self.cls(cursor, big) != 0) {
+                    let (p, ok) = self.bck_word(cursor, 1, big, true);
+                    cursor = p;
+                    if !ok {
+                        return Err((anchor.unwrap_or(op_start), cursor));
+                    }
+                } else {
+                    let (p, ok, _) = self.bckend_word(cursor, 1, big, true);
+                    cursor = p;
+                    if !ok {
+                        return Err((anchor.unwrap_or(op_start), cursor));
+                    }
+                    self.incl(&mut cursor);
+                }
+            } else {
+                // Move the cursor forward one word and/or white area.
+                if self.incl(&mut cursor) == -1 {
+                    return Err((anchor.unwrap_or(op_start), cursor));
+                }
+                if include != (self.cls(cursor, big) == 0) {
+                    let (p, ok) = self.fwd_word(cursor, 1, big, true);
+                    cursor = p;
+                    if !ok && count > 1 {
+                        return Err((anchor.unwrap_or(op_start), cursor));
+                    }
+                    // If the end is just past a new-line, the first character of the line is not included.
+                    if cursor.1 == 0 {
+                        inclusive = false;
+                    } else {
+                        cursor.1 -= 1;
+                    }
+                } else {
+                    let (p, ok) = self.end_word(cursor, 1, big, true, true);
+                    cursor = p;
+                    if !ok {
+                        return Err((anchor.unwrap_or(op_start), cursor));
+                    }
+                }
+            }
+            count -= 1;
+        }
+        if include_white && (self.cls(cursor, big) != 0 || (cursor.1 == 0 && !inclusive)) {
+            // White space is not included at the end: the start moves to include some there (not the indent of the line).
+            let mut p = start_pos;
+            if p.1 > 0 {
+                p.1 -= 1;
+                p = self.back_in_line(p, big);
+                if self.cls(p, big) == 0 && p.1 > 0 {
+                    if vis.is_some() {
+                        anchor = Some(p);
+                    } else {
+                        op_start = p;
+                    }
                 }
             }
         }
-        let off = self.buf.doc.text().line_to_offset(self.win.line);
-        Some(Obj::Chars(off + start..off + end))
+        Ok((if vis.is_some() { anchor.unwrap_or(op_start) } else { op_start }, cursor, inclusive))
     }
 
     /// `i"`: between the first pair of unescaped quotes in the line that ends at or after the
@@ -177,41 +265,150 @@ impl Editor {
             return Some(Obj::Chars(off + pair[0] + q.len_utf8()..off + pair[1]));
         }
         let after = pair[1] + q.len_utf8();
-        let end = after + line[after..].find(|c: char| !c.is_whitespace()).unwrap_or(line.len() - after);
-        Some(Obj::Chars(off + pair[0]..off + end))
+        let white = |c: char| matches!(c, ' ' | '\t');
+        let trailing = line[after..].find(|c: char| !white(c)).unwrap_or(line.len() - after);
+        // With no blanks after the closing quote, the ones before the opening quote go with it.
+        let start = if trailing == 0 { line[..pair[0]].trim_end_matches(white).len() } else { pair[0] };
+        Some(Obj::Chars(off + start..off + after + trailing))
     }
 
-    /// `i(`: inside the `n`-th enclosing pair, linewise when the brackets sit alone at the edges of
-    /// a multi-line block; `a(` includes the brackets.
-    fn bracket_object(&self, around: bool, open: char, close: char, n: usize) -> Option<Obj> {
-        let p = (self.win.line, self.win.col);
-        let (mut left, mut depth, mut o) = (n, 0, None);
-        for (q, ch) in self.bwd(p) {
-            if ch == close && q != p {
-                depth += 1;
-            } else if ch == open {
-                if depth > 0 {
-                    depth -= 1;
-                } else {
-                    left -= 1;
-                    if left == 0 {
-                        o = Some(q);
+    /// `findmatch(NULL, findc)` with `'cpo'` `%`: the unmatched `findc` before (`backwards`) or after `p`, `initc` nesting.
+    fn find_unmatched(&self, p: Pos, findc: char, initc: char, backwards: bool) -> Option<Pos> {
+        let mut count = 0;
+        let scan = |(q, ch): (Pos, char)| {
+            if ch == initc {
+                count += 1;
+            } else if ch == findc {
+                if count == 0 {
+                    return Some(q);
+                }
+                count -= 1;
+            }
+            None
+        };
+        if backwards { self.bwd(p).skip(1).find_map(scan) } else { self.fwd(p).skip(1).find_map(scan) }
+    }
+
+    /// `inindent(extra)` at `p`: the char is in the indent of its line.
+    fn in_indent_at(&self, p: Pos, extra: usize) -> bool {
+        let indent = self.buf.doc.text().line(p.0).chars().take_while(|c| matches!(c, ' ' | '\t')).count();
+        indent >= p.1 + extra
+    }
+
+    /// `current_block` (`ib`, `ab`, `i{`, `a{`, `i[`, `a<`...): from `cur`, with the Visual anchor `vis` when Visual mode is active.
+    /// Returns the start of the area, the cursor (the end), and whether the end is exclusive-after-the-line-break (`sol`, only
+    /// for an operator: the end is the last char and the caller takes the break) and inclusive; `Err` when there is no block.
+    pub(super) fn current_block(&self, cur: Pos, vis: Option<Pos>, mut count: usize, include: bool, what: char, other: char) -> Result<(Pos, Pos, bool), ()> {
+        let mut cursor = cur;
+        let mut old_end = cur;
+        let mut old_start = old_end;
+        let gchar = |e: &Self, p: Pos| if p.1 < e.line_chars(p.0) { Some(e.char_at(p)) } else { None };
+        // If we start on '(', '{', ')', '}', etc., use the whole block inclusive.
+        if vis.is_none_or(|v| v == cursor) {
+            if what == '{' {
+                // Ignore the indent.
+                while self.in_indent_at(cursor, 1) {
+                    if self.inc_cur(&mut cursor) != 0 {
                         break;
                     }
                 }
             }
+            if gchar(self, cursor) == Some(what) {
+                cursor.1 += 1;
+            }
+        } else if let Some(v) = vis {
+            if v < cursor {
+                old_start = v;
+                cursor = v;
+            } else {
+                old_end = v;
+            }
         }
-        let o = o?;
-        let c = self.matching(o, open, close, true)?;
-        // Brackets are ASCII: one byte each.
-        let (so, co) = (self.offset_of(o), self.offset_of(c));
-        if around {
-            return Some(Obj::Chars(so..co + 1));
+        // Search backwards for the unclosed '(', '{', etc.
+        let mut found = self.find_unmatched(cursor, what, other, true);
+        let mut start_pos = cur;
+        if found.is_some() {
+            while count > 0 {
+                count -= 1;
+                let Some(p) = self.find_unmatched(cursor, what, other, true) else {
+                    found = None;
+                    break;
+                };
+                found = Some(p);
+                cursor = p;
+                start_pos = p;
+            }
+        } else {
+            while count > 0 {
+                count -= 1;
+                let Some(p) = self.find_unmatched(cursor, what, other, false) else {
+                    found = None;
+                    break;
+                };
+                found = Some(p);
+                cursor = p;
+                start_pos = p;
+            }
         }
-        if c.0 > o.0 + 1 && o.1 + 1 == self.line_chars(o.0) && c.1 == self.first_non_blank(c.0) {
-            return Some(Obj::Lines(o.0 + 1, c.0 - 1));
+        // Search for the matching ')', '}', etc.
+        let Some(_) = found else { return Err(()) };
+        let Some(mut end_pos) = self.find_unmatched(cursor, other, what, false) else { return Err(()) };
+        cursor = end_pos;
+        // Try to exclude the '(', '{', ')', '}', etc. when "include" is false. If the ending '}', ')' or ']' is only preceded by indent,
+        // skip that indent. But only if the resulting area is not smaller than what we started with.
+        let mut sol = false;
+        loop {
+            if include {
+                break;
+            }
+            self.incl(&mut start_pos);
+            sol = cursor.1 == 0;
+            self.decl(&mut cursor);
+            while self.in_indent_at(cursor, 1) {
+                sol = true;
+                if self.decl(&mut cursor) != 0 {
+                    break;
+                }
+            }
+            // In Visual mode, when the resulting area is empty there is no inner block to select: abort.
+            if start_pos == end_pos && vis.is_some() {
+                return Err(());
+            }
+            // In Visual mode, when the resulting area is not bigger than what we started with, extend it to the next block, and then
+            // exclude again. Don't try to expand the area if the area is empty.
+            if start_pos >= old_start && cursor <= old_end && start_pos != cursor && vis.is_some() {
+                cursor = old_start;
+                self.decl(&mut cursor);
+                let Some(p) = self.find_unmatched(cursor, what, other, true) else { return Err(()) };
+                start_pos = p;
+                cursor = p;
+                let Some(e) = self.find_unmatched(cursor, other, what, false) else { return Err(()) };
+                end_pos = e;
+                cursor = e;
+            } else {
+                break;
+            }
         }
-        Some(Obj::Chars(so + 1..co))
+        if vis.is_some() {
+            if sol && gchar(self, cursor).is_some() {
+                // Include the line break.
+                self.inc_cur(&mut cursor);
+            }
+            return Ok((start_pos, cursor, true));
+        }
+        let inclusive;
+        if sol {
+            self.incl(&mut cursor);
+            inclusive = false;
+        } else if start_pos <= cursor {
+            // Include the character under the cursor.
+            inclusive = true;
+        } else {
+            // The end is before the start (no text in between <>, [], etc.): don't operate on any text.
+            cursor = start_pos;
+            inclusive = false;
+        }
+        Ok((start_pos, cursor, inclusive))
     }
 
     /// The bracket matching the one at `p`, scanning forward from an `open` or backward from a `close`.
@@ -232,80 +429,113 @@ impl Editor {
         if forward { self.fwd(p).skip(1).find_map(scan) } else { self.bwd(p).skip(1).find_map(scan) }
     }
 
-    /// Lines `start..=end` around `line` that are all blank or all non-blank.
-    fn paragraph_bounds(&self, line: usize) -> (usize, usize) {
-        let text = self.buf.doc.text();
-        let last = text.line_count() - 1;
-        let blank = |l: usize| text.line(l).trim().is_empty();
-        let b = blank(line);
-        let (mut start, mut end) = (line, line);
-        while start > 0 && blank(start - 1) == b {
-            start -= 1;
-        }
-        while end < last && blank(end + 1) == b {
-            end += 1;
-        }
-        (start, end)
+    /// A position of the sentence code: line and byte column.
+    fn sent_p(&self, l: usize, c: usize) -> super::sentence::P {
+        super::sentence::P { l, c: self.offset_of((l, c)) - self.buf.doc.text().line_to_offset(l) }
     }
 
-    /// `ip`: `n` runs of lines that are all blank or all non-blank; `ap` adds the following blank
-    /// run, or the preceding one at the end of the text.
-    fn paragraph_object(&self, around: bool, n: usize) -> Obj {
-        let text = self.buf.doc.text();
-        let last = text.line_count() - 1;
-        let blank = |l: usize| text.line(l).trim().is_empty();
-        let (mut start, mut end) = self.paragraph_bounds(self.win.line);
-        for _ in 1..if around { 2 * n } else { n } {
-            if end == last {
+    fn sent_pos(&self, p: super::sentence::P) -> Pos {
+        self.pos_of(self.buf.doc.text().line_to_offset(p.l) + p.c)
+    }
+
+    /// `linewhite`: the line holds only blanks.
+    pub(super) fn linewhite(&self, l: i64) -> bool {
+        self.buf.doc.text().line(l as usize).bytes().all(|c| c == b' ' || c == b'\t')
+    }
+
+    /// `current_par` (`ip`, `ap`) with 0-based lines. `vis` is the Visual anchor line and whether the mode is linewise. Returns the
+    /// first and last line of the area; `ext` is set when a multi-line Visual area is extended (the first line is then the new
+    /// cursor line and the anchor stays). `Err` is the cursor line a failed extension left.
+    pub(super) fn current_par(&self, cur: usize, vis: Option<(usize, bool)>, count: usize, include: bool) -> Result<(i64, i64, bool), Option<i64>> {
+        let last = self.buf.doc.text().line_count() as i64 - 1;
+        let mut start = cur as i64;
+        let extend = |mut start: i64, v: i64| -> Result<i64, Option<i64>> {
+            let dir = if start < v { -1 } else { 1 };
+            let edge = if dir < 0 { 0 } else { last };
+            for _ in 0..count {
+                if start == edge {
+                    return Err(Some(start));
+                }
+                let mut prev_white = None;
+                for _ in 0..2 {
+                    start += dir;
+                    let white = self.linewhite(start);
+                    if prev_white == Some(white) {
+                        start -= dir;
+                        break;
+                    }
+                    while start != edge && white == self.linewhite(start + dir) && (white || !self.start_ps((start + i64::from(dir > 0)) as usize, 0, false)) {
+                        start += dir;
+                    }
+                    if !include || start == edge {
+                        break;
+                    }
+                    prev_white = Some(white);
+                }
+            }
+            Ok(start)
+        };
+        if let Some((v, _)) = vis
+            && start != v as i64
+        {
+            return extend(start, v as i64).map(|l| (l, l, true));
+        }
+        // First move back to the start of the paragraph or white lines.
+        let white_in_front = self.linewhite(start);
+        while start > 0 {
+            if white_in_front {
+                if !self.linewhite(start - 1) {
+                    break;
+                }
+            } else if self.linewhite(start - 1) || self.start_ps(start as usize, 0, false) {
                 break;
             }
-            end = self.paragraph_bounds(end + 1).1;
+            start -= 1;
         }
-        if around && !blank(end) {
-            while start > 0 && blank(start - 1) {
+        // Move past the end of any white lines.
+        let mut end = start;
+        while end <= last && self.linewhite(end) {
+            end += 1;
+        }
+        end -= 1;
+        let mut i = count as i64;
+        if !include && white_in_front {
+            i -= 1;
+        }
+        while i > 0 {
+            i -= 1;
+            if end == last {
+                return Err(None);
+            }
+            let do_white = !include && self.linewhite(end + 1);
+            if include || !do_white {
+                end += 1;
+                while end < last && !self.linewhite(end + 1) && !self.start_ps((end + 1) as usize, 0, false) {
+                    end += 1;
+                }
+            }
+            if i == 0 && white_in_front && include {
+                break;
+            }
+            if include || do_white {
+                while end < last && self.linewhite(end + 1) {
+                    end += 1;
+                }
+            }
+        }
+        // With no empty lines at the end, take some at the start.
+        if !white_in_front && !self.linewhite(end) && include {
+            while start > 0 && self.linewhite(start - 1) {
                 start -= 1;
             }
         }
-        Obj::Lines(start, end)
-    }
-
-    /// `is`: `n` sentences or blank gaps in the cursor's paragraph; `as` adds each sentence's
-    /// trailing blanks, or the leading ones when there are none.
-    fn sentence_object(&self, around: bool, n: usize) -> Option<Obj> {
-        let (first, last) = self.paragraph_bounds(self.win.line);
-        if self.buf.doc.text().line(self.win.line).trim().is_empty() {
-            return None;
+        if let Some((v, true)) = vis
+            && start == cur as i64
+        {
+            // `Vipipip` must not get stuck on a single white line.
+            return extend(start, v as i64).map(|l| (l, l, true));
         }
-        // The paragraph as clusters (their first chars), line breaks included, with each one's position.
-        let (mut chars, mut pos) = (Vec::new(), Vec::new());
-        let t = self.buf.doc.text();
-        for (l, line) in (first..=last).zip(t.lines_in(t.line_to_offset(first)..t.line_end(last))) {
-            for (c, ch) in graphemes::iter(&line).filter_map(|g| g.chars().next()).chain((l < last).then_some('\n')).enumerate() {
-                chars.push(ch);
-                pos.push((l, c));
-            }
-        }
-        let cur = pos.iter().position(|&p| p == (self.win.line, self.win.col)).unwrap_or(chars.len() - 1);
-        let spans = sentences(&chars);
-        let k = spans.iter().position(|(r, _)| r.contains(&cur))?;
-        let mut start = spans[k].0.start;
-        let end = if !around {
-            spans[(k + n - 1).min(spans.len() - 1)].0.end
-        } else if !spans[k].1 {
-            // On blanks: the gap and the `n` sentences after it.
-            spans[(k + 2 * n - 1).min(spans.len() - 1)].0.end
-        } else {
-            // `n` sentences with the gaps between and after them.
-            let last = (k + 2 * n - 1).min(spans.len() - 1);
-            if spans[last].1 && k > 0 {
-                // No trailing blanks: take the leading ones.
-                start = spans[k - 1].0.start;
-            }
-            spans[last].0.end
-        };
-        let off = |i: usize| self.offset_of(pos[i]);
-        let end_off = if end == chars.len() { self.line_end_offset(last) } else { off(end) };
-        Some(Obj::Chars(off(start)..end_off))
+        Ok((start, end, false))
     }
 
     /// `it`: between the tags of the `n`-th element enclosing the cursor; `at` includes the tags.
@@ -342,6 +572,82 @@ impl Editor {
     /// Visual `i<obj>`/`a<obj>`: a nested object (brackets, tags) that would not grow the current
     /// selection is retried one level further out.
     pub(super) fn visual_object(&mut self, around: bool, obj: char, n: usize) {
+        if let Some((what, other)) = match obj {
+            '(' | ')' | 'b' => Some(('(', ')')),
+            '[' | ']' => Some(('[', ']')),
+            '{' | '}' | 'B' => Some(('{', '}')),
+            '<' | '>' => Some(('<', '>')),
+            _ => None,
+        } {
+            let cur = (self.win.line, self.win.col);
+            match self.current_block(cur, Some(self.anchor), n, around, what, other) {
+                Ok((a, c, _)) => {
+                    self.anchor = a;
+                    (self.win.line, self.win.col) = c;
+                    self.win.want_set = true;
+                    self.mode = super::Mode::Visual(super::VKind::Char);
+                }
+                Err(()) => self.beep_flush(),
+            }
+            return;
+        }
+        if obj == 's' {
+            let (a, c, fresh) = self.current_sent(self.sent_p(self.win.line, self.win.col), Some(self.sent_p(self.anchor.0, self.anchor.1)), n, around);
+            self.anchor = self.sent_pos(a);
+            (self.win.line, self.win.col) = self.sent_pos(c);
+            self.win.want_set = true;
+            // A new area is charwise (`VIsual_mode = 'v'`).
+            if fresh {
+                self.mode = super::Mode::Visual(super::VKind::Char);
+            }
+            return;
+        }
+        if obj == 'p' {
+            let vis = (self.anchor.0, matches!(self.mode, super::Mode::Visual(super::VKind::Line)));
+            let ext = |this: &mut Self, l: i64| {
+                this.win.line = l as usize;
+                this.win.col = 0;
+                this.win.want_set = true;
+            };
+            match self.current_par(self.win.line, Some(vis), n, around) {
+                Ok((a, _, true)) => ext(self, a),
+                Ok((a, b, false)) => {
+                    if self.anchor.0 as i64 != a {
+                        self.anchor = (a as usize, 0);
+                    }
+                    self.mode = super::Mode::Visual(super::VKind::Line);
+                    ext(self, b);
+                }
+                Err(l) => {
+                    if let Some(l) = l {
+                        ext(self, l);
+                    }
+                    self.beep_flush();
+                }
+            }
+            return;
+        }
+        if matches!(obj, 'w' | 'W') {
+            let cur = (self.win.line, self.win.col);
+            let (anchor, cursor) = match self.current_word(cur, Some(self.anchor), n, around, obj == 'W') {
+                Ok((a, c, _)) => (a, c),
+                Err((a, p)) => {
+                    // The area stays where the failed object left it.
+                    self.anchor = a;
+                    (self.win.line, self.win.col) = p;
+                    self.win.want_set = true;
+                    return self.beep_flush();
+                }
+            };
+            self.anchor = anchor;
+            (self.win.line, self.win.col) = cursor;
+            self.win.want_set = true;
+            // A linewise selection becomes charwise.
+            if matches!(self.mode, super::Mode::Visual(super::VKind::Line)) {
+                self.mode = super::Mode::Visual(super::VKind::Char);
+            }
+            return;
+        }
         let (a, b) = super::sorted(self.anchor, (self.win.line, self.win.col));
         let sel = self.range(a, b, super::Kind::Inclusive);
         let grows = NESTED.contains(obj) && a != b;
@@ -367,17 +673,6 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
-    #[test]
-    fn splits_sentences() {
-        let chars: Vec<char> = "Hi there.  (Yes!) ok\nend".chars().collect();
-        let got: Vec<_> = sentences(&chars).into_iter().map(|(r, s)| (chars[r].iter().collect::<String>(), s)).collect();
-        let want = [("Hi there.", true), ("  ", false), ("(Yes!)", true), (" ", false), ("ok\nend", true)];
-        assert_eq!(got, want.map(|(s, b)| (s.to_string(), b)));
-        let chars: Vec<char> = " a.b. ".chars().collect();
-        assert_eq!(sentences(&chars), [(0..1, false), (1..5, true), (5..6, false)]);
-    }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]

@@ -1330,3 +1330,9 @@ gamma
 delta epsilon zeta
 .
 echo setpos(".", [0, 4, 3, 0]) setpos("'a", getpos(".")) getpos("'a")
+"---
+call setline(1, ['abc', 'défgh', '', 'xyz'])
+echo cursor(2, 4) line('.') col('.') cursor(9, 1) line('.') col('.') cursor(0, 2) line('.') col('.') cursor(3, 5) col('.') cursor([4, 2]) col('.') cursor([1, 2, 0, 9]) col('.') cursor('a', 1) cursor(1) cursor([1])
+"---
+call setline(1, ['abc', 'défgh', '', 'xyz'])
+echo cursor(2, 99) col('.') cursor(1, 0) col('.') cursor(-1, 1) cursor(2, -1) cursor(2, 3, 0) col('.') cursor([2, 3, 0, 1]) virtcol('.')

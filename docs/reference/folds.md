@@ -1,0 +1,54 @@
+# Folds in rim
+
+Port of Neovim 0.12.6 `fold.c` (and the fold branches of `move.c`, `normal.c`, `ops.c`, `edit.c`, `ex_docmd.c`, `register.c`,
+`change.c`, `mark.c`). Every behaviour is recorded with Neovim: corpora `fold` (600), `fold2` (800, edits), `fold3` (600, the view:
+`line('w0')`, `line('w$')`, `winline()` while scrolling and moving over folds), `fold4` (800, undo and `:move`), `fold5` (400,
+`foldtextresult()` with 'foldtext', 'commentstring' and 'foldmarker'), `fold6` (500, the `'foldopen'` rules with typed keys), `fold7` (500,
+'foldcolumn' and the width of the text) and `fold8` (600, the methods `indent`, `expr` and `marker` while the text changes) and `fold9` (881, the same with `J`, `3J`, `o`, `O`, `p`, `P`, `S`, `yyp`, `ddp`), `fold10` (4791, the same with charwise deletes over lines: `d3w`, Visual `d`, `d}`) and `visfold` (912, Visual operators in closed folds, `O`, `S`/`R`/`C`/`X`/`D`/`Y`, `<Tab>`/`CTRL-O`) and `foldmark` (800, `zf`, `zF`, `:fold` with 'foldmethod' marker, 'commentstring' and 'comments'), all match.
+
+## Where things are
+
+| Need | File |
+|---|---|
+| The fold tree of a window (`fold_T`, `foldFind`, `check_closed`/`checkSmall`, `hasFoldingWin`, `setManualFoldWin`, `foldCreate`, `deleteFoldEntry`, `foldMarkAdjust`, `foldMoveTo`) | `crates/rim/src/editor/fold.rs` |
+| The editor side: `has_folding`, `fold_info`, `close_fold`/`open_fold`, `op_fold_range`, `fold_open_cursor`, `fold_create`, `delete_fold`, `fold_move_to`, `nv_zet_fold` (`zo zO zc zC za zA zv zx zX zm zM zr zR zn zN zi zd zD zE zj zk`), `visual_fold` (Visual `zf zF zo zO zc zC zd zD`), `:fold`, `:foldopen`, `:foldclose`, `:folddoopen`, `:folddoclosed`, `cursor_up_inner`/`cursor_down_inner`, `include_folds` (`do_pending_operator`), `fold_adjust_visual`, `set_topline_cur` | `crates/rim/src/editor/foldops.rs` |
+| `zf` (`OP_FOLD`) | `parse.rs`, `Editor::operate` |
+| The options (`foldenable foldlevel foldlevelstart foldmethod foldminlines foldnestmax foldmarker foldignore foldexpr foldtext foldcolumn foldopen foldclose`) | `options.rs` (`FoldOpts` in `WinOpts`), the `did_set_*` callbacks in `ex.rs::win_out` |
+| `EX_WHOLEFOLD`: a range is extended over closed folds | `script/cmdline.rs` (`WHOLEFOLD`, `dflall`), `script/docmd.rs` |
+| The methods `indent`, `expr`, `marker` (and `syntax`, `diff`, which find no fold: rim has no `:syntax ... fold` regions and no diff mode): `foldUpdateIEMS`, `foldUpdateIEMSRecurse`, the level getters, `foldMerge` | `crates/rim/src/editor/fold_iems.rs` |
+| `foldtext()`, `foldtextresult()`, `get_foldtext`, `foldtext_cleanup`, the markers added and deleted by `zf` and `zd` with 'foldmethod' marker | `foldops.rs`, `script/funcs.rs` |
+| The display: the `Folded` row, the fold column (`fill_foldcolumn`), 'fillchars', the relative numbers that count a closed fold as one line | `render.rs` (`window_rows`, `fold_column_text`, `rel_lnum`), `mouse.rs` (a click in the fold column) |
+| The window rows: a closed fold is one row | `topline.rs` (`plines`, `topline_back`, `botline_forw`, `comp_botline`, `update_topline`, `scroll_cursor_*`, `scrollup`, `scrolldown`, `cursor_correct`, `nv_scroll_line`, `pagescroll`, `curs_columns`), `motion.rs` (`screengo`) |
+
+## Rules worth knowing
+
+- Lines are Neovim's (from 1, `i64`) inside `fold.rs`; a nested fold's `top` is relative to its parent.
+- `fd_small` is a `Cell`: `check_closed` updates it while the tree is only borrowed.
+- `foldUpdate` and `foldMarkAdjust` run from `Editor::edit` (after `map_marks`) and from `mark_adjust_ex`; the join and `u_savedel`
+  calls of `mark_adjust` do not touch folds (`folds = false`): a join deletes the line it joins, which is `del_lines` for folds.
+- `foldAdjustVisual` and `foldCheckClose` run only for interactive keys, not between the commands of `:normal` (`normal_check_folds`
+  is called by the state loop, `exec_normal` does not).
+- `'foldopen'`: `Editor::fdo_open` and `fdo_motion` (called by `move_to`, `u_undo_end`, `jump_list`) open the cursor line after a *typed*
+  motion of the kind a flag names (`hor`, `block`, `percent`, `search`, `mark`, `jump`, `undo`); `insert` and `all` do not need a typed
+  key. `fdo_motion` does nothing when the motion failed (`clearopbeep`). `:normal` and `execute "normal!"` are not typed
+  (`key_typed`), `feedkeys(.., 'xt')` is.
+- The word motions (`w`, `b`, `e`) start from the end (or the start) of a closed fold, `{` and `}` skip one (`fwd_word`, `bck_word`,
+  `end_word`, `findpar`).
+- With the methods other than `manual` `foldUpdate` runs `fold_update_iems` for the lines a change touched; during Insert mode only for
+  `indent` (`foldUpdateAfterInsert` works the folds out again when it ends). `disable_fold_update` is `fold_update_off`: `:s`, `>`, `<`
+  and the markers of `zf`/`zd` update the folds once, when all their changes are done.
+- 'foldcolumn' `auto:N` changes the width of the text with the nesting of the folds: `fdc_sync` keeps `text_w` right.
+
+## Known differences
+
+- Neovim changes the text of some commands in two steps, and with the methods `indent`, `expr` and `marker` the open or closed state of the
+  folds it recreates depends on it. Ported, each step with `foldUpdate` on the text of that moment (`Editor::fold_changed_in` runs the update on
+  a temporary text, `fold_adjust_defer` keeps the `foldMarkAdjust` calls until their turn): `J`/`gJ` (the joined line while the lines below it are
+  still there, then `del_lines`), `cc`/`S` over several lines, a charwise delete over lines (`truncate_line`, `del_lines` of the lines between,
+  `del_bytes`, `do_join`: `fold_charwise_delete`), and the lines that come (`o`, `O`, `p`, `P`: `foldUpdate` gets the new lines only; a pure insert
+  does not mark the folds below it as maybe small). `del_lines` that leaves the cursor past the end looks for a closed fold at the end while the
+  folds have not moved: a fold that reaches past the end is `E315: ml_get: Invalid lnum` (`3J` near the end of the buffer).
+- 'fillchars' is global (Neovim's is global-local).
+- A 'foldtext' that returns a List has no highlights (only its text is shown).
+- The text of `foldtext()` is not drawn with `Folded` per chunk; `CursorLineFold` and the sign column do not exist.
+- `:mkview` and `put_folds` are not there (no `:mkview`).

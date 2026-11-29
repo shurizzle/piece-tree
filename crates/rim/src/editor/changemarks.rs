@@ -199,6 +199,12 @@ impl Editor {
     /// `mark_adjust`; `tops` is whether the top line of the other windows follows too (a join moves the marks of the line it removes
     /// by `mark_col_adjust`, and the windows by the `del_lines` of it).
     pub(super) fn mark_adjust_tops(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize, tops: bool) {
+        self.mark_adjust_ex(first, count, amount, after, tops, true);
+    }
+
+    /// `mark_adjust_tops`; `folds` is whether the folds follow too (`mark_adjust_nofold` when not: a join deletes the line it joins, which
+    /// the marks do not see as one).
+    pub(super) fn mark_adjust_ex(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize, tops: bool, folds: bool) {
         if count == 0 && after == 0 {
             return;
         }
@@ -226,6 +232,10 @@ impl Editor {
         }
         if tops {
             self.adjust_other_tops(first, count, amount, after);
+        }
+        // `foldMarkAdjust` for the windows that show the buffer.
+        if folds {
+            self.fold_mark_adjust(first as i64 + 1, end.min(super::fold::MAXLNUM as usize) as i64, amount.map(|a| a as i64), after as i64);
         }
     }
 
@@ -283,6 +293,7 @@ impl Editor {
     /// (`deleted_lines_mark`), whole lines that come (`appended_lines_mark`), two lines joined (`do_join`), a multi-line
     /// charwise delete (`op_delete`), a line split. A change inside a line moves nothing: a mark keeps its column.
     pub(super) fn adjust_marks(&mut self, before: &Text) {
+        let dellines = std::mem::take(&mut self.marks_dellines);
         if self.marks_manual {
             return;
         }
@@ -313,14 +324,16 @@ impl Editor {
                 self.mark_adjust(sl + 1, usize::MAX, Some(ii), 0);
                 continue;
             }
-            let join = r == 1 && i == 0 && removed.starts_with('\n') && removed[1..].chars().all(|c| c == ' ' || c == '\t') && matches!(inserted.as_ref(), "" | " ");
+            let join = !dellines && r == 1 && i == 0 && removed.starts_with('\n') && (self.marks_join || removed[1..].chars().all(|c| c == ' ' || c == '\t')) && matches!(inserted.as_ref(), "" | " ");
             if join {
                 // `do_join` of two lines: the marks of the second line move onto the first, by where its text now is.
                 let (ws, sp) = (removed.len() - 1, inserted.len());
                 let spaces_removed = ws - sp.min(ws);
                 let col_amount = sc as isize - ws as isize + sp as isize;
                 self.mark_col_adjust(sl + 1, 0, -1, col_amount, spaces_removed);
-                self.mark_adjust_tops(sl + 2, usize::MAX, Some(-1), 0, false);
+                self.mark_adjust_ex(sl + 2, usize::MAX, Some(-1), 0, false, false);
+                // `del_lines` of the line that was joined.
+                self.fold_mark_adjust(sl as i64 + 2, sl as i64 + 2, None, -1);
                 self.adjust_other_tops(sl + 1, 1, None, -1);
             } else if ed.new_len == 0 {
                 let to_end = bs + ed.old_len == before.len();
@@ -339,7 +352,8 @@ impl Editor {
                         self.mark_adjust(sl + 1, r - 1, None, 1 - ri);
                     }
                     self.mark_col_adjust(sl + 1, 0, -1, sc as isize, 0);
-                    self.mark_adjust_tops(sl + 2, usize::MAX, Some(-1), 0, false);
+                    self.mark_adjust_ex(sl + 2, usize::MAX, Some(-1), 0, false, false);
+                    self.fold_mark_adjust(sl as i64 + 2, sl as i64 + 2, None, -1);
                     self.adjust_other_tops(sl + 1, 1, None, -1);
                 }
             } else if ed.old_len == 0 && inserted.ends_with('\n') && sc == 0 && !(self.marks_below && inserted.starts_with('\n')) {

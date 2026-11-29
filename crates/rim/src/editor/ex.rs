@@ -267,11 +267,12 @@ impl Editor {
         }
         self.buf.opts.touched.clear();
         // The width of the number column goes into the text width at once (`win_col_off` is worked out when it is used).
-        let full = self.win.text_w.saturating_add(super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows));
+        let full = self.win.text_w.saturating_add(self.gutter());
         let old = std::mem::replace(&mut self.win.opts, new);
         if self.screen_drawn && self.win.text_w != usize::MAX {
-            self.win.text_w = full.saturating_sub(super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows)).max(1);
+            self.win.text_w = full.saturating_sub(self.gutter()).max(1);
         }
+        self.win.fdc_seen = self.fdc_count();
         let o = &self.win.opts;
         // `did_set_smoothscroll`: no part of the top line is skipped without it.
         if old.smoothscroll && !o.smoothscroll {
@@ -280,7 +281,10 @@ impl Editor {
         // `check_redraw` of the options that redraw the window (`kOptFlagRedrWin`): the cursor, the bottom line and the top line are
         // worked out again.
         // `did_set_option` calls `check_redraw` for any option it sets, changed or not.
-        let redraws = ["number", "relativenumber", "numberwidth", "wrap", "list", "smoothscroll", "cpoptions"];
+        let redraws = [
+            "number", "relativenumber", "numberwidth", "wrap", "list", "smoothscroll", "cpoptions", "foldenable", "foldlevel", "foldmethod", "foldminlines", "foldnestmax", "foldmarker", "foldignore", "foldexpr",
+            "foldtext", "foldcolumn", "foldclose",
+        ];
         // `did_set_option`: an option that redraws the windows or has `curswant` makes the wanted column be worked out again from the
         // cursor (not after `$`).
         const CURSWANT: [&str; 55] = [
@@ -293,6 +297,24 @@ impl Editor {
         if self.win.want_col != usize::MAX && named.iter().any(|n| CURSWANT.contains(n)) {
             self.win.want_set = true;
         }
+        // The `did_set_*` callbacks of the fold options run for every option an assignment named, changed or not.
+        let o = &self.win.opts.fold;
+        let fold_all = (named.contains(&"foldmethod"))
+            || ((named.contains(&"shiftwidth") || named.contains(&"tabstop")) && o.is_indent())
+            || (named.contains(&"foldminlines"))
+            || (named.contains(&"foldexpr") && o.is_expr())
+            || (named.contains(&"foldignore") && o.is_indent())
+            || (named.contains(&"foldmarker") && o.is_marker())
+            || (named.contains(&"foldnestmax") && (o.is_syntax() || o.is_indent()));
+        let new_level = named.contains(&"foldlevel") || (named.contains(&"foldmethod") && o.is_diff());
+        if fold_all {
+            self.fold_update_all();
+            self.fold_checkupdate();
+        }
+        if new_level {
+            self.new_fold_level();
+        }
+        let o = &self.win.opts;
         if named.iter().any(|n| redraws.contains(n)) || (old.number, old.relativenumber, old.numberwidth, old.wrap, old.list, old.smoothscroll) != (o.number, o.relativenumber, o.numberwidth, o.wrap, o.list, o.smoothscroll) {
             self.changed_window_setting();
         }
@@ -876,6 +898,9 @@ impl Editor {
             "t" => self.copy_lines(r, a),
             _ if abbr(n, "co", "copy") => self.copy_lines(r, a),
             ">" | "<" => self.shift_cmd(r, n == ">", a),
+            _ if abbr(n, "fo", "fold") => self.fold_cmd(r),
+            _ if abbr(n, "foldo", "foldopen") || abbr(n, "foldc", "foldclose") => self.foldopen_cmd(r, bang, abbr(n, "foldo", "foldopen")),
+            _ if abbr(n, "foldd", "folddoopen") || abbr(n, "folddoc", "folddoclosed") => self.folddo_cmd(r, a, abbr(n, "folddoc", "folddoclosed")),
             _ if abbr(n, "j", "join") => self.join_cmd(r, bang),
             _ if abbr(n, "p", "print") => self.print_cmd(r, Print::Plain),
             "#" => self.print_cmd(r, Print::Number),
@@ -996,11 +1021,17 @@ impl Editor {
         }
     }
 
-    /// `beginline(BL_SOL | BL_FIX)` with 'nostartofline' (Neovim's default): line `l`, the column the cursor wanted.
+    /// The column `beginline(BL_SOL | BL_FIX)` gives line `l`: with 'nostartofline' (Neovim's default) the one the cursor wanted, else the first
+    /// non-blank (not on the NUL of a line of blanks).
+    pub(in crate::editor) fn sol_col(&self, l: usize) -> usize {
+        if self.global_opts.startofline { self.first_non_blank(l).min(self.line_chars(l).saturating_sub(1)) } else { self.col_wanted(l) }
+    }
+
+    /// `beginline(BL_SOL | BL_FIX)`: line `l`; with 'nostartofline' `w_curswant` stays as it is, else it is the new column.
     pub(in crate::editor) fn line_wanted_col(&mut self, l: usize) {
         self.win.line = l;
-        // With 'nostartofline' `beginline` only moves to the column wanted: `w_curswant` stays as it is.
-        self.win.col = self.col_wanted(l);
+        self.win.col = self.sol_col(l);
+        self.win.want_set |= self.global_opts.startofline;
     }
 
     /// `beginline(BL_WHITE | BL_FIX)`: the first non-blank, or the last char of a line that is all blanks.
@@ -1246,6 +1277,10 @@ impl Editor {
     /// What `:set` shows: a list (`showoptions`, whose text starts with the line break before its title) takes rows as `:ls` does.
     fn show_set(&mut self, shown: Vec<String>) {
         let text = shown.join("\n");
+        // A script that sets an option says nothing; the typed line is cleared from the message row.
+        if text.is_empty() && !self.scripts.typed {
+            return;
+        }
         if text.starts_with('\n') {
             self.info_rows(text);
         } else {
@@ -1367,14 +1402,17 @@ impl Editor {
             // `do_move`: the marks of the moved lines go to the end of the text, the lines between the old and the new place
             // move over, then the marks at the end come back to the new place (1-based `line1`, `line2`, `dest` as in C).
             let (l1, l2, last_line) = (a + 1, b + 1, old_count + n);
-            self.mark_adjust(a, n, Some((last_line - l2) as isize), 0);
+            // `mark_adjust_nofold`: the folds are moved by `foldMoveRange`.
+            self.mark_adjust_ex(a, n, Some((last_line - l2) as isize), 0, true, false);
             if dest >= l2 {
-                self.mark_adjust(l2, dest - l2, Some(-(n as isize)), 0);
+                self.mark_adjust_ex(l2, dest - l2, Some(-(n as isize)), 0, true, false);
+                self.fold_move_range(l1 as i64, l2 as i64, dest as i64);
             } else {
-                self.mark_adjust(dest, l1 - 1 - dest, Some(n as isize), 0);
+                self.mark_adjust_ex(dest, l1 - 1 - dest, Some(n as isize), 0, true, false);
+                self.fold_move_range(dest as i64 + 1, l1 as i64 - 1, l2 as i64);
             }
             let extra_c = if dest < l1 { n } else { 0 };
-            self.mark_adjust(last_line - n, n, Some(-((last_line - dest - extra_c) as isize)), 0);
+            self.mark_adjust_ex(last_line - n, n, Some(-((last_line - dest - extra_c) as isize)), 0, true, false);
             if dest > b { dest - 1 } else { dest + n - 1 }
         };
         // `ex_copymove`: no `U` after `:m` or `:t`.
@@ -1424,10 +1462,10 @@ impl Editor {
         self.set_jump();
         self.line_wanted_col(a);
         self.end_visual_mode();
-        let col = self.shift(a, b, right, extra + 1, 0);
-        // `op_shift`: the cursor stays on the last line, `check_cursor_col` keeps it on a char.
+        let col = self.shift(a, b, right, extra + 1, 0, false);
+        // `op_shift`: the cursor stays on the last line, at the end of the new indent of the last line that changed, which may be past the end of this one (nothing clamps it).
         self.win.line = b;
-        self.win.col = col.min(self.line_chars(b).saturating_sub(1));
+        self.win.col = col;
         self.may_print(ea.flags);
         Ok(())
     }
@@ -1790,6 +1828,12 @@ impl Editor {
             self.info(if invert { format!("Pattern found in every line: {}", search.pat) } else { format!("Pattern not found: {}", search.pat) });
             return Ok(());
         }
+        self.global_exe((a..=b).filter(|l| hit[l - a]), cmd);
+        Ok(())
+    }
+
+    /// `global_exe`: runs `cmd` on the marked lines, as `:g` does.
+    pub(super) fn global_exe(&mut self, lines: impl Iterator<Item = usize>, cmd: &str) {
         self.set_jump();
         // `global_exe`: the reports of what the commands do wait for the end.
         (self.scripts.sub_nsubs, self.scripts.sub_nlines) = (0, 0);
@@ -1798,7 +1842,7 @@ impl Editor {
         self.scripts.global_error = false;
         self.ml_empty = false;
         let old_lines = self.line_count() as i64;
-        self.for_lines((a..=b).filter(|l| hit[l - a]), |e| {
+        self.for_lines(lines, |e| {
             if e.scripts.global_error {
                 return;
             }
@@ -1821,7 +1865,6 @@ impl Editor {
                 self.msgmore(self.line_count() as i64 - old_lines);
             }
         }
-        Ok(())
     }
 
     /// `ex_sort`: `:sort [i] [l] [r] [n|f|b|o|x] [u] [/pat/]`, `!` reversed. The key of a line is what follows the match of

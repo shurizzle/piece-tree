@@ -9,14 +9,14 @@ pub(super) const MAX_COUNT: usize = 1_000_000;
 
 /// Normal-mode keys after `normal_char` mapping: Ctrl+<letter> is its control char (Ctrl+D `\x04`,
 /// Ctrl+U `\x15`, ...; Tab is Ctrl+I `\x09`), Ctrl+^ is `\x1e`.
-pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} \x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
+pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} +-_\r\x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
 /// Ctrl+R redo, Ctrl+V block, Ctrl+A/X numbers, Ctrl+G file info, Ctrl+W windows, Ctrl+^ alternate
 /// buffer, Ctrl+O/Ctrl+I jumps, Ctrl+E/Ctrl+Y lines and Ctrl+F/Ctrl+B pages of scroll.
-pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15]";
+pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15][";
 /// Keys followed by a char argument.
-pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17]";
+pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17][";
 /// Keys acting on the selection in Visual mode; any other key is parsed as a motion.
-pub(super) const VISUAL_KEYS: &str = "dxcsyJ<>~uUoIAvV\x16:";
+pub(super) const VISUAL_KEYS: &str = "dxcsyJ<>~uUoOIAvV\x16:pPSRCXDY";
 /// `g<c>` motions and commands, as keys `g_key(c)`.
 pub(super) const G_MOTIONS: &str = "onNjkeE0^mM$_\x7f";
 /// `<End>` typed after `g` (`g<End>` is `g$` that goes back over blanks); any other `<End>` is `$`.
@@ -53,6 +53,8 @@ pub(super) fn is_motion(k: char) -> bool {
 pub(super) const OP_LOWER: char = '\u{E000}';
 pub(super) const OP_UPPER: char = '\u{E001}';
 pub(super) const OP_TOGGLE: char = '\u{E002}';
+/// Internal operator char for `zf` (create a fold).
+pub(super) const OP_FOLD: char = '\u{E003}';
 
 /// One parsed Normal-mode command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +67,8 @@ pub(super) struct Cmd {
     /// with an operator, `i`/`a` is a text object named by `arg`.
     pub key: char,
     pub arg: Option<char>,
+    /// `v`, `V` or `CTRL-V` typed after the operator: the motion is charwise (exclusive and inclusive swap), linewise or blockwise.
+    pub force: Option<char>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -102,10 +106,16 @@ pub(super) fn parse(s: &str) -> Parse {
             Some('~') => Some(OP_TOGGLE),
             Some(_) => None,
         },
+        'z' => match it.peek() {
+            None => return Parse::Incomplete,
+            Some('f') => Some(OP_FOLD),
+            Some(_) => None,
+        },
         _ => None,
     };
+    let mut force = None;
     let (op, c2, key) = if let Some(op) = op {
-        if c == 'g' {
+        if c == 'g' || c == 'z' {
             it.next();
         }
         let suffix = match op {
@@ -114,10 +124,34 @@ pub(super) fn parse(s: &str) -> Parse {
             OP_TOGGLE => Some('~'),
             _ => None,
         };
-        let c2 = count(&mut it);
+        let mut c2 = count(&mut it);
+        // `nv_visual` while an operator is pending: the last of `v`, `V` and `CTRL-V` forces the motion type; a count may follow it.
+        while let Some(&f) = it.peek() {
+            if !matches!(f, 'v' | 'V' | '\x16') {
+                break;
+            }
+            force = Some(f);
+            it.next();
+            if let Some(n) = count(&mut it) {
+                c2 = Some(c2.unwrap_or(1) * n);
+            }
+        }
         let Some(m) = it.next() else { return Parse::Incomplete };
-        let key = if m == op || Some(m) == suffix {
+        let key = if force.is_some() && (m == op || Some(m) == suffix || m == '_') {
+            // `dv_`, `dvd`: `nv_lineop` as a motion; the type is forced afterwards.
+            '_'
+        } else if m == op || Some(m) == suffix || m == '_' {
             op
+        } else if m == 'z' && op == OP_FOLD {
+            // `zfzf` is doubled (`nv_lineop`).
+            match it.peek() {
+                None => return Parse::Incomplete,
+                Some('f') => {
+                    it.next();
+                    op
+                }
+                Some(_) => return Parse::Invalid,
+            }
         } else if m == 'g' && suffix.is_some() {
             // `gugu` is doubled, `gugg` lowercases to the first line.
             match it.peek() {
@@ -128,7 +162,8 @@ pub(super) fn parse(s: &str) -> Parse {
                 }
                 Some(_) => 'g',
             }
-        } else if MOTIONS.contains(m) || matches!(m, 'i' | 'a') {
+        } else if MOTIONS.contains(m) || matches!(m, 'i' | 'a') || (op == 'd' && matches!(m, 'p' | 'o')) {
+            // `dp` and `do` are `:diffput` and `:diffget`.
             m
         } else {
             return Parse::Invalid;
@@ -161,7 +196,7 @@ pub(super) fn parse(s: &str) -> Parse {
         (None, None) => None,
         (a, b) => Some((a.unwrap_or(1) * b.unwrap_or(1)).min(MAX_COUNT)),
     };
-    Parse::Cmd(Cmd { reg, count, op, key, arg })
+    Parse::Cmd(Cmd { reg, count, op, key, arg, force })
 }
 
 fn register(it: &mut Peekable<Chars>, reg: &mut Option<char>) -> Result<(), Parse> {
@@ -203,7 +238,7 @@ pub(super) fn strip_counts(s: &str) -> String {
     }
     let Some(c) = it.next() else { return out };
     out.push(c);
-    let case_op = c == 'g' && matches!(it.peek(), Some('u' | 'U' | '~'));
+    let case_op = (c == 'g' && matches!(it.peek(), Some('u' | 'U' | '~'))) || (c == 'z' && it.peek() == Some(&'f'));
     if case_op {
         out.extend(it.next());
     }
@@ -225,6 +260,7 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
         KeyCode::Char(c) => c,
         // Terminals send Ctrl+I as Tab.
         KeyCode::Tab => '\x09',
+        KeyCode::Enter => '\r',
         // Ctrl+H and Backspace are the same key in Normal mode (`nv_ctrlh`).
         KeyCode::Backspace => '\x08',
         KeyCode::Left => 'h',
@@ -347,7 +383,7 @@ mod tests {
     use super::*;
 
     fn cmd(count: Option<usize>, op: Option<char>, key: char, arg: Option<char>) -> Parse {
-        Parse::Cmd(Cmd { reg: None, count, op, key, arg })
+        Parse::Cmd(Cmd { reg: None, count, op, key, arg, force: None })
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -403,7 +439,7 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn registers() {
-        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None });
+        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None, force: None });
         assert_eq!(parse("\"ayy"), reg('a', None, Some('y'), 'y'));
         assert_eq!(parse("\"a3p"), reg('a', Some(3), None, 'p'));
         assert_eq!(parse("3\"+p"), reg('+', Some(3), None, 'p'));

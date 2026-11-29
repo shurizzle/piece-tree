@@ -616,6 +616,13 @@ impl Editor {
         let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth);
         self.win.opts = self.get_winopts(self.win.id, id);
         (self.win.opts.winfixheight, self.win.opts.winfixwidth) = fixed;
+        // `get_winopts`: `clearFolding`, 'foldlevel' set to 'foldlevelstart' when that is not negative, and the folds are worked out
+        // later (`enter_buffer`: `foldUpdateAll`).
+        self.win.fold = super::fold::FoldState::default();
+        if self.global_opts.foldlevelstart >= 0 {
+            self.win.opts.fold.level = self.global_opts.foldlevelstart;
+        }
+        self.fold_update_all();
         self.win.reset_view();
         (self.win.line, self.win.col) = self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
         self.clamp_normal();

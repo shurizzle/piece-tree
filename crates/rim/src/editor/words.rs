@@ -6,11 +6,11 @@
 use super::{Editor, Pos, wordclass};
 
 /// What `inc` and `dec` return: 0 moved inside a line, 1 moved to another line, 2 moved onto the NUL (`inc` only), -1 no move.
-type Step = i8;
+pub(super) type Step = i8;
 
 impl Editor {
     /// `cls()`: the class of the char at `p`, 0 for a blank or the NUL; with `big` every other char is 1.
-    fn cls(&self, p: Pos, big: bool) -> u32 {
+    pub(super) fn cls(&self, p: Pos, big: bool) -> u32 {
         if p.1 >= self.line_chars(p.0) {
             return 0;
         }
@@ -24,7 +24,7 @@ impl Editor {
     }
 
     /// `inc`: one char forward, onto the NUL of the line (2), then to the start of the next line (1).
-    fn inc_cur(&self, p: &mut Pos) -> Step {
+    pub(super) fn inc_cur(&self, p: &mut Pos) -> Step {
         let len = self.line_chars(p.0);
         if p.1 < len {
             p.1 += 1;
@@ -38,7 +38,7 @@ impl Editor {
     }
 
     /// `dec`: one char back, or to the NUL of the line before (1).
-    fn dec_cur(&self, p: &mut Pos) -> Step {
+    pub(super) fn dec_cur(&self, p: &mut Pos) -> Step {
         if p.1 > 0 {
             p.1 -= 1;
             return 0;
@@ -70,6 +70,10 @@ impl Editor {
         let mut p = from;
         for k in (0..count).rev() {
             let last = k == 0;
+            // Inside a range of folded lines: the last char of the last line.
+            if let Some((_, end)) = self.has_folding(p.0 as i64 + 1) {
+                p = (end as usize - 1, self.coladvance(end as usize - 1, usize::MAX));
+            }
             let sclass = self.cls(p, big);
             // Always one char on, unless on the last char of the text.
             let last_line = p.0 + 1 == self.line_count();
@@ -107,6 +111,10 @@ impl Editor {
     pub(super) fn bck_word(&self, from: Pos, count: usize, big: bool, mut stop: bool) -> (Pos, bool) {
         let mut p = from;
         for _ in 0..count {
+            // Inside a range of folded lines: the first char of the first line.
+            if let Some((first, _)) = self.has_folding(p.0 as i64 + 1) {
+                p = (first as usize - 1, 0);
+            }
             let sclass = self.cls(p, big);
             if self.dec_cur(&mut p) == -1 {
                 return (p, false);
@@ -145,6 +153,10 @@ impl Editor {
     pub(super) fn end_word(&self, from: Pos, count: usize, big: bool, mut stop: bool, empty: bool) -> (Pos, bool) {
         let mut p = from;
         for _ in 0..count {
+            // Inside a range of folded lines: the last char of the last line.
+            if let Some((_, end)) = self.has_folding(p.0 as i64 + 1) {
+                p = (end as usize - 1, self.coladvance(end as usize - 1, usize::MAX));
+            }
             let sclass = self.cls(p, big);
             if self.inc_cur(&mut p) == -1 {
                 return (p, false);

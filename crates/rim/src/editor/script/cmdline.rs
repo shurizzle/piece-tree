@@ -46,6 +46,8 @@ pub(super) const NOSPC: u32 = 1 << 14;
 pub(super) const CMDARG: u32 = 1 << 15;
 /// `++opt=val` arguments may come first (`EX_ARGOPT`).
 pub(super) const ARGOPT: u32 = 1 << 16;
+/// The range covers a closed fold completely (`EX_WHOLEFOLD`).
+pub(super) const WHOLEFOLD: u32 = 1 << 17;
 
 /// A command of rim: its shortest abbreviation, its name, and its flags.
 pub(super) struct CmdDef {
@@ -60,154 +62,278 @@ const fn c(_short: &'static str, long: &'static str, argt: u32) -> CmdDef {
 
 /// Flags as in `ex_cmds.lua` (v0.12.6); `stats` and `compact` are rim's own, taken as `:nohlsearch`.
 pub(super) const CMDS: &[CmdDef] = &[
-    c("w", "write", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR),
-    c("up", "update", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR),
-    c("wq", "wq", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR),
-    c("x", "xit", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR),
+    c("w", "write", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
+    c("up", "update", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
+    c("wq", "wq", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
+    c("x", "xit", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
     c("wqa", "wqall", BANG | XFILE | NOSPC | TRLBAR),
+
     c("xa", "xall", BANG | TRLBAR),
+
     c("q", "quit", BANG | RANGE | COUNT | TRLBAR),
+
     c("qa", "qall", BANG | TRLBAR),
+
     c("quita", "quitall", BANG | TRLBAR),
+
     c("clo", "close", BANG | RANGE | COUNT | TRLBAR),
+
     c("hid", "hide", BANG | RANGE | COUNT | EXTRA | TRLBAR),
+
     c("cd", "cd", BANG | XFILE | NOSPC | TRLBAR),
+
     c("chd", "chdir", BANG | XFILE | NOSPC | TRLBAR),
+
     c("lc", "lcd", BANG | XFILE | NOSPC | TRLBAR),
+
     c("lch", "lchdir", BANG | XFILE | NOSPC | TRLBAR),
+
     c("tcd", "tcd", BANG | XFILE | NOSPC | TRLBAR),
+
     c("tch", "tchdir", BANG | XFILE | NOSPC | TRLBAR),
+
     c("pw", "pwd", TRLBAR),
+
     c("ar", "args", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
+
     c("arga", "argadd", BANG | RANGE | ZEROR | XFILE | EXTRA | TRLBAR),
+
     c("argd", "argdelete", BANG | RANGE | XFILE | EXTRA | TRLBAR),
+
     c("arge", "argedit", BANG | NEEDARG | RANGE | ZEROR | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
+
     c("argu", "argument", BANG | RANGE | COUNT | EXTRA | CMDARG | ARGOPT | TRLBAR),
+
     c("n", "next", RANGE | BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
+
     c("prev", "previous", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
+
     c("N", "Next", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
+
     c("fir", "first", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
+
     c("la", "last", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
+
     c("rew", "rewind", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
+
     c("winc", "wincmd", NEEDARG | EXTRA | NOSPC | RANGE | COUNT),
+
     c("on", "only", BANG | RANGE | COUNT | TRLBAR),
+
     c("dig", "digraphs", BANG | EXTRA | TRLBAR),
+
     c("res", "resize", RANGE | EXTRA | TRLBAR),
+
     c("vert", "vertical", NEEDARG | EXTRA | NOTRLCOM),
+
     c("ene", "enew", BANG | TRLBAR),
+
     c("new", "new", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
+
     c("vne", "vnew", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
+
     c("sp", "split", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
+
     c("vs", "vsplit", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
+
     c("e", "edit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
+
     c("redr", "redraw", BANG | TRLBAR),
+
     c("f", "file", RANGE | ZEROR | BANG | XFILE | NOSPC | TRLBAR),
+
     c("bad", "badd", NEEDARG | XFILE | NOSPC | TRLBAR),
+
     c("balt", "balt", NEEDARG | XFILE | NOSPC | TRLBAR),
+
     c("bn", "bnext", BANG | RANGE | COUNT | CMDARG | TRLBAR),
+
     c("bp", "bprevious", BANG | RANGE | COUNT | CMDARG | TRLBAR),
+
     c("bN", "bNext", BANG | RANGE | COUNT | CMDARG | TRLBAR),
+
     c("br", "brewind", BANG | RANGE | CMDARG | TRLBAR),
+
     c("bf", "bfirst", BANG | RANGE | CMDARG | TRLBAR),
+
     c("bl", "blast", BANG | RANGE | CMDARG | TRLBAR),
+
     c("bm", "bmodified", BANG | RANGE | COUNT | CMDARG | TRLBAR),
+
     c("b", "buffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
+
     c("sb", "sbuffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
+
     c("sbn", "sbnext", RANGE | COUNT | CMDARG | TRLBAR),
+
     c("sbp", "sbprevious", RANGE | COUNT | CMDARG | TRLBAR),
+
     c("sbN", "sbNext", RANGE | COUNT | CMDARG | TRLBAR),
+
     c("sbr", "sbrewind", CMDARG | TRLBAR),
+
     c("sbf", "sbfirst", CMDARG | TRLBAR),
+
     c("sbl", "sblast", CMDARG | TRLBAR),
+
     c("sbm", "sbmodified", RANGE | COUNT | CMDARG | TRLBAR),
+
     c("ls", "ls", BANG | EXTRA | TRLBAR),
+
     c("buffers", "buffers", BANG | EXTRA | TRLBAR),
+
     c("files", "files", BANG | EXTRA | TRLBAR),
+
     c("bd", "bdelete", BANG | RANGE | BUFNAME | COUNT | EXTRA | TRLBAR),
+
     c("bw", "bwipeout", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | TRLBAR),
+
     c("bun", "bunload", BANG | RANGE | BUFNAME | COUNT | EXTRA | TRLBAR),
+
     c("syn", "syntax", EXTRA | NOTRLCOM),
+
     c("hi", "highlight", BANG | EXTRA | TRLBAR),
+
     c("noh", "nohlsearch", TRLBAR),
+
     c("mes", "messages", EXTRA | TRLBAR | RANGE),
+
     c("undol", "undolist", TRLBAR),
+
     c("undoj", "undojoin", TRLBAR),
+
     c("go", "goto", RANGE | COUNT | TRLBAR),
+
     c("ea", "earlier", TRLBAR | EXTRA),
+
     c("lat", "later", TRLBAR | EXTRA),
+
     c("u", "undo", BANG | RANGE | COUNT | ZEROR | TRLBAR),
+
     c("red", "redo", TRLBAR),
+
     c("se", "set", BANG | TRLBAR | EXTRA),
+
     c("setl", "setlocal", BANG | TRLBAR | EXTRA),
+
     c("setg", "setglobal", BANG | TRLBAR | EXTRA),
-    c("d", "delete", RANGE | REGSTR | COUNT | TRLBAR),
-    c("y", "yank", RANGE | REGSTR | COUNT | TRLBAR),
-    c("m", "move", RANGE | EXTRA | TRLBAR),
-    c("t", "t", RANGE | EXTRA | TRLBAR),
-    c("co", "copy", RANGE | EXTRA | TRLBAR),
-    c(">", ">", RANGE | COUNT | FLAGS | TRLBAR),
-    c("<", "<", RANGE | COUNT | FLAGS | TRLBAR),
-    c("j", "join", BANG | RANGE | COUNT | FLAGS | TRLBAR),
+
+    c("d", "delete", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
+    c("y", "yank", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
+    c("m", "move", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
+    c("t", "t", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
+    c("co", "copy", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
+    c(">", ">", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("<", "<", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("j", "join", BANG | RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("fo", "fold", RANGE | WHOLEFOLD | TRLBAR),
+    c("foldc", "foldclose", RANGE | BANG | WHOLEFOLD | TRLBAR),
+    c("foldd", "folddoopen", RANGE | NEEDARG | EXTRA | NOTRLCOM),
+    c("folddoc", "folddoclosed", RANGE | NEEDARG | EXTRA | NOTRLCOM),
+    c("foldo", "foldopen", RANGE | BANG | WHOLEFOLD | TRLBAR),
     c("a", "append", BANG | RANGE | ZEROR | TRLBAR),
+
     c("i", "insert", BANG | RANGE | TRLBAR),
-    c("c", "change", BANG | RANGE | COUNT | TRLBAR),
-    c("p", "print", RANGE | COUNT | FLAGS | TRLBAR),
-    c("pu", "put", BANG | RANGE | REGSTR | ZEROR | TRLBAR),
-    c("nu", "number", RANGE | COUNT | FLAGS | TRLBAR),
-    c("#", "#", RANGE | COUNT | FLAGS | TRLBAR),
-    c("l", "list", RANGE | COUNT | FLAGS | TRLBAR),
+
+    c("c", "change", BANG | RANGE | COUNT | TRLBAR | WHOLEFOLD),
+    c("p", "print", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("pu", "put", BANG | RANGE | REGSTR | ZEROR | TRLBAR | WHOLEFOLD),
+    c("nu", "number", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("#", "#", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("l", "list", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("k", "k", RANGE | EXTRA | TRLBAR),
+
     c("ma", "mark", RANGE | EXTRA | TRLBAR),
+
     c("=", "=", RANGE | EXTRA),
+
     c("norm", "normal", RANGE | BANG | EXTRA | NEEDARG | NOTRLCOM | CTRLV),
-    c("sor", "sort", RANGE | BANG | EXTRA | NOTRLCOM),
-    c("~", "~", RANGE | EXTRA),
-    c("g", "global", RANGE | BANG | EXTRA),
-    c("v", "vglobal", RANGE | EXTRA),
-    c("r", "read", BANG | RANGE | ZEROR | XFILE | NOSPC | ARGOPT | TRLBAR),
+
+    c("sor", "sort", RANGE | BANG | EXTRA | NOTRLCOM | WHOLEFOLD),
+    c("~", "~", RANGE | EXTRA | WHOLEFOLD),
+    c("g", "global", RANGE | BANG | EXTRA | WHOLEFOLD),
+    c("v", "vglobal", RANGE | EXTRA | WHOLEFOLD),
+    c("r", "read", BANG | RANGE | ZEROR | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
     c("sav", "saveas", BANG | XFILE | NOSPC | TRLBAR),
-    c("ret", "retab", TRLBAR | RANGE | BANG | EXTRA),
+
+    c("ret", "retab", TRLBAR | RANGE | BANG | EXTRA | WHOLEFOLD),
     c("stats", "stats", TRLBAR),
+
     c("compact", "compact", TRLBAR),
+
     c("let", "let", EXTRA | NOTRLCOM),
+
     c("cons", "const", EXTRA | NOTRLCOM),
+
     c("fu", "function", BANG | EXTRA),
+
     c("retu", "return", EXTRA | NOTRLCOM),
+
     c("try", "try", TRLBAR),
+
     c("cat", "catch", EXTRA),
+
     c("fina", "finally", TRLBAR),
+
     c("endt", "endtry", TRLBAR),
+
     c("th", "throw", EXTRA | NEEDARG),
+
     c("endf", "endfunction", TRLBAR),
+
     c("delf", "delfunction", BANG | NEEDARG | EXTRA),
+
     c("unl", "unlet", BANG | EXTRA | NEEDARG),
+
     c("lockv", "lockvar", BANG | EXTRA | NEEDARG),
+
     c("unlo", "unlockvar", BANG | EXTRA | NEEDARG),
+
     c("ec", "echo", EXTRA | NOTRLCOM),
+
     c("redi", "redir", BANG | XFILE | NOSPC | EXTRA | TRLBAR),
+
     c("echon", "echon", EXTRA | NOTRLCOM),
+
     c("echom", "echomsg", EXTRA | NOTRLCOM),
+
     c("echoe", "echoerr", EXTRA | NOTRLCOM),
+
     c("exe", "execute", EXTRA | NOTRLCOM),
+
     c("cal", "call", RANGE | NEEDARG | EXTRA | NOTRLCOM),
+
     c("defe", "defer", NEEDARG | EXTRA | NOTRLCOM),
+
     c("so", "source", RANGE | BANG | XFILE | NOSPC | TRLBAR),
+
     c("if", "if", EXTRA | NOTRLCOM),
+
     c("elsei", "elseif", EXTRA | NOTRLCOM),
+
     c("el", "else", TRLBAR),
+
     c("en", "endif", TRLBAR),
+
     c("wh", "while", EXTRA | NOTRLCOM),
+
     c("endw", "endwhile", TRLBAR),
+
     c("for", "for", EXTRA | NOTRLCOM),
+
     c("endfo", "endfor", TRLBAR),
+
     c("brea", "break", TRLBAR),
+
     c("con", "continue", TRLBAR),
+
     c("fini", "finish", TRLBAR),
+
     // `:s`, `:&`, `:&&`, `:~` have no flag of the kind that matters: `do_sub` finds its own end.
-    c("s", "substitute", RANGE | EXTRA),
-    c("&", "&", RANGE | EXTRA),
-    c("&&", "&&", RANGE | EXTRA),
-    c("~", "~", RANGE | EXTRA),
+    c("s", "substitute", RANGE | EXTRA | WHOLEFOLD),
+    c("&", "&", RANGE | EXTRA | WHOLEFOLD),
+    c("&&", "&&", RANGE | EXTRA | WHOLEFOLD),
+    c("~", "~", RANGE | EXTRA | WHOLEFOLD),
 ];
 
 /// `find_ex_command`: the first command of Neovim's table the typed `name` is a prefix of.
@@ -258,6 +384,11 @@ pub(super) fn cmd_exists(name: &str) -> i64 {
     }
 }
 
+/// `EX_DFLALL`: the default range is the whole file.
+pub(super) fn dflall(long: &str) -> bool {
+    matches!(long, "=" | "folddoclosed" | "folddoopen" | "global" | "retab" | "sort" | "source" | "update" | "vglobal" | "wq" | "write" | "xit")
+}
+
 /// What the numbers before the command count (`addr_type` of `ex_cmds.lua`).
 pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     use super::range::AddrType::{Arguments, Buffers, Lines, LoadedBuffers, None, Other, Windows};
@@ -267,7 +398,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
-        "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
+        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
         _ => None,
     }
 }

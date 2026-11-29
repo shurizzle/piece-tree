@@ -1209,7 +1209,8 @@ fn bracket_objects() {
     // On a bracket: that pair.
     assert_eq!(text(&run(s, "f(di(")), "f()");
     assert_eq!(text(&run(s, "$di(")), "f()");
-    assert_eq!(text(&run(s, "di(")), s);
+    // Not inside any pair: the next one forward.
+    assert_eq!(text(&run(s, "di(")), "f()");
     assert_eq!(text(&run(s, "fbdi[")), s);
     assert_eq!(text(&run("[a] {b} <c>", "di[wdi{wdi<")), "[] {} <>");
     assert_eq!(text(&run("{b}", "diB")), "{}");
@@ -1576,7 +1577,8 @@ fn autoindent() {
     assert_eq!(text(&run("  a", "ob\x1b")), "  a\n  b");
     assert_eq!(text(&run("  a", "Ob\x1b")), "  b\n  a");
     assert_eq!(text(&run("  a", "A\nb\x1b")), "  a\n  b");
-    assert_eq!(text(&run("\ta", "ob\x1b")), "\ta\n\tb");
+    // The indent is made again (`set_indent`): with 'expandtab' (the unit tests' default) a Tab becomes spaces.
+    assert_eq!(text(&run("\ta", "ob\x1b")), "\ta\n    b");
     // An indent left unused is removed.
     assert_eq!(text(&run("  a", "o\x1b")), "  a\n");
     assert_eq!(text(&run("  a", "A\n\nb\x1b")), "  a\n\n  b");
@@ -1852,7 +1854,7 @@ fn sentence_objects() {
     assert_eq!(text(&run(s, "f?ldas")), "Hi there. How are you?");
     // Sentences cross lines but stop at paragraph ends.
     assert_eq!(text(&run("a b\nc. d\n\ne", "dis")), " d\n\ne");
-    assert_eq!(text(&run("a\n\nb", "jdis")), "a\n\nb");
+    assert_eq!(text(&run("a\n\nb", "jdis")), "a\nb");
     assert_eq!(text(&run("(Yes!) No", "dis")), " No");
     assert_eq!(text(&run("x", "cisy\x1b")), "y");
 }
@@ -1888,8 +1890,8 @@ fn escaped_quotes_and_visual_growth() {
     assert_eq!(sel("fbva(a("), ((0, 1), (0, 8)));
     assert_eq!(sel("fbvi(i(i("), ((0, 2), (0, 7)));
     assert_eq!(text(&run("<a><b>xy</b></a>", "fxvititd")), "<a></a>");
-    // Words do not grow, and a one-char selection is not grown (it is just the cursor).
-    assert_eq!(sel("fbviwiw"), ((0, 4), (0, 5)));
+    // A word grows by the next object, and a one-char selection is not grown (it is just the cursor).
+    assert_eq!(sel("fbviwiw"), ((0, 4), (0, 6)));
     assert_eq!(sel("f(lvi("), ((0, 2), (0, 7)));
 }
 
@@ -6177,4 +6179,79 @@ fn laststatus_3_draws_separators_and_one_status_line() {
     let rows = screen(&e.frame(60, 8));
     assert!(rows.iter().filter(|r| r.contains("nonexistent")).count() >= 2, "{rows:?}");
     assert!(!rows.iter().any(|r| r.contains('─')), "{rows:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn closed_fold_is_one_row_of_text_and_fill() {
+    let mut e = run("one\n  two\nthree\nfour", "jzfj");
+    let f = e.frame(20, 5);
+    let row = |i: usize| f.rows[i].iter().map(|s| s.text.as_str()).collect::<String>();
+    assert_eq!(row(0), "1 one");
+    assert_eq!(row(1), "2 +--  2 lines: two\u{b7}");
+    assert_eq!(f.rows[1][1].style, Style::Folded);
+    assert_eq!(row(2), "1 four");
+    assert_eq!(f.cursor, (2, 1));
+    // The text may be wider than the window: it is cut.
+    let f = e.frame(8, 5);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>(), "2 +--  2");
+    // A custom 'foldtext', and the fold opened again.
+    script(&mut e, &["let &fdt = 'v:folddashes . v:foldstart'"]);
+    let f = e.frame(12, 5);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>(), "2 -2\u{b7}\u{b7}\u{b7}\u{b7}\u{b7}\u{b7}\u{b7}\u{b7}");
+    script(&mut e, &["normal! zo"]);
+    let f = e.frame(12, 5);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>().trim_end(), "2   two");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn fold_column_marks_the_folds_and_a_click_opens_or_closes_them() {
+    let mut e = ed("a\nb\nc\nd\ne\nf");
+    script(&mut e, &["set nonu nornu fdc=3", "2,4fold", "normal! zR"]);
+    let f = e.frame(10, 8);
+    let row = |i: usize| f.rows[i].iter().map(|s| s.text.as_str()).collect::<String>();
+    assert_eq!(row(0).trim_end(), "   a");
+    assert_eq!(row(1).trim_end(), "-  b");
+    assert_eq!(row(2).trim_end(), "\u{2502}  c");
+    assert_eq!(row(3).trim_end(), "\u{2502}  d");
+    assert_eq!(row(4).trim_end(), "   e");
+    assert_eq!(f.rows[1][0].style, Style::FoldColumn);
+    // A click on the `-` closes the fold, a click on the `+` opens it; the cursor stays.
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let click = |e: &mut Editor| e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 1, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
+    click(&mut e);
+    assert_eq!(e.has_folding(2), Some((2, 4)));
+    let f = e.frame(10, 8);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>().chars().next(), Some('+'));
+    assert_eq!((e.win.line, e.win.col), (0, 0));
+    click(&mut e);
+    assert_eq!(e.has_folding(2), None);
+    // 'foldcolumn' auto:N is as deep as the folds, at most N.
+    script(&mut e, &["set fdc=auto:5"]);
+    assert_eq!(e.fdc_count(), 1);
+    script(&mut e, &["3,3fold", "set fdc=auto:1"]);
+    assert_eq!(e.fdc_count(), 1);
+    script(&mut e, &["set fdc=0"]);
+    assert_eq!(e.fdc_count(), 0);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn fillchars_set_the_fold_chars() {
+    let mut e = ed("one\ntwo\nthree");
+    script(&mut e, &["set nonu nornu fdc=1", "2,3fold"]);
+    assert_eq!(script(&mut e, &["set fcs?"]), "  fillchars=");
+    script(&mut e, &["set fcs=fold:=,foldclose:>,foldopen:v,foldsep:\\|"]);
+    let f = e.frame(24, 5);
+    let row = |i: usize| f.rows[i].iter().map(|s| s.text.as_str()).collect::<String>();
+    assert_eq!(row(1), ">+--  2 lines: two======");
+    script(&mut e, &["normal! 2Gzo"]);
+    let f = e.frame(10, 5);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>().chars().next(), Some('v'));
+    assert_eq!(f.rows[2].iter().map(|s| s.text.as_str()).collect::<String>().chars().next(), Some('|'));
+    assert_eq!(script(&mut e, &["set fcs=fold:xy"]), "E1512: Wrong number of characters for field \"fold\": fcs=fold:xy");
+    assert_eq!(script(&mut e, &["set fcs=fold:"]), "E1512: Wrong number of characters for field \"fold\": fcs=fold:");
+    assert_eq!(script(&mut e, &["set fcs=nope:x"]), "E474: Invalid argument: fcs=nope:x");
+    assert_eq!(script(&mut e, &["set fcs=fold:\u{65e5}"]), "E1511: Wrong character width for field \"fold\": fcs=fold:\u{65e5}");
 }

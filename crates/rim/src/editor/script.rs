@@ -527,6 +527,7 @@ impl Editor {
                     s = format!("{}{s}", cur.text());
                 }
                 let r = self.buf.opts.set_text(name, &s).err().map(String::from);
+                self.win_out(self.opt_local, false, false);
                 // `tabstop_set` gives its message before the one of the option.
                 if let Some(m) = self.buf.opts.first_error.take() {
                     self.error(m);

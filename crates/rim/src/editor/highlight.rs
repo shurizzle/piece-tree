@@ -273,6 +273,10 @@ fn defaults(i: usize) -> HashMap<String, Group> {
     ui("LineNr", Some([243, 244][i]), None, Attrs::default());
     ui("CursorLineNr", Some([214, 166][i]), None, Attrs::BOLD);
     ui("CursorLine", None, Some([236, 254][i]), Attrs::default());
+    // (cterm approximations of `NvimLightGrey4`/`NvimDarkGrey1` and their light twins, `SignColumn` and its link `FoldColumn`.)
+    ui("Folded", Some([247, 243][i]), Some([232, 255][i]), Attrs::default());
+    ui("SignColumn", Some([243, 244][i]), None, Attrs::default());
+    ui("FoldColumn", Some([243, 244][i]), None, Attrs::default());
     ui("Search", Some(16), Some([220, 228][i]), Attrs::default());
     ui("Visual", None, None, Attrs::REVERSE);
     ui("StatusLine", None, None, Attrs::REVERSE);
@@ -446,6 +450,8 @@ pub struct Ui {
     pub line_nr: Style,
     pub cursor_line_nr: Style,
     pub cursor_line: Style,
+    pub folded: Style,
+    pub fold_column: Style,
     pub visual: Style,
     pub search: Style,
     pub status: Style,
@@ -470,6 +476,8 @@ impl Ui {
             line_nr: s("LineNr"),
             cursor_line_nr: s("CursorLineNr"),
             cursor_line: s("CursorLine"),
+            folded: s("Folded"),
+            fold_column: s("FoldColumn"),
             visual: s("Visual"),
             search: s("Search"),
             status: s("StatusLine"),

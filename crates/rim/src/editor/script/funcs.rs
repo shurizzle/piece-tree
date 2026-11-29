@@ -160,6 +160,13 @@ const FUNCS: &[Func] = &[
     func("winbufnr", 1, 1, f_winbufnr),
     func("bufwinid", 1, 1, |e, a| buf_win_common(e, a, false)),
     func("bufwinnr", 1, 1, |e, a| buf_win_common(e, a, true)),
+    func("cursor", 1, 3, f_cursor),
+    func("foldclosed", 1, 1, f_foldclosed),
+    func("foldclosedend", 1, 1, f_foldclosedend),
+    func("foldlevel", 1, 1, f_foldlevel),
+    func("indent", 1, 1, f_indent),
+    func("foldtext", 0, 0, f_foldtext),
+    func("foldtextresult", 1, 1, f_foldtextresult),
     func("wincol", 0, 0, f_wincol),
     func("winheight", 1, 1, f_winheight),
     func("winrestview", 1, 1, f_winrestview),
@@ -259,7 +266,7 @@ impl Editor {
     }
 
     /// `tv_get_string`: empty after an error.
-    pub(super) fn tv_str(&mut self, v: &Value) -> String {
+    pub(in crate::editor) fn tv_str(&mut self, v: &Value) -> String {
         self.str_chk(v).unwrap_or_default()
     }
 
@@ -2651,7 +2658,12 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
         _ => (e.win.line, e.win.col),
     };
     let count = e.line_count();
-    let byte_col = |e: &Editor, line: usize, col: usize| -> usize { crate::editor::graphemes::byte_of(&e.buf.doc.text().line(line), col) };
+    // A column past the end of the line (a command that does not clamp the cursor) keeps counting: one byte per column.
+    let byte_col = |e: &Editor, line: usize, col: usize| -> usize {
+        let text = e.buf.doc.text().line(line);
+        let chars = crate::editor::graphemes::count(&text);
+        crate::editor::graphemes::byte_of(&text, col.min(chars)) + col.saturating_sub(chars)
+    };
     if let Value::List(l) = v {
         let l = l.borrow().clone();
         let err = std::cell::Cell::new(false);
@@ -2863,6 +2875,98 @@ fn f_winwidth(e: &mut Editor, a: &[Value]) -> Value {
     int(e.win_rects().iter().find(|(w, _)| *w == id).map_or(-1, |(_, r)| r.w as i64))
 }
 
+/// `foldclosed_both`: the first (or last) line of the closed fold that holds `lnum`, -1 when there is none.
+fn foldclosed_both(e: &mut Editor, a: &[Value], end: bool) -> Value {
+    let lnum = tv_get_lnum(e, &a[0]);
+    if lnum >= 1 && lnum <= e.line_count() as i64 {
+        e.fold_checkupdate();
+        if let Some((first, last)) = e.has_folding(lnum) {
+            return int(if end { last } else { first });
+        }
+    }
+    int(-1)
+}
+
+fn f_foldclosed(e: &mut Editor, a: &[Value]) -> Value {
+    foldclosed_both(e, a, false)
+}
+
+fn f_foldclosedend(e: &mut Editor, a: &[Value]) -> Value {
+    foldclosed_both(e, a, true)
+}
+
+/// `f_foldlevel`: the fold level of line `lnum`; 0 for a line that is not there.
+fn f_foldlevel(e: &mut Editor, a: &[Value]) -> Value {
+    let lnum = tv_get_lnum(e, &a[0]);
+    if lnum >= 1 && lnum <= e.line_count() as i64 {
+        e.fold_checkupdate();
+        return int(e.fold_level(lnum));
+    }
+    int(0)
+}
+
+/// `f_indent`: the indent of line `lnum` in cells, -1 for a line that is not there.
+fn f_indent(e: &mut Editor, a: &[Value]) -> Value {
+    let lnum = tv_get_lnum(e, &a[0]);
+    if lnum >= 1 && lnum <= e.line_count() as i64 {
+        let line = e.buf.doc.text().line(lnum as usize - 1).to_string();
+        let blanks = line.len() - line.trim_start_matches([' ', '\t']).len();
+        return int(e.buf.opts.indent_width(&line[..blanks]) as i64);
+    }
+    int(-1)
+}
+
+/// `f_foldtext`: the default text of a closed fold, from `v:foldstart`, `v:foldend` and `v:folddashes`.
+fn f_foldtext(e: &mut Editor, _: &[Value]) -> Value {
+    let (start, end, dashes) = {
+        let v = e.vim_vars.borrow();
+        let n = |k: &str| match v.get(k) {
+            Some(Value::Int(n)) => *n,
+            _ => 0,
+        };
+        (n("foldstart"), n("foldend"), v.get("folddashes").map_or(String::new(), |d| if let Value::Str(s) = d { s.to_string() } else { String::new() }))
+    };
+    if start <= 0 || end > e.line_count() as i64 {
+        return Value::Str(String::new().into());
+    }
+    let white = |c: char| c == ' ' || c == '\t';
+    let line = |e: &Editor, n: i64| e.buf.doc.text().line(n as usize - 1).to_string();
+    // The first non-empty line of the fold.
+    let mut lnum = start;
+    while lnum < end && e.linewhite(lnum - 1) {
+        lnum += 1;
+    }
+    // The interesting text of the line: after a C comment start.
+    let l = line(e, lnum);
+    let mut s = l.trim_start_matches(white).to_string();
+    if s.starts_with("/*") || s.starts_with("//") {
+        s = s[2..].trim_start_matches(white).to_string();
+        if s.is_empty() && lnum + 1 < end {
+            s = line(e, lnum + 1).trim_start_matches(white).to_string();
+            if let Some(r) = s.strip_prefix('*') {
+                s = r.trim_start_matches(white).to_string();
+            }
+        }
+    }
+    let count = end - start + 1;
+    let head = format!("+-{dashes}{count:>3} line{}: ", if count == 1 { "" } else { "s" });
+    Value::Str(format!("{head}{}", e.foldtext_cleanup(&s)).into())
+}
+
+/// `f_foldtextresult`: the text shown for the closed fold at `lnum`.
+fn f_foldtextresult(e: &mut Editor, a: &[Value]) -> Value {
+    if e.in_foldtextresult {
+        return Value::Str(String::new().into());
+    }
+    e.in_foldtextresult = true;
+    let lnum = tv_get_lnum(e, &a[0]).max(0);
+    e.fold_checkupdate();
+    let info = e.fold_info(lnum);
+    let r = if info.lines > 0 { e.get_foldtext(lnum, lnum + info.lines - 1, info.level) } else { String::new() };
+    e.in_foldtextresult = false;
+    Value::Str(r.into())
+}
+
 /// `f_winline`: the row of the cursor in the window, from 1.
 fn f_winline(e: &mut Editor, _: &[Value]) -> Value {
     e.validate_cursor();
@@ -2923,8 +3027,9 @@ fn f_col(e: &mut Editor, a: &[Value]) -> Value {
         }
     }
     // `MAXCOL` (a line yank's `']`) is the end of its line.
-    let col = var2fpos(e, &a[0], false, winid).map(|(l, c)| if c == 2147483647 { e.buf.doc.text().line(l.min(e.line_count() - 1)).len() } else { c });
-    int(col.map_or(0, |c| c as i64 + 1))
+    // (A mark on a line the text no longer has keeps `MAXCOL`: `get_col` cannot ask for the length of that line.)
+    let col = var2fpos(e, &a[0], false, winid).map(|(l, c)| if c == 2147483647 && l < e.line_count() { e.buf.doc.text().line(l).len() } else { c });
+    int(col.map_or(0, |c| if c == 2147483647 { c as i64 } else { c as i64 + 1 }))
 }
 
 /// `find_win_by_nr_or_id`: a Number from `FIRST_WIN_ID` is a window id, any other is a window number of the current tab
@@ -3028,6 +3133,73 @@ fn f_setpos(e: &mut Editor, a: &[Value]) -> Value {
     }
     e.error("E474: Invalid argument");
     int(-1)
+}
+
+/// `cursor({lnum}, {col} [, {off}])` and `cursor({list})` (`set_cursorpos`): the cursor goes to the line and byte column; 0, or -1 when the
+/// arguments are not usable.
+fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
+    let invarg = |e: &mut Editor| {
+        e.error("E474: Invalid argument");
+        int(-1)
+    };
+    let (lnum, col, mut curswant): (i64, i64, i64);
+    curswant = -1;
+    if let Value::List(l) = &a[0] {
+        // `list2fpos` without a buffer number: `[lnum, col, off, curswant]`.
+        let items = l.borrow().to_vec();
+        if !(2..=4).contains(&items.len()) {
+            return invarg(e);
+        }
+        let mut n = [0i64; 4];
+        for (i, slot) in n.iter_mut().enumerate() {
+            *slot = match items.get(i) {
+                Some(v) => match e.nr_chk(v) {
+                    Some(x) => x,
+                    None => return invarg(e),
+                },
+                None => -1,
+            };
+        }
+        if n[0] < 0 || n[1] < 0 {
+            return invarg(e);
+        }
+        (lnum, col) = (n[0], n[1]);
+        if n[3] >= 0 {
+            curswant = n[3];
+        }
+    } else if a.len() >= 2 && matches!(a[0], Value::Int(_) | Value::Str(_)) && matches!(a[1], Value::Int(_) | Value::Str(_)) {
+        let mut l = tv_get_lnum(e, &a[0]);
+        if l < 0 {
+            let s = e.str_chk(&a[0]).unwrap_or_default();
+            e.error(format!("E475: Invalid argument: {s}"));
+        } else if l == 0 {
+            l = e.win.line as i64 + 1;
+        }
+        let Some(c) = e.nr_chk(&a[1]) else { return int(-1) };
+        (lnum, col) = (l, c);
+        if let Some(off) = a.get(2) && e.nr_chk(off).is_none() {
+            return int(-1);
+        }
+    } else {
+        return invarg(e);
+    }
+    if lnum < 0 || col < 0 {
+        return int(-1);
+    }
+    if lnum > 0 {
+        e.win.line = (lnum as usize).min(e.line_count()).saturating_sub(1);
+    }
+    // The column is a byte index from 1; the cursor holds chars.
+    let line = e.buf.doc.text().line(e.win.line);
+    let byte = if col == 0x7fff_ffff { usize::MAX } else { (col - 1).max(0) as usize };
+    e.win.col = if byte >= line.len() { line.chars().count() } else { line[..line.floor_char_boundary(byte)].chars().count() };
+    e.clamp_normal();
+    if curswant >= 0 {
+        (e.win.want_col, e.win.want_set) = (curswant as usize - 1, false);
+    } else {
+        e.win.want_set = true;
+    }
+    int(0)
 }
 
 /// `visualmode([expr])`: the kind of the last Visual selection (`v`, `V` or CTRL-V), empty before any; a true `expr` forgets it

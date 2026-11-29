@@ -289,7 +289,12 @@ impl Editor {
             let into = reg.map_or_else(String::new, |r| format!(" into \"{r}"));
             self.info(format!("block of {lines} lines yanked{into}"));
         }
-        let (s, e) = (self.mark_off(op.start.0, op.start.1), self.mark_off(op.end.0, op.end.1));
+        let mut end = op.end;
+        if self.block_excl {
+            // `decl(&b_op_end)`: back one char, onto the last char of the line before from column 0.
+            end = if end.1 > 0 { (end.0, end.1 - 1) } else if end.0 > 0 { (end.0 - 1, self.line_chars(end.0 - 1).saturating_sub(1)) } else { end };
+        }
+        let (s, e) = (self.mark_off(op.start.0, op.start.1), self.mark_off(end.0, end.1));
         self.set_op_marks(s, e);
         self.win.line = op.start.0;
         self.set_col(op.start.1);

@@ -1772,3 +1772,16 @@ E730: Using a List as a String
 "---
 
 0 0 [0, 4, 3, 0]
+"---
+
+0 2 4 0 4 1 0 4 2 0 1 0 2 0 2 0
+Error in {file}:
+line    2:
+E474: Invalid argument -1
+E474: Invalid argument -1
+"---
+
+0 6 0 1
+Error in {file}:
+line    2:
+E475: Invalid argument: -1 -1 -1 0 2 0 2

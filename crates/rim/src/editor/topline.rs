@@ -102,34 +102,62 @@ impl Editor {
     /// `plines_win_nofill(wp, lnum, true)` and `plines_win_full(.., limit_winheight = true)`: the rows of line `lnum`,
     /// at most the height of the window.
     fn plines(&self, lnum: isize) -> isize {
+        // Folded lines are handled just like an empty line.
+        if self.line_folded(lnum as i64) {
+            return 1;
+        }
         self.height_to(lnum as usize - 1, self.win.rows) as isize
     }
 
     /// `plines_correct_topline(wp, lnum, .., limit_winheight = true)`: the rows `lnum` takes, less those scrolled off
     /// the top when it is the top line.
-    fn plines_correct_topline(&self, lnum: isize) -> isize {
+    /// `plines_correct_topline` with the last line of the fold and whether `lnum` is folded (`nextp`, `foldedp`).
+    fn plines_correct_topline_fold(&self, lnum: isize) -> (isize, isize, bool) {
         let top = lnum == self.win.top as isize + 1;
         let sub = if top { self.skip_rows() } else { 0 };
+        if let Some((_, last)) = self.has_folding(lnum as i64) {
+            return ((1 - sub as isize).min(self.view_height()), last as isize, true);
+        }
         let n = self.height_to(lnum as usize - 1, self.win.rows + sub) as isize - sub as isize;
-        n.min(self.view_height())
+        (n.min(self.view_height()), lnum, false)
     }
 
     /// `topline_back`: one line above `lp`.
     fn topline_back(&self, lp: &mut LineOff) {
         lp.lnum -= 1;
-        lp.height = if lp.lnum < 1 { MAXCOL } else { self.plines(lp.lnum) };
+        if lp.lnum < 1 {
+            lp.height = MAXCOL;
+        } else if let Some((first, _)) = self.has_folding(lp.lnum as i64) {
+            // Add a closed fold.
+            (lp.lnum, lp.height) = (first as isize, 1);
+        } else {
+            lp.height = self.plines(lp.lnum);
+        }
     }
 
     /// `topline_back_winheight(wp, lp, false)`: the height of the line is not cut to the height of the window.
     fn topline_back_full(&self, lp: &mut LineOff) {
         lp.lnum -= 1;
-        lp.height = if lp.lnum < 1 { MAXCOL } else { self.height_to(lp.lnum as usize - 1, usize::MAX) as isize };
+        if lp.lnum < 1 {
+            lp.height = MAXCOL;
+        } else if let Some((first, _)) = self.has_folding(lp.lnum as i64) {
+            (lp.lnum, lp.height) = (first as isize, 1);
+        } else {
+            lp.height = self.height_to(lp.lnum as usize - 1, usize::MAX) as isize;
+        }
     }
 
     /// `botline_forw`: one line below `lp`.
     fn botline_forw(&self, lp: &mut LineOff) {
         lp.lnum += 1;
-        lp.height = if lp.lnum > self.nlines() { MAXCOL } else { self.plines(lp.lnum) };
+        if lp.lnum > self.nlines() {
+            lp.height = MAXCOL;
+        } else if let Some((_, last)) = self.has_folding(lp.lnum as i64) {
+            // Add a closed fold.
+            (lp.lnum, lp.height) = (last as isize, 1);
+        } else {
+            lp.height = self.plines(lp.lnum);
+        }
     }
 
     /// `check_cursor_moved`: the flags that the cursor line, column or the skipped part of the top line has outdated are cleared.
@@ -189,8 +217,8 @@ impl Editor {
         let (nl, h, cur) = (self.nlines(), self.view_height(), self.win.line as isize + 1);
         let (mut lnum, mut done) = if self.win.view.valid & VALID_CROW != 0 { (cur, self.win.view.cline_row) } else { (self.win.top as isize + 1, 0) };
         while lnum <= nl {
-            let n = self.plines_correct_topline(lnum);
-            if lnum == cur {
+            let (n, last, _) = self.plines_correct_topline_fold(lnum);
+            if lnum <= cur && last >= cur {
                 self.win.view.cline_row = done;
                 self.win.view.cline_height = n;
                 self.win.view.valid |= VALID_CROW | VALID_CHEIGHT;
@@ -199,7 +227,7 @@ impl Editor {
                 break;
             }
             done += n;
-            lnum += 1;
+            lnum = last + 1;
         }
         // `w_botline` is the line just below the window.
         let v = &mut self.win.view;
@@ -219,7 +247,7 @@ impl Editor {
     /// `check_top_offset`: whether there are fewer than `'scrolloff'` rows above the cursor.
     fn check_top_offset(&self, so: isize) -> bool {
         let (top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
-        if cur < top + so {
+        if cur < top + so || self.has_any_folding() {
             let mut loff = LineOff { lnum: cur, height: 0 };
             let mut n = 0;
             while n < so {
@@ -267,7 +295,28 @@ impl Editor {
             }
             if check_topline {
                 let halfheight = (h / 2 - 1).max(2);
-                let n = old_top + so - cur;
+                let n = if self.has_any_folding() {
+                    // Count the number of logical lines between the cursor and the top line + 'scrolloff' (an approximation of how
+                    // much will be scrolled).
+                    let (mut n, mut lnum) = (0, cur);
+                    while lnum < old_top + so {
+                        // Stop at the end of the file or when we know we are far off.
+                        if lnum >= nl {
+                            break;
+                        }
+                        n += 1;
+                        if n >= halfheight {
+                            break;
+                        }
+                        if let Some((_, last)) = self.has_folding(lnum as i64) {
+                            lnum = last as isize;
+                        }
+                        lnum += 1;
+                    }
+                    n
+                } else {
+                    old_top + so - cur
+                };
                 if n >= halfheight {
                     self.scroll_cursor_halfway(false, false);
                 } else {
@@ -275,6 +324,10 @@ impl Editor {
                     check_botline = true;
                 }
             } else {
+                // Make sure the top line is the first line of a fold.
+                if let Some((first, _)) = self.has_folding(old_top as i64) {
+                    self.win.top = first as usize - 1;
+                }
                 check_botline = true;
             }
         }
@@ -288,10 +341,14 @@ impl Editor {
             let (botline, empty) = (self.win.view.botline, self.win.view.empty_rows);
             if botline <= nl {
                 if cur < botline {
-                    if cur >= botline - so {
+                    if cur >= botline - so || self.has_any_folding() {
                         // Cursor a few lines above botline: are there 'scrolloff' rows below it?
                         let mut n = empty;
                         let mut loff = LineOff { lnum: cur, height: 0 };
+                        // In a fold go to its last line.
+                        if let Some((_, last)) = self.has_folding(cur as i64) {
+                            loff.lnum = last as isize;
+                        }
                         while loff.lnum < botline {
                             n += loff.height;
                             if n >= so {
@@ -307,7 +364,26 @@ impl Editor {
                     }
                 }
                 if check_botline {
-                    let n = cur - botline + 1 + so;
+                    let n = if self.has_any_folding() {
+                        // Count the number of logical lines between the cursor and botline - 'scrolloff'.
+                        let (mut n, mut lnum) = (0, cur);
+                        while lnum >= botline - so {
+                            if lnum <= 0 {
+                                break;
+                            }
+                            n += 1;
+                            if n > h + 1 {
+                                break;
+                            }
+                            if let Some((first, _)) = self.has_folding(lnum as i64) {
+                                lnum = first as isize;
+                            }
+                            lnum -= 1;
+                        }
+                        n
+                    } else {
+                        cur - botline + 1 + so
+                    };
                     if n <= h + 1 {
                         self.scroll_cursor_bot(self.scrolljump_value(), false);
                     } else {
@@ -336,12 +412,18 @@ impl Editor {
         self.validate_cheight();
         let mut used = self.plines(cur);
         let mut scrolled = if cur < old_top { used } else { 0 };
-        let (mut top, mut bot) = (cur - 1, cur + 1);
+        let (mut top, mut bot) = match self.has_folding(cur as i64) {
+            Some((first, last)) => (first as isize - 1, last as isize + 1),
+            None => (cur - 1, cur + 1),
+        };
         let mut new_topline = top + 1;
         let mut extra = 0;
         // Lines above and below the cursor line as long as they fit and there is no 'scrolloff' context yet.
         while top > 0 {
             let i = self.plines(top);
+            if let Some((first, _)) = self.has_folding(top as i64) {
+                top = first as isize;
+            }
             if top < old_top {
                 scrolled += i;
             }
@@ -350,7 +432,8 @@ impl Editor {
             }
             used += i;
             if extra + i <= so && bot < nl {
-                used += self.plines(bot);
+                let (n, last, _) = self.plines_full(bot as i64, true);
+                (used, bot) = (used + n as isize, last as isize);
             }
             if used > h {
                 break;
@@ -390,15 +473,17 @@ impl Editor {
         let (old_botline, old_empty, old_valid) = (self.win.view.botline, self.win.view.empty_rows, self.win.view.valid);
         if set_topbot {
             // `w_botline` is the line below the cursor line and the rows above it are counted, as many as fit.
-            self.win.view.botline = cln + 1;
-            let (mut used, mut lnum) = (0, cln + 1);
+            let cln_last = self.has_folding(cln as i64).map_or(cln, |(_, last)| last as isize);
+            self.win.view.botline = cln_last + 1;
+            let mut used = 0;
+            let mut loff = LineOff { lnum: cln_last + 1, height: 0 };
             loop {
                 // `topline_back_winheight(.., false)`: a line is not cut to the window height.
-                lnum -= 1;
-                if lnum < 1 {
+                self.topline_back_full(&mut loff);
+                if loff.height == MAXCOL {
                     break;
                 }
-                let height = self.height_to(lnum as usize - 1, usize::MAX) as isize;
+                let (lnum, height) = (loff.lnum, loff.height);
                 if used + height > h {
                     // 'smoothscroll': the line is too long to show whole, a part of it is shown.
                     if self.sms_on() && used < h {
@@ -448,6 +533,9 @@ impl Editor {
         }
         let mut loff = LineOff { lnum: cln, height: 0 };
         let mut boff = LineOff { lnum: cln, height: 0 };
+        if let Some((first, last)) = self.has_folding(cln as i64) {
+            (loff.lnum, boff.lnum) = (first as isize, last as isize);
+        }
         let mut extra = 0;
         // Count rows until: the start of the file, nothing to scroll or `min_scroll` rows, 'scrolloff' rows below the cursor,
         // and the lines between botline and the cursor are counted.
@@ -523,21 +611,30 @@ impl Editor {
     /// follows when it is left above it.
     pub(super) fn scrollup(&mut self, line_count: isize) {
         let nl = self.nlines();
-        if self.sms_on() {
+        let do_sms = self.sms_on();
+        if do_sms || self.has_any_folding() {
             // 'smoothscroll': the skipped part grows by a screen line until it goes over the end of the line, then the next
-            // line is the top one.
-            let (width1, width2) = self.widths();
+            // line is the top one. Folding: each sequence of folded lines counts as one logical line.
+            let (width1, width2) = if do_sms { self.widths() } else { (0, 0) };
             let mut top = self.win.top as isize + 1;
             let mut skipcol = self.skipcol();
-            let mut size = self.linetabsize(top as usize - 1) as isize;
+            let mut size = if do_sms { self.linetabsize(top as usize - 1) as isize } else { 0 };
             for todo in (1..=line_count).rev() {
-                let w = if skipcol > 0 { width2 } else { width1 };
-                skipcol += w;
-                let mut lnum = top;
-                if skipcol >= size {
-                    if lnum == nl {
-                        // At the last screen line: it cannot scroll further.
-                        skipcol -= w;
+                // For a closed fold: go to the last line in the fold.
+                let mut lnum = self.has_folding(top as i64).map_or(top, |(_, last)| last as isize);
+                if lnum == top && do_sms {
+                    let w = if skipcol > 0 { width2 } else { width1 };
+                    skipcol += w;
+                    if skipcol >= size {
+                        if lnum == nl {
+                            // At the last screen line: it cannot scroll further.
+                            skipcol -= w;
+                            break;
+                        }
+                        lnum += 1;
+                    }
+                } else {
+                    if lnum >= nl {
                         break;
                     }
                     lnum += 1;
@@ -547,7 +644,7 @@ impl Editor {
                     self.win.view.botline += lnum - top;
                     top = lnum;
                     skipcol = 0;
-                    if todo > 1 {
+                    if todo > 1 && do_sms {
                         size = self.linetabsize(top as usize - 1) as isize;
                     }
                 }
@@ -558,6 +655,10 @@ impl Editor {
             self.win.view.botline += line_count;
         }
         self.win.view.botline = self.win.view.botline.min(nl + 1);
+        // Make sure the top line is the first of a sequence of folded lines.
+        if let Some((first, _)) = self.has_folding(self.win.top as i64 + 1) {
+            self.win.top = first as usize - 1;
+        }
         self.clear_valid(VALID_WROW | VALID_CROW | VALID_BOTLINE);
         if (self.win.line as isize) < self.win.top as isize {
             self.win.line = self.win.top;
@@ -570,6 +671,10 @@ impl Editor {
     /// moves up to stay in the window.
     fn scrolldown(&mut self, line_count: usize) {
         let h = self.view_height();
+        // Make sure the top line is at the first of a sequence of folded lines.
+        if let Some((first, _)) = self.has_folding(self.win.top as i64 + 1) {
+            self.win.top = first as usize - 1;
+        }
         // `w_wrow` needs to be valid.
         self.validate_cursor();
         let mut done = 0;
@@ -588,7 +693,12 @@ impl Editor {
                 // A text line down.
                 self.win.top -= 1;
                 self.win.top_sub = 0;
-                if sms {
+                // A sequence of folded lines only counts for one logical line.
+                if let Some((first, _)) = self.has_folding(self.win.top as i64 + 1) {
+                    done += 1;
+                    self.win.view.botline -= self.win.top as isize + 1 - first as isize;
+                    self.win.top = first as usize - 1;
+                } else if sms {
                     // Its last rows are shown first.
                     let (w1, w2) = self.widths();
                     let mut size = self.linetabsize(self.win.top) as isize;
@@ -624,12 +734,19 @@ impl Editor {
         }
         let mut moved = false;
         while wrow >= h && self.win.line > 0 {
-            wrow -= self.plines(self.win.line as isize + 1);
-            self.win.line -= 1;
+            if let Some((first, _)) = self.has_folding(self.win.line as i64 + 1) {
+                wrow -= 1;
+                self.win.line = (first as usize - 1).saturating_sub(1);
+            } else {
+                wrow -= self.plines(self.win.line as isize + 1);
+                self.win.line -= 1;
+            }
             self.clear_valid(VALID_WROW | VALID_WCOL | VALID_CHEIGHT | VALID_CROW | VALID_VIRTCOL);
             moved = true;
         }
         if moved {
+            // Move the cursor to the first line of a closed fold.
+            self.fold_adjust_cursor();
             self.win.col = self.col_wanted(self.win.line);
         }
         self.win.line = self.win.line.max(self.win.top);
@@ -683,8 +800,11 @@ impl Editor {
         let (h, nl, cur) = (self.view_height(), self.nlines(), self.win.line as isize + 1);
         let mut loff = LineOff { lnum: cur, height: 0 };
         let mut boff = LineOff { lnum: cur, height: 0 };
-        let mut used = self.plines(cur);
-        let mut topline = cur;
+        if let Some((first, last)) = self.has_folding(cur as i64) {
+            (loff.lnum, boff.lnum) = (first as isize, last as isize);
+        }
+        let mut used = self.plines(loff.lnum);
+        let mut topline = loff.lnum;
         let mut skip_rows = 0usize;
         // 'smoothscroll': the cursor line can be put exactly halfway, a part of a line above it being skipped.
         let do_sms = self.sms_on();
@@ -751,7 +871,9 @@ impl Editor {
                 break;
             }
         }
-        if self.win.top != topline as usize - 1 || skip_rows != 0 || self.win.top_sub != 0 {
+        if let Some((first, _)) = self.has_folding(topline as i64) {
+            self.win.top = first as usize - 1;
+        } else if self.win.top != topline as usize - 1 || skip_rows != 0 || self.win.top_sub != 0 {
             self.win.top = topline as usize - 1;
             if skip_rows != 0 {
                 self.win.top_sub = self.skipcol_from_plines(skip_rows);
@@ -785,7 +907,17 @@ impl Editor {
     /// `curs_rows`: `w_cline_row`, the rows above the cursor line in the window.
     fn curs_rows(&mut self) {
         let (top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
-        self.win.view.cline_row = (top..cur).map(|l| self.plines_correct_topline(l)).sum();
+        let (mut row, mut lnum) = (0, top);
+        while lnum < cur {
+            let (n, last, _) = self.plines_correct_topline_fold(lnum);
+            lnum = last + 1;
+            // The cursor is inside a closed fold: its rows are not counted.
+            if lnum > cur {
+                break;
+            }
+            row += n;
+        }
+        self.win.view.cline_row = row;
         self.check_cursor_moved();
         if self.win.view.valid & VALID_CHEIGHT == 0 {
             // `plines_win_full(.., limit_winheight)`: the rows scrolled off the top line count (no `w_lines` of a redraw here).
@@ -816,7 +948,14 @@ impl Editor {
         let (top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
         let cline_row = self.win.view.cline_row;
         let (start, end, cursor) = self.cursor_vcols();
-        let (startcol, virtcol, endcol) = (start as isize, cursor as isize, end as isize - 1);
+        // In a folded line the cursor is always in the first column.
+        let cline_folded = self.line_folded(cur as i64);
+        let (startcol, virtcol, endcol) = if cline_folded {
+            let left = self.win.left as isize;
+            (left, left, left)
+        } else {
+            (start as isize, cursor as isize, end as isize - 1)
+        };
         let gutter = self.gutter() as isize;
         let width1 = self.win.text_w as isize;
         let view_width = width1 + gutter;
@@ -837,7 +976,7 @@ impl Editor {
                 wcol -= n * width2;
                 wrow += n;
             }
-        } else if may_scroll {
+        } else if may_scroll && !cline_folded {
             // No wrapping: `w_leftcol` is worked out. A cursor left of the window scrolls it right, one right of it left, and one
             // closer than 'sidescrolloff' to the edge scrolls a little more.
             let siso = self.siso_value();
@@ -937,7 +1076,8 @@ impl Editor {
         let v = &mut self.win.view;
         (v.left, v.skip) = (left, sub);
         v.valid |= VALID_WCOL | VALID_WROW | VALID_VIRTCOL;
-        v.virtcol = cursor;
+        // In a folded line the cursor is always in the first column: that is `w_virtcol` too.
+        v.virtcol = if cline_folded { left } else { cursor };
     }
 
     /// `cursor_correct`: the cursor line is brought to a part of the window that is `'scrolloff'` lines from its top and
@@ -957,7 +1097,7 @@ impl Editor {
         }
         // Sufficient lines above and below the cursor: nothing to correct.
         let cln = self.win.line as isize + 1;
-        if cln >= top + above_wanted && cln < botline - below_wanted {
+        if cln >= top + above_wanted && cln < botline - below_wanted && !self.has_any_folding() {
             return;
         }
         // Narrow down the area where the cursor can be, taking lines from the top and the bottom until the context is found
@@ -967,10 +1107,16 @@ impl Editor {
         while (above < above_wanted || below < below_wanted) && topline < bot {
             if below < below_wanted && (below <= above || above >= above_wanted) {
                 below += self.plines(bot);
+                if let Some((first, _)) = self.has_folding(bot as i64) {
+                    bot = first as isize;
+                }
                 bot -= 1;
             }
             if above < above_wanted && (above < below || below >= below_wanted) {
                 above += self.plines(topline);
+                if let Some((_, last)) = self.has_folding(topline as i64) {
+                    topline = last as isize;
+                }
                 topline += 1;
             }
         }
@@ -1002,6 +1148,20 @@ impl Editor {
             'L' => {
                 if count1 > botline - 1 {
                     1
+                } else if self.has_any_folding() {
+                    // Count a fold for one screen line.
+                    let mut lnum = botline - 1;
+                    let mut n = count1 - 1;
+                    while n > 0 && lnum > top {
+                        if let Some((first, _)) = self.has_folding(lnum as i64) {
+                            lnum = first as isize;
+                        }
+                        if lnum > top {
+                            lnum -= 1;
+                        }
+                        n -= 1;
+                    }
+                    lnum
                 } else {
                     botline - 1 - (count1 - 1)
                 }
@@ -1018,12 +1178,31 @@ impl Editor {
                     if used >= half {
                         break;
                     }
+                    if let Some((_, last)) = self.has_folding((top + n) as i64) {
+                        n = last as isize - top;
+                    }
                     n += 1;
                 }
                 if n > 0 && used > h {
                     n -= 1;
                 }
                 (top + n).min(nl)
+            }
+            _ if self.has_any_folding() => {
+                // Count a fold for one screen line.
+                let (mut lnum, mut n) = (top, count1 - 1);
+                loop {
+                    let more = n > 0;
+                    n -= 1;
+                    if !(more && lnum < botline - 1) {
+                        break;
+                    }
+                    if let Some((_, last)) = self.has_folding(lnum as i64) {
+                        lnum = last as isize;
+                    }
+                    lnum += 1;
+                }
+                (top + (lnum - top)).min(nl)
             }
             _ => (top + count1 - 1).min(nl),
         };
@@ -1136,7 +1315,7 @@ impl Editor {
 
     /// The width of the number column (`win_col_off`).
     pub(super) fn gutter(&self) -> usize {
-        super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows)
+        self.gutter_cols(self.line_count(), self.win.rows)
     }
 
     /// `sms_marker_overlap(wp, extra2)`: the columns of the `<<<` marker that overlap the text, `extra2` the padding of the lines
@@ -1276,8 +1455,10 @@ impl Editor {
     fn plines_m_win(&self, first: isize, last: isize, max: isize) -> isize {
         let (mut count, mut first) = (0, first);
         while first <= last && count < max {
-            count += self.height_to(first as usize - 1, usize::MAX) as isize;
-            first += 1;
+            // A closed fold is one row (`plines_win_full` with its last line).
+            let (n, next, _) = self.plines_full(first as i64, false);
+            count += n as isize;
+            first = next as isize + 1;
         }
         count.min(max)
     }
@@ -1297,8 +1478,8 @@ impl Editor {
             let mut curscount = count;
             let top = self.win.top as isize + 1;
             // The end of the buffer is not shown more than it was.
-            if forward && top + h + count > nl {
-                let mut n = self.height_to(top as usize - 1, usize::MAX) as isize - self.skip_rows() as isize;
+            if forward && (top + h + count > nl || self.has_any_folding()) {
+                let mut n = self.plines_full(top as i64, false).0 as isize - self.skip_rows() as isize;
                 if n - count < h && top < nl {
                     n += self.plines_m_win(top + 1, nl, h + count);
                 }
@@ -1317,9 +1498,9 @@ impl Editor {
                 (self.win.line, self.win.col) = pos;
                 self.adjust_skipcol();
             } else if forward {
-                self.win.line = (self.win.line + curscount.max(0) as usize).min(nl as usize - 1);
+                self.win.line = self.cursor_down_inner(self.win.line, curscount.max(0) as usize);
             } else {
-                self.win.line = self.win.line.saturating_sub(curscount.max(0) as usize);
+                self.win.line = self.cursor_up_inner(self.win.line, curscount.max(0) as usize);
             }
         } else {
             // Scroll `count` times a window height less two.
@@ -1339,6 +1520,8 @@ impl Editor {
         if self.so_value() > 0 {
             self.cursor_correct();
         }
+        // Move the cursor to the first line of a closed fold.
+        self.fold_adjust_cursor();
         did_move = did_move || prev_col != self.win.col || prev_line != self.win.line;
         if !did_move {
             self.beep_flush();

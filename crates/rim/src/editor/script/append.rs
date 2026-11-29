@@ -177,7 +177,8 @@ impl Editor {
         let l = lnum.clamp(1, count) - 1;
         self.win.line = l;
         self.win.want_col = st.want_col;
-        self.win.col = self.col_wanted(l);
+        self.win.col = self.sol_col(l);
+        self.win.want_set |= self.global_opts.startofline;
         self.clamp_normal();
     }
 

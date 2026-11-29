@@ -695,7 +695,7 @@ impl Editor {
         self.win.line = moved.line;
         self.win.col = match moved.col {
             Col::Header(c) => c,
-            Col::Wanted => self.col_wanted(moved.line),
+            Col::Wanted => self.sol_col(moved.line),
         };
         // `check_cursor`: on a char of a line, without touching the column wanted.
         self.win.line = self.win.line.min(self.line_count() - 1);
@@ -779,6 +779,7 @@ impl Editor {
         }
         if ok {
             self.marks_delete_lines(lnum - 1, nlines);
+            self.marks_dellines = true;
         }
         ok
     }
@@ -835,7 +836,8 @@ impl Editor {
     /// `mark_adjust(first, last, MAXLNUM, ..)`: the marks `a`-`z`, `'^`, `'.`, `'"` and `''` in the `n` lines from the 0-based line
     /// `first` are deleted (the others stay on the first line that goes, as `ONE_ADJUST_NODEL` does).
     pub(super) fn marks_delete_lines(&mut self, first: usize, n: usize) {
-        self.mark_adjust(first, n, None, 0);
+        // The folds follow the one `mark_adjust` that the delete makes (`deleted_lines_mark`), not this one.
+        self.mark_adjust_ex(first, n, None, 0, true, false);
     }
 
     /// `u_find_first_changed`: after a reload saved for undo (`'undoreload'`), undoing it puts the cursor on the first line
@@ -936,6 +938,9 @@ impl Editor {
         // `changed_lines` of each entry that has lines, then `changed()`/`unchanged()` at the end: one more each.
         self.buf.changedtick += moved.regions.iter().filter(|r| r.1 > 0 || r.2 > 0).count() as u64 + 1;
         self.undoredo_marks(id, &moved, named, visual);
+        // `changed_lines` of each entry: the folds of the methods that follow the text are worked out again.
+        let nlines = self.line_count() as i64;
+        self.fold_update_iems_all(1, nlines, false);
         // "Remember where we are for `g-`, `:earlier 10s` and `:earlier 1f`."
         let t = &mut self.buf.undo;
         let h = &t.headers[id];
@@ -1022,6 +1027,7 @@ impl Editor {
 
     /// `u_undo_end`: "N fewer lines; before #3  2 seconds ago".
     fn u_undo_end(&mut self, mut did_undo: bool, absolute: bool, quiet: bool) {
+        self.fdo_open("undo");
         if quiet || self.scripts.global_busy {
             return;
         }

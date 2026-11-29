@@ -9,7 +9,7 @@ const SECTIONS: &[u8] = b"SHNHH HUnhsh";
 const PARAGRAPHS: &[u8] = b"IPLPPPQPP TPHPLIPpLpItpplpipbp";
 
 /// A position: 0-based line and byte column.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(super) struct P {
     pub l: usize,
     pub c: usize,
@@ -97,6 +97,147 @@ impl Editor {
             r = self.sent_dec(p);
         }
         r
+    }
+
+    /// `find_first_blank`: back to the first blank of the run of blanks before `p`.
+    fn find_first_blank(&self, p: &mut P) {
+        while self.sent_decl(p) != -1 {
+            if !Self::white(self.gchar(*p)) {
+                self.sent_incl(p);
+                break;
+            }
+        }
+    }
+
+    fn white(c: u32) -> bool {
+        c == u32::from(b' ') || c == u32::from(b'\t')
+    }
+
+    /// `findsent` that leaves `p` alone when there is no such sentence, as `findsent` does with the cursor.
+    fn findsent_at(&self, forward: bool, p: &mut P) {
+        if let Some(n) = self.findsent(forward, 1, *p) {
+            *p = n;
+        }
+    }
+
+    /// `findsent_forward`: skip `count / 2` sentences and as many separating blanks.
+    fn findsent_forward(&self, cursor: &mut P, mut count: usize, mut at_start_sent: bool) {
+        while count > 0 {
+            count -= 1;
+            self.findsent_at(true, cursor);
+            if at_start_sent {
+                self.find_first_blank(cursor);
+            }
+            if count == 0 || at_start_sent {
+                self.sent_decl(cursor);
+            }
+            at_start_sent = !at_start_sent;
+        }
+    }
+
+    /// `current_sent` (`is`, `as`): from `cur`, with the Visual anchor `vis` when Visual mode is active. Returns the new anchor
+    /// (the start of the area for an operator), the cursor, and whether the end is inclusive (in Visual mode: whether the area is
+    /// new, `VIsual_mode = 'v'`, and not an extension of the old one).
+    pub(super) fn current_sent(&self, cur: P, vis: Option<P>, mut count: usize, include: bool) -> (P, P, bool) {
+        let (mut start_pos, mut pos, mut cursor) = (cur, cur, cur);
+        self.findsent_at(true, &mut cursor);
+        if !vis.is_some_and(|v| start_pos != v) {
+            // If the cursor started on a blank, check if it is just before the start of the next sentence.
+            while Self::white(self.gchar(pos)) {
+                self.sent_incl(&mut pos);
+            }
+            let start_blank = pos == cursor;
+            if start_blank {
+                self.find_first_blank(&mut start_pos);
+            } else {
+                self.findsent_at(false, &mut cursor);
+                start_pos = cursor;
+            }
+            let ncount = if include { count * 2 } else { count - usize::from(start_blank) };
+            if ncount > 0 {
+                self.findsent_forward(&mut cursor, ncount, true);
+            } else {
+                self.sent_decl(&mut cursor);
+            }
+            if include {
+                // With the blank in front of the sentence, the blanks at its end go; with none at the end, take the ones in front.
+                if start_blank {
+                    self.find_first_blank(&mut cursor);
+                    if Self::white(self.gchar(cursor)) {
+                        self.sent_decl(&mut cursor);
+                    }
+                } else if !Self::white(self.gchar(cursor)) {
+                    self.find_first_blank(&mut start_pos);
+                }
+            }
+            if vis.is_none() {
+                // Include a newline after the sentence, if there is one.
+                let inclusive = self.sent_incl(&mut cursor) == -1;
+                return (start_pos, cursor, inclusive);
+            }
+            // Avoid getting stuck with `is` on a single space before a sentence.
+            if start_pos != cursor {
+                return (start_pos, cursor, true);
+            }
+        }
+        let v = vis.unwrap_or(cur);
+        if start_pos < v {
+            // Cursor at the start of the Visual area: in the blanks before a sentence, in a sentence or just after it, or at its start.
+            let mut at_start_sent = true;
+            self.sent_decl(&mut pos);
+            while pos < cursor {
+                if !Self::white(self.gchar(pos)) {
+                    at_start_sent = false;
+                    break;
+                }
+                self.sent_incl(&mut pos);
+            }
+            if !at_start_sent {
+                self.findsent_at(false, &mut cursor);
+                if cursor == start_pos {
+                    at_start_sent = true;
+                } else {
+                    self.findsent_at(true, &mut cursor);
+                }
+            }
+            if include {
+                count *= 2;
+            }
+            while count > 0 {
+                count -= 1;
+                if at_start_sent {
+                    self.find_first_blank(&mut cursor);
+                }
+                if !at_start_sent || (!include && !Self::white(self.gchar(cursor))) {
+                    self.findsent_at(false, &mut cursor);
+                }
+                at_start_sent = !at_start_sent;
+            }
+        } else {
+            // Cursor at the end of the Visual area: just before a sentence, before or in the blanks before one, or in a sentence.
+            self.sent_incl(&mut pos);
+            let mut at_start_sent = true;
+            if pos != cursor {
+                at_start_sent = false;
+                while pos < cursor {
+                    if !Self::white(self.gchar(pos)) {
+                        at_start_sent = true;
+                        break;
+                    }
+                    self.sent_incl(&mut pos);
+                }
+                if at_start_sent {
+                    self.findsent_at(false, &mut cursor);
+                } else {
+                    cursor = start_pos;
+                }
+            }
+            if include {
+                count *= 2;
+            }
+            self.findsent_forward(&mut cursor, count, at_start_sent);
+        }
+        (v, cursor, false)
     }
 
     /// `startPS`: line `l` starts a section or paragraph. `para` is 0 for a paragraph, else `{` or `}`.
@@ -248,8 +389,17 @@ impl Editor {
                 if !self.text_line(curr as usize).is_empty() {
                     did_skip = true;
                 }
+                // Skip folded lines.
+                let mut fold_skipped = false;
+                if first && let Some((fold_first, fold_last)) = self.has_folding(curr + 1) {
+                    curr = (if dir > 0 { fold_last } else { fold_first }) - 1 + dir;
+                    fold_skipped = true;
+                }
                 if !first && did_skip && self.start_ps(curr as usize, what, both) {
                     break;
+                }
+                if fold_skipped {
+                    curr -= dir;
                 }
                 curr += dir;
                 if curr < 0 || curr > last {

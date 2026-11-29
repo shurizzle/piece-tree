@@ -194,7 +194,7 @@ impl Editor {
         let mut ok = true;
         for _ in 0..dist {
             if !down {
-                if cs >= w1 {
+                if cs >= w1 && self.has_folding(line as i64 + 1).is_none() {
                     // This is negative when the rows after the first are the wider ones: coladvance clips it to column 0.
                     cs -= w2;
                 } else {
@@ -202,20 +202,20 @@ impl Editor {
                         ok = false;
                         break;
                     }
-                    line -= 1;
+                    line = self.cursor_up_inner(line, 1);
                     linelen = self.linetabsize(line) as isize;
                     if linelen > w1 {
                         cs += ((linelen - w1 - 1) / w2 + 1) * w2;
                     }
                 }
-            } else if cs + w2 < rows_to(linelen) {
+            } else if cs + w2 < rows_to(linelen) && self.has_folding(line as i64 + 1).is_none() {
                 cs += w2;
             } else {
                 if line >= last {
                     ok = false;
                     break;
                 }
-                line += 1;
+                line = self.cursor_down_inner(line, 1);
                 cs %= w2;
                 // Below the number column when the first row is the narrower one.
                 if cs >= w1 {
@@ -295,6 +295,10 @@ impl Editor {
         let last = self.line_count() - 1;
         let vertical = |e: &Self, l: usize| ((l, e.col_wanted(l)), Kind::Linewise);
         let first = |e: &Self, l: usize| ((l, e.first_non_blank(l)), Kind::Linewise);
+        // `beginline(BL_SOL | BL_FIX)` after `G`, `gg`, `H`, `M`, `L` and `N%`.
+        let sol_v = |e: &Self, l: usize| ((l, e.sol_col(l)), Kind::Linewise);
+        // `beginline(BL_WHITE | BL_FIX)`: not on the NUL of a line that is all blanks.
+        let first_fix = |e: &Self, l: usize| ((l, e.first_non_blank(l).min(e.line_chars(l).saturating_sub(1))), Kind::Linewise);
         Some(match key {
             // `nv_right` and `nv_left` for the keys that can wrap to the next or the previous line ('whichwrap').
             ' ' | 'l' if key == ' ' || self.wraps(key) => {
@@ -347,12 +351,35 @@ impl Editor {
                 ((l, c), Kind::Exclusive)
             }
             'h' => ((line, col.saturating_sub(n)), Kind::Exclusive),
+            // `nv_right` with an operator: the cursor goes as far right as `oneright` takes it, and a step that fails makes the motion
+            // inclusive, with the cursor on the last char.
+            'l' if op.is_some() && self.line_chars(line) > 0 => {
+                let last = self.line_chars(line) - 1;
+                if col + n > last { ((line, last.max(col)), Kind::Inclusive) } else { ((line, col + n), Kind::Exclusive) }
+            }
             'l' => ((line, (col + n).min(self.line_chars(line))), Kind::Exclusive),
             // `cursor_down` and `cursor_up` fail on the last and the first line, so `dj` there changes nothing.
-            'j' if line >= last => return None,
+            'j' if self.cursor_down_fails(line) => return None,
             'k' if line == 0 => return None,
-            'j' => vertical(self, (line + n).min(last)),
-            'k' => vertical(self, line.saturating_sub(n)),
+            'j' => vertical(self, self.cursor_down_inner(line, n)),
+            'k' => vertical(self, self.cursor_up_inner(line, n)),
+            // `nv_down` and `nv_up` with `cap->arg`: `j` and `k` that end on the first non-blank (`beginline(BL_WHITE | BL_FIX)`).
+            '+' | '\r' if self.cursor_down_fails(line) => return None,
+            '-' if line == 0 => return None,
+            '+' | '\r' => first_fix(self, self.cursor_down_inner(line, n)),
+            '-' => first_fix(self, self.cursor_up_inner(line, n)),
+            // `nv_lineop` without an operator: `count - 1` lines down, the first non-blank.
+            '_' if n > 1 && self.cursor_down_fails(line) => return None,
+            '_' => {
+                let l = if n > 1 { self.cursor_down_inner(line, n - 1) } else { line };
+                // `nv_lineop`: a yank leaves the column alone, `d`, `<` and `>` (unless forced charwise or blockwise) go where the cursor
+                // wanted, the others to the first non-blank.
+                if op == Some('y') || (matches!(op, Some('d' | '<' | '>')) && !matches!(cmd.force, Some('v' | '\x16'))) {
+                    sol_v(self, l)
+                } else {
+                    first_fix(self, l)
+                }
+            }
             // With 'nowrap' `gj` and `gk` work just like `j` and `k`.
             G_DOWN | G_UP if !self.win.opts.wrap => {
                 if (key == G_DOWN && line >= last) || (key == G_UP && line == 0) {
@@ -472,7 +499,8 @@ impl Editor {
                 ((l, c), Kind::Inclusive)
             }
             '0' => ((line, 0), Kind::Exclusive),
-            '^' => ((line, self.first_non_blank(line)), Kind::Exclusive),
+            // `nv_beginline` with `BL_WHITE | BL_FIX`: not onto the NUL of a line of blanks.
+            '^' => ((line, self.first_non_blank(line).min(self.line_chars(line).saturating_sub(1))), Kind::Exclusive),
             '$' => {
                 // `cursor_down` fails on the last line: the cursor stays and the operator is dropped.
                 if n > 1 && line >= last {
@@ -483,17 +511,17 @@ impl Editor {
                 ((l, self.line_chars(l).saturating_sub(1)), Kind::Inclusive)
             }
             // 'startofline' is off in Neovim: `G`, `gg`, `H`, `M`, `L` and `N%` keep the column the cursor wanted (`beginline(BL_SOL | BL_FIX)`).
-            'g' | 'G' => vertical(self, count.map_or(if key == 'g' { 0 } else { last }, |c| (c - 1).min(last))),
+            'g' | 'G' => sol_v(self, count.map_or(if key == 'g' { 0 } else { last }, |c| (c - 1).min(last))),
             // `nv_scroll`: `cursor_correct` keeps `scrolloff` lines between the cursor and the window edge, except with an operator.
             'H' | 'M' | 'L' => {
                 let l = self.nv_scroll_line(key, n, op.is_none());
-                vertical(self, l)
+                sol_v(self, l)
             }
             // `N%` goes to N percent of the lines, rounded up (vim).
             '(' | ')' | '{' | '}' => self.sentence_motion(key, n)?,
             // A search is typed on the command line (`search_op` for an operator): not a motion computed here.
             '/' | '?' => return None,
-            '%' if count.is_some() => vertical(self, ((n.min(100) * (last + 1)).div_ceil(100)).saturating_sub(1)),
+            '%' if count.is_some() => sol_v(self, ((n.min(100) * (last + 1)).div_ceil(100)).saturating_sub(1)),
             '%' => (self.match_bracket()?, Kind::Inclusive),
             // `nv_wordcmd`: `cw` is `ce` only with a char under the cursor (an empty line is the NUL, which is `dw`'s way) that is
             // no blank; a count of words of the same kind (`cpoptions` has `_`: `end_word(count, bigword, stop = true)`).
@@ -506,7 +534,9 @@ impl Editor {
                 if !ok && op.is_none() {
                     self.beep_flush();
                 }
-                (p, Kind::Exclusive)
+                // `nv_wordcmd` ends with `adjust_cursor`: a cursor on the NUL of a line goes back onto its last char and the motion is
+                // inclusive (what a forced `v` then makes exclusive).
+                if op.is_some() && p.1 > 0 && p.1 >= self.line_chars(p.0) { ((p.0, p.1 - 1), Kind::Inclusive) } else { (p, Kind::Exclusive) }
             }
             'e' | 'E' => {
                 let (p, ok) = self.end_word((line, col), n, key == 'E', false, false);
@@ -638,7 +668,11 @@ impl Editor {
         let col = to.1.min(self.line_chars(to.0).saturating_sub(1));
         match key {
             // `coladvance` already allows the position past the end where the mode does (Visual).
-            'j' | 'k' | G_DOWN | G_UP | '|' | 'g' | 'G' | 'H' | 'M' | 'L' => self.win.col = to.1.min(self.line_chars(to.0)),
+            'j' | 'k' | G_DOWN | G_UP | '|' | 'g' | 'G' | 'H' | 'M' | 'L' => {
+                self.win.col = to.1.min(self.line_chars(to.0));
+                // `beginline` with 'startofline' sets `w_curswant`.
+                self.win.want_set |= self.global_opts.startofline && matches!(key, 'g' | 'G' | 'H' | 'M' | 'L');
+            }
             G_HOME | G_CARET | G_MID | G_MIDDLE | G_DOLLAR | G_END => self.win.col = to.1.min(self.line_chars(to.0)),
             '$' => {
                 // `coladvance(MAXCOL)`: in Visual mode the cursor goes on the position past the last char.
@@ -658,12 +692,13 @@ impl Editor {
                 }
             }
             // `fwd_word` that fails on the last word leaves the cursor on the NUL, where Visual mode may stay (`check_cursor_col`).
-            'w' | 'W' if matches!(self.mode, super::Mode::Visual(_)) => {
+            'w' | 'W' | 'e' | 'E' if matches!(self.mode, super::Mode::Visual(_)) => {
                 self.win.col = to.1.min(self.line_chars(to.0));
                 self.win.want_set = true;
             }
             _ => self.set_col(col),
         }
+        self.fdo_motion(key, from);
         // `oneright`, `oneleft`, `beginline`, `bck_word`, `bckend_word` and `nv_screengo` end with `adjust_skipcol`.
         // `bckend_word` leaves early (no `adjust_skipcol`) at the start of the file or an `eol` stop.
         let early = std::mem::take(&mut self.ge_early) && matches!(key, G_END_BACK | G_END_BACK_BIG);

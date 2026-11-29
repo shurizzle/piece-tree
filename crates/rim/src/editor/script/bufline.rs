@@ -122,6 +122,8 @@ impl Editor {
                         let start = e.buf.doc.text().line_to_offset(idx);
                         let end = e.line_end_offset(idx);
                         e.edit_replace(start..end, line);
+                        // `ml_replace` clears `ML_EMPTY`, even when the new line is empty.
+                        e.buf.undo.empty = false;
                         // `changed_bytes(lnum, 0)`.
                         e.set_dot(start);
                         replaced += 1;

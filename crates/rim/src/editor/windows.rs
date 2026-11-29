@@ -33,6 +33,8 @@ pub(super) struct Window {
     /// Text width of the last frame: the wrap width of `gj`/`gk`, `Ctrl-D`/`Ctrl-U`, `H`/`M`/`L`
     /// (`usize::MAX` before the first frame).
     pub text_w: usize,
+    /// The width of the fold column `text_w` was worked out with (`'foldcolumn'` `auto` follows the nesting of the folds).
+    pub fdc_seen: usize,
     /// Rows of the cursor line and of recent huge lines, kept between frames (`wrap`).
     pub layout: RefCell<layout::Layouts>,
     /// Highlight matches of the last frame: text version, pattern, lines, result.
@@ -64,6 +66,8 @@ pub(super) struct Window {
     pub(super) topfill: i64,
     /// `w_cursor.coladd` that `winrestview()` set, and the cursor (line, column) it belongs to: a cursor that moved has none.
     pub(super) coladd: (i64, usize, usize),
+    /// `w_folds`, `w_fold_manual`, `w_foldinvalid`.
+    pub(super) fold: super::fold::FoldState,
 }
 
 const FRACTION_MULT: usize = 16384;
@@ -85,6 +89,7 @@ impl Window {
             left: 0,
             rows: 1,
             text_w: usize::MAX,
+            fdc_seen: 0,
             layout: RefCell::default(),
             match_cache: RefCell::default(),
             off: Mark { line: 0, col: 0 },
@@ -100,6 +105,7 @@ impl Window {
             view: Default::default(),
             topfill: 0,
             coladd: (0, 0, 0),
+            fold: Default::default(),
         }
     }
 
@@ -1037,7 +1043,7 @@ impl Editor {
         if before != self.win.rows {
             self.comp_scroll();
         }
-        let gutter = super::render::gutter_width(&self.win.opts, self.line_count(), self.win.rows);
+        let gutter = self.gutter();
         self.win.text_w = w.saturating_sub(gutter).max(1);
     }
 
@@ -1110,7 +1116,7 @@ impl Editor {
 
     /// `scroll_to_fraction`: the top line that keeps the cursor at the same place of a window that has `h` rows now.
     fn scroll_to_fraction(&mut self, cur: bool, w: usize, h: usize, prev_h: usize) {
-        let gutter = super::render::gutter_width(&self.win.opts, self.line_count(), h);
+        let gutter = self.gutter_cols(self.line_count(), h);
         let before_rows = self.win.rows;
         (self.win.text_w, self.win.rows) = (w.saturating_sub(gutter).max(1), h);
         if before_rows != h {
@@ -1298,6 +1304,8 @@ impl Editor {
         }
         // `win_init`: the new window has the alternate file of the old one.
         w.alt = self.win.alt;
+        // `copyFoldingState`.
+        w.fold = self.win.fold.clone();
         (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
         // `win_split_ins` does not like to take the room of the new window from a window with a fixed size: the windows next to it give
         // that room first.
@@ -1497,6 +1505,8 @@ impl Editor {
             (o.winfixheight, o.winfixwidth) = (false, false);
         }
         w.alt = self.win.alt;
+        // `copyFoldingState`.
+        w.fold = self.win.fold.clone();
         (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
         w
     }

@@ -490,6 +490,7 @@ impl Editor {
             // `d/pat`: from where the operator started to the match.
             (self.win.line, self.win.col) = from;
             if let Some((to, kind)) = self.search_motion(!self.search_back, n, None) {
+                let (from, to) = self.include_folds(from, to, kind);
                 let (from, to, kind) = self.exclusive_rule(from, to, kind);
                 let kind = self.delete_rule(op, from, to, kind);
                 self.cur_reg = reg;

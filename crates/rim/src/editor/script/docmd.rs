@@ -9,7 +9,7 @@ use std::{collections::HashMap, fs, path::PathBuf};
 
 use super::{
     Res, Vars,
-    cmdline::{self, BANG, EXTRA, NEEDARG, RANGE, TRLBAR, XFILE, ZEROR, skipwhite},
+    cmdline::{self, BANG, EXTRA, NEEDARG, RANGE, TRLBAR, WHOLEFOLD, XFILE, ZEROR, skipwhite},
     range::AddrType,
     cstack::{CSL_HAD_CONT, CSL_HAD_ENDLOOP, CSL_HAD_FINA, CSL_HAD_LOOP, CSF_ACTIVE, CSF_FINALLY, CSF_FOR, CSF_TRY, CSF_WHILE, Cstack, rewind_conditionals},
 };
@@ -883,6 +883,20 @@ impl Editor {
                 if let Some(e) = self.invalid_range(&range, addr_t, true) {
                     errormsg = Some(e.into());
                     break 'doend;
+                }
+            }
+            // The first line goes to the start of a closed fold, the last line to its end.
+            if !skip && (argt & WHOLEFOLD != 0 || range.addr_count >= 2) && !self.scripts.global_busy && addr_t == AddrType::Lines && !(range.addr_count == 0 && cmdline::dflall(long)) {
+                let (l1, l2) = (range.line1, range.line2);
+                if let Some((first, _)) = self.has_folding(l1) {
+                    range.line1 = first;
+                }
+                if let Some((_, last)) = self.has_folding(l2) {
+                    range.line2 = last;
+                }
+                // The handlers get the range as text: two lines make two addresses.
+                if (range.line1, range.line2) != (l1, l2) && range.addr_count < 2 {
+                    range.addr_count = 2;
                 }
             }
             // `correct_range`: line 0 is line 1 unless the command takes it.
