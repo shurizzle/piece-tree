@@ -18096,3 +18096,17 @@ set stl=%(
 echo nvim_eval_statusline('%-10.S|', {'maxwidth': 30})
 call V()
 call E()
+"---
+call writefile(['const s:m = {"a": 1}', 'let s:n = 5', 'function! F()', '  return get(s:m, "a") + s:n', 'endfunction', 'function! s:H()', '  return s:n * 2', 'endfunction', 'function! G()', '  return s:H() + <SID>H()', 'endfunction'], 'x.vim')
+source x.vim
+echo F() G()
+set statusline=%{%F()%}
+echo nvim_eval_statusline(&stl, {}).str
+echo map([1, 2], {_, v -> F() + v})
+"---
+call writefile(['let s:v = 7', 'function! W()', '  let s:v += 1', '  return s:v', 'endfunction'], 'y.vim')
+source y.vim
+call writefile(['let s:v = 100'], 'z.vim')
+source z.vim
+echo W() W()
+echo exists('s:v')

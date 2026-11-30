@@ -4789,3 +4789,12 @@ E542: Unbalanced groups: stl=%(
 {'str': '|', 'width': 1}
 stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
 'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+6 20
+6
+[7, 8]
+"---
+
+8 9
+0

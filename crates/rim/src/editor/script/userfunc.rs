@@ -1135,6 +1135,15 @@ impl Editor {
 
     /// `call_user_func`.
     pub(super) fn call_user_func(&mut self, fp: Rc<UFunc>, args: Vec<Value>, firstline: usize, lastline: usize, selfdict: Option<super::value::Dict>) -> Value {
+        // `s:` and `<SID>` in the body are those of the script the function was defined in (`current_sctx` of `call_user_func`), also when
+        // it is called after that script ended.
+        let saved = std::mem::replace(&mut self.scripts.cur, fp.sid);
+        let r = self.call_user_func_in(fp, args, firstline, lastline, selfdict);
+        self.scripts.cur = saved;
+        r
+    }
+
+    fn call_user_func_in(&mut self, fp: Rc<UFunc>, args: Vec<Value>, firstline: usize, lastline: usize, selfdict: Option<super::value::Dict>) -> Value {
         if self.scripts.calls.len() >= self.scripts.maxfuncdepth {
             self.error("E132: Function call depth is higher than 'maxfuncdepth'");
             return Value::Int(-1);
