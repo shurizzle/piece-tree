@@ -54,17 +54,24 @@ fn point(text: &Text, off: usize) -> Point {
 pub(super) struct Reader<'t> {
     text: &'t Text,
     cur: TextCursor<'t>,
+    /// A line break after the last byte, as Neovim parses a buffer (every line ends with one).
+    newline: bool,
 }
 
 impl<'t> Reader<'t> {
     pub(super) fn new(text: &'t Text) -> Self {
-        Reader { text, cur: text.cursor_at(0) }
+        Reader { text, cur: text.cursor_at(0), newline: false }
+    }
+
+    /// As `new`, with a line break after the text.
+    pub(super) fn with_newline(text: &'t Text) -> Self {
+        Reader { newline: true, ..Reader::new(text) }
     }
 
     /// The rest of the piece holding `byte`; empty from the end of the text on.
     pub(super) fn read(&mut self, byte: usize) -> &'t [u8] {
         if byte >= self.text.len() {
-            return &[];
+            return if self.newline && byte == self.text.len() { b"\n" } else { &[] };
         }
         if byte < self.cur.offset() || byte >= self.cur.offset() + self.cur.chunk().len() {
             self.cur = self.text.cursor_at(byte);
@@ -80,7 +87,11 @@ impl<'t> Reader<'t> {
 
 /// Parses `text` into `parser`'s language (its included ranges), reusing `old` if edited to match.
 fn parse(parser: &mut Parser, text: &Text, old: Option<&Tree>) -> Option<Tree> {
-    let mut reader = Reader::new(text);
+    parse_with(parser, Reader::new(text), old)
+}
+
+/// `parse` over a prepared reader.
+fn parse_with(parser: &mut Parser, mut reader: Reader, old: Option<&Tree>) -> Option<Tree> {
     parser.parse_with_options(&mut |byte, _| reader.read(byte), old, None)
 }
 
@@ -106,8 +117,8 @@ pub(super) struct Syntax {
     chunks: RefCell<ChunkCache>,
     /// The colors last asked for per line, while nothing they depend on changes (most frames only move the cursor).
     frame: RefCell<Option<LineColors>>,
-    /// The fold levels of the last parse (`folds.rs`).
-    folds: RefCell<Option<folds::FoldCache>>,
+    /// The cache of the fold levels (`folds.rs`), once a window asks for them.
+    fold: Option<folds::FoldInfo>,
 }
 
 /// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
@@ -124,7 +135,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), folds: RefCell::new(None) }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`.
@@ -152,6 +163,7 @@ impl Syntax {
             new_end_position: point(after, new_end),
         };
         tree.edit(&ie);
+        self.fold_tree_edit(before, edits, after, &ie);
         self.text = after.clone();
         self.stale = true;
         if self.lang.injections.is_none() {
@@ -187,7 +199,9 @@ impl Syntax {
     /// the injected layers are brought up to date with grammars from `resolve`.
     pub fn sync(&mut self, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>) {
         if !self.text.ptr_eq(text) {
-            (self.tree, self.text, self.stale, self.full) = (None, text.clone(), true, true);
+            let old = mem::replace(&mut self.text, text.clone());
+            (self.tree, self.stale, self.full) = (None, true, true);
+            self.fold_tree_resync(&old, text);
         }
         if !self.stale && self.tree.is_some() {
             return;
@@ -360,6 +374,16 @@ const DEFAULT_SCHEME: &str = "hi clear\nlet colors_name = 'default'\n";
 impl Editor {
     /// Points the current buffer's syntax at its filetype's grammar (loading it once) and brings the tree up to date.
     pub(super) fn sync_syntax(&mut self) {
+        self.ensure_syntax();
+        if let Some(mut s) = self.buf.syntax.take() {
+            s.sync(&self.buf.doc.text().clone(), &mut |n| self.lang(n));
+            self.buf.syntax = Some(s);
+        }
+    }
+
+    /// The buffer's `Syntax` for its filetype, without parsing: the fold cache only reads it (and the text may be a temporary one
+    /// while the folds are worked out in steps, which a parse would take for an edit it did not see).
+    fn ensure_syntax(&mut self) {
         if !self.syntax_on {
             self.buf.syntax = None;
             return;
@@ -367,10 +391,6 @@ impl Editor {
         let want = filetype::grammar(&self.buf.opts.filetype).to_string();
         if self.buf.syntax.as_ref().is_none_or(|s| s.lang.name != *want) {
             self.buf.syntax = if want.is_empty() { None } else { self.lang(&want).map(Syntax::new) };
-        }
-        if let Some(mut s) = self.buf.syntax.take() {
-            s.sync(&self.buf.doc.text().clone(), &mut |n| self.lang(n));
-            self.buf.syntax = Some(s);
         }
     }
 
@@ -409,10 +429,94 @@ impl Editor {
     /// `foldexpr` of the line (from 1) as `vim.treesitter.foldexpr()` gives it: the level and whether a fold starts there;
     /// level 0 without a grammar or a `folds.scm`.
     pub(super) fn syntax_foldexpr(&mut self, lnum: i64) -> (i64, bool) {
+        self.ensure_syntax();
+        // `M.foldexpr`: the first call makes the cache, which is filled from the event loop; it only reads it.
+        let Some(syn) = &mut self.buf.syntax else { return (0, false) };
+        let info = syn.fold.get_or_insert_with(folds::FoldInfo::new);
+        info.levels.get((lnum - 1) as usize).copied().unwrap_or((0, false))
+    }
+
+    /// The scheduled callbacks of `_fold.lua` (`vim.schedule` in `on_bytes` and `on_changedtree`), which Neovim runs from its event loop:
+    /// while it waits for a key and in `:sleep`. Returns whether a fold may have changed (the screen is drawn again).
+    // shortcut: only the current buffer's levels are brought up to date, the others when they are current, when that matters
+    pub fn run_scheduled(&mut self) -> bool {
+        let Some(info) = self.buf.syntax.as_ref().and_then(|s| s.fold.as_ref()) else { return false };
+        let (init, bytes) = (info.init_pending, info.on_bytes_range);
+        if !init && bytes.is_none() {
+            return false;
+        }
         self.sync_syntax();
         let (minlines, nestmax) = (self.win.opts.fold.minlines, self.win.opts.fold.nestmax);
-        let Some(syn) = &self.buf.syntax else { return (0, false) };
-        syn.fold_levels(self.buf.doc.text(), minlines, nestmax).get((lnum - 1) as usize).copied().unwrap_or((0, false))
+        let text = self.buf.doc.text().clone();
+        // shortcut: a buffer that never had a change counts as one that never had a line, when `undolevels` is -1 it is wrong
+        let fresh = text.is_empty() && self.buf.undo.headers.is_empty();
+        let Some(syn) = self.buf.syntax.as_mut() else { return false };
+        let Some(info) = syn.fold.as_mut() else { return false };
+        info.init_pending = false;
+        info.on_bytes_range = None;
+        // The first computation is the whole buffer; an edit's is its rows, from `foldminlines` above them.
+        let work = if init { Some((0, text.line_count() as i64)) } else { bytes.map(|(s, e)| ((s - minlines).max(0), e)) };
+        let updates = syn.fold_parse_done(&text, work, folds::FoldCfg { minlines, nestmax, fresh });
+        for (s, e) in updates {
+            self.fold_tree_foldupdate(s, e);
+        }
+        true
+    }
+
+    /// `do_sleep`: the event loop runs for `msec` milliseconds, so the scheduled callbacks run.
+    // shortcut: CTRL-C does not end the wait and the screen is not drawn before it, when that matters
+    pub(super) fn do_sleep(&mut self, msec: i64) {
+        self.run_scheduled();
+        #[cfg(not(test))]
+        std::thread::sleep(std::time::Duration::from_millis(msec.max(0) as u64));
+        #[cfg(test)]
+        let _ = msec;
+    }
+
+    /// `FoldInfo:foldupdate`: the folds of the rows `srow..erow` are worked out in the windows of the buffer, or when Insert mode ends.
+    fn fold_tree_foldupdate(&mut self, srow: i64, erow: i64) {
+        let Some(info) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) else { return };
+        match &mut info.foldupdate_range {
+            Some(r) => folds::edit_range(r, srow, erow, erow),
+            None => info.foldupdate_range = Some((srow, erow)),
+        }
+        if matches!(self.mode, super::Mode::Insert) {
+            // `foldUpdate()` is guarded in Insert mode: `InsertLeave` does it (once).
+            info.insert_leave = true;
+            return;
+        }
+        self.do_foldupdate();
+    }
+
+    /// `InsertLeave` of `_fold.lua` is registered: it fires once.
+    pub(super) fn take_insert_leave(&mut self) -> bool {
+        self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()).is_some_and(|i| std::mem::take(&mut i.insert_leave))
+    }
+
+    /// `FoldInfo:do_foldupdate`: `vim._foldupdate` in every window of the buffer with 'foldmethod' syntax.
+    pub(super) fn do_foldupdate(&mut self) {
+        let Some(info) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) else { return };
+        // Nothing to do when another update already took the range.
+        let Some((srow, erow)) = info.foldupdate_range.take() else { return };
+        let (top, bot) = (srow + 1, erow);
+        if top > bot {
+            return;
+        }
+        let id = self.buf.id;
+        let ids: Vec<usize> = self.windows.iter().chain([&self.win]).filter(|w| w.buf == id && w.opts.fold.is_syntax()).map(|w| w.id).collect();
+        for wid in ids {
+            self.with_window(wid, |e| {
+                Self::fold_update_win(&mut e.win, top, bot, false);
+                e.fold_update_iems(top, bot);
+            });
+        }
+    }
+
+    /// 'foldminlines' or 'foldnestmax' changed: the levels are made again (`OptionSet` of `_fold.lua`).
+    pub(super) fn syntax_fold_reset(&mut self) {
+        if let Some(i) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) {
+            *i = folds::FoldInfo::new();
+        }
     }
 
     /// Text object `f`, `c` or `a` at the cursor; `None` without a grammar, queries or a match.

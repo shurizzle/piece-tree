@@ -142,6 +142,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("redr", "redraw", BANG | TRLBAR),
 
+    c("sl", "sleep", BANG | RANGE | COUNT | EXTRA | TRLBAR),
+
     c("f", "file", RANGE | ZEROR | BANG | XFILE | NOSPC | TRLBAR),
 
     c("bad", "badd", NEEDARG | XFILE | NOSPC | TRLBAR),
@@ -404,7 +406,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     match long {
         "quit" | "close" | "only" | "hide" => Windows,
         "argadd" | "argdelete" | "argedit" | "argument" => Arguments,
-        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" => Other,
+        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,

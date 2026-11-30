@@ -466,6 +466,8 @@ pub struct Editor {
     u_newcount: i64,
     /// A typed `Ctrl+C` ended Insert mode (`got_int`): nothing is copied to the other lines of a block.
     interrupted: bool,
+    /// Insert mode was left with `CTRL-C`: `InsertLeave` does not fire.
+    left_by_ctrl_c: bool,
     last_search: Option<Search>,
     /// Last `:s` (pattern, replacement, flags) for `&`, `:&`, `g&`.
     last_sub: Option<substitute::LastSub>,
@@ -704,6 +706,7 @@ impl Editor {
             u_oldcount: 0,
             u_newcount: 0,
             interrupted: false,
+            left_by_ctrl_c: false,
             last_search: None,
             last_sub: None,
             sub_flags: substitute::SubFlags::default(),
@@ -2500,6 +2503,10 @@ impl Editor {
                     self.u_clearline();
                 }
                 self.mark_adjust(a.0 + 1, b.0 - a.0, None, -((b.0 - a.0) as isize));
+                // `deleted_lines_mark`: the rows after the first go (the edit above ran with the marks manual).
+                if b.0 > a.0 {
+                    self.sign_op(sign::SignOp::Splice { start: (a.0 + 1, 0), old: (b.0 - a.0, 0), new: (0, 0) });
+                }
                 if let Some((text, line)) = first_text {
                     self.fold_update_off -= 1;
                     let (cur, start) = (self.buf.doc.text().clone(), text.line_to_offset(a.0));
@@ -2619,6 +2626,8 @@ impl Editor {
             // `deleted_lines_mark` of the only line: the edit has no line break, so `adjust_marks` saw none.
             if op == 'd' && self.ml_empty && old_lines == 1 {
                 self.mark_adjust(0, 1, None, -1);
+                // The folds were updated by the edit, before `mark_adjust` took the fold of the line away: `changed_lines` comes after it.
+                self.fold_changed(1, 0);
                 // ... and its `changed_lines(1, 0, ..)` puts `'.` on the line that is left.
                 self.put_mark('.', 0, 0);
                 self.dot_set = true;
@@ -3545,6 +3554,7 @@ impl Editor {
         match key.code {
             // `Ctrl+C` ends Insert mode like Esc; typed, it also interrupts (`got_int`).
             KeyCode::Char('c') if ctrl => {
+                self.left_by_ctrl_c = true;
                 // Typed: not replayed by `:normal`, a macro or `.`.
                 if self.macro_depth == 0 {
                     self.interrupted = true;

@@ -97,8 +97,8 @@ def main():
         scripts = split_cases(f.read_bytes().decode())
         if f.name.startswith("foldts"):
             # rim's 'foldmethod' `syntax` is the tree-sitter folds of Neovim, which are an `expr` fold.
-            # Its tree is parsed and its levels updated from the event loop: a comment `"settle` waits for that (rim does it at once).
-            scripts = [x.replace("fdm=syntax", "fdm=expr foldexpr=v:lua.vim.treesitter.foldexpr()").replace("\n  \"settle\n", "\n  sleep 40m\n") for x in scripts]
+            # Its tree is parsed and its levels updated from the event loop: `sleep 40m` waits for that (rim runs the same callbacks in `:sleep`).
+            scripts = [x.replace("fdm=syntax", "fdm=expr foldexpr=v:lua.vim.treesitter.foldexpr()") for x in scripts]
         outs = [run_case(nvim, s, typed) for s in scripts]
         (f.parent / (f.name[: -len(".vim")] + ".golden")).write_text(f"{version}\n" + f"\n{SEP}\n".join(outs))
         print(f"{f.name}: {len(outs)} cases")

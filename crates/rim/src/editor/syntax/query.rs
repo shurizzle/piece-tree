@@ -26,7 +26,10 @@ impl<'a> TextProvider<&'a [u8]> for Nodes<'a> {
     type I = iter::Map<ChunksIn<'a>, fn(&'a str) -> &'a [u8]>;
 
     fn text(&mut self, node: Node) -> Self::I {
-        self.0.chunks_in(node.byte_range()).map(str::as_bytes as fn(&'a str) -> &'a [u8])
+        // The fold tree has a line break past the text.
+        let r = node.byte_range();
+        let end = r.end.min(self.0.len());
+        self.0.chunks_in(r.start.min(end)..end).map(str::as_bytes as fn(&'a str) -> &'a [u8])
     }
 }
 

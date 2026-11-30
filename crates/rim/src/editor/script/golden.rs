@@ -25,7 +25,7 @@ const CWD_CORPORA: &[&str] = &["verbose", "colors", "system", "morefuncs", "wina
 pub(in crate::editor) static CWD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
 
 // `insarrow.typed`: `3iab<Down>`; `layout`: see limitations.md.
-const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[]), ("fold", &[]), ("fold2", &[]), ("fold3", &[]), ("fold4", &[]), ("fold5", &[]), ("fold6", &[]), ("fold7", &[]), ("fold8", &[]), ("fold9", &[]), ("comments", &[]), ("fold10", &[]), ("foldmark", &[]), ("lineops", &[]), ("sol", &[]), ("force", &[]), ("visfold", &[]), ("vput", &[]), ("objects", &[]), ("diffput", &[]), ("fcs", &[]), ("fdtlist", &[]), ("foldts", &[54, 58]), ("blob", &[]), ("blob2", &[]), ("blob3", &[]), ("blobargs", &[]), ("winargs", &[]), ("morefuncs", &[]), ("highlight", &[]), ("system", &[]), ("mpjson", &[]), ("colors", &[]), ("verbose", &[]), ("mkview", &[]), ("arglocal", &[]), ("sign", &[]), ("signedit", &[]), ("argidx", &[]), ("textoff", &[]), ("stlbuild", &[]), ("stlopt", &[]), ("readcmd", &[])];
+const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[]), ("fold", &[]), ("fold2", &[]), ("fold3", &[]), ("fold4", &[]), ("fold5", &[]), ("fold6", &[]), ("fold7", &[]), ("fold8", &[]), ("fold9", &[]), ("comments", &[]), ("fold10", &[]), ("foldmark", &[]), ("lineops", &[]), ("sol", &[]), ("force", &[]), ("visfold", &[]), ("vput", &[]), ("objects", &[]), ("diffput", &[]), ("fcs", &[]), ("fdtlist", &[]), ("foldts", &[]), ("fold11", &[]), ("foldts2", &[20, 130, 259]), ("blob", &[]), ("blob2", &[]), ("blob3", &[]), ("blobargs", &[]), ("winargs", &[]), ("morefuncs", &[]), ("highlight", &[]), ("system", &[]), ("mpjson", &[]), ("colors", &[]), ("verbose", &[]), ("mkview", &[]), ("arglocal", &[]), ("sign", &[]), ("signedit", &[]), ("argidx", &[]), ("textoff", &[]), ("stlbuild", &[]), ("stlopt", &[]), ("readcmd", &[])];
 
 /// The lines of `s` in order.
 fn sorted_lines(s: &str) -> String {
@@ -908,11 +908,13 @@ fn lastst3_cases_match_neovim() {
     run("lastst3", include_str!("cases/lastst3.vim"), include_str!("cases/lastst3.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn gscreen_cases_match_neovim() {
     run("gscreen", include_str!("cases/gscreen.vim"), include_str!("cases/gscreen.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn wrapkeys_cases_match_neovim() {
     run("wrapkeys", include_str!("cases/wrapkeys.vim"), include_str!("cases/wrapkeys.golden"));
@@ -991,11 +993,25 @@ fn fdtlist_cases_match_neovim() {
 }
 
 /// 'foldmethod' `syntax` is Neovim's `vim.treesitter.foldexpr()`: the corpus runs `fdm=expr` there.
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn foldts_cases_match_neovim() {
     run("foldts", include_str!("cases/foldts.vim"), include_str!("cases/foldts.golden"));
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn foldts2_cases_match_neovim() {
+    run("foldts2", include_str!("cases/foldts2.vim"), include_str!("cases/foldts2.golden"));
+}
+
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
+#[test]
+fn fold11_cases_match_neovim() {
+    run("fold11", include_str!("cases/fold11.vim"), include_str!("cases/fold11.golden"));
+}
+
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic: the Vimscript layer has no unsafe of its own")]
 fn fcs_cases_match_neovim() {
@@ -1026,21 +1042,25 @@ fn fold4_cases_match_neovim() {
     run("fold4", include_str!("cases/fold4.vim"), include_str!("cases/fold4.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn fold5_cases_match_neovim() {
     run("fold5", include_str!("cases/fold5.vim"), include_str!("cases/fold5.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn fold6_cases_match_neovim() {
     run("fold6", include_str!("cases/fold6.vim"), include_str!("cases/fold6.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn fold7_cases_match_neovim() {
     run("fold7", include_str!("cases/fold7.vim"), include_str!("cases/fold7.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn fold8_cases_match_neovim() {
     run("fold8", include_str!("cases/fold8.vim"), include_str!("cases/fold8.golden"));
@@ -1052,6 +1072,7 @@ fn vput_cases_match_neovim() {
     run("vput", include_str!("cases/vput.vim"), include_str!("cases/vput.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 fn diffput_cases_match_neovim() {
     run("diffput", include_str!("cases/diffput.vim"), include_str!("cases/diffput.golden"));
@@ -1111,42 +1132,49 @@ fn visfold_cases_match_neovim() {
     run("visfold", include_str!("cases/visfold.vim"), include_str!("cases/visfold.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn mkview_cases_match_neovim() {
     run("mkview", include_str!("cases/mkview.vim"), include_str!("cases/mkview.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn arglocal_cases_match_neovim() {
     run("arglocal", include_str!("cases/arglocal.vim"), include_str!("cases/arglocal.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn sign_cases_match_neovim() {
     run("sign", include_str!("cases/sign.vim"), include_str!("cases/sign.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn signedit_cases_match_neovim() {
     run("signedit", include_str!("cases/signedit.vim"), include_str!("cases/signedit.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn argidx_cases_match_neovim() {
     run("argidx", include_str!("cases/argidx.vim"), include_str!("cases/argidx.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn textoff_cases_match_neovim() {
     run("textoff", include_str!("cases/textoff.vim"), include_str!("cases/textoff.golden"));
 }
 
+#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn stlbuild_cases_match_neovim() {

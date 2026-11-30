@@ -593,16 +593,8 @@ impl Editor {
         let insert = matches!(self.mode, super::Mode::Insert);
         Self::fold_update_win(&mut self.win, top, bot, insert);
         if !self.win.opts.fold.is_manual() && (!insert || self.win.opts.fold.is_indent()) {
-            let (top, bot) = self.syntax_fold_range(top, bot);
             self.fold_update_iems(top, bot);
         }
-    }
-
-    /// The lines to work out for a change of `top` to `bot`: the levels of the syntax tree of any line may change with an edit
-    /// (`foldupdate` of `_fold.lua` updates the changed ranges of the tree), so all of them.
-    // shortcut: all lines are worked out after any edit, even if the tree changed in a few of them, when that matters
-    fn syntax_fold_range(&self, top: i64, bot: i64) -> (i64, i64) {
-        if self.win.opts.fold.is_syntax() { (1, MAXLNUM) } else { (top, bot) }
     }
 
     /// `foldUpdate` of a window: the folds from `top` to `bot` may be small now.
@@ -634,19 +626,19 @@ impl Editor {
             .map(|w| w.id)
             .collect();
         for wid in ids {
-            self.with_window(wid, |e| {
-                let (top, bot) = e.syntax_fold_range(top, bot);
-                e.fold_update_iems(top, bot)
-            });
+            self.with_window(wid, |e| e.fold_update_iems(top, bot));
         }
     }
 
     /// `foldUpdateAfterInsert`: the folds are worked out again after Insert mode, unless the method is too slow for it.
     pub(super) fn fold_update_after_insert(&mut self) {
+        let ctrl_c = std::mem::take(&mut self.left_by_ctrl_c);
         let o = &self.win.opts.fold;
         if o.is_syntax() {
-            // `InsertLeave` of `_fold.lua`: the levels of the tree are updated when Insert mode is left.
-            self.fold_update_iems(1, MAXLNUM);
+            // `InsertLeave` of `_fold.lua` (once; `CTRL-C` does not trigger it).
+            if !ctrl_c && self.take_insert_leave() {
+                self.do_foldupdate();
+            }
             return;
         }
         if o.is_manual() || o.is_expr() {

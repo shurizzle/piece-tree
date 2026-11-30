@@ -86,6 +86,10 @@ fn run() -> io::Result<()> {
     set_mouse(&mut mouse_on, editor.mouse_enabled())?;
     loop {
         editor.render(&mut out)?;
+        // The callbacks Neovim schedules run while it waits for a key; their changes are drawn at once.
+        if editor.run_scheduled() {
+            continue;
+        }
         let saving = editor.saving();
         let base = if saving {
             Some(SAVE_POLL)

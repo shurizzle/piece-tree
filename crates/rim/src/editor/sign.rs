@@ -114,6 +114,11 @@ impl Sign {
 #[derive(Clone, Copy, Debug)]
 pub(super) enum SignOp {
     Splice { start: (usize, usize), old: (usize, usize), new: (usize, usize) },
+    /// All the `n` rows of the buffer go (a splice to nothing for the signs); the buffer keeps one empty row, which the tree-sitter folds
+    /// hear of (`on_bytes` has 1 new row).
+    Whole { n: usize },
+    /// The undo of `Whole`.
+    Unwhole { n: usize },
     Move { start: usize, n: usize, new_row: usize },
 }
 
@@ -230,8 +235,22 @@ fn end_of(start: (usize, usize), ext: (usize, usize)) -> (usize, usize) {
 
 impl Buffer {
     pub(super) fn apply_sign_op(&mut self, op: SignOp) {
+        // The tree-sitter folds hear the same splices (`on_bytes`); a move is a delete and an insert.
+        if let Some(s) = &mut self.syntax {
+            match op {
+                SignOp::Splice { start, old, new } => s.fold_splice(start, old, new),
+                SignOp::Whole { n } => s.fold_splice((0, 0), (n, 0), (1, 0)),
+                SignOp::Unwhole { n } => s.fold_splice((0, 0), (1, 0), (n, 0)),
+                SignOp::Move { start, n, new_row } => {
+                    s.fold_splice((start, 0), (n, 0), (0, 0));
+                    s.fold_splice((new_row, 0), (0, 0), (n, 0));
+                }
+            }
+        }
         match op {
             SignOp::Splice { start, old, new } => self.signs_splice(start, old, new),
+            SignOp::Whole { n } => self.signs_splice((0, 0), (n, 0), (0, 0)),
+            SignOp::Unwhole { n } => self.signs_splice((0, 0), (0, 0), (n, 0)),
             SignOp::Move { start, n, new_row } => self.signs_move(start, n, new_row),
         }
     }
@@ -311,6 +330,8 @@ impl Editor {
             for op in ops.iter().rev() {
                 self.buf.apply_sign_op(match *op {
                     SignOp::Splice { start, old, new } => SignOp::Splice { start, old: new, new: old },
+                    SignOp::Whole { n } => SignOp::Unwhole { n },
+                    SignOp::Unwhole { n } => SignOp::Whole { n },
                     SignOp::Move { start, n, new_row } => SignOp::Move { start: new_row, n, new_row: start },
                 });
             }
@@ -356,7 +377,7 @@ impl Editor {
                 if !self.marks_chardel && start.1 == 0 && (removed.ends_with('\n') || (to_end && row == 0)) {
                     // The whole buffer goes with all its lines, the last one empty or not.
                     let n = r + usize::from(!removed.ends_with('\n') || (to_end && start == (0, 0)));
-                    self.sign_op(SignOp::Splice { start: (row, 0), old: (n, 0), new: (0, 0) });
+                    self.sign_op(if start == (0, 0) && after.is_empty() { SignOp::Whole { n } } else { SignOp::Splice { start: (row, 0), old: (n, 0), new: (0, 0) } });
                     continue;
                 }
             }

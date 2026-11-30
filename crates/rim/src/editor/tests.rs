@@ -6633,3 +6633,35 @@ fn read_bang_puts_the_output_of_a_command_below_the_line() {
     feed(&mut e, ":r !!\n");
     assert_eq!(e.msg(), "E34: No previous command");
 }
+
+/// The tree-sitter folds are a cache the event loop brings up to date (`_fold.lua`): an edit that adds lines leaves them stale until
+/// `:sleep` (or the idle loop) runs the scheduled callbacks; Insert mode defers the update to `InsertLeave`, which `CTRL-C` does not give.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn syntax_folds_follow_the_event_loop() {
+    let mut e = ed("int f() {\n  y();\n}\nint g() {\n  z();\n}\n");
+    script(&mut e, &["set ft=c fdm=syntax"]);
+    // The first computation is scheduled: `foldexpr` gives 0 until it ran.
+    assert_eq!(script(&mut e, &["echo foldlevel(2)"]), "0");
+    assert!(e.run_scheduled());
+    assert_eq!(script(&mut e, &["echo foldlevel(2)"]), "1");
+    // Nothing is scheduled any more.
+    assert!(!e.run_scheduled());
+    // An added line has no level until the callbacks ran.
+    assert!(feed(&mut e, "2Go// x\x1b"));
+    assert_eq!(script(&mut e, &["echo foldlevel(3)"]), "1");
+    script(&mut e, &["sleep 1m"]);
+    assert_eq!(script(&mut e, &["echo foldlevel(1) foldlevel(5)"]), "1 1");
+    // `CTRL-C` does not give `InsertLeave`: the update waits for the next one.
+    assert!(feed(&mut e, "5GOx\x03"));
+    assert!(e.run_scheduled());
+    assert!(feed(&mut e, "ix\x1b"));
+    // `:sleep` takes seconds or, with `m`, milliseconds.
+    assert_eq!(script(&mut e, &["sleep 1x"]), "E475: Invalid argument: x");
+    // 'foldminlines' remakes the cache once the start is over.
+    script(&mut e, &["set foldminlines=2"]);
+    assert!(!e.run_scheduled());
+    e.scripts.started = true;
+    script(&mut e, &["set foldminlines=3"]);
+    assert!(e.run_scheduled());
+}

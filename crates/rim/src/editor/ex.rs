@@ -374,6 +374,10 @@ impl Editor {
         if new_level {
             self.new_fold_level();
         }
+        // `OptionSet` of `_fold.lua`: the levels are made again (the event is not given while starting up).
+        if self.scripts.started && (old.fold.minlines, old.fold.nestmax) != (self.win.opts.fold.minlines, self.win.opts.fold.nestmax) {
+            self.syntax_fold_reset();
+        }
         let o = &self.win.opts;
         if named.iter().any(|n| redraws.contains(n)) || (old.number, old.relativenumber, old.numberwidth, old.wrap, old.list, old.smoothscroll) != (o.number, o.relativenumber, o.numberwidth, o.wrap, o.list, o.smoothscroll) {
             self.changed_window_setting();
@@ -989,6 +993,19 @@ impl Editor {
                 self.time_travel(long, bang, a);
                 Ok(())
             }
+            // `ex_sleep`: the count is seconds, or milliseconds with `m`; the default is 1.
+            _ if abbr(n, "sl", "sleep") => {
+                let len = self.window_arg(r).unwrap_or(1) as i64;
+                // The count was parsed off the front already.
+                let a = if self.scripts.ea.count.is_some() { a.trim_start_matches(|c: char| c.is_ascii_digit()).trim_start() } else { a };
+                match a {
+                    "m" | "" => {
+                        self.do_sleep(if a.is_empty() { len.saturating_mul(1000) } else { len });
+                        Ok(())
+                    }
+                    _ => Err(format!("E475: Invalid argument: {a}")),
+                }
+            }
             _ if abbr(n, "redr", "redraw") => {
                 self.redraw_cmd();
                 Ok(())
@@ -1555,6 +1572,8 @@ impl Editor {
             let block = self.lines_text(a, b);
             // `do_move` copies the lines to their place, then deletes the old ones (`extra` lines were added before them).
             self.marks_manual = true;
+            // `disable_fold_update`: the folds are worked out once, when the lines are in their place (the last `changed_lines`).
+            self.fold_update_off += 1;
             self.u_save(dest, dest + 1);
             self.insert_lines(dest, &block);
             let extra = if dest > b { 0 } else { n };
@@ -1578,6 +1597,14 @@ impl Editor {
             }
             let extra_c = if dest < l1 { n } else { 0 };
             self.mark_adjust_ex(last_line - n, n, Some(-((last_line - dest - extra_c) as isize)), 0, true, false);
+            // The last `changed_lines`, with the lines where they went (after `extmark_move_region`: the syntax folds know of the move).
+            self.fold_update_off -= 1;
+            if l1 < dest {
+                let end = (dest + n + 1).min(old_count + 1);
+                self.fold_changed(l1 as i64, end as i64 - 1);
+            } else {
+                self.fold_changed(dest as i64 + 1, (l1 + n - 1) as i64);
+            }
             if dest > b { dest - 1 } else { dest + n - 1 }
         };
         // `ex_copymove`: no `U` after `:m` or `:t`.
