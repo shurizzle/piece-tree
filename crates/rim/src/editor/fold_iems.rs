@@ -1,4 +1,5 @@
-//! Folding by indent, expr, marker and syntax (`foldUpdateIEMS` and its helpers in `fold.c`).
+//! Folding by indent, expr, marker and syntax (`foldUpdateIEMS` and its helpers in `fold.c`); 'syntax' is the `expr` machinery on the
+//! levels of the syntax tree (`syntax/folds.rs`).
 //!
 //! The folds of a window are worked out from the level of each line. `foldUpdateIEMSRecurse` walks the lines of one fold and its
 //! nested folds, re-using the folds that are there so their state (open, closed) is kept. A "pointer into the array" of the C code is
@@ -22,7 +23,6 @@ enum Getter {
     Indent,
     Expr,
     Marker,
-    Syntax,
     Diff,
 }
 
@@ -55,7 +55,8 @@ impl Editor {
         } else if o.is_expr() {
             Getter::Expr
         } else if o.is_syntax() {
-            Getter::Syntax
+            // Neovim's tree-sitter folds are an expr fold (`vim.treesitter.foldexpr()`): rim has no `:syntax` regions, so 'syntax' is that.
+            Getter::Expr
         } else if o.is_diff() {
             Getter::Diff
         } else {
@@ -115,7 +116,6 @@ impl Editor {
                 fline.lnum -= 1;
             }
         }
-        // (`foldlevelSyntax`: there are no syntax folds to extend `bot` for, rim has no `:syntax fold`.)
         let mut start = fline.lnum;
         let mut end = bot;
         if start > end && end < nlines {
@@ -126,7 +126,7 @@ impl Editor {
                 break;
             }
             if fline.lnum > end {
-                if !matches!(g, Getter::Marker | Getter::Syntax | Getter::Expr) {
+                if !matches!(g, Getter::Marker | Getter::Expr) {
                     break;
                 }
                 let folds = &self.win.fold.folds;
@@ -139,8 +139,6 @@ impl Editor {
                 }
                 if let Some(i) = fp {
                     end = folds[i].top + folds[i].len - 1;
-                } else if g == Getter::Syntax && self.win.fold.level_at(fline.lnum) != fline.lvl {
-                    end = fline.lnum;
                 } else {
                     break;
                 }
@@ -184,7 +182,7 @@ impl Editor {
         let firstlnum = flp.lnum;
         let mut finish = false;
         let linecount = self.line_count() as i64 - flp.off;
-        let continues = matches!(g, Getter::Marker | Getter::Expr | Getter::Syntax);
+        let continues = matches!(g, Getter::Marker | Getter::Expr);
         flp.lnum_save = flp.lnum;
         loop {
             // The level of the line `flp.lnum`; after the first line of a fold with `start` set, or when the previous line ended a
@@ -476,17 +474,12 @@ impl Editor {
         bot.max(flp.lnum - 1)
     }
 
-    /// The level of a line: `foldlevelIndent`, `foldlevelExpr`, `foldlevelMarker`, `foldlevelSyntax` and `foldlevelDiff`.
+    /// The level of a line: `foldlevelIndent`, `foldlevelExpr`, `foldlevelMarker` and `foldlevelDiff` (`foldlevelSyntax` is the tree-sitter levels, see `syntax/folds.rs`).
     fn fold_getlevel(&mut self, g: Getter, flp: &mut FLine) {
         match g {
             Getter::Indent => self.foldlevel_indent(flp),
             Getter::Expr => self.foldlevel_expr(flp),
             Getter::Marker => self.foldlevel_marker(flp),
-            // `syn_get_foldlevel` is 0 without `:syntax ... fold` regions, `diff_infold` is false without 'diff'.
-            Getter::Syntax => {
-                flp.lvl = 0;
-                flp.start = 0;
-            }
             Getter::Diff => flp.lvl = 0,
         }
     }
@@ -562,14 +555,22 @@ impl Editor {
     /// a fold of that level, `<1` end it, `=` no change, `-1` undefined.
     fn foldlevel_expr(&mut self, flp: &mut FLine) {
         let lnum = flp.lnum + flp.off;
-        self.vim_vars.borrow_mut().insert("lnum".into(), Value::Int(lnum));
+        let syntax = self.win.opts.fold.is_syntax();
+        if !syntax {
+            self.vim_vars.borrow_mut().insert("lnum".into(), Value::Int(lnum));
+        }
         flp.start = 0;
         flp.had_end = flp.end;
         flp.end = MAX_LEVEL + 1;
         if lnum <= 1 {
             flp.lvl = 0;
         }
-        let (n, c) = self.eval_foldexpr();
+        let (n, c) = if syntax {
+            let (n, starts) = self.syntax_foldexpr(lnum);
+            (n, starts.then_some('>'))
+        } else {
+            self.eval_foldexpr()
+        };
         match c {
             // "a1", "a2", ..: add to the fold level.
             Some('a') => {

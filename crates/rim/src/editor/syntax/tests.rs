@@ -186,6 +186,47 @@ fn every_builtin_grammar_compiles_and_parses() {
     assert!(builtin::lang("nope").is_none());
 }
 
+/// The levels `foldmethod=syntax` gives per line (`>N` as `(N, true)`) for a few lines of each grammar that has a `folds.scm`.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn builtin_folds_follow_each_grammar() {
+    type Levels = &'static [(i64, bool)];
+    let samples: [(&str, &str, Levels); 17] = [
+        ("rust", "fn a() {\n    if x {\n        y();\n    }\n}\nuse a;\nuse b;\n", &[(1, true), (2, true), (2, false), (2, false), (1, false), (1, true), (1, false)]),
+        ("python", "def f():\n    if x:\n        y\n    return 1\nz = 1\n", &[(1, true), (2, true), (2, false), (1, false), (0, false)]),
+        ("javascript", "function f() {\n  return {\n    a: 1,\n  };\n}\n", &[(1, true), (2, true), (2, false), (2, false), (1, false)]),
+        ("typescript", "interface A {\n  a: number;\n  b: string;\n}\n", &[(1, true), (1, false), (1, false), (1, false)]),
+        ("tsx", "const a = <div>\n  x\n</div>;\n", &[(1, true), (1, false), (1, false)]),
+        ("c", "int f() {\n  if (x) {\n    y();\n  }\n}\n", &[(1, true), (2, true), (2, false), (2, false), (1, false)]),
+        ("cpp", "namespace n {\nint f() {\n  return 1;\n}\n}\n", &[(1, true), (2, true), (2, false), (2, false), (1, false)]),
+        ("markdown", "# A\n\ntext\n\n## B\n\nmore\n", &[(1, true), (1, false), (1, false), (1, false), (2, true), (2, false), (2, false)]),
+        ("toml", "[a]\nb = 1\nc = 2\n", &[(1, true), (1, false), (1, false)]),
+        ("html", "<div>\n  <p>x</p>\n</div>\n", &[(1, true), (1, false), (1, false)]),
+        ("css", "a {\n  color: red;\n}\n", &[(1, true), (1, false), (1, false)]),
+        ("json", "{\n  \"a\": [\n    1\n  ]\n}\n", &[(1, true), (2, true), (2, false), (2, false), (1, false)]),
+        ("bash", "f() {\n  echo a\n  echo b\n}\n", &[(1, true), (1, false), (1, false), (1, false)]),
+        ("lua", "local function f()\n  return 1\nend\n", &[(1, true), (1, false), (1, false)]),
+        ("vim", "function! F()\n  return 1\nendfunction\n", &[(1, true), (1, false), (1, false)]),
+        ("gitconfig", "[user]\n\tname = a\n\temail = b\n", &[(1, true), (1, false), (1, false)]),
+        ("gitignore", "# c\n*.o\n", &[(0, false), (0, false)]),
+    ];
+    for (name, src, want) in samples {
+        let (mut s, t) = (Syntax::new(builtin(name)), Text::from(src));
+        s.sync(&t, &mut |n| Some(builtin(n)));
+        assert_eq!(&s.fold_levels(&t, 1, 20)[..want.len()], want, "{name}");
+    }
+    // A grammar without `folds.scm` has no fold, and the levels follow 'foldminlines' and 'foldnestmax'.
+    let src = "fn a() {\n    if x {\n        y();\n    }\n}\n";
+    let (mut s, t) = (Syntax::new(builtin("rust")), Text::from(src));
+    s.sync(&t, &mut |n| Some(builtin(n)));
+    assert_eq!(&s.fold_levels(&t, 1, 1)[..5], &[(1, true), (1, false), (1, false), (1, false), (1, false)]);
+    assert_eq!(&s.fold_levels(&t, 3, 20)[..5], &[(1, true), (1, false), (1, false), (1, false), (1, false)]);
+    let t = Text::from("x = 1\ny = 2\n");
+    let mut s = Syntax::new(Rc::new(Lang::new("a", tree_sitter_rust::LANGUAGE.into(), &Queries { highlights: tree_sitter_rust::HIGHLIGHTS_QUERY, ..Default::default() }).unwrap()));
+    s.sync(&t, &mut |n| Some(builtin(n)));
+    assert_eq!(*s.fold_levels(&t, 1, 20), [(0, false); 3]);
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn html_injects_script_and_style() {

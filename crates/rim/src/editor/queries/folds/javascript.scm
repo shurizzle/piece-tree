@@ -1,0 +1,26 @@
+[
+  (function_declaration)
+  (generator_function_declaration)
+  (function_expression)
+  (generator_function)
+  (arrow_function)
+  (class_declaration)
+  (class)
+  (method_definition)
+  (if_statement)
+  (for_statement)
+  (for_in_statement)
+  (while_statement)
+  (do_statement)
+  (switch_statement)
+  (switch_case)
+  (switch_default)
+  (try_statement)
+  (object)
+  (array)
+  (arguments)
+  (template_string)
+  (comment)
+] @fold
+
+(import_statement)+ @fold

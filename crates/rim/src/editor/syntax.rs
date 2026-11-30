@@ -6,11 +6,13 @@
 //! `; inherits: a,b` (among the leading comments) prepends the queries of `a` and `b`. `locals.scm` (`@local.scope`,
 //! `@local.definition`, `@local.reference`) colors a use like its definition; `injections.scm`
 //! (`@injection.content`, `@injection.language`, `#set! injection.language|combined|include-children`)
-//! parses a region with another grammar. The common grammars are also built in (`builtin.rs`).
+//! parses a region with another grammar; `folds.scm` (`@fold`, `#trim!`) gives the folds of 'foldmethod' `syntax` (`syntax/folds.rs`).
+//! The common grammars are also built in (`builtin.rs`).
 
 #[cfg(all(test, not(feature = "grammars")))]
 compile_error!("the tests use every built-in grammar: run them with the default features");
 
+mod folds;
 mod lang;
 mod layers;
 mod query;
@@ -104,6 +106,8 @@ pub(super) struct Syntax {
     chunks: RefCell<ChunkCache>,
     /// The colors last asked for per line, while nothing they depend on changes (most frames only move the cursor).
     frame: RefCell<Option<LineColors>>,
+    /// The fold levels of the last parse (`folds.rs`).
+    folds: RefCell<Option<folds::FoldCache>>,
 }
 
 /// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
@@ -120,7 +124,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None) }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), folds: RefCell::new(None) }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`.
@@ -400,6 +404,15 @@ impl Editor {
             Some(syn) => syn.line_colors(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),
             None => Rc::default(),
         }
+    }
+
+    /// `foldexpr` of the line (from 1) as `vim.treesitter.foldexpr()` gives it: the level and whether a fold starts there;
+    /// level 0 without a grammar or a `folds.scm`.
+    pub(super) fn syntax_foldexpr(&mut self, lnum: i64) -> (i64, bool) {
+        self.sync_syntax();
+        let (minlines, nestmax) = (self.win.opts.fold.minlines, self.win.opts.fold.nestmax);
+        let Some(syn) = &self.buf.syntax else { return (0, false) };
+        syn.fold_levels(self.buf.doc.text(), minlines, nestmax).get((lnum - 1) as usize).copied().unwrap_or((0, false))
     }
 
     /// Text object `f`, `c` or `a` at the cursor; `None` without a grammar, queries or a match.

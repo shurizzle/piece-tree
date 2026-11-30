@@ -94,7 +94,12 @@ def main():
     files = [pathlib.Path(a) for a in sys.argv[1:]] or sorted(CASES.glob("*.vim"))
     for f in files:
         typed = f.name.endswith(".typed.vim")
-        outs = [run_case(nvim, s, typed) for s in split_cases(f.read_bytes().decode())]
+        scripts = split_cases(f.read_bytes().decode())
+        if f.name.startswith("foldts"):
+            # rim's 'foldmethod' `syntax` is the tree-sitter folds of Neovim, which are an `expr` fold.
+            # Its tree is parsed and its levels updated from the event loop: a comment `"settle` waits for that (rim does it at once).
+            scripts = [x.replace("fdm=syntax", "fdm=expr foldexpr=v:lua.vim.treesitter.foldexpr()").replace("\n  \"settle\n", "\n  sleep 40m\n") for x in scripts]
+        outs = [run_case(nvim, s, typed) for s in scripts]
         (f.parent / (f.name[: -len(".vim")] + ".golden")).write_text(f"{version}\n" + f"\n{SEP}\n".join(outs))
         print(f"{f.name}: {len(outs)} cases")
 

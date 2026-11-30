@@ -16,6 +16,7 @@ pub(in crate::editor) struct Lang {
     pub(super) objects: Option<Query>,
     pub(super) locals: Option<Query>,
     pub(super) injections: Option<Query>,
+    pub(super) folds: Option<Query>,
     /// What each capture of the locals query is.
     pub(super) local_kinds: Vec<LocalKind>,
 }
@@ -36,6 +37,7 @@ pub(in crate::editor) struct Queries<'a> {
     pub locals: &'a str,
     pub injections: &'a str,
     pub objects: &'a str,
+    pub folds: &'a str,
 }
 
 /// Capture names of the highlight queries the built-in grammars and helix's use; `:highlight @name` accepts these
@@ -108,6 +110,7 @@ impl Lang {
         let optional = |file: &str, src: &str| if src.trim().is_empty() { Ok(None) } else { compile(file, src).map(Some) };
         let highlights = compile("highlights.scm", q.highlights)?;
         let (objects, locals, injections) = (optional("textobjects.scm", q.objects)?, optional("locals.scm", q.locals)?, optional("injections.scm", q.injections)?);
+        let folds = optional("folds.scm", q.folds)?;
         LOADED.with_borrow_mut(|l| l.extend(highlights.capture_names().iter().map(|n| n.to_string())));
         let local_kinds = locals.as_ref().map_or_else(Vec::new, |q| {
             q.capture_names()
@@ -120,7 +123,7 @@ impl Lang {
                 })
                 .collect()
         });
-        Ok(Lang { name: name.into(), language, highlights, objects, locals, injections, local_kinds })
+        Ok(Lang { name: name.into(), language, highlights, objects, locals, injections, folds, local_kinds })
     }
 
     /// Loads grammar `name` from `dir`; `Ok(None)` when it is not installed.
@@ -134,8 +137,8 @@ impl Lang {
         let library = unsafe { Library::new(&lib) }.map_err(|e| err(&e))?;
         let language = language_of(library, name).map_err(|e| err(&e))?;
         let read = |file| read_query(dir, name, file, 0).unwrap_or_default();
-        let (highlights, locals, injections, objects) = (read("highlights.scm"), read("locals.scm"), read("injections.scm"), read("textobjects.scm"));
-        Lang::new(name, language, &Queries { highlights: &highlights, locals: &locals, injections: &injections, objects: &objects }).map(Some)
+        let (highlights, locals, injections, objects, folds) = (read("highlights.scm"), read("locals.scm"), read("injections.scm"), read("textobjects.scm"), read("folds.scm"));
+        Lang::new(name, language, &Queries { highlights: &highlights, locals: &locals, injections: &injections, objects: &objects, folds: &folds }).map(Some)
     }
 }
 

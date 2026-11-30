@@ -28,6 +28,28 @@ pub(super) fn lang(name: &str) -> Option<Result<Lang, String>> {
             _ => String::new(),
         }
     };
+    // `folds.scm`: Neovim's own for c, lua, markdown and vim (its runtime ships only these); ours for the others, which no parser of Neovim checks.
+    let folds = |n: &str| -> String {
+        match n {
+            "c" => include_str!("queries/folds/c.scm").into(),
+            "cpp" => join(include_str!("queries/folds/c.scm"), include_str!("queries/folds/cpp.scm")),
+            "lua" => include_str!("queries/folds/lua.scm").into(),
+            "markdown" => include_str!("queries/folds/markdown.scm").into(),
+            "vim" => include_str!("queries/folds/vim.scm").into(),
+            "rust" => include_str!("queries/folds/rust.scm").into(),
+            "python" => include_str!("queries/folds/python.scm").into(),
+            "javascript" => join(include_str!("queries/folds/javascript.scm"), include_str!("queries/folds/jsx.scm")),
+            "typescript" => join(include_str!("queries/folds/javascript.scm"), include_str!("queries/folds/typescript.scm")),
+            "tsx" => join(&join(include_str!("queries/folds/javascript.scm"), include_str!("queries/folds/typescript.scm")), include_str!("queries/folds/jsx.scm")),
+            "toml" => include_str!("queries/folds/toml.scm").into(),
+            "html" => include_str!("queries/folds/html.scm").into(),
+            "css" => include_str!("queries/folds/css.scm").into(),
+            "json" => include_str!("queries/folds/json.scm").into(),
+            "bash" => include_str!("queries/folds/bash.scm").into(),
+            "gitconfig" => include_str!("queries/folds/gitconfig.scm").into(),
+            _ => String::new(),
+        }
+    };
     #[cfg(feature = "lang-javascript")]
     use tree_sitter_javascript as js;
     let (language, highlights, locals, injections): (Language, String, String, String) = match name {
@@ -97,7 +119,7 @@ pub(super) fn lang(name: &str) -> Option<Result<Lang, String>> {
         ),
         _ => return None,
     };
-    Some(Lang::new(name, language, &Queries { highlights: &highlights, locals: &locals, injections: &injections, objects: &objects(name) }))
+    Some(Lang::new(name, language, &Queries { highlights: &highlights, locals: &locals, injections: &injections, objects: &objects(name), folds: &folds(name) }))
 }
 
 /// The built-in grammars this build has.
