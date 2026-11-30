@@ -346,7 +346,7 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
 
 /// `os_system`: runs the command with `input` on its standard input and gives the exit status (`128 + n` for the signal `n`) and what
 /// it wrote to its standard output and error.
-fn run_command(argv: &[String], input: Option<Vec<u8>>) -> (i64, Option<Vec<u8>>) {
+pub(in crate::editor) fn run_command(argv: &[String], input: Option<Vec<u8>>) -> (i64, Option<Vec<u8>>) {
     use std::{io::{Read, Write}, os::unix::process::ExitStatusExt, process::{Command, Stdio}};
     let Ok((mut reader, writer)) = std::io::pipe() else { return (-1, None) };
     let mut cmd = Command::new(&argv[0]);

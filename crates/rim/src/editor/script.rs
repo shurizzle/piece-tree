@@ -23,6 +23,7 @@ mod keytable;
 pub(in crate::editor) mod golden;
 mod lval;
 mod morefuncs;
+pub(in crate::editor) use morefuncs::run_command;
 mod mpjson;
 mod typval;
 mod userfunc;

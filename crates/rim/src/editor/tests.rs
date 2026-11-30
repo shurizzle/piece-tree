@@ -6604,3 +6604,32 @@ fn the_xxx_of_a_highlight_listing_has_the_colors_of_its_group() {
     let row = e.frame(60, 3).rows.pop().unwrap();
     assert!(row.iter().all(|s| !matches!(s.style, Style::Syntax(_))), "{row:?}");
 }
+
+#[cfg_attr(miri, ignore = "runs a shell; safe editor logic")]
+#[test]
+fn read_bang_puts_the_output_of_a_command_below_the_line() {
+    let mut e = ed("a\nb\n  c");
+    feed(&mut e, ":r !printf 'x\\n  y\\nz'\n");
+    assert_eq!(text(&e), "a\nx\n  y\nz\nb\n  c");
+    // The cursor is on the last new line; `'[` and `']` are the new lines.
+    assert_eq!((e.win.line, e.win.col), (3, 0));
+    assert_eq!(e.buf.marks.get(&'[').map(|m| (m.line, m.col)), Some((1, 0)));
+    assert_eq!(e.buf.marks.get(&']').map(|m| (m.line, m.col)), Some((3, 0)));
+    assert_eq!(e.msg(), "3 more lines");
+    // `:0r!`, no space, standard error too, the status in `v:shell_error`.
+    feed(&mut e, ":0r!echo top; echo err >&2; exit 3\n");
+    assert_eq!(text(&e).lines().take(3).collect::<Vec<_>>(), ["top", "err", "a"]);
+    assert_eq!(e.msg(), "shell returned 3");
+    // A `!` is the previous command, `\\!` is a `!`; `%` is the file name.
+    feed(&mut e, ":$r !echo a\\!b !\n");
+    assert_eq!(text(&e).lines().rev().take(2).collect::<Vec<_>>(), ["err", "a!b echo top"]);
+    // One undo step.
+    feed(&mut e, "u");
+    assert_eq!(text(&e).lines().last(), Some("  c"));
+    // Nothing to run, nothing done; no previous command is an error.
+    let mut e = ed("a");
+    feed(&mut e, ":r !\n");
+    assert_eq!(text(&e), "a");
+    feed(&mut e, ":r !!\n");
+    assert_eq!(e.msg(), "E34: No previous command");
+}

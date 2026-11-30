@@ -1018,7 +1018,7 @@ impl Editor {
             _ if abbr(n, "sor", "sort") => self.sort(r, bang, a),
             _ if abbr(n, "g", "global") => self.global(r, bang, a),
             _ if abbr(n, "v", "vglobal") => self.global(r, true, a),
-            _ if abbr(n, "r", "read") => self.read(r, a),
+            _ if abbr(n, "r", "read") => self.read(r, bang, a),
             _ if abbr(n, "sav", "saveas") => self.save_as(bang, a),
             _ if abbr(n, "ret", "retab") => self.retab(r, bang, a),
             "stats" => {
@@ -1225,7 +1225,7 @@ impl Editor {
             _ if self.cmdwin_refuses() => Ok(()),
             _ if abbr(sub, "sp", "split") => {
                 // The modifier leaves the file name to be expanded here.
-                let rest = &self.expand_filename(rest, true)?;
+                let rest = &self.expand_filename(rest, true, false)?;
                 if !self.split_window(true) {
                     return Ok(());
                 }
@@ -2198,8 +2198,12 @@ impl Editor {
     /// `:r [file]`: the file's lines below the last address (0: on top); the current file without
     /// a name. Line endings are converted like on load.
     // shortcut: the file is copied into the text (no structural sharing), when `Text::append_text` exists
-    fn read(&mut self, r: Option<&LineRange>, file: &str) -> Result<(), String> {
+    fn read(&mut self, r: Option<&LineRange>, bang: bool, file: &str) -> Result<(), String> {
         let (_, after) = self.lines(r, (self.win.line + 1, self.win.line + 1))?;
+        // `:r !cmd` and `:r! cmd`: the output of a shell command (`do_bang`, `do_filter`).
+        if bang || file.starts_with('!') {
+            return self.read_command(after, file.strip_prefix('!').unwrap_or(file));
+        }
         // `ex_read` saves the line the text goes below before it looks at the file.
         self.u_save(after, after + 1);
         let path = if file.is_empty() { self.buf.path.clone().ok_or("E32: No file name")? } else { super::fname(file) };
@@ -2213,12 +2217,96 @@ impl Editor {
         let s = t.slice(0..t.len()).into_owned();
         let lines = t.line_count();
         self.insert_lines(after, &s);
-        // `readfile`: no `U` after adding lines.
+        // `readfile`: no `U` after adding lines, and the lines read are `'[` to `']`.
         self.u_clearline();
+        self.set_op_marks_bytes((after, 0), (after + lines - 1, 0));
         self.first_line(after);
         // `readfile` gives the file info unless `'shortmess'` has `F` (Neovim's default has it).
         if !self.buf.opts.shortmess('F') {
             self.info(format!("\"{}\"{} {lines}L, {bytes}B", path.display(), if noeol { " [noeol]" } else { "" }));
+        }
+        Ok(())
+    }
+
+    /// `do_bang` for `:r !cmd`: a `!` in the command is the previous one (`\\!` is a `!`), which is kept for the next. Then `do_filter`: the
+    /// lines the command writes (with its standard error) go below line `after`, the cursor to the last of them.
+    fn read_command(&mut self, after: usize, arg: &str) -> Result<(), String> {
+        let mut new: Vec<u8> = Vec::new();
+        let mut trail: Vec<u8> = arg.trim_start_matches([' ', '\t']).bytes().collect();
+        let mut ins_prev = false;
+        loop {
+            if ins_prev {
+                new.extend_from_slice(self.prevcmd.as_deref().ok_or("E34: No previous command")?.as_bytes());
+            }
+            let mut p = new.len();
+            new.extend_from_slice(&trail);
+            let mut next = None;
+            while p < new.len() {
+                if new[p] == b'!' {
+                    if p > 0 && new[p - 1] == b'\\' {
+                        // `STRMOVE` and the `p++` of the loop: the char after the `!` is not looked at.
+                        new.remove(p - 1);
+                        p += 1;
+                        continue;
+                    }
+                    let t = new.split_off(p + 1);
+                    new.pop();
+                    next = Some(t);
+                    ins_prev = true;
+                    break;
+                }
+                p += 1;
+            }
+            match next {
+                Some(t) => trail = t,
+                None => break,
+            }
+        }
+        self.run_read_command(String::from_utf8_lossy(&new).into_owned(), after)
+    }
+
+    fn run_read_command(&mut self, cmd: String, after: usize) -> Result<(), String> {
+        // Only a command to run is kept (`prevcmd`); and with none there is nothing to do (`do_filter`).
+        if cmd.is_empty() {
+            return Ok(());
+        }
+        self.prevcmd = Some(cmd.clone());
+        // `do_filter` puts the cursor on the line the text goes below before it saves the line: that is where undo brings it back to.
+        (self.win.line, self.win.col) = (after.saturating_sub(1), 0);
+        self.u_save(after, after + 1);
+        let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
+        if argv.is_empty() {
+            argv.push("sh".into());
+        }
+        argv.push("-c".into());
+        argv.push(cmd);
+        let (status, out) = super::script::run_command(&argv, None);
+        self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
+        // `os_call_shell`: a command that failed says so, unless `:silent` (the output is read first).
+        if status != 0 && self.scripts.msg_silent == 0 && self.scripts.emsg_silent == 0 {
+            self.info(format!("shell returned {status}"));
+        }
+        let Some(out) = out.filter(|o| !o.is_empty()) else {
+            // Nothing read: `'[` is below the line, `']` on it, and the cursor is there, at its first non-blank.
+            self.set_op_marks_bytes((after, 0), (after.saturating_sub(1), 0));
+            self.first_line(after.saturating_sub(1));
+            // `appended_lines_mark` changes the buffer even when no line was added.
+            self.buf.modified = true;
+            self.buf.changedtick += 1;
+            return Ok(());
+        };
+        let content = String::from_utf8_lossy(&out).into_owned();
+        let doc = super::doc_without_final_eol(content);
+        let t = doc.text();
+        let s = t.slice(0..t.len()).into_owned();
+        let lines = t.line_count();
+        self.insert_lines(after, &s);
+        self.u_clearline();
+        self.set_op_marks_bytes((after, 0), (after + lines - 1, 0));
+        // The cursor is on the last new line, at its first non-blank.
+        self.first_line(after + lines - 1);
+        if lines as i64 > self.buf.opts.report as i64 {
+            self.msgmore(lines as i64);
         }
         Ok(())
     }

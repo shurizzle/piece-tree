@@ -716,7 +716,7 @@ impl Editor {
     }
 
     /// `expand_filename`: `%`, `#`, `<cword>`... in the argument of a file name command are replaced by what they stand for.
-    pub(in crate::editor) fn expand_filename(&mut self, arg: &str, nospc: bool) -> Result<String, String> {
+    pub(in crate::editor) fn expand_filename(&mut self, arg: &str, nospc: bool, usefilter: bool) -> Result<String, String> {
         use super::expand::{EW_ADDSLASH, EW_ICASE, EW_NOERROR, EW_NOTFOUND, path_has_wildcard};
         // Whether to expand wildcards is decided before `%` and `#` are replaced: a name with a wildcard in it is expanded anyway.
         let mut has_wildcards = path_has_wildcard(arg);
@@ -747,14 +747,16 @@ impl Editor {
                     // A value with `$` or `~` is expanded; wildcards are not, the value is taken as it is.
                     let text = if text.contains(['$', '~']) { expand_env_save(&text) } else { text };
                     // A command that takes several names needs the white space of the value escaped.
-                    let text = if !nospc && !escaped { text.chars().flat_map(|c| if matches!(c, ' ' | '\t' | '\\' | '"' | '|') { vec!['\\', c] } else { vec![c] }).collect() } else { text };
+                    // Not for a shell command (`:r !cmd`), where a `!` is escaped instead: it would be the previous command.
+                    let text = if !nospc && !escaped && !usefilter { text.chars().flat_map(|c| if matches!(c, ' ' | '\t' | '\\' | '"' | '|') { vec!['\\', c] } else { vec![c] }).collect() } else { text };
+                    let text = if usefilter && text.contains('!') { text.replace('!', "\\!") } else { text };
                     arg.replace_range(p..p + used, &text);
                     p += text.len();
                 }
             }
         }
-        // One file argument: environment variables and `~` first, then the wildcards.
-        if !nospc {
+        // One file argument: environment variables and `~` first, then the wildcards; not for `:r !command`.
+        if !nospc || usefilter {
             return Ok(arg);
         }
         if has_wildcards {

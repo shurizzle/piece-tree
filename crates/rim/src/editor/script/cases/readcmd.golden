@@ -1,0 +1,3156 @@
+NVIM v0.12.6
+
+ERR Vim(read):E34: No previous command
+4
+2 fewer lines
+d
+S ['a', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+1
+S ['a', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4
+shell returned 3
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 3 1
+"---
+
+7
+S ['a', 'out', 'err', 'b', '  c', 'd', 'end', 'no eol'] 8 1 [8, 1] [8, 1] 0 1
+S ['a', 'out', 'err', 'b', '  c', 'd', 'end', 'no eol', 'out', 'err'] 10 1 [9, 1] [10, 1] 0 1
+"---
+
+1
+S ['a', 'a!b', 'x echo a!b y', '   ind', 'b', '  c', 'd'] 4 4 [4, 1] [4, 1] 0 1
+S ['a', 'a!b', 'x echo a!b y', '   ind', 'b', '  c', 'd'] 4 4 [4, 1] [4, 1] 0 1
+"---
+
+f.zzzs
+6
+2 fewer lines; before #1  0 seconds ago
+[0, 0]
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+S ['a', 'a!b', 'a
+b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+a
+b
+S ['top', 'a', 'a
+b', 'b', '  c', 'd'] 1 1 [1, 1] [1, 1] 0 1
+0
+S ['top', 'a', 'a
+b', 'b', '  c', 'd'] 3 1 [1, 1] [1, 1] 0 1
+"---
+
+S ['a', '%', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+S ['a', '%', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+shell returned 1
+1
+[2, 1]
+S ['a', 'hi', '16', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+[0, 0]
+0
+1
+z
+1
+S ['a', 'x', 'x', '  y', 'z', 'f.zzz', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+3 1
+S ['a', 'a!b', 'a!b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+S ['a', 'a
+b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+3 more lines
+S ['a', 'a
+b', 'x', '  y', 'z', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+0
+4
+4 more lines
+S ['a', 'b', '  c', '16', 'a', '', 'b', '', 'd'] 8 1 [5, 1] [8, 1] 0 1
+1
+S ['a', 'b', '  c', '16', 'a', '', 'b', '', 'no eol', 'd'] 9 1 [9, 1] [9, 1] 0 1
+"---
+
+no eol
+1 more line
+S ['a', 'no eol', '	tab', 'b', '  c', 'd'] 3 2 [3, 1] [3, 1] 0 1
+	tab
+1 more line
+S ['a', 'no eol', '	tab', '16', 'b', '  c', 'd'] 4 1 [5, 1] [4, 1] 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+5
+2
+shell returned 3
+S ['a', 'a
+b', 'b', 'rng', 'b', '  c', 'd'] 4 1 [5, 1] [4, 1] 3 1
+"---
+
+1 1
+1
+3 1
+1 more line
+S ['a', 'x', 'y', 'f.zzz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+0
+Already at newest change
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+ERR Vim(read):E34: No previous command
+Already at oldest change
+7
+S ['a', 'f.zzz', 'uj', 'a
+b', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+4
+Already at oldest change
+[0, 0]
+[0, 0]
+S ['a', 'b', '  c', 'd', 'f.zzz'] 3 1 [5, 1] [5, 1] 0 1
+"---
+
+shell returned 3
+1 line less; before #1  0 seconds ago
+[0, 0]
+2
+[0, 0]
+S ['a', 'f.zzz', 'out', 'err', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+1
+S ['a', 'f.zzzs', 'b', '  c', 'd', 'a!b'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+shell returned 1
+4
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 0 1
+"---
+
+err
+S ['a', '   ind', 'a
+b', 'out', 'err', 'b', '  c', 'd'] 5 1 [4, 1] [5, 1] 0 1
+"---
+
+S ['a', 'a!b', 'a
+b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+S ['a', 'a!b', 'a
+b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+2 1
+[0, 0]
+7
+4 1
+3 fewer lines; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+1
+S ['a', 'hi', 'x', 'y', 'z', 'w', 'v', 'f.zzz', 'one', 'f.zzz', 'b', '  c', 'd'] 10 1 [9, 1] [10, 1] 0 1
+"---
+
+1
+f.zzz
+7
+S ['a', 'f.zzzs', 'f.zzz', '', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+6 1
+S ['a', 'no eol', 'f.zzz', 'b', '  c', 'd'] 6 1 [3, 1] [3, 1] 0 1
+"---
+
+0
+1
+0
+S ['a', 'kj', 'x echo kj y', '	tab', 'x', 'y', 'b', '  c', 'd'] 6 1 [5, 1] [6, 1] 0 1
+"---
+
+5
+S ['a', '', 'x', 'y', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+8
+S ['a', '', 'x', 'y', 'a!b', 'a!b', 'b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+5
+prev
+2 fewer lines; before #1  0 seconds ago
+4
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+5
+5
+1 more line
+2 more lines
+8
+1 more line
+S ['a', '%', '%', 'one', '%', 'quiet', 'b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+ERR Vim(read):E16: Invalid range: 1,3r !echo rng
+
+[0, 0]
+1
+[0, 0]
+S ['', 'a!b', 'hi'] 1 1 [3, 1] [3, 1] 0 1
+"---
+
+5
+3 1
+shell returned 1
+1
+2
+S ['', ''] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+2 1
+2 fewer lines; before #1  0 seconds ago
+ERR Vim(undojoin):E790: undojoin is not allowed after undo
+4
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+1
+[0, 0]
+1
+1
+S ['', 'x printf a', '', 'b', '', ' y'] 6 2 [2, 1] [6, 1] 0 1
+"---
+
+Already at oldest change
+1 1
+S ['a', 'b', '  c', 'd', 'f.zzz', 'end'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+1 1
+1 line less; before #1  0 seconds ago
+1 more line; after #1  0 seconds ago
+S ['top', 'one', 'top', 'a', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+4 more lines
+
+0
+S ['a', 'a', '', 'b', '', 'f.zzzs', 'b', '  c', 'd', 'end', 'hi'] 3 1 [11, 1] [11, 1] 0 1
+S ['a', 'a', '', 'b', '', 'f.zzzs', 'b', '  c', 'd', 'end', 'hi'] 3 1 [11, 1] [11, 1] 0 1
+"---
+
+0
+[0, 0]
+[0, 0]
+4
+S ['', 'x', 'y', 'hi'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+shell returned 127
+1
+S ['a', 'kj', 'zsh:1: command not found: nonexistentcmd_zz', '%', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+5
+[0, 0]
+S ['a', 'b', '  c', 'd', 'end', 'quiet'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+  c
+Already at newest change
+[0, 0]
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+shell returned 127
+1
+S ['a', 'b', 'x', '  y', 'z', 'zsh:1: command not found: nonexistentcmd_zz', 'x', '  y', 'z', '  c', 'd'] 6 1 [6, 1] [6, 1] 127 1
+"---
+
+[0, 0]
+5 more lines
+0
+S ['top', '	tab', '', 'x', 'y', 'z', 'w', 'v', 'hi'] 2 2 [2, 1] [2, 1] 0 1
+"---
+
+4
+Already at oldest change
+0
+S ['a', 'b', '  c', 'f.zzz', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+Already at newest change
+0
+[0, 0]
+0
+S ['a', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+1
+3 1
+5 more lines
+v
+shell returned 1
+10
+S ['a', 'quiet', 'b', 'x', 'y', 'z', 'w', 'v', '  c', 'd'] 8 1 [9, 1] [8, 1] 1 1
+"---
+
+5
+1
+16
+S ['', '16'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+0
+4 more lines
+9 1
+S ['a', 'b', '  c', 'd', 'end', 'a', '', 'b', ''] 9 1 [6, 1] [9, 1] 0 1
+"---
+
+Already at oldest change
+4
+4
+[0, 0]
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+a
+S ['a', 'b', '  c', 'rng', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+3 1
+S ['a', 'hi', 'kj', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+Already at newest change
+5
+shell returned 3
+6
+Already at newest change
+1
+shell returned 3
+S ['a', 'b', 'b', '  c', 'd', 'end'] 6 1 [7, 1] [6, 1] 3 1
+"---
+
+S ['a', 'b', '  c', 'd'] 3 1 [1, 1] [4, 1] 0 0
+"---
+
+0
+1
+S ['a', '16', 'out', 'err', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+"---
+
+2 1
+Already at newest change
+5
+0
+7
+S ['top', 'a', 'kj', 'x', '  y', 'z', 'b', '  c', 'd'] 3 1 [1, 1] [1, 1] 0 1
+"---
+
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 21 1 [2, 1] [21, 1] 0 1
+0
+shell returned 3
+1
+[0, 0]
+S ['', '   ind'] 2 4 [2, 1] [2, 1] 0 1
+"---
+
+3 more lines
+z
+1
+S ['a', 'b', 'x', '  y', 'z', '', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+[0, 0]
+0
+7
+4 fewer lines; before #1  0 seconds ago
+0
+12
+S ['a', '%', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+5 1
+1
+S ['a', 'b', 'x', '  y', 'z', 'x', '  y', 'z', 'x', '  y', 'z', 'a!b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+1
+[0, 0]
+0
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+6
+7
+S ['a', 'f.zzz', '%', 'no eol', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+Already at oldest change
+0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+5 more lines
+[0, 0]
+end
+[0, 0]
+S ['a', 'x', 'y', 'z', 'w', 'v', 'f.zzz', 'b', '  c', 'd', 'end', 'end'] 12 1 [12, 1] [12, 1] 0 1
+"---
+
+1
+S ['a', 'hi', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+S ['a', 'hi', 'hi', 'no eol', '	tab', 'b', '  c', 'd'] 5 2 [5, 1] [5, 1] 0 1
+"---
+
+0
+[0, 0]
+f.zzz
+f.zzz
+S ['a', 'hi', 'no eol', 'f.zzz', 'f.zzz', '   ind', 'b', '  c', 'd'] 6 4 [6, 1] [6, 1] 0 1
+"---
+
+[0, 0]
+1 more line
+1
+1 more line
+16
+20 more lines
+20
+S ['a', 'b', '  c', 'd', 'a!b', '16', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'] 26 1 [7, 1] [26, 1] 0 1
+"---
+
+
+2 fewer lines; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+[0, 0]
+S ['a', 'hi', 'prev', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+5
+1 line less; before #1  0 seconds ago
+0
+2
+2
+2 fewer lines; before #2  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+[0, 0]
+4 more lines
+1
+S ['a', 'a', '', 'b', '', 'b', '  c', 'd'] 5 1 [2, 1] [5, 1] 0 1
+"---
+
+f.zzz
+6
+1 more line
+7
+S ['a', 'f.zzz', 'b', 'a!b', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+v
+6 fewer lines; before #1  0 seconds ago
+[0, 0]
+10
+shell returned 127
+5
+S ['a', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 127 1
+"---
+
+Already at newest change
+20 fewer lines; before #1  0 seconds ago
+0
+d
+S ['a', 'b', '  c', 'd'] 4 1 [2, 1] [2, 1] 0 0
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+ERR Vim(read):E34: No previous command
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+3 more lines
+0
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 5 1 [6, 1] [5, 1] 0 1
+"---
+
+0
+5 1
+S ['a', 'b', '  c', 'd', 'end', 'a!b'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+4
+2 1
+1
+S ['a', 'quiet', 'prev', '	tab', 'b', '  c', 'd'] 4 2 [4, 1] [4, 1] 0 1
+d
+S ['a', 'quiet', 'prev', '	tab', 'b', '  c', 'd'] 7 1 [4, 1] [4, 1] 0 1
+"---
+
+2 1
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+Already at oldest change
+2 1
+5
+S ['a', 'f.zzz', 'b', '  c', 'd', 'end'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+1
+1
+S ['a', 'kj', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 0
+"---
+
+1
+3 1
+S ['a', 'a
+b', 'a!b', '', 'f.zzz', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+1
+S ['a', 'a
+b', 'a!b', '', 'f.zzz', 'a', '', 'b', '', 'b', '  c', 'd'] 9 1 [6, 1] [9, 1] 0 1
+"---
+
+1
+[0, 0]
+6
+8
+1
+S ['a', 'kj', 'a!b', 'no eol', 'b', '  c', 'd', 'end'] 3 1 [8, 1] [8, 1] 0 1
+"---
+
+0
+1 1
+2 1
+kj
+S ['a', 'f.zzz', 'kj', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+2 1
+1 line less; before #1  0 seconds ago
+0
+5
+S ['a', 'a!b', 'b', '  c', 'd'] 3 1 [2, 1] [2, 1] 0 1
+"---
+
+3 1
+S ['a', 'b', '16', '', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+0
+6
+S ['a', 'f.zzz', 'b', '  c', 'd', 'end'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'rng', 'f.zzz', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+a
+ERR Vim(read):E34: No previous command
+S ['a', 'b', '  c', 'd'] 3 1 [1, 1] [4, 1] 0 0
+"---
+
+0
+S ['a', 'kj', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+1
+S ['a', 'quiet', 'f.zzzs', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4 more lines
+8 1
+%
+S ['a', 'b', '  c', 'd', 'a', '', 'b', '', '%', 'x echo % y'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+3 more lines
+z
+z
+S ['a', 'b', 'x', '  y', 'z', 'f.zzz', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+shell returned 1
+1
+S ['a', '1', 'x', '  y', 'z', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+shell returned 127
+/bin/sh: nonexistentcmd_zz: command not found
+shell returned 127
+S ['a', '/bin/sh: nonexistentcmd_zz: command not found', 'b', '/bin/sh: nonexistentcmd_zz: command not found', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 127 1
+127
+S ['a', '/bin/sh: nonexistentcmd_zz: command not found', 'b', '/bin/sh: nonexistentcmd_zz: command not found', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 127 1
+"---
+
+[1, 1]
+4 more lines
+1
+S ['a', 'hi', 'b', '  c', 'd', 'a', '', 'b', '', '	tab'] 10 2 [10, 1] [10, 1] 0 1
+"---
+
+0
+shell returned 1
+5
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 1 1
+"---
+
+ERR Vim(read):E34: No previous command
+1 1
+2
+0
+S ['a', 'd', 'end', 'hi'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+shell returned 1
+a!b
+S ['a', 'b', '  c', 'a!b', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+[0, 0]
+prev
+6
+1
+S ['a', 'prev', 'no eol', 'f.zzz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+5 1
+5
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 3 1 [3, 1] [5, 1] 0 1
+"---
+
+4
+a
+ERR Vim(read):E34: No previous command
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+1
+1
+1
+1 more line
+0
+S ['a', 'b', '  c', 'd', 'hi', 'f.zzzs', 'prev'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+5
+20 more lines
+22 1
+0
+S ['a', 'd', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'kj'] 23 1 [23, 1] [23, 1] 0 1
+"---
+
+S ['top', 'quiet', 'a', 'a!b', 'uj', 'b', '  c', 'd', 'end'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+0
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+1
+S ['a', '16', 'hi', 'kj', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+S ['a', '16', 'hi', 'kj', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+rng
+S ['a', 'b', '  c', 'rng', 'f.zzz', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+Already at oldest change
+a
+4
+4
+1
+S ['a', 'b', '  c', 'f.zzz', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+20
+[0, 0]
+S ['a', 'uj', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'kj', 'b', '  c', 'd'] 23 1 [23, 1] [23, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'rng', 'd'] 4 1 [4, 1] [4, 1] 0 1
+1 line less; before #1  0 seconds ago
+0
+2
+2
+S ['a', 'b', '  c', 'rng', 'x', 'y', 'd'] 4 1 [5, 1] [4, 1] 0 1
+"---
+
+Already at oldest change
+1 1
+7
+6 1
+S ['a', 'b', 'x', '  y', 'z', 'a!b', '  c', 'd'] 3 1 [6, 1] [6, 1] 0 1
+"---
+
+5
+6
+8
+S ['a', 'b', '  c', 'rng', 'rng', 'hi', 'a!b', 'd'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+1
+1
+[0, 0]
+3 more lines
+20 more lines
+S ['a', 'f.zzz', 'x', '  y', 'z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'f.zzz', '16', 'b', '  c', 'd'] 25 1 [6, 1] [25, 1] 0 1
+"---
+
+shell returned 3
+4
+20 more lines
+4 more lines
+31
+S ['a', 'out', 'err', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'f.zzz', 'a', '', 'b', '', 'b', '  c', 'd'] 28 1 [25, 1] [28, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+a
+5
+2 1
+shell returned 1
+[0, 0]
+S ['a', 'f.zzzs', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 1 1
+"---
+
+3 1
+2 fewer lines; before #1  0 seconds ago
+8
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+shell returned 3
+1
+[0, 0]
+[0, 0]
+1 1
+S ['', 'one', 'x', 'y', 'z', 'w', 'v'] 7 1 [2, 1] [7, 1] 0 1
+"---
+
+1 1
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+5 more lines
+0
+S ['a', 'a!b', 'x', 'y', 'z', 'w', 'v', 'f.zzzs', 'b', '  c', 'd'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+0
+ERR Vim(read):E34: No previous command
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+6 1
+1
+10
+S ['a', 'a!b', 'b', 'rng', 'x', 'y', 'z', 'w', 'v', 'f.zzz', '  c', 'd', 'end', 'out', 'err'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+0
+1
+hi
+1
+S ['a', '%', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+5
+1
+S ['a', 'no eol', 'a!b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+4
+2 1
+6
+2 fewer lines; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+20 more lines
+22 1
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'no eol', 'b', '  c', 'd'] 22 1 [22, 1] [22, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+5
+S ['a', 'x', 'y', 'z', 'w', 'v', '   ind', 'b', '  c', 'd'] 7 4 [7, 1] [7, 1] 0 1
+S ['a', 'x', 'y', 'z', 'w', 'v', '   ind', 'b', '  c', 'd'] 7 4 [7, 1] [7, 1] 0 1
+"---
+
+0
+4
+6
+S ['a', 'b', '  c', 'd', '   ind', ''] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+0
+1
+S ['a', 'quiet', 'f.zzz', 'no eol', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+hi
+S ['a', 'hi', 'a!b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4
+S ['a', 'b', '  c', 'd', 'f.zzz', 'quiet'] 6 1 [6, 1] [6, 1] 0 1
+S ['a', 'b', '  c', 'd', 'f.zzz', 'quiet', 'out', 'err'] 8 1 [7, 1] [8, 1] 0 1
+S ['a', 'b', '  c', 'd', 'f.zzz', 'quiet', 'out', 'err', 'x echo out', 'err y'] 10 1 [9, 1] [10, 1] 0 1
+"---
+
+0
+ERR Vim(read):E34: No previous command
+1 1
+  c
+0
+0
+S ['a', 'b', '  c', 'd'] 3 1 [1, 1] [4, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 3 1 [1, 1] [4, 1] 0 0
+1
+S ['a', 'b', '  c', 'uj', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+1
+6
+S ['a', '	tab', 'b', '', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+4 more lines
+8
+S ['a', 'a', '', 'b', '', 'b', '  c', 'd'] 5 1 [2, 1] [5, 1] 0 1
+"---
+
+shell returned 1
+5 more lines
+9
+S ['a', 'x', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 6 1 [2, 1] [6, 1] 0 1
+"---
+
+2 1
+2 fewer lines; before #1  0 seconds ago
+2
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+shell returned 127
+2 1
+1 line less; before #1  0 seconds ago
+1 1
+2 1
+shell returned 3
+S ['a', 'x nonexistentcmd_zz y', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 3 1
+10
+S ['a', 'x nonexistentcmd_zz y', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+2 1
+1
+S ['a', 'b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+4 more lines
+S ['a', 'no eol', 'a', '', 'b', '', 'b', '  c', 'd'] 6 1 [3, 1] [6, 1] 0 1
+4 more lines
+1
+S ['a', 'no eol', 'a', '', 'b', '', 'a', '', 'b', '', 'b', '  c', 'd'] 10 1 [7, 1] [10, 1] 0 1
+"---
+
+0
+0
+Already at oldest change
+4
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+shell returned 1
+5
+Already at newest change
+1
+S ['a', 'd'] 2 1 [2, 1] [2, 1] 1 1
+"---
+
+Already at newest change
+S ['a', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+shell returned 3
+a
+Already at newest change
+1 1
+1
+S ['a', 'b', '  c', '16', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+3 more lines
+[0, 0]
+S ['a', 'b', 'x', '  y', 'z', 'hi', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 0
+"---
+
+ERR Vim(read):E34: No previous command
+20 more lines
+0
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'f.zzz', 'x echo f.zzz y', '	tab', 'b', '  c', 'd'] 24 2 [24, 1] [24, 1] 0 1
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'f.zzz', 'x echo f.zzz y', '	tab', 'b', '  c', 'd'] 24 2 [24, 1] [24, 1] 0 1
+"---
+
+1
+[0, 0]
+S ['a', 'a
+b', 'b', '  c', 'd', 'end', 'a
+b'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+3 more lines
+[0, 0]
+S ['a', 'b', 'x', '  y', 'z', 'f.zzzs', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+1
+S ['a', '  c', 'd'] 2 3 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+5
+hi
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+1
+6
+S ['a', 'kj', 'prev', 'b', '  c', 'd', 'end'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+[0, 0]
+3 more lines
+5 1
+S ['a', 'f.zzzs', 'x', '  y', 'z', '   ind', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+5
+6
+2 fewer lines; before #1  0 seconds ago
+10
+2
+S ['top', 'a!b', 'a', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+2 1
+5
+f.zzzs
+S ['a', 'f.zzz', 'f.zzzs', 'b', '  c', 'd', 'end'] 7 1 [7, 1] [7, 1] 0 1
+S ['a', 'f.zzz', 'f.zzzs', 'b', '  c', 'd', 'end'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+1 1
+shell returned 3
+a
+1 1
+1 more line
+S ['a', 'uj', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd', 'end', 'one', 'end'] 7 1 [6, 1] [7, 1] 0 1
+"---
+
+6
+S ['a', '	tab', 'hi', 'out', 'err', 'quiet', 'b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+5
+[0, 0]
+7
+S ['a', 'kj', 'a
+b', 'rng', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+6
+1
+S ['a', '   ind', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+f.zzz
+0
+a!b
+9
+S ['a', 'f.zzz', 'f.zzzs', 'a!b', '	tab', 'quiet', 'b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+1
+5
+0
+Error in {file}:
+line   24:
+E16: Invalid range: 2,3d
+2 1
+S ['', 'hi'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+8
+1
+S ['a', 'f.zzz', 'out', 'err', 'hi', 'hi', 'b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+S ['a', 'hi', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+S ['a', 'hi', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+Already at oldest change
+0
+S ['a', 'x', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 6 1 [2, 1] [6, 1] 0 1
+"---
+
+4 1
+[0, 0]
+0
+2 more lines
+S ['a', 'b', '  c', 'rng', '   ind', 'out', 'err', 'd'] 7 1 [6, 1] [7, 1] 0 1
+"---
+
+1
+5
+S ['a', 'b', '  c', 'd', 'end', 'a
+b'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+1 1
+ERR Vim(read):E34: No previous command
+4
+2 1
+1
+6
+S ['a', 'hi', 'b', 'a!b', 'hi', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+[0, 0]
+S ['a', 'uj', 'quiet', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+5
+S ['a', '   ind', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 22 1 [3, 1] [22, 1] 0 1
+1
+7
+S ['a', '   ind', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'uj', 'b', '  c', 'd'] 23 1 [23, 1] [23, 1] 0 1
+"---
+
+0
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+ERR Vim(read):E34: No previous command
+no eol
+S ['a', 'no eol', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+Already at newest change
+5
+6
+9
+5 1
+S ['a', '', 'x', '  y', 'z', '   ind', 'b', '  c', 'd'] 1 1 [3, 1] [5, 1] 0 1
+"---
+
+1
+S ['a', 'kj', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+%
+S ['a', 'kj', '%', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+20 more lines
+1
+S ['a', 'b', '  c', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'd'] 3 1 [4, 1] [23, 1] 0 1
+S ['a', 'b', '  c', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'd'] 3 1 [4, 1] [23, 1] 0 1
+"---
+
+shell returned 3
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 3 1
+shell returned 1
+a
+shell returned 1
+7
+3 more lines
+S ['a', 'b', 'x', '  y', 'z', 'a!b', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+1
+7
+8
+4 more lines
+12
+5 more lines
+0
+S ['a', 'prev', 'prev', 'f.zzz', 'b', '  c', 'd', 'end', 'a', '', 'b', '', 'x printf a', '', 'b', '', ' y'] 17 2 [13, 1] [17, 1] 0 1
+"---
+
+1
+f.zzz
+f.zzz
+1
+S ['a', '  c', 'f.zzz', 'f.zzz', 'kj', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+0
+1
+S ['a', 'b', '  c', 'd', 'f.zzzs', 'a
+b', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'] 26 1 [7, 1] [26, 1] 0 1
+"---
+
+1
+4 more lines
+9
+S ['a', 'prev', 'a', '', 'b', '', 'b', '  c', 'd'] 3 1 [3, 1] [6, 1] 0 1
+S ['a', 'prev', 'a', '', 'b', '', 'b', '  c', 'd'] 3 1 [3, 1] [6, 1] 0 1
+"---
+
+hi
+S ['a', 'hi', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+S ['a', '1', '2', 'rng', 'f.zzz', '	tab', '   ind', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 7 4 [7, 1] [7, 1] 0 1
+"---
+
+Already at newest change
+a
+1
+[0, 0]
+S ['a', 'x', 'y', 'a!b', 'hi', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+S ['a', 'x', 'y', 'a!b', 'hi', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+shell returned 1
+5
+shell returned 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 1 1
+"---
+
+20 more lines
+25
+6
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'kj', 'b', '  c', 'd'] 22 1 [22, 1] [22, 1] 0 1
+"---
+
+[0, 0]
+1
+S ['a', 'f.zzz', 'b', 'rng', 'prev', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+4
+1
+S ['a', 'b', '  c', 'd', 'x', 'y', 'z', 'w', 'v', 'a
+b', 'quiet'] 11 1 [11, 1] [11, 1] 0 1
+"---
+
+4 more lines
+8
+S ['a', 'a', '', 'b', '', 'b', '  c', 'd'] 5 1 [2, 1] [5, 1] 0 1
+"---
+
+1
+a!b
+0
+8
+S ['a', 'd', 'a!b', 'hi', 'f.zzz'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+Already at newest change
+1 1
+[0, 0]
+a!b
+1
+3 4
+S ['a', 'a!b', '   ind', 'b', '  c', 'd'] 3 4 [3, 1] [3, 1] 0 1
+"---
+
+6
+1
+0
+S ['a', 'a
+b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+1
+S ['a', 'x', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 6 1 [7, 1] [6, 1] 0 1
+"---
+
+1
+4 more lines
+0
+11
+[0, 0]
+S ['a', 'quiet', 'a', '', 'b', '', 'hi', 'f.zzzs', 'f.zzz', 'b', '  c', 'd'] 9 1 [9, 1] [9, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+4
+5
+0
+S ['a', 'a
+b', 'x', '  y', 'z', 'uj', 'hi', 'b', '  c', 'd'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+a
+1
+1
+1
+S ['top', 'a', '', 'b', '', 'a', 'b', '  c', 'd'] 1 1 [2, 1] [5, 1] 0 1
+"---
+
+shell returned 3
+4
+no eol
+3 1
+1 1
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+7
+S ['a', 'a!b', 'f.zzz', 'prev', 'b', '  c', 'd'] 7 1 [4, 1] [4, 1] 0 1
+"---
+
+[0, 0]
+f.zzz
+1
+6
+S ['a', 'f.zzz', 'f.zzzs', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+S ['a', 'f.zzzs', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+5 more lines
+S ['a', 'f.zzzs', 'f.zzz', 'x', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 8 1 [4, 1] [8, 1] 0 1
+"---
+
+6 1
+[0, 0]
+0
+S ['a', 'b', '  c', 'd', '	tab', 'f.zzz', 'kj'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+a!b
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+3 more lines
+[0, 0]
+shell returned 127
+S ['a', 'a!b', 'x', '  y', 'z', 'zsh:1: command not found: nonexistentcmd_zz', 'f.zzz', 'b', '  c', 'd'] 10 1 [6, 1] [6, 1] 127 1
+"---
+
+shell returned 1
+20 more lines
+20 more lines
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'hi', 'b', '  c', 'd'] 42 1 [42, 1] [42, 1] 0 1
+"---
+
+shell returned 1
+a
+shell returned 127
+[0, 0]
+1 line less; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 127 0
+0
+S ['a', 'f.zzz', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 1
+"---
+
+Already at oldest change
+a
+Already at oldest change
+[0, 0]
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+Already at oldest change
+a
+0
+S ['a', 'no eol', 'a
+b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+6
+1
+S ['a', 'b', 'a!b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+3 more lines
+0
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 3 1 [3, 1] [5, 1] 0 1
+"---
+
+0
+[0, 0]
+1
+S ['a', 'no eol', 'hi', 'a!b', 'kj', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+shell returned 1
+1 1
+3 1
+1
+7 1
+8 1
+S ['a', 'x', 'y', 'f.zzz', 'b', '  c', 'd', 'no eol'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+Already at oldest change
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+1
+0
+shell returned 127
+7
+S ['a', 'x', 'y', 'z', 'w', 'v', 'uj', 'b', '  c', 'd', 'zsh:1: command not found: nonexistentcmd_zz'] 11 1 [11, 1] [11, 1] 127 1
+"---
+
+4
+5
+S ['a', '', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+0
+S ['a', 'b', '  c', '   ind', 'd'] 4 4 [4, 1] [4, 1] 0 1
+S ['a', 'b', '  c', '   ind', 'd'] 4 4 [4, 1] [4, 1] 0 1
+"---
+
+d
+5
+0
+1 line less; before #1  0 seconds ago
+[0, 0]
+S ['a', 'b', '  c', 'd', 'a
+b'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+0
+S ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'] 21 1 [2, 1] [21, 1] 0 1
+"---
+
+3 1
+4 1
+4 1
+S ['a', 'a!b', 'b', 'rng', 'f.zzz', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+4 more lines
+8
+S ['a', 'a', '', 'b', '', 'b', '  c', 'd'] 5 1 [2, 1] [5, 1] 0 1
+"---
+
+[0, 0]
+shell returned 1
+shell returned 1
+7
+shell returned 1
+1
+S ['a', 'b', '  c', 'd', 'f.zzz'] 5 1 [6, 1] [5, 1] 1 1
+"---
+
+[0, 0]
+no eol
+1
+8
+3 1
+S ['top', 'x', 'y', 'a', 'f.zzz', 'no eol', 'hi', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+[0, 0]
+shell returned 3
+1
+S ['a', '%', 'hi', 'kj', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+5 1
+S ['a', '%', 'hi', 'kj', 'kj', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+S ['a', 'a
+b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+4
+0
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+1
+1
+S ['a', 'f.zzz', 'b', '  c', 'd', 'a
+b', 'f.zzz'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+1
+shell returned 1
+shell returned 3
+S ['a', '16', 'b', 'rng', 'f.zzz', 'hi', '  c', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+0
+1
+b
+6
+S ['a', 'hi', 'b', 'a', '', 'b', '', '  c', 'd'] 7 1 [4, 1] [7, 1] 0 1
+"---
+
+[0, 0]
+S ['a', 'f.zzz', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+shell returned 3
+1
+d
+6
+S ['a', '%', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+end
+S ['a', 'b', '  c', 'rng', 'd', 'end', 'end'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+4
+0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+shell returned 3
+5
+shell returned 1
+S ['a', 'f.zzz', '	tab', 'b', '  c', 'd'] 3 2 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'a!b', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+6
+S ['a', 'f.zzz', '%', 'x', 'y', 'b', '  c', 'd'] 5 1 [4, 1] [5, 1] 0 1
+"---
+
+1 1
+[0, 0]
+shell returned 1
+7
+S ['a', 'f.zzz', '%', 'b', '  c', 'd'] 3 1 [4, 1] [3, 1] 1 1
+"---
+
+ERR Vim(read):E34: No previous command
+1 1
+shell returned 1
+[0, 0]
+1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 0 1
+"---
+
+2
+0
+4
+5 2
+[0, 0]
+S ['', '   ind', 'one', '   ind', '	tab', 'no eol'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+prev
+0
+[0, 0]
+3 more lines
+z
+10 1
+S ['a', 'prev', 'x', '  y', 'z', '16', '', 'b', '  c', 'd'] 1 1 [3, 1] [5, 1] 0 1
+"---
+
+1
+
+2
+shell returned 127
+3
+S ['', 'hi', 'zsh:1: command not found: nonexistentcmd_zz', 'x', 'y'] 5 1 [4, 1] [5, 1] 0 1
+"---
+
+5
+%
+[0, 0]
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+4 more lines
+5
+shell returned 3
+4 more lines
+shell returned 3
+13
+1
+S ['a', 'a', '', 'b', '', 'prev', 'a', '', 'b', '', '   ind', 'b', '  c', 'd'] 11 4 [11, 1] [11, 1] 0 1
+"---
+
+shell returned 3
+S ['a', 'f.zzzs', 'hi', 'b', '  c', 'd'] 3 1 [4, 1] [3, 1] 3 1
+"---
+
+5
+0
+S ['a', 'uj', '', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+S ['a', 'no eol', 'no eol', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4
+a
+1
+S ['a', 'b', '  c', 'd', 'end'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+shell returned 1
+4
+6
+Already at newest change
+end
+7
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd', 'end'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+0
+1 more line
+5
+1 more line
+6
+S ['a', 'a
+b', 'b', '  c', 'd', 'end'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+2 fewer lines; before #1  0 seconds ago
+1 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+1
+1
+2 fewer lines; before #1  0 seconds ago
+0
+S ['a', 'prev', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+[0, 0]
+4 1
+S ['a', 'kj', 'x', 'y', 'a!b', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+4 more lines
+[0, 0]
+4 more lines
+[0, 0]
+shell returned 1
+0
+S ['a', 'a', '', 'b', '', 'a', '', 'b', '', 'f.zzz', 'b', '  c', 'd'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+Already at oldest change
+[0, 0]
+[0, 0]
+ERR Vim(read):E499: Empty file name for '%' or '#', only works with ":p:h": r !printf '%s\n' 1 2 3 4 5 6
+ERR Vim(read):E499: Empty file name for '%' or '#', only works with ":p:h": r !echo %
+3
+S ['', 'a!b'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+0
+a
+Already at newest change
+S ['a', 'a!b', 'no eol', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+[0, 0]
+S ['a', 'a!b', 'no eol', 'b', '  c', 'd'] 6 1 [2, 1] [2, 1] 0 1
+"---
+
+4
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+[0, 0]
+6
+S [''] 1 1 [0, 0] [0, 0] 0 0
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+S ['a', 'uj', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+0
+7
+S ['a', 'uj', 'hi', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 23 1 [4, 1] [23, 1] 0 1
+"---
+
+0
+5
+1
+8 1
+S ['a', 'uj', 'out', 'err', 'f.zzz', 'b', '  c', 'd'] 8 1 [5, 1] [5, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 0
+"---
+
+20 more lines
+shell returned 3
+20
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 21 1 [22, 1] [21, 1] 3 1
+"---
+
+5
+Already at newest change
+5
+prev
+prev
+S ['a', 'prev', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+Already at oldest change
+ERR Vim(read):E34: No previous command
+[0, 0]
+ERR Vim(read):E34: No previous command
+quiet
+S ['a', 'quiet', '', 'x', 'y', 'b', '  c', 'd'] 5 1 [4, 1] [5, 1] 0 1
+"---
+
+5
+S ['a', '   ind', 'x', 'y', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+S ['a', '   ind', 'x', 'y', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+"---
+
+0
+shell returned 1
+5
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 1 1
+"---
+
+[0, 0]
+6
+S ['a', 'out', 'err', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+f.zzz
+Already at newest change
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+S ['a', 'b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+1 more line
+0
+Already at newest change
+3 1
+4 more lines
+S ['a', 'b', '16', 'a', '', 'b', '', 'b', '  c', 'd'] 7 1 [4, 1] [7, 1] 0 1
+"---
+
+0
+4
+4 more lines
+8
+S ['a', 'a', '', 'hi', 'b', '', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+Already at oldest change
+2 1
+1
+[0, 0]
+S ['top', 'a', '%', 'b', '  c', 'd'] 6 1 [1, 1] [1, 1] 0 1
+"---
+
+[0, 0]
+S ['a', 'b', '  c', 'rng', 'a
+b', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+1
+[0, 0]
+S ['a', 'b', '  c', 'd', 'end', 'prev'] 6 1 [6, 1] [6, 1] 0 1
+S ['a', 'b', '  c', 'd', 'end', 'prev'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+Already at oldest change
+4
+S ['a', 'f.zzzs', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+S ['a', 'f.zzzs', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 0 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 0 1
+hi
+[2, 1]
+1
+S ['a', 'hi', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+shell returned 1
+shell returned 1
+7
+0
+S ['a', 'out', 'err', 'a!b', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+Already at oldest change
+4
+0
+ERR Vim(read):E34: No previous command
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+shell returned 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 1 1
+1
+6
+shell returned 127
+S ['a', 'a!b', 'a
+b', '', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 127 1
+"---
+
+Already at oldest change
+0
+5
+6
+S ['a', '	tab', 'f.zzz', 'b', '  c', 'd'] 6 1 [3, 1] [3, 1] 0 1
+7
+S ['a', '	tab', 'f.zzz', 'b', '  c', 'd', 'hi'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+4
+shell returned 1
+a
+shell returned 1
+	tab
+S ['a', '	tab', '16', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+1
+1
+S ['a', '%', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+S ['a', 'kj', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+shell returned 1
+[0, 0]
+2 fewer lines; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+5 more lines
+1
+S ['a', 'x', 'y', 'z', 'w', 'v', 'a
+b', 'quiet', 'b', '  c', 'd'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+5
+shell returned 127
+1 more line
+3 1
+1 more line
+hi
+S ['a', '   ind', '/bin/sh: nonexistentcmd_zz: command not found', 'hi', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+2
+ERR Vim(read):E16: Invalid range: 1,3r !echo rng
+1
+uj
+shell returned 1
+1
+S ['a', 'uj', 'd'] 2 1 [3, 1] [2, 1] 1 1
+"---
+
+shell returned 3
+1
+S ['a', 'b', '  c', 'd', 'end', '	tab'] 6 2 [7, 1] [6, 1] 0 1
+"---
+
+5
+6
+S ['a', 'b', '	tab', 'a!b', 'b', '  c', 'd'] 3 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+
+S ['a', '  c', 'no eol', '', 'kj', 'd'] 5 1 [5, 1] [5, 1] 0 1
+S ['a', '  c', 'no eol', '', 'kj', 'd'] 5 1 [6, 1] [5, 1] 0 1
+"---
+
+5
+S ['a', 'd', 'kj'] 3 1 [3, 1] [3, 1] 0 1
+[0, 0]
+S ['a', 'd', 'kj'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+4
+5 more lines
+S ['a', 'x', 'y', 'z', 'w', 'v', '%', 'one', '%', '16', 'b', '  c', 'd'] 10 1 [10, 1] [10, 1] 0 1
+S ['a', 'x', 'y', 'z', 'w', 'v', '%', 'one', '%', '16', 'b', '  c', 'd'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+[0, 0]
+shell returned 3
+0
+S ['a', 'kj', 'kj', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+a
+f.zzz
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'f.zzzs', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+1
+quiet
+S ['a', 'f.zzz', 'b', 'f.zzz', 'quiet', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+0
+shell returned 3
+[1, 1]
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 3 1
+"---
+
+2 1
+4 1
+S ['a', 'hi', 'b', 'rng', 'no eol', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+0
+Already at oldest change
+S ['a', 'b', '  c', 'd'] 3 1 [1, 1] [4, 1] 0 0
+4 1
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+S ['a', '%', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+3 1
+1
+S ['a', '%', 'x echo % y', 'a!b', 'b', '  c', 'd'] 7 1 [4, 1] [4, 1] 0 1
+"---
+
+Already at oldest change
+4
+1
+1
+1
+S ['a', '	tab', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 0
+"---
+
+Already at newest change
+5
+S ['a', 'prev', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+end
+6 1
+S ['a', 'b', '  c', 'd', 'end', 'x echo end y', 'b', 'a!b'] 8 1 [8, 1] [8, 1] 0 1
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+ERR Vim(read):E34: No previous command
+S ['a', '%', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+1
+1
+%
+S ['a', '%', 'b', 'one', '%', '  c', 'd'] 5 1 [4, 1] [5, 1] 0 1
+"---
+
+Already at oldest change
+4
+5
+0
+S ['a', '16', 'a!b', 'kj', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+[0, 0]
+S ['a', 'a
+b', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+S ['a', 'a
+b', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+4 more lines
+5
+9 1
+S ['a', 'a', '', 'b', '', 'a!b', 'kj', 'one', 'kj', 'b', '  c', 'd'] 9 1 [8, 1] [9, 1] 0 1
+"---
+
+shell returned 3
+0
+16
+2 fewer lines; before #1  0 seconds ago
+a
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+0
+0
+S ['', 'a
+b'] 2 1 [2, 1] [2, 1] 0 1
+S ['', 'a
+b'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5 more lines
+4 more lines
+[0, 0]
+S ['a', 'x', 'y', 'z', 'w', 'v', 'f.zzzs', 'hi', 'a', '', 'b', '', 'b', '  c', 'd'] 12 1 [9, 1] [12, 1] 0 1
+"---
+
+S ['a', 'no eol', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+6
+S ['a', 'no eol', 'kj', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+5
+shell returned 3
+S ['a', 'hi', 'hi', 'b', '  c', 'd'] 3 1 [4, 1] [3, 1] 3 1
+"---
+
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+[0, 0]
+ERR Vim(read):E16: Invalid range: 2r !printf 'x\n  y\nz'
+0
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+Already at newest change
+5
+S ['a', '%', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+Already at newest change
+f.zzz
+1
+S ['a', 'b', 'f.zzz', '%', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'a
+b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+8
+S ['a', 'a
+b', 'uj', '16', 'uj', 'b', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+2 1
+6
+S ['a', '16', 'b', '  c', 'd', 'end'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+2 1
+20 more lines
+0
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+[0, 0]
+1 more line
+S ['a', 'b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+shell returned 127
+6
+shell returned 127
+zsh:1: command not found: nonexistentcmd_zz
+1
+3 fewer lines; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 127 0
+"---
+
+[1, 1]
+5
+shell returned 127
+S ['a', 'a!b', 'b', '  c', 'd', 'zsh:1: command not found: nonexistentcmd_zz'] 6 1 [6, 1] [6, 1] 127 1
+"---
+
+Already at oldest change
+0
+Already at oldest change
+1 1
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+S ['a', '%', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+20 more lines
+22 1
+f.zzz
+3 more lines
+5 1
+S ['a', '%', 'x', '  y', 'z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'f.zzz', 'x', 'y', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+Already at oldest change
+S ['a', 'kj', 'b', '  c', 'd', 'b'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+4
+5 more lines
+1
+7
+S ['a', 'b', '  c', 'd', 'x', 'y', 'z', 'w', 'v', 'hi', 'hi'] 11 1 [11, 1] [11, 1] 0 1
+"---
+
+S ['a', 'a
+b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+shell returned 1
+6
+4 more lines
+9 1
+10 1
+S ['a', 'a
+b', 'a', '', 'b', '', 'b', '  c', 'd', 'a
+b', 'hi'] 11 1 [11, 1] [11, 1] 0 1
+"---
+
+3 1
+1
+shell returned 3
+1
+shell returned 3
+S ['a', 'one', 'b', '  c', 'a
+b', 'd'] 2 1 [3, 1] [2, 1] 0 1
+"---
+
+S ['a', '16', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+S ['a', '16', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+4
+1
+S ['a', 'b', '  c', 'rng', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+4
+3 more lines
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 5 1 [6, 1] [5, 1] 0 1
+"---
+
+5
+20 more lines
+8
+S ['a', '', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '16', 'hi', 'b', '  c', 'd'] 24 1 [24, 1] [24, 1] 0 1
+"---
+
+5
+shell returned 3
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 3 1
+"---
+
+0
+shell returned 127
+5
+2 fewer lines; before #1  0 seconds ago
+a
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+0
+S ['a', 'f.zzz', 'f.zzz', '%', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'out', 'err', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+3 1
+7 1
+S ['a', '	tab', 'f.zzz', 'one', 'f.zzz', 'one', 'f.zzz', 'b', '  c', 'd'] 7 1 [6, 1] [7, 1] 0 1
+"---
+
+6
+Already at newest change
+[0, 0]
+[0, 0]
+S ['a', 'a
+b', 'a!b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+1 1
+4 more lines
+S ['top', 'a', '', 'b', '', 'a', 'f.zzz', 'b', '  c', 'd'] 5 1 [2, 1] [5, 1] 0 1
+"---
+
+6
+1
+S ['a', 'b', 'x', '  y', 'z', 'x', '  y', 'z', '  c', 'd'] 3 1 [6, 1] [8, 1] 0 1
+"---
+
+7
+S ['a', 'hi', 'b', 'rng', 'f.zzzs', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+Already at newest change
+S ['a', 'hi', 'b', 'rng', 'f.zzzs', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 0
+"---
+
+1
+S ['a', '16', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+2 1
+1
+20 more lines
+7
+23 1
+20 more lines
+46
+S ['a', 'prev', 'f.zzz', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 43 1 [24, 1] [43, 1] 0 1
+"---
+
+S ['a', '   ind', 'b', '  c', 'd'] 2 4 [2, 1] [2, 1] 0 1
+7
+8
+1
+S ['a', '   ind', '', 'rng', 'b', 'a!b', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+3 1
+shell returned 127
+7
+S ['a', 'f.zzz', 'f.zzz', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 127 1
+"---
+
+1 more line
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1 1
+1
+S ['a', 'f.zzz', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+5
+shell returned 3
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 3 1
+"---
+
+[0, 0]
+S ['a', 'out', 'err', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+5
+[0, 0]
+0
+5 more lines
+S ['a', 'd', 'x', 'y', 'z', 'w', 'v', 'end', 'end'] 7 1 [3, 1] [7, 1] 0 1
+"---
+
+5
+
+15
+S ['a', 'kj', 'hi', 'a', '', 'b', '', 'x printf a', '', 'b', '', ' y', 'b', '  c', 'd'] 15 1 [8, 1] [12, 1] 0 1
+"---
+
+2
+4
+S ['', 'a', '', 'b', '', 'uj'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 3 1 [1, 1] [4, 1] 0 0
+4 1
+[0, 0]
+S ['a', 'b', '  c', 'hi', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+[0, 0]
+shell returned 1
+6 1
+S ['a', 'no eol', 'no eol', 'b', 'tr: extra operand ‘y’', 'Try ''tr --help'' for more information.', 'b', '  c', 'd'] 6 1 [5, 1] [6, 1] 1 1
+"---
+
+[0, 0]
+5
+2 fewer lines; before #1  0 seconds ago
+S [''] 1 1 [1, 1] [1, 1] 0 0
+"---
+
+a
+5
+5 more lines
+v
+S ['a', 'f.zzz', 'x', 'y', 'z', 'w', 'v', '', 'b', '  c', 'd'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+[0, 0]
+S ['a', 'f.zzz', 'x echo f.zzz y', 'kj', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+4
+5 more lines
+S ['a', 'b', '  c', 'x', 'y', 'z', 'w', 'v', 'd'] 9 1 [4, 1] [8, 1] 0 1
+"---
+
+S ['a', 'uj', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+S ['a', 'uj', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4
+1
+   ind
+[0, 0]
+S ['a', '   ind', 'b', '   ind', '   ind', 'x printf    ind', ' y', '  c', 'd'] 7 2 [6, 1] [7, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+S ['a', 'b', '  c', 'rng', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1 1
+[0, 0]
+S ['', 'quiet'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+3 1
+S ['a', 'f.zzzs', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+[0, 0]
+shell returned 3
+3
+S ['a', '	tab', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+shell returned 1
+[0, 0]
+S ['a', 'b', '  c', 'd'] 4 1 [2, 1] [1, 1] 1 1
+1
+   ind
+6 1
+y
+S ['a', 'b', '  c', 'd', '   ind', 'prev', 'x', 'y'] 8 1 [7, 1] [8, 1] 0 1
+"---
+
+S ['a', 'hi', 'b', 'a!b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+7
+S ['a', 'hi', 'b', 'a!b', 'hi', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+1
+5
+S ['a', 'f.zzz', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 1
+"---
+
+x echo prev y
+1
+4 more lines
+0
+S ['a', 'prev', 'x echo prev y', 'a', '', 'b', '', 'b', '  c', 'd'] 1 1 [4, 1] [7, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+[0, 0]
+5 more lines
+9
+6 1
+S ['a', 'x', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 6 1 [2, 1] [6, 1] 0 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+0
+10
+S ['a', 'b', '  c', 'd', 'end'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+1
+shell returned 1
+S ['a', 'prev', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 1 1
+20 more lines
+[0, 0]
+S ['a', 'prev', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '   ind', 'b', '  c', 'd'] 23 4 [23, 1] [23, 1] 0 1
+"---
+
+shell returned 127
+S ['a', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 127 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+[1, 1]
+0
+shell returned 127
+zsh:1: command not found: nonexistentcmd_zz
+S ['a', 'b', '  c', 'd', 'zsh:1: command not found: nonexistentcmd_zz'] 5 1 [5, 1] [5, 1] 127 1
+"---
+
+0
+shell returned 3
+1
+shell returned 3
+S ['a', '%', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 3 0
+2 1
+S ['a', '%', 'b', '  c', 'd'] 2 1 [3, 1] [2, 1] 3 0
+"---
+
+shell returned 3
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 3 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 3 1
+"---
+
+0
+1
+S ['a', 'a', '', 'b', '', 'a', '', 'b', '', 'kj', 'b', '  c', 'd'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+shell returned 1
+1 1
+1
+quiet
+S ['a', 'quiet', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+S ['a', 'x', 'y', 'z', 'w', 'v', 'f.zzzs', 'b', '  c', 'd'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+5
+1 1
+Already at newest change
+2 1
+S ['top', 'f.zzzs', 'a', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+z
+1
+2 fewer lines; before #1  0 seconds ago
+
+S ['', 'hi'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+1 1
+shell returned 3
+a
+Error in {file}:
+line   22:
+E16: Invalid range: 2,3d
+[0, 0]
+S ['a', 'x exit 3 y', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+7
+23 fewer lines; before #1  0 seconds ago
+1 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+2 1
+0
+S ['a', '%', 'no eol', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+1 1
+1 more line
+hi
+1 more line
+[0, 0]
+1 more line
+0
+S ['a', 'hi', 'b', 'rng', 'f.zzz', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+0
+S ['a', 'b', '  c', 'hi', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 3 3 [4, 1] [3, 1] 0 1
+"---
+
+Already at oldest change
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+0
+1
+S ['a', 'prev', 'b', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+shell returned 1
+1
+1 1
+1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 1 1
+"---
+
+1
+3 1
+0
+S ['a', 'x', 'y', 'a!b', 'z', 'w', 'v', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+0
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+10
+[0, 0]
+0
+2
+S ['', 'hi'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+hi
+20 more lines
+0
+7
+20
+S ['a', 'kj', 'hi', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 23 1 [4, 1] [23, 1] 0 0
+"---
+
+4
+0
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 0 1
+"---
+
+d
+S ['a', 'd', 'prev'] 3 1 [3, 1] [3, 1] 0 1
+S ['a', 'd', 'prev'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+6
+[0, 0]
+hi
+S ['a', '%', '   ind', 'hi', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+0
+[0, 0]
+3 more lines
+S ['top', 'a', 'x', '  y', 'z', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+S ['top', 'a', 'x', '  y', 'z', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+3 more lines
+7
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+0
+20 more lines
+S ['a', '%', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 22 1 [3, 1] [22, 1] 0 1
+"---
+
+20 more lines
+20
+S ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'] 21 1 [2, 1] [21, 1] 0 1
+"---
+
+Already at oldest change
+4
+3 1
+3 1
+S ['a', 'x', 'y', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+"---
+
+0
+a!b
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+4 1
+1
+shell returned 1
+S ['a', 'b', 'x', 'rng', '', 'rng', '  y', 'z', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+[0, 0]
+[0, 0]
+1
+S ['top', 'f.zzz', 'uj', 'a', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+shell returned 127
+Already at newest change
+5
+[0, 0]
+5
+S ['a', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 5 1 [2, 1] [2, 1] 127 1
+"---
+
+hi
+2 fewer lines; before #1  0 seconds ago
+0
+S ['a', '16', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+shell returned 127
+5
+1
+S ['a', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 127 1
+"---
+
+ERR Vim(read):E34: No previous command
+5
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 0 1
+"---
+
+[0, 0]
+6
+7
+S ['a', 'f.zzz', 'kj', 'x', 'y', '   ind', 'b', '  c', 'd'] 6 4 [6, 1] [6, 1] 0 1
+"---
+
+5 more lines
+6 1
+3 more lines
+1
+20 more lines
+S ['a', 'x', 'x', '  y', 'z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 25 1 [6, 1] [25, 1] 0 1
+"---
+
+[0, 0]
+[0, 0]
+S ['a', 'b', '  c', 'd', 'end', 'quiet', 'b'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+6
+shell returned 1
+6
+S ['a', 'a!b', 'no eol', 'b', '  c', 'd'] 3 1 [4, 1] [3, 1] 1 1
+"---
+
+2 1
+7
+Already at newest change
+1
+S ['a', '16', 'a', '', 'b', '', 'a!b', 'b', '  c', 'd'] 7 1 [7, 1] [7, 1] 0 1
+"---
+
+6
+S ['a', 'b', '  c', 'd', 'end', '   ind'] 6 4 [6, 1] [6, 1] 0 1
+"---
+
+S ['a', '	tab', '	tab', 'b', '  c', 'd'] 3 2 [3, 1] [3, 1] 0 1
+"---
+
+[0, 0]
+1 line less; before #1  0 seconds ago
+0
+[0, 0]
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+
+[1, 1]
+S ['top', '', 'end'] 1 1 [1, 1] [1, 1] 0 1
+
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+
+[0, 0]
+shell returned 1
+1
+S ['', 'prev'] 2 1 [3, 1] [2, 1] 1 1
+"---
+
+1
+6
+S ['a', 'd', '	tab', 'hi', '%'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+2 1
+1
+S ['a', 'f.zzz', 'uj', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+2 fewer lines; before #1  0 seconds ago
+0
+0
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+Already at newest change
+Already at oldest change
+1 1
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+Already at newest change
+0
+S ['a', 'quiet', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+a
+0
+[0, 0]
+S ['a', 'uj', 'prev', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+0
+1 1
+Already at newest change
+1 1
+5
+[0, 0]
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+ERR Vim(read):E499: Empty file name for '%' or '#', only works with ":p:h": r !echo %
+S [''] 1 1 [0, 0] [0, 0] 0 0
+Already at newest change
+1
+S ['', 'out', 'err', 'x', 'y'] 5 1 [4, 1] [5, 1] 0 1
+"---
+
+3 1
+3 1
+1
+0
+S ['', ''] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+1
+1
+9
+1
+S ['a', 'f.zzz', '	tab', 'b', '  c', 'd', 'end', 'one', 'end', 'one', 'end'] 11 1 [10, 1] [11, 1] 0 1
+"---
+
+1
+3 1
+S ['a', 'f.zzzs', 'hi', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4
+[0, 0]
+7
+S ['a', 'hi', 'b', 'no eol', 'no eol', '  c', 'd'] 5 1 [5, 1] [5, 1] 0 1
+"---
+
+[0, 0]
+1 line less; before #1  0 seconds ago
+0
+7
+S ['a', 'b', '  c', 'x echo rng y', 'one', 'x echo rng y', 'd'] 6 1 [5, 1] [6, 1] 0 1
+"---
+
+Already at oldest change
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+[0, 0]
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+2
+S ['', 'a!b'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+3 2
+S ['a', '', '	tab', 'b', '  c', 'd'] 3 2 [3, 1] [3, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+4
+shell returned 127
+zsh:1: command not found: nonexistentcmd_zz
+shell returned 127
+S ['a', 'zsh:1: command not found: nonexistentcmd_zz', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 127 1
+"---
+
+4
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+0
+20 more lines
+0
+S ['a', 'b', '  c', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'd'] 23 1 [4, 1] [23, 1] 0 1
+"---
+
+5
+S ['a', 'f.zzz', 'uj', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+6
+6
+S ['a', '   ind', '16', 'b', '  c', 'd', 'f.zzz', 'kj'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+S ['a', '	tab', '', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+0
+[0, 0]
+hi
+S ['a', '	tab', '', 'hi', 'hi', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+S ['a', 'f.zzz', 'f.zzzs', 'uj', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+shell returned 1
+4
+shell returned 3
+6
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 3 1
+"---
+
+0
+S ['a', 'a
+b', 'b', '  c', 'd', 'end'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+1
+1
+S ['a', 'prev', 'prev', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+1
+[0, 0]
+1 line less; before #1  0 seconds ago
+0
+1 more line
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+S ['a', 'a!b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+4 more lines
+S ['a', 'a', '', 'b', '', 'b', '  c', 'd'] 5 1 [2, 1] [5, 1] 0 1
+5 more lines
+S ['a', 'b', '', 'x', 'y', 'z', 'w', 'v', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+5
+S ['a', 'x', 'y', 'b', '  c', 'd'] 3 1 [2, 1] [3, 1] 0 1
+1
+S ['a', 'x', 'y', 'f.zzzs', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+S ['a', 'x', 'y', 'f.zzzs', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+5
+f.zzz
+6
+S ['a', '16', 'f.zzz', 'f.zzz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'no eol', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+S ['a', 'no eol', 'no eol', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+shell returned 127
+[0, 0]
+1
+0
+S ['a', 'b', '  c', 'rng', 'zsh:1: command not found: nonexistentcmd_zz', 'd', '%', 'f.zzz'] 8 1 [8, 1] [8, 1] 0 1
+S ['a', 'b', '  c', 'rng', 'zsh:1: command not found: nonexistentcmd_zz', 'd', '%', 'f.zzz'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+5
+6
+5 more lines
+S ['a', 'b', '  c', 'rng', 'a
+b', 'f.zzz', 'x', 'y', 'z', 'w', 'v', 'd'] 11 1 [7, 1] [11, 1] 0 1
+"---
+
+5
+[0, 0]
+20 more lines
+S ['a', 'a!b', '	tab', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 23 1 [4, 1] [23, 1] 0 1
+S ['a', 'a!b', '	tab', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 23 1 [4, 1] [23, 1] 0 1
+"---
+
+a
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+5 1
+20 more lines
+25
+S ['a', 'b', '  c', 'd', 'end', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'] 25 1 [6, 1] [25, 1] 0 1
+"---
+
+5
+0
+shell returned 127
+S ['a', 'b', 'hi', 'zsh:1: command not found: nonexistentcmd_zz', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 127 1
+"---
+
+1
+1
+6
+1
+S ['a', '', '   ind', 'hi', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+f.zzz
+5
+1 line less; before #1  0 seconds ago
+1 more line; after #1  0 seconds ago
+9
+S ['a', '	tab', 'f.zzz', 'b', '  c', 'd'] 2 2 [2, 1] [2, 1] 0 1
+S ['a', '	tab', 'f.zzz', 'b', '  c', 'd'] 2 2 [2, 1] [2, 1] 0 1
+"---
+
+1
+S ['a', 'b', 'x', '  y', 'z', '  c', 'd', 'end', 'f.zzz'] 9 1 [9, 1] [9, 1] 0 1
+"---
+
+Already at newest change
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+3 more lines
+z
+S ['a', 'd', 'x', '  y', 'z', 'a!b'] 6 1 [6, 1] [6, 1] 0 1
+   ind
+8 1
+S ['a', 'd', 'x', '  y', 'z', 'a!b', '   ind', 'f.zzzs'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+7
+shell returned 3
+1
+1
+S ['a', 'b', 'x', '  y', 'z', 'x', '  y', 'z', 'no eol', 'prev', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+S ['a', 'prev', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+S ['a', 'prev', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+5
+1 line less; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+2 1
+1 line less; before #1  0 seconds ago
+0
+0
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 0 0
+"---
+
+4
+S ['a', 'hi', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+1 1
+S ['top', 'a', 'hi', 'b', '  c', 'd'] 1 1 [1, 1] [1, 1] 0 1
+"---
+
+a
+1
+1
+v
+a
+S ['a', 'uj', 'x', 'y', 'z', 'w', 'v', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 1 1 [8, 1] [27, 1] 0 1
+"---
+
+top
+S ['top', 'a', 'hi', 'f.zzz', 'b', '  c', 'd'] 1 1 [1, 1] [1, 1] 0 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+0
+7
+S ['a', 'out', 'err', '	tab', 'b', '  c', 'd'] 4 2 [4, 1] [4, 1] 0 1
+"---
+
+5
+1
+x echo hi y
+S ['a', '  c', 'x echo hi y', 'f.zzz', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+S ['a', 'a!b', '16', 'b', '  c', 'd', 'end'] 7 1 [7, 1] [7, 1] 0 1
+8
+S ['a', 'a!b', '16', 'b', '  c', 'd', 'end', 'a!b'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+4
+1
+1
+S ['a', 'no eol', 'uj', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 0
+"---
+
+0
+  c
+ERR Vim(read):E34: No previous command
+4
+Already at oldest change
+4
+S ['a', 'b', '  c', 'x', 'y', 'z', 'w', 'v', 'd'] 8 1 [4, 1] [8, 1] 0 1
+S ['a', 'b', '  c', 'x', 'y', 'z', 'w', 'v', 'd'] 8 1 [4, 1] [8, 1] 0 1
+"---
+
+5
+2 1
+S ['a', 'f.zzz', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+0
+0
+3 1
+1
+1
+S ['a', 'f.zzz', 'prev', 'b', 'x', 'y', 'z', 'w', 'v', 'f.zzzs', 'b', '  c', 'd'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+6
+S ['a', 'no eol', 'prev', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+4 more lines
+5
+5 more lines
+[0, 0]
+5 more lines
+S ['a', 'a', '', 'b', '', 'x printf a', '', 'b', '', ' y', 'x printf a', '', 'b', '', ' y', 'f.zzz', 'b', '  c', 'd'] 16 1 [16, 1] [16, 1] 0 1
+"---
+
+[0, 0]
+1
+S ['a', 'uj', 'b', 'rng', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+5
+S ['a', 'hi', 'f.zzz', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+1
+4
+shell returned 3
+S ['a', '  c', 'f.zzz', 'prev', 'd'] 4 1 [5, 1] [4, 1] 3 1
+"---
+
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+ERR Vim(read):E34: No previous command
+4
+1
+S ['a', 'b', '  c', 'rng', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+5
+7
+1
+S ['a', 'b', '  c', 'rng', '	tab', 'out', 'err', 'f.zzz', 'd'] 8 1 [8, 1] [8, 1] 0 1
+"---
+
+S ['top', 'hi', 'a', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+[0, 0]
+hi
+1
+S ['top', 'hi', 'f.zzz', 'hi', 'a', 'b', '  c', 'd'] 3 1 [4, 1] [4, 1] 0 1
+"---
+
+shell returned 1
+5
+4 more lines
+6
+1
+S ['a', 'a', '', 'b', '', '16', '   ind', 'one', '   ind', 'b', '  c', 'd'] 9 4 [8, 1] [9, 1] 0 1
+"---
+
+[0, 0]
+3 1
+[0, 0]
+Already at newest change
+S ['a', 'b', 'f.zzz', 'x echo f.zzz y', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+1
+6
+1
+1
+0
+1 more line
+f.zzz
+S ['a', '', 'x printf ', ' y', 'b', '  c', 'd', 'end', '   ind', 'f.zzz'] 10 1 [10, 1] [10, 1] 0 1
+"---
+
+shell returned 3
+shell returned 1
+1
+0 changes; before #1  0 seconds ago
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [2, 1] 1 0
+"---
+
+shell returned 3
+a
+hi
+20 more lines
+S ['a', 'hi', 'f.zzz', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 23 1 [4, 1] [23, 1] 0 1
+26
+S ['a', 'hi', 'f.zzz', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'b', '  c', 'd'] 23 1 [4, 1] [23, 1] 0 0
+"---
+
+0
+d
+S ['a', '	tab', 'b', '  c', 'd'] 5 1 [2, 1] [2, 1] 0 1
+"---
+
+1
+3 1
+[0, 0]
+S ['a', 'b', '  c', 'one', 'rng', 'a
+b', 'rng', 'd'] 6 1 [6, 1] [6, 1] 0 1
+"---
+
+0
+err
+7
+[0, 0]
+S ['a', 'out', 'err', '   ind', 'b', '  c', 'd'] 3 1 [4, 1] [4, 1] 0 1
+"---
+
+0
+[0, 0]
+S ['a', 'f.zzz', 'x', 'y', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+S ['a', 'f.zzz', 'x', 'y', 'b', '  c', 'd'] 4 1 [3, 1] [4, 1] 0 1
+"---
+
+5
+1
+S ['a', 'prev', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+ERR Vim(read):E34: No previous command
+Already at newest change
+[0, 0]
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+"---
+
+5
+shell returned 3
+2 1
+1
+4 1
+S ['a', 'a!b', '', 'hi', 'b', '  c', 'd'] 4 1 [4, 1] [4, 1] 0 1
+"---
+
+[0, 0]
+6
+S ['a', 'kj', 'prev', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1
+"---
+
+0
+S ['a', 'b', '  c', 'd'] 4 1 [1, 1] [4, 1] 0 0
+"---
+
+3 1
+S ['a', 'b', '  c', 'hi', 'd'] 3 1 [4, 1] [4, 1] 0 0
+"---
+
+1
+S ['a', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'hi', 'b', '  c', 'd'] 22 1 [22, 1] [22, 1] 0 1
+"---
+
+Already at oldest change
+S ['a', 'b', '  c', 'd'] 1 1 [1, 1] [4, 1] 0 0
+1 1
+shell returned 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 1 1
+S ['a', 'b', '  c', 'd'] 1 1 [2, 1] [1, 1] 1 1
+"---
+
+5
+6
+1
+S [''] 1 1 [0, 0] [0, 0] 0 0
+"---
+
+0
+shell returned 3
+3
+3 more lines
+[0, 0]
+S ['a', 'f.zzzs', 'x', '  y', 'z', 'b', '  c', 'd'] 5 1 [3, 1] [5, 1] 0 1
+"---
+
+[0, 0]
+1
+Already at newest change
+S ['a', 'b', '  c', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', 'f.zzzs', 'a
+b', 'out', 'err', 'd'] 27 1 [26, 1] [27, 1] 0 1
+"---
+
+S ['a', '   ind', '	tab', 'b', '  c', 'd'] 3 2 [3, 1] [3, 1] 0 1
+"---
+
+S ['a', 'b', 'b', '  c', 'd'] 2 1 [2, 1] [2, 1] 0 1
+"---
+
+[0, 0]
+5
+1
+S ['a', 'hi', 'b', '  c', 'd', 'x echo hi y'] 3 1 [6, 1] [6, 1] 0 1
+"---
+
+hi
+1 line less; before #1  0 seconds ago
+8
+1 more line
+2
+2
+S ['a', 'f.zzz', 'prev', 'b', '  c', 'd'] 3 1 [3, 1] [3, 1] 0 1

@@ -286,3 +286,8 @@ Open: `getwininfo().botline` of a non-current window after `:e` in another windo
 
 Done: options (global-local 'statusline' like 'fillchars'; default is Neovim's without the three Lua items), `Editor::status_line_spans` (`win_redr_custom`), the ruler on the message row (`ruler_cells`, `comp_col`), clicks on `%@func@` in the status line, `get_rel_pos` reads the raw `w_botline`, a new window and `:enew` start with `w_botline` 2. Corpus `stlopt` (500 per seed, seeds 1-3 match). The old ` name [+] | Ln, Col | eol` status text and `Ln x, Col y` are gone. Doc: `docs/reference/statusline.md` (was `statuscolumn.md`).
 Not done: 'tabline', 'winbar' (no tab pages), `ext_messages`.
+
+## Session 2026-11-30 (7): `:r !cmd` (uncommitted)
+
+Done: `:r !cmd` / `:r! cmd` (`Editor::read_command`: `do_bang` with `prevcmd`, `run_read_command`: `do_filter` for reading), `expand_filename` has `usefilter` (`!` escaped, no space escaping), the lines read are `'[`..`']` also for `:r file` and for a file a buffer is made from (`Buffer::new`). Corpus `readcmd` (500 per seed, seeds 1-5 match; with an undo in a case 'report' is 1000).
+Different and not in limitations: the message of an undo is kept (`keep_msg`) only when it did not scroll in Neovim (it depends on `cmdline_row` and what was shown before), rim always keeps it, so a "N more lines" after an undo can differ. `:lockmarks`/`:keepmarks` do nothing. `:{range}!cmd`, `:!cmd`, `:w !cmd` are not there.

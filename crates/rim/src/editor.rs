@@ -483,6 +483,8 @@ pub struct Editor {
     hl: bool,
     /// `:nohlsearch` ran (`no_hlsearch` is this and no search since: `hl`).
     noh_done: bool,
+    /// `prevcmd`: the last shell command of `:r !cmd`, which a `!` in the next one stands for.
+    prevcmd: Option<String>,
     /// `:highlight` groups, for every buffer.
     hl_groups: highlight::Highlights,
     /// `:set background` was used: the colors of `Normal` do not change it (`option_was_set`).
@@ -711,6 +713,7 @@ impl Editor {
             inc_search: None,
             hl: false,
             noh_done: false,
+            prevcmd: None,
             hl_groups: highlight::Highlights::default(),
             bg_was_set: false,
             opt_last_set: Default::default(),

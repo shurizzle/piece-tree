@@ -1034,8 +1034,8 @@ impl Editor {
                 }
             }
             // `expand_filename`: `%`, `#`, `<cword>`... in a file name.
-            let expanded = if argt & XFILE != 0 && !skip && !usefilter {
-                match self.expand_filename(&arg, argt & cmdline::NOSPC != 0) {
+            let expanded = if argt & XFILE != 0 && !skip {
+                match self.expand_filename(&arg, argt & cmdline::NOSPC != 0, usefilter) {
                     Ok(a) => Some(a),
                     Err(m) => {
                         errormsg = Some(m);
