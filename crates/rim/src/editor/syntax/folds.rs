@@ -24,11 +24,15 @@ pub(super) struct FoldInfo {
     pub(super) insert_leave: bool,
     /// The tree of the last parse made for the folds, edited like the buffer: `changed_ranges` of the next parse (`on_changedtree`).
     tree: Option<Tree>,
+    /// The tree the last parse made, until `fold_parse_changes` compares it with `tree`.
+    parsed: Option<Tree>,
 }
 
 impl FoldInfo {
-    pub(super) fn new() -> Self {
-        FoldInfo { levels: Vec::new(), levels0: Vec::new(), init_pending: true, on_bytes_range: None, foldupdate_range: None, insert_leave: false, tree: None }
+    /// `empty`: the buffer has no line yet, so the first computation of `M.foldexpr` returns at once and nothing is scheduled (the
+    /// edits that fill it do).
+    pub(super) fn new(empty: bool) -> Self {
+        FoldInfo { levels: Vec::new(), levels0: Vec::new(), init_pending: !empty, on_bytes_range: None, foldupdate_range: None, insert_leave: false, tree: None, parsed: None }
     }
 
     /// `FoldInfo:remove_range`: the levels of rows `srow..erow` (0-based) are gone.
@@ -152,7 +156,7 @@ impl Syntax {
     /// `nestmax` are 'foldminlines' and 'foldnestmax'.
     #[cfg(test)]
     pub fn fold_levels(&mut self, text: &Text, minlines: i64, nestmax: i64) -> FoldLevels {
-        let mut info = FoldInfo::new();
+        let mut info = FoldInfo::new(false);
         let Some(tree) = self.fold_parse(&mut info, text) else { return vec![(0, false); text.line_count()] };
         self.compute_folds_levels(&tree, &mut info, text, 0, text.line_count() as i64, FoldCfg { minlines, nestmax, fresh: false });
         if info.levels.is_empty() {
@@ -222,11 +226,27 @@ impl Syntax {
             // A line added is `\nX` at the end of a line for the text edit and `X\n` at the start of the next one for Neovim
             // (`appended_lines_mark`), which is what its tree is edited with: `changed_ranges` starts at that row.
             // (only at the end of a line: in the middle one it is a line split, which Neovim sends as it is.)
-            let line_end_at = |off: usize| off >= before.len() || before.slice(off..off + 1) == "\n";
+            let line_end_at = |off: usize| off >= before.len() || { let r = before.offset_to_line(off); off == before.line_to_offset(r) + before.line(r).len() };
             if e.old_len == 0 && inserted.starts_with('\n') && line_end_at(bs as usize) {
                 let at = Point { row: start.row + 1, column: 0 };
                 let rotated = format!("{}\n", &inserted[1..]);
                 each.push(tree_sitter::InputEdit { start_byte: e.start + 1, old_end_byte: e.start + 1, new_end_byte: e.start + 1 + e.new_len, start_position: at, old_end_position: at, new_end_position: end_of(at, &rotated) });
+                continue;
+            }
+            // A join, as the command asks it: at the end of the first row, whatever `Document` trimmed from the two sides.
+            if let (Some((off, taken, put)), 1) = (self.line_join, edits.len()) {
+                let row = before.offset_to_line(off);
+                let col = off - before.line_to_offset(row);
+                let at = Point { row, column: col };
+                let blanks = taken - 1;
+                each.push(tree_sitter::InputEdit { start_byte: off, old_end_byte: off + taken, new_end_byte: off + put, start_position: at, old_end_position: Point { row: row + 1, column: blanks }, new_end_position: Point { row, column: col + put } });
+                continue;
+            }
+            // Lines taken away, the command says which (`deleted_lines_mark`): `X\n` from the start of the first row.
+            if let Some((row, count)) = self.line_del.filter(|_| e.new_len == 0 && e.old_len > 0) {
+                let at = Point { row, column: 0 };
+                let start_byte = before.line_to_offset(row);
+                each.push(tree_sitter::InputEdit { start_byte, old_end_byte: start_byte + e.old_len, new_end_byte: start_byte, start_position: at, old_end_position: Point { row: row + count, column: 0 }, new_end_position: at });
                 continue;
             }
             // The same for lines taken away (`deleted_lines_mark`): `\nX` at the end of a line goes as `X\n` from the start of the next one.
@@ -343,31 +363,37 @@ impl Syntax {
         }
     }
 
-    /// The tree is parsed and the folds of the rows it changed are worked out: what the `on_bytes` callback and `on_changedtree` of
-    /// `_fold.lua` do. `rows` is the range the first one works on (`None`: only the changes of the tree). Returns the rows `foldupdate`
-    /// is to be called for, in the order Neovim calls it.
-    pub(super) fn fold_parse_done(&mut self, text: &Text, work: Option<(i64, i64)>, cfg: FoldCfg) -> Vec<(i64, i64)> {
+    /// The first half of what `_fold.lua` does when the tree is parsed: the `on_bytes` callback (`work`: its rows) works the levels of its rows
+    /// out; returns the rows `foldupdate` is called for.
+    pub(super) fn fold_parse_work(&mut self, text: &Text, work: Option<(i64, i64)>, cfg: FoldCfg) -> Option<(i64, i64)> {
+        let mut info = self.fold.take()?;
+        let tree = self.fold_parse(&mut info, text);
+        let done = tree.as_ref().and_then(|tree| {
+            let (s, e) = work?;
+            self.compute_folds_levels(tree, &mut info, text, s, e, cfg);
+            Some((s, e))
+        });
+        info.parsed = tree;
+        self.fold = Some(info);
+        done
+    }
+
+    /// The second half, `on_changedtree` (scheduled by the parse, so after the first one and its `foldupdate`): the rows the parse changed
+    /// are worked out; returns the rows `foldupdate` is called for.
+    pub(super) fn fold_parse_changes(&mut self, text: &Text, cfg: FoldCfg) -> Option<(i64, i64)> {
         let FoldCfg { minlines, .. } = cfg;
-        let Some(mut info) = self.fold.take() else { return Vec::new() };
-        let mut updates = Vec::new();
-        let max_erow = text.line_count() as i64;
-        // The tree of the folds is its own: Neovim parses every line with its line break, which changes some trees (a text of empty lines).
-        let Some(tree) = self.fold_parse(&mut info, text) else {
+        let mut info = self.fold.take()?;
+        let Some(tree) = info.parsed.take() else {
             self.fold = Some(info);
-            return updates;
+            return None;
         };
-        if let Some((s, e)) = work {
-            self.compute_folds_levels(&tree, &mut info, text, s, e, cfg);
-            updates.push((s, e));
-        }
-        // `on_changedtree`: the ranges the parse changed.
-        let changes: Vec<(i64, i64, usize)> = match (&info.tree, &Some(tree.clone())) {
-            (Some(old), Some(new)) => old.changed_ranges(new).map(|r| (r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)).collect(),
-            (None, Some(new)) => {
-                let r = new.root_node().range();
+        let max_erow = text.line_count() as i64;
+        let changes: Vec<(i64, i64, usize)> = match &info.tree {
+            Some(old) => old.changed_ranges(&tree).map(|r| (r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)).collect(),
+            None => {
+                let r = tree.root_node().range();
                 vec![(r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)]
             }
-            _ => Vec::new(),
         };
         let (mut upd_s, mut upd_e): (Option<i64>, Option<i64>) = (None, None);
         for &(srow, mut erow, ecol) in &changes {
@@ -381,11 +407,8 @@ impl Syntax {
             upd_e = Some(upd_e.map_or(erow, |u| u.max(erow)));
             self.compute_folds_levels(&tree, &mut info, text, srow, erow, cfg);
         }
-        if let (Some(s), Some(e)) = (upd_s, upd_e) {
-            updates.push((s, e));
-        }
         info.tree = Some(tree);
         self.fold = Some(info);
-        updates
+        upd_s.zip(upd_e)
     }
 }

@@ -1073,9 +1073,10 @@ impl Editor {
         };
         let time = uhp.map_or(String::new(), |u| fmt_time(t.headers[u].time, now()));
         let seq = uhp.map_or(0, |u| t.headers[u].seq);
-        self.info(format!("{} {what}; {} #{seq}  {time}", old.abs(), if did_undo { "before" } else { "after" }));
+        let text = format!("{} {what}; {} #{seq}  {time}", old.abs(), if did_undo { "before" } else { "after" });
+        self.info(text.clone());
         // `smsg_keep`.
-        self.keep_msg = Some((self.msgs.seq, false));
+        self.set_keep_msg(&text, false);
     }
 
     /// `undo_time`: go `step` changes (`sec`: seconds, `file`: writes of the file) back (negative) or forward, or (`absolute`) to

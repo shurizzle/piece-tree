@@ -367,6 +367,9 @@ impl Editor {
             || (named.contains(&"foldmarker") && o.is_marker())
             || (named.contains(&"foldnestmax") && (o.is_syntax() || o.is_indent()));
         let new_level = named.contains(&"foldlevel") || (named.contains(&"foldmethod") && o.is_diff());
+        if named.contains(&"foldmethod") && o.is_syntax() {
+            self.syntax_fold_touch();
+        }
         if fold_all {
             self.fold_update_all();
             self.fold_checkupdate();
@@ -1910,9 +1913,17 @@ impl Editor {
             return Err("E471: Argument required".into());
         }
         let keys = parse::text_keys(keys);
+        // `save_current_state`: "no msg scrolling in Normal mode", the messages of the keys overwrite each other.
+        let scroll = std::mem::replace(&mut self.msgs.scroll, false);
+        let result = self.normal_cmd_keys(r, &keys);
+        self.msgs.scroll = scroll;
+        result
+    }
+
+    fn normal_cmd_keys(&mut self, r: Option<&LineRange>, keys: &[KeyEvent]) -> Result<(), String> {
         if r.is_none() {
             self.buf.doc.begin_group();
-            self.run_keys(&keys);
+            self.run_keys(keys);
             self.buf.doc.end_group();
             return Ok(());
         }
@@ -1923,7 +1934,7 @@ impl Editor {
         for l in a..=b {
             self.win.line = l.min(self.line_count() - 1);
             self.set_col(0);
-            self.run_keys(&keys);
+            self.run_keys(keys);
             if self.quit {
                 break;
             }

@@ -415,6 +415,8 @@ impl Editor {
 
     /// Runs the command line `cmd` and remembers it.
     pub(super) fn run_command(&mut self, cmd: &str) {
+        // A typed command line waited for its key, or redrew: nothing is left to scroll.
+        self.msgs.scrolled = false;
         self.keep_msg = None;
         // The lines of a here document typed at the prompt (`getexline`): not commands, not kept in the history.
         if self.scripts.pending_here.is_some() {

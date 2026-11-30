@@ -468,6 +468,14 @@ pub struct Editor {
     interrupted: bool,
     /// Insert mode was left with `CTRL-C`: `InsertLeave` does not fire.
     left_by_ctrl_c: bool,
+    /// The whole lines (first row, count) the next edit takes away: the bytes alone cannot say it (`\nX` from the end of the row above
+    /// or `X\n` from the start of the first one are the same text when a row is empty), Neovim's `deleted_lines_mark` can.
+    line_del: Option<(usize, usize)>,
+    /// `line_del` while the edit it was set for is told to the marks, signs and trees.
+    line_del_now: Option<(usize, usize)>,
+    /// The join the next edit makes, as the command asks it (start byte, bytes taken, bytes put): `Document` trims what both sides share,
+    /// which moves the edit when the next line is empty, and Neovim's tree is edited at the end of the first line.
+    line_join: Option<(usize, usize, usize)>,
     last_search: Option<Search>,
     /// Last `:s` (pattern, replacement, flags) for `&`, `:&`, `g&`.
     last_sub: Option<substitute::LastSub>,
@@ -707,6 +715,9 @@ impl Editor {
             u_newcount: 0,
             interrupted: false,
             left_by_ctrl_c: false,
+            line_del: None,
+            line_del_now: None,
+            line_join: None,
             last_search: None,
             last_sub: None,
             sub_flags: substitute::SubFlags::default(),
@@ -1146,6 +1157,8 @@ impl Editor {
         // Every change is announced by a `u_save*` call (as in Neovim), which opens the undo step.
         debug_assert!(!self.buf.undo.synced, "an edit without u_save at {}", std::panic::Location::caller());
         let before = self.buf.doc.text().clone();
+        let line_del = self.line_del.take();
+        let line_join = self.line_join.take();
         let r = f(&mut self.buf.doc);
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
         self.buf.modified = true;
@@ -1174,7 +1187,17 @@ impl Editor {
             self.win.col -= usize::from(bump);
             self.changed_common(lnum, lnume, col, xtra, joined, &after);
             self.win.col += usize::from(bump);
+            if let Some(sy) = &mut self.buf.syntax {
+                sy.line_del = line_del;
+                sy.line_join = line_join;
+            }
+            self.line_del_now = line_del;
             self.map_marks(&before);
+            self.line_del_now = None;
+            if let Some(sy) = &mut self.buf.syntax {
+                sy.line_del = None;
+                sy.line_join = None;
+            }
             // `changed_common`: the folds of the windows that show the buffer are updated (after `mark_adjust`, which is where
             // Neovim's callers have called `foldMarkAdjust` by then).
             // Whole lines that come (`appended_lines_mark`, `open_line`, `do_put`) tell `foldUpdate` the new lines only. Insert
@@ -1182,7 +1205,15 @@ impl Editor {
             let ins = after.slice(first.start..first.start + first.new_len);
             let n = ins.matches('\n').count() as i64;
             let line_start = before.line_to_offset(lnum);
-            let range = if first.old_len > 0 || n == 0 || matches!(self.mode, Mode::Insert) {
+            // Lines taken away (`deleted_lines_mark`): the text edit is `\nX` from the end of a line, Neovim's call is for the lines X on
+            // their own, one row below, and `foldUpdate` gets the line after them.
+            let removed = before.slice(first.start..first.start + first.old_len);
+            let at_line_end = |off: usize| off >= before.len() || { let r = before.offset_to_line(off); off == before.line_to_offset(r) + before.line(r).len() };
+            let range = if let Some((row, _)) = line_del.filter(|_| first.new_len == 0 && first.old_len > 0 && !matches!(self.mode, Mode::Insert)) {
+                Some((row as i64 + 1, row as i64))
+            } else if first.old_len > 0 && first.new_len == 0 && removed.starts_with('\n') && at_line_end(first.start + first.old_len) && !matches!(self.mode, Mode::Insert) {
+                Some((lnum as i64 + 2, lnum as i64 + 1))
+            } else if first.old_len > 0 || n == 0 || matches!(self.mode, Mode::Insert) {
                 None
             } else if ins.starts_with('\n') && first.start == line_start + before.line(lnum).len() {
                 Some((lnum as i64 + 2, lnum as i64 + 1 + n))
@@ -1450,6 +1481,7 @@ impl Editor {
             // The prompt is there from the moment the message is given, drawn or not (`wait_return` reads the key from the typeahead).
             let (drawn, prompt) = (self.msgs.prompt, self.msgs.prompt || self.buf.opts.msg_hit_enter);
             self.msgs.clear();
+            self.msgs.scrolled = false;
             // `wait_return`: the next error names its file and line again.
             self.scripts.reset_last_sourcing();
             if prompt && !drawn && matches!(self.mode, Mode::Normal) && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Esc].iter().any(|&c| key == c.into()) {
@@ -2466,6 +2498,7 @@ impl Editor {
                 let range = if end < self.buf.doc.text().len() { start..end + 1 } else { start.saturating_sub(1)..end };
                 // `del_lines`.
                 self.u_savedel(a.0 + 1, b.0 - a.0 + 1);
+                self.line_del = Some((a.0, b.0 - a.0 + 1));
                 self.edit_delete(range);
                 // `op_delete`: "`U` is not possible after `dd`".
                 self.u_clearline();
@@ -2702,9 +2735,10 @@ impl Editor {
         let count = last - first + 1;
         if count > self.buf.opts.report {
             let (op, t) = (if right { '>' } else { '<' }, if times == 1 { "" } else { "s" });
-            self.info(format!("{count} line{} {op}ed {times} time{t}", if count == 1 { "" } else { "s" }));
+            let text = format!("{count} line{} {op}ed {times} time{t}", if count == 1 { "" } else { "s" });
+            self.info(text.clone());
             // `msg_keep(.., true, ..)`: the message is shown again after the redraw, and no "more lines" message goes over it.
-            self.keep_msg = Some((self.msgs.seq, false));
+            self.set_keep_msg(&text, false);
         }
         col
     }
@@ -2780,7 +2814,9 @@ impl Editor {
             let col = self.line_chars(self.win.line);
             // One edit: `do_join` moves the marks of the second line by where its text ends up.
             self.marks_join = true;
+            self.line_join = Some((off, 1 + blanks, usize::from(space)));
             self.edit_replace(off..off + 1 + blanks, if space { " " } else { "" });
+            self.line_join = None;
             self.marks_join = false;
             self.set_col(col);
             joined = true;

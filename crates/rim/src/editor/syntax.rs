@@ -119,6 +119,10 @@ pub(super) struct Syntax {
     frame: RefCell<Option<LineColors>>,
     /// The cache of the fold levels (`folds.rs`), once a window asks for them.
     fold: Option<folds::FoldInfo>,
+    /// The whole lines (first row, count) the edit that is being told takes away (see `Editor::line_del`).
+    pub(super) line_del: Option<(usize, usize)>,
+    /// The join the edit that is being told is (see `Editor::line_join`).
+    pub(super) line_join: Option<(usize, usize, usize)>,
 }
 
 /// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
@@ -135,12 +139,11 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None, line_del: None, line_join: None }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`.
     pub fn edit(&mut self, before: &Text, edits: &[Edit], after: &Text) {
-        let Some(tree) = self.tree.as_mut().filter(|_| self.text.ptr_eq(before)) else { return };
         let Some(first) = edits.first() else { return };
         // The changed region as (start, end in the old text, end in the new one), grown by each edit in turn.
         let (mut start, mut old_end, mut new_end) = (first.start, first.start + first.old_len, first.start + first.new_len);
@@ -162,8 +165,10 @@ impl Syntax {
             old_end_position: point(before, old_end),
             new_end_position: point(after, new_end),
         };
-        tree.edit(&ie);
+        // The folds have a tree of their own: it takes the edit whatever happens to this one.
         self.fold_tree_edit(before, edits, after, &ie);
+        let Some(tree) = self.tree.as_mut().filter(|_| self.text.ptr_eq(before)) else { return };
+        tree.edit(&ie);
         self.text = after.clone();
         self.stale = true;
         if self.lang.injections.is_none() {
@@ -431,8 +436,10 @@ impl Editor {
     pub(super) fn syntax_foldexpr(&mut self, lnum: i64) -> (i64, bool) {
         self.ensure_syntax();
         // `M.foldexpr`: the first call makes the cache, which is filled from the event loop; it only reads it.
+        // The buffer that never had a line (`line2byte(1) <= 0`) has nothing to compute yet.
+        let empty = self.buf.doc.text().is_empty() && self.buf.undo.numhead == 0;
         let Some(syn) = &mut self.buf.syntax else { return (0, false) };
-        let info = syn.fold.get_or_insert_with(folds::FoldInfo::new);
+        let info = syn.fold.get_or_insert_with(|| folds::FoldInfo::new(empty));
         info.levels.get((lnum - 1) as usize).copied().unwrap_or((0, false))
     }
 
@@ -449,15 +456,20 @@ impl Editor {
         let (minlines, nestmax) = (self.win.opts.fold.minlines, self.win.opts.fold.nestmax);
         let text = self.buf.doc.text().clone();
         // shortcut: a buffer that never had a change counts as one that never had a line, when `undolevels` is -1 it is wrong
-        let fresh = text.is_empty() && self.buf.undo.headers.is_empty();
+        let fresh = text.is_empty() && self.buf.undo.numhead == 0;
         let Some(syn) = self.buf.syntax.as_mut() else { return false };
         let Some(info) = syn.fold.as_mut() else { return false };
         info.init_pending = false;
         info.on_bytes_range = None;
         // The first computation is the whole buffer; an edit's is its rows, from `foldminlines` above them.
         let work = if init { Some((0, text.line_count() as i64)) } else { bytes.map(|(s, e)| ((s - minlines).max(0), e)) };
-        let updates = syn.fold_parse_done(&text, work, folds::FoldCfg { minlines, nestmax, fresh });
-        for (s, e) in updates {
+        let cfg = folds::FoldCfg { minlines, nestmax, fresh };
+        let first = syn.fold_parse_work(&text, work, cfg);
+        if let Some((s, e)) = first {
+            self.fold_tree_foldupdate(s, e);
+        }
+        let second = self.buf.syntax.as_mut().and_then(|syn| syn.fold_parse_changes(&text, cfg));
+        if let Some((s, e)) = second {
             self.fold_tree_foldupdate(s, e);
         }
         true
@@ -512,10 +524,16 @@ impl Editor {
         }
     }
 
+    /// The window's folds went to 'foldmethod' `syntax`: `M.foldexpr` is called at once (`foldUpdateAll` evaluates it), which makes its cache
+    /// while the buffer is as it is now.
+    pub(super) fn syntax_fold_touch(&mut self) {
+        self.syntax_foldexpr(1);
+    }
+
     /// 'foldminlines' or 'foldnestmax' changed: the levels are made again (`OptionSet` of `_fold.lua`).
     pub(super) fn syntax_fold_reset(&mut self) {
         if let Some(i) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) {
-            *i = folds::FoldInfo::new();
+            *i = folds::FoldInfo::new(false);
         }
     }
 

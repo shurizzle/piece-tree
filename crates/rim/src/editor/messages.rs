@@ -30,6 +30,9 @@ pub(super) struct Messages {
     pub hint: bool,
     /// The message does not fit one row: the next key only dismisses it (vim's hit-enter prompt).
     pub hit_enter: bool,
+    /// `need_wait_return`: a message scrolled (a message below another one, or with a line break: an error of a script) and nothing waited
+    /// for a key since, so `msg_end` says no to `msg_keep` until the command line is typed again.
+    pub scrolled: bool,
     /// Enter, Space and Esc only dismiss it (`hit-enter` of `messagesopt`); otherwise any key also runs.
     pub prompt: bool,
     /// The first line shown by the pager (`more`) while the message is taller than the screen, the lines of a page, and all of them.
@@ -184,6 +187,7 @@ impl Messages {
         self.deadline = None;
         self.pager = None;
         self.hit_enter = text.contains('\n');
+        self.scrolled |= joined || self.hit_enter;
         if let Some(h) = history.filter(|h| !h.is_empty()) {
             self.history.push_back((own, h));
             while self.history.len() > keep {
@@ -290,6 +294,7 @@ impl Messages {
         if self.scroll && self.didout {
             let joined = format!("{}{text}", self.text());
             self.hit_enter = joined.contains('\n');
+            self.scrolled |= self.hit_enter;
             self.seq += 1;
             self.levels.extend(std::iter::repeat_n(level, text.matches('\n').count()));
             self.cur = Some((self.levels[0], joined));
@@ -488,6 +493,18 @@ impl Editor {
         }
     }
 
+    /// `set_keep_msg` as `msg_keep` calls it: the message is kept (shown again after the redraw, and no "more lines" goes over it) only when it
+    /// did not need the hit-enter prompt (`msg_end` true: nothing scrolled before in this command line or script) and fits the room the
+    /// row has left of the pending keys and the ruler (`vim_strsize(s) < (Rows - cmdline_row - 1) * Columns + sc_col`).
+    pub(super) fn set_keep_msg(&mut self, text: &str, more: bool) {
+        let ls = self.buf.opts.laststatus;
+        let last_has_status = ls == 2 || (ls == 1 && !self.windows.is_empty());
+        let (sc_col, _) = self.comp_col(self.cols, last_has_status);
+        if !self.msgs.scrolled && graphemes::iter(text).map(|g| graphemes::width(g, 1)).sum::<usize>() < sc_col {
+            self.keep_msg = Some((self.msgs.seq, more));
+        }
+    }
+
     /// `msgmore`: "N more lines" or "N fewer lines" when a change is over `'report'` lines. A `:global` waits for its end.
     pub(super) fn msgmore(&mut self, n: i64) {
         if self.scripts.global_busy {
@@ -501,8 +518,8 @@ impl Editor {
         if pn > self.buf.opts.report {
             let plural = if pn == 1 { "" } else { "s" };
             let text = if n > 0 { format!("{pn} more line{plural}") } else if pn == 1 { "1 line less".to_string() } else { format!("{pn} fewer lines") };
-            self.info(text);
-            self.keep_msg = Some((self.msgs.seq, true));
+            self.info(text.clone());
+            self.set_keep_msg(&text, true);
         }
     }
 
@@ -529,9 +546,10 @@ impl Editor {
                 (false, true) => "substitution",
                 (false, false) => "substitutions",
             };
-            self.info(format!("{n} {what} on {l} line{}", if l == 1 { "" } else { "s" }));
+            let text = format!("{n} {what} on {l} line{}", if l == 1 { "" } else { "s" });
+            self.info(text.clone());
             // `set_keep_msg`: it is shown again after the redraw.
-            self.keep_msg = Some((self.msgs.seq, false));
+            self.set_keep_msg(&text, false);
             return true;
         }
         false
