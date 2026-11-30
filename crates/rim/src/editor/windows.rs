@@ -23,6 +23,8 @@ pub(super) struct Window {
     pub statuscol_line_count: std::cell::Cell<usize>,
     /// `w_statuscol_click_defs`: what a click on each cell of the 'statuscolumn' does, from the row of the first line.
     pub stc_click_defs: Vec<super::stl::ClickDef>,
+    /// `w_status_click_defs`: what a click on each cell of the status line does.
+    pub stl_click_defs: Vec<super::stl::ClickDef>,
     /// `w_alt_fnum`: the alternate buffer of this window (`#`, `Ctrl+^`).
     pub alt: Option<usize>,
     /// Id of the buffer shown.
@@ -97,6 +99,7 @@ impl Window {
             nrwidth_width: std::cell::Cell::new(0),
             statuscol_line_count: std::cell::Cell::new(0),
             stc_click_defs: Vec::new(),
+            stl_click_defs: Vec::new(),
             alt: None,
             buf,
             line: 0,
@@ -132,6 +135,8 @@ impl Window {
     /// Scroll and column memory, dropped when the window shows another buffer.
     pub fn reset_view(&mut self) {
         (self.top, self.top_sub, self.left, self.want_col, self.want_set) = (0, 0, 0, 0, true);
+        // `win_init_empty`: the bottom line is 2 until the window is drawn.
+        (self.view.botline, self.view.valid) = (2, 0);
     }
 }
 

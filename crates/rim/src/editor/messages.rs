@@ -24,6 +24,8 @@ pub(super) struct Messages {
     history: VecDeque<(Level, String)>,
     /// Messages shown so far: a command tells whether it reported something by comparing it.
     pub seq: u64,
+    /// The message with this `seq` is a `:highlight` listing: its `xxx` is drawn with the group.
+    pub hi_seq: u64,
     /// The message is the startup hint: not kept in the history, gone at the first key.
     pub hint: bool,
     /// The message does not fit one row: the next key only dismisses it (vim's hit-enter prompt).

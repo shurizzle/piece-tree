@@ -118,6 +118,17 @@ pub(super) struct Options {
     /// The message row shows the mode (`-- INSERT --`) and the pending keys.
     pub showmode: bool,
     pub showcmd: bool,
+    /// 'ruler' and 'rulerformat' (`ru_wid` is the width a leading `%99(` of the format gives, 0 without), 'showcmdloc': where the
+    /// pending keys are shown (`last`, `statusline`, `tabline`).
+    pub ruler: bool,
+    pub rulerformat: String,
+    pub ru_wid: usize,
+    pub showcmdloc: String,
+    /// 'busy' (buffer-local): above 0 the default 'statusline' shows a busy mark.
+    pub busy: i64,
+    /// 'statusline': the global value in `Editor.global_opts`; in the scratch of `buf.opts` the one the window sees, as 'fillchars'.
+    pub statusline: String,
+    pub local_statusline: String,
     /// `messagesopt`: a message of several rows waits for a key (`hit-enter`) or is dropped at the
     /// next one (`wait:N`, whose delay is not honored); lines of `:messages` history kept.
     pub msg_hit_enter: bool,
@@ -268,6 +279,13 @@ impl Default for Options {
             laststatus: 2,
             showmode: true,
             showcmd: true,
+            ruler: true,
+            rulerformat: String::new(),
+            ru_wid: 0,
+            showcmdloc: "last".into(),
+            busy: 0,
+            statusline: DEFAULT_STATUSLINE.into(),
+            local_statusline: String::new(),
             msg_hit_enter: true,
             msg_wait: None,
             msg_history: 500,
@@ -423,6 +441,11 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("laststatus", Some("ls"), false),
     ("showmode", Some("smd"), true),
     ("showcmd", Some("sc"), true),
+    ("ruler", Some("ru"), true),
+    ("rulerformat", Some("ruf"), false),
+    ("showcmdloc", Some("sloc"), false),
+    ("busy", None, false),
+    ("statusline", Some("stl"), false),
     ("more", None, true),
     ("buftype", Some("bt"), false),
     ("cmdwinheight", Some("cwh"), false),
@@ -487,6 +510,7 @@ impl Options {
         (to.background, to.termguicolors, to.report, to.modelines, to.verbose) = (self.background, self.termguicolors, self.report, self.modelines, self.verbose);
         (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
+        (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (self.ruler, self.rulerformat.clone(), self.ru_wid, self.showcmdloc.clone());
         (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
         to.mopt = self.mopt.clone();
         to.shortmess = self.shortmess.clone();
@@ -812,6 +836,7 @@ impl Options {
             "termguicolors" => Some(&mut self.termguicolors),
             "showmode" => Some(&mut self.showmode),
             "showcmd" => Some(&mut self.showcmd),
+            "ruler" => Some(&mut self.ruler),
             "more" => Some(&mut self.more),
             "wildmenu" => Some(&mut self.wildmenu),
             "equalalways" => Some(&mut self.equalalways),
@@ -873,6 +898,11 @@ impl Options {
             "termguicolors" => on(self.termguicolors, name),
             "showmode" => on(self.showmode, name),
             "showcmd" => on(self.showcmd, name),
+            "ruler" => on(self.ruler, name),
+            "rulerformat" => format!("rulerformat={}", self.rulerformat),
+            "showcmdloc" => format!("showcmdloc={}", self.showcmdloc),
+            "busy" => format!("busy={}", self.busy),
+            "statusline" => format!("statusline={}", self.statusline),
             "more" => on(self.more, name),
             "wildmenu" => on(self.wildmenu, name),
             "equalalways" => on(self.equalalways, name),
@@ -1123,6 +1153,33 @@ impl Options {
             "foldexpr" => self.fold.expr = value.to_string(),
             "foldtext" => self.fold.text = value.to_string(),
             // `did_set_statuscolumn`: `check_stl_option`, unless the value starts with "%!" (an expression that gives the format).
+            // `did_set_statusline`, `did_set_rulerformat`: `check_stl_option`, unless the value starts with "%!"; a 'rulerformat' that starts
+            // with `%99(` gives the width of the ruler.
+            "statusline" | "rulerformat" => {
+                let ruf = name == "rulerformat";
+                if ruf {
+                    self.ru_wid = 0;
+                }
+                if !value.starts_with("%!")
+                    && let Some(m) = super::stl::check_stl_option(value)
+                {
+                    // A value that is refused leaves the window's own one alone (`win_out` looks at `touched`).
+                    self.touched.pop();
+                    return Err(m.into());
+                }
+                if ruf {
+                    let r = value.strip_prefix('%').unwrap_or("");
+                    let r = r.strip_prefix('-').unwrap_or(r);
+                    let digits = r.bytes().take_while(u8::is_ascii_digit).count();
+                    if digits > 0 && r[digits..].starts_with('(') {
+                        self.ru_wid = r[..digits].parse().unwrap_or(0);
+                    }
+                    self.rulerformat = value.to_string();
+                } else {
+                    self.statusline = value.to_string();
+                }
+            }
+            "showcmdloc" => self.showcmdloc = opt_strings_flags(value, &["last", "statusline", "tabline"], false).then(|| value.to_string()).ok_or_else(invalid)?,
             "statuscolumn" => {
                 if !(value.starts_with("%!"))
                     && let Some(m) = super::stl::check_stl_option(value) {
@@ -1165,6 +1222,7 @@ impl Options {
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
             "cmdheight" => self.cmdheight = value.parse().map_err(|_| invalid())?,
+            "busy" => self.busy = value.parse().map_err(|_| invalid())?,
             // `opt_bt_values`; `terminal` is for a buffer that is one (`did_set_buftype`), and rim has none.
             "buftype" => {
                 if !opt_strings_flags(value, &["", "acwrite", "help", "nofile", "nowrite", "quickfix", "terminal", "prompt"], false) || value.starts_with('t') {
@@ -1192,6 +1250,8 @@ impl Options {
         let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
+            // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
+            src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
         }
         let default = Options::default();
         let mut items = Vec::new();
@@ -1488,7 +1548,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline"
     )
 }
 
@@ -1931,6 +1991,8 @@ pub struct WinOpts {
     pub scroll: usize,
     /// `'fillchars'` of the window (`w_p_fcs`), global-local: empty follows the global value.
     pub fillchars: String,
+    /// 'statusline' of the window (`w_p_stl`), global-local: empty follows the global value.
+    pub statusline: String,
     /// The fold options (`wo_fen`...).
     pub fold: FoldOpts,
 }
@@ -1938,14 +2000,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -2010,6 +2072,8 @@ impl WinOpts {
         o.sidescrolloff = self.sidescrolloff.unwrap_or(global.sidescrolloff);
         o.local_fillchars = self.fillchars.clone();
         o.fillchars = if self.fillchars.is_empty() { global.fillchars.clone() } else { self.fillchars.clone() };
+        o.local_statusline = self.statusline.clone();
+        o.statusline = if self.statusline.is_empty() { global.statusline.clone() } else { self.statusline.clone() };
         o.scroll = self.scroll;
         o.fold = self.fold.clone();
     }
@@ -2037,6 +2101,10 @@ enum Op {
     Prepend,
     Remove,
 }
+
+/// The default of 'statusline' (`options.lua`) without its three Lua items (`term_exitcode()`, `vim.ui.progress_status()`,
+/// `vim.diagnostic.status()`), which give an empty string without the plugins that set them.
+pub const DEFAULT_STATUSLINE: &str = "%<%f %h%w%m%r %=%{% &showcmdloc == 'statusline' ? '%-10.S ' : '' %}%{% exists('b:keymap_name') ? '<'..b:keymap_name..'> ' : '' %}%{% &busy > 0 ? '◐ ' : '' %}%{% &ruler ? ( &rulerformat == '' ? '%-14.(%l,%c%V%) %P' : &rulerformat ) : '' %}";
 
 /// The items of 'fillchars' (`fcs_tab`).
 const FCS_ITEMS: &[&str] = &[

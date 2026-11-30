@@ -173,6 +173,9 @@ pub(super) struct StlOut {
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum StlOpt {
     StatusColumn,
+    /// 'statusline'; `local` when the window's own value is the one being built (an error then clears that one).
+    Statusline { local: bool },
+    Rulerformat,
     /// `nvim_eval_statusline()`: no option (`kOptInvalid`).
     None,
 }
@@ -380,6 +383,138 @@ impl Editor {
         }
         Some((spans, out.clicks))
     }
+
+    /// `comp_col`: the screen columns of the pending keys (`sc_col`) and the ruler (`ru_col`) on the last row; `last_has_status` is whether
+    /// the last window has a status line (which shows the ruler itself).
+    pub(super) fn comp_col(&self, cols: usize, last_has_status: bool) -> (usize, usize) {
+        const COL_RULER: usize = 17;
+        const SHOWCMD_COLS: usize = 10;
+        let o = &self.buf.opts;
+        let (mut sc, mut ru) = (0, 0);
+        if o.ruler {
+            ru = (if o.ru_wid > 0 { o.ru_wid } else { COL_RULER }) + 1;
+            if !last_has_status {
+                sc = ru;
+            }
+        }
+        if o.showcmd && o.showcmdloc == "last" {
+            sc += SHOWCMD_COLS;
+            if !o.ruler || last_has_status {
+                sc += 1;
+            }
+        }
+        (cols.saturating_sub(sc).max(1), cols.saturating_sub(ru).max(1))
+    }
+
+    /// `redraw_ruler` for a window without a status line: the column the ruler starts at on the last row and what is drawn there, when
+    /// there is one (`ruler` set).
+    pub(super) fn ruler_cells(&mut self, cols: usize) -> Option<(usize, Vec<super::render::Span>)> {
+        use super::render::{Span, Style};
+        if !self.buf.opts.ruler {
+            return None;
+        }
+        let (_, ru_col) = self.comp_col(cols, false);
+        let ruf = self.global_opts.rulerformat.clone();
+        if !ruf.is_empty() {
+            // `win_redr_custom` with the leading `%-99(` of the format left out: the group is implied by `ru_col`.
+            let mut f = ruf.as_str();
+            if let Some(r) = f.strip_prefix('%') {
+                let r = r.strip_prefix('-').unwrap_or(r);
+                let digits = r.bytes().take_while(u8::is_ascii_digit).count();
+                let r = if digits > 0 && r[..digits].parse::<usize>().is_ok_and(|n| n != 0) { &r[digits..] } else { r };
+                f = r.strip_prefix('(').unwrap_or(&ruf);
+            }
+            // The last column is not written: that would scroll the screen.
+            let col = ru_col.max(cols.div_ceil(2));
+            let maxwidth = cols.saturating_sub(col).saturating_sub(1);
+            if maxwidth == 0 {
+                return None;
+            }
+            let fmt = f.to_string();
+            let (spans, _) = self.custom_spans(&fmt, StlOpt::Rulerformat, ' ', maxwidth, super::highlight::Style::default(), true);
+            return Some((col, spans));
+        }
+        let mut text = self.build_stl_str_hl("%l,%c%V", StlOpt::None, ' ', 0, None, false).text;
+        let rel = self.get_rel_pos();
+        let mut n1 = cells_of(text.as_bytes()) + cells_of(rel.as_bytes()) + 1;
+        // Never more than half the screen: the other half is for the message.
+        let col = ru_col.max(cols.div_ceil(2));
+        if col + n1 < cols {
+            while col + n1 < cols {
+                text.push(' ');
+                n1 += 1;
+            }
+            text.push_str(&rel);
+        }
+        // Truncated at the screen edge.
+        let (mut keep, mut n2) = (0, 0);
+        for c in text.chars() {
+            n2 += cells_of(c.to_string().as_bytes());
+            if col + n2 > cols {
+                break;
+            }
+            keep += c.len_utf8();
+        }
+        text.truncate(keep);
+        Some((col, vec![Span { style: Style::Plain, text }]))
+    }
+
+    /// The format of the status line of the current window: its own 'statusline', else the global one (`win_redr_custom`).
+    fn statusline_format(&self) -> (String, StlOpt) {
+        let local = !self.win.opts.statusline.is_empty();
+        let fmt = if local { self.win.opts.statusline.clone() } else { self.global_opts.statusline.clone() };
+        (fmt, StlOpt::Statusline { local })
+    }
+
+    /// `win_redr_custom` for the status line of the current window: the spans of one row `maxwidth` cells wide. `active` is whether the
+    /// window is the current one (`StatusLine`, else `StatusLineNC`). The click definitions of the row are kept for the window.
+    pub(super) fn status_line_spans(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+        let (fmt, opt) = self.statusline_format();
+        let fill = self.fillchar_pub(if active { "stl" } else { "stlnc" }, ' ');
+        let env = self.buf.opts.env();
+        let base = self.hl_groups.style(if active { "StatusLine" } else { "StatusLineNC" }, env).unwrap_or_default();
+        let (spans, out) = self.custom_spans(&fmt, opt, fill, maxwidth, base, active);
+        self.win.stl_click_defs = click_defs(&out, maxwidth);
+        spans
+    }
+
+    /// The part of `win_redr_custom` that draws what `build_stl_str_hl` made: the pieces in the highlight of their group over `base`
+    /// (`User1` to `User9` over `StatusLineNC` in a window that is not the current one), then the rest of the `maxwidth` cells filled.
+    pub(super) fn custom_spans(&mut self, fmt: &str, opt: StlOpt, fill: char, maxwidth: usize, base: super::highlight::Style, active: bool) -> (Vec<super::render::Span>, StlOut) {
+        use super::render::{Span, Style};
+        let out = self.build_stl_str_hl(fmt, opt, fill, maxwidth, None, true);
+        let env = self.buf.opts.env();
+        let trans = |t: &str| -> String { t.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect() };
+        let mut spans: Vec<Span> = Vec::new();
+        let (mut p, mut cur) = (0usize, base);
+        for rec in &out.hl {
+            let start = rec.start.min(out.text.len());
+            if start > p {
+                spans.push(Span { style: Style::Syntax(cur), text: trans(&out.text[p..start]) });
+            }
+            let named = match rec.userhl {
+                0 => None,
+                n if n < 0 => self.group_hl_pub((-n) as usize),
+                n => self.hl_groups.style(&format!("User{n}"), env),
+            };
+            cur = match (rec.userhl, named) {
+                (0, _) => base,
+                // `HLF_SNC` under the user group, so a window that is not the current one keeps its own colors where the group has none.
+                (n, Some(g)) if n > 0 && !active => base.combine(g),
+                (_, Some(g)) if rec.item == b'$' => cur.combine(g),
+                (_, Some(g)) => base.combine(g),
+                (_, None) => base,
+            };
+            p = start.max(p);
+        }
+        if p < out.text.len() {
+            spans.push(Span { style: Style::Syntax(cur), text: trans(&out.text[p..]) });
+        }
+        if maxwidth > out.width {
+            spans.push(Span { style: Style::Syntax(cur), text: fill.to_string().repeat(maxwidth - out.width) });
+        }
+        (spans, out)
+    }
 }
 
 /// `stl_fill_click_defs`: what a click on each cell of the column does.
@@ -416,8 +551,7 @@ impl Editor {
     }
 
     /// `get_rel_pos`: `All`, `Top`, `Bot` or the percentage of lines above the window.
-    fn get_rel_pos(&mut self) -> String {
-        self.validate_botline();
+    pub(super) fn get_rel_pos(&mut self) -> String {
         let above = self.win.top as i64;
         let below = self.line_count() as i64 - self.win.view.botline as i64 + 1;
         if below <= 0 {
@@ -825,8 +959,11 @@ impl Editor {
                 }
                 b'p' => num = Self::calc_percentage(cur_line as i64 + 1, lines as i64),
                 b'P' => s = Some(self.get_rel_pos()),
+                // `find_option(p_sloc) == opt_idx`: the pending keys show where 'showcmdloc' says.
                 b'S' => {
-                    if opt == StlOpt::None {
+                    if self.buf.opts.showcmd && matches!(opt, StlOpt::Statusline { .. }) && self.buf.opts.showcmdloc == "statusline" {
+                        s = Some(self.pending.clone());
+                    } else if opt == StlOpt::None {
                         s = Some(String::new());
                     }
                 }
@@ -1195,8 +1332,19 @@ impl Editor {
         }
 
         // An error leaves a display that would be drawn again for ever: the option goes back to its default.
-        if opt == StlOpt::StatusColumn && self.scripts.emsg_count > did_emsg_before {
-            self.win.opts.fold.statuscolumn.clear();
+        if self.scripts.emsg_count > did_emsg_before {
+            match opt {
+                StlOpt::StatusColumn => self.win.opts.fold.statuscolumn.clear(),
+                // The option is set to an empty string in the scope the format came from (`set_option_direct`): the global 'statusline'
+                // stays empty (no default is put back) until it is set again.
+                StlOpt::Statusline { local: true } => self.win.opts.statusline.clear(),
+                StlOpt::Statusline { local: false } => self.global_opts.statusline.clear(),
+                StlOpt::Rulerformat => {
+                    self.global_opts.rulerformat.clear();
+                    self.buf.opts.rulerformat.clear();
+                }
+                StlOpt::None => {}
+            }
         }
         let _ = &mut stcp;
         StlOut { text: String::from_utf8_lossy(&out).into_owned(), width, hl, clicks: click_recs }

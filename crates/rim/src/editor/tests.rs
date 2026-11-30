@@ -567,13 +567,13 @@ fn snapshot(s: &str, keys: &str, w: usize, h: usize) -> (Vec<String>, (usize, us
 fn frame_shows_relative_numbers_status_and_cursor() {
     let (rows, cursor, bar) = snapshot("a\nbc\nd", "jl", 58, 5);
     assert_eq!(rows[..4], ["1 a", "2 bc", "1 d", ""]);
-    assert_eq!(rows[4], format!("{:>58}", "Ln 2, Col 2"));
+    assert_eq!(rows[4], format!("{}2,2           All", " ".repeat(40)));
     assert_eq!((cursor, bar), ((3, 1), false));
     let (rows, _, bar) = snapshot("a", "ix", 30, 2);
-    assert_eq!((rows[1].as_str(), bar), ("-- INSERT --", true));
+    assert_eq!((rows[1].as_str(), bar), ("-- INSERT --   1,2        All", true));
     // `laststatus=2`: the status row of the window carries the file and the position, the ruler leaves the message row.
     let (rows, _, _) = snapshot("a\nbc\nd", "jl:set ls=2\n", 58, 5);
-    assert_eq!(rows[3], "[ /nonexistent/rim-test | Ln 2, Col 2 | LF                 ]");
+    assert!(rows[3].starts_with("/nonexistent/rim-test") && rows[3].ends_with("2,2            All"), "{:?}", rows[3]);
     assert_eq!(rows[4], "");
     assert!(snapshot("a", "V", 20, 2).0[1].starts_with("-- VISUAL LINE --"));
     assert!(snapshot("a", "2d", 80, 2).0[1].contains("2d "));
@@ -1782,7 +1782,7 @@ fn the_defaults_are_neovims() {
     let win = WinOpts::load(&defaults, None, None);
     (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
     let f = e.frame(20, 4);
-    assert_eq!(screen(&f)[..3], ["        x", "y", "[ /nonexistent/rim-te]"]);
+    assert_eq!(screen(&f)[..3], ["        x", "y", "< 1,1-8          All"]);
     assert_eq!(f.cursor_line, None);
     // Tab inserts a Tab (after the indent 'autoindent' copies).
     feed(&mut e, "A\x1bo\t\x1b");
@@ -2720,11 +2720,11 @@ fn windows_split_move_and_close() {
             "1 zero",
             "1 one",
             "2 two",
-            "[ /nonexistent/rim-te]",
+            "< 1,4            Top",
             "3 zero",
             "2 one",
             "1 two",
-            " /nonexistent/rim-te",
+            "< 4,1            Top",
             "",
         ]
     );
@@ -3124,21 +3124,21 @@ fn laststatus_showmode_and_showcmd() {
     let mut e = run("a\nb\nc", ":sp\n");
     let rows = screen(&e.frame(30, 8));
     // Recorded with Neovim (`lines=8 ls=1`, `:sp`): the new window has 3 rows, the old one 2.
-    assert!(rows[3].starts_with("[ /nonexistent") && rows[7].is_empty(), "{rows:?}");
+    assert!(rows[3].starts_with("</rim-test") && rows[7].is_empty(), "{rows:?}");
     feed(&mut e, ":set ls=0\n");
     // 'laststatus' 0: only the window at the bottom has no status row (`last_status_rec`).
     let rows = screen(&e.frame(30, 8));
-    assert_eq!(rows[..7].iter().filter(|r| r.contains("nonexistent")).count(), 1, "{rows:?}");
-    assert!(!rows[6].contains("nonexistent"), "{rows:?}");
+    assert_eq!(rows[..7].iter().filter(|r| r.contains("rim-test")).count(), 1, "{rows:?}");
+    assert!(!rows[6].contains("rim-test"), "{rows:?}");
     // The ruler is in the message row for the window without a status row.
     feed(&mut e, "\x17j2d");
     let last = screen(&e.frame(40, 4)).pop().unwrap();
-    assert!(last.contains("2d") && last.ends_with("Ln 1, Col 1"), "{last}");
+    assert!(last.contains("2d") && last.ends_with("1,1           Top"), "{last}");
     feed(&mut e, "\x1bvj");
     assert!(screen(&e.frame(40, 4))[3].starts_with("-- VISUAL --"));
     feed(&mut e, "\x1b:set nosmd nosc\nqa");
     let last = screen(&e.frame(40, 4)).pop().unwrap();
-    assert_eq!(last.trim_start(), "Ln 2, Col 1");
+    assert_eq!(last.trim_start(), "2,1           50%");
     feed(&mut e, ":set smd\n");
     assert_eq!(screen(&e.frame(40, 4))[3].find("recording @a"), Some(0));
     feed(&mut e, ":set ls=3\n");
@@ -3490,7 +3490,7 @@ fn buffers_without_a_file() {
     // The window status shows `[No Name]`.
     let mut e = Editor::with_path(Document::new(""), None);
     feed(&mut e, ":set ls=2\n");
-    assert!(screen(&e.frame(30, 4))[2].starts_with("[ [No Name]"));
+    assert!(screen(&e.frame(30, 4))[2].starts_with("[No Name]"));
     fs::remove_dir_all(dir).unwrap();
 }
 
@@ -3541,8 +3541,8 @@ fn command_line_window_opens_with_the_history_and_the_typed_line() {
     assert_eq!((text(&e).as_str(), e.win.line, e.buf.name().as_str(), e.buf.is_dirty()), ("set cwh=3\nfoo\nset nu\nab", 3, "[Command Line]", false));
     // The window sits at the bottom, `cmdwinheight` rows and its status row.
     let rows = screen(&e.frame(20, 10));
-    assert_eq!(rows[4], " /nonexistent/rim-te");
-    assert_eq!(rows[5..9], ["2 foo", "1 set nu", "4 ab", "[ [Command Line] | Ln]"].map(String::from));
+    assert_eq!(rows[4], "< 1,1            All");
+    assert_eq!(rows[5..9], ["2 foo", "1 set nu", "4 ab", "< 4,2            Bot"].map(String::from));
     assert_eq!(e.frame(20, 10).cursor, (3, 7));
 }
 
@@ -6205,9 +6205,9 @@ fn laststatus_3_draws_separators_and_one_status_line() {
     // Two windows: the one above has a horizontal separator instead of its status row, the one below none, and the single status
     // line of the current window is the last row of the windows (`global_stl_height`), with the ruler in it.
     assert!(rows[3].chars().all(|c| c == '─') && rows[3].chars().count() == 60, "{rows:?}");
-    assert!(rows[6].contains("nonexistent") && rows[6].contains("Ln 1, Col 1"), "{rows:?}");
+    assert!(rows[6].contains("nonexistent") && rows[6].contains("1,1"), "{rows:?}");
     assert_eq!(rows.iter().filter(|r| r.contains("nonexistent")).count(), 1, "{rows:?}");
-    assert!(!rows[7].contains("Ln 1, Col 1"), "{rows:?}");
+    assert!(!rows[7].contains("1,1"), "{rows:?}");
     // Side by side: the vertical separator covers the text rows only and the global line is below both.
     feed(&mut e, ":only\n:vs\n");
     let rows = screen(&e.frame(60, 8));
@@ -6220,7 +6220,7 @@ fn laststatus_3_draws_separators_and_one_status_line() {
     // `:set laststatus=2` goes back to a status row for each window.
     feed(&mut e, ":set laststatus=2\n");
     let rows = screen(&e.frame(60, 8));
-    assert!(rows.iter().filter(|r| r.contains("nonexistent")).count() >= 2, "{rows:?}");
+    assert!(rows.iter().filter(|r| r.contains("rim-test")).count() >= 2, "{rows:?}");
     assert!(!rows.iter().any(|r| r.contains('─')), "{rows:?}");
 }
 
@@ -6491,4 +6491,116 @@ fn a_click_in_the_statuscolumn_runs_its_function_and_toggles_folds() {
     // A click on the `+` of the fold column opens the fold (no function there: the `%C` item is outside the click region).
     click(&mut e, 0, 1);
     assert_eq!(e.has_folding(2), None);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn the_status_line_follows_statusline_and_its_groups() {
+    let mut e = ed("a\nbc");
+    script(&mut e, &["set ls=2", "let &stl = 'a%#Error#b%*c%=%l'"]);
+    let f = e.frame(12, 4);
+    let row = &f.rows[2];
+    let text: Vec<&str> = row.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(text, ["a", "b", "c        1"], "{row:?}");
+    // `%#Error#` has its own colors, `%*` goes back to the ones of the status line.
+    assert_ne!(row[1].style, row[0].style);
+    assert_eq!(row[2].style, row[0].style);
+    // An empty global 'statusline' is the default again, an error in the format empties it.
+    script(&mut e, &["set stl="]);
+    assert!(sign_row(&e.frame(30, 4), 2).contains("rim-test"));
+    script(&mut e, &["let &stl = '%{1}'", "let &stl = '%{1+}'"]);
+    let _ = e.frame(30, 4);
+    assert!(e.global_opts.statusline.is_empty());
+    assert_eq!(sign_row(&e.frame(30, 4), 2).trim_end(), "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn each_window_has_its_own_status_line_fill_and_format() {
+    let mut e = ed("a\nb\nc");
+    script(&mut e, &["set stl=G", "set fcs=stl:=,stlnc:-", "split", "setlocal stl=L"]);
+    let f = e.frame(10, 8);
+    // The current window is the upper one (`L`, `=` fill); the other one follows the global value with the `-` fill.
+    assert_eq!(sign_row(&f, 3), "L=========");
+    assert_eq!(sign_row(&f, 6), "G---------");
+    // `:set` on a window with its own value gives it back to the global one.
+    script(&mut e, &["set stl=H"]);
+    let f = e.frame(10, 8);
+    assert_eq!((sign_row(&f, 3).as_str(), sign_row(&f, 6).as_str()), ("H=========", "H---------"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn the_ruler_is_on_the_message_row_without_a_status_line() {
+    let mut e = ed("");
+    e.msgs.clear();
+    // An empty line is column 0, and the buffer has no line.
+    let row = screen(&e.frame(30, 3)).pop().unwrap();
+    assert_eq!(row, format!("{}0,0-1      All", " ".repeat(15)), "{row:?}");
+    // A Tab is one char but several cells: both columns.
+    let mut e = ed("\tx");
+    feed(&mut e, "l");
+    let row = screen(&e.frame(30, 3)).pop().unwrap();
+    assert!(row.contains("1,2-5"), "{row:?}");
+    // 'rulerformat' is drawn from `ru_col`, the width of a leading `%99(` sets it.
+    script(&mut e, &["set ruf=%l/%L"]);
+    let row = screen(&e.frame(30, 3)).pop().unwrap();
+    assert_eq!(row.trim(), "1/1");
+    script(&mut e, &["set ruf=%25(%l/%L%)"]);
+    assert_eq!(e.buf.opts.ru_wid, 25);
+    // 'noruler': nothing; with a status line the ruler is part of it.
+    script(&mut e, &["set noruler"]);
+    assert_eq!(screen(&e.frame(30, 3)).pop().unwrap().trim(), "");
+    script(&mut e, &["set ruler ls=2", "set ruf="]);
+    let rows = screen(&e.frame(30, 4));
+    assert!(rows[2].ends_with("1,2-5          All"), "{rows:?}");
+    assert_eq!(rows[3], "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn showcmdloc_says_where_the_pending_keys_are() {
+    let mut e = run("a\nb\nc", "2d");
+    // 'showcmdloc' "last": left of the ruler on the message row, `sc_col` from the right edge.
+    let row = screen(&e.frame(40, 3)).pop().unwrap();
+    assert_eq!(row.find("2d"), Some(40 - 28), "{row:?}");
+    let mut e = ed("a\nb\nc");
+    script(&mut e, &["set ls=2", "set sloc=statusline"]);
+    feed(&mut e, "2d");
+    let rows = screen(&e.frame(40, 4));
+    assert!(rows[2].contains("2d") && !rows[3].contains("2d"), "{rows:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn a_click_in_the_status_line_runs_its_function() {
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut e = ed("a\nb\nc");
+    script(
+        &mut e,
+        &["set ls=2", "let g:clicks = []", "function! Cb(minwid, clicks, button, mods) abort\n  call add(g:clicks, [a:minwid, a:clicks, a:button, a:mods])\nendfunction", "let &stl = 'x%@Cb@yy%Tz'"],
+    );
+    let _ = e.frame(20, 6);
+    let click = |e: &mut Editor, col: u16, row: u16| e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: col, row, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
+    click(&mut e, 1, 4);
+    click(&mut e, 0, 4);
+    click(&mut e, 3, 4);
+    assert_eq!(script(&mut e, &["echo g:clicks"]), "[[0, 1, 'l', '    ']]");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn the_xxx_of_a_highlight_listing_has_the_colors_of_its_group() {
+    use super::render::Style;
+    let mut e = ed("a");
+    script(&mut e, &["set tgc", "hi Foo guifg=#ff0000"]);
+    feed(&mut e, ":hi Foo\n");
+    let f = e.frame(60, 3);
+    let row = f.rows.last().unwrap();
+    let xxx = row.iter().find(|s| s.text == "xxx").expect("xxx span");
+    assert!(matches!(xxx.style, Style::Syntax(st) if st.fg.is_some()), "{row:?}");
+    // Another message is not a listing.
+    feed(&mut e, ":echo 'Foo   xxx'\n");
+    let row = e.frame(60, 3).rows.pop().unwrap();
+    assert!(row.iter().all(|s| !matches!(s.style, Style::Syntax(_))), "{row:?}");
 }

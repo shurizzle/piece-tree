@@ -51,9 +51,8 @@ pub enum Style {
     Match,
     /// Syntax highlight: what the capture's group draws.
     Syntax(hl::Style),
-    /// Status row of the current window (`StatusLine`), of another one (`StatusLineNC`), and the `│` between windows (`VertSplit`).
+    /// The `StatusLine` of the wildmenu row, and the `│` between windows (`VertSplit`).
     Status,
-    StatusNc,
     Split,
     /// Message row: errors (`ErrorMsg`), warnings (`WarningMsg`), the mode (`ModeMsg`) and the hit-enter prompt (`MoreMsg`).
     ErrorMsg,
@@ -621,18 +620,6 @@ impl Editor {
         Pane { rows, cursor, cursor_rows }
     }
 
-    /// Status row of the current window when there are several.
-    fn window_status(&self) -> String {
-        format!(
-            " {}{} | Ln {}, Col {} | {}",
-            self.buf.name(),
-            if self.is_dirty() { " [+]" } else { "" },
-            self.win.line + 1,
-            self.win.col + 1,
-            self.buf.doc.eol(),
-        )
-    }
-
     /// `Rows`: 'window' is the lines of the screen less one unless it was set (`set_shellsize`).
     fn set_term_rows(&mut self, h: usize) {
         self.term_rows = h;
@@ -686,15 +673,21 @@ impl Editor {
         // 'laststatus' 3: one status line at the bottom for the current window; the windows that are not at the bottom have a
         // horizontal separator instead of their status row (`global_stl_height`, `draw_hsep_win`).
         let global = self.buf.opts.laststatus == 3;
-        let (mut global_text, mut hseps, mut vseps) = (String::new(), Vec::new(), Vec::new());
+        let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols) = ((0, 0), 0..0, 0..w);
         for (id, r) in rects {
             let text_h = if has_status { r.h.saturating_sub(1).max(1) } else { r.h };
             let active = id == self.win.id;
+            // 'laststatus' 3 has one status line, for the current window and as wide as the screen.
+            let (want, sw) = if global { (active, w) } else { (self.below_of(id) == 1, r.w) };
             let (pane, status) = if active {
-                (self.window_rows(r.w, text_h, true), self.window_status())
+                let pane = self.window_rows(r.w, text_h, true);
+                (pane, want.then(|| self.status_line_spans(sw, true)))
             } else {
-                self.with_window(id, |e| (e.window_rows(r.w, text_h, false), e.window_status()))
+                self.with_window(id, |e| {
+                    let pane = e.window_rows(r.w, text_h, false);
+                    (pane, want.then(|| e.status_line_spans(sw, false)))
+                })
             };
             if active {
                 cursor = (r.x + pane.cursor.0, r.y + pane.cursor.1);
@@ -712,15 +705,14 @@ impl Editor {
                 put(r.x, r.y + i, spans);
             }
             if global {
-                if active {
-                    global_text = status;
+                if let Some(spans) = status {
+                    global_spans = spans;
                 }
                 if r.y + r.h < area.h {
                     hseps.push((r.x, r.x + r.w, r.y + text_h));
                 }
-            } else if self.below_of(id) == 1 {
-                let style = if active { Style::Status } else { Style::StatusNc };
-                put(r.x, r.y + text_h, vec![Span { style, text: fit(&status, r.w) }]);
+            } else if let Some(spans) = status {
+                put(r.x, r.y + text_h, spans);
             }
             if r.x + r.w < w {
                 let end = if global { r.y + text_h } else { r.y + r.h };
@@ -771,7 +763,7 @@ impl Editor {
                 put(x, y, vec![Span { style: Style::Split, text: glyph.into() }]);
             }
             if area.h > 0 {
-                put(0, area.h - 1, vec![Span { style: Style::Status, text: fit(&global_text, w) }]);
+                put(0, area.h - 1, global_spans);
             }
         }
         self.cursor_cell = cursor;
@@ -831,7 +823,7 @@ impl Editor {
                 let top = self.msgs.pager.unwrap_or(0).min(lines.len() - page);
                 (self.msgs.pager, self.msgs.page, self.msgs.total, self.msgs.prompt) = (Some(top), page, lines.len(), true);
                 rows.clear();
-                rows.extend(lines[top..top + page].iter().map(|(l, style)| vec![Span { style: *style, text: l.clone() }]));
+                rows.extend(lines[top..top + page].iter().map(|(l, style)| self.msg_line_spans(l, *style)));
                 let prompt = if top + page >= lines.len() { "Press ENTER or type command to continue" } else { "-- More --" };
                 rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
                 (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), false);
@@ -842,7 +834,7 @@ impl Editor {
                 let prompt = usize::from(self.msgs.prompt);
                 let keep = (rows.len() + 1 - prompt).min(lines.len());
                 rows.truncate((rows.len() + 1).saturating_sub(keep + prompt));
-                rows.extend(lines[lines.len() - keep..].iter().map(|(l, style)| vec![Span { style: *style, text: l.clone() }]));
+                rows.extend(lines[lines.len() - keep..].iter().map(|(l, style)| self.msg_line_spans(l, *style)));
                 if !self.msgs.prompt {
                     let wait = self.buf.opts.msg_wait.unwrap_or(0);
                     self.msgs.deadline.get_or_insert_with(|| Instant::now() + Duration::from_millis(wait as u64));
@@ -870,7 +862,7 @@ impl Editor {
 
     /// The message row when no command line is being typed: the message, or the mode and the
     /// recording register, with the pending keys and the cursor position on the right.
-    fn message_row(&self, w: usize, has_status: bool) -> Vec<Span> {
+    fn message_row(&mut self, w: usize, has_status: bool) -> Vec<Span> {
         let o = &self.buf.opts;
         let (style, left) = if self.msgs.text().is_empty() {
             let mode = match self.mode {
@@ -886,19 +878,52 @@ impl Editor {
         } else {
             (msg_style(self.msgs.level()), msg_cells(self.msgs.text()))
         };
-        let ruler = if has_status { String::new() } else { format!("Ln {}, Col {}", self.win.line + 1, self.win.col + 1) };
-        let keys = if o.showcmd { self.pending.as_str() } else { "" };
-        let right = if ruler.is_empty() && keys.is_empty() { String::new() } else { format!("{keys:<10} {ruler}") };
-        let (lw, rw) = (str_width(&left), str_width(&right));
+        // The pending keys and the ruler go where `comp_col` puts them, when the message leaves room.
+        let (sc_col, _) = self.comp_col(w, has_status);
+        let keys = if o.showcmd && o.showcmdloc == "last" { self.pending.clone() } else { String::new() };
+        let mut right: Vec<(usize, Vec<Span>)> = Vec::new();
+        if !keys.is_empty() {
+            right.push((sc_col, vec![Span { style: Style::Plain, text: keys }]));
+        }
+        if !has_status && let Some(r) = self.ruler_cells(w) {
+            right.push(r);
+        }
         let mut spans = Vec::new();
-        if lw + 1 + rw <= w && rw > 0 {
-            spans.push(Span { style, text: left });
-            spans.push(Span { style: Style::Plain, text: " ".repeat(w - lw - rw) });
-            spans.push(Span { style: Style::Plain, text: right });
+        let lw = str_width(&left);
+        let mut at = lw;
+        let mut tail = Vec::new();
+        for (col, sp) in right {
+            if col < at + usize::from(at > 0) {
+                tail.clear();
+                break;
+            }
+            tail.push(Span { style: Style::Plain, text: " ".repeat(col - at) });
+            at = col + sp.iter().map(|s| str_width(&s.text)).sum::<usize>();
+            tail.extend(sp);
+        }
+        if tail.is_empty() {
+            spans.extend(self.msg_line_spans(&fit(&left, w), style));
         } else {
-            spans.push(Span { style, text: fit(&left, w) });
+            spans.extend(self.msg_line_spans(&left, style));
+            spans.extend(tail);
         }
         spans
+    }
+
+    /// A line of a message as spans: in the listing of `:highlight` the `xxx` after the name of a group is drawn with the group.
+    fn msg_line_spans(&self, line: &str, style: Style) -> Vec<Span> {
+        if self.msgs.hi_seq == self.msgs.seq
+            && let Some(name) = line.split_whitespace().next()
+            && let Some(p) = line.find("xxx").filter(|&p| p > name.len() && line[name.len()..p].bytes().all(|b| b == b' '))
+            && let Some(g) = self.hl_groups.style(name, self.buf.opts.env())
+        {
+            return vec![
+                Span { style, text: line[..p].into() },
+                Span { style: Style::Syntax(g), text: "xxx".into() },
+                Span { style, text: line[p + 3..].into() },
+            ];
+        }
+        vec![Span { style, text: line.into() }]
     }
 
     /// The completion menu or the list of matches, as `(row, column, spans)` to lay over the rows
@@ -1035,7 +1060,6 @@ pub(super) fn draw(f: &Frame, out: &mut impl Write) -> io::Result<()> {
                 Style::Match => ui.search,
                 Style::Syntax(st) => st,
                 Style::Status => ui.status,
-                Style::StatusNc => ui.status_nc,
                 Style::Split => ui.split,
                 Style::ErrorMsg => ui.error_msg,
                 Style::WarningMsg => ui.warning_msg,

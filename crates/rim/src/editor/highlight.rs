@@ -238,12 +238,12 @@ impl HlGroup {
         !self.cleared && (self.has_attr() || (check_link && self.set & SG_LINK != 0))
     }
 
-    /// What the group draws: the `gui` values with `termguicolors` (the `cterm` ones where those are not given), the `cterm` ones without.
+    /// What the group draws: the `gui` values with `termguicolors` (the `cterm` colors where no `gui` color is given; the attributes are the `gui` ones only), the `cterm` ones without.
     fn style(&self, gui: bool) -> Style {
         let gfg = (gui && self.fg_idx != IDX_NONE && self.rgb_fg >= 0).then(|| rgb_color(self.rgb_fg));
         let gbg = (gui && self.bg_idx != IDX_NONE && self.rgb_bg >= 0).then(|| rgb_color(self.rgb_bg));
         let cterm_color = |c: i32| (c > 0).then(|| u8::try_from(c - 1).ok().map(Color::Ansi)).flatten();
-        let flags = if gui && (self.gui != 0 || self.gui_given) { self.gui } else { self.cterm };
+        let flags = if gui { self.gui } else { self.cterm };
         let mut attrs = 0;
         for (flag, a) in [(HL_BOLD, 1), (HL_ITALIC, 2), (HL_STRIKETHROUGH, 16), (HL_INVERSE, 32)] {
             if flags & flag != 0 {
@@ -1076,7 +1076,6 @@ pub struct Ui {
     pub visual: Style,
     pub search: Style,
     pub status: Style,
-    pub status_nc: Style,
     pub split: Style,
     pub error_msg: Style,
     pub warning_msg: Style,
@@ -1103,7 +1102,6 @@ impl Ui {
             visual: s("Visual"),
             search: s("Search"),
             status: s("StatusLine"),
-            status_nc: s("StatusLineNC"),
             split: s("VertSplit"),
             error_msg: s("ErrorMsg"),
             warning_msg: s("WarningMsg"),
@@ -1265,11 +1263,12 @@ mod tests {
         cmd(&mut h, "@x ctermfg=1").unwrap();
         assert_eq!(h.capture("x.y.z", dark).and_then(|s| s.fg), Some(Color::Ansi(1)));
         assert_eq!(h.capture("nothing.at.all", dark), None);
-        // The `gui` values win under `termguicolors`, the `cterm` ones fill in what they do not give.
+        // The `gui` values win under `termguicolors`, the `cterm` colors fill in the ones they do not give.
         cmd(&mut h, "Foo ctermfg=1 ctermbg=2 cterm=bold guifg=#010203").unwrap();
         let (c, g) = (h.style("Foo", dark).unwrap(), h.style("Foo", gui).unwrap());
         assert_eq!((c.fg, c.bg, c.attrs), (Some(Color::Ansi(1)), Some(Color::Ansi(2)), Attrs::BOLD));
-        assert_eq!((g.fg, g.bg, g.attrs), (Some(Color::Rgb(1, 2, 3)), Some(Color::Ansi(2)), Attrs::BOLD));
+        // The attributes are the `gui` ones only: `cterm=bold` is not drawn under `termguicolors`.
+        assert_eq!((g.fg, g.bg, g.attrs), (Some(Color::Rgb(1, 2, 3)), Some(Color::Ansi(2)), Attrs(0)));
         cmd(&mut h, "Foo gui=italic").unwrap();
         assert_eq!(h.style("Foo", gui).unwrap().attrs, Attrs::ITALIC);
         assert_eq!(h.style("Foo", dark).unwrap().attrs, Attrs::BOLD);

@@ -15,7 +15,7 @@ One topic per file. Fetch only what the task needs.
 | [reference/vimscript.md](reference/vimscript.md) | You touch the scripting language of `rim`: values, variables, `:let`, `:echo`, `:execute`, expression syntax, builtin functions, what is not done yet |
 | [reference/folds.md](reference/folds.md) | You touch folds in `rim`: `fold.rs`/`foldops.rs`, the `z` commands, `:fold*`, the options, how the editor follows `fold.c`, what is not ported yet |
 | [reference/signs.md](reference/signs.md) | You touch `:sign`, the `sign_*()` functions or the sign column: how signs follow the text, 'signcolumn', what is not the same as Neovim |
-| [reference/statuscolumn.md](reference/statuscolumn.md) | You touch 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, width rules, clicks |
+| [reference/statusline.md](reference/statusline.md) | You touch 'statusline', 'ruler', 'rulerformat', 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, status line, ruler, width rules, clicks |
 | [reference/syntax.md](reference/syntax.md) | You touch tree-sitter highlighting or the `f`/`c`/`a` text objects: built-in grammars, runtime layout, `tools/grammars.sh`, capture colors, locals, injections, edit sync |
 | [reference/limitations.md](reference/limitations.md) | Known shortcuts, risks and the roadmap |
 | [guides/testing.md](guides/testing.md) | You add or change tests, check coverage, or run Miri |

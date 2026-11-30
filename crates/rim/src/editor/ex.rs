@@ -220,10 +220,14 @@ impl Editor {
 
     /// Runs `f` on the global options, which `filetype` and `buftype` never reach (`noglob` in Neovim).
     pub(super) fn on_global(&mut self, f: impl FnOnce(&mut super::options::Options)) {
-        let (ft, bt, ro, bh) = (self.global_opts.filetype.clone(), self.global_opts.buftype.clone(), self.global_opts.readonly, self.global_opts.bufhidden.clone());
+        let (ft, bt, ro, bh, busy) = (self.global_opts.filetype.clone(), self.global_opts.buftype.clone(), self.global_opts.readonly, self.global_opts.bufhidden.clone(), self.global_opts.busy);
         f(&mut self.global_opts);
+        // `did_set_statustabline_rulerformat`: an empty global 'statusline' is the default.
+        if self.global_opts.statusline.is_empty() {
+            self.global_opts.statusline = super::options::DEFAULT_STATUSLINE.into();
+        }
         self.global_opts.touched.clear();
-        (self.global_opts.filetype, self.global_opts.buftype, self.global_opts.readonly, self.global_opts.bufhidden) = (ft, bt, ro, bh);
+        (self.global_opts.filetype, self.global_opts.buftype, self.global_opts.readonly, self.global_opts.bufhidden, self.global_opts.busy) = (ft, bt, ro, bh, busy);
     }
 
     /// The options of global scope are one value for every buffer, and for the buffers to come (`copy_global`).
@@ -297,6 +301,11 @@ impl Editor {
         }
         if sidescrolloff {
             new.sidescrolloff = local.then_some(self.buf.opts.sidescrolloff);
+        }
+        // 'statusline' is global-local like 'fillchars': `:set` clears the window's own value, `:setlocal` gives it one.
+        new.statusline = self.win.opts.statusline.clone();
+        if named.contains(&"statusline") {
+            new.statusline = if local { self.buf.opts.statusline.clone() } else { String::new() };
         }
         // `did_set_global_chars_option`: `:set` leaves the window on the global value, `:setlocal` gives it its own.
         new.fillchars = self.win.opts.fillchars.clone();

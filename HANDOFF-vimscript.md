@@ -281,3 +281,8 @@ Still different (not documented in limitations.md on purpose, tell the user): `g
 
 Done: `editor/stl.rs` (`build_stl_str_hl`, `stc_out`/`stc_spans`, width cache `nrwidth_width`, `nvim_eval_statusline()`), drawing in `render.rs` (`window_rows` retries while `stc_redraw`), clicks in `mouse.rs` (`click_statuscol`: `%@func@` and `%C` fold toggles), `nv_pipe` now sets `w_virtcol` like `coladvance`. Corpus `stlbuild` (500 per seed, seeds 1, 3, 5, 6 match). Doc: `docs/reference/statuscolumn.md`.
 Open: `getwininfo().botline` of a non-current window after `:e` in another window with closed folds (Neovim leaves it stale). Not requested: `gq`, syntax/diff folds, `:mksession`.
+
+## Session 2026-11-30 (6): 'statusline', 'ruler', 'rulerformat', 'showcmdloc', 'busy' (uncommitted)
+
+Done: options (global-local 'statusline' like 'fillchars'; default is Neovim's without the three Lua items), `Editor::status_line_spans` (`win_redr_custom`), the ruler on the message row (`ruler_cells`, `comp_col`), clicks on `%@func@` in the status line, `get_rel_pos` reads the raw `w_botline`, a new window and `:enew` start with `w_botline` 2. Corpus `stlopt` (500 per seed, seeds 1-3 match). The old ` name [+] | Ln, Col | eol` status text and `Ln x, Col y` are gone. Doc: `docs/reference/statusline.md` (was `statuscolumn.md`).
+Not done: 'tabline', 'winbar' (no tab pages), `ext_messages`.

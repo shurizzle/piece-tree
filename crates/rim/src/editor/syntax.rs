@@ -437,6 +437,7 @@ impl Editor {
         if !shown.is_empty() {
             if self.buf.opts.verbosefile.is_empty() {
                 self.info_rows(shown);
+                self.msgs.hi_seq = self.msgs.seq;
             } else {
                 let mut on_screen = shown.clone();
                 for seg in &sets {

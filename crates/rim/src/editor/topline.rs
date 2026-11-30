@@ -35,7 +35,7 @@ pub(super) const VALID_BOTLINE_AP: u8 = 128;
 ///
 /// shortcut: any change of the text clears every flag, Neovim clears only some of them for an edit in or above the cursor line
 /// (`changed_cline_bef_curs`, `changed_line_abv_curs_win`); upgrade with an edit corpus.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub(super) struct View {
     pub valid: u8,
     cursor: (usize, usize),
@@ -49,6 +49,13 @@ pub(super) struct View {
     pub cline_height: isize,
     /// `w_virtcol`: the virtual column of the cursor, right while `VALID_VIRTCOL` is set (what `coladvance` and `curs_columns` left).
     pub virtcol: usize,
+}
+
+/// `win_alloc` and `win_init_empty`: a window not drawn yet has its bottom line at 2.
+impl Default for View {
+    fn default() -> Self {
+        Self { valid: 0, cursor: (0, 0), skip: 0, left: 0, text: None, botline: 2, empty_rows: 0, cline_row: 0, cline_height: 0, virtcol: 0 }
+    }
 }
 
 impl Editor {

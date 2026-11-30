@@ -146,7 +146,14 @@ impl Editor {
         }
         match self.locate(x, y) {
             Some((id, r, Part::Text)) => self.click_text(id, r, x, y, now),
-            Some((id, _, Part::Status)) => self.drag = Some(Drag::Height(id)),
+            // A click on a `%@func@` region of the status line runs the function; anywhere else it grabs the line to move it.
+            Some((id, r, Part::Status)) => {
+                let def = if id == self.win.id { self.win.stl_click_defs.get(x - r.x).cloned() } else { self.with_window(id, |e| e.win.stl_click_defs.get(x - r.x).cloned()) };
+                match def.filter(|d| d.kind == 3) {
+                    Some(d) => self.call_click_def_func(&d, 1),
+                    None => self.drag = Some(Drag::Height(id)),
+                }
+            }
             Some((id, _, Part::Bar)) => self.drag = Some(Drag::Width(id)),
             None => {}
         }
@@ -185,14 +192,21 @@ impl Editor {
             self.clamp_normal();
         }
         if let Some(d) = func {
-            use super::script::Value;
-            let args = vec![Value::Int(i64::from(d.tabnr)), Value::Int(count as i64), Value::Str("l".into()), Value::Str("    ".into())];
-            if let Some(name) = d.func
-                && let Err(m) = self.call_named(&name, args, None) {
-                    self.error(m);
-                }
+            self.call_click_def_func(&d, count);
         }
         true
+    }
+
+    /// `call_click_def_func`: the function of a `%@func@` region gets the number of the region, the click count, the button and the
+    /// modifiers.
+    fn call_click_def_func(&mut self, d: &super::stl::ClickDef, count: usize) {
+        use super::script::Value;
+        let args = vec![Value::Int(i64::from(d.tabnr)), Value::Int(count as i64), Value::Str("l".into()), Value::Str("    ".into())];
+        if let Some(name) = &d.func
+            && let Err(m) = self.call_named(name, args, None)
+        {
+            self.error(m);
+        }
     }
 
     fn click_text(&mut self, id: usize, r: Rect, x: usize, y: usize, now: Instant) {

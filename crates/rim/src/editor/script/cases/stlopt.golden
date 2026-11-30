@@ -1,0 +1,4791 @@
+NVIM v0.12.6
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  busy=0
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+'f.zzz  ---------------------------------◐-1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'' | 0 | 0:StatusLine
+{'str': '', 'width': 0}
+{'str': '|', 'width': 1}
+stl='%m%r' g='%m%r' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=1
+'' | 0 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: stl=%{1
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+{'str': '', 'width': 0}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------5,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+{'str': '|', 'width': 1}
+'< 1,1            Top' | 20 | 0:StatusLine
+line   31:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz               ' | 20 | 0:StatusLine
+  rulerformat=%-5(%l%)
+stl='DEF' g='DEF' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+Error in {file}:
+line   32:
+E474: Invalid argument: sloc=x
+'f.zzz                                                       ' | 60 | 0:StatusLine
+Error in {file}[36]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%!1' g='%!1' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+  rulerformat=
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: stl=%{1
+line   32:
+E444: Cannot close last window
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+  busy=0
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  ruler
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}:
+line   28:
+E542: Unbalanced groups: stl=%)
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '', 'width': 0}
+line   30:
+E540: Unclosed expression sequence: stl=%{1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]                                 1,1            Top' | 60 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   36:
+E540: Unclosed expression sequence: ruf=%{
+Already only one window
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz                                                      1' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+{'str': '', 'width': 0}
+{'str': '|', 'width': 1}
+stl='%!1' g='%!1' l='' ru=1 ruf='%30(%l%)' sloc=last busy=-1
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Already only one window
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 40,1           Bot' | 60 | 0:StatusLine
+Error in {file}:
+line   36:
+E542: Unbalanced groups: stl=%(
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 40,1           Bot' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+  ruler
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   33:
+E474: Invalid argument: sloc=x
+'x' | 1 | 0:Error 1:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=2
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+  showcmdloc=last
+{'str': '', 'width': 0}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------5,1----------- Top' | 60 | 0:StatusLine
+'5' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'' | 0 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=1
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+'< 12,3           Top' | 20 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz                                     12,3-1         28%' | 60 | 0:StatusLine
+  showcmdloc=last
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+line   31:
+E444: Cannot close last window
+{'str': '', 'width': 0}
+line   33:
+E542: Unbalanced groups: stl=%)
+line   34:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'Top|1,1', 'width': 7}
+line   37:
+E542: Unbalanced groups: stl=%(
+'1' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: stl=%{1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+  ruler
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=2
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '|', 'width': 1}
+Already only one window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='%l' g='DEF' l='%l' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: stl=%{1
+'1' | 1 | 0:StatusLine
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+{'str': '', 'width': 0}
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%!x' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+noruler
+{'str': '', 'width': 0}
+{'str': '|', 'width': 1}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=0 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E542: Unbalanced groups: stl=%)
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%!1' g='%!1' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+'f.zzz [+]                                 5,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'<zz---' | 6 | 0:StatusLine
+Error in {file}:
+line   37:
+E474: Invalid argument: sloc=x
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='%l/%L' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+  rulerformat=
+{'str': 'Top|1,1', 'width': 7}
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+  showcmdloc=last
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%)
+'< 1,1            Top' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+line   31:
+E542: Unbalanced groups: stl=%(
+{'str': 'Top|1,1', 'width': 7}
+{'str': 'Top|3,1', 'width': 7}
+Error in {file}[36]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+"---
+
+  ruler
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  ruler
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+  busy=0
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': 'Top|1,1', 'width': 7}
+stl='%!1' g='%!1' l='' ru=0 ruf='' sloc=last busy=-1
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz  ------------------------------------------------1----' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'[No Name]                                                   ' | 60 | 0:StatusLine
+'[No Name]  -------------------------------------------------' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%!x' sloc=tabline busy=0
+'[No Name]                                                   ' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz              x' | 20 | 0:StatusLine
+'f.zzz              x' | 20 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='%!x' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E542: Unbalanced groups: stl=%(
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '', 'width': 0}
+line   33:
+E542: Unbalanced groups: stl=%)
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'ab' | 2 | 0:User1 1:User2
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+Error in {file}:
+line   30:
+E540: Unclosed expression sequence: stl=%{1
+  ruler
+'f.zzz  ---------------------------------◐-12,3---------- Top' | 60 | 0:StatusLine
+{'str': 'Top|12,3', 'width': 8}
+{'str': 'Top|12,3', 'width': 8}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=2
+'12' | 2 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%)
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  rulerformat=
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   32:
+E521: Number required after =: busy=x
+'1' | 1 | 0:StatusLine
+line   34:
+E474: Invalid argument: sloc=x
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '|', 'width': 1}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+{'str': '|', 'width': 1}
+'0' | 1 | 0:StatusLine
+Error in {file}[36]..function MK:
+line    3:
+E32: No file name
+{'str': '', 'width': 0}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'0' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%)
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'ab' | 2 | 0:User1 1:User2
+{'str': '', 'width': 0}
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  busy=0
+line   31:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  showcmdloc=last
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  ruler
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%(
+{'str': 'Top|1,1', 'width': 7}
+{'str': '', 'width': 0}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '|', 'width': 1}
+'f.zzz  --------------------------------------------------- x' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=statusline busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: ruf=%{
+'1' | 1 | 0:StatusLine
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'' | 0 | 0:StatusLine
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%(
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+  showcmdloc=last
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+  showcmdloc=last
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+{'str': '|', 'width': 1}
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+'<zz   ' | 6 | 0:StatusLine
+'<zz   ' | 6 | 0:StatusLine
+  rulerformat=
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=statusline busy=0
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=statusline busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   34:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=0 ruf='' sloc=statusline busy=0
+'40' | 2 | 0:StatusLine
+"---
+
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+'f.zzz                                                      3' | 60 | 0:StatusLine
+  busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                     40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E444: Cannot close last window
+{'str': '|', 'width': 1}
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz                       ◐                              1' | 60 | 0:StatusLine
+Error in {file}[37]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=statusline busy=2
+'f.zzz                       ◐                              1' | 60 | 0:StatusLine
+"---
+
+{'str': 'Bot|40,1', 'width': 8}
+{'str': 'Bot|40,1', 'width': 8}
+'1' | 1 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'f.zzz                                                       ' | 60 | 0:StatusLine
+  rulerformat=
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='%l' g='DEF' l='%l' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz                                                       ' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+  ruler
+  rulerformat=
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz [-] -------------------------------------------------1' | 60 | 0:StatusLine
+Already only one window
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='DEF' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz [-]                                                  1' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+'1' | 1 | 0:StatusLine
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+stl='%!1' g='%!1' l='%!1' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'Top|1,1', 'width': 7}
+line   29:
+E542: Unbalanced groups: stl=%(
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}:
+line   28:
+E540: Unclosed expression sequence: ruf=%{
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': 'Bot|40,1', 'width': 8}
+line   32:
+E542: Unbalanced groups: stl=%(
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'f.zzz' | 5 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=0 ruf='' sloc=last busy=2
+'1' | 1 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+{'str': 'All|0,0-1', 'width': 9}
+{'str': '', 'width': 0}
+{'str': '', 'width': 0}
+stl='%!1' g='%!1' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz           1/40' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%!1' g='%!1' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+stl='%!1' g='%!1' l='' ru=0 ruf='' sloc=last busy=2
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+{'str': 'Top|1,1', 'width': 7}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='%30(%l%)' sloc=last busy=-1
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+line   29:
+E542: Unbalanced groups: stl=%)
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+line   31:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz [-]                                               1/40' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                       ' | 60 | 0:StatusLine
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'ab' | 2 | 0:User1 1:User2
+{'str': 'Top|1,1', 'width': 7}
+stl='%1*a%2*b' g='%m%r' l='%1*a%2*b' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=tabline busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'1' | 1 | 0:StatusLine
+E484: Can't open file v
+[]
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%)
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+Already only one window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E542: Unbalanced groups: stl=%(
+{'str': '', 'width': 0}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'<                  1' | 20 | 0:StatusLine
+'<                  1' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E521: Number required after =: busy=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+  ruler
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: stl=%{1
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '', 'width': 0}
+  busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+'< 1,1            Top' | 20 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+  ruler
+'f.zzz                                                      x' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+{'str': 'Top|1,1', 'width': 7}
+{'str': '', 'width': 0}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%!x' sloc=last busy=0
+Error in {file}:
+line   35:
+E521: Number required after =: busy=x
+'5' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%!x' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                       ' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=statusline busy=2
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+  busy=0
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+  showcmdloc=last
+{'str': 'Top|1,1', 'width': 7}
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Already only one window
+'f.zzz                                                      1' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=1
+'f.zzz                       ◐                             40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'< 1,1            Top' | 20 | 0:StatusLine
+{'str': '|', 'width': 1}
+{'str': 'Top|12,3', 'width': 8}
+noruler
+'f.zzz               ' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+  ruler
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%(
+'f.zzz           1/40' | 20 | 0:StatusLine
+'f.zzz  -----------------------------------------------◐-1/40' | 60 | 0:StatusLine
+'f.zzz  ---------------------------------------------------◐-' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%l/%L' sloc=last busy=2
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  ruler
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   30:
+E542: Unbalanced groups: stl=%)
+{'str': '|', 'width': 1}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='%l/%L' sloc=last busy=1
+'1' | 1 | 0:StatusLine
+"---
+
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'12' | 2 | 0:StatusLine
+"---
+
+  busy=0
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  ruler
+'1' | 1 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 12,3           Top' | 60 | 0:StatusLine
+"---
+
+  busy=0
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+'f.zzz                                                       ' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Already only one window
+Error in {file}:
+line   37:
+E540: Unclosed expression sequence: stl=%{1
+stl='%#Error#x%*' g='%#Error#x%*' l='%#Error#x%*' ru=0 ruf='' sloc=last busy=-1
+stl='%#Error#x%*' g='%#Error#x%*' l='%#Error#x%*' ru=0 ruf='' sloc=last busy=-1
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  busy=0
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz  ----------------------------------------------------x' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+{'str': 'Top|1,1', 'width': 7}
+  rulerformat=%30(%l%)
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E444: Cannot close last window
+{'str': '', 'width': 0}
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+Error in {file}:
+line   32:
+E542: Unbalanced groups: stl=%(
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz  -----------------------------------12,3---------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  ruler
+'f.zzz' | 5 | 0:StatusLine
+Error in {file}:
+line   33:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+'f.zzz' | 5 | 0:StatusLine
+line   38:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+'f.zzz               ' | 20 | 0:StatusLine
+{'str': '|', 'width': 1}
+Error in {file}:
+line   31:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+noruler
+'f.zzz                                                       ' | 60 | 0:StatusLine
+  showcmdloc=last
+{'str': '', 'width': 0}
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -------------------------------------------------1/40' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+{'str': 'Top|5,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+{'str': 'Top|5,1', 'width': 7}
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+'<zz   ' | 6 | 0:StatusLine
+{'str': '10%|5,1', 'width': 7}
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='' sloc=last busy=2
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: stl=%{1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E521: Number required after =: busy=x
+{'str': '|', 'width': 1}
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   34:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Already only one window
+{'str': 'Top|1,1', 'width': 7}
+{'str': 'Top|12,3', 'width': 8}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz  ----------------------------------------------------x' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+Already only one window
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=1
+'<zz   ' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=1
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+  rulerformat=
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'x' | 1 | 0:Error 1:StatusLine
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%(
+  rulerformat=
+{'str': '', 'width': 0}
+'x' | 1 | 0:Error 1:StatusLine
+{'str': '|', 'width': 1}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=statusline busy=2
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+{'str': 'Top|12,3', 'width': 8}
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=statusline busy=0
+'' | 0 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+  showcmdloc=last
+{'str': '', 'width': 0}
+{'str': 'Top|5,1', 'width': 7}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+'< 40,1           Bot' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz [+]                                 40,1           Bot' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'< 1,1            Top' | 20 | 0:StatusLine
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+noruler
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'x' | 1 | 0:Error 1:StatusLine
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz' | 5 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=1
+'f.zzz                                   ◐ 3,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]      5    ' | 20 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz [+]                                              5    ' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz                                                       ' | 60 | 0:StatusLine
+  busy=0
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  ruler
+{'str': 'Top|1,1', 'width': 7}
+  ruler
+E484: Can't open file v
+[]
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   36:
+E540: Unclosed expression sequence: ruf=%{
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'< 5,1            Top' | 20 | 0:StatusLine
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=2
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: stl=%{1
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+Error in {file}:
+line   30:
+E444: Cannot close last window
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=1
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='%!x' sloc=statusline busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz                                                      1' | 60 | 0:StatusLine
+Error in {file}:
+line   33:
+E521: Number required after =: busy=x
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'[No Name]                                                   ' | 60 | 0:StatusLine
+"---
+
+Already only one window
+{'str': '', 'width': 0}
+'< 0,0-1          All' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+{'str': '', 'width': 0}
+stl='%!1' g='%!1' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+  ruler
+Error in {file}:
+line   34:
+E474: Invalid argument: sloc=x
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'40' | 2 | 0:StatusLine
+"---
+
+  showcmdloc=last
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%)
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+line   31:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  ruler
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz [+]                                 1,1            Top' | 60 | 0:StatusLine
+'f.zzz [+]          x' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=-1
+'f.zzz [+]                                                  x' | 60 | 0:StatusLine
+"---
+
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[35]..function MK:
+line    3:
+E32: No file name
+'[No Name] [-]       ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'[No Name] [-]                                               ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'x' | 1 | 0:Error 1:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+'x' | 1 | 0:Error 1:StatusLine
+{'str': '', 'width': 0}
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=-1
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'' | 0 | 0:StatusLine
+  ruler
+'<zz---' | 6 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+  showcmdloc=last
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz [+] --------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+line   32:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'<                  1' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+  busy=0
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+Error in {file}:
+line   32:
+E444: Cannot close last window
+line   34:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Already only one window
+Error in {file}:
+line   28:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz              x' | 20 | 0:StatusLine
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}:
+line   30:
+E474: Invalid argument: sloc=x
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=0 ruf='%!x' sloc=tabline busy=2
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+{'str': '|', 'width': 1}
+noruler
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+  showcmdloc=tabline
+stl='%!1' g='%!1' l='' ru=0 ruf='%-5(%l%)' sloc=tabline busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+noruler
+Error in {file}:
+line   33:
+E444: Cannot close last window
+  busy=0
+stl='%!1' g='%!1' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   30:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=statusline busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '', 'width': 0}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  rulerformat=
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=1
+'f.zzz             ◐ ' | 20 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=2
+'f.zzz                                                ◐ 1    ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  ruler
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '|', 'width': 1}
+Error in {file}:
+line   34:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+'[-]' | 3 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'[-]' | 3 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Already only one window
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%(
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+Error in {file}[37]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz [+]                                               1/40' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=tabline busy=0
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'< 0,0-1          All' | 20 | 0:StatusLine
+Error in {file}:
+line   34:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'All|0,0-1', 'width': 9}
+'0' | 1 | 0:StatusLine
+stl='%l' g='%m%r' l='%l' ru=0 ruf='' sloc=last busy=0
+'0' | 1 | 0:StatusLine
+"---
+
+'f.zzz  ---------------------------------------------------◐-' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=2
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz  ----------------------------------------------------x' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+'f.zzz  ----------------------------------------------------x' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+'f.zzz          1    ' | 20 | 0:StatusLine
+'f.zzz          1    ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+{'str': 'Top|1,1', 'width': 7}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  busy=0
+'f.zzz [-] --------------------------------------------------' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz [-]                                                   ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+'f.zzz  -------------------------------------------------- ◐-' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%-5(%l%)' sloc=statusline busy=2
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+Already only one window
+'f.zzz' | 5 | 0:StatusLine
+  ruler
+'ab' | 2 | 0:User1 1:User2
+Error in {file}:
+line   36:
+E540: Unclosed expression sequence: ruf=%{
+Error in {file}[37]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz        ◐ 1    ' | 20 | 0:StatusLine
+'f.zzz                                                ◐ 5    ' | 60 | 0:StatusLine
+Error in {file}:
+line   35:
+E521: Number required after =: busy=x
+Error in {file}[36]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=1
+'f.zzz                                                ◐ 5    ' | 60 | 0:StatusLine
+"---
+
+'<                  1' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  showcmdloc=last
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+Already only one window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------40,1---------- Bot' | 60 | 0:StatusLine
+'< 40,1           68%' | 20 | 0:StatusLine
+Error in {file}:
+line   31:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     40,1           68%' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+  busy=0
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  busy=2
+Error in {file}:
+line   30:
+E521: Number required after =: busy=x
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  rulerformat=
+{'str': 'Top|1,1', 'width': 7}
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: stl=%{1
+'f.zzz                                                       ' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=2
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+  rulerformat=
+{'str': '', 'width': 0}
+'f.zzz' | 5 | 0:StatusLine
+Already only one window
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   36:
+E540: Unclosed expression sequence: stl=%{1
+stl='%f' g='%f' l='' ru=0 ruf='%l/%L' sloc=last busy=0
+stl='%!1' g='%!1' l='' ru=0 ruf='%l/%L' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '|', 'width': 1}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Already only one window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  ruler
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+line   32:
+E474: Invalid argument: sloc=x
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+'f.zzz                                                      x' | 60 | 0:StatusLine
+Error in {file}:
+line   33:
+E542: Unbalanced groups: stl=%(
+'x' | 1 | 0:Error 1:StatusLine
+{'str': '|', 'width': 1}
+Error in {file}[38]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%#Error#x%*' g='%#Error#x%*' l='%#Error#x%*' ru=1 ruf='%!x' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz [-]                                              1    ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  busy=0
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+'40' | 2 | 0:StatusLine
+stl='%l' g='%m%r' l='%l' ru=0 ruf='' sloc=last busy=0
+'40' | 2 | 0:StatusLine
+"---
+
+Already only one window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  rulerformat=
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  ruler
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'< 1,1            Top' | 20 | 0:StatusLine
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz [-]                               ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+  busy=0
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}:
+line   32:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+"---
+
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=statusline busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+  busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz          1    ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'[No Name] [-]                                          0    ' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+Error in {file}:
+line   36:
+E444: Cannot close last window
+stl='%m%r' g='%m%r' l='' ru=0 ruf='' sloc=statusline busy=0
+stl='%m%r' g='%m%r' l='' ru=0 ruf='' sloc=statusline busy=0
+'' | 0 | 0:StatusLine
+"---
+
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: stl=%{1
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=2
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+  ruler
+{'str': '', 'width': 0}
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '|', 'width': 1}
+'<                  1' | 20 | 0:StatusLine
+Error in {file}:
+line   32:
+E540: Unclosed expression sequence: stl=%{1
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   34:
+E521: Number required after =: busy=x
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='%f' ru=0 ruf='' sloc=last busy=1
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+Already only one window
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+{'str': '', 'width': 0}
+line   29:
+E444: Cannot close last window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+  rulerformat=
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz           1/40' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E474: Invalid argument: sloc=x
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz [-] --------------------------------5,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz  -----------------------------------------------◐-1/40' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------------------◐-1/40' | 60 | 0:StatusLine
+'f.zzz                                                 ◐ 1/40' | 60 | 0:StatusLine
+Error in {file}:
+line   36:
+E521: Number required after =: busy=x
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=2
+'f.zzz                                                 ◐ 1/40' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+Error in {file}:
+line   32:
+E521: Number required after =: busy=x
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'40' | 2 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+  rulerformat=
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  showcmdloc=last
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': 'Top|1,1', 'width': 7}
+stl='%l' g='%!1' l='%l' ru=1 ruf='' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz              x' | 20 | 0:StatusLine
+'ab' | 2 | 0:User1 1:User2
+Error in {file}:
+line   34:
+E542: Unbalanced groups: stl=%)
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: stl=%{1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                       ' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+{'str': 'Top|1,1', 'width': 7}
+{'str': '', 'width': 0}
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=-1
+'ab' | 2 | 0:User1 1:User2
+"---
+
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'<zz---' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=2
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  ruler
+'f.zzz                                                      x' | 60 | 0:StatusLine
+  ruler
+'f.zzz                                                      x' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+'f.zzz                                                  12   ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                  12   ' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  busy=0
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '', 'width': 0}
+  ruler
+'[No Name]  -------------------------------0,0-1--------- All' | 60 | 0:StatusLine
+'0' | 1 | 0:StatusLine
+'0' | 1 | 0:StatusLine
+{'str': '|', 'width': 1}
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=tabline busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'[No Name]                                              0    ' | 60 | 0:StatusLine
+Error in {file}:
+line   32:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'[No Name]                                              0    ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+'f.zzz [-] --------------------------------40,1---------- Bot' | 60 | 0:StatusLine
+  rulerformat=
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 40,1           Bot' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  rulerformat=
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'<e]   ' | 6 | 0:StatusLine
+'<e]   ' | 6 | 0:StatusLine
+Error in {file}:
+line   33:
+E521: Number required after =: busy=x
+'<e]   ' | 6 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<e]   ' | 6 | 0:StatusLine
+"---
+
+Already only one window
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+Error in {file}:
+line   30:
+E542: Unbalanced groups: stl=%)
+  ruler
+'f.zzz  -----------------------------------12,3---------- Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz               ' | 20 | 0:StatusLine
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=-1
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+Error in {file}[37]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='%!x' sloc=last busy=-1
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'ab' | 2 | 0:User1 1:User2
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%)
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+noruler
+'1' | 1 | 0:StatusLine
+  showcmdloc=last
+stl='%l' g='DEF' l='%l' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E542: Unbalanced groups: stl=%(
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'ab' | 2 | 0:User1 1:User2
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=1
+'f.zzz [+]                                            ◐ 1    ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+{'str': 'Top|1,1', 'width': 7}
+'<zz   ' | 6 | 0:StatusLine
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=statusline busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Error in {file}:
+line   30:
+E542: Unbalanced groups: stl=%(
+'<zz   ' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+{'str': 'Top|5,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]                                 5,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|3,1', 'width': 7}
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: ruf=%{
+'ab' | 2 | 0:User1 1:User2
+  rulerformat=
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%(
+{'str': '|', 'width': 1}
+'< 3,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 3,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'f.zzz [-] --------------------------------12,3---------- Top' | 60 | 0:StatusLine
+'< 12,3           Top' | 20 | 0:StatusLine
+Error in {file}[39]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz [-]                                                  x' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+'x' | 1 | 0:Error 1:StatusLine
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz [+]           ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=statusline busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                  40/40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '', 'width': 0}
+'f.zzz                                                      x' | 60 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+  busy=0
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '|', 'width': 1}
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+stl='%l' g='DEF' l='%l' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+{'str': 'Top|3,1', 'width': 7}
+'f.zzz                                   ◐ 3,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz                                   ◐ 3,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=-1
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=statusline busy=-1
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=statusline busy=-1
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%f' g='%f' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Already only one window
+  rulerformat=
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=tabline busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+'<                  1' | 20 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+'f.zzz                                                      1' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=-1
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+'<zz   ' | 6 | 0:StatusLine
+Error in {file}:
+line   36:
+E474: Invalid argument: sloc=x
+'<zz   ' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  showcmdloc=last
+{'str': '', 'width': 0}
+Already only one window
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: ruf=%{
+'[No Name]' | 9 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]' | 9 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '|', 'width': 1}
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  rulerformat=
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  busy=0
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%)
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+line   34:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+line   36:
+E542: Unbalanced groups: stl=%(
+'< 1,1            Top' | 20 | 0:StatusLine
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+Error in {file}[37]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%!x' sloc=tabline busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E540: Unclosed expression sequence: stl=%{1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=tabline busy=0
+'' | 0 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   30:
+E474: Invalid argument: sloc=x
+{'str': '|', 'width': 1}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------5,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+'[No Name]  -------------------------------0,0-1--------- All' | 60 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    3:
+E32: No file name
+{'str': '|', 'width': 1}
+  busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'[No Name]                                                  x' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: stl=%{1
+'< 1,1            Top' | 20 | 0:StatusLine
+line   30:
+E444: Cannot close last window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+'< 1,1            Top' | 20 | 0:StatusLine
+line   30:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz' | 5 | 0:StatusLine
+{'str': '', 'width': 0}
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'<                  1' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+  ruler
+'f.zzz                       ◐                              1' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=2
+'f.zzz                       ◐                              1' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'' | 0 | 0:StatusLine
+'' | 0 | 0:StatusLine
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+noruler
+stl='%m%r' g='%m%r' l='' ru=0 ruf='%!x' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'<zz   ' | 6 | 0:StatusLine
+{'str': '|', 'width': 1}
+'<zz   ' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+Already only one window
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   30:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+{'str': '|', 'width': 1}
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'< 1,1            Top' | 20 | 0:StatusLine
+line   29:
+E521: Number required after =: busy=x
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'x' | 1 | 0:Error 1:StatusLine
+'x' | 1 | 0:Error 1:StatusLine
+Already only one window
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz               ' | 20 | 0:StatusLine
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%)
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+  ruler
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz [+]                                 1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+'' | 0 | 0:StatusLine
+line   31:
+E542: Unbalanced groups: stl=%)
+'' | 0 | 0:StatusLine
+'[+]' | 3 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  rulerformat=
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   32:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+  busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+'f.zzz               ' | 20 | 0:StatusLine
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  showcmdloc=last
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=0 ruf='' sloc=last busy=0
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%)
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='%30(%l%)' sloc=statusline busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+Error in {file}:
+line   37:
+E444: Cannot close last window
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=1
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+  showcmdloc=last
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: ruf=%{
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   29:
+E521: Number required after =: busy=x
+stl='%f' g='%f' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+  showcmdloc=last
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'<zz---' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E474: Invalid argument: sloc=x
+line   30:
+E540: Unclosed expression sequence: stl=%{1
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=0 ruf='' sloc=last busy=0
+  showcmdloc=last
+noruler
+stl='%!1' g='%!1' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%l' g='%-5.3f' l='%l' ru=0 ruf='%-5(%l%)' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+{'str': '', 'width': 0}
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'< 3,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]                                 3,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%)
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   36:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+Already only one window
+'5' | 1 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%l' g='%!1' l='%l' ru=1 ruf='' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'< 40,1           Bot' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=-1
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%l/%L' sloc=last busy=-1
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+noruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+stl='%m%r' g='%m%r' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%)
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+Error in {file}:
+line   32:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'[No Name]                                              0    ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   32:
+E444: Cannot close last window
+line   33:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+Error in {file}:
+line   34:
+E444: Cannot close last window
+'f.zzz                                                      1' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='%{%''%l''%}' ru=0 ruf='' sloc=tabline busy=1
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz' | 5 | 0:StatusLine
+Error in {file}:
+line   29:
+E444: Cannot close last window
+  showcmdloc=last
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%)
+  busy=0
+{'str': '|', 'width': 1}
+'1' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'3' | 1 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=1
+'5' | 1 | 0:StatusLine
+"---
+
+'f.zzz           1/40' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=2
+'f.zzz [+]                                             ◐ 1/40' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+line   29:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '', 'width': 0}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+  showcmdloc=last
+{'str': '', 'width': 0}
+Error in {file}:
+line   31:
+E521: Number required after =: busy=x
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+  ruler
+{'str': '|', 'width': 1}
+'<zz---' | 6 | 0:StatusLine
+  busy=0
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=statusline busy=0
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='%30(%l%)' sloc=statusline busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+'f.zzz' | 5 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+Error in {file}:
+line   32:
+E444: Cannot close last window
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  busy=1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+stl='%-5.3f' g='%-5.3f' l='%-5.3f' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=tabline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'f.zzz' | 5 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%f' g='%f' l='' ru=0 ruf='' sloc=statusline busy=0
+stl='%f' g='%f' l='' ru=0 ruf='' sloc=statusline busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E521: Number required after =: busy=x
+'f.zzz [-] --------------------------------1,1----------- Top' | 60 | 0:StatusLine
+  ruler
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'[No Name] [-]                                               ' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+  ruler
+{'str': '|', 'width': 1}
+  busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz              x' | 20 | 0:StatusLine
+{'str': '|', 'width': 1}
+{'str': '', 'width': 0}
+E484: Can't open file v
+[]
+{'str': ' 6%|3,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%!x' sloc=last busy=0
+'f.zzz                                                      x' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': 'Top|5,1', 'width': 7}
+{'str': '|', 'width': 1}
+{'str': 'Top|5,1', 'width': 7}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=2
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+{'str': 'Top|1,1', 'width': 7}
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+  showcmdloc=last
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}:
+line   29:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': '', 'width': 0}
+'< 1,1            Top' | 20 | 0:StatusLine
+line   36:
+E542: Unbalanced groups: stl=%(
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%(
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   34:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=0 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+-]                                1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '|', 'width': 1}
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+'f.zzz               ' | 20 | 0:StatusLine
+  showcmdloc=last
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%30(%l%)' sloc=last busy=0
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+Error in {file}:
+line   33:
+E444: Cannot close last window
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+noruler
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'<zz---' | 6 | 0:StatusLine
+{'str': '|', 'width': 1}
+'<zz   ' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=statusline busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+  rulerformat=
+{'str': 'Top|1,1', 'width': 7}
+  ruler
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='%!x' sloc=last busy=1
+'' | 0 | 0:StatusLine
+"---
+
+{'str': 'Top|3,1', 'width': 7}
+Already only one window
+'[-]' | 3 | 0:StatusLine
+{'str': 'Top|3,1', 'width': 7}
+{'str': 'Top|3,1', 'width': 7}
+stl='%m%r' g='%m%r' l='' ru=0 ruf='' sloc=last busy=0
+'[-]' | 3 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Already only one window
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%(
+'f.zzz             ◐ ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=2
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%!1' g='%!1' l='' ru=1 ruf='' sloc=tabline busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+Error in {file}:
+line   30:
+E474: Invalid argument: sloc=x
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+{'str': 'Top|1,1', 'width': 7}
+  ruler
+{'str': '', 'width': 0}
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Already only one window
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|3,1', 'width': 7}
+Error in {file}:
+line   30:
+E474: Invalid argument: sloc=x
+{'str': 'Top|3,1', 'width': 7}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'< 0,0-1          All' | 20 | 0:StatusLine
+line   31:
+E542: Unbalanced groups: stl=%)
+{'str': 'All|0,0-1', 'width': 9}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+'x' | 1 | 0:Error 1:StatusLine
+line   31:
+E540: Unclosed expression sequence: ruf=%{
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+  ruler
+Error in {file}:
+line   28:
+E474: Invalid argument: sloc=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+{'str': 'Top|1,1', 'width': 7}
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+  ruler
+'< 1,1            Top' | 20 | 0:StatusLine
+  rulerformat=
+'< 1,1            Top' | 20 | 0:StatusLine
+  showcmdloc=last
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E521: Number required after =: busy=x
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%(
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%)
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E444: Cannot close last window
+'<                  1' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Already only one window
+{'str': '|', 'width': 1}
+Error in {file}:
+line   30:
+E542: Unbalanced groups: stl=%(
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E444: Cannot close last window
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  ruler
+'f.zzz                                                ◐ 1    ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=statusline busy=1
+'f.zzz                       ◐                              1' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E542: Unbalanced groups: stl=%(
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'< 1,1            Top' | 20 | 0:StatusLine
+line   29:
+E444: Cannot close last window
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'<zz   ' | 6 | 0:StatusLine
+  ruler
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+{'str': 'Top|1,1', 'width': 7}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=0 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'Top|5,1', 'width': 7}
+  showcmdloc=last
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'f.zzz  -----------------------------------3,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+"---
+
+'x' | 1 | 0:Error 1:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+line   33:
+E521: Number required after =: busy=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                       ' | 60 | 0:StatusLine
+{'str': 'Bot|40,1', 'width': 8}
+{'str': '|', 'width': 1}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=0 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+Already only one window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: stl=%{1
+'ab' | 2 | 0:User1 1:User2
+line   32:
+E521: Number required after =: busy=x
+'ab' | 2 | 0:User1 1:User2
+line   35:
+E474: Invalid argument: sloc=x
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%!x' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+'f.zzz  -----------------------------------40,1---------- Bot' | 60 | 0:StatusLine
+  ruler
+{'str': '', 'width': 0}
+Error in {file}:
+line   32:
+E540: Unclosed expression sequence: ruf=%{
+{'str': '|', 'width': 1}
+'f.zzz                                     3,1            All' | 60 | 0:StatusLine
+line   36:
+E444: Cannot close last window
+line   37:
+E540: Unclosed expression sequence: ruf=%{
+'f.zzz  -----------------------------------3,1----------- All' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     3,1            All' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E474: Invalid argument: sloc=x
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+  rulerformat=
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'' | 0 | 0:StatusLine
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   31:
+E542: Unbalanced groups: stl=%(
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                       ' | 60 | 0:StatusLine
+noruler
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '', 'width': 0}
+'<                  1' | 20 | 0:StatusLine
+Already only one window
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+Error in {file}:
+line   33:
+E521: Number required after =: busy=x
+'f.zzz                                                      1' | 60 | 0:StatusLine
+Already only one window
+{'str': '', 'width': 0}
+line   37:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+line   39:
+E542: Unbalanced groups: stl=%)
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                      1' | 60 | 0:StatusLine
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz [-] --------------------------------------------------' | 60 | 0:StatusLine
+'[-]' | 3 | 0:StatusLine
+stl='%m%r' g='%m%r' l='%m%r' ru=0 ruf='' sloc=last busy=0
+'[-]' | 3 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+stl='%l' g='DEF' l='%l' ru=1 ruf='%l/%L' sloc=last busy=-1
+Error in {file}[37]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=-1
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz               ' | 20 | 0:StatusLine
+noruler
+'f.zzz  -----------------------------------------------------' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+noruler
+'f.zzz               ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+  rulerformat=
+'f.zzz [-]           ' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz [-]                                                   ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='%l/%L' sloc=last busy=0
+'f.zzz           1/40' | 20 | 0:StatusLine
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='%30(%l%)' sloc=statusline busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}[29]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz [+]                                 1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=tabline busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+  busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+Error in {file}:
+line   31:
+E540: Unclosed expression sequence: stl=%{1
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+"---
+
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz  ---------------------------------◐-1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=1
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=0 ruf='%!x' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+'f.zzz  ---------------------------------◐-12,3---------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz [-]                               ◐ 12,3           Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'f.zzz           1/40' | 20 | 0:StatusLine
+{'str': '', 'width': 0}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+'f.zzz  ---------------------------------◐-1,1----------- Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+'f.zzz [-]                               ◐ 1,1            Top' | 60 | 0:StatusLine
+'f.zzz [-]                               ◐ 1,1            Top' | 60 | 0:StatusLine
+Error in {file}[38]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz [-]                               ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+  ruler
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '|', 'width': 1}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   35:
+E542: Unbalanced groups: stl=%(
+'3' | 1 | 0:StatusLine
+Error in {file}[38]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%l' g='DEF' l='%l' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'3' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+line   33:
+E542: Unbalanced groups: stl=%(
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+Already only one window
+stl='%-5.3f' g='%-5.3f' l='' ru=0 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+  showcmdloc=last
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'< 5,3            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     5,3            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+Already only one window
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz                                                      x' | 60 | 0:StatusLine
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%!x' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+  busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                               ◐ 1,1            Top' | 60 | 0:StatusLine
+'< 0,0-1          All' | 20 | 0:StatusLine
+Error in {file}[39]..function MK:
+line    3:
+E32: No file name
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'[No Name] [-]                             0,0-1          All' | 60 | 0:StatusLine
+"---
+
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+  rulerformat=%l/%L
+{'str': '', 'width': 0}
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='%l/%L' sloc=last busy=1
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+line   29:
+E521: Number required after =: busy=x
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz  ----------------------------------------------------x' | 60 | 0:StatusLine
+'<zz   ' | 6 | 0:StatusLine
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='%!x' sloc=tabline busy=2
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  rulerformat=
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   33:
+E542: Unbalanced groups: stl=%)
+{'str': '|', 'width': 1}
+stl='%-5.3f' g='%-5.3f' l='' ru=1 ruf='' sloc=last busy=0
+'<zz   ' | 6 | 0:StatusLine
+"---
+
+  ruler
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E540: Unclosed expression sequence: stl=%{1
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+'1' | 1 | 0:StatusLine
+stl='%f' g='%f' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+  showcmdloc=last
+{'str': 'Top|1,1', 'width': 7}
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   36:
+E521: Number required after =: busy=x
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     5,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   28:
+E474: Invalid argument: sloc=x
+{'str': '', 'width': 0}
+'f.zzz' | 5 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=-1
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}:
+line   29:
+E542: Unbalanced groups: stl=%(
+'f.zzz                                                       ' | 60 | 0:StatusLine
+Error in {file}[32]..function MK:
+line    4:
+E484: Can't open file v
+[]
+Error in {file}:
+line   33:
+E542: Unbalanced groups: stl=%)
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'f.zzz' | 5 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz' | 5 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=-1
+'' | 0 | 0:StatusLine
+"---
+
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+'ab' | 2 | 0:User1 1:User2
+'ab' | 2 | 0:User1 1:User2
+  busy=2
+{'str': 'Top|1,1', 'width': 7}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=tabline busy=2
+'ab' | 2 | 0:User1 1:User2
+"---
+
+  ruler
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'' | 0 | 0:StatusLine
+'' | 0 | 0:StatusLine
+stl='%m%r' g='%m%r' l='' ru=1 ruf='' sloc=last busy=0
+'' | 0 | 0:StatusLine
+"---
+
+  showcmdloc=last
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'Top|1,1', 'width': 7}
+line   31:
+E474: Invalid argument: sloc=x
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+noruler
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+Error in {file}:
+line   29:
+E444: Cannot close last window
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+'f.zzz                                                  12/40' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                  12/40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  ruler
+Error in {file}:
+line   28:
+E540: Unclosed expression sequence: ruf=%{
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+'ab' | 2 | 0:User1 1:User2
+{'str': 'Top|1,1', 'width': 7}
+{'str': '|', 'width': 1}
+  ruler
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=0 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+'f.zzz               ' | 20 | 0:StatusLine
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=0
+'f.zzz [+]                                                   ' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+  ruler
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+  ruler
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+stl='%!1' g='%!1' l='' ru=1 ruf='%l/%L' sloc=last busy=0
+'1' | 1 | 0:StatusLine
+"---
+
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}[35]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '', 'width': 0}
+  rulerformat=
+'f.zzz                                   ◐ 5,1            Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz                                   ◐ 5,1            Top' | 60 | 0:StatusLine
+"---
+
+Already only one window
+stl='DEF' g='DEF' l='' ru=0 ruf='%30(%l%)' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   31:
+E444: Cannot close last window
+{'str': 'Top|12,3', 'width': 8}
+stl='%1*a%2*b' g='%1*a%2*b' l='%1*a%2*b' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': 'Top|12,3', 'width': 8}
+Error in {file}:
+line   30:
+E542: Unbalanced groups: stl=%)
+'f.zzz  -----------------------------------12,3---------- Top' | 60 | 0:StatusLine
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [+]                                 12,3           Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%)
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+'f.zzz [-] --------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz [-]                                 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': 'Top|12,3', 'width': 8}
+Error in {file}:
+line   34:
+E542: Unbalanced groups: stl=%)
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     12,3           Top' | 60 | 0:StatusLine
+"---
+
+'<                  1' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%30(%l%)' sloc=last busy=2
+'f.zzz                       ◐                             40' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+Already only one window
+'x' | 1 | 0:Error 1:StatusLine
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=statusline busy=1
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+{'str': 'Top|1,1', 'width': 7}
+Error in {file}:
+line   34:
+E444: Cannot close last window
+{'str': '', 'width': 0}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': '', 'width': 0}
+'0' | 1 | 0:StatusLine
+'0' | 1 | 0:StatusLine
+Error in {file}:
+line   33:
+E444: Cannot close last window
+  ruler
+{'str': '|', 'width': 1}
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}:
+line   29:
+E444: Cannot close last window
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='DEF' ru=1 ruf='%!x' sloc=tabline busy=2
+'f.zzz                                                    ◐ x' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                                       ' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=last busy=1
+'f.zzz                                                     ◐ ' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     40,1           Bot' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+  busy=0
+Error in {file}:
+line   33:
+E540: Unclosed expression sequence: stl=%{1
+'f.zzz' | 5 | 0:StatusLine
+'ab' | 2 | 0:User1 1:User2
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=0 ruf='' sloc=last busy=0
+'ab' | 2 | 0:User1 1:User2
+"---
+
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': '|', 'width': 1}
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='' sloc=last busy=0
+'3' | 1 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+  rulerformat=%l/%L
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+'f.zzz                                                   1/40' | 60 | 0:StatusLine
+'f.zzz               ' | 20 | 0:StatusLine
+  showcmdloc=last
+stl='DEF' g='DEF' l='DEF' ru=0 ruf='%l/%L' sloc=last busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+Error in {file}:
+line   29:
+E444: Cannot close last window
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+  ruler
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+  busy=0
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+{'str': '', 'width': 0}
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': 'All|0,0-1', 'width': 9}
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=tabline busy=0
+'0' | 1 | 0:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E521: Number required after =: busy=x
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+line   29:
+E542: Unbalanced groups: stl=%)
+{'str': '|', 'width': 1}
+{'str': '|', 'width': 1}
+Error in {file}[34]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=1
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine
+"---
+
+'< 1,1            Top' | 20 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=0
+'f.zzz                                                  1    ' | 60 | 0:StatusLine
+"---
+
+{'str': '', 'width': 0}
+Error in {file}[30]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='%#Error#x%*' g='%#Error#x%*' l='' ru=1 ruf='' sloc=last busy=0
+'x' | 1 | 0:Error 1:StatusLine
+"---
+
+Error in {file}:
+line   27:
+E542: Unbalanced groups: stl=%)
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+'f.zzz  -----------------------------------1,1----------- Top' | 60 | 0:StatusLine
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+Error in {file}:
+line   33:
+E521: Number required after =: busy=x
+{'str': 'Top|1,1', 'width': 7}
+{'str': '', 'width': 0}
+stl='DEF' g='DEF' l='' ru=0 ruf='' sloc=statusline busy=0
+'f.zzz                                                       ' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    3:
+E32: No file name
+Error in {file}:
+line   30:
+E521: Number required after =: busy=x
+Already only one window
+{'str': '', 'width': 0}
+{'str': 'All|0,0-1', 'width': 9}
+  ruler
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=statusline busy=0
+'[No Name]                                 0,0-1          All' | 60 | 0:StatusLine
+"---
+
+Error in {file}[28]..function MK:
+line    4:
+E484: Can't open file v
+[]
+E484: Can't open file v
+[]
+stl='%{%''%l''%}' g='%{%''%l''%}' l='' ru=1 ruf='%-5(%l%)' sloc=last busy=-1
+'1' | 1 | 0:StatusLine
+"---
+
+'1' | 1 | 0:StatusLine
+'1' | 1 | 0:StatusLine
+'3' | 1 | 0:StatusLine
+'3' | 1 | 0:StatusLine
+'5' | 1 | 0:StatusLine
+stl='%l' g='DEF' l='%l' ru=1 ruf='' sloc=last busy=0
+'5' | 1 | 0:StatusLine
+"---
+
+'<zz   ' | 6 | 0:StatusLine
+{'str': '', 'width': 0}
+Error in {file}[33]..function MK:
+line    4:
+E484: Can't open file v
+[]
+{'str': 'All|0,0-1', 'width': 9}
+stl='%1*a%2*b' g='%1*a%2*b' l='' ru=1 ruf='%!x' sloc=last busy=0
+'[No Name]' | 9 | 0:StatusLine
+stl='%f' g='%f' l='' ru=1 ruf='%!x' sloc=last busy=0
+'[No Name]' | 9 | 0:StatusLine
+"---
+
+{'str': '|', 'width': 1}
+Error in {file}[31]..function MK:
+line    4:
+E484: Can't open file v
+[]
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+'f.zzz                                     3,1            Top' | 60 | 0:StatusLine
+{'str': 'Top|3,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='%-5(%l%)' sloc=tabline busy=0
+'f.zzz                                                  3    ' | 60 | 0:StatusLine
+"---
+
+  busy=0
+  rulerformat=
+'< 1,1            Top' | 20 | 0:StatusLine
+{'str': 'Top|1,1', 'width': 7}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+'f.zzz                                     1,1            Top' | 60 | 0:StatusLine
+"---
+
+  ruler
+Error in {file}:
+line   28:
+E540: Unclosed expression sequence: stl=%{1
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=0
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+line   32:
+E542: Unbalanced groups: stl=%(
+{'str': '|', 'width': 1}
+stl='DEF' g='DEF' l='' ru=1 ruf='' sloc=last busy=2
+'f.zzz                                   ◐ 1,1            Top' | 60 | 0:StatusLine

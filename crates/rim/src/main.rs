@@ -65,6 +65,11 @@ fn run() -> io::Result<()> {
     if let Ok(ThemeMode::Light) = terminal_colorsaurus::theme_mode(QueryOptions::default()) {
         editor.set_background(Background::Light);
     }
+    // A terminal that says it has RGB colors gets 'termguicolors' on, before the init file (which can turn it off).
+    let rgb = |v: &str| v.contains("truecolor") || v.contains("24bit") || v.contains("-direct");
+    if env::var("COLORTERM").is_ok_and(|v| rgb(&v)) || env::var("TERM").is_ok_and(|v| rgb(&v)) {
+        editor.set_termguicolors(true);
+    }
     // After the background, so `set bg=` wins; before the other files, which copy the options.
     if let Some(dir) = env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config"))) {
         editor.set_runtime(dir.join("rim"));

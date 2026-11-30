@@ -911,6 +911,12 @@ impl Editor {
         self.runtime = Some(dir);
     }
 
+    /// 'termguicolors' for a terminal that has RGB colors (Neovim turns it on by itself); `:set` still wins.
+    pub fn set_termguicolors(&mut self, on: bool) {
+        self.buf.opts.termguicolors = on;
+        self.global_opts.termguicolors = on;
+    }
+
     pub fn set_background(&mut self, bg: Background) {
         self.buf.opts.background = bg;
         self.global_opts.background = bg;
