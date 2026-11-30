@@ -1,0 +1,4186 @@
+NVIM v0.12.6
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E480: No match: a.x
+line   13:
+E480: No match: a.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   15:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   17:
+E163: There is only one file to edit
+line   18:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- (2 of 5) 1 5 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   11:
+E164: Cannot go before first file
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"b.x" 1 line --100%-- (3 of 4) 2 4 1
+|"sp ace.x" 1 line --100%-- ((3) of 4) 2 4 1
+|"sp ace.x" 1 line --100%-- ((3) of 4) 2 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (2 of 2) 1 2 1
+line   23:
+E165: Cannot go beyond last file
+|"a.x" 1 line --100%-- (2 of 2) 1 2 1
+|"a.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+line   18:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   15:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 1 1
+
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+line   14:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 1
+
+|"c.x" 1 line --100%-- (3 of 6) 2 6 1
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   13:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+
+
+|"a.x" 1 line --100%-- (1 of 5) 0 5 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (3 of 5) 2 5 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (3 of 5) 2 5 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   13:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Already only one window
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line   10:
+E480: No match: *
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+line   19:
+E164: Cannot go before first file
+|"[No Name]" --No lines in buffer-- 0 0 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   13:
+E444: Cannot close last window
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E480: No match: *
+|"c.x" 1 line --100%-- 0 0 1
+line   11:
+E16: Invalid range: 2argdelete
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+line   15:
+E480: No match: b.x
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    9:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   22:
+E16: Invalid range: 2argument
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+"---
+
+|"a.x" 1 line --100%-- (2 of 6) 1 6 1
+|"a.x" 1 line --100%-- (2 of 6) 1 6 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   13:
+E163: There is only one file to edit
+Already only one window
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   12:
+E480: No match: b.x
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 2
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 2
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E16: Invalid range: 2argument
+|"d.y" 1 line --100%-- 0 0 1
+line   14:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+line   16:
+E163: There is only one file to edit
+line   19:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (2 of 4) 1 4 1
+|"a.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+line    9:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   16:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+line   19:
+E480: No match: a.x
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+line   11:
+E480: No match: a.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   13:
+E480: No match: a.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   16:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+Already only one window
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+Already only one window
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+Error in {file}:
+line   17:
+E165: Cannot go beyond last file
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line    9:
+E16: Invalid range: 2argument
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E16: Invalid range: 2argdelete
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+line   19:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+Error in {file}:
+line   13:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   13:
+E163: There is only one file to edit
+line   15:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- 0 1 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- (2 of 5) 1 5 1
+|"c.x" 1 line --100%-- (2 of 5) 1 5 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    9:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"d.y" 1 line --100%-- 2 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- (5 of 6) 4 6 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+Error in {file}:
+line   23:
+E165: Cannot go beyond last file
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Already only one window
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+Already only one window
+Error in {file}:
+line   12:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+line   20:
+E480: No match: a.x
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+Error in {file}:
+line   14:
+E164: Cannot go before first file
+line   15:
+E164: Cannot go before first file
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+|"d.y" 1 line --100%-- 0 0 1
+line   11:
+E444: Cannot close last window
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"b.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   13:
+E480: No match: b.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+Error in {file}:
+line   14:
+E444: Cannot close last window
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+line   16:
+E480: No match: b.x
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+line    9:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   17:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+
+|"a.x" 1 line --100%-- ((2) of 4) 1 4 1
+|"a.x" 1 line --100%-- ((3) of 5) 2 5 1
+|"a.x" 1 line --100%-- ((3) of 5) 2 5 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+Already only one window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Already only one window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"sp ace.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: *
+line   11:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+Already only one window
+line   16:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+line   18:
+E16: Invalid range: 2argument
+|"d.y" 1 line --100%-- 0 0 1
+line   20:
+E480: No match: a.x
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+Error in {file}:
+line   13:
+E164: Cannot go before first file
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 4) 1 4 1
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"d.y" 1 line --100%-- (2 of 2) 1 2 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"c.x" 1 line --100%-- (3 of 5) 2 5 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+line   19:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+
+|"b.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   12:
+E444: Cannot close last window
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   19:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+line   13:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- (2 of 4) 1 4 1
+|"[No Name]" --No lines in buffer-- ((2) of 4) 1 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   19:
+E480: No match: a.x
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line   10:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: *
+line   11:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   13:
+E480: No match: a.x
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   11:
+E480: No match: *
+line   13:
+E480: No match: a.x
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E444: Cannot close last window
+line   13:
+E163: There is only one file to edit
+line   14:
+E16: Invalid range: 2argument
+|"b.x" 1 line --100%-- 0 1 1
+line   17:
+E16: Invalid range: 2argdelete
+|"b.x" 1 line --100%-- 0 1 1
+Already only one window
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+line   17:
+E444: Cannot close last window
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+line   23:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   14:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   18:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   20:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- (3 of 5) 2 5 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+
+|"c.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 0 1
+line   23:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+line   16:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"c.x" 1 line --100%-- ((2) of 3) 1 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E16: Invalid range: 2argument
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   11:
+E480: No match: b.x
+line   12:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+line   16:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 2
+|"d.y" 1 line --100%-- 0 1 2
+Error in {file}:
+line   18:
+E480: No match: b.x
+|"d.y" 1 line --100%-- 0 1 2
+|"[No Name]" --No lines in buffer-- 0 1 2
+|"[No Name]" --No lines in buffer-- 0 1 2
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 2
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 2
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   10:
+E16: Invalid range: 2argdelete
+|"b.x" 1 line --100%-- 0 1 1
+line   12:
+E16: Invalid range: 2argument
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+
+|"sp ace.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"sp ace.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   10:
+E444: Cannot close last window
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+line   16:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+Error in {file}:
+line   14:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 6) 0 6 1
+|"a.x" 1 line --100%-- (1 of 7) 0 7 1
+|"a.x" 1 line --100%-- (1 of 6) 0 6 1
+|"a.x" 1 line --100%-- (1 of 6) 0 6 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"sp ace.x" 1 line --100%-- ((1) of 3) 0 3 1
+
+|"d.y" 1 line --100%-- (3 of 3) 2 3 1
+|"d.y" 1 line --100%-- (3 of 3) 2 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+Already only one window
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+line   23:
+E480: No match: a.x
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+Already only one window
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line   12:
+E16: Invalid range: 2argument
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+line   14:
+E444: Cannot close last window
+line   17:
+E480: No match: b.x
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   14:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+line    9:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"sp ace.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   14:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- 0 1 1
+Already only one window
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 1 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line    9:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+Error in {file}:
+line   12:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+line   14:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Already only one window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 4) 0 4 1
+"---
+
+Error in {file}:
+line   10:
+E480: No match: b.x
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E480: No match: a.x
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+Error in {file}:
+line   16:
+E16: Invalid range: 2argdelete
+|"d.y" 1 line --100%-- 0 0 2
+|"d.y" 1 line --100%-- 0 0 2
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   11:
+E480: No match: a.x
+line   12:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   16:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   18:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   16:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+Already only one window
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   19:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   23:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+line   16:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 0 1
+line   18:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+
+|"a.x" 1 line --100%-- 0 0 1
+
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"a.x" 1 line --100%-- ((2) of 3) 1 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 5) 0 5 1
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 2
+|"[No Name]" --No lines in buffer-- 0 1 2
+|"b.x" 1 line --100%-- 0 1 2
+|"b.x" 1 line --100%-- 0 1 2
+"---
+
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+Already only one window
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: a.x
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+line   18:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- 0 0 1
+line   20:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+line   24:
+E16: Invalid range: 2argdelete
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+line   13:
+E16: Invalid range: 2argument
+|"b.x" 1 line --100%-- 0 1 1
+line   15:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 2
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E480: No match: a.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   16:
+E480: No match: b.x
+line   17:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+line    9:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+Error in {file}:
+line   13:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+line   12:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (3 of 4) 2 4 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   14:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+line   17:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 2
+line   16:
+E480: No match: a.x
+|"d.y" 1 line --100%-- 0 1 2
+|"d.y" 1 line --100%-- 0 1 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+line   15:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 1 1
+line   17:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 3) 1 3 1
+|"b.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E16: Invalid range: 2argdelete
+|"c.x" 1 line --100%-- 0 0 1
+line   13:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+line   20:
+E165: Cannot go beyond last file
+|"sp ace.x" 1 line --100%-- (4 of 4) 3 4 1
+|"sp ace.x" 1 line --100%-- (3 of 3) 2 3 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (3 of 3) 2 3 1
+|"c.x" 1 line --100%-- (3 of 3) 2 3 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 3) 1 3 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+line   24:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+line   12:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"c.x" 1 line --100%-- (2 of 6) 1 6 1
+
+|"a.x" 1 line --100%-- ((2) of 6) 1 6 1
+|"a.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"a.x" 1 line --100%-- ((1) of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E444: Cannot close last window
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   18:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+line   17:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argument
+line   10:
+E16: Invalid range: 2argdelete
+line   11:
+E480: No match: b.x
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"d.y" 1 line --100%-- (3 of 3) 2 3 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   17:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   19:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Already only one window
+Error in {file}:
+line   11:
+E480: No match: a.x
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((2) of 2) 1 2 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E480: No match: a.x
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"sp ace.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"d.y" 1 line --100%-- (2 of 2) 1 2 1
+|"d.y" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+Already only one window
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   15:
+E480: No match: b.x
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- (4 of 4) 3 4 1
+|"[No Name]" --No lines in buffer-- ((4) of 4) 3 4 1
+|"sp ace.x" 1 line --100%-- (4 of 4) 3 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   16:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+
+|"a.x" 1 line --100%-- (1 of 5) 0 5 1
+|"a.x" 1 line --100%-- (1 of 5) 0 5 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   17:
+E16: Invalid range: 2argdelete
+|"c.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+line   10:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+line   10:
+E444: Cannot close last window
+|"c.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E16: Invalid range: 2argument
+|"d.y" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"b.x" 1 line --100%-- (4 of 4) 3 4 1
+|"b.x" 1 line --100%-- (4 of 4) 3 4 1
+"---
+
+Error in {file}:
+line    9:
+E16: Invalid range: 2argument
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"b.x" 1 line --100%-- (2 of 5) 1 5 1
+
+
+|"b.x" 1 line --100%-- ((1) of 5) 0 5 1
+|"b.x" 1 line --100%-- ((1) of 5) 0 5 1
+"---
+
+Error in {file}:
+line    9:
+E480: No match: b.x
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- (1 of 3) 0 3 1
+|"d.y" 1 line --100%-- (1 of 3) 0 3 1
+|"d.y" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+line   13:
+E164: Cannot go before first file
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+Already only one window
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"c.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   23:
+E480: No match: b.x
+|"a.x" 1 line --100%-- (1 of 5) 0 5 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+line   14:
+E480: No match: b.x
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+line   18:
+E16: Invalid range: 2argument
+line   19:
+E16: Invalid range: 2argument
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   13:
+E16: Invalid range: 2argument
+Already only one window
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E16: Invalid range: 2argdelete
+line   11:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E480: No match: a.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+line   15:
+E480: No match: b.x
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   19:
+E16: Invalid range: 2argument
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line    9:
+E480: No match: b.x
+line   10:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (3 of 3) 2 3 1
+|"b.x" 1 line --100%-- (3 of 4) 2 4 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 2
+|"a.x" 1 line --100%-- 0 0 2
+"---
+
+Error in {file}:
+line    9:
+E444: Cannot close last window
+line   10:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E480: No match: *
+line   15:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: a.x
+line   12:
+E480: No match: *
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+line   16:
+E16: Invalid range: 2argdelete
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"c.x" 1 line --100%-- 0 1 2
+line   22:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 1 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 2
+|"d.y" 1 line --100%-- 0 1 2
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   13:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+line   11:
+E444: Cannot close last window
+|"d.y" 1 line --100%-- 0 0 1
+line   13:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   16:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   18:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+line   22:
+E16: Invalid range: 2argdelete
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   19:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- ((1) of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   16:
+E444: Cannot close last window
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   11:
+E444: Cannot close last window
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- ((2) of 2) 1 2 1
+
+|"sp ace.x" 1 line --100%-- ((2) of 2) 1 2 1
+|"sp ace.x" 1 line --100%-- ((2) of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (2 of 2) 1 2 1
+|"a.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+line   14:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 2
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   13:
+E480: No match: b.x
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+line   17:
+E16: Invalid range: 2argdelete
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+Error in {file}:
+line   11:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"a.x" 1 line --100%-- (1 of 3) 0 3 2
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: *
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+line   13:
+E16: Invalid range: 2argument
+|"d.y" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"sp ace.x" 1 line --100%-- ((2) of 3) 1 3 1
+|"c.x" 1 line --100%-- (3 of 3) 2 3 1
+|"c.x" 1 line --100%-- (4 of 4) 3 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   17:
+E480: No match: b.x
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Already only one window
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   16:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+line   19:
+E16: Invalid range: 2argument
+line   21:
+E444: Cannot close last window
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+Already only one window
+|"d.y" 1 line --100%-- 0 0 1
+Error in {file}:
+line   11:
+E480: No match: *
+|"d.y" 1 line --100%-- 0 0 1
+line   13:
+E163: There is only one file to edit
+|"d.y" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+
+|"d.y" 1 line --100%-- 0 1 1
+
+|"d.y" 1 line --100%-- 0 1 1
+line   23:
+E480: No match: b.x
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line   10:
+E480: No match: b.x
+|"a.x" 1 line --100%-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+line   14:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+line   10:
+E163: There is only one file to edit
+line   11:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   13:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   10:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   13:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   15:
+E163: There is only one file to edit
+line   16:
+E16: Invalid range: 2argument
+line   18:
+E16: Invalid range: 2argument
+line   19:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   17:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"sp ace.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"sp ace.x" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   11:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+Already only one window
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+Already only one window
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+Already only one window
+Already only one window
+Already only one window
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 5) 0 5 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- (3 of 7) 2 7 1
+|"b.x" 1 line --100%-- (3 of 7) 2 7 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- ((2) of 2) 1 2 1
+
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (2 of 4) 1 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line   10:
+E16: Invalid range: 2argdelete
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- ((2) of 3) 1 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- ((1) of 5) 0 5 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+line   12:
+E480: No match: a.x
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   17:
+E163: There is only one file to edit
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"b.x" 1 line --100%-- 0 1 1
+line   11:
+E16: Invalid range: 2argument
+|"b.x" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- (3 of 3) 2 3 1
+|"sp ace.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 2
+Error in {file}:
+line   15:
+E16: Invalid range: 2argdelete
+|"c.x" 1 line --100%-- 0 1 2
+|"a.x" 1 line --100%-- 0 0 2
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   12:
+E444: Cannot close last window
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+line    9:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (2 of 6) 1 6 1
+|"a.x" 1 line --100%-- (2 of 6) 1 6 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   12:
+E480: No match: b.x
+|"d.y" 1 line --100%-- ((1) of 3) 0 3 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"sp ace.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"sp ace.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E16: Invalid range: 2argument
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   21:
+E480: No match: b.x
+|"c.x" 1 line --100%-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   25:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   12:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E480: No match: b.x
+|"c.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+line   15:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+line   12:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Already only one window
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+|"sp ace.x" 1 line --100%-- 0 0 1
+line   15:
+E444: Cannot close last window
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   12:
+E480: No match: b.x
+|"a.x" 1 line --100%-- 0 1 1
+line   17:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+line   19:
+E444: Cannot close last window
+
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- 0 0 1
+line   22:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   16:
+E163: There is only one file to edit
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   11:
+E480: No match: b.x
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"sp ace.x" 1 line --100%-- ((1) of 4) 0 4 1
+
+|"c.x" 1 line --100%-- ((2) of 5) 1 5 1
+|"c.x" 1 line --100%-- ((2) of 5) 1 5 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- (3 of 6) 2 6 1
+
+|"[No Name]" --No lines in buffer-- ((2) of 6) 1 6 1
+|"[No Name]" --No lines in buffer-- ((2) of 6) 1 6 1
+"---
+
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   12:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+Already only one window
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"sp ace.x" 1 line --100%-- (4 of 4) 3 4 1
+|"b.x" 1 line --100%-- (5 of 5) 4 5 1
+
+|"a.x" 1 line --100%-- ((5) of 5) 4 5 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   17:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (2 of 4) 1 4 1
+|"sp ace.x" 1 line --100%-- ((2) of 4) 1 4 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+
+|"sp ace.x" 1 line --100%-- ((2) of 4) 1 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+line   14:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   13:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"a.x" 1 line --100%-- 0 0 1
+Error in {file}:
+line   18:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+Error in {file}:
+line   15:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E480: No match: *
+line   15:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   17:
+E444: Cannot close last window
+line   18:
+E163: There is only one file to edit
+line   19:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   11:
+E480: No match: a.x
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+Error in {file}:
+line   15:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 2
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   14:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   17:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+line   10:
+E16: Invalid range: 2argument
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (1 of 2) 0 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"d.y" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+Error in {file}:
+line   10:
+E444: Cannot close last window
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"b.x" 1 line --100%-- (2 of 5) 1 5 1
+|"[No Name]" --No lines in buffer-- ((2) of 5) 1 5 1
+
+|"c.x" 1 line --100%-- ((2) of 5) 1 5 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   17:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 1
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"a.x" 1 line --100%-- ((1) of 3) 0 3 1
+Error in {file}:
+line   16:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- ((1) of 3) 0 3 1
+line   18:
+E444: Cannot close last window
+Already only one window
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+"---
+
+|"c.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E480: No match: a.x
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+Already only one window
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 0 1
+|"d.y" 1 line --100%-- 0 1 1
+|"d.y" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   16:
+E16: Invalid range: 2argument
+line   17:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+|"c.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- ((1) of 2) 0 2 1
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"c.x" 1 line --100%-- (3 of 3) 2 3 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- ((1) of 4) 0 4 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"[No Name]" --No lines in buffer-- ((1) of 3) 0 3 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (2 of 3) 1 3 1
+|"sp ace.x" 1 line --100%-- (3 of 3) 2 3 1
+|"a.x" 1 line --100%-- ((3) of 3) 2 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+Already only one window
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+|"c.x" 1 line --100%-- (2 of 3) 1 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   12:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   13:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+"---
+
+|"b.x" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    9:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+|"d.y" 1 line --100%-- 0 0 1
+|"sp ace.x" 1 line --100%-- (4 of 4) 3 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   13:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"c.x" 1 line --100%-- 0 1 1
+Already only one window
+|"c.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+|"a.x" 1 line --100%-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- 0 1 1
+line   23:
+E480: No match: b.x
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+|"b.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"d.y" 1 line --100%-- 0 0 1
+|"b.x" 1 line --100%-- 0 1 1
+Error in {file}:
+line   20:
+E163: There is only one file to edit
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: b.x
+line   12:
+E480: No match: b.x
+|"c.x" 1 line --100%-- 0 1 1
+
+|"d.y" 1 line --100%-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+Error in {file}:
+line    9:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   11:
+E16: Invalid range: 2argdelete
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    9:
+E16: Invalid range: 2argument
+|"a.x" 1 line --100%-- (1 of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+|"[No Name]" --No lines in buffer-- 0 0 2
+"---
+
+|"d.y" 1 line --100%-- ((1) of 2) 0 2 1
+
+
+|"d.y" 1 line --100%-- (2 of 2) 1 2 1
+|"sp ace.x" 1 line --100%-- ((2) of 2) 1 2 1
+|"sp ace.x" 1 line --100%-- ((2) of 2) 1 2 1
+"---
+
+Error in {file}:
+line    8:
+E480: No match: *
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   16:
+E480: No match: b.x
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   10:
+E163: There is only one file to edit
+line   11:
+E16: Invalid range: 2argument
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"sp ace.x" 1 line --100%-- 0 0 1
+"---
+
+Already only one window
+|"[No Name]" --No lines in buffer-- 0 0 1
+Error in {file}:
+line   11:
+E444: Cannot close last window
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"[No Name]" --No lines in buffer-- 0 0 1
+line   15:
+E163: There is only one file to edit
+line   16:
+E480: No match: a.x
+|"[No Name]" --No lines in buffer-- 0 1 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 1 1
+Error in {file}:
+line   11:
+E480: No match: a.x
+line   12:
+E163: There is only one file to edit
+|"[No Name]" --No lines in buffer-- 0 1 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 2) 0 2 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+Error in {file}:
+line   10:
+E444: Cannot close last window
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+"---
+
+Error in {file}:
+line    8:
+E163: There is only one file to edit
+|"a.x" 1 line --100%-- (1 of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 4) 0 4 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+|"c.x" 1 line --100%-- ((1) of 3) 0 3 1
+
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+"---
+
+|"[No Name]" --No lines in buffer-- 0 0 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- 0 1 1
+|"c.x" 1 line --100%-- (2 of 2) 1 2 1
+|"a.x" 1 line --100%-- ((2) of 2) 1 2 1
+|"b.x" 1 line --100%-- 0 1 1
+|"b.x" 1 line --100%-- 0 1 1
+"---
+
+|"sp ace.x" 1 line --100%-- 0 0 1
+|"a.x" 1 line --100%-- ((1) of 2) 0 2 1
+Error in {file}:
+line   13:
+E480: No match: a.x
+|"a.x" 1 line --100%-- (1 of 3) 0 3 1
+|"b.x" 1 line --100%-- (2 of 4) 1 4 1
+|"b.x" 1 line --100%-- (3 of 5) 2 5 1
+|"c.x" 1 line --100%-- (5 of 5) 4 5 1
+|"c.x" 1 line --100%-- (5 of 5) 4 5 1

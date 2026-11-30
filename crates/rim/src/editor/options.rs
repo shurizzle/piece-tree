@@ -150,6 +150,9 @@ pub(super) struct Options {
     pub wildoptions: String,
     /// `'jumpoptions'` (global): `clean` is the one that is read (`:bdelete`); `stack` and `view` are kept as set.
     pub jumpoptions: String,
+    /// `'viewdir'` and `'viewoptions'` (global): where `:mkview` writes and what it saves.
+    pub viewdir: String,
+    pub viewoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
     pub wildchar: i64,
@@ -282,6 +285,8 @@ impl Default for Options {
             wildmode: "full".into(),
             wildoptions: "pum,tagfile".into(),
             jumpoptions: "clean".into(),
+            viewdir: default_viewdir(),
+            viewoptions: "folds,cursor,curdir".into(),
             wildignore: String::new(),
             wildignorecase: false,
             wildchar: 9,
@@ -363,6 +368,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("foldexpr", Some("fde"), false),
     ("foldtext", Some("fdt"), false),
     ("foldcolumn", Some("fdc"), false),
+    ("signcolumn", Some("scl"), false),
     ("foldopen", Some("fdo"), false),
     ("fillchars", Some("fcs"), false),
     ("foldclose", Some("fcl"), false),
@@ -427,6 +433,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("wildmode", Some("wim"), false),
     ("wildoptions", Some("wop"), false),
     ("jumpoptions", Some("jop"), false),
+    ("viewdir", Some("vdir"), false),
+    ("viewoptions", Some("vop"), false),
     ("wildignore", Some("wig"), false),
     ("wildignorecase", Some("wic"), true),
     ("wildchar", Some("wc"), false),
@@ -494,6 +502,7 @@ impl Options {
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
+        (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
         (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
@@ -816,7 +825,7 @@ impl Options {
     }
 
     /// `name=value` as `:set name?` shows it (effective colors included).
-    fn show(&self, name: &str) -> String {
+    pub(super) fn show(&self, name: &str) -> String {
         let on = |b: bool, n: &str| if b { n.to_string() } else { format!("no{n}") };
         match name {
             "number" => on(self.number, name),
@@ -836,6 +845,7 @@ impl Options {
             "foldexpr" => format!("foldexpr={}", self.fold.expr),
             "foldtext" => format!("foldtext={}", self.fold.text),
             "foldcolumn" => format!("foldcolumn={}", self.fold.column),
+            "signcolumn" => format!("signcolumn={}", self.fold.signcolumn),
             "foldopen" => format!("foldopen={}", self.foldopen),
             "fillchars" => format!("fillchars={}", self.fillchars),
             "foldclose" => format!("foldclose={}", self.foldclose),
@@ -883,6 +893,8 @@ impl Options {
             "wildmode" => format!("wildmode={}", self.wildmode),
             "wildoptions" => format!("wildoptions={}", self.wildoptions),
             "jumpoptions" => format!("jumpoptions={}", self.jumpoptions),
+            "viewdir" => format!("viewdir={}", self.viewdir),
+            "viewoptions" => format!("viewoptions={}", self.viewoptions),
             "shell" => format!("shell={}", self.shell),
             "runtimepath" => format!("runtimepath={}", self.runtimepath),
             "verbosefile" => format!("verbosefile={}", self.verbosefile),
@@ -1042,6 +1054,9 @@ impl Options {
             "bufhidden" => self.bufhidden = opt_strings_flags(value, &["", "hide", "unload", "delete", "wipe"], false).then(|| value.to_string()).ok_or_else(invalid)?,
             "isfname" => self.isfname = super::script::isfname_table(value).is_some().then(|| value.to_string()).ok_or_else(invalid)?,
             "suffixes" => self.suffixes = value.to_string(),
+            "viewdir" => self.viewdir = value.to_string(),
+            // `did_set_str_generic` with the values of 'sessionoptions'.
+            "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildignore" => self.wildignore = value.to_string(),
@@ -1105,6 +1120,13 @@ impl Options {
             "foldignore" => self.fold.ignore = value.to_string(),
             "foldexpr" => self.fold.expr = value.to_string(),
             "foldtext" => self.fold.text = value.to_string(),
+            // `did_set_signcolumn`: `check_signcolumn`.
+            "signcolumn" => {
+                if !signcolumn_valid(value) {
+                    return Err(invalid());
+                }
+                self.fold.signcolumn = value.to_string();
+            }
             "foldcolumn" => {
                 let ok = ["auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7", "auto:8", "auto:9", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
                 self.fold.column = opt_strings_flags(value, &ok, false).then(|| value.to_string()).ok_or_else(invalid)?;
@@ -1454,7 +1476,7 @@ impl Default for SetCtx {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat"
     )
@@ -1534,6 +1556,31 @@ fn did_set_mousescroll(value: &str) -> Result<(), Cow<'static, str>> {
     Ok(())
 }
 
+/// The values of 'sessionoptions' and 'viewoptions' (`options.lua`).
+const SESSION_VALUES: &[&str] = &[
+    "buffers", "winpos", "resize", "winsize", "localoptions", "options", "help", "blank", "globals", "slash", "unix", "sesdir", "curdir", "folds", "cursor", "tabpages", "terminal", "skiprtp",
+];
+
+/// The default of 'viewdir': `stdpath('state')/view//`, with the state directory of rim (Neovim's is `nvim`).
+fn default_viewdir() -> String {
+    let state = std::env::var("XDG_STATE_HOME").ok().filter(|d| !d.is_empty()).or_else(|| std::env::var("HOME").ok().map(|h| format!("{h}/.local/state"))).unwrap_or_default();
+    format!("{state}/rim/view//")
+}
+
+/// `check_signcolumn` without a window: the value is one of `opt_scl_values`, or `auto:<min>-<max>`.
+fn signcolumn_valid(v: &str) -> bool {
+    let words = ["yes", "no", "auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7", "auto:8", "auto:9", "yes:1", "yes:2", "yes:3", "yes:4", "yes:5", "yes:6", "yes:7", "yes:8", "yes:9", "number"];
+    if opt_strings_flags(v, &words, false) {
+        return !v.is_empty();
+    }
+    let b = v.as_bytes();
+    if !v.starts_with("auto:") || b.len() != 8 || !b[5].is_ascii_digit() || b[6] != b'-' || !b[7].is_ascii_digit() {
+        return false;
+    }
+    let (min, max) = (i32::from(b[5] - b'0'), i32::from(b[7] - b'0'));
+    !(min < 1 || max < 2 || min > 8 || min >= max)
+}
+
 /// `vim_isprintc` of a key number.
 fn key_is_printable(n: i64) -> bool {
     match u32::try_from(n).ok().and_then(char::from_u32) {
@@ -1572,6 +1619,8 @@ fn meta(name: &str) -> Meta {
         "shell" => Meta { expand: true, ..m },
         "verbosefile" => Meta { expand: true, ..m },
         "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
+        "viewdir" => Meta { expand: true, ..m },
+        "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
@@ -1584,7 +1633,7 @@ fn meta(name: &str) -> Meta {
 }
 
 /// `skiptowhite_esc`: the next blank, a backslash (or `Ctrl-V`) takes the char after it.
-fn skip_to_white_esc(b: &[u8], mut i: usize) -> usize {
+pub(super) fn skip_to_white_esc(b: &[u8], mut i: usize) -> usize {
     while i < b.len() && b[i] != b' ' && b[i] != b'\t' {
         if (b[i] == b'\\' || b[i] == 0x16) && i + 1 < b.len() {
             i += 1;
@@ -1930,6 +1979,7 @@ impl WinOpts {
             ("foldexpr", &|a, b| a.expr = b.expr.clone()),
             ("foldtext", &|a, b| a.text = b.text.clone()),
             ("foldcolumn", &|a, b| a.column = b.column.clone()),
+            ("signcolumn", &|a, b| a.signcolumn = b.signcolumn.clone()),
         ] {
             if has(n) {
                 copy(&mut self.fold, &from.fold);

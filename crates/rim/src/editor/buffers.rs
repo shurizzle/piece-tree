@@ -97,6 +97,9 @@ pub(super) struct Buffer {
     /// Change list (`g;`/`g,`): offsets of recent changes, oldest first, shifted by edits;
     /// `change_idx` is where the next `g;` goes back from (`changes.len()` after a new change).
     pub changes: Vec<Mark>,
+    /// The signs placed in the buffer (extmarks of `sign.c`) and the last id of each group (`b_extmark_ns`).
+    pub signs: Vec<super::sign::Sign>,
+    pub sign_ids: std::collections::HashMap<Option<std::rc::Rc<str>>, u32>,
     pub change_idx: usize,
     /// The line `U` brings back (`b_u_line_ptr`, `b_u_line_lnum`, `b_u_line_colnr`).
     pub u_line: Option<ULine>,
@@ -150,6 +153,8 @@ impl Buffer {
             opts,
             last: 0,
             changes: Vec::new(),
+            signs: Vec::new(),
+            sign_ids: std::collections::HashMap::new(),
             change_idx: 0,
             new_change: false,
             u_line: None,
@@ -420,6 +425,8 @@ impl Editor {
         }
         if !arg.is_empty() || addr_count == 1 {
             self.rename_buffer(arg)?;
+            // `setfname`: `check_arg_idx(curwin)`.
+            self.check_arg_idx();
         }
         // The name goes on the message line, unless 'shortmess' has `F` and a name was given.
         if arg.is_empty() || !self.buf.opts.shortmess('F') {
@@ -635,6 +642,9 @@ impl Editor {
         (self.win.line, self.win.col) = self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
         self.clamp_normal();
         self.check_modelines();
+        // `enter_buffer`: `check_arg_idx(curwin)`; `get_winopts` ends with `check_signcolumn`.
+        self.check_arg_idx();
+        self.check_signcolumn();
     }
 
     /// `buflist_setfpos` with `copy_options`: window `win` leaves buffer `buf` and its options are kept for it.
@@ -711,6 +721,8 @@ impl Editor {
         self.set_jump();
         let r = self.edit_file_inner(file, bang, reload, leave);
         if r.is_ok() {
+            // `do_ecmd`: `check_arg_idx(curwin)`.
+            self.check_arg_idx();
             // `do_ecmd` ends with the buffer used now.
             self.buf.last_used = super::undo::now();
         }

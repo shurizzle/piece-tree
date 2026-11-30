@@ -37,6 +37,8 @@ mod parse;
 mod registers;
 mod render;
 mod search;
+mod session;
+mod sign;
 mod sentence;
 mod substitute;
 mod syntax;
@@ -44,6 +46,7 @@ mod undo;
 mod wild;
 mod frames;
 mod topline;
+mod viewopts;
 mod wordclass;
 mod words;
 mod windows;
@@ -346,6 +349,13 @@ pub struct Editor {
     prev_dir: Option<String>,
     /// The argument list (`global_alist`).
     arglist: Vec<arglist::ArgEntry>,
+ /// The defined signs (`sign_map`), the namespaces made for sign groups and the age of the last sign placed.
+ sign_defs: Vec<sign::SignDef>,
+ namespaces: Vec<std::rc::Rc<str>>,
+ sign_add_seq: u64,
+ /// The local argument lists (`:arglocal`) by their id (`alist_T.id`), and the last id given (`max_alist_id`).
+ alists: std::collections::HashMap<usize, Vec<arglist::ArgEntry>>,
+ max_alist_id: usize,
     msgs: messages::Messages,
     mode: Mode,
     /// Visual-mode selection end opposite the cursor.
@@ -380,6 +390,8 @@ pub struct Editor {
     marks_split: bool,
     /// The edit opens lines below the one it is made at (`o`, `:t`, `:put`): on an empty line it looks like `O` (`appended_lines_mark`).
     marks_below: bool,
+    /// An undo or redo moves the text: the signs follow the splices of the change, not the text.
+    undoing: bool,
     /// The edit is the text of a charwise `op_delete`: over line breaks it is `del_lines` of the lines between and a `do_join` of
     /// the last one, never `deleted_lines_mark` of whole lines (the marks of the first line stay).
     marks_chardel: bool,
@@ -464,6 +476,8 @@ pub struct Editor {
     inc_search: Option<Search>,
     /// hlsearch: matches of `last_search` are highlighted until `:noh`.
     hl: bool,
+    /// `:nohlsearch` ran (`no_hlsearch` is this and no search since: `hl`).
+    noh_done: bool,
     /// `:highlight` groups, for every buffer.
     hl_groups: highlight::Highlights,
     /// `:set background` was used: the colors of `Normal` do not change it (`option_was_set`).
@@ -623,6 +637,11 @@ impl Editor {
             prevwin: None,
             prev_dir: None,
             arglist: Vec::new(),
+ sign_defs: Vec::new(),
+ namespaces: Vec::new(),
+ sign_add_seq: 0,
+ alists: std::collections::HashMap::new(),
+ max_alist_id: 0,
             msgs: messages::Messages::default(),
             mode: Mode::Normal,
             anchor: (0, 0),
@@ -641,6 +660,7 @@ impl Editor {
             vis_saved: None,
             marks_split: false,
             marks_below: false,
+            undoing: false,
             marks_chardel: false,
             marks_dellines: false,
             obj_inclusive: std::cell::Cell::new(None),
@@ -683,6 +703,7 @@ impl Editor {
             ask: None,
             inc_search: None,
             hl: false,
+            noh_done: false,
             hl_groups: highlight::Highlights::default(),
             bg_was_set: false,
             opt_last_set: Default::default(),
@@ -1171,6 +1192,7 @@ impl Editor {
             s.edit(before, edits, text);
         }
         cols.get_mut().retain_mut(|ix| ix.is_of(before) && ix.update(edits, text));
+        self.signs_follow(before);
         self.adjust_marks(before);
         let edits = self.buf.doc.last_edits();
         let text = self.buf.doc.text();
@@ -4021,7 +4043,7 @@ impl Editor {
         );
         let state = if dirty { if o.shortmess('m') { " [+]" } else { " [Modified]" } } else { " " };
         let tail = if b.ml_empty() { "--No lines in buffer--".to_string() } else { format!("{lines} line{} --{}%--", if lines == 1 { "" } else { "s" }, (self.win.line + 1) * 100 / lines) };
-        format!("\"{name}\"{state}{flags}{}{tail}", if dirty || !flags.is_empty() || o.readonly { " " } else { "" })
+        format!("\"{name}\"{state}{flags}{}{tail}{}", if dirty || !flags.is_empty() || o.readonly { " " } else { "" }, self.append_arg_number())
     }
 
     /// `g Ctrl+G`: cursor position against the text's totals (columns and chars from the
@@ -4161,7 +4183,7 @@ impl Editor {
                 l.pat = pat.clone();
             } else if let Ok(mut se) = Search::new("(?m)\\n") {
                 se.pat = pat.clone();
-                self.last_search = Some(se);
+                self.set_last_search(Some(se));
             }
             return;
         }
@@ -4183,7 +4205,7 @@ impl Editor {
         let virt = pat.contains("\\n");
         let hay = if virt { text.insert(text.len(), "\n") } else { text.clone() };
         if s.confirm && !s.count {
-            self.last_search = Some(search.clone());
+            self.set_last_search(Some(search.clone()));
             self.hl = true;
             self.confirm = Some(Confirm { search, rep: s.rep, all: s.all, next: start, end, n: 0, lines: 0, last_line: None, cur: 0..0, did_save: false, virt });
             self.mode = Mode::Confirm;
@@ -4212,7 +4234,7 @@ impl Editor {
         };
         if s.count {
             let n = hay.find_iter_in(&search.re, start..end).filter(|m| pick(m.clone())).count();
-            self.last_search = Some(search);
+            self.set_last_search(Some(search));
             self.hl = true;
             if n == 0 {
                 if s.error && !self.scripts.global_busy {
@@ -4273,7 +4295,7 @@ impl Editor {
             let last_l = self.buf.doc.text().offset_to_line(last_edit.start + last_edit.new_len) as i64 + 1;
             self.fold_changed(first_l, last_l);
         }
-        self.last_search = Some(search);
+        self.set_last_search(Some(search));
         self.hl = true;
         if n == 0 {
             // Inside `:global` a line without a match is no error, and the `e` flag silences it too.
@@ -4488,6 +4510,14 @@ impl Editor {
         match if self.buf.opts.bt_nofileread() { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
             Ok((doc, endofline, had_bytes)) => {
                 self.buf.opts.endofline = endofline;
+                // `buf_freeall` and the read: the folds of every window that shows the buffer are made again.
+                let id = self.buf.id;
+                for w in self.windows.iter_mut().filter(|w| w.buf == id) {
+                    w.fold = fold::FoldState::default();
+                    w.fold.invalid = true;
+                }
+                self.win.fold = fold::FoldState::default();
+                self.fold_update_all();
                 let lc = self.line_count();
                 // `'undoreload'`: a buffer of up to that many lines (any, when negative) is saved first, so the reload can be undone.
                 let ur = self.buf.opts.undoreload;

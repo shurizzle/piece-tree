@@ -465,6 +465,10 @@ impl Highlights {
     }
 
     /// `syn_check_group` for a caller that has no use for the message: 0 for a name that is none.
+    pub fn syn_check_group_pub(&mut self, name: &str) -> Result<usize, String> {
+        self.syn_check_group(name)
+    }
+
     pub fn check_group(&mut self, name: &str) -> usize {
         self.syn_check_group(name).unwrap_or(0)
     }
@@ -1064,6 +1068,7 @@ pub struct Ui {
     pub cursor_line: Style,
     pub folded: Style,
     pub fold_column: Style,
+    pub cursor_line_fold: Style,
     pub visual: Style,
     pub search: Style,
     pub status: Style,
@@ -1090,6 +1095,7 @@ impl Ui {
             cursor_line: s("CursorLine"),
             folded: s("Folded"),
             fold_column: s("FoldColumn"),
+            cursor_line_fold: s("CursorLineFold"),
             visual: s("Visual"),
             search: s("Search"),
             status: s("StatusLine"),

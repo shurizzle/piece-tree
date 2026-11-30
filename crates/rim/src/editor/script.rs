@@ -8,13 +8,13 @@ mod setreg;
 mod bufline;
 pub(super) mod cmdline;
 mod cstack;
-mod docmd;
+pub(in crate::editor) mod docmd;
 mod evalvars;
 pub(in crate::editor) mod expand;
 mod exceptions;
 mod exnames;
 mod expr;
-mod funcs;
+pub(in crate::editor) mod funcs;
 mod heredoc;
 mod keycodes;
 mod keytable;
@@ -28,7 +28,7 @@ mod typval;
 mod userfunc;
 pub(super) mod range;
 mod printf;
-mod value;
+pub(in crate::editor) mod value;
 mod vimvars;
 
 use super::{
@@ -1392,7 +1392,7 @@ const AUTOCMD_EVENTS: &[&str] = &[
 ];
 
 /// `autocmd_supported`: the name ends at a blank, a comma or a bar; the case does not matter (`event_name2nr`).
-fn autocmd_supported(arg: &str) -> bool {
+pub(in crate::editor) fn autocmd_supported(arg: &str) -> bool {
     let end = arg.find([',', '|', ' ', '\t']).unwrap_or(arg.len());
     let name = &arg[..end];
     AUTOCMD_EVENTS.iter().any(|e| e.eq_ignore_ascii_case(name))

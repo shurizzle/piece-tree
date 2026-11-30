@@ -1,0 +1,2604 @@
+NVIM v0.12.6
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+[[1, 3, ['a.x', 'b.x', 'c.x'], 0, 'a.x']] 3 2 ['a.x', 'b.x', 'c.x'] 3 ['a.x', 'b.x', 'c.x'] 0 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 3 ['a.x', 'b.x', 'c.x'] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 3 ['a.x', 'b.x', 'c.x'] 1 
+
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x'], [2, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 3 ['a.x', 'b.x', 'c.x'] 1 a.x
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   13:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+
+[[1, 2, ['c.x', 'b.x'], 0, 'c.x'], [2, 2, ['c.x', 'b.x'], 0, 'c.x']] 2 0 ['c.x', 'b.x'] 2 ['c.x', 'b.x'] 0 c.x
+"---
+
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 3, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 3 a.x
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+-1 0 2
+[[1, 2, ['a.x', 'sp ace.x'], 1, 'a.x'], [2, 2, ['a.x', 'sp ace.x'], 1, 'a.x']] 2 0 ['a.x', 'sp ace.x'] 0 [] 1 a.x
+line   19:
+E164: Cannot go before first file
+[[1, 2, ['a.x', 'sp ace.x'], 1, 'a.x'], [2, 2, ['a.x', 'sp ace.x'], 1, 'a.x']] 2 0 ['a.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+
+Error in {file}:
+line   14:
+E16: Invalid range: 2argument
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+Error in {file}:
+line   19:
+E163: There is only one file to edit
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 
+"---
+
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+-1 0 0
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x'], [2, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x'], [2, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+line   12:
+E480: No match: b.x
+E480: No match: c.x
+line   13:
+E163: There is only one file to edit
+[[1, 2, ['d.y', 'b.x'], 0, 'd.y']] 2 1 ['d.y', 'b.x'] 2 ['d.y', 'b.x'] 0 b.x
+"---
+
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   13:
+E480: No match: b.x
+E480: No match: c.x
+line   14:
+E163: There is only one file to edit
+line   15:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   14:
+E163: There is only one file to edit
+-1
+[[1, 0, [], 0, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E480: No match: a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[a.x]    b.x      c.x      sp ace.x 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+  
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 4, ['c.x', 'b.x', 'd.y', 'd.y'], 1, 'c.x']] 4 1 ['c.x', 'b.x', 'd.y', 'd.y'] 0 [] 1 b.x
+  c.x
+[[1, 1, ['d.y'], 1, 'd.y']] 1 0 ['d.y'] 0 [] 1 d.y
+"---
+
+Error in {file}:
+line   12:
+E480: No match: b.x
+E480: No match: c.x
+line   14:
+E163: There is only one file to edit
+line   15:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+0 -1 -1
+
+[b.x] 
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+Error in {file}:
+line   18:
+E164: Cannot go before first file
+-1 2 2
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+0 -1 -1
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+Already only one window
+[[1, 2, ['c.x', 'c.x'], 1, 'c.x']] 2 1 ['c.x', 'c.x'] 0 [] 1 c.x
+[[1, 2, ['c.x', 'c.x'], 1, 'c.x']] 2 1 ['c.x', 'c.x'] 0 [] 1 c.x
+"---
+
+[[1, 1, ['a.x'], 0, 'a.x'], [2, 1, ['a.x'], 0, 'a.x'], [3, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y'], [3, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+ b.x a.x
+
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 2 ['a.x', 'b.x'] 1 a.x
+"---
+
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+-1 1 1
+a.x      [b.x]    b.x      c.x      sp ace.x 
+[[1, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 1 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 0 b.x
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x'], [2, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+-1 0 0
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   14:
+E444: Cannot close last window
+line   15:
+E444: Cannot close last window
+[[1, 1, ['c.x'], 1, 'c.x']] 1 0 ['c.x'] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 1
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+[sp ace.x] 
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 
+Already only one window
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 3, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 3 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Already only one window
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+
+[[1, 2, ['d.y', 'c.x'], 1, 'd.y']] 2 1 ['d.y', 'c.x'] 0 [] 1 c.x
+"---
+
+[[1, 1, ['a.x'], 0, 'a.x'], [2, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+
+[a.x]    b.x      c.x      sp ace.x 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 2, 'a.x'], [2, 1, ['a.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['a.x'] 2 a.x
+"---
+
+Error in {file}:
+line   14:
+E480: No match: c.x
+  
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 b.x
+"---
+
+[[1, 2, ['b.x', 'c.x'], 0, 'b.x'], [2, 2, ['b.x', 'c.x'], 0, 'b.x']] 2 1 ['b.x', 'c.x'] 2 ['b.x', 'c.x'] 0 c.x
+[[1, 1, ['d.y'], 1, 'd.y'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 1 0 ['d.y'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 d.y
+
+[[1, 1, ['a.x'], 0, 'a.x'], [2, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+-1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 2, ['d.y', 'c.x'], 0, 'd.y']] 2 0 ['d.y', 'c.x'] 2 ['d.y', 'c.x'] 0 d.y
+Already only one window
+[[1, 2, ['d.y', 'c.x'], 0, 'd.y']] 2 0 ['d.y', 'c.x'] 2 ['d.y', 'c.x'] 0 d.y
+"---
+
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x'], [2, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E480: No match: *
+line   13:
+E163: There is only one file to edit
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+line   17:
+E444: Cannot close last window
+[[1, 2, ['c.x', 'b.x'], 0, 'c.x']] 2 1 ['c.x', 'b.x'] 2 ['c.x', 'b.x'] 0 b.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   14:
+E444: Cannot close last window
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 3, ''], [2, 0, [], 1, '']] 0 1 [] 0 [] 3 c.x
+[[1, 0, [], 3, ''], [2, 0, [], 1, '']] 0 1 [] 0 [] 3 c.x
+"---
+
+[[1, 2, ['a.x', 'd.y'], 0, 'a.x']] 2 0 ['a.x', 'd.y'] 2 ['a.x', 'd.y'] 0 a.x
+[[1, 2, ['d.y', 'b.x'], 0, 'd.y']] 2 1 ['d.y', 'b.x'] 2 ['d.y', 'b.x'] 0 b.x
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 1 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 b.x
+"---
+
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 
+[[1, 3, ['c.x', 'd.y', 'd.y'], 1, 'c.x']] 3 0 ['c.x', 'd.y', 'd.y'] 0 [] 1 
+Error in {file}:
+line   16:
+E444: Cannot close last window
+
+[c.x] d.y   d.y   
+[[1, 3, ['c.x', 'd.y', 'd.y'], 1, 'c.x']] 3 0 ['c.x', 'd.y', 'd.y'] 0 [] 1 
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x'], [2, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+-1
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 3, ['c.x', 'sp ace.x', 'd.y'], 1, 'c.x']] 3 0 ['c.x', 'sp ace.x', 'd.y'] 0 [] 1 c.x
+[[1, 3, ['c.x', 'sp ace.x', 'd.y'], 1, 'c.x']] 3 0 ['c.x', 'sp ace.x', 'd.y'] 0 [] 1 c.x
+"---
+
+[[1, 0, [], 3, '']] 0 0 [] 0 [] 3 
+Error in {file}:
+line   15:
+E163: There is only one file to edit
+[[1, 0, [], 4, '']] 0 0 [] 0 [] 4 
+line   19:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 4, '']] 0 0 [] 0 [] 4 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E444: Cannot close last window
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+line   14:
+E163: There is only one file to edit
+[[1, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [2, 1, ['c.x'], 0, 'c.x']] 5 0 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['c.x'] 1 a.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+2 -1 -1
+[[1, 3, ['b.x', 'c.x', 'sp ace.x'], 2, 'b.x'], [2, 0, [], 0, '']] 3 0 ['b.x', 'c.x', 'sp ace.x'] 0 [] 2 a.x
+[[1, 4, ['b.x', 'd.y', 'c.x', 'sp ace.x'], 2, 'b.x'], [2, 0, [], 0, '']] 4 0 ['b.x', 'd.y', 'c.x', 'sp ace.x'] 0 [] 2 a.x
+[[1, 4, ['b.x', 'd.y', 'c.x', 'sp ace.x'], 2, 'b.x'], [2, 0, [], 0, '']] 4 0 ['b.x', 'd.y', 'c.x', 'sp ace.x'] 0 [] 2 a.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   14:
+E163: There is only one file to edit
+  
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+
+[[1, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 0 ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+Error in {file}:
+line   13:
+E164: Cannot go before first file
+  c.x
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 2 c.x
+[[1, 1, ['a.x'], 0, 'a.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 1, ['a.x'], 0, 'a.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E163: There is only one file to edit
+Already only one window
+line   15:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+0 -1 -1
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+Error in {file}:
+line   16:
+E444: Cannot close last window
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+[[1, 2, ['d.y', 'd.y'], 0, 'd.y']] 2 0 ['d.y', 'd.y'] 2 ['d.y', 'd.y'] 0 
+"---
+
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x'], [2, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x'], [2, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1 0 0
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+
+[a.x] b.x   
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+line   13:
+E16: Invalid range: 2argument
+  
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+-1
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 a.x
+[a.x]    b.x      c.x      sp ace.x 
+
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x'], [2, 0, [], 0, '']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+"---
+
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+
+a.x      [b.x]    c.x      sp ace.x 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 2, 'a.x']] 4 1 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 2 b.x
+"---
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+-1 1 1
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+-1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+  
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+Already only one window
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 1 ['c.x', 'd.y'] 0 [] 1 d.y
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E444: Cannot close last window
+
+line   14:
+E163: There is only one file to edit
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 a.x
+"---
+
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x'], [2, 0, [], 1, '']] 2 0 ['c.x', 'd.y'] 0 [] 2 
+"---
+
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+"---
+
+0 -1 -1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+  
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+"---
+
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['b.x'] 1 a.x
+-1 1 4
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 1 ['b.x'] 1 a.x
+
+[a.x] b.x   
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x'], [2, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 1 ['b.x'] 1 a.x
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 1 ['c.x'] 1 c.x
+[[1, 2, ['c.x', 'c.x'], 2, 'c.x']] 2 1 ['c.x', 'c.x'] 1 ['c.x'] 2 c.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 3, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['c.x'] 3 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 c.x
+[[1, 2, ['c.x', 'd.y'], 3, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 3 c.x
+[[1, 2, ['c.x', 'd.y'], 3, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 3 c.x
+"---
+
+  
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['d.y'] 1 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['d.y'] 1 a.x
+  a.x
+[[1, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [2, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 1 ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['d.y'] 1 c.x
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+
+[a.x]    b.x      c.x      sp ace.x 
+[[1, 2, ['a.x', 'b.x'], 3, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 3 a.x
+Error in {file}:
+line   17:
+E480: No match: c.x
+[a.x] 
+[a.x] 
+[[1, 1, ['a.x'], 3, 'a.x']] 1 0 ['a.x'] 2 ['a.x', 'b.x'] 3 a.x
+[[1, 1, ['a.x'], 3, 'a.x']] 1 0 ['a.x'] 2 ['a.x', 'b.x'] 3 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+
+[a.x]    sp ace.x b.x      c.x      sp ace.x 
+[[1, 5, ['a.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 0 ['a.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'] 0 
+
+[[1, 6, ['a.x', 'b.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 6, ['a.x', 'b.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 6 0 ['a.x', 'b.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'] 6 ['a.x', 'b.x', 'sp ace.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+Error in {file}:
+line   13:
+E444: Cannot close last window
+[[1, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 1 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 b.x
+-1
+  a.x
+[[1, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 1 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 b.x
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+line   20:
+E16: Invalid range: 2argument
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+-1 0 1
+[[1, 1, ['d.y'], 1, 'd.y'], [2, 1, ['d.y'], 1, 'd.y'], [3, 1, ['d.y'], 1, 'd.y']] 1 0 ['d.y'] 0 [] 1 
+[[1, 2, ['d.y', 'c.x'], 1, 'd.y'], [2, 2, ['d.y', 'c.x'], 1, 'd.y'], [3, 2, ['d.y', 'c.x'], 1, 'd.y']] 2 0 ['d.y', 'c.x'] 0 [] 1 d.y
+[[1, 2, ['d.y', 'c.x'], 1, 'd.y'], [2, 2, ['d.y', 'c.x'], 1, 'd.y'], [3, 2, ['d.y', 'c.x'], 1, 'd.y']] 2 0 ['d.y', 'c.x'] 0 [] 1 d.y
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+Error in {file}:
+line   13:
+E444: Cannot close last window
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 1, ['d.y'], 2, 'd.y']] 1 0 ['d.y'] 0 [] 2 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 2, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 2 a.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+
+[b.x] 
+
+[[1, 2, ['b.x', 'c.x'], 0, 'b.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 2 ['b.x', 'c.x'] 1 c.x
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+1 -1 -1
+1 -1 -1
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 1, ['b.x'], 0, 'b.x']] 2 0 ['c.x', 'd.y'] 1 ['b.x'] 1 c.x
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+[[1, 2, ['b.x', 'b.x'], 1, 'b.x']] 2 0 ['b.x', 'b.x'] 2 ['b.x', 'b.x'] 1 b.x
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+[d.y] 
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+-1
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[a.x] 
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 1 ['c.x', 'd.y'] 1 ['a.x'] 1 d.y
+"---
+
+Error in {file}:
+line   12:
+E480: No match: a.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+line   15:
+E165: Cannot go beyond last file
+
+[[1, 4, ['c.x', 'c.x', 'sp ace.x', 'd.y'], 1, 'c.x']] 4 0 ['c.x', 'c.x', 'sp ace.x', 'd.y'] 0 [] 1 c.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E444: Cannot close last window
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+Error in {file}:
+line   15:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+Error in {file}:
+line   15:
+E444: Cannot close last window
+[[1, 2, ['sp ace.x', 'a.x'], 0, 'sp ace.x']] 2 0 ['sp ace.x', 'a.x'] 2 ['sp ace.x', 'a.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E444: Cannot close last window
+-1
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1 0 0
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   15:
+E163: There is only one file to edit
+line   16:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+Error in {file}:
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+line   12:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+-1 1 1
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+line   17:
+E163: There is only one file to edit
+-1
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   20:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+0 -1 -1
+Error in {file}:
+line   14:
+E16: Invalid range: 2argument
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+Error in {file}:
+line   16:
+E163: There is only one file to edit
+-1 0 0
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+-1
+Error in {file}:
+line   16:
+E480: No match: *
+[[1, 0, [], 1, ''], [2, 0, [], 1, ''], [3, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+-1
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+-1 3 3
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+Already only one window
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1
+[[1, 0, [], 1, ''], [2, 0, [], 1, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 1, ''], [2, 0, [], 1, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 1 
+-1
+[[1, 0, [], 1, ''], [2, 0, [], 2, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 2 
+[[1, 0, [], 1, ''], [2, 0, [], 2, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 2 
+"---
+
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   16:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 0
+[[1, 0, [], 0, ''], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 0, [], 0, ''], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 1 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 b.x
+[[1, 0, [], 0, ''], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 1 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 b.x
+"---
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+Error in {file}:
+line   16:
+E16: Invalid range: 2argument
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+Error in {file}:
+line   12:
+E480: No match: a.x
+Already only one window
+line   14:
+E163: There is only one file to edit
+  
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   13:
+E444: Cannot close last window
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+  
+line   20:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+1 -1 -1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+-1 0 0
+line   15:
+E16: Invalid range: 2argument
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 0
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 2, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['a.x'] 2 a.x
+Error in {file}:
+line   18:
+E444: Cannot close last window
+[[1, 2, ['a.x', 'sp ace.x'], 2, 'a.x']] 2 0 ['a.x', 'sp ace.x'] 1 ['a.x'] 2 a.x
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+-1
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   15:
+E444: Cannot close last window
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 c.x
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 c.x
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x'], [2, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 1 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E480: No match: b.x
+E480: No match: c.x
+line   13:
+E480: No match: b.x
+E480: No match: c.x
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 1 b.x
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 1 b.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+line   12:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 d.y
+Error in {file}:
+line   14:
+E163: There is only one file to edit
+line   15:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 d.y
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 2, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['d.y'] 2 a.x
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 0
+Error in {file}:
+line   14:
+E480: No match: a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   16:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   18:
+E16: Invalid range: 2argument
+line   20:
+E444: Cannot close last window
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[c.x] d.y   
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E163: There is only one file to edit
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+[[1, 3, ['a.x', 'sp ace.x', 'b.x'], 0, 'a.x']] 3 0 ['a.x', 'sp ace.x', 'b.x'] 3 ['a.x', 'sp ace.x', 'b.x'] 0 a.x
+Already only one window
+[[1, 1, ['d.y'], 1, 'd.y']] 1 0 ['d.y'] 3 ['a.x', 'sp ace.x', 'b.x'] 1 d.y
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[c.x] d.y   
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   18:
+E163: There is only one file to edit
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+  
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+1 -1 -1
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+"---
+
+[[1, 4, ['a.x', 'sp ace.x', 'd.y', 'd.y'], 0, 'a.x']] 4 0 ['a.x', 'sp ace.x', 'd.y', 'd.y'] 4 ['a.x', 'sp ace.x', 'd.y', 'd.y'] 0 a.x
+[[1, 4, ['a.x', 'sp ace.x', 'd.y', 'd.y'], 0, 'a.x']] 4 0 ['a.x', 'sp ace.x', 'd.y', 'd.y'] 4 ['a.x', 'sp ace.x', 'd.y', 'd.y'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+line   12:
+E480: No match: a.x
+0 -1 -1
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Already only one window
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[a.x]    b.x      c.x      sp ace.x 
+-1 0 4
+-1
+
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 0 [] 1 a.x
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+  
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+line   12:
+E480: No match: a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   14:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+Already only one window
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+Error in {file}:
+line   17:
+E16: Invalid range: 2argument
+[[1, 0, [], 3, ''], [2, 0, [], 0, '']] 0 1 [] 0 [] 3 sp ace.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+Already only one window
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['d.y'] 1 a.x
+-1 1 4
+
+[[1, 2, ['a.x', 'b.x'], 1, 'a.x'], [2, 2, ['a.x', 'b.x'], 1, 'a.x']] 2 0 ['a.x', 'b.x'] 1 ['d.y'] 1 a.x
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1 0 0
+-1
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+  sp ace.x
+[sp ace.x] 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+  d.y
+Error in {file}:
+line   14:
+E480: No match: a.x
+Already only one window
+[[1, 2, ['d.y', 'd.y'], 2, 'd.y']] 2 0 ['d.y', 'd.y'] 2 ['d.y', 'd.y'] 2 c.x
+
+[[1, 2, ['d.y', 'd.y'], 2, 'd.y']] 2 1 ['d.y', 'd.y'] 2 ['d.y', 'd.y'] 2 d.y
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 d.y
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 d.y
+"---
+
+-1 0 0
+Error in {file}:
+line   13:
+E480: No match: a.x
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   17:
+E163: There is only one file to edit
+-1 0 0
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   22:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+  
+Error in {file}:
+line   13:
+E480: No match: a.x
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 
+-1
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 2, ['a.x', 'd.y'], 0, 'a.x']] 2 0 ['a.x', 'd.y'] 2 ['a.x', 'd.y'] 0 a.x
+"---
+
+[[1, 2, ['c.x', 'b.x'], 1, 'c.x']] 2 1 ['c.x', 'b.x'] 1 ['c.x'] 1 b.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['c.x'] 1 a.x
+
+Already only one window
+Already only one window
+[[1, 5, ['a.x', 'b.x', 'sp ace.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 1 ['a.x', 'b.x', 'sp ace.x', 'c.x', 'sp ace.x'] 1 ['c.x'] 1 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[a.x]    b.x      c.x      sp ace.x 
+Error in {file}:
+line   15:
+E444: Cannot close last window
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 
+line   20:
+E444: Cannot close last window
+[a.x]    b.x      c.x      sp ace.x 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 
+"---
+
+-1
+Already only one window
+[[1, 2, ['d.y', 'sp ace.x'], 0, 'd.y'], [2, 2, ['d.y', 'sp ace.x'], 0, 'd.y']] 2 0 ['d.y', 'sp ace.x'] 2 ['d.y', 'sp ace.x'] 0 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+
+[[1, 3, ['a.x', 'd.y', 'b.x'], 0, 'a.x']] 3 0 ['a.x', 'd.y', 'b.x'] 3 ['a.x', 'd.y', 'b.x'] 0 a.x
+-1
+[[1, 3, ['d.y', 'b.x', 'b.x'], 0, 'd.y']] 3 1 ['d.y', 'b.x', 'b.x'] 3 ['d.y', 'b.x', 'b.x'] 0 b.x
+[[1, 3, ['d.y', 'b.x', 'b.x'], 0, 'd.y']] 3 1 ['d.y', 'b.x', 'b.x'] 3 ['d.y', 'b.x', 'b.x'] 0 b.x
+"---
+
+
+Already only one window
+[[1, 3, ['b.x', 'c.x', 'b.x'], 0, 'b.x']] 3 2 ['b.x', 'c.x', 'b.x'] 3 ['b.x', 'c.x', 'b.x'] 0 b.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   13:
+E16: Invalid range: 2argument
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+line   16:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+line   20:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Already only one window
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+
+[a.x]    b.x      c.x      sp ace.x 
+[sp ace.x] b.x        c.x        sp ace.x   
+[[1, 4, ['sp ace.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'sp ace.x']] 4 0 ['sp ace.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 sp ace.x
+[[1, 4, ['sp ace.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'sp ace.x']] 4 0 ['sp ace.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 sp ace.x
+"---
+
+0 -1 -1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+  
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Already only one window
+Error in {file}:
+line   14:
+E163: There is only one file to edit
+line   15:
+E444: Cannot close last window
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 1, ['a.x'], 1, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 1 a.x
+"---
+
+Error in {file}:
+line   14:
+E16: Invalid range: 2argument
+  d.y
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 2 ['d.y', 'd.y'] 1 c.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 2, ['b.x', 'sp ace.x'], 0, 'b.x']] 2 0 ['b.x', 'sp ace.x'] 2 ['b.x', 'sp ace.x'] 0 b.x
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+0 -1 -1
+-1
+  
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+0 -1 -1
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 1 ['sp ace.x'] 1 c.x
+"---
+
+
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+-1
+[a.x] b.x   
+Already only one window
+Error in {file}:
+line   16:
+E444: Cannot close last window
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+
+
+[[1, 5, ['a.x', 'b.x', 'c.x', 'sp ace.x', 'c.x'], 0, 'a.x'], [2, 5, ['a.x', 'b.x', 'c.x', 'sp ace.x', 'c.x'], 0, 'a.x'], [3, 5, ['a.x', 'b.x', 'c.x', 'sp ace.x', 'c.x'], 0, 'a.x']] 5 4 ['a.x', 'b.x', 'c.x', 'sp ace.x', 'c.x'] 5 ['a.x', 'b.x', 'c.x', 'sp ace.x', 'c.x'] 0 c.x
+"---
+
+Already only one window
+Error in {file}:
+line   15:
+E163: There is only one file to edit
+line   16:
+E444: Cannot close last window
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+line   14:
+E163: There is only one file to edit
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 0, [], 0, '']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x'], [2, 0, [], 0, '']] 2 0 ['c.x', 'd.y'] 0 [] 2 c.x
+line   19:
+E480: No match: b.x
+[[1, 1, ['d.y'], 2, 'd.y'], [2, 0, [], 0, '']] 1 0 ['d.y'] 0 [] 2 c.x
+[[1, 1, ['d.y'], 2, 'd.y'], [2, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[[1, 2, ['c.x', 'b.x'], 0, 'c.x']] 2 1 ['c.x', 'b.x'] 2 ['c.x', 'b.x'] 0 b.x
+[[1, 2, ['c.x', 'b.x'], 0, 'c.x']] 2 1 ['c.x', 'b.x'] 2 ['c.x', 'b.x'] 0 b.x
+Error in {file}:
+line   17:
+E165: Cannot go beyond last file
+c.x   [b.x] 
+[[1, 2, ['c.x', 'b.x'], 0, 'c.x']] 2 1 ['c.x', 'b.x'] 2 ['c.x', 'b.x'] 0 b.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 2, ['b.x', 'sp ace.x'], 1, 'b.x'], [2, 0, [], 0, ''], [3, 0, [], 0, ''], [4, 0, [], 0, '']] 2 0 ['b.x', 'sp ace.x'] 0 [] 1 b.x
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 1 ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 c.x
+"---
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+0 -1 -1
+line   14:
+E444: Cannot close last window
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+[[1, 2, ['a.x', 'c.x'], 0, 'a.x']] 2 1 ['a.x', 'c.x'] 2 ['a.x', 'c.x'] 0 c.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   14:
+E444: Cannot close last window
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 0 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+-1 5 5
+[[1, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 0 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+line   21:
+E164: Cannot go before first file
+[[1, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 5, ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 0 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+Error in {file}:
+line   13:
+E444: Cannot close last window
+[[1, 2, ['b.x', 'sp ace.x'], 0, 'b.x']] 2 0 ['b.x', 'sp ace.x'] 2 ['b.x', 'sp ace.x'] 0 b.x
+[[1, 2, ['b.x', 'sp ace.x'], 0, 'b.x']] 2 0 ['b.x', 'sp ace.x'] 2 ['b.x', 'sp ace.x'] 0 b.x
+-1
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 1 ['a.x'] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 1 ['a.x'] 1 c.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Already only one window
+-1 0 0
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   14:
+E163: There is only one file to edit
+  c.x
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 2, ['d.y', 'b.x'], 0, 'd.y']] 2 1 ['d.y', 'b.x'] 2 ['d.y', 'b.x'] 0 b.x
+"---
+
+  
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+  
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E480: No match: a.x
+line   14:
+E16: Invalid range: 2argument
+[[1, 1, ['a.x'], 0, 'a.x'], [2, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+0 -1 -1
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[[1, 2, ['c.x', 'c.x'], 0, 'c.x']] 2 1 ['c.x', 'c.x'] 2 ['c.x', 'c.x'] 0 c.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   15:
+E16: Invalid range: 2argument
+
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 0
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 0, [], 0, '']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x'], [3, 0, [], 0, '']] 2 1 ['c.x', 'd.y'] 0 [] 1 d.y
+[[1, 0, [], 0, ''], [2, 2, ['c.x', 'd.y'], 1, 'c.x'], [3, 0, [], 0, '']] 0 1 [] 0 [] 0 d.y
+"---
+
+[[1, 2, ['b.x', 'b.x'], 0, 'b.x'], [2, 2, ['b.x', 'b.x'], 0, 'b.x']] 2 0 ['b.x', 'b.x'] 2 ['b.x', 'b.x'] 0 b.x
+[[1, 3, ['b.x', 'd.y', 'b.x'], 0, 'b.x'], [2, 3, ['b.x', 'd.y', 'b.x'], 0, 'b.x']] 3 0 ['b.x', 'd.y', 'b.x'] 3 ['b.x', 'd.y', 'b.x'] 0 b.x
+[[1, 3, ['b.x', 'd.y', 'b.x'], 0, 'b.x'], [2, 3, ['b.x', 'd.y', 'b.x'], 0, 'b.x'], [3, 3, ['b.x', 'd.y', 'b.x'], 0, 'b.x']] 3 0 ['b.x', 'd.y', 'b.x'] 3 ['b.x', 'd.y', 'b.x'] 0 b.x
+"---
+
+-1
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x'], [2, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[sp ace.x] 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+Error in {file}:
+line   14:
+E480: No match: a.x
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x'], [2, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+Already only one window
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+Error in {file}:
+line   15:
+E480: No match: a.x
+
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+[[1, 1, ['c.x'], 0, 'c.x'], [2, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[[1, 1, ['c.x'], 0, 'c.x'], [2, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+"---
+
+  
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+line   14:
+E163: There is only one file to edit
+Already only one window
+line   18:
+E164: Cannot go before first file
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 1 ['d.y'] 1 c.x
+"---
+
+-1 0 0
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+0 -1 -1
+line   17:
+E163: There is only one file to edit
+[[1, 1, ['c.x'], 1, 'c.x'], [2, 0, [], 0, '']] 1 0 ['c.x'] 0 [] 1 c.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   13:
+E16: Invalid range: 2argument
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+0 -1 -1
+-1
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+Error in {file}:
+line   15:
+E16: Invalid range: 2argument
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+line   12:
+E16: Invalid range: 2argument
+line   14:
+E480: No match: a.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 a.x
+ b.x a.x
+[[1, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [2, 5, ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x'], [3, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 1 ['a.x', 'c.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 c.x
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+Error in {file}:
+line   15:
+E163: There is only one file to edit
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 0, [], 1, ''], [2, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+0 -1 -1
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   16:
+E163: There is only one file to edit
+-1 0 0
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 1 
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 2, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 ['sp ace.x'] 2 a.x
+[[1, 3, ['b.x', 'c.x', 'sp ace.x'], 2, 'b.x']] 3 0 ['b.x', 'c.x', 'sp ace.x'] 1 ['sp ace.x'] 2 a.x
+"---
+
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E163: There is only one file to edit
+line   14:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   14:
+E163: There is only one file to edit
+line   15:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+  c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x'], [2, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 
+"---
+
+
+Error in {file}:
+line   12:
+E480: No match: a.x
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 0
+  
+line   18:
+E480: No match: *
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 0 0
+ b.x a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 2 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 c.x
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 3 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 sp ace.x
+line   22:
+E444: Cannot close last window
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 3 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 sp ace.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+line   12:
+E163: There is only one file to edit
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+line   12:
+E480: No match: a.x
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+[d.y] 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   12:
+E480: No match: b.x
+E480: No match: c.x
+-1 0 0
+line   15:
+E444: Cannot close last window
+line   16:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 2, ['sp ace.x', 'b.x'], 0, 'sp ace.x']] 2 0 ['sp ace.x', 'b.x'] 2 ['sp ace.x', 'b.x'] 0 sp ace.x
+[[1, 2, ['sp ace.x', 'b.x'], 0, 'sp ace.x'], [2, 2, ['sp ace.x', 'b.x'], 0, 'sp ace.x']] 2 1 ['sp ace.x', 'b.x'] 2 ['sp ace.x', 'b.x'] 0 b.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   16:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+ b.x a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 a.x
+
+Already only one window
+[[1, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 0 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 a.x
+[[1, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 5 0 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 1 a.x
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+-1
+Error in {file}:
+line   18:
+E163: There is only one file to edit
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1 1 1
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+"---
+
+0 -1 -1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   15:
+E444: Cannot close last window
+line   17:
+E16: Invalid range: 2argument
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 c.x
+[[1, 1, ['sp ace.x'], 2, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 2 c.x
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+0 -1 -1
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 2 c.x
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 2 c.x
+"---
+
+
+[[1, 6, ['a.x', 'a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 6, ['a.x', 'a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [3, 6, ['a.x', 'a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 6 0 ['a.x', 'a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 6 ['a.x', 'a.x', 'a.x', 'b.x', 'c.x', 'sp ace.x'] 0 
+"---
+
+  
+Error in {file}:
+line   13:
+E480: No match: *
+0 -1 -1
+[[1, 5, ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 5 1 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 5 ['a.x', 'b.x', 'b.x', 'c.x', 'sp ace.x'] 0 b.x
+[[1, 4, ['b.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'b.x']] 4 0 ['b.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['b.x', 'b.x', 'c.x', 'sp ace.x'] 0 b.x
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+-1 0 0
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   16:
+E480: No match: c.x
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 4, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 4 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 4, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 4 a.x
+"---
+
+[[1, 1, ['b.x'], 0, 'b.x']] 1 0 ['b.x'] 1 ['b.x'] 0 b.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 1 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 b.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Already only one window
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+  c.x
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 2 c.x
+
+[c.x] d.y   
+[[1, 1, ['d.y'], 2, 'd.y'], [2, 1, ['d.y'], 2, 'd.y']] 1 0 ['d.y'] 0 [] 2 d.y
+"---
+
+Error in {file}:
+line   12:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   13:
+E444: Cannot close last window
+-1 1 1
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+-1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+Error in {file}:
+line   19:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+
+[d.y] 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   12:
+E480: No match: *
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+Already only one window
+line   16:
+E480: No match: a.x
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+line   19:
+E163: There is only one file to edit
+line   20:
+E163: There is only one file to edit
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+0 -1 -1
+[[1, 3, ['a.x', 'b.x', 'b.x'], 1, 'a.x']] 3 1 ['a.x', 'b.x', 'b.x'] 2 ['a.x', 'b.x'] 1 b.x
+[[1, 3, ['a.x', 'b.x', 'b.x'], 1, 'a.x']] 3 1 ['a.x', 'b.x', 'b.x'] 2 ['a.x', 'b.x'] 1 b.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+0 -1 -1
+line   13:
+E480: No match: *
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+Already only one window
+Error in {file}:
+line   19:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 2, ['sp ace.x', 'd.y'], 0, 'sp ace.x']] 2 0 ['sp ace.x', 'd.y'] 2 ['sp ace.x', 'd.y'] 0 
+"---
+
+Error in {file}:
+line   11:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   15:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   17:
+E163: There is only one file to edit
+0 -1 -1
+[[1, 0, [], 0, ''], [2, 0, [], 0, ''], [3, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   20:
+E480: No match: *
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y'], [3, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y'], [2, 1, ['d.y'], 0, 'd.y'], [3, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+line   14:
+E163: There is only one file to edit
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+  sp ace.x
+[[1, 1, ['sp ace.x'], 1, 'sp ace.x']] 1 0 ['sp ace.x'] 0 [] 1 
+"---
+
+[[1, 0, [], 1, '']] 0 0 [] 0 [] 1 
+"---
+
+Already only one window
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+Error in {file}:
+line   15:
+E444: Cannot close last window
+[d.y] 
+[[1, 1, ['d.y'], 2, 'd.y']] 1 0 ['d.y'] 1 ['c.x'] 2 d.y
+[[1, 1, ['d.y'], 2, 'd.y']] 1 0 ['d.y'] 1 ['c.x'] 2 d.y
+"---
+
+[[1, 2, ['c.x', 'd.y'], 2, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 2 c.x
+Error in {file}:
+line   14:
+E164: Cannot go before first file
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 c.x
+[[1, 0, [], 2, ''], [2, 0, [], 2, '']] 0 0 [] 0 [] 2 
+"---
+
+0 -1 -1
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+-1
+  a.x
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   13:
+E480: No match: b.x
+E480: No match: c.x
+line   14:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+0 -1 -1
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+line   13:
+E480: No match: b.x
+E480: No match: c.x
+line   14:
+E444: Cannot close last window
+line   15:
+E163: There is only one file to edit
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+0 -1 -1
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+"---
+
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 c.x
+"---
+
+-1 0 4
+-1 0 4
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   16:
+E444: Cannot close last window
+line   18:
+E163: There is only one file to edit
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+[c.x] d.y   
+[[1, 2, ['c.x', 'd.y'], 1, 'c.x']] 2 0 ['c.x', 'd.y'] 0 [] 1 c.x
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E480: No match: b.x
+E480: No match: c.x
+
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+[[1, 1, ['sp ace.x'], 0, 'sp ace.x']] 1 0 ['sp ace.x'] 1 ['sp ace.x'] 0 
+"---
+
+Error in {file}:
+line   11:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Already only one window
+line   15:
+E480: No match: b.x
+E480: No match: c.x
+line   17:
+E444: Cannot close last window
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+-1 1 1
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Already only one window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+
+[[1, 0, [], 3, '']] 0 0 [] 0 [] 3 d.y
+"---
+
+Error in {file}:
+line   12:
+E480: No match: b.x
+E480: No match: c.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 1, 'a.x']] 4 1 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 [] 1 b.x
+"---
+
+-1
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 0 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 a.x
+[[1, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x'], [2, 4, ['a.x', 'b.x', 'c.x', 'sp ace.x'], 0, 'a.x']] 4 3 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 4 ['a.x', 'b.x', 'c.x', 'sp ace.x'] 0 sp ace.x
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   13:
+E480: No match: *
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   18:
+E163: There is only one file to edit
+[[1, 0, [], 2, '']] 0 0 [] 0 [] 2 c.x
+"---
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+line   20:
+E163: There is only one file to edit
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+Error in {file}:
+line   11:
+E163: There is only one file to edit
+line   12:
+E163: There is only one file to edit
+-1 0 0
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+Error in {file}:
+line   14:
+E480: No match: b.x
+E480: No match: c.x
+[d.y] d.y   
+[[1, 2, ['d.y', 'd.y'], 0, 'd.y'], [2, 2, ['d.y', 'd.y'], 0, 'd.y']] 2 0 ['d.y', 'd.y'] 2 ['d.y', 'd.y'] 0 
+[[1, 3, ['d.y', 'sp ace.x', 'd.y'], 0, 'd.y'], [2, 3, ['d.y', 'sp ace.x', 'd.y'], 0, 'd.y']] 3 0 ['d.y', 'sp ace.x', 'd.y'] 3 ['d.y', 'sp ace.x', 'd.y'] 0 
+[[1, 4, ['d.y', 'd.y', 'sp ace.x', 'd.y'], 0, 'd.y'], [2, 4, ['d.y', 'd.y', 'sp ace.x', 'd.y'], 0, 'd.y']] 4 0 ['d.y', 'd.y', 'sp ace.x', 'd.y'] 4 ['d.y', 'd.y', 'sp ace.x', 'd.y'] 0 
+[[1, 4, ['d.y', 'd.y', 'sp ace.x', 'd.y'], 0, 'd.y'], [2, 4, ['d.y', 'd.y', 'sp ace.x', 'd.y'], 0, 'd.y']] 4 0 ['d.y', 'd.y', 'sp ace.x', 'd.y'] 4 ['d.y', 'd.y', 'sp ace.x', 'd.y'] 0 
+"---
+
+[[1, 2, ['c.x', 'd.y'], 0, 'c.x']] 2 0 ['c.x', 'd.y'] 2 ['c.x', 'd.y'] 0 c.x
+"---
+
+Error in {file}:
+line   11:
+E480: No match: a.x
+
+0 -1 -1
+
+[a.x] 
+line   17:
+E16: Invalid range: 2argument
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 2, ['a.x', 'a.x'], 0, 'a.x']] 2 1 ['a.x', 'a.x'] 2 ['a.x', 'a.x'] 0 a.x
+[[1, 2, ['a.x', 'a.x'], 0, 'a.x']] 2 1 ['a.x', 'a.x'] 2 ['a.x', 'a.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+0 -1 -1
+Error in {file}:
+line   15:
+E444: Cannot close last window
+line   16:
+E480: No match: b.x
+E480: No match: c.x
+line   17:
+E480: No match: a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+line   22:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1 0 0
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   14:
+E444: Cannot close last window
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+"---
+
+
+d.y   [b.x] 
+Error in {file}:
+line   14:
+E480: No match: c.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 1 ['d.y'] 1 ['d.y'] 0 b.x
+line   16:
+E480: No match: a.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 1 ['d.y'] 1 ['d.y'] 0 b.x
+
+line   19:
+E16: Invalid range: 2argument
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+[d.y] 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 d.y
+"---
+
+
+Error in {file}:
+line   12:
+E163: There is only one file to edit
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+-1
+[[1, 2, ['a.x', 'b.x'], 0, 'a.x']] 2 0 ['a.x', 'b.x'] 2 ['a.x', 'b.x'] 0 a.x
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 a.x
+line   21:
+E480: No match: a.x
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 a.x
+[[1, 1, ['c.x'], 0, 'c.x']] 1 0 ['c.x'] 1 ['c.x'] 0 a.x
+"---
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 a.x
+"---
+
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   14:
+E16: Invalid range: 2argument
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+-1 0 0
+-1
+[[1, 1, ['a.x'], 0, 'a.x']] 1 0 ['a.x'] 1 ['a.x'] 0 a.x
+-1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 a.x
+"---
+
+0 -1 -1
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 
+"---
+
+Error in {file}:
+line   12:
+E444: Cannot close last window
+[[1, 2, ['c.x', 'sp ace.x'], 0, 'c.x']] 2 0 ['c.x', 'sp ace.x'] 2 ['c.x', 'sp ace.x'] 0 c.x
+[[1, 2, ['c.x', 'sp ace.x'], 0, 'c.x']] 2 0 ['c.x', 'sp ace.x'] 2 ['c.x', 'sp ace.x'] 0 c.x
+"---
+
+
+Error in {file}:
+line   13:
+E16: Invalid range: 2argument
+0 -1 -1
+-1 0 0
+
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+"---
+
+0 -1 -1
+[[1, 0, [], 0, '']] 0 0 [] 0 [] 0 
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 
+Error in {file}:
+line   17:
+E163: There is only one file to edit
+[[1, 0, [], 0, ''], [2, 0, [], 0, '']] 0 0 [] 0 [] 0 

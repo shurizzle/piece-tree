@@ -1,6 +1,6 @@
 //! The argument list: `:args`, `:argadd`, `:argdelete`, `:argedit`, `:argument`, `:next`, `:previous`, `:first`, `:last`, and
 //! `argc()`, `argv()`, `argidx()`, `##` (`arglist.c`).
-// shortcut: one list for every window (no `:arglocal`), no `:argdo`, `:all`, `:argdedupe` and `s` forms, when windows have lists
+// shortcut: no `:argdo`, `:all`, `:argdedupe` and `s` forms, when needed
 
 use super::{Editor, script::full_name};
 
@@ -36,7 +36,102 @@ fn do_one_arg(s: &str) -> (String, &str) {
     (out, s[i..].trim_start_matches([' ', '\t']))
 }
 
+/// `editing_arg_idx`: the buffer is the one of the entry the window is at, or has the file of it.
+fn editing_arg_idx(list: &[ArgEntry], idx: usize, buf: &super::buffers::Buffer, name_of: impl Fn(&ArgEntry) -> String) -> bool {
+    let Some(a) = list.get(idx) else { return false };
+    a.fnum == buf.id || buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&name_of(a), false))))
+}
+
 impl Editor {
+    /// `check_arg_idx` of the current window: it sets `w_arg_idx_invalid` for a list of more than one entry that the window is not
+    /// at.
+    pub(super) fn check_arg_idx(&mut self) {
+        let list = self.alist().clone();
+        let editing = editing_arg_idx(&list, self.win.arg_idx, &self.buf, |a| self.alist_name(a));
+        self.win.arg_idx_invalid = list.len() > 1 && !editing;
+    }
+
+    /// `alist_check_arg_idx`: every window that has the list of the current one.
+    fn alist_check_arg_idx(&mut self) {
+        let list = self.alist().clone();
+        let id = self.win.alist;
+        let invalid: Vec<(usize, bool)> = self
+            .windows
+            .iter()
+            .filter(|w| w.alist == id)
+            .map(|w| {
+                let b = if w.buf == self.buf.id { Some(&self.buf) } else { self.buffers.iter().find(|b| b.id == w.buf) };
+                (w.id, list.len() > 1 && !b.is_some_and(|b| editing_arg_idx(&list, w.arg_idx, b, |a| self.alist_name(a))))
+            })
+            .collect();
+        for (wid, inv) in invalid {
+            if let Some(w) = self.windows.iter_mut().find(|w| w.id == wid) {
+                w.arg_idx_invalid = inv;
+            }
+        }
+        self.check_arg_idx();
+    }
+
+    /// `append_arg_number`: ` (2 of 8)` after the file info, `((2) of 8)` when the window is not at that file; nothing for one file.
+    pub(super) fn append_arg_number(&self) -> String {
+        let n = self.alist().len();
+        if n <= 1 {
+            return String::new();
+        }
+        let i = self.win.arg_idx + 1;
+        if self.win.arg_idx_invalid { format!(" (({i}) of {n})") } else { format!(" ({i} of {n})") }
+    }
+
+    /// `ARGLIST` of the current window: the global list, or the local one it was given by `:arglocal`.
+    pub(super) fn alist(&self) -> &Vec<ArgEntry> {
+        match self.win.alist {
+            0 => &self.arglist,
+            id => self.alists.get(&id).unwrap_or(&self.arglist),
+        }
+    }
+
+    pub(super) fn alist_mut(&mut self) -> &mut Vec<ArgEntry> {
+        match self.win.alist {
+            id if id != 0 && self.alists.contains_key(&id) => self.alists.get_mut(&id).expect("checked"),
+            _ => &mut self.arglist,
+        }
+    }
+
+    /// `WARGLIST(wp)` of window `id`; the global one with `-1`.
+    pub(super) fn alist_of(&self, id: usize) -> Option<&Vec<ArgEntry>> {
+        let alist = if id == self.win.id { self.win.alist } else { self.windows.iter().find(|w| w.id == id)?.alist };
+        Some(match alist {
+            0 => &self.arglist,
+            a => self.alists.get(&a).unwrap_or(&self.arglist),
+        })
+    }
+
+    /// `alist_unlink` of the list of window `alist`: a local list that no window uses any more is freed (the reference count is the
+    /// number of windows that have it).
+    pub(super) fn alist_unlink_check(&mut self, alist: usize) {
+        if alist != 0 && self.win.alist != alist && !self.windows.iter().any(|w| w.alist == alist) {
+            self.alists.remove(&alist);
+        }
+    }
+
+    /// `ex_args` for `:argglobal` and `:arglocal`: the window gets the global list or a new local one (a copy of the global list when
+    /// no files are given).
+    fn alist_switch(&mut self, local: bool, has_files: bool) {
+        let old = self.win.alist;
+        if local {
+            self.max_alist_id += 1;
+            self.win.alist = self.max_alist_id;
+            self.alists.insert(self.win.alist, Vec::new());
+        } else {
+            self.win.alist = 0;
+        }
+        self.alist_unlink_check(old);
+        if local && !has_files {
+            let copy: Vec<ArgEntry> = self.arglist.iter().filter(|a| !a.fname.is_empty()).cloned().collect();
+            *self.alist_mut() = copy;
+        }
+    }
+
     /// `alist_name`: the name of the buffer of the entry when there is one, else the name as given.
     pub(super) fn alist_name(&self, a: &ArgEntry) -> String {
         match self.buffer(a.fnum) {
@@ -48,7 +143,7 @@ impl Editor {
     /// `arg_all`: the names with a blank between and a backslash before a blank, a backslash or a backtick.
     pub(super) fn arg_all(&self) -> String {
         let mut out = String::new();
-        for a in &self.arglist {
+        for a in self.alist() {
             if !out.is_empty() {
                 out.push(' ');
             }
@@ -114,20 +209,34 @@ impl Editor {
                 return false;
             }
             if what == What::Add {
-                let after = after.min(self.arglist.len());
-                let old = self.arglist.len();
+                let after = after.min(self.alist().len());
+                let old = self.alist().len();
                 for (i, f) in files.iter().enumerate() {
-                    let fnum = self.buflist_add_listed(f);
-                    self.arglist.insert(after + i, ArgEntry { fname: f.clone(), fnum });
+                    // `BLN_CURBUF`: an empty buffer without a name that is going to be edited takes the first file.
+                    let path = std::path::PathBuf::from(full_name(f, false));
+                    let exists = self.all_buffers().iter().any(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path)));
+                    let fnum = if will_edit && !exists && self.curbuf_reusable() {
+                        self.buf.path = Some(path);
+                        self.buf.sfname = Some(f.clone());
+                        self.buf.unloaded = true;
+                        self.buf.listed = true;
+                        self.buf.id
+                    } else {
+                        self.buflist_add_listed(f)
+                    };
+                    self.alist_mut().insert(after + i, ArgEntry { fname: f.clone(), fnum });
                 }
                 if old > 0 && self.win.arg_idx >= after {
                     self.win.arg_idx += files.len();
                 }
             } else {
-                self.arglist.clear();
-                for (i, f) in files.iter().enumerate() {
+                self.alist_mut().clear();
+                for f in &files {
                     // The first file takes over an empty buffer that is going to be edited.
-                    let fnum = if will_edit && i == 0 && self.curbuf_reusable() {
+                    // `buflist_new` finds a buffer of that file first: the current one is only taken over when there is none.
+                    let path = std::path::PathBuf::from(full_name(f, false));
+                    let exists = self.all_buffers().iter().any(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path)));
+                    let fnum = if will_edit && !exists && self.curbuf_reusable() {
                         self.buf.path = Some(std::path::PathBuf::from(full_name(f, false)));
                         self.buf.sfname = Some(f.clone());
                         self.buf.unloaded = true;
@@ -135,10 +244,11 @@ impl Editor {
                     } else {
                         self.buflist_add_listed(f)
                     };
-                    self.arglist.push(ArgEntry { fname: f.clone(), fnum });
+                    self.alist_mut().push(ArgEntry { fname: f.clone(), fnum });
                 }
             }
         }
+        self.alist_check_arg_idx();
         true
     }
 
@@ -149,10 +259,10 @@ impl Editor {
             let Some(re) = super::bufarg::vim_regex_ic(&pat, cfg!(any(target_os = "macos", windows))) else { break };
             let mut didone = false;
             let mut i = 0;
-            while i < self.arglist.len() {
-                if re.is_match(&self.alist_name(&self.arglist[i])) {
+            while i < self.alist().len() {
+                if re.is_match(&self.alist_name(&self.alist()[i])) {
                     didone = true;
-                    self.arglist.remove(i);
+                    self.alist_mut().remove(i);
                     if self.win.arg_idx > i {
                         self.win.arg_idx -= 1;
                     }
@@ -169,7 +279,7 @@ impl Editor {
     /// `do_argfile`: edit entry `argn`.
     fn do_argfile(&mut self, argn: isize, bang: bool) {
         let old = self.win.arg_idx;
-        let count = self.arglist.len() as isize;
+        let count = self.alist().len() as isize;
         if argn < 0 || argn >= count {
             if count <= 1 {
                 self.error("E163: There is only one file to edit");
@@ -181,7 +291,7 @@ impl Editor {
             return;
         }
         self.set_jump();
-        let name = self.alist_name(&self.arglist[argn as usize]);
+        let name = self.alist_name(&self.alist()[argn as usize]);
         // With 'hidden' only the same file is checked for changes.
         let other = !self.buf_hide() || !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&name, false))));
         if (!self.buf_hide() || !other) && !bang && self.buf.is_dirty() && (!other || self.buf_nwindows() <= 1) {
@@ -198,14 +308,21 @@ impl Editor {
 
     /// `ex_next` and its relatives: `:next [files]`, `:Next`, `:previous`, `:first`, `:last`, `:rewind`, `:argument`.
     pub(super) fn ex_arglist_cmd(&mut self, name: &str, bang: bool, addr_count: u32, line1: i64, line2: i64, arg: &str) -> Result<(), String> {
-        let count = self.arglist.len() as isize;
+        let count = self.alist().len() as isize;
         match name {
+            // `:argglobal` makes the window use the global list, which every window does here; with files it is `:next`.
+            "argglobal" | "arglocal" => {
+                self.alist_switch(name == "arglocal", !arg.is_empty());
+                if !arg.is_empty() {
+                    return self.ex_arglist_cmd("next", bang, addr_count, line1, line2, arg);
+                }
+            }
             "args" => {
                 if arg.is_empty() {
-                    if self.arglist.is_empty() {
+                    if self.alist().is_empty() {
                         return Ok(());
                     }
-                    let items: Vec<String> = self.arglist.iter().map(|a| self.alist_name(a)).collect();
+                    let items: Vec<String> = self.alist().iter().map(|a| self.alist_name(a)).collect();
                     let text = list_in_columns(&items, self.win.arg_idx, self.cols);
                     self.info(text);
                     return Ok(());
@@ -256,16 +373,17 @@ impl Editor {
                 if self.win.arg_idx == 0 && self.buf.doc.text().is_empty() && (self.buf.path.is_none() || reusable) {
                     i = 0;
                 }
-                if i < self.arglist.len() {
+                if i < self.alist().len() {
                     self.do_argfile(i as isize, bang);
                 }
             }
             _ => {
                 // `argdelete`
                 if addr_count > 0 || arg.is_empty() {
-                    let (mut l1, mut l2) = (line1 as isize, line2 as isize);
+                    // `correct_range`: line 0 is 1 where the command does not take it.
+                    let (mut l1, mut l2) = ((line1 as isize).max(1), (line2 as isize).max(1));
                     if addr_count == 0 {
-                        if self.win.arg_idx >= self.arglist.len() {
+                        if self.win.arg_idx >= self.alist().len() {
                             self.error("E610: No argument to delete");
                             return Ok(());
                         }
@@ -274,26 +392,26 @@ impl Editor {
                     } else if l2 > count {
                         l2 = count;
                     }
-                    if addr_count == 1 {
-                        l1 = l2;
-                    }
                     let n = l2 - l1 + 1;
                     if !arg.is_empty() {
                         self.error("E474: Invalid argument");
                     } else if n <= 0 {
-                        self.error("E16: Invalid range");
+                        // Not an error for `:%argdel` of an empty list.
+                        if l1 != 1 || l2 != 0 {
+                            self.error("E16: Invalid range");
+                        }
                     } else {
-                        self.arglist.drain(l1 as usize - 1..l2 as usize);
+                        self.alist_mut().drain(l1 as usize - 1..l2 as usize);
                         let idx = self.win.arg_idx as isize;
                         if idx >= l2 {
                             self.win.arg_idx = (idx - n) as usize;
                         } else if idx > l1 {
                             self.win.arg_idx = l1 as usize;
                         }
-                        if self.arglist.is_empty() {
+                        if self.alist().is_empty() {
                             self.win.arg_idx = 0;
-                        } else if self.win.arg_idx >= self.arglist.len() {
-                            self.win.arg_idx = self.arglist.len() - 1;
+                        } else if self.win.arg_idx >= self.alist().len() {
+                            self.win.arg_idx = self.alist().len() - 1;
                         }
                     }
                 } else {
@@ -304,13 +422,24 @@ impl Editor {
         Ok(())
     }
 
+    /// `GARGCOUNT`.
     pub(super) fn arglist_len(&self) -> usize {
         self.arglist.len()
     }
 
     /// `argv()` with no index: the list of names.
     pub(super) fn arg_names(&self) -> Vec<String> {
+        self.alist().iter().map(|a| self.alist_name(a)).collect()
+    }
+
+    /// The names of the global argument list.
+    pub(super) fn global_arg_names(&self) -> Vec<String> {
         self.arglist.iter().map(|a| self.alist_name(a)).collect()
+    }
+
+    /// The names of the argument list of window `id`.
+    pub(super) fn win_arg_names(&self, id: usize) -> Option<Vec<String>> {
+        Some(self.alist_of(id)?.iter().map(|a| self.alist_name(a)).collect())
     }
 }
 

@@ -70,6 +70,8 @@ pub struct FoldOpts {
     pub expr: String,
     pub text: String,
     pub column: String,
+    /// 'signcolumn': not a fold option, but a window option that travels with them.
+    pub signcolumn: String,
 }
 
 impl Default for FoldOpts {
@@ -85,6 +87,7 @@ impl Default for FoldOpts {
             expr: "0".into(),
             text: "foldtext()".into(),
             column: "0".into(),
+            signcolumn: "auto".into(),
         }
     }
 }

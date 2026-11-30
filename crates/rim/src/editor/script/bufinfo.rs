@@ -67,7 +67,7 @@ impl Editor {
     fn get_buffer_info(&self, id: usize) -> Value {
         let b = self.buffer(id).expect("a known buffer");
         let windows: Vec<Value> = self.window_ids().into_iter().filter(|w| self.win_buf(*w) == id).map(|w| int(w as i64)).collect();
-        dict(vec![
+        let mut items = vec![
             ("bufnr", int(id as i64)),
             ("name", Value::Str(b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default().into())),
             ("lnum", int(self.buflist_findlnum(id))),
@@ -83,8 +83,13 @@ impl Editor {
                 Value::Dict(b.vars.clone())
             }),
             ("windows", Value::list(windows)),
-            ("lastused", int(b.last_used)),
-        ])
+        ];
+        // `buf_has_signs`: the list of the signs is there only when the buffer has some.
+        if self.buf_has_signs(id) {
+            items.push(("signs", self.buffer_signs_list(id)));
+        }
+        items.push(("lastused", int(b.last_used)));
+        dict(items)
     }
 
     fn win_ref(&self, id: usize) -> &crate::editor::windows::Window {
@@ -96,9 +101,9 @@ impl Editor {
         (w.top, w.left)
     }
 
-    /// `win_col_off` of the number column of window `id` of `height` rows.
-    fn win_col_off_of(&self, id: usize, lines: usize, height: usize) -> usize {
-        crate::editor::render::gutter_width(&self.win_ref(id).opts, lines, height)
+    /// `win_col_off` of window `id` of `height` rows: the fold column, the sign column and the number column.
+    fn win_col_off_of(&mut self, id: usize, lines: usize, height: usize) -> usize {
+        self.with_window(id, |e| e.lead_cols() + crate::editor::render::gutter_width(&e.win.opts, lines, height, e.sign_num_min()))
     }
 
     fn win_vars_of(&self, id: usize) -> super::Vars {
@@ -125,20 +130,13 @@ impl Editor {
     /// of `width` columns; the top line when it alone is too tall is not counted, so that is the line before it.
     fn win_botline(&mut self, id: usize, height: usize, width: usize) -> usize {
         self.with_window(id, |e| {
-            let (text_w, rows) = (e.win.text_w, e.win.rows);
+            let (text_w, rows, view) = (e.win.text_w, e.win.rows, e.win.view.clone());
             (e.win.text_w, e.win.rows) = (width, height);
-            let (top, last) = (e.win.top.min(e.line_count() - 1), e.line_count() - 1);
-            let mut used = 0;
-            let mut bottom = top as i64 - 1;
-            for n in top..=last {
-                used += e.height_to(n, height + 1).saturating_sub(if n == top { e.skip_rows() } else { 0 });
-                if used > height {
-                    break;
-                }
-                bottom = n as i64;
-            }
-            (e.win.text_w, e.win.rows) = (text_w, rows);
-            (bottom + 1) as usize
+            // The rows of a closed fold are one: `comp_botline` counts them as such.
+            e.comp_botline();
+            let botline = e.win.view.botline;
+            (e.win.text_w, e.win.rows, e.win.view) = (text_w, rows, view);
+            (botline - 1).max(0) as usize
         })
     }
 

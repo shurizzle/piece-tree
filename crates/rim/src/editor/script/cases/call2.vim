@@ -558,3 +558,71 @@ function! Foo()
   return (1
 endfunction
 echo Foo()
+"---
+let g:c = 0
+function! N() abort
+  let g:c += 1
+  return g:c
+endfunction
+function! T() abort
+  if 0
+    return N()
+  endif
+  return 'end'
+endfunction
+echo T() g:c
+"---
+let g:c = 0
+function! N() abort
+  let g:c += 1
+  return g:c
+endfunction
+function! T() abort
+  if 0
+    throw N()
+  endif
+  return 'end'
+endfunction
+echo T() g:c
+"---
+function! N(x) abort
+  if type(a:x) == v:t_dict
+    return map(items(a:x), {_, kv -> [kv[0], N(kv[1])]})
+  elseif type(a:x) == v:t_list
+    return map(copy(a:x), {_, v -> N(v)})
+  endif
+  return a:x
+endfunction
+echo N({'c': [1, {'d': 2}]})
+"---
+let g:c = 0
+function! N() abort
+  let g:c += 1
+  return [{_, v -> N()}, g:c]
+endfunction
+function! T(x) abort
+  if a:x == 1
+    return 1
+  elseif a:x == 2
+    return map([2], {_, v -> N()})
+  else
+    return N()
+  endif
+endfunction
+echo T(1) g:c T(3) g:c
+"---
+let g:c = 0
+function! N() abort
+  let g:c += 1
+  return g:c
+endfunction
+try
+  if 0
+    throw N()
+  else
+    echo 'else'
+  endif
+catch
+  echo 'caught'
+endtry
+echo g:c

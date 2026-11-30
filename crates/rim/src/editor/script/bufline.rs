@@ -136,7 +136,10 @@ impl Editor {
                     added += 1;
                     if idx >= e.line_count() {
                         let end = e.buf.doc.text().len();
+                        // `appended_lines_mark`: a line below the last one.
+                        e.marks_below = true;
                         e.edit_insert(end, &format!("\n{line}"));
+                        e.marks_below = false;
                     } else {
                         let start = e.buf.doc.text().line_to_offset(idx);
                         e.edit_insert(start, &format!("{line}\n"));
@@ -296,7 +299,11 @@ pub(super) fn f_deletebufline(e: &mut Editor, a: &[Value]) -> Value {
         };
         // Deleting through the last line takes the line break before the first one with it.
         let start = if all && f > 0 { e.buf.doc.text().line_end(f - 1) } else { start };
+        let emptied = start == end && all && f == 0;
         e.edit_delete(start..end);
+        if emptied {
+            e.sign_empty_line_deleted();
+        }
         let n = l - f + 1;
         // `deleted_lines_mark`: `'.` on the first line gone; the remembered place moves as a mark that is not deleted.
         e.adjust_remember(f, l, None, -(n as isize));

@@ -57,7 +57,7 @@ impl Editor {
                 (ids.iter().position(|&i| i == self.win.id).map_or(1, |p| p as i64 + 1), ids.len().max(1) as i64)
             }
             AddrType::Buffers | AddrType::LoadedBuffers => (self.buf.id as i64, self.next_buf as i64),
-            AddrType::Arguments => ((self.win.arg_idx as i64 + 1).min(self.arglist.len() as i64), self.arglist.len() as i64),
+            AddrType::Arguments => ((self.win.arg_idx as i64 + 1).min(self.alist().len() as i64), self.alist().len() as i64),
             _ => (self.win.line as i64 + 1, self.line_count() as i64),
         }
     }
@@ -251,7 +251,7 @@ impl Editor {
                             line2 = self.line_count() as i64;
                         }
                         AddrType::Buffers | AddrType::LoadedBuffers => (line1, line2) = self.buffer_bounds(t),
-                        AddrType::Arguments => (line1, line2) = (1, self.arglist.len() as i64),
+                        AddrType::Arguments => (line1, line2) = (1, self.alist().len() as i64),
                         _ => return Err("E16: Invalid range".into()),
                     }
                     count += 1;

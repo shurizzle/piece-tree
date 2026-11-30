@@ -88,7 +88,7 @@ impl Editor {
     }
 
     /// `aborting`: an error under `abort`, or an exception that was not caught yet.
-    pub(super) fn aborting(&self) -> bool {
+    pub(in crate::editor) fn aborting(&self) -> bool {
         (self.scripts.did_emsg && self.scripts.force_abort) || self.scripts.did_throw
     }
 
@@ -344,7 +344,7 @@ impl Editor {
             if skip {
                 self.scripts.emsg_skip += 1;
             }
-            let r = self.eval(arg);
+            let r = self.eval0_ev(arg, !skip).0;
             if skip {
                 self.scripts.emsg_skip -= 1;
             }

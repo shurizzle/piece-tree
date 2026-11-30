@@ -1100,7 +1100,7 @@ impl Editor {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_badd(long == "balt", arg)
                 }
-                "args" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" if !skip => {
+                "args" | "argglobal" | "arglocal" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" if !skip => {
                     let (mut addr_count, mut line2) = (range.addr_count, range.line2);
                     if let Some(n) = self.scripts.ea.count {
                         (line2, addr_count) = (n as i64, addr_count.max(1));
@@ -1276,7 +1276,12 @@ impl Editor {
             // `openscript`: Normal mode commands from a file are not supported.
             return Err(":source! is not supported (Normal mode commands from a file)".into());
         }
-        let name = expand_env(arg);
+        self.source_name(&expand_env(arg))
+    }
+
+    /// `do_source` of a file name that is used as it is.
+    pub(in crate::editor) fn source_name(&mut self, name: &str) -> Res<bool> {
+        let name = name.to_string();
         let full = PathBuf::from(fix_fname(&name));
         if full.is_dir() {
             self.info(format!("Cannot source a directory: \"{name}\""));

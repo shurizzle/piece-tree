@@ -48,15 +48,15 @@ fn reg(e: &Editor) -> (String, bool) {
 #[test]
 fn gutter_fits_the_widest_number() {
     let mut o = crate::editor::options::WinOpts { number: true, numberwidth: 1, ..Default::default() };
-    assert_eq!([1, 9, 10, 999, 1000].map(|n| gutter_width(&o, n, 9)), [2, 2, 3, 4, 5]);
+    assert_eq!([1, 9, 10, 999, 1000].map(|n| gutter_width(&o, n, 9, false)), [2, 2, 3, 4, 5]);
     // 'numberwidth' is the least: 4 leaves room for 999.
     o.numberwidth = 4;
-    assert_eq!([1, 9, 10, 999, 1000].map(|n| gutter_width(&o, n, 9)), [4, 4, 4, 4, 5]);
+    assert_eq!([1, 9, 10, 999, 1000].map(|n| gutter_width(&o, n, 9, false)), [4, 4, 4, 4, 5]);
     // 'relativenumber' alone counts the rows of the window.
     (o.number, o.relativenumber, o.numberwidth) = (false, true, 1);
-    assert_eq!(gutter_width(&o, 5000, 22), 3);
+    assert_eq!(gutter_width(&o, 5000, 22, false), 3);
     o.relativenumber = false;
-    assert_eq!(gutter_width(&o, 5000, 22), 0);
+    assert_eq!(gutter_width(&o, 5000, 22, false), 0);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -6288,6 +6288,12 @@ fn fold_column_marks_the_folds_and_a_click_opens_or_closes_them() {
     assert_eq!(row(3).trim_end(), "\u{2502}  d");
     assert_eq!(row(4).trim_end(), "   e");
     assert_eq!(f.rows[1][0].style, Style::FoldColumn);
+    // 'cursorline' draws the fold column of the cursor line with `CursorLineFold`.
+    script(&mut e, &["set cul", "normal! 2G"]);
+    let f = e.frame(10, 8);
+    assert_eq!(f.rows[1][0].style, Style::CursorFoldColumn);
+    assert_eq!(f.rows[2][0].style, Style::FoldColumn);
+    script(&mut e, &["set nocul", "normal! 1G"]);
     // A click on the `-` closes the fold, a click on the `+` opens it; the cursor stays.
     use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     let click = |e: &mut Editor| e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 1, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
@@ -6365,4 +6371,55 @@ fn silent_write_says_nothing_when_it_ends() {
     feed(&mut e, "x:silent w\n");
     assert!(e.wait_saves());
     assert_eq!(e.msg(), "");
+}
+
+fn sign_row(f: &super::render::Frame, i: usize) -> String {
+    f.rows[i].iter().map(|s| s.text.as_str()).collect::<String>()
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn sign_column_follows_signcolumn() {
+    let mut e = ed("one\ntwo\nthree");
+    script(&mut e, &["set nonu nornu", "sign define a text=A texthl=Todo", "sign define b text=B"]);
+    // `auto`: no column without a sign.
+    assert_eq!(sign_row(&e.frame(12, 6), 0).trim_end(), "one");
+    script(&mut e, &["sign place 1 line=2 name=a buffer=1"]);
+    let f = e.frame(12, 6);
+    assert_eq!(sign_row(&f, 0).trim_end(), "  one");
+    assert_eq!(sign_row(&f, 1).trim_end(), "A two");
+    // `no` hides it, `yes` keeps it without signs, `yes:2` is two signs wide.
+    script(&mut e, &["set scl=no"]);
+    assert_eq!(sign_row(&e.frame(12, 6), 1).trim_end(), "two");
+    script(&mut e, &["sign unplace *", "set scl=yes"]);
+    assert_eq!(sign_row(&e.frame(12, 6), 0).trim_end(), "  one");
+    script(&mut e, &["set scl=yes:2"]);
+    assert_eq!(sign_row(&e.frame(12, 6), 0).trim_end(), "    one");
+    // `auto:3` grows with the signs of a line, the highest priority first.
+    script(&mut e, &["set scl=auto:3", "sign place 1 line=3 name=a priority=5 buffer=1", "sign place 2 line=3 name=b priority=20 buffer=1"]);
+    let f = e.frame(12, 6);
+    assert_eq!(sign_row(&f, 0).trim_end(), "    one");
+    assert_eq!(sign_row(&f, 2).trim_end(), "B A three");
+    script(&mut e, &["set scl=auto:1-3"]);
+    assert_eq!(sign_row(&e.frame(12, 6), 0).trim_end(), "    one");
+    // A refused value changes nothing.
+    assert!(script(&mut e, &["set scl=auto:3-1"]).contains("E474"));
+    assert!(script(&mut e, &["set scl=maybe"]).contains("E474"));
+    assert_eq!(e.win.opts.fold.signcolumn, "auto:1-3");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn sign_in_the_number_column_and_highlights() {
+    let mut e = ed("one\ntwo\nthree");
+    script(&mut e, &["set nu nornu scl=number", "sign define a text=A texthl=Todo numhl=Search linehl=Visual", "sign place 1 line=2 name=a buffer=1"]);
+    let f = e.frame(14, 6);
+    assert_eq!(sign_row(&f, 0).trim_end(), " 1 one");
+    assert_eq!(sign_row(&f, 1).trim_end(), "A  two");
+    assert_eq!(sign_row(&f, 2).trim_end(), " 3 three");
+    // 'linehl' goes over the text of the line, and to the end of the window.
+    assert!(matches!(f.rows[1].last().map(|s| s.style), Some(super::render::Style::Syntax(_))));
+    // `auto` keeps the number column and puts the sign column before it.
+    script(&mut e, &["set scl=auto"]);
+    assert_eq!(sign_row(&e.frame(14, 6), 1).trim_end(), "A 2 two");
 }

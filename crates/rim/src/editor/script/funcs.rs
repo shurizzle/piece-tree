@@ -76,6 +76,16 @@ const FUNCS: &[Func] = &[
     func("glob", 1, 4, f_glob),
     func("getcwd", 0, 2, f_getcwd),
     func("argc", 0, 1, f_argc),
+    func("arglistid", 0, 2, f_arglistid),
+    func("sign_define", 1, 2, crate::editor::sign::f_sign_define),
+    func("sign_getdefined", 0, 1, crate::editor::sign::f_sign_getdefined),
+    func("sign_getplaced", 0, 2, crate::editor::sign::f_sign_getplaced),
+    func("sign_jump", 3, 3, crate::editor::sign::f_sign_jump),
+    func("sign_place", 4, 5, crate::editor::sign::f_sign_place),
+    func("sign_placelist", 1, 1, crate::editor::sign::f_sign_placelist),
+    func("sign_undefine", 0, 1, crate::editor::sign::f_sign_undefine),
+    func("sign_unplace", 1, 2, crate::editor::sign::f_sign_unplace),
+    func("sign_unplacelist", 1, 1, crate::editor::sign::f_sign_unplacelist),
     func("argidx", 0, 0, |e, _| int(e.win.arg_idx as i64)),
     func("argv", 0, 2, f_argv),
     func("filereadable", 1, 1, f_filereadable),
@@ -259,7 +269,7 @@ impl Editor {
     // ---- `tv_get_*`: the conversions with the messages of typval.c -----------------------------
 
     /// `tv_get_number_chk`: None after the error is given.
-    pub(super) fn nr_chk(&mut self, v: &Value) -> Option<i64> {
+    pub(in crate::editor) fn nr_chk(&mut self, v: &Value) -> Option<i64> {
         match v {
             Value::Int(n) => Some(*n),
             Value::Str(s) => Some(super::str_to_int(s)),
@@ -279,7 +289,7 @@ impl Editor {
     }
 
     /// `tv_get_string_chk`.
-    pub(super) fn str_chk(&mut self, v: &Value) -> Option<String> {
+    pub(in crate::editor) fn str_chk(&mut self, v: &Value) -> Option<String> {
         match v {
             Value::Func(_) | Value::Partial(_) => self.error_none("E729: Using a Funcref as a String"),
             Value::List(_) => self.error_none("E730: Using a List as a String"),
@@ -309,7 +319,7 @@ impl Editor {
     }
 
     /// `tv_check_for_*_arg`: the message names the argument (1-based).
-    pub(super) fn check_arg(&mut self, ok: bool, what: &str, idx: usize) -> bool {
+    pub(in crate::editor) fn check_arg(&mut self, ok: bool, what: &str, idx: usize) -> bool {
         if !ok {
             self.error(format!("{what} required for argument {}", idx + 1));
         }
@@ -321,7 +331,7 @@ impl Editor {
     }
 }
 
-pub(super) fn int(n: i64) -> Value {
+pub(in crate::editor) fn int(n: i64) -> Value {
     Value::Int(n)
 }
 
@@ -2325,21 +2335,21 @@ fn f_expand(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `argv([idx])`: the list of names, or the name at `idx` (empty when there is none).
 fn f_argv(e: &mut Editor, a: &[Value]) -> Value {
-    let names = e.arg_names();
     let list = |names: Vec<String>| Value::list(names.into_iter().map(|n| Value::Str(n.into())).collect());
-    let Some(v) = a.first() else { return list(names) };
-    // The list of the window in the second argument: the same one for all, none for a window that is not there.
-    let has_list = match a.get(1) {
-        None | Some(Value::Int(-1)) => true,
-        Some(w) => find_win_by_nr_or_id(e, w).is_some(),
+    let Some(v) = a.first() else { return list(e.arg_names()) };
+    // The list of the second argument: the window's, the global one with -1, none for a window that is not there.
+    let names = match a.get(1) {
+        None => Some(e.arg_names()),
+        Some(Value::Int(-1)) => Some(e.global_arg_names()),
+        Some(w) => find_win_by_nr_or_id(e, w).and_then(|id| e.win_arg_names(id)),
     };
     // `(int)tv_get_number_chk(.., NULL)`: -1 after an error.
     let i = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
-    if has_list && i >= 0 {
-        return Value::Str(names.get(i as usize).cloned().unwrap_or_default().into());
+    if let Some(n) = names.as_ref().filter(|_| i >= 0).and_then(|n| n.get(i as usize)) {
+        return Value::Str(n.clone().into());
     }
     if i == -1 {
-        return list(if has_list { names } else { Vec::new() });
+        return list(names.unwrap_or_default());
     }
     Value::Str(String::new().into())
 }
@@ -2351,7 +2361,7 @@ fn f_filereadable(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 /// The text of an OS error as `os_strerror` gives it.
-fn os_strerror(err: &std::io::Error) -> String {
+pub(in crate::editor) fn os_strerror(err: &std::io::Error) -> String {
     use std::io::ErrorKind as K;
     // libuv's `uv_strerror` texts, for the errors a file name can give.
     let known = match err.kind() {
@@ -3225,7 +3235,7 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
     None
 }
 
-pub(super) fn tv_get_lnum(e: &mut Editor, v: &Value) -> i64 {
+pub(in crate::editor) fn tv_get_lnum(e: &mut Editor, v: &Value) -> i64 {
     let before = e.scripts.emsg_count;
     // `(linenr_T)tv_get_number_chk(tv, NULL)`: 32 bits, -1 after an error.
     let n = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
@@ -3574,12 +3584,34 @@ fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
     Value::Str(std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().into())
 }
 
-/// `argc([{winid}])` (`f_argc`): one list for every window, `-1` for a window that is not there.
+/// `argc([{winid}])` (`f_argc`): the length of the argument list of the window, the global list with `-1`, `-1` for a window that is
+/// not there.
 fn f_argc(e: &mut Editor, a: &[Value]) -> Value {
     match a.first() {
-        None => int(e.arglist_len() as i64),
+        None => int(e.alist().len() as i64),
         Some(Value::Int(-1)) => int(e.arglist_len() as i64),
-        Some(v) => int(if find_win_by_nr_or_id(e, v).is_some() { e.arglist_len() as i64 } else { -1 }),
+        Some(v) => match find_win_by_nr_or_id(e, v) {
+            Some(id) => int(e.alist_of(id).map_or(-1, |l| l.len() as i64)),
+            None => int(-1),
+        },
+    }
+}
+
+/// `arglistid([{winnr} [, {tabnr}]])` (`f_arglistid`): the id of the argument list of a window, 0 for the global one, -1 for a window
+/// that is not there.
+fn f_arglistid(e: &mut Editor, a: &[Value]) -> Value {
+    let Some(w) = a.first() else { return int(e.win.alist as i64) };
+    // `find_tabwin`: a tab page that is not there gives no window; there is one tab page here.
+    if let Some(t) = a.get(1) {
+        let n = i64::from(e.nr_chk(t).unwrap_or(0) as i32);
+        if !(0..=1).contains(&n) {
+            return int(-1);
+        }
+    }
+    match find_win_by_nr(e, w) {
+        Some(id) if id == e.win.id => int(e.win.alist as i64),
+        Some(id) => int(e.windows.iter().find(|x| x.id == id).map_or(-1, |x| x.alist as i64)),
+        None => int(-1),
     }
 }
 

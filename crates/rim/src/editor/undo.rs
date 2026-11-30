@@ -51,6 +51,10 @@ pub(super) struct Header {
     pub visual: Option<VisualPos>,
     /// `UH_EMPTYBUF`: the buffer had no lines (`ML_EMPTY`) when the change began; after an undo or redo, when the other side had.
     pub emptybuf: bool,
+    /// `uh_extmark`: what the change did to the signs (a splice or a move), newest last; an undo applies it backwards, a redo forwards.
+    pub signs: Vec<super::sign::SignOp>,
+    /// The change is in the text now (an undo clears it, a redo sets it): the way `signs` go.
+    pub signs_done: bool,
     /// `UH_CHANGED`: `'modified'` before the change was undone, after it was redone (the other side of the step).
     pub changed: bool,
     /// The `Document` versions before and after the change.
@@ -119,6 +123,8 @@ impl Header {
             namedm: Vec::new(),
             visual: None,
             emptybuf,
+            signs: Vec::new(),
+            signs_done: true,
             changed: false,
             before_ver,
             ver: before_ver,
@@ -776,6 +782,10 @@ impl Editor {
         // `ml_delete` of the last line makes the buffer `ML_EMPTY`; `mark_adjust` deletes the marks of the lines.
         if ok && all {
             self.buf.undo.empty = true;
+            // The one empty line has no text to take away, so the edit leaves no splice for the signs on it.
+            if self.buf.doc.text().is_empty() {
+                self.sign_empty_line_deleted();
+            }
         }
         if ok {
             self.marks_delete_lines(lnum - 1, nlines);
@@ -934,7 +944,11 @@ impl Editor {
         // `u_undoredo` ends with `changed()` or `unchanged()` by the old flags, and keeps the current ones in the header.
         self.buf.modified = mem::replace(&mut self.buf.undo.headers[id].changed, self.buf.modified);
         debug_assert!(moved.text.to_string() == self.buf.doc.text().to_string(), "the entries do not make the text `Document` moved to");
+        self.undoing = true;
         self.map_marks(&before);
+        self.undoing = false;
+        // The signs follow what the change did to them (`extmark_apply_undo`), not the text.
+        self.signs_undoredo(id);
         // `changed_lines` of each entry that has lines, then `changed()`/`unchanged()` at the end: one more each.
         self.buf.changedtick += moved.regions.iter().filter(|r| r.1 > 0 || r.2 > 0).count() as u64 + 1;
         self.undoredo_marks(id, &moved, named, visual);

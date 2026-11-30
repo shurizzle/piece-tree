@@ -43,6 +43,8 @@ pub enum Style {
     /// A closed fold (`Folded`) and the fold column (`FoldColumn`).
     Folded,
     FoldColumn,
+    /// The fold column of the cursor line with 'cursorline' (`CursorLineFold`, `use_cursor_line_highlight`).
+    CursorFoldColumn,
     /// Visual selection (`Visual`).
     Reverse,
     /// Search match, hlsearch and incsearch (`Search`).
@@ -178,7 +180,17 @@ impl Editor {
 
     /// The columns before the text: the fold column and the number column.
     pub(super) fn gutter_cols(&self, lines: usize, rows: usize) -> usize {
-        self.fdc_count() + gutter_width(&self.win.opts, lines, rows)
+        self.lead_cols() + gutter_width(&self.win.opts, lines, rows, self.sign_num_min())
+    }
+
+    /// The columns before the number column: the fold column and the sign column.
+    pub(super) fn lead_cols(&self) -> usize {
+        self.fdc_count() + self.sign_cells()
+    }
+
+    /// The group of the fold column of a line: `CursorLineFold` on the cursor line of the current window with 'cursorline'.
+    fn fold_column_style(&self, on_cursor: bool) -> Style {
+        if self.win.opts.cursorline && on_cursor { Style::CursorFoldColumn } else { Style::FoldColumn }
     }
 
     /// `fill_foldcolumn`: the `fdc` cells of the fold column of line `lnum` (from 1): `-` where a fold starts, `+` on a closed one,
@@ -364,9 +376,12 @@ impl Editor {
         let wrap = self.win.opts.wrap;
         let (nu, rnu) = (self.win.opts.number, self.win.opts.relativenumber);
         let fdc = self.fdc_count().min(w.saturating_sub(1));
-        let gutter = fdc + gutter_width(&self.win.opts, self.line_count(), self.win.rows);
-        let num_w = gutter - fdc;
-        self.win.fdc_seen = fdc;
+        // `win_redraw_signcols`: the width of the sign column is worked out as the window is drawn.
+        self.win_redraw_signcols();
+        let sc = self.sign_cells().min(w.saturating_sub(1 + fdc));
+        let gutter = fdc + sc + gutter_width(&self.win.opts, self.line_count(), self.win.rows, self.sign_num_min());
+        let num_w = gutter - fdc - sc;
+        self.win.fdc_seen = fdc + sc;
         let text_w = w.saturating_sub(gutter).max(1);
         self.win.text_w = text_w;
         // A window that has another size than it had (the terminal changed) works everything out again.
@@ -410,12 +425,20 @@ impl Editor {
                 let mut spans = Vec::new();
                 let cursor_in = (first - 1..last).contains(&(self.win.line as i64));
                 if fdc > 0 {
-                    spans.push(Span { style: Style::FoldColumn, text: self.fold_column_text(first, fdc) });
+                    spans.push(Span { style: self.fold_column_style(cursor_in), text: self.fold_column_text(first, fdc) });
+                }
+                let rs = self.row_signs(first as usize - 1);
+                if sc > 0 {
+                    spans.extend(self.sign_col_spans(rs.as_ref(), true, cursor_in));
                 }
                 if num_w > 0 {
-                    let style = if cursor_in { Style::CurrentNumber } else { Style::Number };
-                    let shown = first as usize - 1;
-                    spans.push(Span { style, text: format!("{:>width$} ", self.shown_number(shown, nu, rnu), width = num_w - 1) });
+                    if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cursor_in) {
+                        spans.push(sp);
+                    } else {
+                        let style = self.number_style(cursor_in, rs.as_ref());
+                        let shown = first as usize - 1;
+                        spans.push(Span { style, text: format!("{:>width$} ", self.shown_number(shown, nu, rnu), width = num_w - 1) });
+                    }
                 }
                 // The chunks of a 'foldtext' List are drawn over `Folded` (`kHlModeCombine`); a Tab is padded from the start of the text.
                 let env = self.buf.opts.env();
@@ -470,6 +493,8 @@ impl Editor {
                 }
             };
             let first_row = rows.len();
+            let rs = self.row_signs(n);
+            let line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_pub(r.line_hl));
             self.with_rows(n, |s, r| {
                 r.ensure(s, skip + want - 1);
                 if n == self.win.line {
@@ -480,20 +505,42 @@ impl Editor {
                     let (start, seg) = r.row(s, k);
                     let mut spans = Vec::new();
                     if fdc > 0 && !under(k) {
-                        spans.push(Span { style: Style::FoldColumn, text: self.fold_column_text(n as i64 + 1, fdc) });
+                        spans.push(Span { style: self.fold_column_style(n == self.win.line), text: self.fold_column_text(n as i64 + 1, fdc) });
+                    }
+                    if sc > 0 && !under(k) {
+                        spans.extend(self.sign_col_spans(rs.as_ref(), k == 0, n == self.win.line));
                     }
                     if num_w > 0 && !under(k) {
                         if k == 0 {
-                            let style = if n == self.win.line { Style::CurrentNumber } else { Style::Number };
-                            let number = format!("{:>width$} ", self.shown_number(n, nu, rnu), width = num_w - 1);
-                            spans.push(Span { style, text: number });
+                            if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, n == self.win.line) {
+                                spans.push(sp);
+                            } else {
+                                let style = self.number_style(n == self.win.line, rs.as_ref());
+                                let number = format!("{:>width$} ", self.shown_number(n, nu, rnu), width = num_w - 1);
+                                spans.push(Span { style, text: number });
+                            }
                         } else {
                             spans.push(Span { style: Style::Plain, text: " ".repeat(num_w) });
                         }
                     }
                     let last = r.done() && k + 1 == r.len();
                     let (lo, wr) = if wrap { (ww.row_start(k), ww) } else { (self.win.left, graphemes::Wrap::NONE) };
+                    let gut = spans.len();
                     spans.extend(row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list));
+                    // `linehl` of a sign: the whole line gets the group, to the end of the window.
+                    if let Some(ls) = line_style {
+                        for sp in &mut spans[gut..] {
+                            match sp.style {
+                                Style::Plain => sp.style = Style::Syntax(ls),
+                                Style::Syntax(st) => sp.style = Style::Syntax(ls.combine(st)),
+                                _ => {}
+                            }
+                        }
+                        let used: usize = spans.iter().map(|s| str_width(&s.text)).sum();
+                        if used < w {
+                            spans.push(Span { style: Style::Syntax(ls), text: " ".repeat(w - used) });
+                        }
+                    }
                     if active && n == self.win.line && self.win.opts.cursorline {
                         // Explicit padding: erasing with a background color is not portable (no BCE everywhere).
                         let used: usize = spans.iter().map(|s| str_width(&s.text)).sum();
@@ -922,6 +969,7 @@ pub(super) fn draw(f: &Frame, out: &mut impl Write) -> io::Result<()> {
                 Style::Number => ui.line_nr,
                 Style::Folded => ui.folded,
                 Style::FoldColumn => ui.fold_column,
+                Style::CursorFoldColumn => ui.cursor_line_fold,
                 Style::Reverse => ui.visual,
                 Style::Match => ui.search,
                 Style::Syntax(st) => st,
@@ -964,12 +1012,14 @@ pub(super) fn draw(f: &Frame, out: &mut impl Write) -> io::Result<()> {
 
 /// `win_col_off` for the number column: `number_width` (the digits of the last line, or of the window height for `'relativenumber'`
 /// alone, at least `'numberwidth'` minus one) and the space after it; 0 without `'number'` and `'relativenumber'`.
-pub(super) fn gutter_width(o: &super::options::WinOpts, lines: usize, rows: usize) -> usize {
+pub(super) fn gutter_width(o: &super::options::WinOpts, lines: usize, rows: usize, sign_num: bool) -> usize {
     if !o.number && !o.relativenumber {
         return 0;
     }
     let lnum = if o.relativenumber && !o.number { rows } else { lines };
-    (lnum.max(1).ilog10() as usize + 1).max(o.numberwidth.saturating_sub(1)) + 1
+    let n = (lnum.max(1).ilog10() as usize + 1).max(o.numberwidth.saturating_sub(1));
+    // With 'signcolumn' `number` and a sign to show the number column is at least two cells wide.
+    (if n < 2 && sign_num { 2 } else { n }) + 1
 }
 
 /// vim `number`/`relativenumber`: both → absolute on the cursor line and distances elsewhere

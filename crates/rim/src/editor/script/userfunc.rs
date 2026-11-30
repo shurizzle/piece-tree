@@ -1313,7 +1313,8 @@ impl Editor {
             if skip {
                 self.scripts.emsg_skip += 1;
             }
-            match self.eval(arg) {
+            // A skipped `:return` only finds where the expression ends: nothing in it runs (`eap->skip` clears `EVAL_EVALUATE`).
+            match self.eval0_ev(arg, !skip).0 {
                 Ok(v) => value = Some(v),
                 Err(m) => {
                     failed = true;

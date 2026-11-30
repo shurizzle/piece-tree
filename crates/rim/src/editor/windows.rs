@@ -10,6 +10,12 @@ pub(super) struct Window {
     pub id: usize,
     /// `w_arg_idx`: the entry of the argument list this window is at.
     pub arg_idx: usize,
+    /// `w_alist`: the argument list of the window, 0 for the global one, else the id of a local one (`:arglocal`).
+    pub alist: usize,
+    /// `w_arg_idx_invalid`: the window is not editing the file at its place in the argument list.
+    pub arg_idx_invalid: bool,
+    /// `w_scwidth`: the signs the sign column shows side by side, as of the last time the window was drawn or 'signcolumn' was set.
+    pub scwidth: usize,
     /// `w_alt_fnum`: the alternate buffer of this window (`#`, `Ctrl+^`).
     pub alt: Option<usize>,
     /// Id of the buffer shown.
@@ -77,6 +83,9 @@ impl Window {
         Self {
             id,
             arg_idx: 0,
+            alist: 0,
+            arg_idx_invalid: false,
+            scwidth: 0,
             alt: None,
             buf,
             line: 0,
@@ -1304,6 +1313,10 @@ impl Editor {
         }
         // `win_init`: the new window has the alternate file of the old one.
         w.alt = self.win.alt;
+        // `win_init_some`: the new window uses the argument list of the old one.
+        (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
+        // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
+        w.scwidth = super::sign::check_scl(&w.opts, 0);
         // `copyFoldingState`.
         w.fold = self.win.fold.clone();
         (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
@@ -1505,6 +1518,10 @@ impl Editor {
             (o.winfixheight, o.winfixwidth) = (false, false);
         }
         w.alt = self.win.alt;
+        // `win_init_some`: the new window uses the argument list of the old one.
+        (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
+        // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
+        w.scwidth = super::sign::check_scl(&w.opts, 0);
         // `copyFoldingState`.
         w.fold = self.win.fold.clone();
         (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
@@ -1663,7 +1680,10 @@ impl Editor {
                 self.win_equal(cur, current, if row { 'h' } else { 'v' }, &provisional);
             }
         }
+        // `win_free`: the window gives up its argument list.
+        let gone_alist = self.windows.iter().find(|w| w.id == gone).map_or(0, |w| w.alist);
         self.windows.retain(|w| w.id != gone);
+        self.alist_unlink_check(gone_alist);
         self.free_window(gone);
         // The windows that got the room of the closed one change their height.
         self.layout_cur = Some(if gone == was_cur { self.win.id } else { was_cur });

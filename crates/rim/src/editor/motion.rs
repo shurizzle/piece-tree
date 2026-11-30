@@ -579,7 +579,7 @@ impl Editor {
                 };
                 let mut s = search::Search::word(&word, ident, self.buf.opts.ignorecase);
                 s.back = key == '#';
-                self.last_search = Some(s);
+                self.set_last_search(Some(s));
                 let from = self.offset_of((line, start));
                 self.search_motion(key == '*', n, Some(from))?
             }

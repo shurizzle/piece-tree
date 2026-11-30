@@ -474,7 +474,7 @@ impl Editor {
     }
 
     /// `vim_strsave_fnameescape(name, VSE_NONE)`.
-    pub(super) fn fname_escape(&self, name: &str) -> String {
+    pub(in crate::editor) fn fname_escape(&self, name: &str) -> String {
         let mut out = String::with_capacity(name.len());
         for c in name.chars() {
             if " \t\n*?[{`$\\%#'\"|!<".contains(c) {

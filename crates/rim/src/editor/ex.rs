@@ -253,6 +253,10 @@ impl Editor {
     /// `on_global`); a modeline gives the window its own `scrolloff` and leaves the global one.
     pub(super) fn win_out(&mut self, local: bool, scrolloff: bool, sidescrolloff: bool) {
         let named = self.buf.opts.touched.clone();
+        // `did_set_hlsearch`: setting or resetting 'hlsearch' turns the highlighting on again.
+        if named.contains(&"hlsearch") {
+            self.noh_done = false;
+        }
         // `option_was_set(kOptBackground)`, and the groups get the colors of the background (`did_set_background`).
         if named.contains(&"background") {
             self.bg_was_set = true;
@@ -308,10 +312,14 @@ impl Editor {
         // The width of the number column goes into the text width at once (`win_col_off` is worked out when it is used).
         let full = self.win.text_w.saturating_add(self.gutter());
         let old = std::mem::replace(&mut self.win.opts, new);
+        // `did_set_signcolumn`, `did_set_number_relativenumber`: `check_signcolumn(NULL, win)`.
+        if named.iter().any(|n| matches!(*n, "signcolumn" | "number" | "relativenumber")) {
+            self.check_signcolumn();
+        }
         if self.screen_drawn && self.win.text_w != usize::MAX {
             self.win.text_w = full.saturating_sub(self.gutter()).max(1);
         }
-        self.win.fdc_seen = self.fdc_count();
+        self.win.fdc_seen = self.lead_cols();
         let o = &self.win.opts;
         // `did_set_smoothscroll`: no part of the top line is skipped without it.
         if old.smoothscroll && !o.smoothscroll {
@@ -911,7 +919,13 @@ impl Editor {
             _ if abbr(n, "sp", "split") || abbr(n, "vs", "vsplit") => {
                 let old = self.win.id;
                 if self.split_window(n.starts_with('v')) {
-                    let r = if a.is_empty() { Ok(()) } else { self.edit_file(a, bang, false) };
+                    let r = if a.is_empty() {
+                        // `do_exedit` without a file: `check_arg_idx(curwin)` for the new window.
+                        self.check_arg_idx();
+                        Ok(())
+                    } else {
+                        self.edit_file(a, bang, false)
+                    };
                     self.old_window_alt(old, a);
                     r
                 } else {
@@ -937,9 +951,15 @@ impl Editor {
             }
             _ if abbr(n, "syn", "syntax") => self.syntax_cmd(a),
             _ if abbr(n, "hi", "highlight") => self.highlight_cmd(a, bang),
+            _ if abbr(n, "mkvie", "mkview") => self.mkview_cmd(bang, a),
+            _ if abbr(n, "sig", "sign") => self.sign_cmd(arg),
+            _ if abbr(n, "lo", "loadview") => self.loadview_cmd(a),
+            _ if abbr(n, "do", "doautocmd") => self.doautocmd_cmd(a),
+            _ if abbr(n, "doautoa", "doautoall") => self.doautocmd_cmd(a),
             _ if abbr(n, "colo", "colorscheme") => self.colorscheme_cmd(a),
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.hl = false;
+                self.noh_done = true;
                 Ok(())
             }
             _ if abbr(n, "mes", "messages") => self.messages_cmd(a),
@@ -1034,7 +1054,7 @@ impl Editor {
         };
         let mut s = Search::new(&format!("(?m){}", self.buf.opts.case_pattern(&pat)))?;
         s.pat = pat;
-        self.last_search = Some(s.clone());
+        self.set_last_search(Some(s.clone()));
         Ok(s)
     }
 
@@ -1103,6 +1123,10 @@ impl Editor {
         self.win.line = l;
         self.win.col = self.sol_col(l);
         self.win.want_set |= self.global_opts.startofline;
+        // `coladvance(w_curswant)` also works out `w_virtcol`.
+        if !self.global_opts.startofline && self.win.want_col != usize::MAX {
+            self.coladvance_cached(l, self.win.col, self.win.want_col);
+        }
     }
 
     /// `beginline(BL_WHITE | BL_FIX)`: the first non-blank, or the last char of a line that is all blanks.
@@ -1282,7 +1306,19 @@ impl Editor {
         self.set_arg = arg.to_string();
         let mut shown = Vec::new();
         self.opts_in();
-        let args = arg.to_string();
+        // `validate_option_value`: the unset value (-1) of a global-local option is always allowed for the local value; it drops the
+        // local one. A word that is exactly that is taken out of the arguments.
+        let (mut unset_so, mut unset_siso) = (false, false);
+        let args = if local {
+            let words: Vec<&str> = arg.split(' ').filter(|w| match *w {
+                "so=-1" | "scrolloff=-1" => { unset_so = true; false }
+                "siso=-1" | "sidescrolloff=-1" => { unset_siso = true; false }
+                _ => true,
+            }).collect();
+            words.join(" ")
+        } else {
+            arg.to_string()
+        };
         // The global values, window options included, for `opt<` and for `:setglobal` to list.
         let mut global = self.global_opts.clone();
         self.win.all_opts.store(&mut global, &self.global_opts);
@@ -1291,13 +1327,19 @@ impl Editor {
         let old_ea = self.buf.opts.equalalways;
         let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
         let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
-        let (text, err) = self.buf.opts.set_all_from(&args, Some(&global), ctx);
+        let (text, err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
         // `tabstop_set` gives its message before the one of the option.
         if let Some(m) = self.buf.opts.first_error.take() {
             self.error(m);
         }
         self.ff_out();
         self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"));
+        if unset_so {
+            self.win.opts.scrolloff = None;
+        }
+        if unset_siso {
+            self.win.opts.sidescrolloff = None;
+        }
         // `changed_window_setting`: the virtual column worked out for the cursor is not right when what a Tab or a char takes changed.
         if ["tabstop", "vartabstop", "list", "wrap", "listchars"].iter().any(|n| super::options::Options::names(&args, n)) {
             self.win.view.valid &= !super::topline::VALID_VIRTCOL;
@@ -1465,7 +1507,11 @@ impl Editor {
         } else {
             0..text.len()
         };
+        let emptied = range.is_empty() && a == 0 && text.is_empty();
         self.edit_delete(range);
+        if emptied {
+            self.sign_empty_line_deleted();
+        }
     }
 
     /// Destination of `:m`/`:t`: a 1-based line, 0 for the top.
@@ -1502,6 +1548,9 @@ impl Editor {
             self.u_save(a + 1 + extra - 1, b + 1 + extra + 1);
             self.delete_lines(a + extra, b + extra);
             self.marks_manual = false;
+            // `extmark_move_region`: the signs of the lines go with them.
+            let new_row = if dest > b { dest - n } else { dest };
+            self.sign_op(super::sign::SignOp::Move { start: a, n, new_row });
             // `do_move`: the marks of the moved lines go to the end of the text, the lines between the old and the new place
             // move over, then the marks at the end come back to the new place (1-based `line1`, `line2`, `dest` as in C).
             let (l1, l2, last_line) = (a + 1, b + 1, old_count + n);
@@ -2093,9 +2142,13 @@ impl Editor {
         });
         // `!` takes them from the end; `u` drops a line equal as text to the one put before.
         let mut out: Vec<&str> = Vec::with_capacity(lines.len());
+        // `change_occurred`: a line is put where another one was, even when both hold the same text.
+        let mut moved = false;
         for i in 0..order.len() {
-            let l: &str = &lines[order[if reverse { order.len() - i - 1 } else { i }]];
+            let from = order[if reverse { order.len() - i - 1 } else { i }];
+            let l: &str = &lines[from];
             if !uniq || out.last().is_none_or(|prev| str_cmp(l, prev).is_ne()) {
+                moved |= from != out.len();
                 out.push(l);
             }
         }
@@ -2112,6 +2165,10 @@ impl Editor {
             if deleted > 0 {
                 self.mark_adjust(b - deleted, deleted + 1, None, -(deleted as isize));
             }
+        }
+        if moved || deleted > 0 {
+            // `extmark_splice` of the lines: the count of rows before and after.
+            self.sign_op(super::sign::SignOp::Splice { start: (a, 0), old: (lines.len(), 0), new: (lines.len() - deleted, 0) });
         }
         if !same {
             // `changed_lines(line1, 0, line2 + 1, -deleted)`: `'.` is the first line sorted.

@@ -96,6 +96,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("ar", "args", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
 
+    c("argl", "arglocal", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
+    c("argg", "argglobal", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
     c("arga", "argadd", BANG | RANGE | ZEROR | XFILE | EXTRA | TRLBAR),
 
     c("argd", "argdelete", BANG | RANGE | XFILE | EXTRA | TRLBAR),
@@ -197,6 +199,11 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("colo", "colorscheme", EXTRA | TRLBAR),
 
     c("noh", "nohlsearch", TRLBAR),
+    c("sig", "sign", NEEDARG | RANGE | EXTRA),
+    c("mkvie", "mkview", BANG | XFILE | NOSPC | TRLBAR),
+    c("lo", "loadview", XFILE | NOSPC | TRLBAR),
+    c("do", "doautocmd", EXTRA | TRLBAR),
+    c("doautoa", "doautoall", EXTRA | TRLBAR),
 
     c("mes", "messages", EXTRA | TRLBAR | RANGE),
 
@@ -397,7 +404,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     match long {
         "quit" | "close" | "only" | "hide" => Windows,
         "argadd" | "argdelete" | "argedit" | "argument" => Arguments,
-        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" => Other,
+        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,

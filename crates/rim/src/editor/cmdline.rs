@@ -473,7 +473,7 @@ impl Editor {
         };
         if !pat.is_empty() {
             match self.new_search(pat) {
-                Ok(s) => self.last_search = Some(s),
+                Ok(s) => self.set_last_search(Some(s)),
                 Err(e) => {
                     self.error(e);
                     return self.clamp_normal();

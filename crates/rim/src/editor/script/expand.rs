@@ -112,7 +112,7 @@ fn has_special_wildchar(p: &str, flags: u32) -> bool {
 }
 
 /// `backslash_halve`: a backslash before a char that can be escaped goes (all of them on Unix).
-pub(super) fn backslash_halve(s: &str) -> String {
+pub(in crate::editor) fn backslash_halve(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut it = s.chars().peekable();
     while let Some(c) = it.next() {

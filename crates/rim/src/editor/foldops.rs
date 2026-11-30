@@ -36,7 +36,7 @@ impl Editor {
     /// The text width follows the fold column when its width changes with the folds (`'foldcolumn'` `auto`): `win_col_off` is worked out
     /// when it is used in Neovim.
     pub(super) fn fdc_sync(&mut self) {
-        let now = self.fdc_count();
+        let now = self.lead_cols();
         if now != self.win.fdc_seen {
             if self.screen_drawn && self.win.text_w != usize::MAX {
                 self.win.text_w = (self.win.text_w + self.win.fdc_seen).saturating_sub(now).max(1);
