@@ -39,6 +39,7 @@ mod render;
 mod search;
 mod session;
 mod sign;
+mod stl;
 mod sentence;
 mod substitute;
 mod syntax;
@@ -353,6 +354,10 @@ pub struct Editor {
  sign_defs: Vec<sign::SignDef>,
  namespaces: Vec<std::rc::Rc<str>>,
  sign_add_seq: u64,
+ /// The window and buffer that are current while another window is made the current one to be drawn (`g:actual_curwin`).
+ actual_cur: Option<(usize, usize)>,
+ /// A 'statuscolumn' grew while a window was drawn: it is drawn again.
+ stc_redraw: bool,
  /// The local argument lists (`:arglocal`) by their id (`alist_T.id`), and the last id given (`max_alist_id`).
  alists: std::collections::HashMap<usize, Vec<arglist::ArgEntry>>,
  max_alist_id: usize,
@@ -640,6 +645,8 @@ impl Editor {
  sign_defs: Vec::new(),
  namespaces: Vec::new(),
  sign_add_seq: 0,
+ actual_cur: None,
+ stc_redraw: false,
  alists: std::collections::HashMap::new(),
  max_alist_id: 0,
             msgs: messages::Messages::default(),

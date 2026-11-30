@@ -77,6 +77,7 @@ const FUNCS: &[Func] = &[
     func("getcwd", 0, 2, f_getcwd),
     func("argc", 0, 1, f_argc),
     func("arglistid", 0, 2, f_arglistid),
+    func("nvim_eval_statusline", 2, 2, crate::editor::stl::f_nvim_eval_statusline),
     func("sign_define", 1, 2, crate::editor::sign::f_sign_define),
     func("sign_getdefined", 0, 1, crate::editor::sign::f_sign_getdefined),
     func("sign_getplaced", 0, 2, crate::editor::sign::f_sign_getplaced),

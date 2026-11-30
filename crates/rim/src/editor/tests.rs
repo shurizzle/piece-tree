@@ -6423,3 +6423,72 @@ fn sign_in_the_number_column_and_highlights() {
     script(&mut e, &["set scl=auto"]);
     assert_eq!(sign_row(&e.frame(14, 6), 1).trim_end(), "A 2 two");
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn statuscolumn_replaces_the_columns_before_the_text() {
+    let mut e = ed("one\ntwo\nthree\nfour");
+    script(&mut e, &["set nu nornu nuw=4", "let &stc = '%l |'"]);
+    let f = e.frame(14, 8);
+    // 'numberwidth' cells to start with, the format is wider than that: the column grows to hold it.
+    assert_eq!(sign_row(&f, 0).trim_end(), " 1 |one");
+    assert_eq!(sign_row(&f, 3).trim_end(), " 4 |four");
+    // `%=` pushes to the right in the width the column has.
+    script(&mut e, &["let &stc = '%=%l|'"]);
+    assert_eq!(sign_row(&e.frame(14, 8), 1).trim_end(), "  2|two");
+    // `%{v:virtnum}` is 0 for the line itself.
+    script(&mut e, &["let &stc = '%{v:virtnum}|%l|'"]);
+    assert_eq!(sign_row(&e.frame(14, 8), 0).trim_end(), "0|1|one");
+    // An error in the format puts the option back to its default.
+    script(&mut e, &["let &stc = '%{1+}'"]);
+    let f = e.frame(14, 8);
+    assert_eq!(sign_row(&f, 0).trim_end(), "  1 one");
+    assert!(e.win.opts.fold.statuscolumn.is_empty());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn statuscolumn_wraps_and_numbers_the_screen_rows() {
+    let mut e = ed("a long line that wraps over rows\nb");
+    script(&mut e, &["set nu nornu wrap", "let &stc = '%{v:virtnum}:%l|'"]);
+    let f = e.frame(18, 8);
+    let rows: Vec<String> = (0..4).map(|i| sign_row(&f, i)).collect();
+    assert!(rows[0].starts_with("0:1|a long"), "{rows:?}");
+    assert!(rows[1].starts_with("1:|"), "{rows:?}");
+    assert!(rows[2].starts_with("2:|"), "{rows:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn statuscolumn_draws_the_sign_and_fold_columns() {
+    let mut e = ed("one\ntwo\nthree\nfour\nfive");
+    script(&mut e, &["set nu nornu nuw=4 fdc=1 scl=yes", "sign define a text=A texthl=Todo", "sign place 1 line=2 name=a buffer=1", "2,3fold", "let &stc = '%C%s%=%l '"]);
+    let f = e.frame(24, 8);
+    assert_eq!(sign_row(&f, 0).trim_end(), "     1 one");
+    assert!(sign_row(&f, 1).starts_with("+A   2 +--"), "{:?}", sign_row(&f, 1));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn a_click_in_the_statuscolumn_runs_its_function_and_toggles_folds() {
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut e = ed("one\ntwo\nthree\nfour\nfive");
+    script(
+        &mut e,
+        &[
+            "set nu nornu nuw=4 fdc=1",
+            "let g:clicks = []",
+            "function! Cb(minwid, clicks, button, mods) abort\n  call add(g:clicks, [a:minwid, a:clicks, a:button, a:mods, line('.')])\nendfunction",
+            "let &stc = '%C%@Cb@%l%T '",
+            "2,3fold",
+        ],
+    );
+    let _ = e.frame(20, 8);
+    let click = |e: &mut Editor, col: u16, row: u16| e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: col, row, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
+    // A click on the number runs the function with the cursor on the line.
+    click(&mut e, 3, 3);
+    assert_eq!(script(&mut e, &["echo g:clicks"]), "[[0, 1, 'l', '    ', 4]]");
+    // A click on the `+` of the fold column opens the fold (no function there: the `%C` item is outside the click region).
+    click(&mut e, 0, 1);
+    assert_eq!(e.has_folding(2), None);
+}

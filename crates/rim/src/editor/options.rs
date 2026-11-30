@@ -369,6 +369,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("foldtext", Some("fdt"), false),
     ("foldcolumn", Some("fdc"), false),
     ("signcolumn", Some("scl"), false),
+    ("statuscolumn", Some("stc"), false),
     ("foldopen", Some("fdo"), false),
     ("fillchars", Some("fcs"), false),
     ("foldclose", Some("fcl"), false),
@@ -846,6 +847,7 @@ impl Options {
             "foldtext" => format!("foldtext={}", self.fold.text),
             "foldcolumn" => format!("foldcolumn={}", self.fold.column),
             "signcolumn" => format!("signcolumn={}", self.fold.signcolumn),
+            "statuscolumn" => format!("statuscolumn={}", self.fold.statuscolumn),
             "foldopen" => format!("foldopen={}", self.foldopen),
             "fillchars" => format!("fillchars={}", self.fillchars),
             "foldclose" => format!("foldclose={}", self.foldclose),
@@ -1120,6 +1122,14 @@ impl Options {
             "foldignore" => self.fold.ignore = value.to_string(),
             "foldexpr" => self.fold.expr = value.to_string(),
             "foldtext" => self.fold.text = value.to_string(),
+            // `did_set_statuscolumn`: `check_stl_option`, unless the value starts with "%!" (an expression that gives the format).
+            "statuscolumn" => {
+                if !(value.starts_with("%!"))
+                    && let Some(m) = super::stl::check_stl_option(value) {
+                        return Err(m.into());
+                    }
+                self.fold.statuscolumn = value.to_string();
+            }
             // `did_set_signcolumn`: `check_signcolumn`.
             "signcolumn" => {
                 if !signcolumn_valid(value) {
@@ -1476,7 +1486,7 @@ impl Default for SetCtx {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat"
     )
@@ -1980,6 +1990,7 @@ impl WinOpts {
             ("foldtext", &|a, b| a.text = b.text.clone()),
             ("foldcolumn", &|a, b| a.column = b.column.clone()),
             ("signcolumn", &|a, b| a.signcolumn = b.signcolumn.clone()),
+            ("statuscolumn", &|a, b| a.statuscolumn = b.statuscolumn.clone()),
         ] {
             if has(n) {
                 copy(&mut self.fold, &from.fold);

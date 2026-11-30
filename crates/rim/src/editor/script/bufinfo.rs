@@ -103,7 +103,7 @@ impl Editor {
 
     /// `win_col_off` of window `id` of `height` rows: the fold column, the sign column and the number column.
     fn win_col_off_of(&mut self, id: usize, lines: usize, height: usize) -> usize {
-        self.with_window(id, |e| e.lead_cols() + crate::editor::render::gutter_width(&e.win.opts, lines, height, e.sign_num_min()))
+        self.with_window(id, |e| e.lead_cols() + e.num_cols(lines, height))
     }
 
     fn win_vars_of(&self, id: usize) -> super::Vars {

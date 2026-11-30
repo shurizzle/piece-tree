@@ -425,6 +425,10 @@ impl Highlights {
 
 impl Highlights {
     /// The number of group `name` (from 1; names do not depend on the case), 0 when there is none (`syn_name2id_len`).
+    pub fn name2id_pub(&self, name: &str) -> usize {
+        self.name2id(name)
+    }
+
     fn name2id(&self, name: &str) -> usize {
         if name.is_empty() || name.len() > MAX_SYN_NAME {
             return 0;

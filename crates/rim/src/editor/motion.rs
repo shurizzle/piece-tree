@@ -605,7 +605,12 @@ impl Editor {
             '|' => {
                 // `nv_pipe`: the column wanted is the one asked for, also when the line is shorter.
                 (self.win.want_col, self.win.want_set) = (n - 1, false);
-                ((line, self.coladvance(line, n - 1)), Kind::Exclusive)
+                let c = self.coladvance(line, n - 1);
+                // `coladvance` leaves `w_virtcol` at the column it was asked for.
+                if op.is_none() {
+                    self.coladvance_cached(line, c, n - 1);
+                }
+                ((line, c), Kind::Exclusive)
             }
             super::G_BYTE => (self.pos_of(self.byte_pos(n - 1)), Kind::Exclusive),
             '`' | '\'' => {

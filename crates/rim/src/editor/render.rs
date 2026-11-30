@@ -173,6 +173,10 @@ impl Editor {
     }
 
     /// The char `'fillchars'` gives for `item` in this window: its own value, else the global one when it has none.
+    pub(super) fn fillchar_pub(&self, item: &str, default: char) -> char {
+        self.fillchar(item, default)
+    }
+
     fn fillchar(&self, item: &str, default: char) -> char {
         let w = &self.win.opts.fillchars;
         super::options::fillchar(if w.is_empty() { &self.global_opts.fillchars } else { w }, item, default)
@@ -180,7 +184,12 @@ impl Editor {
 
     /// The columns before the text: the fold column and the number column.
     pub(super) fn gutter_cols(&self, lines: usize, rows: usize) -> usize {
-        self.lead_cols() + gutter_width(&self.win.opts, lines, rows, self.sign_num_min())
+        self.lead_cols() + self.num_cols(lines, rows)
+    }
+
+    /// The number column of `win_col_off` (`number_width`, and the blank after it): with a 'statuscolumn' the width of its format.
+    pub(super) fn num_cols(&self, lines: usize, rows: usize) -> usize {
+        if self.win.opts.fold.statuscolumn.is_empty() { gutter_width(&self.win.opts, lines, rows, self.sign_num_min()) } else { self.stc_number_width(lines, rows) }
     }
 
     /// The columns before the number column: the fold column and the sign column.
@@ -196,7 +205,12 @@ impl Editor {
     /// `fill_foldcolumn`: the `fdc` cells of the fold column of line `lnum` (from 1): `-` where a fold starts, `+` on a closed one,
     /// `|` inside, digits when the column is too narrow for the nesting.
     pub(super) fn fold_column_text(&self, lnum: i64, fdc: usize) -> String {
-        let info = self.fold_info(lnum);
+        self.fold_column_text_for(lnum, lnum, fdc)
+    }
+
+    /// `fill_foldcolumn` of the fold info of line `info_lnum`, for the line `lnum` (the fold starts in it when they are the same).
+    pub(super) fn fold_column_text_for(&self, info_lnum: i64, lnum: i64, fdc: usize) -> String {
+        let info = self.fold_info(info_lnum);
         let (fdc, level) = (fdc as i64, info.level);
         let closed = level != 0 && info.lines > 0;
         // A column that is too narrow starts at the lowest level that fits.
@@ -226,6 +240,10 @@ impl Editor {
     }
 
     /// `get_cursor_rel_lnum`: lines from the cursor line, a closed fold counting as one (negative above the cursor).
+    pub(super) fn rel_lnum_pub(&self, line: usize) -> i64 {
+        self.rel_lnum(line)
+    }
+
     fn rel_lnum(&self, line: usize) -> i64 {
         let (cursor, mut lnum) = (self.win.line as i64 + 1, line as i64 + 1);
         if !self.has_any_folding() {
@@ -363,6 +381,19 @@ impl Editor {
     /// Lays out the current window's `w`×`h` text rows and scrolls to keep the cursor visible;
     /// `active` draws the selection and the cursor line.
     pub(super) fn window_rows(&mut self, w: usize, h: usize, active: bool) -> Pane {
+        // A 'statuscolumn' that grew while the rows were made: the window is drawn again with its new width.
+        for _ in 0..12 {
+            self.stc_redraw = false;
+            let pane = self.window_rows_once(w, h, active);
+            if !self.stc_redraw {
+                return pane;
+            }
+        }
+        self.stc_redraw = false;
+        self.window_rows_once(w, h, active)
+    }
+
+    fn window_rows_once(&mut self, w: usize, h: usize, active: bool) -> Pane {
         let w = w.max(1);
         let before = (self.win.rows, self.win.text_w);
         self.win.rows = h.max(1);
@@ -379,8 +410,9 @@ impl Editor {
         // `win_redraw_signcols`: the width of the sign column is worked out as the window is drawn.
         self.win_redraw_signcols();
         let sc = self.sign_cells().min(w.saturating_sub(1 + fdc));
-        let gutter = fdc + sc + gutter_width(&self.win.opts, self.line_count(), self.win.rows, self.sign_num_min());
+        let gutter = fdc + sc + self.num_cols(self.line_count(), self.win.rows);
         let num_w = gutter - fdc - sc;
+        let stc = !self.win.opts.fold.statuscolumn.is_empty();
         self.win.fdc_seen = fdc + sc;
         let text_w = w.saturating_sub(gutter).max(1);
         self.win.text_w = text_w;
@@ -424,9 +456,15 @@ impl Editor {
                 let text = self.get_foldtext(first, last, info.level);
                 let mut spans = Vec::new();
                 let cursor_in = (first - 1..last).contains(&(self.win.line as i64));
-                if fdc > 0 {
+                if fdc > 0 && !stc {
                     spans.push(Span { style: self.fold_column_style(cursor_in), text: self.fold_column_text(first, fdc) });
                 }
+                if stc {
+                    match self.stc_spans(first, 0, gutter, fdc) {
+                        Some((cols, _)) => spans.extend(cols),
+                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0 },
+                    }
+                } else {
                 let rs = self.row_signs(first as usize - 1);
                 if sc > 0 {
                     spans.extend(self.sign_col_spans(rs.as_ref(), true, cursor_in));
@@ -439,6 +477,7 @@ impl Editor {
                         let shown = first as usize - 1;
                         spans.push(Span { style, text: format!("{:>width$} ", self.shown_number(shown, nu, rnu), width = num_w - 1) });
                     }
+                }
                 }
                 // The chunks of a 'foldtext' List are drawn over `Folded` (`kHlModeCombine`); a Tab is padded from the start of the text.
                 let env = self.buf.opts.env();
@@ -493,6 +532,24 @@ impl Editor {
                 }
             };
             let first_row = rows.len();
+            // The status column of each screen row of the line (`draw_statuscol` needs the editor, the rows are laid out with it only read).
+            let mut stc_cols: Vec<Option<Vec<Span>>> = Vec::new();
+            if stc {
+                let nrows = self.with_rows(n, |s, r| {
+                    r.ensure(s, skip + want - 1);
+                    r.len()
+                });
+                for k in skip..(skip + want).min(nrows) {
+                    if under(k) {
+                        stc_cols.push(None);
+                        continue;
+                    }
+                    match self.stc_spans(n as i64 + 1, (k - skip) as i64, gutter, fdc) {
+                        Some((cols, _)) => stc_cols.push(Some(cols)),
+                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0 },
+                    }
+                }
+            }
             let rs = self.row_signs(n);
             let line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_pub(r.line_hl));
             self.with_rows(n, |s, r| {
@@ -504,13 +561,17 @@ impl Editor {
                 for k in skip..(skip + want).min(r.len()) {
                     let (start, seg) = r.row(s, k);
                     let mut spans = Vec::new();
-                    if fdc > 0 && !under(k) {
+                    if stc {
+                        if let Some(Some(cols)) = stc_cols.get(k - skip) {
+                            spans.extend(cols.iter().map(|c| Span { style: c.style, text: c.text.clone() }));
+                        }
+                    } else if fdc > 0 && !under(k) {
                         spans.push(Span { style: self.fold_column_style(n == self.win.line), text: self.fold_column_text(n as i64 + 1, fdc) });
                     }
-                    if sc > 0 && !under(k) {
+                    if !stc && sc > 0 && !under(k) {
                         spans.extend(self.sign_col_spans(rs.as_ref(), k == 0, n == self.win.line));
                     }
-                    if num_w > 0 && !under(k) {
+                    if !stc && num_w > 0 && !under(k) {
                         if k == 0 {
                             if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, n == self.win.line) {
                                 spans.push(sp);

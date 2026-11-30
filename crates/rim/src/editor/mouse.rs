@@ -152,6 +152,49 @@ impl Editor {
         }
     }
 
+    /// A click in the 'statuscolumn' of the current window at column `cx` and row `cy` (`do_mouse` with `MOUSE_STATUSCOL`): the click function
+    /// of the cell is called, after the cursor went to the line; a `%C` item with a fold in it opens or closes it. True when the click was
+    /// dealt with.
+    fn click_statuscol(&mut self, r: Rect, cx: usize, cy: usize, count: usize, same_win: bool, off: usize) -> bool {
+        let (line, _) = self.pos_at(self.gutter(), cy);
+        let fdc = self.fdc_count().min(r.w.saturating_sub(1));
+        // The fold column items: the cells of the click that are in one, and what is there.
+        let fold_cell = self.stc_out(line as i64 + 1, 0, off, fdc).and_then(|(out, stcp)| {
+            let rec = out.hl.iter().find(|h| h.item == b'C')?;
+            let start = super::stl::cells_of_pub(&out.text.as_bytes()[..rec.start.min(out.text.len())]);
+            let i = cx.checked_sub(start).filter(|&i| i < fdc)?;
+            stcp.fold_cells.chars().nth(i)
+        });
+        let func = self.win.stc_click_defs.get(cx).filter(|d| d.kind == 3).cloned();
+        if let Some(mark) = fold_cell.filter(|&c| c != ' ') {
+            let saved = (self.win.line, self.win.col);
+            self.win.line = line;
+            if mark == self.fillchar_pub("foldclose", '+') {
+                self.open_fold(line as i64 + 1, 1);
+            } else {
+                self.close_fold(line as i64 + 1, 1);
+            }
+            if same_win {
+                (self.win.line, self.win.col) = saved;
+            }
+            self.fold_adjust_cursor();
+        } else {
+            // `jump_to_mouse` put the cursor on the line.
+            (self.win.line, self.win.want_set) = (line, true);
+            self.win.col = 0;
+            self.clamp_normal();
+        }
+        if let Some(d) = func {
+            use super::script::Value;
+            let args = vec![Value::Int(i64::from(d.tabnr)), Value::Int(count as i64), Value::Str("l".into()), Value::Str("    ".into())];
+            if let Some(name) = d.func
+                && let Err(m) = self.call_named(&name, args, None) {
+                    self.error(m);
+                }
+        }
+        true
+    }
+
     fn click_text(&mut self, id: usize, r: Rect, x: usize, y: usize, now: Instant) {
         let count = match self.click {
             Some((t, cx, cy, n)) if (cx, cy) == (x, y) && now.duration_since(t) < MULTI_CLICK => n % 3 + 1,
@@ -166,9 +209,16 @@ impl Editor {
             self.win_enter(id);
             self.enforce_win_size();
         }
+        // A click in the 'statuscolumn': a click function runs, a fold column item opens or closes the fold.
+        if !self.win.opts.fold.statuscolumn.is_empty() {
+            let off = self.lead_cols() + self.num_cols(self.line_count(), self.win.rows);
+            if x - r.x < off && self.click_statuscol(r, x - r.x, y - r.y, count, same_win, off) {
+                return;
+            }
+        }
         // A click in the fold column: `+` opens the fold, any other mark closes it, a blank is a plain click (`MOUSE_FOLD_OPEN`/`_CLOSE`).
         let fdc = self.fdc_count().min(r.w.saturating_sub(1));
-        if x - r.x < fdc {
+        if self.win.opts.fold.statuscolumn.is_empty() && x - r.x < fdc {
             let (line, _) = self.pos_at(self.gutter(), y - r.y);
             let mark = self.fold_column_text(line as i64 + 1, fdc).chars().nth(x - r.x);
             if let Some(mark) = mark.filter(|&c| c != ' ') {

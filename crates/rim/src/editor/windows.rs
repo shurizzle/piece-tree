@@ -16,6 +16,13 @@ pub(super) struct Window {
     pub arg_idx_invalid: bool,
     /// `w_scwidth`: the signs the sign column shows side by side, as of the last time the window was drawn or 'signcolumn' was set.
     pub scwidth: usize,
+    /// `w_nrwidth_line_count`, `w_nrwidth_width` and `w_statuscol_line_count`: the width of the number column of a 'statuscolumn' and the
+    /// number of lines it was worked out for (a `Cell`: it is asked where the window is only read).
+    pub nrwidth_line_count: std::cell::Cell<usize>,
+    pub nrwidth_width: std::cell::Cell<usize>,
+    pub statuscol_line_count: std::cell::Cell<usize>,
+    /// `w_statuscol_click_defs`: what a click on each cell of the 'statuscolumn' does, from the row of the first line.
+    pub stc_click_defs: Vec<super::stl::ClickDef>,
     /// `w_alt_fnum`: the alternate buffer of this window (`#`, `Ctrl+^`).
     pub alt: Option<usize>,
     /// Id of the buffer shown.
@@ -86,6 +93,10 @@ impl Window {
             alist: 0,
             arg_idx_invalid: false,
             scwidth: 0,
+            nrwidth_line_count: std::cell::Cell::new(0),
+            nrwidth_width: std::cell::Cell::new(0),
+            statuscol_line_count: std::cell::Cell::new(0),
+            stc_click_defs: Vec::new(),
             alt: None,
             buf,
             line: 0,
@@ -1202,8 +1213,10 @@ impl Editor {
             return f(self);
         }
         let back = self.win.id;
+        let actual = self.actual_cur.replace(self.actual_cur.unwrap_or((back, self.buf.id)));
         self.park_and_take(id);
         let r = f(self);
+        self.actual_cur = actual;
         self.park_and_take(back);
         r
     }

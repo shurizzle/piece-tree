@@ -316,6 +316,10 @@ impl Editor {
         if named.iter().any(|n| matches!(*n, "signcolumn" | "number" | "relativenumber")) {
             self.check_signcolumn();
         }
+        // `w_nrwidth_line_count = 0`: the width of the number column of a 'statuscolumn' is made again.
+        if named.iter().any(|n| matches!(*n, "statuscolumn" | "number" | "relativenumber" | "numberwidth" | "signcolumn")) {
+            self.reset_nrwidth();
+        }
         if self.screen_drawn && self.win.text_w != usize::MAX {
             self.win.text_w = full.saturating_sub(self.gutter()).max(1);
         }

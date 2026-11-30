@@ -72,6 +72,8 @@ pub struct FoldOpts {
     pub column: String,
     /// 'signcolumn': not a fold option, but a window option that travels with them.
     pub signcolumn: String,
+    /// 'statuscolumn' (window-local): kept here with the other options of the columns before the text.
+    pub statuscolumn: String,
 }
 
 impl Default for FoldOpts {
@@ -88,6 +90,7 @@ impl Default for FoldOpts {
             text: "foldtext()".into(),
             column: "0".into(),
             signcolumn: "auto".into(),
+            statuscolumn: String::new(),
         }
     }
 }

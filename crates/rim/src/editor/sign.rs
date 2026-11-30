@@ -44,6 +44,18 @@ fn schar(g: &str) -> u32 {
     b.iter().rev().fold(0u32, |a, &x| (a << 8) | u32::from(x))
 }
 
+/// `describe_sign_text`: the text of the two cells of a sign.
+pub(super) fn schar_text(t: [u32; 2]) -> String {
+    let mut out = String::new();
+    for v in t {
+        if v == 0 {
+            break;
+        }
+        out.push_str(&schar_str(v));
+    }
+    out
+}
+
 /// `schar_get`: the chars of a `schar_T`.
 fn schar_str(v: u32) -> String {
     let bytes: Vec<u8> = v.to_le_bytes().into_iter().take_while(|&b| b != 0).collect();
@@ -1356,6 +1368,7 @@ const SHOW_MAX: usize = 9;
 
 /// The signs of a line as `decor_redraw_signs` gives them: the text of the first ones (the highest priority first) and the first
 /// group of each kind.
+#[derive(Clone)]
 pub(super) struct RowSigns {
     pub cells: Vec<([u32; 2], usize)>,
     pub line_hl: usize,
