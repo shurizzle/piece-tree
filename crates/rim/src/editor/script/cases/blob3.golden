@@ -1,0 +1,1085 @@
+NVIM v0.12.6
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+-1
+"---
+
+0 0
+"---
+
+1
+"---
+
+-1
+"---
+
+Error in {file}:
+line    2:
+E15: Invalid expression: "x"
+-1 1
+"---
+
+Error in {file}:
+line    1:
+E5060: Unknown flag: x
+0
+"---
+
+-1
+"---
+
+Error in {file}:
+line    2:
+E15: Invalid expression: "1"
+-1 1
+"---
+
+Error in {file}:
+line    1:
+E5060: Unknown flag: 1
+0
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+E474: Invalid argument
+-1
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+0 0
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+E474: Invalid argument
+-1
+"---
+
+Error in {file}:
+line    2:
+E731: Using a Dictionary as a String
+0 0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+0
+"---
+
+-1
+"---
+
+Error in {file}:
+line    2:
+E15: Invalid expression: "1.5"
+-1 1
+"---
+
+Error in {file}:
+line    1:
+E5060: Unknown flag: 1.5
+0
+"---
+
+-1
+"---
+
+Error in {file}:
+line    2:
+E15: Invalid expression: "v:true"
+-1 1
+"---
+
+Error in {file}:
+line    1:
+E5060: Unknown flag: v:true
+0
+"---
+
+-1
+"---
+
+Error in {file}:
+line    2:
+E15: Invalid expression: "v:null"
+-1 1
+"---
+
+Error in {file}:
+line    1:
+E5060: Unknown flag: v:null
+0
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+E474: Invalid argument
+-1
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+0 0
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+0
+"---
+
+0 0 -1
+"---
+
+0 0
+"---
+
+-1 1
+"---
+
+-1 1
+"---
+
+0 0
+"---
+
+-1 0 0
+"---
+
+-1 1
+"---
+
+-1 -1 -1
+"---
+
+Error in {file}:
+line    1:
+E15: Invalid expression: "xx"
+-1
+"---
+
+Error in {file}:
+line    1:
+E15: Invalid expression: "RF"
+-1
+"---
+
+Error in {file}:
+line    1:
+E15: Invalid expression: "rf "
+-1
+"---
+
+Error in {file}:
+line    1:
+E119: Not enough arguments for function: delete
+"---
+
+Error in {file}:
+line    1:
+E118: Too many arguments for function: delete
+"---
+
+Error in {file}:
+line    2:
+E15: Invalid expression: "x"
+1
+"---
+
+0 1
+"---
+
+0 0 1
+"---
+
+1
+0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+"---
+
+Error in {file}:
+line    1:
+E5060: Unknown flag: x
+0
+"---
+
+0
+0
+"---
+
+0 0
+0z610A620A
+0
+"---
+
+0z0102
+0
+"---
+
+0
+0
+"---
+
+0 0
+"---
+
+x 0
+"---
+
+5 0
+"---
+
+1 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E482: Can't open file sub/f for writing: no such file or directory
+"---
+
+1
+0
+"---
+
+0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E119: Not enough arguments for function: delete
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E118: Too many arguments for function: delete
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E15: Invalid expression: "zz"
+after
+"---
+
+1 1 1 1 1 0
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory d: file already exists
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+1 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+1
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory file: file already exists
+0
+E739: Cannot create directory file/d: not a directory 0
+"---
+
+1 1
+"---
+
+1 1 1
+"---
+
+1 1
+"---
+
+1
+1 1
+"---
+
+1 1
+1 1
+1 1
+"---
+
+1
+1
+"---
+
+1
+1
+1
+"---
+
+1
+1 1
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory file: file already exists
+0
+E739: Cannot create directory file: file already exists 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+0 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+0
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0
+E193: defer not inside a function 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+0 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+0
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0
+E193: defer not inside a function 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0 1
+"---
+
+1
+1 1
+"---
+
+1 1
+1 1
+1 1
+"---
+
+1
+1
+"---
+
+1
+1
+0
+"---
+
+1
+1 1
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0
+E193: defer not inside a function 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0 1
+"---
+
+1
+0 0
+"---
+
+1 1
+1 1
+0 0
+"---
+
+1
+0
+"---
+
+1
+1
+0
+"---
+
+1
+0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0
+E193: defer not inside a function 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+0 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+0
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0
+E193: defer not inside a function 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0 1
+"---
+
+1
+0 0
+"---
+
+1 1
+1 1
+0 0
+"---
+
+1
+0
+"---
+
+1
+1
+0
+"---
+
+1
+0 0
+"---
+
+Error in {file}:
+line    2:
+E193: defer not inside a function
+0
+E193: defer not inside a function 0
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory d: file already exists
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+1 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+1
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory file: file already exists
+0
+E739: Cannot create directory file/d: not a directory 0
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory d: file already exists
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+1 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+1
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory file: file already exists
+0
+E739: Cannot create directory file/d: not a directory 0
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0 0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory d: file already exists
+0 1
+"---
+
+Error in {file}[6]..function F:
+line    1:
+E739: Cannot create directory d: file already exists
+0
+1 1
+"---
+
+1
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory 0
+1 0
+1 0
+"---
+
+Error in {file}[4]..function F:
+line    1:
+E739: Cannot create directory d/e: no such file or directory
+0
+0
+"---
+
+1
+1
+1
+"---
+
+Error in {file}[5]..function F:
+line    1:
+E739: Cannot create directory d/e/f: no such file or directory
+0
+line    2:
+E482: Can't open file d/e/f/x for writing: no such file or directory
+0 0
+"---
+
+Error in {file}:
+line    2:
+E739: Cannot create directory file: file already exists
+0
+E739: Cannot create directory file/d: not a directory 0
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+0 0
+"---
+
+0 0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E805: Using a Float as a Number
+0 0
+"---
+
+Error in {file}:
+line    1:
+E805: Using a Float as a Number
+0 0
+"---
+
+Error in {file}:
+line    1:
+E805: Using a Float as a Number
+0
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+0 0
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+0 0
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+0
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+0 0
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+0 0
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+0
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E193: defer not inside a function
+0
+"---
+
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E739: Cannot create directory /: file already exists
+0
+"---
+
+1
+"---
+
+Error in {file}:
+line    1:
+E119: Not enough arguments for function: mkdir
+"---
+
+Error in {file}:
+line    1:
+E118: Too many arguments for function: mkdir
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+0
+"---
+
+1 1
+Error in {file}:
+line    1:
+E739: Cannot create directory .: file already exists 0
+"---
+
+Error in {file}:
+line    1:
+E739: Cannot create directory a/..: file already exists
+0 1 0
+"---
+
+1
+"---
+
+0
+"---
+
+0
+"---
+
+1 1

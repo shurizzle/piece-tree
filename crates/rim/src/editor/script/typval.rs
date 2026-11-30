@@ -18,6 +18,7 @@ impl Editor {
             Value::Func(_) | Value::Partial(_) => Err("E703: Using a Funcref as a Number".into()),
             Value::List(_) => Err("E745: Using a List as a Number".into()),
             Value::Dict(_) => Err("E728: Using a Dictionary as a Number".into()),
+            Value::Blob(_) => Err("E974: Using a Blob as a Number".into()),
         }
     }
 
@@ -30,6 +31,7 @@ impl Editor {
             Value::Func(_) | Value::Partial(_) => Err("E891: Using a Funcref as a Float".into()),
             Value::List(_) => Err("E893: Using a List as a Float".into()),
             Value::Dict(_) => Err("E894: Using a Dictionary as a Float".into()),
+            Value::Blob(_) => Err("E975: Using a Blob as a Float".into()),
             Value::Bool(_) => Err("E362: Using a boolean value as a Float".into()),
             Value::None => Err("E907: Using a special value as a Float".into()),
         }
@@ -49,6 +51,7 @@ impl Editor {
             Value::Func(_) | Value::Partial(_) => Err("E729: Using a Funcref as a String".into()),
             Value::List(_) => Err("E730: Using a List as a String".into()),
             Value::Dict(_) => Err("E731: Using a Dictionary as a String".into()),
+            Value::Blob(_) => Err("E976: Using a Blob as a String".into()),
             v => Ok(v.text()),
         }
     }

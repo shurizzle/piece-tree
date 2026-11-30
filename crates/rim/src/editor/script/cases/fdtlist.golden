@@ -1,0 +1,168 @@
+NVIM v0.12.6
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '', '', '', '', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'ab', 'ab', 'ab', 'ab', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'abc', 'abc', 'abc', 'abc', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '	', '	', '	', '	', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'x\ty', 'x\ty', 'x\ty', 'x\ty', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '\<C-a>b', '\<C-a>b', '\<C-a>b', '\<C-a>b', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '-2 2', '-3 1', '-4 2', '-5 1', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'two', 'three', 'four', 'five', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'é😀b', 'é😀b', 'é😀b', 'é😀b', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '', '', '', '', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a^@b', 'a^@b', 'a^@b', 'a^@b', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a', 'a', 'a', 'a', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '+--  2 lines folded ', '+--  1 line folded', '+--  2 lines folded ', '+--  1 line folded', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '', '', '', '', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '5', '5', '5', '5', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '1.5', '1.5', '1.5', '1.5', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '', '', '', '', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'v:null', 'v:null', 'v:null', 'v:null', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'a^@b', 'a^@b', 'a^@b', 'a^@b', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', 'x y^Az', 'x y^Az', 'x y^Az', 'x y^Az', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '^?<85><200b>', '^?<85><200b>', '^?<85><200b>', '^?<85><200b>', '']
+"---
+
+['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
+['', '^?<85><200b>', '^?<85><200b>', '^?<85><200b>', '^?<85><200b>', '']

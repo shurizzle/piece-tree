@@ -1,0 +1,696 @@
+NVIM v0.12.6
+
+'hi
+' 0
+"---
+
+['hi'] 0
+"---
+
+['hi', ''] 0
+"---
+
+['hi'] 0
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+'zsh:1: unmatched ''
+' 1
+"---
+
+['zsh:1: unmatched '''] 1
+"---
+
+['zsh:1: unmatched ''', ''] 1
+"---
+
+['zsh:1: unmatched '''] 1
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+'err
+' 0
+"---
+
+['err'] 0
+"---
+
+['err', ''] 0
+"---
+
+['err'] 0
+"---
+
+'out
+err
+' 0
+"---
+
+['out', 'err'] 0
+"---
+
+['out', 'err', ''] 0
+"---
+
+['out', 'err'] 0
+"---
+
+'' 3
+"---
+
+[] 3
+"---
+
+[] 3
+"---
+
+[] 3
+"---
+
+'' 0
+"---
+
+[] 0
+"---
+
+[] 0
+"---
+
+[] 0
+"---
+
+'' 1
+"---
+
+[] 1
+"---
+
+[] 1
+"---
+
+[] 1
+"---
+
+'' 137
+"---
+
+[] 137
+"---
+
+[] 137
+"---
+
+[] 137
+"---
+
+'' 0
+"---
+
+[] 0
+"---
+
+[] 0
+"---
+
+['x\ny'] 0
+"---
+
+'' 0
+"---
+
+[] 0
+"---
+
+[] 0
+"---
+
+['X\NY'] 0
+"---
+
+'0
+' 0
+"---
+
+['0'] 0
+"---
+
+['0', ''] 0
+"---
+
+['4'] 0
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+'é😀
+' 0
+"---
+
+['é😀'] 0
+"---
+
+['é😀', ''] 0
+"---
+
+['é😀'] 0
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+'zsh:1: command not found: nosuchcommand_xyz
+' 127
+"---
+
+['zsh:1: command not found: nosuchcommand_xyz'] 127
+"---
+
+['zsh:1: command not found: nosuchcommand_xyz', ''] 127
+"---
+
+['zsh:1: command not found: nosuchcommand_xyz'] 127
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function system
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+Error in {file}:
+line    1:
+E116: Invalid arguments for function systemlist
+E116: Invalid arguments for function string
+"---
+
+'' 0
+"---
+
+[] 0
+"---
+
+'0
+' 0
+"---
+
+['0'] 0
+"---
+
+'in' 0
+"---
+
+['in'] 0
+"---
+
+'2
+' 0
+"---
+
+['2'] 0
+"---
+
+'in\n' 0
+"---
+
+['in\n'] 0
+"---
+
+'4
+' 0
+"---
+
+['4'] 0
+"---
+
+'a
+b' 0
+"---
+
+['a', 'b'] 0
+"---
+
+'3
+' 0
+"---
+
+['3'] 0
+"---
+
+'a
+b
+' 0
+"---
+
+['a', 'b'] 0
+"---
+
+'4
+' 0
+"---
+
+['4'] 0
+"---
+
+'' 0
+"---
+
+[] 0
+"---
+
+'0
+' 0
+"---
+
+['0'] 0
+"---
+
+'a\nb' 0
+"---
+
+['a\nb'] 0
+"---
+
+'4
+' 0
+"---
+
+['4'] 0
+"---
+
+'' 0
+"---
+
+[] 0
+"---
+
+'0
+' 0
+"---
+
+['0'] 0
+"---
+
+'
+' 0
+"---
+
+[] 0
+"---
+
+'1
+' 0
+"---
+
+['1'] 0
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+'' 0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+'' 0
+"---
+
+'1.5' 0
+"---
+
+['1.5'] 0
+"---
+
+'3
+' 0
+"---
+
+['3'] 0
+"---
+
+'v:null' 0
+"---
+
+['v:null'] 0
+"---
+
+'6
+' 0
+"---
+
+['6'] 0
+"---
+
+'a b
+'
+"---
+
+'y z
+'
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument cmd: 'nosuchexe_xyz' is not executable
+''
+-1
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument cmd: '' is not executable
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument cmd: '1' is not executable
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: expected String or List
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: expected String or List
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: expected String or List
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: expected String or List
+''
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: expected String or List
+''
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+''
+"---
+
+['a', 'b']
+"---
+
+Error in {file}:
+line    1:
+E119: Not enough arguments for function: system
+"---
+
+Error in {file}:
+line    1:
+E118: Too many arguments for function: system
+"---
+
+Error in {file}:
+line    1:
+E118: Too many arguments for function: systemlist
+"---
+
+'l1
+l2
+l3
+'
+"---
+
+Error in {file}:
+line    1:
+E86: Buffer 99 does not exist
+''
+"---
+
+Error in {file}:
+line    1:
+E86: Buffer -1 does not exist
+''
+"---
+
+7
+0
+"---
+
+'sh
+'
+"---
+
+'bash
+'
+"---
+
+''
+-1

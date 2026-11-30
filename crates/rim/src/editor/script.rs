@@ -22,6 +22,8 @@ mod keytable;
 #[cfg(test)]
 pub(in crate::editor) mod golden;
 mod lval;
+mod morefuncs;
+mod mpjson;
 mod typval;
 mod userfunc;
 pub(super) mod range;
@@ -638,6 +640,8 @@ impl Editor {
                 self.do_unlet(name, forceit)
             }
             lval::Place::VarTv => true,
+            // `ll_tv == NULL`: it is taken for a variable named like the lvalue.
+            lval::Place::Blob { upto, .. } => self.do_unlet(upto, forceit),
             lval::Place::Range { list, .. } | lval::Place::Item { list, .. } if self.unlet_locked(shown, Some(list), None) => false,
             lval::Place::Key { dict, .. } if self.unlet_locked(shown, None, Some(dict)) => false,
             lval::Place::Range { list, first, last, empty2 } => {
@@ -676,8 +680,12 @@ impl Editor {
     /// `do_lock_var`: locks or unlocks the variable, item or slice and, `deep` levels down, what it holds.
     fn do_lock_var(&mut self, lv: &lval::Lval, lock: bool, deep: i32) -> bool {
         match &lv.place {
-            lval::Place::Var => {
-                let name = lv.name.as_deref().unwrap_or("");
+            // A Blob byte has `ll_tv == NULL` too: it is looked for as a variable named like the lvalue.
+            lval::Place::Var | lval::Place::Blob { .. } => {
+                let name = match &lv.place {
+                    lval::Place::Blob { upto, .. } => upto.as_str(),
+                    _ => lv.name.as_deref().unwrap_or(""),
+                };
                 // A scope alone (`g:`) is the Dictionary of its variables: its own item is fixed.
                 if let Some((_, "")) = name.split_once(':')
                     && let Some(tv) = self.lookup_var(name)
@@ -773,6 +781,7 @@ impl Editor {
                     }
                 }
             }
+            Value::Blob(b) if !shared && !b.borrow().null => b.borrow_mut().lock.change(lock),
             Value::Dict(d) if !shared => {
                 d.borrow_mut().lock.change(lock);
                 if !(0..=1).contains(&deep) {
@@ -791,7 +800,7 @@ impl Editor {
     }
 
     /// `do_unlet`: a variable by name; a `v:` variable cannot go, a missing one is an error unless `forceit`.
-    fn do_unlet(&mut self, name: &str, forceit: bool) -> bool {
+    pub(super) fn do_unlet(&mut self, name: &str, forceit: bool) -> bool {
         let (scope, n) = self.scope_of(name);
         if !n.is_empty() && self.vars(scope).borrow().contains_key(n) {
             let d = self.vars(scope).borrow();

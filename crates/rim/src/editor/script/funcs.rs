@@ -13,7 +13,7 @@ use piece_tree::{Regex, Text};
 use super::{
     Res, Value,
     expr::{self, skipwhite},
-    value::{DI_LOCK, Dict, DictItem, DictMap, Enc, Item, List, Lock, value_check_lock, var_check_fixed, var_check_ro},
+    value::{Blob, DI_LOCK, Dict, DictItem, DictMap, Enc, Item, List, Lock, value_check_lock, var_check_fixed, var_check_ro},
 };
 use crate::editor::{Editor, graphemes};
 
@@ -32,6 +32,23 @@ const fn func(name: &'static str, min: usize, max: usize, run: F) -> Func {
 
 const FUNCS: &[Func] = &[
     func("abs", 1, 1, f_abs),
+    func("and", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x & y)),
+    func("or", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x | y)),
+    func("xor", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x ^ y)),
+    func("invert", 1, 1, super::morefuncs::f_invert),
+    func("sha256", 1, 1, super::morefuncs::f_sha256),
+    func("getfsize", 1, 1, super::morefuncs::f_getfsize),
+    func("str2list", 1, 1, super::morefuncs::f_str2list),
+    func("list2str", 1, 2, super::morefuncs::f_list2str),
+    func("slice", 2, 3, super::morefuncs::f_slice),
+    func("readfile", 1, 3, super::morefuncs::f_readfile),
+    func("json_encode", 1, 1, super::mpjson::f_json_encode),
+    func("json_decode", 1, 1, super::mpjson::f_json_decode),
+    func("msgpackdump", 1, 2, super::mpjson::f_msgpackdump),
+    func("msgpackparse", 1, 1, super::mpjson::f_msgpackparse),
+    func("id", 1, 1, super::morefuncs::f_id),
+    func("system", 1, 2, |e, a| super::morefuncs::f_system(e, a, false)),
+    func("systemlist", 1, 3, |e, a| super::morefuncs::f_system(e, a, true)),
     func("add", 2, 2, f_add),
     func("atan", 1, 1, |e, a| float_op(e, a, f64::atan)),
     func("atan2", 2, 2, f_atan2),
@@ -57,8 +74,8 @@ const FUNCS: &[Func] = &[
     func("float2nr", 1, 1, f_float2nr),
     func("fnamemodify", 2, 2, f_fnamemodify),
     func("glob", 1, 4, f_glob),
-    func("getcwd", 0, 2, |_, _| Value::Str(std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().into())),
-    func("argc", 0, 1, |e, _| int(e.arglist_len() as i64)),
+    func("getcwd", 0, 2, f_getcwd),
+    func("argc", 0, 1, f_argc),
     func("argidx", 0, 0, |e, _| int(e.win.arg_idx as i64)),
     func("argv", 0, 2, f_argv),
     func("filereadable", 1, 1, f_filereadable),
@@ -115,6 +132,11 @@ const FUNCS: &[Func] = &[
     func("matchlist", 2, 4, f_matchlist),
     func("matchstr", 2, 4, f_matchstr),
     func("matchstrpos", 2, 4, f_matchstrpos),
+    func("reduce", 2, 3, f_reduce),
+    func("delete", 1, 2, f_delete),
+    func("blob2list", 1, 1, f_blob2list),
+    func("list2blob", 1, 1, f_list2blob),
+    func("readblob", 1, 3, f_readblob),
     func("map", 2, 2, |e, a| filter_map(e, a, FilterMap::Map)),
     func("mapnew", 2, 2, |e, a| filter_map(e, a, FilterMap::Mapnew)),
     func("max", 1, 1, |e, a| max_min(e, &a[0], true)),
@@ -247,6 +269,7 @@ impl Editor {
             Value::Func(_) | Value::Partial(_) => self.error_none("E703: Using a Funcref as a Number"),
             Value::List(_) => self.error_none("E745: Using a List as a Number"),
             Value::Dict(_) => self.error_none("E728: Using a Dictionary as a Number"),
+            Value::Blob(_) => self.error_none("E974: Using a Blob as a Number"),
         }
     }
 
@@ -261,6 +284,7 @@ impl Editor {
             Value::Func(_) | Value::Partial(_) => self.error_none("E729: Using a Funcref as a String"),
             Value::List(_) => self.error_none("E730: Using a List as a String"),
             Value::Dict(_) => self.error_none("E731: Using a Dictionary as a String"),
+            Value::Blob(_) => self.error_none("E976: Using a Blob as a String"),
             v => Some(v.text()),
         }
     }
@@ -371,6 +395,11 @@ fn var_item_copy(v: &Value, deep: bool, memo: &mut Memo, depth: usize) -> Option
                 c.borrow_mut().map = out.into_iter().map(|(k, v)| (k, DictItem::new(v))).collect();
             }
             copy
+        }
+        // `tv_blob_copy`: a NULL Blob stays NULL.
+        Value::Blob(b) => {
+            let b = b.borrow();
+            if b.null { Value::null_blob() } else { Value::blob(b.bytes.clone()) }
         }
         v => v.clone(),
     })
@@ -604,6 +633,7 @@ fn f_empty(_e: &mut Editor, a: &[Value]) -> Value {
         Value::Float(f) => *f == 0.0,
         Value::List(l) => l.borrow().is_empty(),
         Value::Dict(d) => d.borrow().is_empty(),
+        Value::Blob(b) => b.borrow().bytes.is_empty(),
         Value::Bool(b) => !*b,
         Value::None => true,
         Value::Func(_) | Value::Partial(_) => false,
@@ -615,6 +645,7 @@ fn f_len(e: &mut Editor, a: &[Value]) -> Value {
         Value::Str(_) | Value::Int(_) => int(e.tv_str(&a[0]).len() as i64),
         Value::List(l) => int(l.borrow().len() as i64),
         Value::Dict(d) => int(d.borrow().len() as i64),
+        Value::Blob(b) => int(b.borrow().bytes.len() as i64),
         _ => {
             e.error("E701: Invalid type for len()");
             int(0)
@@ -628,6 +659,11 @@ fn list_locked(e: &mut Editor, l: &List, what: &str) -> bool {
 }
 
 /// `value_check_lock` of a Dictionary argument.
+fn blob_locked(e: &mut Editor, b: &Blob, what: &str) -> bool {
+    value_check_lock(b.borrow().lock, Some(what)).map(|m| e.error(m)).is_some()
+}
+
+/// `value_check_lock` Dictionary argument.
 fn dict_locked(e: &mut Editor, d: &Dict, what: &str) -> bool {
     value_check_lock(d.borrow().lock, Some(what)).map(|m| e.error(m)).is_some()
 }
@@ -668,7 +704,7 @@ fn f_islocked(e: &mut Editor, a: &[Value]) -> Value {
             let b = dict.borrow();
             int(i64::from(b.map[&**key].tv.is_locked(b.map[&**key].lock)))
         }
-        Place::VarTv => int(-1),
+        Place::VarTv | Place::Blob { .. } => int(-1),
     }
 }
 
@@ -679,6 +715,16 @@ fn f_add(e: &mut Editor, a: &[Value]) -> Value {
         }
         l.borrow_mut().push(a[1].clone());
         return a[0].clone();
+    }
+    if let Value::Blob(b) = &a[0] {
+        if !b.borrow().null
+            && !blob_locked(e, b, "add() argument")
+            && let Some(n) = e.nr_chk(&a[1])
+        {
+            b.borrow_mut().bytes.push(n as u8);
+            return a[0].clone();
+        }
+        return int(1);
     }
     e.error("E897: List or Blob required");
     int(1)
@@ -712,6 +758,7 @@ fn items_of(e: &mut Editor, v: &Value) -> Value {
     match v {
         Value::Str(s) => Value::list(graphemes::iter(s).enumerate().map(|(i, c)| Value::list(vec![int(i as i64), Value::Str(c.into())])).collect()),
         Value::List(l) => Value::list(l.borrow().iter().enumerate().map(|(i, x)| Value::list(vec![int(i as i64), x.clone()])).collect()),
+        Value::Blob(b) => Value::list(b.borrow().bytes.iter().enumerate().map(|(i, x)| Value::list(vec![int(i as i64), int(i64::from(*x))])).collect()),
         _ => {
             e.error("E1225: List, Dictionary, Blob or String required for argument 1");
             int(0)
@@ -731,6 +778,18 @@ fn f_has_key(e: &mut Editor, a: &[Value]) -> Value {
 fn f_get(e: &mut Editor, a: &[Value]) -> Value {
     let mut tv: Option<Value> = None;
     match &a[0] {
+        Value::Blob(b) => {
+            if let Some(i) = e.nr_chk(&a[1]) {
+                let (i, len) = (i64::from(i as i32), b.borrow().bytes.len() as i64);
+                let idx = if i < 0 { len + i } else { i };
+                if (0..len).contains(&idx) {
+                    return int(i64::from(b.borrow().bytes[idx as usize]));
+                }
+                // Out of range: -1 without a default.
+                return a.get(2).cloned().unwrap_or(int(-1));
+            }
+            return a.get(2).cloned().unwrap_or(int(0));
+        }
         Value::List(l) => {
             if let Some(i) = e.nr_chk(&a[1]) {
                 tv = list_find(l.borrow().len(), i).map(|k| l.borrow()[k].clone());
@@ -780,6 +839,26 @@ fn f_get(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 fn f_index(e: &mut Editor, a: &[Value]) -> Value {
+    if let Value::Blob(b) = &a[0] {
+        let mut start = 0;
+        if let Some(s) = a.get(2) {
+            let Some(n) = e.nr_chk(s) else { return int(-1) };
+            start = i64::from(n as i32);
+        }
+        if b.borrow().null {
+            return int(-1);
+        }
+        let bytes = b.borrow().bytes.clone();
+        if start < 0 {
+            start = (bytes.len() as i64 + start).max(0);
+        }
+        for (i, byte) in bytes.iter().enumerate().skip(start as usize) {
+            if e.tv_equal(&int(i64::from(*byte)), &a[1], false) {
+                return int(i as i64);
+            }
+        }
+        return int(-1);
+    }
     let Value::List(l) = &a[0] else {
         e.error("E897: List or Blob required");
         return int(-1);
@@ -806,6 +885,31 @@ fn f_index(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 fn f_insert(e: &mut Editor, a: &[Value]) -> Value {
+    if let Value::Blob(b) = &a[0] {
+        if b.borrow().null || blob_locked(e, b, "insert() argument") {
+            return int(0);
+        }
+        let mut before = 0;
+        let len = b.borrow().bytes.len() as i64;
+        if let Some(arg) = a.get(2) {
+            let Some(n) = e.nr_chk(arg) else { return int(0) };
+            before = i64::from(n as i32);
+            if before < 0 || before > len {
+                let m = e.tv_str(arg);
+                e.error(format!("E475: Invalid argument: {m}"));
+                return int(0);
+            }
+        }
+        let Some(n) = e.nr_chk(&a[1]) else { return int(0) };
+        let val = i64::from(n as i32);
+        if !(0..=255).contains(&val) {
+            let m = e.tv_str(&a[1]);
+            e.error(format!("E475: Invalid argument: {m}"));
+            return int(0);
+        }
+        b.borrow_mut().bytes.insert(before as usize, val as u8);
+        return a[0].clone();
+    }
     let Value::List(l) = &a[0] else {
         e.error("E899: Argument of insert() must be a List or Blob");
         return int(0);
@@ -889,6 +993,32 @@ fn f_remove(e: &mut Editor, a: &[Value]) -> Value {
             let removed: Vec<Value> = l.borrow_mut().drain(item..=item2);
             e.list_changed(l, item, removed.len(), false);
             Value::list(removed)
+        }
+        Value::Blob(b) => {
+            if !b.borrow().null && blob_locked(e, b, "remove() argument") {
+                return int(0);
+            }
+            let Some(mut idx) = e.nr_chk(&a[1]) else { return int(0) };
+            let len = b.borrow().bytes.len() as i64;
+            if idx < 0 {
+                idx += len;
+            }
+            if idx < 0 || idx >= len {
+                e.error(format!("E979: Blob index out of range: {idx}"));
+                return int(0);
+            }
+            let Some(end) = a.get(2) else {
+                return int(i64::from(b.borrow_mut().bytes.remove(idx as usize)));
+            };
+            let Some(mut end) = e.nr_chk(end) else { return int(0) };
+            if end < 0 {
+                end += len;
+            }
+            if end >= len || idx > end {
+                e.error(format!("E979: Blob index out of range: {end}"));
+                return int(0);
+            }
+            Value::blob(b.borrow_mut().bytes.drain(idx as usize..=end as usize).collect())
         }
         _ => {
             e.error("E896: Argument of remove() must be a List, Dictionary or Blob");
@@ -1111,6 +1241,15 @@ fn f_repeat(e: &mut Editor, a: &[Value]) -> Value {
         }
         return Value::list(out);
     }
+    if let Value::Blob(b) = &a[0] {
+        let src = b.borrow();
+        // shortcut: a length that overflows an `int` gives an empty Blob (Neovim writes out of bounds), when it matters.
+        let len = i32::try_from((src.bytes.len() as i64).wrapping_mul(n.max(0))).unwrap_or(0);
+        if src.null || n <= 0 || len <= 0 {
+            return Value::blob(Vec::new());
+        }
+        return Value::blob(src.bytes.repeat(n as usize));
+    }
     // `n <= 0` returns before the argument is read as a String.
     if n <= 0 {
         return Value::Str(String::new().into());
@@ -1138,6 +1277,10 @@ fn f_reverse(e: &mut Editor, a: &[Value]) -> Value {
             let len = l.borrow().len();
             let perm: Vec<usize> = (0..len).rev().collect();
             e.list_permuted(l, &perm);
+            a[0].clone()
+        }
+        Value::Blob(b) => {
+            b.borrow_mut().bytes.reverse();
             a[0].clone()
         }
         _ => {
@@ -1991,6 +2134,7 @@ pub(super) fn check_str_or_nr(e: &mut Editor, v: &Value) -> bool {
         Value::Func(_) | Value::Partial(_) => "E703: Expected a Number or a String, Funcref found",
         Value::List(_) => "E745: Expected a Number or a String, List found",
         Value::Dict(_) => "E728: Expected a Number or a String, Dictionary found",
+        Value::Blob(_) => "E974: Expected a Number or a String, Blob found",
         Value::Bool(_) => "E5299: Expected a Number or a String, Boolean found",
         Value::None => "E5300: Expected a Number or a String",
     };
@@ -2149,9 +2293,12 @@ fn buf_win_common(e: &mut Editor, a: &[Value], get_nr: bool) -> Value {
 /// other one is expanded as a file name (`ExpandOne`): `~`, `$VAR`, wildcards, `{a,b}`, `` `cmd` ``; a name that is not found
 /// is kept. With a non-zero second argument 'wildignore' and 'suffixes' do nothing.
 fn f_expand(e: &mut Editor, a: &[Value]) -> Value {
-    let mut list = false;
-    if a.len() > 2 && e.nr_chk(&a[2]).is_some_and(|n| n != 0) {
-        list = true;
+    let (mut list, mut error) = (false, false);
+    if a.len() > 2 {
+        match e.nr_chk(&a[2]) {
+            Some(n) => list = n != 0,
+            None => error = true,
+        }
     }
     let s = e.tv_str(&a[0]);
     let found: Vec<String> = if s.starts_with(['%', '#', '<']) {
@@ -2167,6 +2314,10 @@ fn f_expand(e: &mut Editor, a: &[Value]) -> Value {
             },
             None => false,
         };
+        // An error of the third argument stops the expansion too (the same `error` flag).
+        if error {
+            return Value::Str(String::new().into());
+        }
         e.expand_files_list(&s, keep_all, true)
     };
     if list { Value::list(found.into_iter().map(|t| Value::Str(t.into())).collect()) } else if s.starts_with(['%', '#', '<']) { Value::Str(found.into_iter().next().unwrap_or_default().into()) } else { Value::Str(found.join("\n").into()) }
@@ -2175,17 +2326,22 @@ fn f_expand(e: &mut Editor, a: &[Value]) -> Value {
 /// `argv([idx])`: the list of names, or the name at `idx` (empty when there is none).
 fn f_argv(e: &mut Editor, a: &[Value]) -> Value {
     let names = e.arg_names();
-    match a.first() {
-        None => Value::list(names.into_iter().map(|n| Value::Str(n.into())).collect()),
-        Some(v) => {
-            let i = e.nr(v);
-            // -1 is the whole list.
-            if i == -1 {
-                return Value::list(names.into_iter().map(|n| Value::Str(n.into())).collect());
-            }
-            Value::Str(usize::try_from(i).ok().and_then(|i| names.get(i).cloned()).unwrap_or_default().into())
-        }
+    let list = |names: Vec<String>| Value::list(names.into_iter().map(|n| Value::Str(n.into())).collect());
+    let Some(v) = a.first() else { return list(names) };
+    // The list of the window in the second argument: the same one for all, none for a window that is not there.
+    let has_list = match a.get(1) {
+        None | Some(Value::Int(-1)) => true,
+        Some(w) => find_win_by_nr_or_id(e, w).is_some(),
+    };
+    // `(int)tv_get_number_chk(.., NULL)`: -1 after an error.
+    let i = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
+    if has_list && i >= 0 {
+        return Value::Str(names.get(i as usize).cloned().unwrap_or_default().into());
     }
+    if i == -1 {
+        return list(if has_list { names } else { Vec::new() });
+    }
+    Value::Str(String::new().into())
 }
 
 fn f_filereadable(e: &mut Editor, a: &[Value]) -> Value {
@@ -2196,55 +2352,115 @@ fn f_filereadable(e: &mut Editor, a: &[Value]) -> Value {
 
 /// The text of an OS error as `os_strerror` gives it.
 fn os_strerror(err: &std::io::Error) -> String {
+    use std::io::ErrorKind as K;
+    // libuv's `uv_strerror` texts, for the errors a file name can give.
+    let known = match err.kind() {
+        K::NotFound => "no such file or directory",
+        K::PermissionDenied => "permission denied",
+        K::AlreadyExists => "file already exists",
+        K::NotADirectory => "not a directory",
+        K::IsADirectory => "illegal operation on a directory",
+        K::DirectoryNotEmpty => "directory not empty",
+        K::ReadOnlyFilesystem => "read-only file system",
+        K::StorageFull => "no space left on device",
+        _ => "",
+    };
+    if !known.is_empty() {
+        return known.to_string();
+    }
     let s = err.to_string();
     s.split(" (os error").next().unwrap_or(&s).to_string()
 }
 
-/// `mkdir({name} [, {flags} [, {prot}]])`: 1 when the directory was made; `p` makes the parents too.
-// shortcut: no `D` and `R` (deleted when the function ends), no protection mode, when `:defer` and `fs` take them
+/// `mkdir({name} [, {flags} [, {prot}]])`: 1 when the directory was made; `p` makes the parents too, `D` and `R` delete what was
+/// made when the function ends (`R` with what is in it).
 fn f_mkdir(e: &mut Editor, a: &[Value]) -> Value {
+    use std::os::unix::fs::DirBuilderExt;
     let dir = e.tv_str(&a[0]);
     if dir.is_empty() {
         return int(0);
     }
     let dir = if dir.len() > 1 { dir.trim_end_matches('/').to_string() } else { dir };
-    let flags = a.get(1).map(|v| e.tv_str(v)).unwrap_or_default();
-    let r = if flags.contains('p') { std::fs::create_dir_all(&dir) } else { std::fs::create_dir(&dir) };
-    match r {
-        Ok(()) => int(1),
-        // `p` ends with the directory existing: nothing to say.
-        Err(err) if flags.contains('p') && std::path::Path::new(&dir).is_dir() => {
-            let _ = err;
-            int(1)
+    let mut prot = 0o755i64;
+    let (mut defer, mut defer_recurse, mut recurse) = (false, false, false);
+    let mut created: Option<String> = None;
+    let mut done = false;
+    let full = |path: &str| std::path::absolute(path).map_or(path.to_string(), |p| p.to_string_lossy().into_owned());
+    if let Some(flags) = a.get(1) {
+        if let Some(p) = a.get(2) {
+            match e.nr_chk(p) {
+                Some(n) if i64::from(n as i32) != -1 => prot = i64::from(n as i32),
+                _ => return int(0),
+            }
         }
-        Err(err) => {
-            e.error(format!("E739: Cannot create directory: {dir}: {}", os_strerror(&err)));
-            int(0)
+        let flags = e.tv_str(flags);
+        defer = flags.contains('D');
+        defer_recurse = flags.contains('R');
+        recurse = flags.contains('p');
+        // `can_add_defer`
+        if (defer || defer_recurse) && e.scripts.calls.is_empty() {
+            e.error("E193: defer not inside a function");
+            return int(0);
         }
     }
+    let make = |path: &str| std::fs::DirBuilder::new().mode(prot as u32).create(path);
+    if recurse {
+        // `os_mkdir_recurse`: the missing directories from the outermost one in; the first one made is the one to delete.
+        let mut missing = Vec::new();
+        let mut cur = std::path::PathBuf::from(&dir);
+        while !cur.is_dir() {
+            missing.push(cur.to_string_lossy().into_owned());
+            match cur.parent() {
+                Some(up) if !up.as_os_str().is_empty() => cur = up.to_path_buf(),
+                _ => break,
+            }
+        }
+        for path in missing.iter().rev() {
+            if let Err(err) = make(path) {
+                e.error(format!("E739: Cannot create directory {path}: {}", os_strerror(&err)));
+                return int(0);
+            }
+            created.get_or_insert_with(|| full(path));
+        }
+        done = true;
+    }
+    if !done && let Err(err) = make(&dir) {
+        e.error(format!("E739: Cannot create directory {dir}: {}", os_strerror(&err)));
+        return int(0);
+    }
+    // `D` and `R`: what was made goes when the function ends (a `p` that found the directory there deletes that one).
+    if defer || defer_recurse {
+        let target = created.unwrap_or_else(|| full(&dir));
+        let flag = Value::Str(if defer_recurse { "rf" } else { "d" }.into());
+        e.scripts.calls.last_mut().expect("a call").defers.push(("delete".to_string(), vec![Value::Str(target.into()), flag]));
+    }
+    int(1)
 }
 
-/// `writefile({list}, {fname} [, {flags}])`: 0 when it worked, -1 when not. Flags `b` (no line break after the last line), `a`
-/// (append), `s` and `S` (fsync, no-op), `p` (parents).
-// shortcut: a Blob and the flag `D` are not taken, when Blobs exist
+/// `writefile({list} | {blob}, {fname} [, {flags}])`: 0 when it worked, -1 when not. Flags `b` (no line break after the last line), `a`
+/// (append), `D` (delete the file when the function ends), `s` and `S` (fsync, no-op), `p` (parents).
 fn f_writefile(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::List(l) = &a[0] else {
-        e.error("E475: Invalid argument: writefile() first argument must be a List or a Blob");
-        return int(-1);
+    let (items, blob) = match &a[0] {
+        Value::List(l) => (l.borrow().to_vec(), None),
+        Value::Blob(b) => (Vec::new(), Some(b.borrow().bytes.clone())),
+        _ => {
+            e.error("E475: Invalid argument: writefile() first argument must be a List or a Blob");
+            return int(-1);
+        }
     };
-    let items = l.borrow().to_vec();
     for it in &items {
         if !check_str_or_nr(e, it) {
             return int(-1);
         }
     }
-    let (mut binary, mut append, mut mkdir_p) = (false, false, false);
+    let (mut binary, mut append, mut mkdir_p, mut defer) = (false, false, false, false);
     if let Some(f) = a.get(2) {
         let Some(flags) = e.str_chk(f) else { return int(-1) };
         for (i, c) in flags.char_indices() {
             match c {
                 'b' => binary = true,
                 'a' => append = true,
+                'D' => defer = true,
                 's' | 'S' => {}
                 'p' => mkdir_p = true,
                 _ => {
@@ -2255,6 +2471,11 @@ fn f_writefile(e: &mut Editor, a: &[Value]) -> Value {
         }
     }
     let Some(fname) = e.str_chk(&a[1]) else { return int(-1) };
+    // `can_add_defer`
+    if defer && e.scripts.calls.is_empty() {
+        e.error("E193: defer not inside a function");
+        return int(-1);
+    }
     if fname.is_empty() {
         e.error("E482: Can't open file with an empty name");
         return int(-1);
@@ -2270,14 +2491,223 @@ fn f_writefile(e: &mut Editor, a: &[Value]) -> Value {
             text.push('\n');
         }
     }
+    let text = blob.unwrap_or_else(|| text.into_bytes());
     let file = std::fs::OpenOptions::new().write(true).create(true).append(append).truncate(!append).open(&fname);
-    match file.and_then(|mut f| std::io::Write::write_all(&mut f, text.as_bytes())) {
+    if defer && file.is_ok() {
+        // `FullName_save(fname, false)`: the absolute name, without resolving links.
+        let full = std::path::absolute(&fname).map_or(fname.clone(), |p| p.to_string_lossy().into_owned());
+        e.scripts.calls.last_mut().expect("a call").defers.push(("delete".to_string(), vec![Value::Str(full.into())]));
+    }
+    match file.and_then(|mut f| std::io::Write::write_all(&mut f, &text)) {
         Ok(()) => int(0),
         Err(err) => {
             e.error(format!("E482: Can't open file {fname} for writing: {}", os_strerror(&err)));
             int(-1)
         }
     }
+}
+
+/// `delete({fname} [, {flags}])`: 0 when it worked, -1 when not. No flag is a file (or a link), `d` an empty directory, `rf` a directory
+/// and everything in it (links are removed, not followed).
+fn f_delete(e: &mut Editor, a: &[Value]) -> Value {
+    let name = e.tv_str(&a[0]);
+    if name.is_empty() {
+        e.error("E474: Invalid argument");
+        return int(-1);
+    }
+    let flags = a.get(1).map(|f| e.tv_str(f)).unwrap_or_default();
+    fn recursive(name: &str) -> i64 {
+        let real_dir = std::fs::symlink_metadata(name).is_ok_and(|m| m.is_dir());
+        if !real_dir {
+            return if std::fs::remove_file(name).is_ok() { 0 } else { -1 };
+        }
+        let mut result = 0;
+        match std::fs::read_dir(name) {
+            Ok(entries) => {
+                for entry in entries.flatten() {
+                    if recursive(&entry.path().to_string_lossy()) != 0 {
+                        // The failure is remembered and the other entries go too.
+                        result = -1;
+                    }
+                }
+                if std::fs::remove_dir(name).is_err() {
+                    result = -1;
+                }
+            }
+            Err(_) => result = -1,
+        }
+        result
+    }
+    match flags.as_str() {
+        "" => int(if std::fs::remove_file(&name).is_ok() { 0 } else { -1 }),
+        "d" => int(if std::fs::remove_dir(&name).is_ok() { 0 } else { -1 }),
+        "rf" => int(recursive(&name)),
+        _ => {
+            e.error(format!("E15: Invalid expression: \"{flags}\""));
+            int(-1)
+        }
+    }
+}
+
+/// `f_reduce`: `reduce({list} | {blob} | {string}, {func} [, {initial}])` (`reduce_list`, `reduce_string`, `reduce_blob`).
+fn f_reduce(e: &mut Editor, a: &[Value]) -> Value {
+    if !matches!(a[0], Value::Str(_) | Value::List(_) | Value::Blob(_)) {
+        e.error("E1098: String, List or Blob required");
+        return int(0);
+    }
+    let name = match &a[1] {
+        Value::Func(n) => n.to_string(),
+        Value::Partial(p) => p.name.to_string(),
+        v => e.tv_str(v),
+    };
+    if name.is_empty() {
+        e.error("E1132: Missing function argument");
+        return int(0);
+    }
+    let called = e.scripts.called_emsg;
+    let what = match &a[0] {
+        Value::List(_) => "List",
+        Value::Blob(_) => "Blob",
+        _ => "String",
+    };
+    // The items to go through, and the value to start with.
+    let items: Vec<Value> = match &a[0] {
+        Value::List(l) => l.borrow().to_vec(),
+        Value::Blob(b) => b.borrow().bytes.iter().map(|&x| int(i64::from(x))).collect(),
+        v => graphemes::iter(&e.tv_str(v)).map(|g| Value::Str(g.into())).collect(),
+    };
+    let mut acc;
+    let mut rest = items.as_slice();
+    match a.get(2) {
+        None => {
+            let Some((first, tail)) = rest.split_first() else {
+                e.error(format!("E998: Reduce of an empty {what} with no initial value"));
+                return int(0);
+            };
+            acc = first.clone();
+            rest = tail;
+        }
+        Some(init) => {
+            if matches!(a[0], Value::Str(_)) && !matches!(init, Value::Str(_)) {
+                e.error("E1174: String required for argument 3");
+                return int(0);
+            }
+            if matches!(a[0], Value::Blob(_)) && !matches!(init, Value::Int(_)) {
+                e.error("E1210: Number required for argument 3");
+                return int(0);
+            }
+            acc = init.clone();
+        }
+    }
+    // The List cannot change while the function runs.
+    let locked = if let Value::List(l) = &a[0] {
+        let prev = l.borrow().lock;
+        l.borrow_mut().lock = Lock::Fixed;
+        Some((l, prev))
+    } else {
+        None
+    };
+    for item in rest {
+        match e.call_value(&a[1], vec![acc.clone(), item.clone()], None) {
+            Ok(v) => acc = v,
+            Err(m) => {
+                e.error(m);
+                // The accumulator is not what it was: C leaves `rettv` cleared.
+                acc = int(0);
+                break;
+            }
+        }
+        if e.scripts.called_emsg != called {
+            break;
+        }
+    }
+    if let Some((l, prev)) = locked {
+        l.borrow_mut().lock = prev;
+    }
+    acc
+}
+
+/// `blob2list({blob})`: the bytes as Numbers.
+fn f_blob2list(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Blob(b) = &a[0] else {
+        e.check_arg(false, "E1238: Blob", 0);
+        return Value::list(Vec::new());
+    };
+    Value::list(b.borrow().bytes.iter().map(|&x| int(i64::from(x))).collect())
+}
+
+/// `list2blob({list})`: an item that is not a byte gives an empty Blob.
+fn f_list2blob(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::List(l) = &a[0] else {
+        e.check_arg(false, "E1211: List", 0);
+        return Value::blob(Vec::new());
+    };
+    let mut bytes = Vec::new();
+    for x in l.borrow().to_vec() {
+        match e.nr_chk(&x) {
+            Some(n) if (0..=255).contains(&n) => bytes.push(n as u8),
+            Some(_) => {
+                // `PRIX64` ends up as the literal "llX" in Neovim's message.
+                e.error("E1239: Invalid value for blob: 0xllX");
+                return Value::blob(Vec::new());
+            }
+            None => return Value::blob(Vec::new()),
+        }
+    }
+    Value::blob(bytes)
+}
+
+/// `readblob({fname} [, {offset} [, {size}]])` (`read_file_or_blob`, `read_blob`).
+fn f_readblob(e: &mut Editor, a: &[Value]) -> Value {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut offset = 0i64;
+    let mut size = -1i64;
+    if let Some(o) = a.get(1) {
+        offset = e.nr(o);
+        if let Some(s) = a.get(2) {
+            size = e.nr(s);
+        }
+    }
+    let fname = e.tv_str(&a[0]);
+    if std::path::Path::new(&fname).is_dir() {
+        e.error(format!("E17: \"{fname}\" is a directory"));
+        return Value::blob(Vec::new());
+    }
+    let file = if fname.is_empty() { None } else { std::fs::File::open(&fname).ok() };
+    let Some(mut file) = file else {
+        e.error(format!("E484: Can't open file {}", if fname.is_empty() { "<empty>" } else { &fname }));
+        return Value::blob(Vec::new());
+    };
+    let Ok(file_size) = file.metadata().map(|m| m.len() as i64) else {
+        e.error(format!("E485: Can't read file {fname}"));
+        return Value::blob(Vec::new());
+    };
+    let whence = if offset >= 0 {
+        // The size defaults to the whole file and is limited to the end of it.
+        if size == -1 || size > file_size - offset {
+            size = file_size - offset;
+        }
+        SeekFrom::Start(offset as u64)
+    } else {
+        // The offset does not go before the start of the file.
+        offset = offset.max(-file_size);
+        if size == -1 || size > -offset {
+            size = -offset;
+        }
+        SeekFrom::End(offset)
+    };
+    if size <= 0 {
+        return Value::blob(Vec::new());
+    }
+    if offset != 0 && file.seek(whence).is_err() {
+        return Value::blob(Vec::new());
+    }
+    let mut bytes = vec![0u8; size as usize];
+    if file.read_exact(&mut bytes).is_err() {
+        e.error(format!("E485: Can't read file {fname}"));
+        return Value::blob(Vec::new());
+    }
+    Value::blob(bytes)
 }
 
 /// `glob({expr} [, {nosuf} [, {list} [, {alllinks}]]])`: the files that exist and match.
@@ -2397,7 +2827,8 @@ fn filter_map_one(e: &mut Editor, item: &Value, expr: &Value, kind: FilterMap) -
         if kind == FilterMap::Filter {
             // filter(): when expr is zero the item goes.
             let n = e.nr_chk(&new)?;
-            return Some((Value::None, n == 0));
+            // The type of the result stays for `filter()` of a Blob.
+            return Some((new, n == 0));
         }
         Some((new, false))
     })();
@@ -2414,7 +2845,7 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
     };
     // map(), filter() and foreach() return the first argument, also on failure.
     let ret = if kind != FilterMap::Mapnew && !matches!(a[0], Value::Str(_)) { a[0].clone() } else { int(0) };
-    if !matches!(a[0], Value::List(_) | Value::Dict(_) | Value::Str(_)) {
+    if !matches!(a[0], Value::List(_) | Value::Dict(_) | Value::Str(_) | Value::Blob(_)) {
         e.error(format!("E1250: Argument of {func_name} must be a List, String, Dictionary or Blob"));
         return ret;
     }
@@ -2472,6 +2903,53 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
             }
             d.borrow_mut().lock = prev_lock;
             if kind == FilterMap::Mapnew { Value::dict(out) } else { ret }
+        }
+        Value::Blob(b) => {
+            // `filter_map_blob`: a NULL Blob, or a locked one for `filter()`, is left alone.
+            let blocked = b.borrow().null || (kind == FilterMap::Filter && blob_locked(e, b, &what));
+            let target = if kind == FilterMap::Mapnew && !blocked { Value::blob(b.borrow().bytes.clone()) } else { Value::Blob(b.clone()) };
+            let Value::Blob(target_b) = &target else { unreachable!("a Blob") };
+            let prev_lock = b.borrow().lock;
+            if !blocked && prev_lock == Lock::Unlocked {
+                b.borrow_mut().lock = Lock::Locked;
+            }
+            let (mut i, mut idx) = (0usize, 0i64);
+            while !blocked && i < b.borrow().bytes.len() {
+                let val = i64::from(b.borrow().bytes[i]);
+                e.vim_vars.borrow_mut().insert("key".into(), int(idx));
+                let r = filter_map_one(e, &int(val), expr, kind);
+                e.vim_vars.borrow_mut().remove("key");
+                let Some((new, rem)) = r else { break };
+                if e.scripts.did_emsg {
+                    break;
+                }
+                if kind != FilterMap::Foreach {
+                    let n = match new {
+                        Value::Int(n) => n,
+                        Value::Bool(v) => i64::from(v),
+                        _ => {
+                            e.error("E978: Invalid operation for Blob");
+                            break;
+                        }
+                    };
+                    if kind != FilterMap::Filter {
+                        if n != val {
+                            target_b.borrow_mut().bytes[i] = n as u8;
+                        }
+                    } else if rem {
+                        b.borrow_mut().bytes.remove(i);
+                        i = i.wrapping_sub(1);
+                    }
+                }
+                i = i.wrapping_add(1);
+                idx += 1;
+            }
+            b.borrow_mut().lock = prev_lock;
+            match kind {
+                FilterMap::Mapnew if blocked => Value::null_blob(),
+                FilterMap::Mapnew => target,
+                _ => ret,
+            }
         }
         Value::List(l) => {
             let mut out = Vec::new();
@@ -2962,7 +3440,7 @@ fn f_foldtextresult(e: &mut Editor, a: &[Value]) -> Value {
     let lnum = tv_get_lnum(e, &a[0]).max(0);
     e.fold_checkupdate();
     let info = e.fold_info(lnum);
-    let r = if info.lines > 0 { e.get_foldtext(lnum, lnum + info.lines - 1, info.level) } else { String::new() };
+    let r = if info.lines > 0 { e.get_foldtext(lnum, lnum + info.lines - 1, info.level).joined() } else { String::new() };
     e.in_foldtextresult = false;
     Value::Str(r.into())
 }
@@ -2976,7 +3454,13 @@ fn f_winline(e: &mut Editor, _: &[Value]) -> Value {
 /// `mode()`: the mode the editor is in; with a non-zero argument the full name (`niI` for the one command of `Ctrl+O`).
 fn f_mode(e: &mut Editor, a: &[Value]) -> Value {
     use crate::editor::{Mode, VKind};
-    let full = a.first().is_some_and(|v| e.nr(v) != 0);
+    // `non_zero_arg`: a non-zero Number, `v:true` or a non-empty String; nothing else is an error.
+    let full = a.first().is_some_and(|v| match v {
+        Value::Int(n) => *n != 0,
+        Value::Bool(b) => *b,
+        Value::Str(s) => !s.is_empty(),
+        _ => false,
+    });
     let s = match &e.mode {
         Mode::Normal if e.insert_one.is_some() => if full { "niI" } else { "n" },
         Mode::Normal => "n",
@@ -3041,11 +3525,61 @@ fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Option<usize> {
     if nr >= crate::editor::FIRST_WIN_ID as i64 {
         return win_id(e, nr);
     }
+    find_win_by_nr(e, v)
+}
+
+/// `find_win_by_nr` in the current tab: a window number (0 is the current window) or, from `FIRST_WIN_ID`, a window id.
+fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
     let nr = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
     match nr {
         ..0 => None,
         0 => Some(e.win.id),
+        n if n >= crate::editor::FIRST_WIN_ID as i64 => e.window_ids().into_iter().find(|&id| id as i64 == n),
         n => e.window_ids().get(n as usize - 1).copied(),
+    }
+}
+
+/// `getcwd([{win} [, {tab}]])` (`f_getcwd`): rim has one tab, one directory for every window (no `:lcd`/`:tcd`) and so the
+/// arguments only decide what is an error.
+fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
+    let empty = || Value::Str(String::new().into());
+    // [window, tab]: `-1` skips a scope, 0 is the current one.
+    let mut scope_number = [0i64; 2];
+    for (i, v) in a.iter().enumerate() {
+        let Value::Int(n) = v else {
+            e.error("E474: Invalid argument");
+            return empty();
+        };
+        scope_number[i] = i64::from(*n as i32);
+        if scope_number[i] < -1 {
+            e.error("E474: Invalid argument");
+            return empty();
+        }
+    }
+    // The tab page by number: there is the first one only.
+    if scope_number[1] > 0 && scope_number[1] != 1 {
+        e.error("E5000: Cannot find tab number.");
+        return empty();
+    }
+    if scope_number[0] >= 0 {
+        if scope_number[1] < 0 {
+            e.error("E5001: Higher scope cannot be -1 if lower scope is >= 0.");
+            return empty();
+        }
+        if scope_number[0] > 0 && find_win_by_nr(e, &a[0]).is_none() {
+            e.error("E5002: Cannot find window number.");
+            return empty();
+        }
+    }
+    Value::Str(std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().into())
+}
+
+/// `argc([{winid}])` (`f_argc`): one list for every window, `-1` for a window that is not there.
+fn f_argc(e: &mut Editor, a: &[Value]) -> Value {
+    match a.first() {
+        None => int(e.arglist_len() as i64),
+        Some(Value::Int(-1)) => int(e.arglist_len() as i64),
+        Some(v) => int(if find_win_by_nr_or_id(e, v).is_some() { e.arglist_len() as i64 } else { -1 }),
     }
 }
 
@@ -3077,9 +3611,15 @@ fn f_getcurpos(e: &mut Editor, a: &[Value]) -> Value {
 /// `getpos({expr})`: `[bufnum, lnum, col, off]` of `.`, `$`, `v`, `'m`, `w0`, `w$` (zeros when there is none). The buffer number is
 /// only given for a file mark.
 fn f_getpos(e: &mut Editor, a: &[Value]) -> Value {
-    if !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 1) {
-        return Value::list(vec![int(0); 4]);
-    }
+    // A List is a position (`list2fpos`); anything else is read as the name of one (`tv_get_string_chk`).
+    let named;
+    let a = if matches!(a[0], Value::List(_)) {
+        a
+    } else {
+        let Some(s) = e.str_chk(&a[0]) else { return Value::list(vec![int(0); 4]) };
+        named = [Value::Str(s.into())];
+        &named[..]
+    };
     let buf = match &a[0] {
         Value::Str(s) => s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|c| c.is_ascii_uppercase() || c.is_ascii_digit())).and_then(|m| e.file_mark_owner.get(&m).copied()).map_or(0, |b| b as i64),
         _ => 0,
@@ -3153,9 +3693,11 @@ fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
         let mut n = [0i64; 4];
         for (i, slot) in n.iter_mut().enumerate() {
             *slot = match items.get(i) {
+                // `tv_list_find_nr`: an item that is no Number is -1 (its message given); only the first two make it an error.
                 Some(v) => match e.nr_chk(v) {
                     Some(x) => x,
-                    None => return invarg(e),
+                    None if i < 2 => return invarg(e),
+                    None => -1,
                 },
                 None => -1,
             };
@@ -3207,7 +3749,8 @@ fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
 fn f_visualmode(e: &mut Editor, a: &[Value]) -> Value {
     use crate::editor::VKind;
     let kind = if e.buf.visual_mode_cleared { None } else { e.buf.last_visual.map(|(k, ..)| k) };
-    if let Some(v) = a.first() && e.nr(v) != 0 {
+    // `non_zero_arg`
+    if let Some(v) = a.first() && matches!(v, Value::Int(n) if *n != 0) | matches!(v, Value::Bool(true)) | matches!(v, Value::Str(s) if !s.is_empty()) {
         e.buf.visual_mode_cleared = true;
     }
     Value::Str(match kind {

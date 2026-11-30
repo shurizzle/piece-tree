@@ -1,0 +1,374 @@
+NVIM v0.12.6
+
+line 4: sourcing "a.vim"
+line 2: sourcing "b.vim"
+finished sourcing b.vim
+continuing in /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpj_lb40me/a.vim
+finished sourcing a.vim
+continuing in {file}
+line 5: could not source "nosuch.vim"
+Error in {file}:
+line    5:
+E484: Can't open file nosuch.vim
+"---
+
+line 3: sourcing "a.vim"
+finished sourcing a.vim
+continuing in {file}
+"---
+
+
+line 3: sourcing "a.vim"
+line 2: sourcing "b.vim"
+finished sourcing b.vim
+continuing in /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgqtlsxdp/a.vim
+finished sourcing a.vim
+continuing in {file}
+"---
+
+calling F
+
+F returning #3
+
+continuing in {file}
+
+calling F(2)
+
+F returning #3
+
+continuing in {file}
+
+calling F([1, {'a': 2}, 'x'])
+
+Error in {file}[8]..function F:
+line    1:
+E745: Using a List as a Number
+F returning #0
+
+continuing in {file}
+
+calling F('longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+
+F returning #1
+
+continuing in {file}
+
+"---
+
+calling G
+
+calling F
+
+F returning [1]
+
+continuing in G
+
+G returning [1]
+
+continuing in {file}
+
+"---
+
+calling F
+
+F aborted
+
+continuing in {file}
+
+"---
+
+calling F
+
+F aborted
+
+continuing in {file}
+
+calling F
+
+Error in {file}[6]..function F:
+line    1:
+E121: Undefined variable: nosuchvar
+F returning #-1
+
+continuing in {file}
+
+"---
+
+Exception thrown: a
+
+Exception caught: a
+
+c
+Exception finished: a
+
+Exception thrown: b
+
+f
+Exception discarded: b
+
+Error in {file}[3]..{file}:
+line    3:
+E605: Exception not caught: b
+finished sourcing {file}
+"---
+
+Exception thrown: x
+
+Exception caught: x
+
+Exception finished: x
+
+finished sourcing {file}
+"---
+
+calling F()
+
+:return 5 made pending
+
+fin
+:return 5 resumed
+
+F returning #5
+
+continuing in {file}
+
+"---
+
+:continue made pending
+
+a
+:continue resumed
+
+:continue made pending
+
+a
+:continue resumed
+
+:break made pending
+
+b
+:break resumed
+
+finished sourcing {file}
+"---
+
+Exception thrown: e1
+
+Exception made pending: e1
+
+f
+Exception resumed: e1
+
+Exception discarded: e1
+
+Error in {file}[6]..{file}:
+line    3:
+E605: Exception not caught: e1
+finished sourcing {file}
+"---
+
+Exception thrown: e1
+
+Exception made pending: e1
+
+Exception thrown: e2
+
+Exception discarded: e1
+
+Exception caught: e2
+
+Exception finished: e2
+
+finished sourcing {file}
+"---
+
+calling F()
+
+:return 5 made pending
+
+:return 5 discarded
+
+F returning #6
+
+continuing in {file}
+
+finished sourcing {file}
+"---
+
+calling F()
+
+Exception thrown: Vim(finish):E168: :finish used outside of a sourced file
+
+Exception made pending: Vim(finish):E168: :finish used outside of a sourced file
+
+x
+Exception resumed: Vim(finish):E168: :finish used outside of a sourced file
+
+Exception discarded: Vim(finish):E168: :finish used outside of a sourced file
+
+Error in {file}[9]..function F[5]..{file}[9]..function F:
+line    2:
+E168: :finish used outside of a sourced file
+F aborted
+
+continuing in {file}
+
+finished sourcing {file}
+"---
+
+Exception thrown: Vim(echo):E121: Undefined variable: nosuchvar
+
+Exception made pending: Vim(echo):E121: Undefined variable: nosuchvar
+
+f
+Exception resumed: Vim(echo):E121: Undefined variable: nosuchvar
+
+Exception discarded: Vim(echo):E121: Undefined variable: nosuchvar
+
+Error in {file}[6]..{file}:
+line    3:
+E121: Undefined variable: nosuchvar
+finished sourcing {file}
+"---
+
+line 2: let g:a = 1
+
+line 3: let g:b = 2 | let g:c = 3
+
+line 3:  let g:c = 3
+
+line 4: set verbose=0
+
+"---
+
+line 3: source a.vim
+
+line 3: sourcing "a.vim"
+line 1: let g:a = 1
+
+line 2: let g:b = 2
+
+finished sourcing a.vim
+continuing in {file}
+line 4: set verbose=16
+
+line 5: let g:q = 1
+
+line 6: set verbose=0
+
+"---
+
+Executing command: "'/opt/homebrew/bin/zsh' '-c' 'echo hi'"
+
+
+hi
+
+Executing command: "'/opt/homebrew/opt/coreutils/libexec/gnubin/echo' 'a b'"
+
+
+a b
+
+Executing command: "'/opt/homebrew/bin/zsh' '-c' 'echo xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+
+
+['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']
+hi
+
+finished sourcing {file}
+"---
+
+[global] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppmw_q07g
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppmw_q07g
+chdir(.)
+[global] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppmw_q07g
+finished sourcing {file}
+"---
+
+   function F()
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 1
+1    echo 1
+   endfunction
+   function G(a, b)
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 4
+   endfunction
+function F()
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 1
+function G(a, b)
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 4
+   function F()
+1    echo 1
+   endfunction
+function F()
+function G(a, b)
+"---
+
+   function F() abort
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzx5rsyjm/a.vim line 1
+1    echo 1
+   endfunction
+function! F() abort
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzx5rsyjm/a.vim line 1
+  echo 1
+endfunction
+"---
+
+x
+Search         xxx ctermfg=0 ctermbg=11 guifg=NvimLightGrey1
+                   guibg=NvimDarkYellow
+['', 'x', 'Search         xxx ctermfg=0 ctermbg=11 guifg=NvimLightGrey1', '                   guibg=NvimDarkYellow']
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpu7livp3i/a.vim line 1
+Foo            xxx ctermfg=1
+['', 'Foo            xxx ctermfg=1', '	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpu7livp3i/a.vim line 1', 'Foo            xxx ctermfg=1']
+"---
+
+line 4: sourcing "a.vim"
+finished sourcing a.vim
+continuing in {file}
+
+['', 'line 4: sourcing "a.vim"', 'finished sourcing a.vim', 'continuing in {file}']
+"---
+
+shown
+['', 'shown']
+"---
+
+Error in {file}:
+line    1:
+E484: Can't open file nosuchdir/x
+E474: Invalid argument: vfile=nosuchdir/x
+
+"---
+
+a
+[] 1
+"---
+
+calling F
+
+F returning #7
+
+continuing in {file}
+
+['', 'calling F', '', 'F returning #7', '', 'continuing in {file}']
+"---
+
+Exception thrown: zz
+
+Exception caught: zz
+
+Exception finished: zz
+
+['', 'Exception thrown: zz', '', 'Exception caught: zz', '', 'Exception finished: zz']
+"---
+
+  shiftwidth=4
+  tabstop=4
+  shiftwidth=2
+  tabstop=8
+  shiftwidth=2
+  tabstop=8
+  shiftwidth=5
+  shiftwidth=2

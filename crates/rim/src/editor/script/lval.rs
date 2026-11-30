@@ -3,7 +3,7 @@
 //! offset into the text of the command, as in `expr.rs`; a message that C prints with `%s` from a pointer into the
 //! command line goes on to the end of it (`tail`).
 
-use super::value::RcStr;
+use super::value::{Blob, RcStr};
 use dumpster::unsync::Gc;
 
 use super::{
@@ -30,6 +30,9 @@ pub(super) enum Place {
     Item { list: List, idx: usize },
     /// A slice `l[a:b]`: first index, last index, and whether it was left out (`l[a:]`).
     Range { list: List, first: usize, last: i64, empty2: bool },
+    /// A byte or a range of bytes of a Blob (`ll_blob`, with `ll_tv == NULL`): the first index, the last one, and whether it
+    /// was left out. `upto` is the name as far as the subscripts (what C has once `*endp = NUL`).
+    Blob { blob: Blob, n1: i64, n2: i64, range: bool, empty2: bool, upto: String },
     /// An item of a Dictionary that exists.
     Key { dict: Dict, key: String },
     /// A key to add (`ll_newkey`).
@@ -296,11 +299,19 @@ impl Editor {
                 }
                 return (None, lv);
             }
-            if !matches!(cur, Value::List(_) | Value::Dict(_)) {
+            if !matches!(cur, Value::List(_) | Value::Dict(_) | Value::Blob(_)) {
                 if !quiet {
                     self.error("E689: Can only index a List, Dictionary or Blob");
                 }
                 return (None, lv);
+            }
+            // A NULL Blob works like an empty one: a new one takes its place.
+            if let Value::Blob(b) = &cur
+                && b.borrow().null
+            {
+                let fresh = Value::blob(Vec::new());
+                self.lval_replace(&lv, &fresh);
+                cur = fresh;
             }
             if range {
                 if !quiet {
@@ -345,7 +356,7 @@ impl Editor {
                         }
                         return (None, lv);
                     }
-                    if rettv.is_some_and(|r| !matches!(r, Value::List(_))) {
+                    if rettv.is_some_and(|r| !matches!(r, Value::List(_)) && !matches!(r, Value::Blob(b) if !b.borrow().null)) {
                         if !quiet {
                             self.error("E709: [:] requires a List or Blob value");
                         }
@@ -374,6 +385,29 @@ impl Editor {
                 p += 1;
             }
             match cur.clone() {
+                Value::Blob(b) => {
+                    // `get_lval_blob`
+                    let len = b.borrow().bytes.len() as i64;
+                    let n1 = if empty1 { 0 } else { self.lval_number(var1.as_ref()) };
+                    if n1 < 0 || n1 > len {
+                        if !quiet {
+                            self.error(format!("E979: Blob index out of range: {n1}"));
+                        }
+                        return (None, lv);
+                    }
+                    let mut n2 = 0;
+                    if range && !empty2 {
+                        n2 = self.lval_number(var2.as_ref());
+                        if n2 < 0 || n2 >= len || n2 < n1 {
+                            if !quiet {
+                                self.error(format!("E979: Blob index out of range: {n2}"));
+                            }
+                            return (None, lv);
+                        }
+                    }
+                    lv.place = Place::Blob { blob: b, n1, n2, range, empty2, upto: s[start..p].to_string() };
+                    return (Some(p), lv);
+                }
                 Value::Dict(d) => {
                     // `get_lval_dict_item`
                     let k = match &key {
@@ -465,6 +499,27 @@ impl Editor {
         (Some(p), lv)
     }
 
+    /// What `tv_blob_alloc_ret(lp->ll_tv)` does to a NULL Blob: the place the value was found in gets `new`.
+    fn lval_replace(&mut self, lv: &Lval, new: &Value) {
+        match &lv.place {
+            Place::VarTv => {
+                if let Some(name) = lv.name.as_deref() {
+                    let (scope, n) = self.scope_of(name);
+                    self.vars(scope).borrow_mut().insert(n.into(), new.clone());
+                }
+            }
+            Place::Item { list, idx } => {
+                if let Some(slot) = list.borrow_mut().get_mut(*idx) {
+                    *slot = new.clone();
+                }
+            }
+            Place::Key { dict, key } => {
+                dict.borrow_mut().insert(key.clone().into(), new.clone());
+            }
+            _ => {}
+        }
+    }
+
     /// `(int)tv_get_number(tv)` of an index.
     fn lval_number(&mut self, v: Option<&Value>) -> i64 {
         v.map_or(0, |v| i64::from(self.nr(v) as i32))
@@ -482,6 +537,18 @@ impl Editor {
         }
         let out = match tv1 {
             Value::Dict(_) | Value::Bool(_) | Value::None | Value::Func(_) | Value::Partial(_) => None,
+            Value::Blob(x) => match tv2 {
+                // `tv_op_blob`: Blob += Blob appends in place.
+                // A NULL Blob on the left takes the one on the right, and nothing is added to a NULL one on the right.
+                Value::Blob(y) if op == '+' && y.borrow().null => Some(tv1.clone()),
+                Value::Blob(y) if op == '+' && x.borrow().null => Some(tv2.clone()),
+                Value::Blob(y) if op == '+' => {
+                    let bytes = y.borrow().bytes.clone();
+                    x.borrow_mut().bytes.extend(bytes);
+                    Some(tv1.clone())
+                }
+                _ => None,
+            },
             Value::List(x) => match tv2 {
                 Value::List(y) if op == '+' => {
                     let items = y.borrow().to_vec();
@@ -548,7 +615,7 @@ impl Editor {
         let name = lv.name.as_deref().unwrap_or("");
         // A locked value, or a locked Dictionary a key is added to (the name is the rest of the command line).
         let locked = match &lv.place {
-            Place::Var => None,
+            Place::Var | Place::Blob { .. } => None,
             Place::NewKey { dict, .. } => value_check_lock(dict.borrow().lock, Some(&lv.rest)),
             _ => value_check_lock(lv.tv_lock, Some(&lv.rest)),
         };
@@ -574,6 +641,7 @@ impl Editor {
                         let container = match &it.tv {
                             Value::List(l) => l.borrow().lock,
                             Value::Dict(x) => x.borrow().lock,
+                            Value::Blob(b) => b.borrow().lock,
                             _ => Lock::Unlocked,
                         };
                         let m = var_check_ro(it.flags, name)
@@ -607,6 +675,33 @@ impl Editor {
                     self.set_var_const(name, rettv.clone(), is_const, shared)
                 } {
                     self.error(e);
+                }
+            }
+            Place::Blob { blob, n1, n2, range, empty2, upto } => {
+                if op != '=' {
+                    return self.error(format!("E734: Wrong variable type for {op}="));
+                }
+                if let Some(m) = value_check_lock(blob.borrow().lock, Some(upto)) {
+                    return self.error(m);
+                }
+                if *range && let Value::Blob(src) = rettv {
+                    let src = src.borrow().bytes.clone();
+                    let n2 = if *empty2 { blob.borrow().bytes.len() as i64 - 1 } else { *n2 };
+                    if n2 - n1 + 1 != src.len() as i64 {
+                        return self.error("E972: Blob value does not have the right number of bytes");
+                    }
+                    blob.borrow_mut().bytes[*n1 as usize..=n2 as usize].copy_from_slice(&src);
+                } else if let Some(val) = self.nr_chk(rettv) {
+                    if !(0..=255).contains(&val) {
+                        return self.error("E1239: Invalid value for blob: 0xllX");
+                    }
+                    // Appending a byte is allowed, a byte beyond the end is not set.
+                    let mut b = blob.borrow_mut();
+                    if *n1 as usize == b.bytes.len() {
+                        b.bytes.push(val as u8);
+                    } else if (*n1 as usize) < b.bytes.len() {
+                        b.bytes[*n1 as usize] = val as u8;
+                    }
                 }
             }
             Place::VarTv => {

@@ -1,0 +1,584 @@
+NVIM v0.12.6
+
+0z
+"---
+
+0z00
+"---
+
+0z01020304.05
+"---
+
+0z01020304.05
+"---
+
+0z01020304.05
+"---
+
+0zFF
+"---
+
+0zABCDEF
+"---
+
+Error in {file}:
+line    1:
+E973: Blob literal should have an even number of hex characters
+"---
+
+Error in {file}:
+line    1:
+E973: Blob literal should have an even number of hex characters
+"---
+
+0z
+Error in {file}:
+line    1:
+E121: Undefined variable: g
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E973: Blob literal should have an even number of hex characters
+"---
+
+0z01
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+0z0102
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+"---
+
+0z
+"---
+
+1
+"---
+
+0
+"---
+
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+Error in {file}:
+line    1:
+E978: Invalid operation for Blob
+"---
+
+Error in {file}:
+line    1:
+E978: Invalid operation for Blob
+"---
+
+Error in {file}:
+line    1:
+E978: Invalid operation for Blob
+"---
+
+0
+"---
+
+1
+"---
+
+0
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+10
+"---
+
+10
+"---
+
+0z
+"---
+
+0z01020304.050607
+"---
+
+[0z01, 0z]
+"---
+
+{'a': 0z0102}
+"---
+
+[0z01, 0z0203]
+"---
+
+{'a': 0z0102}
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+1
+"---
+
+2
+"---
+
+3
+"---
+
+Error in {file}:
+line    1:
+E979: Blob index out of range: 3
+0z010203
+"---
+
+Error in {file}:
+line    1:
+E979: Blob index out of range: -1
+0z010203
+"---
+
+0z0203
+"---
+
+0z0102
+"---
+
+0z02
+"---
+
+0z
+"---
+
+0z0203
+"---
+
+0z
+"---
+
+0z0102
+"---
+
+0z0203
+"---
+
+0z
+"---
+
+1
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+"---
+
+Error in {file}:
+line    1:
+E805: Using a Float as a Number
+1
+"---
+
+2
+"---
+
+1
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+1
+"---
+
+0z
+"---
+
+0z
+"---
+
+10
+"---
+
+10
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+Error in {file}:
+line    1:
+E977: Can only compare Blob with Blob
+"---
+
+Error in {file}:
+line    1:
+E978: Invalid operation for Blob
+"---
+
+Error in {file}:
+line    1:
+E978: Invalid operation for Blob
+"---
+
+1
+"---
+
+0
+"---
+
+3
+"---
+
+0
+"---
+
+1
+"---
+
+0
+"---
+
+1
+"---
+
+2
+"---
+
+0z010203 [1]
+"---
+
+2
+"---
+
+10
+"---
+
+0z0102
+"---
+
+1
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    1:
+E976: Using a Blob as a String
+"---
+
+b                      0z0102
+0z0102
+c                      0z0102
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for .=
+"---
+
+0z010203
+"---
+
+0z010203 0z010203
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for +=
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for -=
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for *=
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for .=
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for .=
+"---
+
+Error in {file}:
+line    2:
+E974: Using a Blob as a Number
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for +=
+"---
+
+Error in {file}:
+line    2:
+E734: Wrong variable type for +=
+"---
+
+"---
+
+0z01
+"---
+
+0z01
+"---
+
+Error in {file}:
+line    3:
+E121: Undefined variable: b
+"---
+
+b                      0z0102
+x                      0z0102
+"---
+
+Error in {file}:
+line    2:
+E714: List required
+"---
+
+Error in {file}:
+line    2:
+E714: List required
+"---
+
+0z01 0z02
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+"---
+
+0z0102 0z0102 0z0102
+"---
+
+0z0102x
+"---
+
+0z0102
+"---
+
+Error in {file}:
+line    2:
+0z0102
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+"---
+
+"---
+
+1
+"---
+
+0z01 0z
+"---
+
+0z01
+"---
+
+1 0z
+0z
+"---
+
+0z01 0z 0z
+"---
+
+[0z05] 0z
+"---
+
+{'k': 0z05} 0z
+"---
+
+0z07 0z

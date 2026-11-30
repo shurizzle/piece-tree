@@ -3,7 +3,10 @@ use piece_tree::LineEnding;
 use super::{highlight as hl, registers::*, render::*, *};
 
 pub(super) fn ed(s: &str) -> Editor {
-    Editor::new(Document::new(s), PathBuf::from("/nonexistent/rim-test"))
+    let mut e = Editor::new(Document::new(s), PathBuf::from("/nonexistent/rim-test"));
+    // The colors of the tests are rim's own from before it followed Neovim's: what a group does to the screen is what they look at.
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e
 }
 
 /// Feeds keys; `\x1b` is Esc, `\n` Enter, `\x7f` Backspace, `\t` Tab (Ctrl+I), another control
@@ -1823,7 +1826,8 @@ fn set_options() {
         String::from_utf8(out).unwrap()
     };
     assert!(draw_out("").contains("\x1b[48;5;236m"));
-    assert!(draw_out(":set bg=light\n").contains("\x1b[48;5;254m"));
+    // The groups of Neovim have no terminal color for the cursor line, and `:hi clear` brings them back.
+    assert!(!draw_out(":hi clear\n").contains("48;5;236"));
     assert!(draw_out(":hi CursorLine ctermbg=17\n:hi CursorLineNr ctermfg=18\n").contains("\x1b[38;5;18m\x1b[48;5;17m"));
     // Attributes, truecolor and `Normal`.
     assert!(draw_out(":hi CursorLineNr cterm=italic,underline\n").contains("\x1b[3m"));
@@ -1834,9 +1838,12 @@ fn set_options() {
     assert!(draw_out(":hi CursorLineNr guifg=#102030\n:set tgc\n").contains("\x1b[38;2;16;32;48m"));
     assert!(draw_out(":hi Normal ctermbg=17\n").contains("\x1b[48;5;17m\x1b[K"));
     assert!(draw_out(":hi clear\n:hi link CursorLine NONE\n").find("48;5;236").is_none());
-    let mut e = ed("a");
-    e.set_background(Background::Light);
-    assert_eq!(e.frame(10, 2).ui.cursor_line.bg, Some(hl::Color::Ansi(254)));
+    // The defaults per background (`init_highlight`): the user's groups keep what they were given.
+    let mut h = hl::Highlights::default();
+    let search = |h: &hl::Highlights| h.style("Search", hl::Env { light: false, gui: false }).map(|s| (s.fg, s.bg));
+    assert_eq!(search(&h), Some((Some(hl::Color::Ansi(0)), Some(hl::Color::Ansi(11)))));
+    h.set_background(true);
+    assert_eq!(search(&h), Some((Some(hl::Color::Ansi(15)), Some(hl::Color::Ansi(3)))));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2957,21 +2964,56 @@ fn syntax_off_reaches_every_window() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn colorscheme_names_are_completed_and_loaded() {
+    let dir = std::env::temp_dir().join(format!("rim-colors-{}", std::process::id()));
+    fs::create_dir_all(dir.join("colors")).unwrap();
+    for (n, text) in [("zeta.vim", "hi Zed ctermfg=3\nlet g:colors_name = 'zeta'\n"), ("alpha.vim", "let g:colors_name = 'alpha'\n"), ("beta.lua", "")] {
+        fs::write(dir.join("colors").join(n), text).unwrap();
+    }
+    let mut e = ed("x");
+    e.set_runtime(dir.clone());
+    // `default` is there without a file, `.lua` ones are not (no Lua), the names are sorted.
+    assert_eq!(e.candidates("colorscheme ").map(|c| c.items), Some(vec!["alpha".to_string(), "default".into(), "zeta".into()]));
+    assert_eq!(e.candidates("colo z").map(|c| (c.start, c.items)), Some((5, vec!["zeta".to_string()])));
+    feed(&mut e, ":colorscheme zeta\n:colorscheme\n");
+    assert_eq!(e.msg(), "zeta");
+    feed(&mut e, ":hi Zed\n");
+    assert_eq!(e.msg(), "Zed            xxx ctermfg=3");
+    // `default` has no file: it clears the groups and names itself.
+    feed(&mut e, ":colorscheme default\n:colorscheme\n");
+    assert_eq!(e.msg(), "default");
+    feed(&mut e, ":hi Zed\n");
+    assert_eq!(e.msg(), "Zed            xxx cleared");
+    feed(&mut e, ":colorscheme nosuch\n");
+    assert_eq!(e.msg(), "E185: Cannot find color scheme 'nosuch'");
+    // `:verbose` and 'verbose' (a typed command has no script to name).
+    feed(&mut e, ":verbose hi Zed\n");
+    assert_eq!(e.msg(), "Zed            xxx cleared");
+    feed(&mut e, ":3verbose set verbose?\n:set verbose?\n");
+    assert_eq!(e.msg(), "  verbose=0");
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn highlight_command_reports_and_validates() {
     let mut e = ed("fn a() {}");
     assert_eq!(e.candidates("hig").map(|c| (c.start, c.items)), Some((0, vec!["highlight".into()])));
     assert_eq!(e.candidates("hi").map(|c| (c.start, c.items)), Some((0, vec!["highlight".into()])));
     e.buf.opts.filetype = "rust".into();
-    feed(&mut e, ":hi @keywrod ctermfg=5\n");
-    assert_eq!(e.msg(), "Unknown capture: @keywrod");
+    // A group that is not there is made (a capture too, `syn_check_group`).
+    feed(&mut e, ":hi @keywrod ctermfg=5\n:hi @keywrod\n");
+    assert_eq!(e.msg(), "@keywrod       xxx ctermfg=5");
     feed(&mut e, ":hi @keyword ctermfg=5\n:hi @keyword\n");
-    assert_eq!(e.msg(), "@keyword ctermfg=5 cterm=NONE");
+    assert_eq!(e.msg(), "@keyword       xxx ctermfg=5");
     feed(&mut e, ":highlight Foo ctermfg=x\n");
-    assert_eq!(e.msg(), "Invalid argument: ctermfg=x");
+    assert_eq!(e.msg(), "E421: Color name or number not recognized: ctermfg=x");
+    feed(&mut e, ":hi NoSuchGroup\n");
+    assert_eq!(e.msg(), "E411: Highlight group not found: NoSuchGroup");
     feed(&mut e, ":hi link Foo @keyword\n:hi Foo\n");
-    assert_eq!(e.msg(), "Foo links to @keyword");
+    assert_eq!(e.msg(), "Foo            xxx links to @keyword");
     feed(&mut e, ":hi clear\n:hi @keyword\n");
-    assert_eq!(e.msg(), "@keyword ctermfg=176 cterm=NONE");
+    assert_eq!(e.msg(), "@keyword       xxx links to Keyword");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2981,17 +3023,18 @@ fn syntax_colors_text_and_objects() {
     // No filetype: plain.
     assert_eq!(colored(&e.frame(30, 8))[0], "1 fn a() {");
     e.buf.opts.filetype = "rust".into();
-    assert_eq!(colored(&e.frame(30, 8))[..2], ["1 <176:fn> <75:a>() {", "1     <209:1>"]);
-    // The user's groups win over the defaults, and clearing them brings those back.
+    assert_eq!(colored(&e.frame(30, 8))[..2], ["1 <176:fn> <75:a>() {", "1     <14:1>"]);
+    // The user's groups win over the defaults, and `:hi clear` brings the groups of Neovim back (a function name has a terminal color, a keyword has not).
     feed(&mut e, ":hi @keyword ctermfg=5\n:hi @function ctermfg=NONE\n");
     assert_eq!(colored(&e.frame(30, 8))[0], "1 <5:fn> a() {");
     feed(&mut e, ":hi clear\n");
-    assert_eq!(colored(&e.frame(30, 8))[0], "1 <176:fn> <75:a>() {");
+    assert_eq!(colored(&e.frame(30, 8))[0], "1 fn <14:a>() {");
     // Edits keep the colors right without a full reparse of the line.
+    feed(&mut e, ":hi @keyword ctermfg=176\n:hi @comment ctermfg=244\n");
     feed(&mut e, "ggA // c\x1b");
-    assert_eq!(colored(&e.frame(30, 8))[0], "1 <176:fn> <75:a>() { <244:// c>");
+    assert_eq!(colored(&e.frame(30, 8))[0], "1 <176:fn> <14:a>() { <244:// c>");
     feed(&mut e, "u");
-    assert_eq!(colored(&e.frame(30, 8))[0], "1 <176:fn> <75:a>() {");
+    assert_eq!(colored(&e.frame(30, 8))[0], "1 <176:fn> <14:a>() {");
     // Text objects.
     feed(&mut e, "jdif");
     // `inside` is the body block, braces included (helix queries).
@@ -3978,8 +4021,8 @@ fn completion_sources() {
     assert_eq!(cand(&e, "hi default li").map(|c| c.1), Some(v(&["link"])));
     assert_eq!(cand(&e, "hi link Normal Sea").map(|c| c.1), Some(v(&["Search"])));
     assert_eq!(cand(&e, "hi Search ct").map(|c| c.1), Some(v(&["ctermfg=", "ctermbg=", "cterm="])));
-    assert_eq!(cand(&e, "hi Search ctermfg=Dark").map(|c| (c.0, c.1.contains(&"darkblue".to_string()))), Some((18, true)));
-    assert_eq!(cand(&e, "hi Search gui=bold,un").map(|c| (c.0, c.1)), Some((19, v(&["underline", "undercurl"]))));
+    assert_eq!(cand(&e, "hi Search ctermfg=Dark").map(|c| (c.0, c.1.contains(&"DarkBlue".to_string()))), Some((18, true)));
+    assert_eq!(cand(&e, "hi Search gui=bold,un").map(|c| (c.0, c.1)), Some((19, v(&["underline", "undercurl", "underdouble", "underdotted", "underdashed"]))));
     // Buffers by a part of their name, `:syntax`, `:messages`, `:vertical`.
     feed(&mut e, &format!(":e {d}/ab.txt\n"));
     assert_eq!(cand(&e, "b ab.t").map(|c| c.1), Some(vec![format!("{d}/ab.txt")]));
@@ -6179,6 +6222,34 @@ fn laststatus_3_draws_separators_and_one_status_line() {
     let rows = screen(&e.frame(60, 8));
     assert!(rows.iter().filter(|r| r.contains("nonexistent")).count() >= 2, "{rows:?}");
     assert!(!rows.iter().any(|r| r.contains('─')), "{rows:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn foldtext_list_chunks_are_drawn_with_their_groups() {
+    let mut e = run("one\n  two\nthree\nfour", "jzfj");
+    script(&mut e, &["set ts=8", "highlight Mine ctermfg=1 cterm=bold", "let &fdt = '[[\"ab\", \"Mine\"], [\"c\\td\"], [\"e\", [\"Mine\", \"Comment\"]]]'"]);
+    let f = e.frame(20, 5);
+    let spans: Vec<(&str, Style)> = f.rows[1][1..].iter().map(|s| (s.text.as_str(), s.style)).collect();
+    let Style::Syntax(mine) = spans[0].1 else { panic!("{spans:?}") };
+    assert_eq!(mine.fg, Some(crate::editor::highlight::Color::Ansi(1)));
+    assert_eq!(&spans[0].0, &"ab");
+    // A Tab pads from the start of the text (`tabstop_padding(vcol)`), the plain chunk keeps `Folded` underneath.
+    assert_eq!(spans[1].0, "c     d");
+    assert!(matches!(spans[1].1, Style::Syntax(_)));
+    assert_eq!(spans.last().unwrap().1, Style::Folded);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.chars().count()).sum::<usize>(), 20);
+    // A group by its number, one that is not there is no highlight.
+    let mine = e.hl_groups.check_group("Mine");
+    script(&mut e, &[&format!("let &fdt = '[[\"n\", {mine}], [\"m\", 9999]]'")]);
+    let f = e.frame(20, 5);
+    let Style::Syntax(by_number) = f.rows[1][1].style else { panic!("{:?}", f.rows[1]) };
+    assert_eq!(by_number.fg, Some(crate::editor::highlight::Color::Ansi(1)));
+    assert_eq!(f.rows[1][2].text, "m");
+    // An invalid chunk is an error: the default text.
+    script(&mut e, &["let &fdt = '[[1.5]]'"]);
+    let f = e.frame(30, 5);
+    assert_eq!(f.rows[1].iter().map(|s| s.text.as_str()).collect::<String>().trim_end_matches('\u{b7}'), "2 +--  2 lines folded ");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

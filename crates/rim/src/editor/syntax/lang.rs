@@ -40,6 +40,7 @@ pub(in crate::editor) struct Queries<'a> {
 
 /// Capture names of the highlight queries the built-in grammars and helix's use; `:highlight @name` accepts these
 /// and the names under them (`function` covers `function.method`), and those of a loaded grammar.
+#[cfg(test)]
 const CAPTURES: &[&str] = &[
     "attribute", "boolean", "character", "charset", "comment", "comment.block",
     "comment.block.documentation", "comment.documentation", "comment.line", "comment.line.documentation", "conditional", "constant",
@@ -69,6 +70,7 @@ thread_local! {
 }
 
 /// Whether `name` is a capture name or the start of one (`function` for `function.method`).
+#[cfg(test)]
 pub(in crate::editor) fn known_capture(name: &str) -> bool {
     let under = |c: &str| c == name || c.strip_prefix(name).is_some_and(|rest| rest.starts_with('.'));
     CAPTURES.iter().any(|c| under(c)) || LOADED.with_borrow(|l| l.iter().any(|c| under(c)))

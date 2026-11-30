@@ -12,6 +12,8 @@ use crate::string_builder::StringBuilder;
 /// list. The cycle-collecting `Gc` frees the ones that point to themselves.
 pub(in crate::editor) type List = Gc<RefCell<ListData>>;
 pub(in crate::editor) type Dict = Gc<RefCell<DictData>>;
+/// `blob_T`: shared by reference too.
+pub(in crate::editor) type Blob = Gc<RefCell<BlobData>>;
 /// Values by key, as a Dictionary is built from and copied to.
 pub(in crate::editor) type RcStr = crate::rc::Rc<str>;
 
@@ -45,6 +47,15 @@ impl Item {
     pub fn new(tv: Value) -> Item {
         Item { tv, lock: Lock::Unlocked }
     }
+}
+
+/// `blob_T`: the bytes and the lock (`bv_lock`).
+#[derive(Clone, Debug, Default, Trace)]
+pub(in crate::editor) struct BlobData {
+    pub lock: Lock,
+    pub bytes: Vec<u8>,
+    /// A NULL Blob (`v:_null_blob`, an empty slice): it works as an empty one, but `add()`, `insert()` and the like do nothing.
+    pub null: bool,
 }
 
 /// `list_T`: the lock of the List itself (`lv_lock`) and its items.
@@ -262,6 +273,7 @@ pub(in crate::editor) enum Value {
     None,
     List(List),
     Dict(Dict),
+    Blob(Blob),
     /// A Funcref by name (`VAR_FUNC`): a builtin, a user function by its (translated) name, or a lambda.
     Func(RcStr),
     /// A function with arguments and/or a Dictionary bound, or a `funcref()` (`VAR_PARTIAL`).
@@ -318,6 +330,14 @@ impl Value {
         Value::List(Gc::new(RefCell::new(ListData::new(items))))
     }
 
+    pub fn blob(bytes: Vec<u8>) -> Value {
+        Value::Blob(Gc::new(RefCell::new(BlobData { lock: Lock::Unlocked, bytes, null: false })))
+    }
+
+    pub fn null_blob() -> Value {
+        Value::Blob(Gc::new(RefCell::new(BlobData { lock: Lock::Unlocked, bytes: Vec::new(), null: true })))
+    }
+
     pub fn dict(items: DictMap) -> Value {
         Value::Dict(Gc::new(RefCell::new(DictData::new(items))))
     }
@@ -333,6 +353,7 @@ impl Value {
             Value::Float(_) => 5,
             Value::Bool(_) => 6,
             Value::None => 7,
+            Value::Blob(_) => 10,
         }
     }
 
@@ -368,6 +389,16 @@ impl Value {
             }
             Value::Bool(b) => out.push_str(if *b { "v:true" } else { "v:false" }),
             Value::None => out.push_str("v:null"),
+            // `TYPVAL_ENCODE_CONV_BLOB`: `0z00112233.44556677`, a dot after every four bytes.
+            Value::Blob(b) => {
+                out.push_str("0z");
+                for (i, byte) in b.borrow().bytes.iter().enumerate() {
+                    if i > 0 && i & 3 == 0 {
+                        out.push('.');
+                    }
+                    let _ = write!(out, "{byte:02X}");
+                }
+            }
             Value::Func(name) => {
                 out.push_str("function('");
                 out.push_str(&name.replace('\'', "''"));
@@ -475,6 +506,8 @@ impl Value {
         match (self, other) {
             (Value::List(x), Value::List(y)) => Gc::ptr_eq(x, y),
             (Value::Dict(x), Value::Dict(y)) => Gc::ptr_eq(x, y),
+            // Two NULL Blobs are the same pointer, NULL.
+            (Value::Blob(x), Value::Blob(y)) => Gc::ptr_eq(x, y) || (x.borrow().null && y.borrow().null),
             _ => false,
         }
     }
@@ -584,6 +617,7 @@ impl Value {
         match self {
             Value::List(l) => dumpster::unsync::Gc::ref_count(l).get() > 1,
             Value::Dict(d) => dumpster::unsync::Gc::ref_count(d).get() > 1,
+            Value::Blob(b) => dumpster::unsync::Gc::ref_count(b).get() > 1,
             _ => false,
         }
     }

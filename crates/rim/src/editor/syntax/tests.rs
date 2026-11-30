@@ -24,7 +24,7 @@ pub fn rust() -> Rc<Lang> {
 /// Foreground xterm index of each byte, for the built-in groups of `bg`.
 fn fgs(s: &Syntax, t: &Text, range: Range<usize>, bg: Background) -> Vec<Option<u8>> {
     let env = Env { light: bg == Background::Light, gui: false };
-    s.highlight(t, range, &Highlights::default(), env).into_iter().map(|c| c.and_then(|c| if let Some(hl::Color::Ansi(n)) = c.fg { Some(n) } else { None })).collect()
+    s.highlight(t, range, &Highlights::test_palette(bg == Background::Light), env).into_iter().map(|c| c.and_then(|c| if let Some(hl::Color::Ansi(n)) = c.fg { Some(n) } else { None })).collect()
 }
 
 fn synced(src: &str) -> (Syntax, Text) {
@@ -439,7 +439,7 @@ fn helix_language_names_are_normalized() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn capture_falls_back_to_prefixes() {
-    let h = Highlights::default();
+    let h = Highlights::test_palette(false);
     let fg = |n: &str| h.capture(n, Env::DARK).and_then(|s| s.fg);
     assert_eq!(fg("keyword.control.return"), Some(hl::Color::Ansi(176)));
     assert_eq!(fg("variable.builtin"), Some(hl::Color::Ansi(209)));
@@ -560,9 +560,9 @@ fn highlight_groups_override_the_defaults_by_prefix() {
     let src = "fn main() { let s = \"x\"; } // c";
     let (s, t) = synced(src);
     let at = |pat: &str| src.find(pat).unwrap();
-    let mut groups = Highlights::default();
+    let mut groups = Highlights::test_palette(false);
     for c in ["@keyword ctermfg=1", "@string ctermfg=NONE", "@comment ctermfg=2 cterm=italic", "@keyword ctermfg=3"] {
-        groups.command(c, false).unwrap();
+        groups.command(c, false, 80, false, (0, 0), None).unwrap();
     }
     let h = s.highlight(&t, 0..src.len(), &groups, Env::DARK);
     let fg = |i: usize| h[i].and_then(|s| s.fg);
@@ -572,12 +572,12 @@ fn highlight_groups_override_the_defaults_by_prefix() {
     assert_eq!(fg(at("main")), Some(hl::Color::Ansi(75)), "the defaults for the rest");
     // A cached frame follows the groups and the `Env`.
     let first = |g: &Highlights, env| s.line_colors(&t, 0..1, g, env)[0][0].and_then(|s| s.fg);
-    let plain = Highlights::default();
+    let plain = Highlights::test_palette(false);
     assert_eq!(first(&plain, Env::DARK), Some(hl::Color::Ansi(176)));
     assert!(Rc::ptr_eq(&s.line_colors(&t, 0..1, &plain, Env::DARK), &s.line_colors(&t, 0..1, &plain, Env::DARK)));
     assert_eq!(first(&groups, Env::DARK), Some(hl::Color::Ansi(3)));
-    assert_eq!(first(&plain, Env::LIGHT), Some(hl::Color::Ansi(127)));
-    groups.command("@keyword guifg=#010203", false).unwrap();
+    assert_eq!(first(&Highlights::test_palette(true), Env::LIGHT), Some(hl::Color::Ansi(127)));
+    groups.command("@keyword guifg=#010203", false, 80, false, (0, 0), None).unwrap();
     assert_eq!(first(&groups, Env { light: false, gui: true }), Some(hl::Color::Rgb(1, 2, 3)));
 }
 

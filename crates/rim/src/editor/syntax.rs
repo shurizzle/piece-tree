@@ -27,7 +27,9 @@ use std::{
 use piece_tree::{Edit, RegexCursor, Text, TextCursor};
 use tree_sitter::{InputEdit, Parser, Point, QueryCursor, StreamingIterator, Tree};
 
-pub(super) use lang::{Lang, Queries, known_capture};
+pub(super) use lang::{Lang, Queries};
+#[cfg(test)]
+pub(super) use lang::known_capture;
 use layers::{Layer, build, discover};
 use query::{CHUNK_MAX, ChunkCache, Nodes, Refs, colors, locals};
 
@@ -348,6 +350,9 @@ fn with_comma(text: &Text, r: Range<usize>) -> Range<usize> {
     }
 }
 
+/// `colors/default.vim` of Neovim's runtime (without the part for the syntax that rim has not).
+const DEFAULT_SCHEME: &str = "hi clear\nlet colors_name = 'default'\n";
+
 impl Editor {
     /// Points the current buffer's syntax at its filetype's grammar (loading it once) and brings the tree up to date.
     pub(super) fn sync_syntax(&mut self) {
@@ -409,10 +414,131 @@ impl Editor {
     }
 
     /// `:highlight`: sets, links, clears or shows highlight groups (see `Highlights::command`).
-    pub(super) fn highlight_cmd(&mut self, args: &str) -> Result<(), String> {
-        let shown = self.hl_groups.command(args, self.buf.opts.env().light)?;
+    pub(super) fn highlight_cmd(&mut self, args: &str, bang: bool) -> Result<(), String> {
+        let sourcing = self.estack_sfile().is_some();
+        let (sid, lnum) = self.current_sctx();
+        // With 'verbose' a group also says where it was set (`last_set_msg`).
+        let names = if self.buf.opts.verbose > 0 { self.script_names() } else { Default::default() };
+        let verbose = (self.buf.opts.verbose > 0).then_some(&names);
+        let shown = self.hl_groups.command(args, bang, self.cols, sourcing, (sid, lnum), verbose);
+        // `:highlight clear` ends the color scheme.
+        if self.hl_groups.take_colors_cleared() {
+            self.do_unlet("g:colors_name", true);
+        }
+        // `:highlight Normal ctermbg=` sets 'background' when it was not set (and says what it is: a light or a dark color).
+        if let Some(dark) = self.hl_groups.take_background_request()
+            && !self.bg_was_set
+        {
+            self.set_background(if dark { crate::Background::Dark } else { crate::Background::Light });
+        }
+        let shown = shown?;
+        // With 'verbosefile' where a group was set is not shown (`msg_silent`), the file has it where it comes.
+        let sets = self.hl_groups.take_verbose_out();
         if !shown.is_empty() {
-            self.info(shown);
+            if self.buf.opts.verbosefile.is_empty() {
+                self.info_rows(shown);
+            } else {
+                let mut on_screen = shown.clone();
+                for seg in &sets {
+                    on_screen = on_screen.replacen(seg, "", 1);
+                }
+                self.info_rows_split(shown, on_screen);
+            }
+        }
+        Ok(())
+    }
+
+    /// `g:colors_name`: the color scheme in use.
+    fn colors_name(&self) -> Option<String> {
+        match self.lookup_var("g:colors_name") {
+            Some(super::script::Value::Str(s)) => Some(s.to_string()),
+            Some(v) => Some(v.text()),
+            None => None,
+        }
+    }
+
+    /// `load_colors`: sources `colors/{name}.vim` of the runtime directory; false when there is none. A color scheme that sets
+    /// 'background' loads the colors again: that call is answered at once.
+    // shortcut: no `.lua` color schemes (no Lua), no 'runtimepath' beyond the one directory, no `ColorSchemePre`/`ColorScheme` (no autocommands), when they exist
+    pub(super) fn load_colors(&mut self, name: &str) -> bool {
+        if self.loading_colors {
+            return true;
+        }
+        // The first one in 'runtimepath' (a directory of rim's own after them).
+        let dirs: Vec<std::path::PathBuf> = self.buf.opts.runtimepath.split(',').filter(|d| !d.is_empty()).map(std::path::PathBuf::from).chain(self.runtime.clone()).collect();
+        let found = dirs.iter().map(|d| d.join("colors").join(format!("{name}.vim"))).find(|p| p.is_file());
+        // The `default` scheme is what Neovim's runtime has in `colors/default.vim`.
+        if found.is_none() && name != "default" {
+            return false;
+        }
+        self.loading_colors = true;
+        match found {
+            Some(path) => {
+                let _ = self.source_file(&path);
+            }
+            None => {
+                self.source_string("colors/default.vim", DEFAULT_SCHEME);
+            }
+        }
+        self.loading_colors = false;
+        true
+    }
+
+    /// The names `:colorscheme` completes: the `colors/*.vim` of each directory of `'runtimepath'` and of rim's runtime directory, and `default`.
+    pub(super) fn color_scheme_names(&self) -> Vec<String> {
+        let dirs: Vec<std::path::PathBuf> = self.buf.opts.runtimepath.split(',').filter(|d| !d.is_empty()).map(std::path::PathBuf::from).chain(self.runtime.clone()).collect();
+        let mut names: Vec<String> = vec!["default".into()];
+        for d in dirs {
+            for e in std::fs::read_dir(d.join("colors")).into_iter().flatten().flatten() {
+                let p = e.path();
+                if p.extension().is_some_and(|x| x == "vim") && let Some(stem) = p.file_stem() {
+                    names.push(stem.to_string_lossy().into_owned());
+                }
+            }
+        }
+        names.sort();
+        names.dedup();
+        names
+    }
+
+    /// `init_highlight`: the color scheme when `g:colors_name` names one that loads, else the defaults.
+    pub(super) fn init_highlight(&mut self, both: bool, reset: bool) {
+        if let Some(name) = self.colors_name()
+            && self.load_colors(&name)
+        {
+            return;
+        }
+        self.hl_groups.init_builtin(both, reset);
+    }
+
+    /// `did_set_background`: the colors of the other background; a color scheme that put 'background' back is given up.
+    pub(super) fn did_set_background(&mut self) {
+        let light = self.buf.opts.background == crate::Background::Light;
+        if self.hl_groups.is_light() == light {
+            return;
+        }
+        self.hl_groups.set_light(light);
+        self.init_highlight(false, false);
+        let now = self.buf.opts.background == crate::Background::Light;
+        if now != light && self.colors_name().is_some() {
+            // The color scheme set 'background' back: not what was asked. It goes, and the colors are set again.
+            self.do_unlet("g:colors_name", true);
+            let bg = if light { crate::Background::Light } else { crate::Background::Dark };
+            self.buf.opts.background = bg;
+            self.global_opts.background = bg;
+            self.hl_groups.set_light(light);
+            self.init_highlight(false, false);
+        }
+    }
+
+    /// `:colorscheme [name]`: the name of the color scheme, or loads one.
+    pub(super) fn colorscheme_cmd(&mut self, arg: &str) -> Result<(), String> {
+        let arg = arg.trim();
+        if arg.is_empty() {
+            let name = self.colors_name().unwrap_or_else(|| "default".into());
+            self.info(name);
+        } else if !self.load_colors(arg) {
+            return Err(format!("E185: Cannot find color scheme '{arg}'"));
         }
         Ok(())
     }

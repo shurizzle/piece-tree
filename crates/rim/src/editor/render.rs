@@ -417,17 +417,35 @@ impl Editor {
                     let shown = first as usize - 1;
                     spans.push(Span { style, text: format!("{:>width$} ", self.shown_number(shown, nu, rnu), width = num_w - 1) });
                 }
-                let (mut used, mut shown) = (0, String::new());
-                for g in graphemes::iter(&text) {
-                    let cw = g.chars().next().map_or(0, |c| cell_width(c, 1));
-                    if used + cw > text_w {
-                        break;
+                // The chunks of a 'foldtext' List are drawn over `Folded` (`kHlModeCombine`); a Tab is padded from the start of the text.
+                let env = self.buf.opts.env();
+                let folded = self.hl_groups.style("Folded", env).unwrap_or_default();
+                let tabs = self.buf.opts.tabs();
+                let mut parts = if text.chunks.is_empty() { vec![(text.text, Style::Folded)] } else { text.chunks.into_iter().map(|(t, s)| (t, Style::Syntax(folded.combine(s)))).collect() };
+                let mut used = 0;
+                'fit: for (chunk, _) in &mut parts {
+                    let mut shown = String::new();
+                    for g in graphemes::iter(chunk) {
+                        let c = g.chars().next();
+                        let cw = if c == Some('\t') { tabs.pad(used).min(text_w - used) } else { c.map_or(0, |c| cell_width(c, 1)) };
+                        if used + cw > text_w {
+                            chunk.clear();
+                            chunk.push_str(&shown);
+                            continue 'fit;
+                        }
+                        used += cw;
+                        if c == Some('\t') {
+                            shown.push_str(&" ".repeat(cw));
+                        } else {
+                            shown.push_str(g);
+                        }
                     }
-                    used += cw;
-                    shown.push_str(g);
+                    *chunk = shown;
                 }
-                shown.push_str(&self.fillchar("fold", FILL_FOLD).to_string().repeat(text_w - used));
-                spans.push(Span { style: Style::Folded, text: shown });
+                for (shown, style) in parts {
+                    spans.push(Span { style, text: shown });
+                }
+                spans.push(Span { style: Style::Folded, text: self.fillchar("fold", FILL_FOLD).to_string().repeat(text_w - used) });
                 if active && cursor_in {
                     cursor = (gutter, rows.len());
                     cursor_rows = rows.len()..rows.len() + 1;

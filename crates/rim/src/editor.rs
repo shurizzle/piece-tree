@@ -23,6 +23,7 @@ mod fold_iems;
 mod foldops;
 mod graphemes;
 mod highlight;
+mod hltable;
 mod inserttab;
 mod layout;
 mod literal;
@@ -465,6 +466,16 @@ pub struct Editor {
     hl: bool,
     /// `:highlight` groups, for every buffer.
     hl_groups: highlight::Highlights,
+    /// `:set background` was used: the colors of `Normal` do not change it (`option_was_set`).
+    bg_was_set: bool,
+    /// Where each option was last set (the script and the line), for `:verbose set`.
+    opt_last_set: std::collections::HashMap<(String, bool), (usize, usize)>,
+    /// The scope of the `:set` that runs.
+    set_scope: options::Scope,
+    /// The argument of the `:set` being run, for the `E474` of an option that is given up after it was set (`did_set_verbosefile`).
+    set_arg: String,
+    /// A color scheme is being sourced (`load_colors` is not recursive).
+    loading_colors: bool,
     /// Cursor when `/` started, for incsearch and Esc; `?` searches backward.
     search_origin: Pos,
     /// The operator waiting for the search typed after it (`d/pat`): operator, register, where it started, count.
@@ -673,6 +684,11 @@ impl Editor {
             inc_search: None,
             hl: false,
             hl_groups: highlight::Highlights::default(),
+            bg_was_set: false,
+            opt_last_set: Default::default(),
+            set_scope: options::Scope::Both,
+            set_arg: String::new(),
+            loading_colors: false,
             search_origin: (0, 0),
             search_op: None,
             search_back: false,
@@ -870,6 +886,7 @@ impl Editor {
     pub fn set_background(&mut self, bg: Background) {
         self.buf.opts.background = bg;
         self.global_opts.background = bg;
+        self.did_set_background();
     }
 
     /// Work for when no key came for a while (`main`): compacts the text once its piece count

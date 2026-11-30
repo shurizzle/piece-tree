@@ -323,6 +323,8 @@ impl Editor {
             self.set_candidates(token, word)
         } else if ex::abbr(name, "hi", "highlight") {
             self.highlight_candidates(token, word, &done)
+        } else if ex::abbr(name, "colo", "colorscheme") && done.is_empty() {
+            Cand { start: word, items: filter(self.color_scheme_names(), token, self.fuzzy(), false, false) }
         } else if ex::abbr(name, "b", "buffer") || ex::abbr(name, "bd", "bdelete") {
             self.buffer_candidates(token, word)
         } else if ex::abbr(name, "sy", "syntax") && done.is_empty() {

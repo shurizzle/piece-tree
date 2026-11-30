@@ -30,6 +30,11 @@ pub(super) struct SourceCookie {
 }
 
 impl Frame {
+    /// `SOURCING_NAME`: what the entry of the execution stack is called (the file, the function).
+    pub(in crate::editor) fn sourcing_name(&self) -> String {
+        self.name.to_string()
+    }
+
     /// The report of an exception that was thrown at `name` (`estack_push(ETYPE_EXCEPT, ..)`).
     pub(super) fn except(name: RcStr, lnum: usize) -> Self {
         Frame { kind: FrameKind::Except, name, lnum, cookie: SourceCookie::new("") }
@@ -620,6 +625,12 @@ impl Editor {
                 self.rd().loop_getline = false;
             }
             self.scripts.did_endif = false;
+            // `msg_verbose_cmd`: the command that is run, with 'verbose' 15 (in a script) or 16.
+            let v = self.buf.opts.verbose;
+            if (v >= 15 && !self.scripts.stack.is_empty()) || v >= 16 {
+                let lnum = self.scripts.stack.last().map_or(0, |f| f.lnum);
+                self.verbose_msg(if lnum == 0 { format!("Executing: {cmd}\n") } else { format!("line {lnum}: {cmd}\n") });
+            }
             next_cmdline = self.do_one_cmd(&cmd, &mut cstack);
             // Reset `did_emsg` for a function that is not aborted by an error.
             if self.scripts.did_emsg && !self.scripts.force_abort && self.base_is_func_without_abort() {
@@ -660,9 +671,12 @@ impl Editor {
             // clause is made active.
             if cstack.lflags & CSL_HAD_FINA != 0 {
                 cstack.lflags &= !CSL_HAD_FINA;
+                let top = cstack.idx as usize;
+                // `report_make_pending`: what the `:finally` made pending.
+                let value = if self.scripts.did_throw { self.scripts.current_exception.as_ref().map(|e| e.borrow().value.to_string()) } else { None };
+                self.report_pending(0, cstack.pending[top] & (super::cstack::CSTP_ERROR | super::cstack::CSTP_THROW), value.as_deref());
                 self.scripts.did_emsg = false;
                 self.scripts.did_throw = false;
-                let top = cstack.idx as usize;
                 cstack.flags[top] |= CSF_ACTIVE | CSF_FINALLY;
             }
             // The global `trylevel` for the recursive calls from the commands of this loop.
@@ -750,6 +764,7 @@ impl Editor {
         let mut saved_msg_silent: Option<u32> = None;
         let mut did_esilent = 0;
         let mut saved_hide = self.scripts.cmod_hide;
+        let mut saved_verbose: Option<i64> = None;
         let saved_split = self.scripts.cmod_split;
         'doend: {
             // 1. Blanks and `:`, the command modifiers.
@@ -761,6 +776,12 @@ impl Editor {
                 }
             };
             // `apply_cmdmod`; each command starts with the modifiers it has itself (`CLEAR_POINTER(cmod)`).
+            // `apply_cmdmod`: 'verbose' for this command only.
+            if let Some(v) = mods.verbose {
+                saved_verbose.get_or_insert(self.buf.opts.verbose);
+                self.buf.opts.verbose = v - 1;
+                self.global_opts.verbose = v - 1;
+            }
             saved_hide = std::mem::replace(&mut self.scripts.cmod_hide, mods.hide);
             self.scripts.cmod_split = mods.split;
             if mods.silent || mods.unsilent {
@@ -1220,6 +1241,11 @@ impl Editor {
         self.scripts.cmdlinep = saved_cmdlinep;
         // `undo_cmdmod`
         self.scripts.cmod_hide = saved_hide;
+        // `undo_cmdmod`
+        if let Some(v) = saved_verbose {
+            self.buf.opts.verbose = v;
+            self.global_opts.verbose = v;
+        }
         self.scripts.cmod_split = saved_split;
         if let Some(save) = saved_msg_silent {
             if !self.scripts.did_emsg || self.scripts.msg_silent > save {
@@ -1256,8 +1282,40 @@ impl Editor {
             self.info(format!("Cannot source a directory: \"{name}\""));
             return Err(format!("E484: Can't open file {name}"));
         }
-        let bytes = fs::read(&full).map_err(|_| format!("E484: Can't open file {name}"))?;
-        Ok(self.source_text(full.display().to_string(), SourceCookie::new(&String::from_utf8_lossy(&bytes))))
+        let Ok(bytes) = fs::read(&full) else {
+            // `p_verbose > 1`
+            if self.buf.opts.verbose > 1 {
+                let msg = self.sourcing_prefix(&format!("could not source \"{name}\""));
+                self.verbose_msg(msg);
+            }
+            return Err(format!("E484: Can't open file {name}"));
+        };
+        Ok(self.source_verbose(&name, full.display().to_string(), SourceCookie::new(&String::from_utf8_lossy(&bytes))))
+    }
+
+    /// The text of a verbose message of `:source`: it says the line of the command when a script runs it.
+    fn sourcing_prefix(&self, text: &str) -> String {
+        match self.scripts.stack.last() {
+            None => text.to_string(),
+            Some(top) => format!("line {}: {text}", top.lnum),
+        }
+    }
+
+    /// `do_source` of a file that was read: the messages of 'verbose' 2 and up around the script.
+    fn source_verbose(&mut self, fname: &str, full: String, cookie: SourceCookie) -> bool {
+        if self.buf.opts.verbose > 1 {
+            let msg = self.sourcing_prefix(&format!("sourcing \"{fname}\""));
+            self.verbose_msg(msg);
+        }
+        let go = self.source_text(full, cookie);
+        if self.buf.opts.verbose > 1 {
+            self.verbose_msg(format!("finished sourcing {fname}"));
+            if let Some(top) = self.scripts.stack.last() {
+                let name = top.sourcing_name();
+                self.verbose_msg(format!("continuing in {name}"));
+            }
+        }
+        go
     }
 
     /// `do_source` on the lines `range` of the current buffer (`cmd_source_buffer`).
@@ -1298,11 +1356,44 @@ impl Editor {
         go
     }
 
+    /// `current_sctx` with `SOURCING_LNUM` added: the script a command runs in and its line there (0, 0 for one that was typed).
+    pub(in crate::editor) fn current_sctx(&self) -> (usize, usize) {
+        let sid = self.scripts.cur;
+        let Some(top) = self.scripts.stack.last() else { return (sid, 0) };
+        // In a function the script is the one it was defined in, and the line of its `:function` comes first.
+        match self.scripts.calls.last() {
+            Some(c) if top.kind == FrameKind::Func => (c.func.sid, c.func.sc_lnum + top.lnum),
+            _ => (sid, top.lnum),
+        }
+    }
+
+    /// `get_scriptname` of every script that was sourced: the file with the home directory as `~`.
+    pub(in crate::editor) fn script_names(&self) -> std::collections::HashMap<usize, String> {
+        let home = std::env::var("HOME").ok().filter(|h| !h.is_empty());
+        self.scripts
+            .ids
+            .iter()
+            .map(|(path, &id)| {
+                let name = path.display().to_string();
+                let name = match &home {
+                    Some(h) if name.strip_prefix(h.as_str()).is_some_and(|r| r.is_empty() || r.starts_with('/')) => format!("~{}", &name[h.len()..]),
+                    _ => name,
+                };
+                (id, name)
+            })
+            .collect()
+    }
+
+    /// Runs `text` as a script called `name` (a color scheme rim carries).
+    pub(in crate::editor) fn source_string(&mut self, name: &str, text: &str) -> bool {
+        self.source_text(name.to_string(), SourceCookie::new(text))
+    }
+
     /// `do_source` for the init file: runs `path` if it exists.
     pub(in crate::editor) fn source_file(&mut self, path: &std::path::Path) -> Res<bool> {
         let full = PathBuf::from(fix_fname(&path.display().to_string()));
         let bytes = fs::read(&full).map_err(|_| format!("E484: Can't open file {}", path.display()))?;
-        Ok(self.source_text(full.display().to_string(), SourceCookie::new(&String::from_utf8_lossy(&bytes))))
+        Ok(self.source_verbose(&path.display().to_string(), full.display().to_string(), SourceCookie::new(&String::from_utf8_lossy(&bytes))))
     }
 }
 

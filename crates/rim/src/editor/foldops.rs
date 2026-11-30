@@ -4,10 +4,30 @@
 
 use super::{
     Editor,
-    script::Value,
+    highlight::Style,
+    script::{List, Value},
     fold::{DONE_ACTION, DONE_FOLD, DONE_NOTHING, FoldEnv, FoldInfo, MAXLNUM, fold_find},
     layout::Rows,
 };
+
+/// What `get_foldtext` gives: the text, or (a 'foldtext' that returned a List) the chunks `(text, style)`
+/// with an empty text.
+pub(super) struct FoldText {
+    pub text: String,
+    pub chunks: Vec<(String, Style)>,
+}
+
+impl FoldText {
+    /// The text of the fold as `foldtextresult()` returns it: the chunks are joined.
+    pub fn joined(&self) -> String {
+        self.chunks.iter().fold(self.text.clone(), |t, (c, _)| t + c)
+    }
+}
+
+/// One character of `transstr()`: a NL is a NUL in Vimscript strings (`^@`), the rest is `transchar`.
+fn transstr_char(c: char) -> String {
+    if c == '\n' { "^@".into() } else { super::graphemes::transchar(c).unwrap_or_else(|| c.to_string()) }
+}
 
 /// `e_nofold`.
 pub(super) const E_NOFOLD: &str = "E490: No fold found";
@@ -113,8 +133,9 @@ impl Editor {
     }
 
     /// `get_foldtext`: the text of the closed fold `lnum..=lnume` of the current window.
-    pub(super) fn get_foldtext(&mut self, lnum: i64, lnume: i64, level: i64) -> String {
+    pub(super) fn get_foldtext(&mut self, lnum: i64, lnume: i64, level: i64) -> FoldText {
         let mut text: Option<String> = None;
+        let mut chunks = Vec::new();
         let fdt = self.win.opts.fold.text.clone();
         if !fdt.is_empty() {
             if self.fdt_last != Some((self.win.id, lnum)) && (self.fdt_last.is_none_or(|(w, l)| w != self.win.id || l > lnum)) {
@@ -130,26 +151,19 @@ impl Editor {
                 v.insert("foldlevel".into(), Value::Int(level));
             }
             if !self.fdt_error {
+                // `emsg_off++`: errors are not shown (and not thrown).
+                self.scripts.emsg_skip += 1;
                 text = match self.eval0(&fdt).0 {
                     Ok(Value::Str(s)) => Some(s.to_string()),
-                    // A List of [text, highlight] chunks (virtual text): the text of the chunks.
-                    Ok(Value::List(l)) => {
-                        let chunks: Vec<Value> = l.borrow().items.iter().map(|i| i.tv.clone()).collect();
-                        let mut t = String::new();
-                        for c in &chunks {
-                            let first = match c {
-                                Value::List(c) => c.borrow().items.first().map(|i| i.tv.clone()),
-                                v => Some(v.clone()),
-                            };
-                            if let Some(f) = first {
-                                t.push_str(&self.tv_str(&f));
-                            }
-                        }
-                        Some(t)
-                    }
+                    // A List of [text, highlight] chunks (virtual text, `parse_virt_text`): an invalid one is an error.
+                    Ok(Value::List(l)) => self.parse_virt_text(&l).map(|c| {
+                        chunks = c;
+                        String::new()
+                    }),
                     Ok(v) => Some(self.tv_str(&v)),
                     Err(_) => None,
                 };
+                self.scripts.emsg_skip -= 1;
                 if text.is_none() {
                     self.fdt_error = true;
                 }
@@ -157,12 +171,52 @@ impl Editor {
             self.fdt_last = Some((self.win.id, lnum));
             self.vim_vars.borrow_mut().insert("folddashes".into(), Value::Str("".into()));
             // Replace unprintable characters, a TAB with a space.
-            text = text.map(|t| t.chars().map(|c| if c == '\t' { " ".to_string() } else { super::graphemes::transchar(c).unwrap_or_else(|| c.to_string()) }).collect());
+            text = text.map(|t| t.chars().map(|c| if c == '\t' { " ".to_string() } else { transstr_char(c) }).collect());
         }
-        text.unwrap_or_else(|| {
+        let text = text.unwrap_or_else(|| {
             let count = lnume - lnum + 1;
             if count == 1 { format!("+--{count:>3} line folded") } else { format!("+--{count:>3} lines folded ") }
-        })
+        });
+        FoldText { text, chunks }
+    }
+
+    /// `parse_virt_text`: the chunks `[text]` or `[text, group]` (`group` a name or a List of names,
+    /// the styles of a List combine in order); `None` for anything else. The text goes through
+    /// `transstr(.., false)`: unprintable characters are shown, a Tab stays.
+    fn parse_virt_text(&mut self, list: &List) -> Option<Vec<(String, Style)>> {
+        let env = self.buf.opts.env();
+        // `object_to_hl_id`: a name (made when it is new, a bad one is 0) or the number of a group (out of range is 0).
+        let mut group = |v: &Value| -> Option<Option<Style>> {
+            let name = match v {
+                Value::Str(n) if n.is_empty() => return Some(None),
+                Value::Str(n) => {
+                    let id = self.hl_groups.check_group(n);
+                    self.hl_groups.group_name(id as i64).map(str::to_string)
+                }
+                Value::Int(id) => self.hl_groups.group_name(*id).map(str::to_string),
+                _ => return None,
+            };
+            Some(name.and_then(|n| self.hl_groups.style(&n, env)))
+        };
+        let mut out = Vec::new();
+        for item in list.borrow().items.iter() {
+            let Value::List(c) = &item.tv else { return None };
+            let c = c.borrow();
+            let (Some(Value::Str(t)), true) = (c.items.first().map(|i| &i.tv), (1..=2).contains(&c.items.len())) else { return None };
+            let mut style = Style::default();
+            match c.items.get(1).map(|i| &i.tv) {
+                Some(Value::List(g)) => {
+                    for i in g.borrow().items.iter() {
+                        style = style.combine(group(&i.tv)?.unwrap_or_default());
+                    }
+                }
+                Some(g) => style = group(g)?.unwrap_or_default(),
+                None => {}
+            }
+            let text: String = t.chars().map(transstr_char).collect();
+            out.push((text, style));
+        }
+        Some(out)
     }
 
     pub(super) fn plines_nofold(&self, lnum: i64) -> i64 {

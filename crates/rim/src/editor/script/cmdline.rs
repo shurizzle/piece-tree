@@ -194,6 +194,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("hi", "highlight", BANG | EXTRA | TRLBAR),
 
+    c("colo", "colorscheme", EXTRA | TRLBAR),
+
     c("noh", "nohlsearch", TRLBAR),
 
     c("mes", "messages", EXTRA | TRLBAR | RANGE),
@@ -499,6 +501,8 @@ pub(super) struct Mods {
     pub errsilent: bool,
     pub unsilent: bool,
     pub vertical: bool,
+    /// `cmod_verbose`: `'verbose'` plus one for this command (`:verbose`, `:3verbose`).
+    pub verbose: Option<i64>,
     /// `:hide cmd` (`CMOD_HIDE`): a buffer the command leaves stays loaded.
     pub hide: bool,
     /// `cmod_split`: `WSP_TOP` (`:topleft`), `WSP_BOT` (`:botright`), `WSP_ABOVE` (`:aboveleft`, `:leftabove`), `WSP_BELOW` (`:belowright`, `:rightbelow`).
@@ -574,7 +578,13 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
             }).or_else(|| check(start, "topleft", 2).inspect(|_| mods.split = (mods.split & !WSP_BOT) | WSP_TOP)),
             Some(b'u') => check(start, "unsilent", 3).inspect(|_| mods.unsilent = true),
             // The level of `:verbose` is `cmod_verbose`; rim has no 'verbose' messages.
-            Some(b'v') => check(start, "vertical", 4).inspect(|_| mods.vertical = true).or_else(|| check(p, "verbose", 4)),
+            Some(b'v') => check(start, "vertical", 4).inspect(|_| mods.vertical = true).or_else(|| {
+                let n = check(p, "verbose", 4)?;
+                // `:{count}verbose`: the count is where the modifier starts, in front of the word.
+                let digits = text[start..].bytes().take_while(u8::is_ascii_digit).count();
+                mods.verbose = Some(if digits > 0 { text[start..start + digits].parse::<i64>().unwrap_or(0) + 1 } else { 2 });
+                Some(n)
+            }),
             _ => None,
         };
         match next {

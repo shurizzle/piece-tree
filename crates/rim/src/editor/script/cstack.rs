@@ -57,6 +57,8 @@ enum ForSource {
     List(List, std::rc::Rc<std::cell::Cell<usize>>),
     /// The chars of a String, with the byte index of the next one.
     Str(RcStr, usize),
+    /// A copy of the bytes of a Blob (it may change while the loop runs), and the index of the next one.
+    Blob(Vec<u8>, usize),
 }
 
 pub(in crate::editor) struct Cstack {
@@ -121,8 +123,13 @@ impl Editor {
                 if self.scripts.did_emsg || cs.flags[i] & CSF_FINALLY != 0 {
                     match cs.pending[i] {
                         CSTP_NONE => {}
-                        CSTP_CONTINUE | CSTP_BREAK | CSTP_FINISH => cs.pending[i] = CSTP_NONE,
+                        CSTP_CONTINUE | CSTP_BREAK | CSTP_FINISH => {
+                            self.report_pending(2, cs.pending[i], None);
+                            cs.pending[i] = CSTP_NONE;
+                        }
                         CSTP_RETURN => {
+                            let value = cs.rettv[i].as_ref().map(Value::echo);
+                            self.report_pending(2, CSTP_RETURN, value.as_deref());
                             cs.rettv[i] = None;
                             cs.pending[i] = CSTP_NONE;
                         }
@@ -131,7 +138,9 @@ impl Editor {
                                 if cs.pending[i] & CSTP_THROW != 0
                                     && let Some(ex) = cs.exception[i].take()
                                 {
-                                    self.discard_exception(&ex);
+                                    self.discard_exception(&ex, false);
+                                } else {
+                                    self.report_pending(2, cs.pending[i], None);
                                 }
                                 cs.pending[i] = CSTP_NONE;
                             }
@@ -307,6 +316,7 @@ impl Editor {
                 ForSource::List(l, next)
             }
             Ok(Value::Str(s)) => ForSource::Str(s.clone(), 0),
+            Ok(Value::Blob(b)) => ForSource::Blob(b.borrow().bytes.clone(), 0),
             Ok(_) => {
                 self.error("E1098: String, List or Blob required");
                 return None;
@@ -329,6 +339,11 @@ impl Editor {
                 let Some(v) = list.get(i.get()).cloned() else { return false };
                 i.set(if i.get() + 1 < list.len() { i.get() + 1 } else { usize::MAX });
                 v
+            }
+            ForSource::Blob(bytes, at) => {
+                let Some(&b) = bytes.get(*at) else { return false };
+                *at += 1;
+                Value::Int(i64::from(b))
             }
             ForSource::Str(s, at) => {
                 let Some(g) = graphemes::iter(&s[*at..]).next() else { return false };
@@ -391,6 +406,7 @@ impl Editor {
             cs.lflags |= CSL_HAD_CONT;
         } else {
             cs.pending[idx as usize] = CSTP_CONTINUE;
+            self.report_pending(0, CSTP_CONTINUE, None);
         }
         Ok(())
     }
@@ -403,6 +419,7 @@ impl Editor {
         let idx = self.cleanup_conditionals(cs, CSF_WHILE | CSF_FOR, true);
         if idx >= 0 && cs.flags[idx as usize] & (CSF_WHILE | CSF_FOR) == 0 {
             cs.pending[idx as usize] = CSTP_BREAK;
+            self.report_pending(0, CSTP_BREAK, None);
         }
         Ok(())
     }
@@ -467,6 +484,7 @@ impl Editor {
         let idx = self.cleanup_conditionals(cs, 0, true);
         if idx >= 0 {
             cs.pending[idx as usize] = CSTP_FINISH;
+            self.report_pending(0, CSTP_FINISH, None);
         } else if let Some(f) = self.scripts.stack.last_mut() {
             f.cookie.finished = true;
         }

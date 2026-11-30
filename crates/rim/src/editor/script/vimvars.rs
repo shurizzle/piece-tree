@@ -142,7 +142,8 @@ fn default_of(t: VType) -> Option<Value> {
         VType::Dict => Value::dict(DictMap::new()),
         VType::Bool => Value::Bool(false),
         VType::Special => Value::None,
-        VType::Unknown | VType::Blob | VType::Partial => return None,
+        VType::Blob => Value::null_blob(),
+        VType::Unknown | VType::Partial => return None,
     })
 }
 
@@ -185,6 +186,7 @@ pub(super) fn init() -> DictMap {
     for (k, n) in [("t_number", 0), ("t_string", 1), ("t_func", 2), ("t_list", 3), ("t_dict", 4), ("t_float", 5), ("t_bool", 6), ("t_blob", 10)] {
         nr(&mut m, k, n);
     }
+    m.insert("msgpack_types".into(), super::mpjson::msgpack_types());
     m.insert("false".into(), Value::Bool(false));
     m.insert("true".into(), Value::Bool(true));
     m.insert("null".into(), Value::None);

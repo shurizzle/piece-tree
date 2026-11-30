@@ -91,9 +91,9 @@ Vimscript here must behave as Neovim's (v0.12.6, the version the goldens are rec
 |---|---|---|
 | 0 | oracle and golden tests | done |
 | A | command lines: `do_cmdline`/`do_one_cmd`, flags per command, command names and modifiers, ranges, `|`, comments, blocks and loops, `:source`, error headers | done (see below what is not) |
-| B | expressions: single-pass `eval0`…`eval7` port (`script/expr.rs`), key names (`script/keycodes.rs`), float and `printf` formats, message output; not yet: funcrefs, lambdas, blobs | mostly done |
+| B | expressions: single-pass `eval0`…`eval7` port (`script/expr.rs`), key names (`script/keycodes.rs`), float and `printf` formats, message output; Blob constants `0z..` | mostly done |
 | C | `:let`/`:unlet`/`:echo*`/`:execute`/`:call`, variables and scopes (`g: b: w: t: s: v:`, `l:`/`a:` outside a function), the `:let` forms and their messages | done (see Differences for locks, `b:changedtick` and the values of `v:`) |
-| D | builtin functions, one by one: the 73 rim has are ports of `eval/funcs.c` (errors, arity, return value after an error) | done for the functions rim has; no Funcref, lambda or Blob, so `function()` and the callbacks of `sort()`/`map()` are strings only |
+| D | builtin functions, one by one: the 73 rim has are ports of `eval/funcs.c` (errors, arity, return value after an error) | done for the functions rim has (Funcrefs, lambdas and Blobs are there since Phase E and the Blob work) |
 | F | messages and behaviour of rim's own ex commands, one group per step, each with a corpus: step 1 line commands (`linecmd.vim`) done; next `:s`/`:g`, `:sort`/`:retab`, undo messages, file and buffer commands, `:set` | in progress |
 | E | user functions, funcrefs, lambdas, exceptions (`:try`), line-reading commands (`:append`), locks | done: here documents, `:function`/`:endfunction`/`:delfunction`, calling functions, Funcrefs, partials, lambdas, closures and Dictionary functions and exceptions (`:try`/`:catch`/`:finally`/`:endtry`/`:throw`, `script/exceptions.rs`) are done; `:lockvar`, `:unlockvar` and `islocked()` are done; `:const` is done |
 
@@ -110,10 +110,13 @@ Vimscript here must behave as Neovim's (v0.12.6, the version the goldens are rec
 | Float | 5 | |
 | Bool | 6 | `v:true`, `v:false`; numbers when used as one |
 | None | 7 | `v:null` |
+| Blob | 10 | `0z0102.03`, shared by reference (`script/value.rs` `BlobData`: bytes, lock, and `null` for `v:_null_blob` and an empty slice, which works as an empty Blob but `add()`, `insert()` and `remove()` leave alone) |
 
 `let b = a` makes two names of one List or Dictionary; `copy()` is shallow, `deepcopy()` follows references once (a cycle copies as a cycle; `deepcopy(x, 1)` gives `E698` on one). Lists and Dictionaries are `dumpster::unsync::Gc` values: a cycle is freed by the cycle collector (`garbagecollect()` forces a pass). A cycle prints as `[...]` / `{...}`.
 
-Coercions follow vim: String to Number by prefix, Float to Number is `E805`, List `E745`/`E730`, Dictionary `E728`/`E731`.
+Coercions follow vim: String to Number by prefix, Float to Number is `E805`, List `E745`/`E730`, Dictionary `E728`/`E731`, Blob `E974`/`E975`/`E976`.
+
+Blobs: the literal (`E973` for an odd number of digits), `string()` and `:echo` (`0z01020304.05`), `+` (a new Blob), `+=` (in place), `==`, `!=`, `is` (`E977`, `E978` for the others), `b[i]`, `b[a:b]` (an index out of range gives `E979` and the Blob stays what it was, as `eval_index_inner` ignores the failure), `:let b[i] = n` (`E979`, `E972`, `E1239` whose text ends with the literal `0xllX` as Neovim's `PRIX64` does), `:for x in b`, `:lockvar`/`islocked()` (the lock of the Blob), `len empty add get insert remove reverse index repeat copy deepcopy items map mapnew filter foreach reduce blob2list list2blob readblob writefile` (the corpora `blob`, `blob2`, `blobargs`). `has('blob')` is 0 in Neovim and so here. `getcwd()`, `argc()` and `argv()` take the window and tab arguments as Neovim checks them (`cases/winargs.vim`); there is one tab, one argument list and one directory.
 
 ## Expressions
 
@@ -166,7 +169,7 @@ A command line typed at `:`, a file read by `:source` and the init file go throu
 
 ## Functions
 
-Numbers and math: `abs round floor ceil sqrt pow exp log log10 sin cos tan atan atan2 float2nr str2nr str2float`. Strings: `string len strlen strchars strcharlen toupper tolower repeat printf substitute matchstr trim split strpart stridx strridx char2nr nr2char escape tr`. Text: `getreg getline line col`. Lists and Dictionaries: `type empty len get index min max copy deepcopy join sort reverse add remove insert extend count uniq flatten keys values items has_key range filter map mapnew foreach`. Others: `eval exists has garbagecollect`.
+Numbers and math: `abs round floor ceil sqrt pow exp log log10 sin cos tan atan atan2 float2nr str2nr str2float`. Strings: `string len strlen strchars strcharlen toupper tolower repeat printf substitute matchstr trim split strpart stridx strridx char2nr nr2char escape tr`. Text: `getreg getline line col`. Lists, Dictionaries and Blobs: `type empty len get index min max copy deepcopy join sort reverse add remove insert extend count uniq flatten keys values items has_key range filter map mapnew foreach reduce blob2list list2blob`. Bits and others: `and or xor invert sha256 getfsize str2list list2str slice id`. JSON and msgpack: `json_encode json_decode msgpackdump msgpackparse` (`script/mpjson.rs`, ports of `encode.c`/`decode.c` with the special dictionaries of `v:msgpack_types`, corpus `mpjson`). Commands: `system systemlist` (`'shell'` and `-c`, standard error merged, `v:shell_error`, corpus `system`). Files: `readfile readblob writefile delete mkdir` (`writefile()` takes a Blob and the flag `D`, `mkdir()` the flags `D`, `R` and `p` and the protection mode; `D`/`R` use `:defer`, see `cases/blob3.vim`). Others: `eval exists has garbagecollect`.
 
 `add`, `insert`, `extend`, `remove`, `sort`, `reverse`, `uniq`, `flatten` change the List in place and return it (`remove` returns what it took out). `exists()` takes a variable name, `&option`, `$ENV`, `*function` (builtins), `:command` (the ones rim has), `##event` (the event names of `auevents.lua`; `#event` is always 0: there are no autocommands) or `@r`. `has()` knows `float`, `eval`, `rim`, `unix`, the system names (`mac`, `linux`...), `multi_byte`, `num64` and `vim_starting` (true until the init file and the command line files are loaded, `Editor::finish_start`).
 

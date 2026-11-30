@@ -32,6 +32,10 @@ pub(super) struct Options {
     pub isfname: String,
     /// `'shell'` and `'suffixes'` (global).
     pub shell: String,
+    /// `'runtimepath'`: the directories `:colorscheme` looks in, before the runtime directory of rim.
+    pub runtimepath: String,
+    /// `'verbosefile'`: where the messages are written too.
+    pub verbosefile: String,
     pub suffixes: String,
     /// `'splitbelow'` and `'splitright'` (global): where a new window goes, and which neighbour a closed one gives its room to.
     pub splitbelow: bool,
@@ -92,6 +96,8 @@ pub(super) struct Options {
     pub term_rows: usize,
     /// Changes of more lines than this are reported (`'report'`).
     pub report: usize,
+    /// `'verbose'`: more messages (`:verbose` sets it for one command).
+    pub verbose: i64,
     /// Selects the built-in highlight groups (`:highlight`).
     pub background: Background,
     /// Colors come from the `gui*` keys of `:highlight` (truecolor), falling back to the `cterm*` ones.
@@ -215,6 +221,8 @@ impl Default for Options {
             startofline: false,
             hidden: true,
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
+            runtimepath: String::new(),
+            verbosefile: String::new(),
             shell: std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "sh".into()),
             suffixes: ".bak,~,.o,.h,.info,.swp,.obj".into(),
             splitbelow: false,
@@ -246,6 +254,7 @@ impl Default for Options {
             win_height: 22,
             term_rows: 24,
             report: 2,
+            verbose: 0,
             background: Background::Dark,
             termguicolors: false,
             compactat: 10_000,
@@ -371,6 +380,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("bufhidden", Some("bh"), false),
     ("isfname", Some("isf"), false),
     ("shell", Some("sh"), false),
+    ("runtimepath", Some("rtp"), false),
+    ("verbosefile", Some("vfile"), false),
     ("suffixes", Some("su"), false),
     ("splitbelow", Some("sb"), true),
     ("splitright", Some("spr"), true),
@@ -394,6 +405,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("window", Some("wi"), false),
     ("scroll", Some("scr"), false),
     ("report", None, false),
+    ("verbose", Some("vbs"), false),
     ("background", Some("bg"), false),
     ("termguicolors", Some("tgc"), true),
     ("compactat", None, false),
@@ -463,7 +475,7 @@ impl Options {
 
     /// Copies the options of global scope in Neovim (`scope = { 'global' }` in `options.lua`) to `to`.
     pub fn copy_global(&self, to: &mut Options) {
-        (to.background, to.termguicolors, to.report, to.modelines) = (self.background, self.termguicolors, self.report, self.modelines);
+        (to.background, to.termguicolors, to.report, to.modelines, to.verbose) = (self.background, self.termguicolors, self.report, self.modelines, self.verbose);
         (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
         (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
@@ -473,7 +485,7 @@ impl Options {
         to.smarttab = self.smarttab;
         to.startofline = self.startofline;
         to.hidden = self.hidden;
-        (to.shell, to.suffixes, to.isfname) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone());
+        (to.shell, to.suffixes, to.isfname, to.runtimepath, to.verbosefile) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone(), self.runtimepath.clone(), self.verbosefile.clone());
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.undoreload = self.undoreload;
         to.cmdwinheight = self.cmdwinheight;
@@ -872,6 +884,8 @@ impl Options {
             "wildoptions" => format!("wildoptions={}", self.wildoptions),
             "jumpoptions" => format!("jumpoptions={}", self.jumpoptions),
             "shell" => format!("shell={}", self.shell),
+            "runtimepath" => format!("runtimepath={}", self.runtimepath),
+            "verbosefile" => format!("verbosefile={}", self.verbosefile),
             "bufhidden" => format!("bufhidden={}", self.bufhidden),
             "isfname" => format!("isfname={}", self.isfname),
             "suffixes" => format!("suffixes={}", self.suffixes),
@@ -898,6 +912,7 @@ impl Options {
             "window" => format!("window={}", self.window),
             "scroll" => format!("scroll={}", self.scroll),
             "report" => format!("report={}", self.report),
+            "verbose" => format!("verbose={}", self.verbose),
             "background" => format!("background={}", if self.background == Background::Dark { "dark" } else { "light" }),
             "compactat" => format!("compactat={}", self.compactat),
             "filetype" => format!("filetype={}", self.filetype),
@@ -1004,6 +1019,7 @@ impl Options {
             }
             "scroll" => self.scroll = value.parse().map_err(|_| invalid())?,
             "report" => self.report = value.parse().map_err(|_| invalid())?,
+            "verbose" => self.verbose = value.parse().map_err(|_| invalid())?,
             "messagesopt" => self.set_messagesopt(value).ok_or_else(invalid)?,
             "cpoptions" => {
                 // `did_set_cpoptions`: every char is one of `CPO_VI`.
@@ -1021,6 +1037,8 @@ impl Options {
             }
             "wildmode" => self.wildmode = super::wild::valid_mode(value).then(|| value.to_string()).ok_or_else(invalid)?,
             "shell" => self.shell = value.to_string(),
+            "runtimepath" => self.runtimepath = value.to_string(),
+            "verbosefile" => self.verbosefile = value.to_string(),
             "bufhidden" => self.bufhidden = opt_strings_flags(value, &["", "hide", "unload", "delete", "wipe"], false).then(|| value.to_string()).ok_or_else(invalid)?,
             "isfname" => self.isfname = super::script::isfname_table(value).is_some().then(|| value.to_string()).ok_or_else(invalid)?,
             "suffixes" => self.suffixes = value.to_string(),
@@ -1209,7 +1227,7 @@ impl Options {
 
     /// `do_one_set_option`: one argument of `:set`, `s` from its first character. The text it shows goes to `shown`. Returns
     /// where `do_set` goes on from (`*argp`) and the error message (the argument is added by the caller).
-    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>) -> (usize, Result<(), Cow<'static, str>>) {
+    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>, scope: Scope) -> (usize, Result<(), Cow<'static, str>>) {
         const E_INVARG: &str = "E474: Invalid argument";
         const E_TRAILING: &str = "E488: Trailing characters";
         let at = |i: usize| s.as_bytes().get(i).copied().unwrap_or(0);
@@ -1264,7 +1282,11 @@ impl Options {
         }
         // Print the value. Allow '=' and ':' as MS-DOS command.com allows only one '=' character per "set" command line.
         if nextchar == b'?' || (prefix == Prefix::None && !one_of("=:&<") && !is_flag) {
-            shown.push(self.showoneopt(name));
+            // `:setglobal` shows the global value of an option that has a local one too.
+            match global {
+                Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
+                _ => shown.push(self.showoneopt(name)),
+            }
             if nextchar != b'?' && nextchar != 0 && !white(afterchar) {
                 return (argp, Err(E_TRAILING.into()));
             }
@@ -1383,7 +1405,7 @@ impl Options {
                 }
             } else {
                 let startarg = arg;
-                let (argp, res) = self.set_one(&args[arg..], &mut shown, global);
+                let (argp, res) = self.set_one(&args[arg..], &mut shown, global, ctx.scope);
                 arg += argp;
                 // Advance: skip to a blank, taking care of backslashes, and skip the blanks; and one "=val" argument.
                 for _ in 0..2 {
@@ -1548,6 +1570,8 @@ fn meta(name: &str) -> Meta {
         "fillchars" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "isfname" => Meta { comma: true, nodup: true, ..m },
         "shell" => Meta { expand: true, ..m },
+        "verbosefile" => Meta { expand: true, ..m },
+        "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },

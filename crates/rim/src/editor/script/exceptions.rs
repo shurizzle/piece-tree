@@ -135,7 +135,7 @@ impl Editor {
     }
 
     /// `estack_sfile(ESTACK_NONE)`: the execution stack as `script[3]..function F`, none when it is empty.
-    pub(super) fn estack_sfile(&self) -> Option<String> {
+    pub(in crate::editor) fn estack_sfile(&self) -> Option<String> {
         if self.scripts.stack.is_empty() {
             None
         } else {
@@ -172,21 +172,64 @@ impl Editor {
             Some((n, l)) if kind == ExKind::Error => (n, l),
             _ => (self.estack_sfile().unwrap_or_default(), self.scripts.stack.last().map_or(0, |f| f.lnum)),
         };
+        let said = value.clone();
         self.scripts.current_exception = Some(Rc::new(RefCell::new(Except { value: value.into(), kind, messages, throw_name: throw_name.into(), throw_lnum })));
+        // `p_verbose >= 13`
+        if self.buf.opts.verbose >= 13 {
+            self.verbose_msg(format!("Exception thrown: {said}\n"));
+        }
         true
+    }
+
+    /// `report_pending`: with 'verbose' 14, what a finally clause makes pending (`action` 0), resumes (1) or discards (2). `value` is the
+    /// pending `:return` value or the exception value.
+    pub(super) fn report_pending(&mut self, action: u8, pending: u8, value: Option<&str>) {
+        if self.buf.opts.verbose < 14 {
+            return;
+        }
+        let what = ["made pending", "resumed", "discarded"][usize::from(action.min(2))];
+        let msg = match pending {
+            CSTP_NONE => return,
+            CSTP_CONTINUE => format!(":continue {what}"),
+            CSTP_BREAK => format!(":break {what}"),
+            CSTP_FINISH => format!(":finish {what}"),
+            // `get_return_cmd`: `:return` and the value, at most 1024 bytes.
+            CSTP_RETURN => {
+                let mut cmd = format!(":return {}", value.unwrap_or(""));
+                if cmd.len() >= 1025 {
+                    let mut cut = 1021;
+                    while !cmd.is_char_boundary(cut) {
+                        cut -= 1;
+                    }
+                    cmd.truncate(cut);
+                    cmd.push_str("...");
+                }
+                format!("{cmd} {what}")
+            }
+            p if p & CSTP_THROW != 0 => format!("Exception {what}: {}", value.unwrap_or("")),
+            p if p & CSTP_ERROR != 0 => format!("Error {what}"),
+            _ => format!("Interrupt {what}"),
+        };
+        self.verbose_msg(format!("{msg}\n"));
     }
 
     /// `discard_current_exception`.
     pub(super) fn discard_current_exception(&mut self) {
-        self.scripts.current_exception = None;
+        if let Some(ex) = self.scripts.current_exception.clone() {
+            self.discard_exception(&ex, false);
+        }
         self.scripts.did_throw = false;
         self.scripts.need_rethrow = false;
     }
 
     /// `discard_exception`: `ex` is no longer the exception being thrown.
-    pub(super) fn discard_exception(&mut self, ex: &ExRef) {
+    pub(super) fn discard_exception(&mut self, ex: &ExRef, was_finished: bool) {
         if self.scripts.current_exception.as_ref().is_some_and(|c| Rc::ptr_eq(c, ex)) {
             self.scripts.current_exception = None;
+        }
+        if self.buf.opts.verbose >= 13 {
+            let value = ex.borrow().value.clone();
+            self.verbose_msg(format!("Exception {}: {value}\n", if was_finished { "finished" } else { "discarded" }));
         }
     }
 
@@ -194,6 +237,10 @@ impl Editor {
     fn catch_exception(&mut self, ex: &ExRef) {
         self.scripts.caught_stack.push(ex.clone());
         self.set_exception_vars(Some(ex));
+        if self.buf.opts.verbose >= 13 {
+            let value = ex.borrow().value.clone();
+            self.verbose_msg(format!("Exception caught: {value}\n"));
+        }
     }
 
     /// `finish_exception`.
@@ -201,7 +248,7 @@ impl Editor {
         self.scripts.caught_stack.pop();
         let top = self.scripts.caught_stack.last().cloned();
         self.set_exception_vars(top.as_ref());
-        self.discard_exception(ex);
+        self.discard_exception(ex, true);
     }
 
     fn set_exception_vars(&mut self, ex: Option<&ExRef>) {
@@ -478,6 +525,8 @@ impl Editor {
             // or `:finish`. The `:endtry` restores them.
             if pending == CSTP_ERROR || self.scripts.did_emsg || self.scripts.did_throw {
                 if cs.pending[top] == CSTP_RETURN {
+                    let value = cs.rettv[top].as_ref().map(Value::echo);
+                    self.report_pending(2, CSTP_RETURN, value.as_deref());
                     cs.rettv[top] = None;
                 }
                 if (pending == CSTP_ERROR && !self.scripts.did_emsg) || self.scripts.did_throw {
@@ -547,6 +596,9 @@ impl Editor {
         }
         cs.trylevel -= 1;
         if !skip {
+            // `report_resume_pending`
+            let value = if pending == CSTP_RETURN { rettv.as_ref().map(Value::echo) } else if pending & CSTP_THROW != 0 { self.scripts.current_exception.as_ref().map(|e| e.borrow().value.to_string()) } else { None };
+            self.report_pending(1, pending, value.as_deref());
             match pending {
                 CSTP_NONE => {}
                 // Reactivate a pending `:continue`, `:break`, `:return` or `:finish` of the try block or a catch clause.

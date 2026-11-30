@@ -874,6 +874,20 @@ impl Editor {
         }
     }
 
+    /// `last_set_msg(fp->uf_script_ctx)` for the listing of a function: with 'verbose', where it was defined.
+    fn func_last_set(&self, f: &UFunc) -> String {
+        if self.buf.opts.verbose <= 0 || f.sid == 0 {
+            return String::new();
+        }
+        let names = self.script_names();
+        let file = names.get(&f.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", f.sid));
+        let mut s = format!("\n\tLast set from {file}");
+        if f.sc_lnum > 0 {
+            s.push_str(&format!(" line {}", f.sc_lnum));
+        }
+        s
+    }
+
     /// `list_functions`: all of them, or the ones whose name matches `pat`.
     fn list_functions(&mut self, pat: Option<&str>) {
         let mut names: Vec<RcStr> = self.scripts.funcs.keys().cloned().collect();
@@ -901,6 +915,8 @@ impl Editor {
                     lines.push('\n');
                 }
                 Self::func_head_into(&mut lines, &self.scripts.funcs[&*n], false, false);
+                let set = self.func_last_set(&self.scripts.funcs[&*n]);
+                lines.push_str(&set);
             }
         }
         if !lines.is_empty() {
@@ -925,6 +941,7 @@ impl Editor {
             return;
         };
         let mut out = Self::func_head(&f, !forceit, forceit);
+        out.push_str(&self.func_last_set(&f));
         for (j, line) in f.lines.iter().enumerate() {
             let Some(line) = line else { continue };
             // `msg_prt_line`: a tab is spaces up to the next tab stop of the line, other control characters are shown as `^X`.
@@ -1179,6 +1196,25 @@ impl Editor {
         let idx = self.scripts.calls.len();
         self.scripts.calls.push(FuncCall { func: fp.clone(), linenr: 0, returned: false, rettv: Value::Int(0), l_vars, a_vars, defers: Vec::new() });
         self.scripts.stack.push(super::docmd::Frame::function(fp.name.clone()));
+        // `p_verbose >= 12`: the call, with the arguments from 14.
+        if self.buf.opts.verbose >= 12 {
+            let mut msg = format!("calling {}", fp.name);
+            if self.buf.opts.verbose >= 14 {
+                msg.push('(');
+                for (i, a) in args.iter().enumerate() {
+                    if i > 0 {
+                        msg.push_str(", ");
+                    }
+                    match a {
+                        Value::Int(n) => msg.push_str(&(*n as i32).to_string()),
+                        v => msg.push_str(&Editor::verbose_trunc(v.literal())),
+                    }
+                }
+                msg.push(')');
+            }
+            msg.push('\n');
+            self.verbose_msg(msg);
+        }
         let save_did_emsg = std::mem::replace(&mut self.scripts.did_emsg, false);
         if default_arg_err && fp.flags & FC_ABORT != 0 {
             self.scripts.did_emsg = true;
@@ -1206,7 +1242,27 @@ impl Editor {
         // When the function was aborted because of an error, it returns -1.
         let aborted = self.scripts.did_emsg && fp.flags & FC_ABORT != 0;
         let call = self.scripts.calls.pop().expect("the call");
+        // When being verbose, the return value is mentioned.
+        if self.buf.opts.verbose >= 12 {
+            let msg = if self.aborting() {
+                format!("{} aborted\n", fp.name)
+            } else if aborted {
+                // The value of a function an error aborted is -1.
+                format!("{} returning #-1\n", fp.name)
+            } else if let Value::Int(n) = &call.rettv {
+                format!("{} returning #{n}\n", fp.name)
+            } else {
+                format!("{} returning {}\n", fp.name, Editor::verbose_trunc(call.rettv.literal()))
+            };
+            self.verbose_msg(msg);
+        }
         self.scripts.stack.pop();
+        if self.buf.opts.verbose >= 12
+            && let Some(top) = self.scripts.stack.last()
+        {
+            let name = top.sourcing_name();
+            self.verbose_msg(format!("continuing in {name}\n"));
+        }
         self.scripts.did_emsg |= save_did_emsg;
         fp.calls.set(fp.calls.get() - 1);
         if aborted { Value::Int(-1) } else { call.rettv }
@@ -1301,6 +1357,8 @@ impl Editor {
             } else {
                 value
             };
+            let said = cs.rettv[i].as_ref().map(Value::echo);
+            self.report_pending(0, super::cstack::CSTP_RETURN, said.as_deref());
         } else {
             self.scripts.calls[c].returned = true;
             if !reanimate && let Some(v) = value {

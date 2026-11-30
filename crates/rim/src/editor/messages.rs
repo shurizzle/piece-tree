@@ -67,6 +67,8 @@ pub(super) struct Messages {
     pub var_redir: Option<(String, String)>,
     /// `:redir > file`: the file; `:redir @r`: the register, whether it appends, and what was shown (written when it ends).
     pub file_redir: Option<std::fs::File>,
+    /// `'verbosefile'` (`verbose_fd`): every message goes to it too.
+    pub vfile: Option<std::fs::File>,
     pub reg_redir: Option<(char, bool, String)>,
     /// `capture_ga`: what `execute()` collects; only the innermost one gets the text.
     pub cap: Option<String>,
@@ -198,7 +200,7 @@ impl Messages {
 
     /// `redirecting()`: something collects what is shown.
     pub fn redirecting(&self) -> bool {
-        self.redir.is_some() || self.var_redir.is_some() || self.file_redir.is_some() || self.reg_redir.is_some() || self.cap.is_some()
+        self.redir.is_some() || self.var_redir.is_some() || self.file_redir.is_some() || self.reg_redir.is_some() || self.cap.is_some() || self.vfile.is_some()
     }
 
     /// Adds a message to the capture: each starts on a new line, unless `append`.
@@ -262,6 +264,9 @@ impl Messages {
         }
         if let Some(f) = self.file_redir.as_mut().filter(|_| !capturing) {
             // A write that fails is not reported, as `redir_write` ignores it.
+            let _ = std::io::Write::write_all(f, added.as_bytes());
+        }
+        if let Some(f) = self.vfile.as_mut() {
             let _ = std::io::Write::write_all(f, added.as_bytes());
         }
         if capturing && pads > 0 {
@@ -332,6 +337,18 @@ impl Editor {
         self.msgs.capture(text, append);
     }
 
+    /// `verbose_enter`, the message, `verbose_leave`: with 'verbosefile' the message is not shown (`msg_silent`), it is in the file.
+    pub(super) fn verbose_msg(&mut self, text: impl Into<String>) {
+        let to_file = !self.buf.opts.verbosefile.is_empty();
+        if to_file {
+            self.scripts.msg_silent += 1;
+        }
+        self.info_whole(text.into());
+        if to_file {
+            self.scripts.msg_silent = self.scripts.msg_silent.saturating_sub(1);
+        }
+    }
+
     /// `:echo`: shown like an info message, kept out of `:messages`.
     pub(super) fn show_echo(&mut self, text: String) {
         let keep = self.buf.opts.msg_history;
@@ -339,6 +356,11 @@ impl Editor {
             return;
         }
         self.msgs.show_with(Level::Info, text, keep, false);
+    }
+
+    /// A value in a verbose message: cut in the middle when it is longer than `MSG_BUF_CLEN` cells.
+    pub(super) fn verbose_trunc(s: String) -> String {
+        if cells(&s) > 80 { trunc_string(&s, 80) } else { s }
     }
 
     pub(super) fn info(&mut self, text: impl Into<String>) {
@@ -368,6 +390,15 @@ impl Editor {
         self.capture_msg(&rows, false);
         if self.scripts.msg_silent == 0 {
             self.msgs.show(Level::Info, rows, keep);
+        }
+    }
+
+    /// `info_rows` of a list whose `captured` text has more than what is `shown`: the redirections and 'verbosefile' get all of it.
+    pub(super) fn info_rows_split(&mut self, captured: String, shown: String) {
+        let keep = self.buf.opts.msg_history;
+        self.capture_msg(&captured[1..], false);
+        if self.scripts.msg_silent == 0 && shown.len() > 1 {
+            self.msgs.show(Level::Info, shown[1..].to_string(), keep);
         }
     }
 

@@ -306,6 +306,7 @@ impl Editor {
             Value::None => false,
             Value::List(l) => !l.borrow().is_empty(),
             Value::Dict(d) => !d.borrow().is_empty(),
+            Value::Blob(b) => !b.borrow().bytes.is_empty(),
             Value::Func(_) | Value::Partial(_) => true,
         }
     }
@@ -411,7 +412,7 @@ impl Editor {
             if !matches!(op, b'+' | b'-' | b'.') {
                 break;
             }
-            if ev && (op != b'+' || !matches!(rettv, Value::List(_))) && (op == b'.' || !matches!(rettv, Value::Float(_))) {
+            if ev && (op != b'+' || !matches!(rettv, Value::List(_) | Value::Blob(_))) && (op == b'.' || !matches!(rettv, Value::Float(_))) {
                 // Checked before the second operand is evaluated: no side effects after an error.
                 if op == b'.' {
                     self.check_str(&rettv)?;
@@ -430,6 +431,7 @@ impl Editor {
                         let (a, b) = (self.to_string(&rettv)?, self.to_string(&var2)?);
                         Value::Str((a + &b).into())
                     }
+                    (b'+', Value::Blob(x), Value::Blob(y)) => Value::blob(x.borrow().bytes.iter().chain(y.borrow().bytes.iter()).copied().collect()),
                     (b'+', Value::List(x), Value::List(y)) => Value::list(x.borrow().iter().chain(y.borrow().iter()).cloned().collect()),
                     _ => self.addsub_number(&rettv, &var2, op)?,
                 };
@@ -443,6 +445,7 @@ impl Editor {
         match v {
             Value::List(_) => Err("E730: Using a List as a String".into()),
             Value::Dict(_) => Err("E731: Using a Dictionary as a String".into()),
+            Value::Blob(_) => Err("E976: Using a Blob as a String".into()),
             _ => Ok(()),
         }
     }
@@ -452,6 +455,7 @@ impl Editor {
         match v {
             Value::List(_) => Err("E745: Using a List as a Number".into()),
             Value::Dict(_) => Err("E728: Using a Dictionary as a Number".into()),
+            Value::Blob(_) => Err("E974: Using a Blob as a Number".into()),
             _ => Ok(()),
         }
     }
@@ -681,6 +685,24 @@ impl Editor {
             let (f, len) = string2float(&s[*p..]);
             *p += len;
             return Ok(if ev { Value::Float(f) } else { Value::None });
+        }
+        // A Blob constant: `0z0123.456789abcdef`.
+        if at(s, *p) == b'0' && matches!(at(s, *p + 1), b'z' | b'Z') {
+            let mut bytes = Vec::new();
+            let mut bp = *p + 2;
+            while at(s, bp).is_ascii_hexdigit() {
+                if !at(s, bp + 1).is_ascii_hexdigit() {
+                    return Err(if ev { Fail::Msg("E973: Blob literal should have an even number of hex characters".into()) } else { Fail::Silent });
+                }
+                let hex = |c: u8| (c as char).to_digit(16).expect("a hex digit") as u8;
+                bytes.push(hex(at(s, bp)) << 4 | hex(at(s, bp + 1)));
+                bp += 2;
+                if at(s, bp) == b'.' && at(s, bp + 1).is_ascii_hexdigit() {
+                    bp += 1;
+                }
+            }
+            *p = bp;
+            return Ok(if ev { Value::blob(bytes) } else { Value::None });
         }
         let (n, len) = vim_str2nr(&s[*p..], true);
         if len == 0 {
@@ -1213,7 +1235,8 @@ impl Editor {
     fn eval_index_inner(&mut self, rettv: Value, range: bool, var1: Option<Value>, var2: Option<Value>, key: Option<String>) -> R<Value> {
         let is_dict = matches!(rettv, Value::Dict(_));
         let mut n1 = match &var1 {
-            Some(v) if !is_dict => self.to_int(v)?,
+            // `tv_get_number`: the error is given and the index is 0.
+            Some(v) if !is_dict => self.nr(v),
             _ => 0,
         };
         let mut n2 = 0;
@@ -1222,7 +1245,7 @@ impl Editor {
                 return Err("E719: Cannot slice a Dictionary".into());
             }
             n2 = match &var2 {
-                Some(v) => self.to_int(v)?,
+                Some(v) => self.nr(v),
                 None => i64::MAX,
             };
         }
@@ -1277,6 +1300,30 @@ impl Editor {
                 }
                 Ok(Value::list(if n2 < n1 { Vec::new() } else { l.items[n1 as usize..=n2 as usize].iter().map(|i| i.tv.clone()).collect() }))
             }
+            Value::Blob(b) => {
+                // `tv_blob_slice_or_index`: an index out of range is an error given, and the Blob stays what it was.
+                let bytes = b.borrow().bytes.clone();
+                let len = bytes.len() as i64;
+                if range {
+                    if n1 < 0 {
+                        n1 = (len + n1).max(0);
+                    }
+                    if n2 < 0 {
+                        n2 += len;
+                    } else if n2 >= len {
+                        n2 = len - 1;
+                    }
+                    Ok(if n1 >= len || n2 < 0 || n1 > n2 { Value::null_blob() } else { Value::blob(bytes[n1 as usize..=n2 as usize].to_vec()) })
+                } else {
+                    let idx = if n1 < 0 { len + n1 } else { n1 };
+                    if (0..len).contains(&idx) {
+                        Ok(Value::Int(i64::from(bytes[idx as usize])))
+                    } else {
+                        self.error(format!("E979: Blob index out of range: {idx}"));
+                        Ok(Value::Blob(b))
+                    }
+                }
+            }
             Value::Dict(d) => {
                 let k = match key {
                     Some(k) => k,
@@ -1296,6 +1343,19 @@ impl Editor {
         let same_type = std::mem::discriminant(a) == std::mem::discriminant(b);
         if is && !same_type {
             return Ok(op == "isnot");
+        }
+        // Blobs come first, as in `typval_compare`.
+        if matches!(a, Value::Blob(_)) || matches!(b, Value::Blob(_)) {
+            if is {
+                return Ok(a.same_container(b) != neg);
+            }
+            if !same_type {
+                return Err("E977: Can only compare Blob with Blob".into());
+            }
+            if !matches!(op, "==" | "!=") {
+                return Err("E978: Invalid operation for Blob".into());
+            }
+            return Ok(self.equal(a, b, ic, 0)? != neg);
         }
         for (what, code, bad) in [("List", "E691", "E692: Invalid operation for List"), ("Dictionary", "E735", "E736: Invalid operation for Dictionary")] {
             let kind = |v: &Value| matches!((what, v), ("List", Value::List(_)) | ("Dictionary", Value::Dict(_)));
@@ -1446,6 +1506,7 @@ impl Editor {
             (Value::Str(x), Value::Str(y)) => Ok(if ic { x.to_lowercase() == y.to_lowercase() } else { x == y }),
             (Value::Bool(x), Value::Bool(y)) => Ok(x == y),
             (Value::None, Value::None) => Ok(true),
+            (Value::Blob(x), Value::Blob(y)) => Ok(super::value::Gc::ptr_eq(x, y) || x.borrow().bytes == y.borrow().bytes),
             (Value::Func(_) | Value::Partial(_), Value::Func(_) | Value::Partial(_)) => self.func_equal(a, b, ic, depth),
             _ => Ok(false),
         }

@@ -4,7 +4,7 @@ Port of Neovim 0.12.6 `fold.c` (and the fold branches of `move.c`, `normal.c`, `
 `change.c`, `mark.c`). Every behaviour is recorded with Neovim: corpora `fold` (600), `fold2` (800, edits), `fold3` (600, the view:
 `line('w0')`, `line('w$')`, `winline()` while scrolling and moving over folds), `fold4` (800, undo and `:move`), `fold5` (400,
 `foldtextresult()` with 'foldtext', 'commentstring' and 'foldmarker'), `fold6` (500, the `'foldopen'` rules with typed keys), `fold7` (500,
-'foldcolumn' and the width of the text) and `fold8` (600, the methods `indent`, `expr` and `marker` while the text changes) and `fold9` (881, the same with `J`, `3J`, `o`, `O`, `p`, `P`, `S`, `yyp`, `ddp`), `fold10` (4791, the same with charwise deletes over lines: `d3w`, Visual `d`, `d}`) and `visfold` (912, Visual operators in closed folds, `O`, `S`/`R`/`C`/`X`/`D`/`Y`, `<Tab>`/`CTRL-O`) and `foldmark` (800, `zf`, `zF`, `:fold` with 'foldmethod' marker, 'commentstring' and 'comments'), all match.
+'foldcolumn' and the width of the text) and `fold8` (600, the methods `indent`, `expr` and `marker` while the text changes) and `fold9` (881, the same with `J`, `3J`, `o`, `O`, `p`, `P`, `S`, `yyp`, `ddp`), `fold10` (4791, the same with charwise deletes over lines: `d3w`, Visual `d`, `d}`) and `visfold` (912, Visual operators in closed folds, `O`, `S`/`R`/`C`/`X`/`D`/`Y`, `<Tab>`/`CTRL-O`) and `fdtlist` (42, a 'foldtext' that returns a List) and `foldmark` (800, `zf`, `zF`, `:fold` with 'foldmethod' marker, 'commentstring' and 'comments'), all match.
 
 ## Where things are
 
@@ -48,6 +48,6 @@ Port of Neovim 0.12.6 `fold.c` (and the fold branches of `move.c`, `normal.c`, `
   `del_bytes`, `do_join`: `fold_charwise_delete`), and the lines that come (`o`, `O`, `p`, `P`: `foldUpdate` gets the new lines only; a pure insert
   does not mark the folds below it as maybe small). `del_lines` that leaves the cursor past the end looks for a closed fold at the end while the
   folds have not moved: a fold that reaches past the end is `E315: ml_get: Invalid lnum` (`3J` near the end of the buffer).
-- A 'foldtext' that returns a List has no highlights (only its text is shown).
-- The text of `foldtext()` is not drawn with `Folded` per chunk; `CursorLineFold` and the sign column do not exist.
+- A 'foldtext' that returns a List is drawn chunk by chunk (`get_foldtext`, `parse_virt_text`; `kHlModeCombine` over `Folded`; a Tab is padded from the start of the text; errors while evaluating are not shown, as `emsg_off`): corpus `fdtlist` (42). A chunk group is a name (made when it is new, `syn_check_group`: case does not matter, `@a.b` makes `@a` first, a name with a character other than letters, digits and `_ . @ -`, or longer than 200, is none) or the number of a group (`hlID()`; `editor/hlids.rs` has the 398 groups of Neovim v0.12.6 in its order, the ones made later come next; out of range is none): `Highlights::check_group`/`group_name`, unit test `group_numbers_are_neovims`. The groups are Neovim's (`:highlight` is a port, corpus `highlight`).
+- `CursorLineFold` and the sign column do not exist.
 - `:mkview` and `put_folds` are not there (no `:mkview`).

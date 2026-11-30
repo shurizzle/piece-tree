@@ -830,7 +830,7 @@ pub(super) fn count_cells(s: &str) -> usize {
 }
 
 /// `utf_printable`: whether a char of U+0100 and above is shown as it is.
-fn utf_printable(c: u32) -> bool {
+pub(super) fn utf_printable(c: u32) -> bool {
     !matches!(c, 0x070f | 0x180b..=0x180e | 0x200b..=0x200f | 0x202a..=0x202e | 0x2060..=0x206f | 0xd800..=0xdfff | 0xfeff | 0xfff9..=0xfffb | 0xfffe..=0xffff)
 }
 

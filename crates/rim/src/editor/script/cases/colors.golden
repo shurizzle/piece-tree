@@ -1,0 +1,264 @@
+NVIM v0.12.6
+
+default
+"---
+
+Error in {file}:
+line    2:
+E185: Cannot find color scheme 'nosuch'
+"---
+
+Error in {file}:
+line    2:
+E185: Cannot find color scheme 'nosuch'
+"---
+
+s1
+Foo            xxx ctermfg=1
+Normal         xxx ctermbg=2 guifg=NvimLightGrey2 guibg=NvimDarkGrey2
+s1
+"---
+
+0
+Foo            xxx cleared
+default
+"---
+
+Foo            xxx ctermfg=2
+Foo            xxx ctermfg=1
+s1
+Foo            xxx ctermfg=2
+"---
+
+light 0
+Foo            xxx ctermfg=5
+Search         xxx ctermfg=15 ctermbg=3 guifg=NvimDarkGrey1
+                   guibg=NvimLightYellow
+"---
+
+loading s1
+loading s1
+loading s1
+"---
+
+s1
+Error in {file}:
+line    7:
+E411: Highlight group not found: Foo
+"---
+
+no name
+default
+Foo            xxx ctermfg=3
+Search         xxx ctermfg=15 ctermbg=3 guifg=NvimDarkGrey1
+                   guibg=NvimLightYellow
+"---
+
+Error in {file}[4]../private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpkjj1w23_/colors/s1.vim:
+line    2:
+E492: Not an editor command: error here
+s1
+"---
+
+Search         xxx ctermfg=15 ctermbg=3 guifg=NvimDarkGrey1
+                   guibg=NvimLightYellow
+1
+"---
+
+Foo            xxx ctermfg=4
+Foo            xxx ctermfg=4
+"---
+
+light
+dark
+"---
+
+light s1
+"---
+
+1
+Search         xxx ctermfg=0 ctermbg=11 guifg=NvimLightGrey1
+                   guibg=NvimDarkYellow
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+Foo            xxx ctermfg=2
+"---
+
+Foo            xxx ctermfg=1
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx links to Bar
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpojn_8sd8/a.vim line 1
+Bar            xxx ctermfg=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpojn_8sd8/a.vim line 3
+Foo            xxx ctermfg=1
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzm4fsoif/a.vim line 1
+Foo            xxx ctermfg=1
+0
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptfzw2uf5/a.vim line 1
+Foo            xxx ctermfg=1
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptfzw2uf5/a.vim line 1
+3
+0
+"---
+
+Foo            xxx links to Bar
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0awxi1y2/a.vim line 1
+"---
+
+Foo            xxx links to Bar
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpckz5_ot3/a.vim line 2
+"---
+
+Foo            xxx links to Bar
+	Last set from {file} line 5
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpkgtrkt3k/a.vim line 2
+"---
+
+1
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmps_gd1w45/a.vim line 3
+"---
+
+Foo            xxx ctermfg=1
+	Last set from {file} line 1
+"---
+
+Search         xxx ctermfg=0 ctermbg=11 guifg=NvimLightGrey1
+                   guibg=NvimDarkYellow
+Error in {file}:
+line    4:
+E416: Missing equal sign: Bar
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp5gejkr5w/a.vim line 1
+"---
+
+Foo            xxx ctermfg=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp49pgw8e0/b.vim line 1
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv4sf29m/a.vim line 1
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp3xfy1mus/a.vim line 1
+Zed            xxx ctermfg=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp3xfy1mus/a.vim line 2
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8nrkc05m/a.vim line 1
+"---
+
+Foo            xxx ctermfg=1
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_saqtsr8/a.vim line 1
+Bar            xxx ctermfg=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_saqtsr8/a.vim line 1
+"---
+
+  verbose=0
+  verbose=3
+	Last set from {file} line 2
+"---
+
+Error in {file}:
+line    1:
+E521: Number required after =: verbose=x
+"---
+
+  shiftwidth=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg01k5i9s/a.vim line 1
+nonumber
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg01k5i9s/a.vim line 2
+  expandtab
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg01k5i9s/a.vim line 3
+  shiftwidth=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg01k5i9s/a.vim line 1
+  shiftwidth=2
+"---
+
+  tabstop=8
+  shiftwidth=3
+	Last set from {file} line 4
+"---
+
+  shiftwidth=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnbzxogeb/a.vim line 1
+  tabstop=3
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnbzxogeb/a.vim line 2
+  shiftwidth=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnbzxogeb/a.vim line 1
+"---
+
+  shiftwidth=4
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpeyws0hp9/a.vim line 2
+"---
+
+  shiftwidth=2
+	Last set from {file} line 3
+"---
+
+  shiftwidth=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpga_54qx7/a.vim line 1
+  shiftwidth=3
+	Last set from {file} line 4
+"---
+
+  background=light
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpb_3pc5zu/a.vim line 1
+  background=light
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpb_3pc5zu/a.vim line 1
+"---
+
+  shiftwidth=3
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_m4_kp8a/a.vim line 1
+"---
+
+  shiftwidth=2
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnr7m35n2/a.vim line 1
+  tabstop=3
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnr7m35n2/a.vim line 1
+"---
+
+  shiftwidth=5
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpo_u5dsku/a.vim line 2
+  tabstop=3
+	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpo_u5dsku/a.vim line 1

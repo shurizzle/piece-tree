@@ -196,7 +196,7 @@ const CMDWIN_REFUSES: &[(&str, &str)] = &[
 /// Ex command names, as `Tab` completes them (`Editor::command` takes their vim abbreviations).
 pub(super) const NAMES: &[&str] = &[
     "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "close", "compact", "const", "continue", "copy", "defer", "delete", "digraphs", "earlier", "echo", "echoerr",
-    "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "goto", "highlight", "if", "join", "later",
+    "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "later",
     "let", "lockvar", "ls", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
     "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "vglobal", "vnew", "vsplit", "while", "wq", "wqall", "write", "xall", "xit", "yank",
 ];
@@ -253,6 +253,40 @@ impl Editor {
     /// `on_global`); a modeline gives the window its own `scrolloff` and leaves the global one.
     pub(super) fn win_out(&mut self, local: bool, scrolloff: bool, sidescrolloff: bool) {
         let named = self.buf.opts.touched.clone();
+        // `option_was_set(kOptBackground)`, and the groups get the colors of the background (`did_set_background`).
+        if named.contains(&"background") {
+            self.bg_was_set = true;
+        }
+        // `did_set_verbosefile`: the file is closed and opened again; one that cannot be opened is `E484` and the option is given up.
+        if named.contains(&"verbosefile") {
+            self.msgs.vfile = None;
+            let name = self.buf.opts.verbosefile.clone();
+            if !name.is_empty() {
+                match std::fs::OpenOptions::new().create(true).append(true).open(&name) {
+                    Ok(f) => self.msgs.vfile = Some(f),
+                    Err(_) => {
+                        self.error(format!("E484: Can't open file {name}"));
+                        // The word of the argument that names the option.
+                        let word = self.set_arg.split_whitespace().find(|w| w.starts_with("vfile=") || w.starts_with("verbosefile=")).unwrap_or("verbosefile");
+                        self.error(format!("E474: Invalid argument: {word}"));
+                        self.buf.opts.verbosefile.clear();
+                        self.global_opts.verbosefile.clear();
+                    }
+                }
+            }
+        }
+        // `set_option_sctx`: where each option was last set.
+        let ctx = self.current_sctx();
+        for n in &named {
+            // `:setlocal` is the local value's, `:setglobal` the global one's, `:set` both.
+            if self.set_scope != Scope::Local {
+                self.opt_last_set.insert(((*n).to_string(), false), ctx);
+            }
+            if self.set_scope != Scope::Global {
+                self.opt_last_set.insert(((*n).to_string(), true), ctx);
+            }
+        }
+        self.did_set_background();
         let mut new = WinOpts::load(&self.buf.opts, self.win.opts.scrolloff, self.win.opts.sidescrolloff);
         if scrolloff {
             new.scrolloff = local.then_some(self.buf.opts.scrolloff);
@@ -802,7 +836,7 @@ impl Editor {
             _ if abbr(n, "pw", "pwd") => {
                 match std::env::current_dir() {
                     Ok(cwd) => {
-                        self.info(cwd.display().to_string());
+                        self.pwd_msg(cwd.display().to_string());
                         Ok(())
                     }
                     Err(e) => Err(format!("E187: Unknown: {e}")),
@@ -902,7 +936,8 @@ impl Editor {
                 }
             }
             _ if abbr(n, "syn", "syntax") => self.syntax_cmd(a),
-            _ if abbr(n, "hi", "highlight") => self.highlight_cmd(a),
+            _ if abbr(n, "hi", "highlight") => self.highlight_cmd(a, bang),
+            _ if abbr(n, "colo", "colorscheme") => self.colorscheme_cmd(a),
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.hl = false;
                 Ok(())
@@ -1174,6 +1209,35 @@ impl Editor {
         self.set_cmd_in(arg, Scope::Both)
     }
 
+    /// With 'verbose', each option a `:set` shows says where it was last set (`last_set_msg`).
+    fn annotate_last_set(&self, text: String, scope: Scope) -> String {
+        if self.buf.opts.verbose <= 0 || text.starts_with('\n') {
+            return text;
+        }
+        let names = self.script_names();
+        let mut out = Vec::new();
+        for line in text.split('\n') {
+            out.push(line.to_string());
+            // An option that is off starts the line (`nonumber`), the others have two blanks before them.
+            let rest = line.strip_prefix("  ").unwrap_or(line);
+            let word = rest.split(['=', ' ']).next().unwrap_or("");
+            let known = |n: &str| super::options::NAMES.iter().any(|o| o.0 == n);
+            let name = [word, word.strip_prefix("no").unwrap_or(word), word.strip_prefix("inv").unwrap_or(word)].into_iter().find(|n| known(n));
+            let found = name.and_then(|n| {
+                let local = (n.to_string(), true);
+                let global = (n.to_string(), false);
+                if scope == Scope::Global { self.opt_last_set.get(&global) } else { self.opt_last_set.get(&local).or_else(|| self.opt_last_set.get(&global)) }
+            });
+            if let Some(&(sid, lnum)) = found
+                && sid != 0
+            {
+                let file = names.get(&sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {sid})"));
+                out.push(format!("\tLast set from {file}{}", if lnum > 0 { format!(" line {lnum}") } else { String::new() }));
+            }
+        }
+        out.join("\n")
+    }
+
     /// `:setglobal`: the global value only (`OPT_GLOBAL`): what a new buffer or window gets, the values of this buffer and window stay.
     pub(super) fn setglobal_cmd(&mut self, arg: &str) -> Result<(), String> {
         self.with_global_scope(|e| e.set_cmd_in(arg, Scope::Global))
@@ -1214,6 +1278,8 @@ impl Editor {
     /// of global scope (`share_global`).
     pub(super) fn set_cmd_in(&mut self, arg: &str, scope: Scope) -> Result<(), String> {
         let local = scope == Scope::Local;
+        self.set_scope = scope;
+        self.set_arg = arg.to_string();
         let mut shown = Vec::new();
         self.opts_in();
         let args = arg.to_string();
@@ -1301,6 +1367,7 @@ impl Editor {
             });
         }
         self.share_global();
+        let text = self.annotate_last_set(text, scope);
         shown.push(text);
         shown.retain(|s| !s.is_empty());
         // What was shown before the error stays.
@@ -2117,6 +2184,9 @@ impl Editor {
             self.error("E472: Command failed");
             return Ok(());
         }
+        if self.buf.opts.verbose >= 5 {
+            self.verbose_msg(format!("chdir({target})"));
+        }
         if std::env::set_current_dir(&target).is_err() {
             self.error("E472: Command failed");
             return Ok(());
@@ -2130,11 +2200,20 @@ impl Editor {
             b.sfname = None;
         }
         // A command typed shows the directory.
-        if self.key_typed {
+        if self.key_typed || self.buf.opts.verbose >= 5 {
             let cwd = std::env::current_dir().map(|d| d.display().to_string()).unwrap_or_default();
-            self.info(cwd);
+            self.pwd_msg(cwd);
         }
         Ok(())
+    }
+
+    /// `ex_pwd`: the directory, with 'verbose' and what kind of directory it is (there is only the global one).
+    fn pwd_msg(&mut self, cwd: String) {
+        if self.buf.opts.verbose > 0 {
+            self.info(format!("[global] {cwd}"));
+        } else {
+            self.info(cwd);
+        }
     }
 
     /// `:q` (`all`: `:qa`): closes the window, or quits on the last one (every one with `all`)

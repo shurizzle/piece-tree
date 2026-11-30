@@ -46,6 +46,8 @@ def normalize(out):
     out = out.replace("command line..script ", "")
     # Likewise the function a typed line called.
     out = out.replace("Error in command line..function ", "Error in function ")
+    # The script of a case was sourced from the command line: that is where `continuing in` goes after it ('verbose' 2), a typed `:source` has none.
+    out = out.replace("\ncontinuing in command line", "")
     # Paths of the temporary file.
     return out
 
