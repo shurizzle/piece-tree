@@ -437,7 +437,9 @@ impl Editor {
         let under = |k: usize| wrap && k > 0 && ww.rest > ww.first;
         let block = if active { self.block_cells() } else { None };
         let hl = self.highlight();
-        let visible = self.win.top..(self.win.top + self.win.rows).min(text.line_count());
+        // Closed folds take one row for many lines: the lines shown reach `w_botline`, past `top + rows`.
+        let bot = (self.win.view.botline.max(1) as usize - 1).max(self.win.top + self.win.rows);
+        let visible = self.win.top..bot.min(text.line_count());
         let syntax = self.syntax_lines(visible.clone());
         let matches = hl.map_or_else(Default::default, |re| self.matches_in(&re, visible));
         let mut rows: Vec<Vec<Span>> = Vec::new();

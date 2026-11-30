@@ -6665,3 +6665,27 @@ fn syntax_folds_follow_the_event_loop() {
     script(&mut e, &["set foldminlines=3"]);
     assert!(e.run_scheduled());
 }
+
+/// A closed fold takes one row for many lines: the lines below it, past `top + rows`, are still colored.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn syntax_colors_lines_below_a_closed_fold() {
+    let mut e = ed(&"fn a() {}\n".repeat(50));
+    e.buf.opts.filetype = "rust".into();
+    feed(&mut e, ":1,40fold\n");
+    let rows = colored(&e.frame(30, 4));
+    assert!(rows[0].contains("+--") && rows[1].contains('<'), "{rows:?}");
+}
+
+/// A window that is not the current one is drawn with its own `w_botline`, which a fold closed since its last frame made stale.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn syntax_colors_lines_below_a_closed_fold_in_another_window() {
+    let mut e = ed(&"fn a() {}\n".repeat(50));
+    e.buf.opts.filetype = "rust".into();
+    e.frame(30, 12);
+    feed(&mut e, ":sp\n:1,40fold\n\x17p");
+    let rows = colored(&e.frame(30, 12));
+    let fold = rows.iter().position(|r| r.contains("+--")).expect("a closed fold is shown");
+    assert!(rows[fold + 1].contains('<'), "{rows:?}");
+}
