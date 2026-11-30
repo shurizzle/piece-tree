@@ -473,6 +473,10 @@ pub struct Editor {
     line_del: Option<(usize, usize)>,
     /// `line_del` while the edit it was set for is told to the marks, signs and trees.
     line_del_now: Option<(usize, usize)>,
+    /// The first row of the whole lines the next edit adds (`appended_lines_mark`): `\nX` at the end of a row and `X\n` at the start of the
+    /// next are the same text when a row is empty, Neovim's call is for the rows.
+    line_add: Option<usize>,
+    line_add_now: Option<usize>,
     /// The join the next edit makes, as the command asks it (start byte, bytes taken, bytes put): `Document` trims what both sides share,
     /// which moves the edit when the next line is empty, and Neovim's tree is edited at the end of the first line.
     line_join: Option<(usize, usize, usize)>,
@@ -717,6 +721,8 @@ impl Editor {
             left_by_ctrl_c: false,
             line_del: None,
             line_del_now: None,
+            line_add: None,
+            line_add_now: None,
             line_join: None,
             last_search: None,
             last_sub: None,
@@ -1159,6 +1165,7 @@ impl Editor {
         let before = self.buf.doc.text().clone();
         let line_del = self.line_del.take();
         let line_join = self.line_join.take();
+        let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
         self.buf.modified = true;
@@ -1190,13 +1197,17 @@ impl Editor {
             if let Some(sy) = &mut self.buf.syntax {
                 sy.line_del = line_del;
                 sy.line_join = line_join;
+                sy.line_add = line_add;
             }
             self.line_del_now = line_del;
+            self.line_add_now = line_add;
             self.map_marks(&before);
             self.line_del_now = None;
+            self.line_add_now = None;
             if let Some(sy) = &mut self.buf.syntax {
                 sy.line_del = None;
                 sy.line_join = None;
+                sy.line_add = None;
             }
             // `changed_common`: the folds of the windows that show the buffer are updated (after `mark_adjust`, which is where
             // Neovim's callers have called `foldMarkAdjust` by then).
@@ -1209,7 +1220,9 @@ impl Editor {
             // their own, one row below, and `foldUpdate` gets the line after them.
             let removed = before.slice(first.start..first.start + first.old_len);
             let at_line_end = |off: usize| off >= before.len() || { let r = before.offset_to_line(off); off == before.line_to_offset(r) + before.line(r).len() };
-            let range = if let Some((row, _)) = line_del.filter(|_| first.new_len == 0 && first.old_len > 0 && !matches!(self.mode, Mode::Insert)) {
+            let range = if let Some(row) = line_add.filter(|_| first.old_len == 0 && n > 0 && !matches!(self.mode, Mode::Insert)) {
+                Some((row as i64 + 1, row as i64 + n))
+            } else if let Some((row, _)) = line_del.filter(|_| first.new_len == 0 && first.old_len > 0 && !matches!(self.mode, Mode::Insert)) {
                 Some((row as i64 + 1, row as i64))
             } else if first.old_len > 0 && first.new_len == 0 && removed.starts_with('\n') && at_line_end(first.start + first.old_len) && !matches!(self.mode, Mode::Insert) {
                 Some((lnum as i64 + 2, lnum as i64 + 1))
@@ -2279,10 +2292,12 @@ impl Editor {
         let indent = self.buf.opts.indent(self.buf.opts.indent_width(&raw));
         if below {
             self.marks_below = true;
+            self.line_add = Some(self.win.line + 1);
             self.edit_insert(self.line_end_offset(self.win.line), &format!("\n{indent}"));
             self.marks_below = false;
             self.win.line += 1;
         } else {
+            self.line_add = Some(self.win.line);
             self.edit_insert(self.buf.doc.text().line_to_offset(self.win.line), &format!("{indent}\n"));
         }
         // `Insstart` of `o` and `O` is the start of the new line, before its indent, and so is `'.`.
@@ -2529,8 +2544,13 @@ impl Editor {
                 let first_text = two_step.then(|| (self.buf.doc.text().clone(), self.buf.doc.text().line(a.0).to_string()));
                 self.fold_update_off += u32::from(two_step);
                 self.marks_manual = true;
+                let nothing_to_cut = range.start + indent.len() >= range.end;
                 self.edit_delete(range.start + indent.len()..range.end);
                 self.marks_manual = false;
+                // `truncate_line` reports the line as changed (`changed_bytes`) also when there was nothing to cut: the folds are updated.
+                if nothing_to_cut && b.0 == a.0 {
+                    self.fold_changed(a.0 as i64 + 1, a.0 as i64 + 1);
+                }
                 // `U` is not possible after `2cc`.
                 if b.0 > a.0 {
                     self.u_clearline();

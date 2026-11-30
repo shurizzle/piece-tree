@@ -365,9 +365,14 @@ impl Editor {
             let inserted = after.slice(ed.start..ed.start + ed.new_len);
             let row = after.offset_to_line(ed.start);
             let start = (row, ed.start - after.line_to_offset(row));
+            // Lines added, the command says which rows.
+            if let Some(r) = self.line_add_now.filter(|_| ed.old_len == 0 && ed.new_len > 0) {
+                self.sign_op(SignOp::Splice { start: (r, 0), old: (0, 0), new: (inserted.matches('\n').count(), 0) });
+                continue;
+            }
             // Lines taken away, the command says which rows (the bytes can be `\nX` or `X\n` when a row is empty).
             if let Some((r, c)) = self.line_del_now.filter(|_| ed.new_len == 0 && ed.old_len > 0 && !self.marks_chardel) {
-                self.sign_op(if r == 0 && after.is_empty() { SignOp::Whole { n: c } } else { SignOp::Splice { start: (r, 0), old: (c, 0), new: (0, 0) } });
+                self.sign_op(if r == 0 && c == before.line_count() { SignOp::Whole { n: c } } else { SignOp::Splice { start: (r, 0), old: (c, 0), new: (0, 0) } });
                 continue;
             }
             // A delete of whole lines is `deleted_lines_mark`: `count` rows and no column. The text of the edit leaves out the line break

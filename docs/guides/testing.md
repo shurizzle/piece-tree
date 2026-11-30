@@ -103,3 +103,7 @@ docker run --rm --platform linux/amd64 -v <dir with the test binary>:/b alpine /
 ```
 
 The directory must be under `$HOME` (the VM does not see `/private/tmp`). The emulator reports SSE2 only. On a native x86_64 Linux host the plain `cargo test -p piece-tree` runs the SSE2 `mask64` directly (done on an Intel i5-8365U, W4). An AVX2 `mask64` was tried there and rejected (D16); a future AVX-512 one needs a host with AVX-512BW: the lane test and the differential tests exercise whatever `mask64` is compiled in.
+
+## Differential corpora and threads
+
+`golden.rs` runs the cases of the `fold*` corpora on every core (`run_shard`: thread `k` takes the cases `k, k + n, ...`; each case makes its own `Editor`), which brings the 3600-case `foldts3` to about 30 s. The other corpora run in one thread: their cases share the environment variables (`edge` sets `$VAR`), the working directory (`CWD_CORPORA`) or files of the process, and parallel runs of them were not stable. `tools/vimscript_oracle.py` records the cases on every core too.

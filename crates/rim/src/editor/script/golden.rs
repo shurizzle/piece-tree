@@ -25,7 +25,7 @@ const CWD_CORPORA: &[&str] = &["verbose", "colors", "system", "morefuncs", "wina
 pub(in crate::editor) static CWD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
 
 // `insarrow.typed`: `3iab<Down>`; `layout`: see limitations.md.
-const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[]), ("fold", &[]), ("fold2", &[]), ("fold3", &[]), ("fold4", &[]), ("fold5", &[]), ("fold6", &[]), ("fold7", &[]), ("fold8", &[]), ("fold9", &[]), ("comments", &[]), ("fold10", &[]), ("foldmark", &[]), ("lineops", &[]), ("sol", &[]), ("force", &[]), ("visfold", &[]), ("vput", &[]), ("objects", &[]), ("diffput", &[]), ("fcs", &[]), ("fdtlist", &[]), ("foldts", &[]), ("fold11", &[]), ("foldts2", &[]), ("blob", &[]), ("blob2", &[]), ("blob3", &[]), ("blobargs", &[]), ("winargs", &[]), ("morefuncs", &[]), ("highlight", &[]), ("system", &[]), ("mpjson", &[]), ("colors", &[]), ("verbose", &[]), ("mkview", &[]), ("arglocal", &[]), ("sign", &[]), ("signedit", &[]), ("argidx", &[]), ("textoff", &[]), ("stlbuild", &[]), ("stlopt", &[]), ("readcmd", &[])];
+const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[]), ("fold", &[]), ("fold2", &[]), ("fold3", &[]), ("fold4", &[]), ("fold5", &[]), ("fold6", &[]), ("fold7", &[]), ("fold8", &[]), ("fold9", &[]), ("comments", &[]), ("fold10", &[]), ("foldmark", &[]), ("lineops", &[]), ("sol", &[]), ("force", &[]), ("visfold", &[]), ("vput", &[]), ("objects", &[]), ("diffput", &[]), ("fcs", &[]), ("fdtlist", &[]), ("foldts", &[]), ("fold11", &[]), ("foldts2", &[]), ("foldts3", &[2702, 3159, 3348]), ("blob", &[]), ("blob2", &[]), ("blob3", &[]), ("blobargs", &[]), ("winargs", &[]), ("morefuncs", &[]), ("highlight", &[]), ("system", &[]), ("mpjson", &[]), ("colors", &[]), ("verbose", &[]), ("mkview", &[]), ("arglocal", &[]), ("sign", &[]), ("signedit", &[]), ("argidx", &[]), ("textoff", &[]), ("stlbuild", &[]), ("stlopt", &[]), ("readcmd", &[])];
 
 /// The lines of `s` in order.
 fn sorted_lines(s: &str) -> String {
@@ -40,11 +40,29 @@ fn run(name: &str, vim: &str, golden: &str) {
 
 /// `typed`: each line of a script is typed at the `:` prompt, as in `*.typed.vim`.
 fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
+    // A corpus whose cases do not touch the process runs on every core, each thread taking every `n`th case.
+    // Only the fold corpora: the cases of the others share the environment variables, files or options of the process (`edge` sets `$VAR`).
+    let n = if name.starts_with("fold") && !CWD_CORPORA.contains(&name) { std::thread::available_parallelism().map_or(1, |n| n.get()).min(16) } else { 1 };
+    let mut bad = Vec::new();
+    std::thread::scope(|s| {
+        let shards: Vec<_> = (0..n).map(|k| s.spawn(move || run_shard(name, vim, golden, typed, k, n))).collect();
+        for h in shards {
+            match h.join() {
+                Ok(b) => bad.extend(b),
+                Err(e) => std::panic::resume_unwind(e),
+            }
+        }
+    });
+    assert!(bad.is_empty(), "{name}: {} cases differ from Neovim\n\n{}", bad.len(), bad.join("\n\n"));
+}
+
+/// The cases `k, k + n, k + 2n, ...` of a corpus; the ones that differ from Neovim.
+fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usize) -> Vec<String> {
     let (scripts, outs) = load(vim, golden);
     assert_eq!(scripts.len(), outs.len(), "{name}: cases and golden outputs differ in number");
     // `RIM_GOLDEN_SHOW=1` lists every difference, the known ones too.
     let known = if std::env::var_os("RIM_GOLDEN_SHOW").is_some() { &[][..] } else { KNOWN.iter().find(|(n, _)| *n == name).map_or(&[][..], |(_, k)| k) };
-    let dir = std::env::temp_dir().join(format!("rim-golden-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rim-golden-{name}-{}-{k}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     // A sourced file is named by its real directory.
     let dir = fs::canonicalize(&dir).unwrap();
@@ -54,7 +72,7 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
     let old_cwd = uses_cwd.then(|| std::env::current_dir().expect("a current directory"));
     let mut case_root = std::path::PathBuf::new();
     let tmp_dir = regex::Regex::new(r"(/private)?/var/folders/[^/\s]+/[^/\s]+/T/tmp[0-9A-Za-z_]+").expect("valid");
-    for (i, (script, want)) in scripts.iter().zip(&outs).enumerate() {
+    for (i, (script, want)) in scripts.iter().zip(&outs).enumerate().filter(|(i, _)| i % n == k) {
         if uses_cwd {
             let here = dir.join(format!("c{i}"));
             fs::create_dir_all(&here).unwrap();
@@ -160,7 +178,7 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
     }
     make_removable(&dir);
     fs::remove_dir_all(&dir).unwrap();
-    assert!(bad.is_empty(), "{name}: {} cases differ from Neovim\n\n{}", bad.len(), bad.join("\n\n"));
+    bad
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
@@ -1003,6 +1021,12 @@ fn foldts_cases_match_neovim() {
 #[test]
 fn foldts2_cases_match_neovim() {
     run("foldts2", include_str!("cases/foldts2.vim"), include_str!("cases/foldts2.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn foldts3_cases_match_neovim() {
+    run("foldts3", include_str!("cases/foldts3.vim"), include_str!("cases/foldts3.golden"));
 }
 
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]

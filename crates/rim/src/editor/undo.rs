@@ -670,6 +670,11 @@ impl Editor {
             if old != new {
                 self.mark_adjust(top, old, None, new as isize - old as isize);
             }
+            // `changed_lines(top + 1, 0, bot, newsize - oldsize)` of the entry: `foldUpdate` of its rows, with the cache of the syntax folds not
+            // shifted yet (the extmarks of the step are applied after all the entries).
+            if old > 0 || new > 0 {
+                self.fold_changed(top as i64 + 1, (top + new) as i64);
+            }
             // `changed_lines(top + 1, 0, ..)` sets `'.`.
             if old > 0 || new > 0 {
                 self.buf.marks.insert('.', Mark { line: top, col: 0 });
@@ -947,14 +952,11 @@ impl Editor {
         self.undoing = true;
         self.map_marks(&before);
         self.undoing = false;
-        // The signs follow what the change did to them (`extmark_apply_undo`), not the text.
-        self.signs_undoredo(id);
         // `changed_lines` of each entry that has lines, then `changed()`/`unchanged()` at the end: one more each.
         self.buf.changedtick += moved.regions.iter().filter(|r| r.1 > 0 || r.2 > 0).count() as u64 + 1;
         self.undoredo_marks(id, &moved, named, visual);
-        // `changed_lines` of each entry: the folds of the methods that follow the text are worked out again.
-        let nlines = self.line_count() as i64;
-        self.fold_update_iems_all(1, nlines, false);
+        // The signs follow what the change did to them (`extmark_apply_undo`), not the text; the splices also reach the syntax folds.
+        self.signs_undoredo(id);
         // "Remember where we are for `g-`, `:earlier 10s` and `:earlier 1f`."
         let t = &mut self.buf.undo;
         let h = &t.headers[id];

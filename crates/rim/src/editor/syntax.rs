@@ -87,7 +87,8 @@ impl<'t> Reader<'t> {
 
 /// Parses `text` into `parser`'s language (its included ranges), reusing `old` if edited to match.
 fn parse(parser: &mut Parser, text: &Text, old: Option<&Tree>) -> Option<Tree> {
-    parse_with(parser, Reader::new(text), old)
+    // A line break after the last line, as Neovim parses a buffer (every line ends with one): the trees of the folds are this one's.
+    parse_with(parser, Reader::with_newline(text), old)
 }
 
 /// `parse` over a prepared reader.
@@ -123,6 +124,8 @@ pub(super) struct Syntax {
     pub(super) line_del: Option<(usize, usize)>,
     /// The join the edit that is being told is (see `Editor::line_join`).
     pub(super) line_join: Option<(usize, usize, usize)>,
+    /// The first row of the whole lines the edit that is being told adds (see `Editor::line_add`).
+    pub(super) line_add: Option<usize>,
 }
 
 /// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
@@ -139,7 +142,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None, line_del: None, line_join: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None, line_del: None, line_join: None, line_add: None }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`.

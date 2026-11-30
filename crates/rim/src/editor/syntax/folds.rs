@@ -242,6 +242,15 @@ impl Syntax {
                 each.push(tree_sitter::InputEdit { start_byte: off, old_end_byte: off + taken, new_end_byte: off + put, start_position: at, old_end_position: Point { row: row + 1, column: blanks }, new_end_position: Point { row, column: col + put } });
                 continue;
             }
+            // Lines added, the command says which (`appended_lines_mark`): `X\n` from the start of the first new row (past the end of the
+            // text the line break after the last row is the one of the tree).
+            if let Some(row) = self.line_add.filter(|_| e.old_len == 0 && e.new_len > 0) {
+                let at = Point { row, column: 0 };
+                let start_byte = if row >= before.line_count() { before.len() + 1 } else { before.line_to_offset(row) };
+                let rows = after.slice(e.start..e.start + e.new_len).matches('\n').count();
+                each.push(tree_sitter::InputEdit { start_byte, old_end_byte: start_byte, new_end_byte: start_byte + e.new_len, start_position: at, old_end_position: at, new_end_position: Point { row: row + rows, column: 0 } });
+                continue;
+            }
             // Lines taken away, the command says which (`deleted_lines_mark`): `X\n` from the start of the first row.
             if let Some((row, count)) = self.line_del.filter(|_| e.new_len == 0 && e.old_len > 0) {
                 let at = Point { row, column: 0 };
@@ -271,8 +280,9 @@ impl Syntax {
     }
 
     /// The tree of `text` for the folds, from the fold's own last tree (edited like the buffer).
-    fn fold_parse(&mut self, info: &mut FoldInfo, text: &Text) -> Option<Tree> {
-        super::parse_with(&mut self.parser, super::Reader::with_newline(text), info.tree.as_ref())
+    fn fold_parse(&mut self, _info: &mut FoldInfo, _text: &Text) -> Option<Tree> {
+        // The tree of the buffer is parsed with the line break after the last line, like the tree of Neovim's folds: no second parse.
+        self.tree.clone()
     }
 
     /// `compute_folds_levels` of `_fold.lua` for the rows `srow..erow` (0-based, `erow` exclusive: the lines `srow + 1..=erow`), after

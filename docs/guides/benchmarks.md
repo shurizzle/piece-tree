@@ -857,3 +857,15 @@ Standalone copy of the previous version (`ChunksIn` with a `Vec<(&Node, usize)>`
 - **Kept: `ArrayVec<&Node, 64>`, nodes only.** No allocation per call, and the offset per entry is gone (a part starts where the previous one ended: one `pos`). 11-17% faster on one line, 14-20% faster on a long range, the windows within noise. `MAX_HEIGHT` is safe: a strict AVL tree of 64 levels needs ~2.7e13 nodes.
 - **Rejected: `SmallVec<[&Node; 32]>`.** Equal to `ArrayVec` on one line (-9%) but 45% slower on the long range: every push and pop checks whether the vector spilled to the heap, which a part costs more than the saved allocation.
 - `Chunks` (`chunks()`) is unchanged, so the comparison tables are not rerun (`chunks_in` is not in the cross-library harness).
+
+## rim: the tree-sitter folds (2026-11-30)
+
+A timed release run (`cargo test --release -p rim`, a temporary ignored test, since removed): a 25000-line Markdown file (sections of paragraphs), 300 `Gox<Esc>` edits, each followed by `sync_syntax` and `run_scheduled`, Apple M1 Pro.
+
+| variant | 300 edits |
+|---|---|
+| `'foldmethod'` `manual` (highlight tree only) | 14.6 s |
+| `syntax` with a second parser and tree for the folds (first version) | 28.5 s |
+| `syntax` with the buffer's own tree, parsed with the line break after the text (kept) | 14.3 s |
+
+The second parse was a real cost (95 ms per edit, the markdown block parser re-parses to the end of a list or a section); sharing the tree removed it. Rejected: a parser of its own for the fold tree (same 100 ms: the cost is the parse, not the parser state). On one 20000-item list the parse of an edit takes 40-100 ms with either tree (the whole list is rebuilt), as Neovim's does.
