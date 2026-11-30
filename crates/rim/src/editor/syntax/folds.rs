@@ -218,6 +218,24 @@ impl Syntax {
                 None => Point { row: from.row, column: from.column + text.len() },
                 Some(i) => Point { row: from.row + text.matches('\n').count(), column: text.len() - i - 1 },
             };
+            let inserted = after.slice(e.start..e.start + e.new_len);
+            // A line added is `\nX` at the end of a line for the text edit and `X\n` at the start of the next one for Neovim
+            // (`appended_lines_mark`), which is what its tree is edited with: `changed_ranges` starts at that row.
+            // (only at the end of a line: in the middle one it is a line split, which Neovim sends as it is.)
+            let line_end_at = |off: usize| off >= before.len() || before.slice(off..off + 1) == "\n";
+            if e.old_len == 0 && inserted.starts_with('\n') && line_end_at(bs as usize) {
+                let at = Point { row: start.row + 1, column: 0 };
+                let rotated = format!("{}\n", &inserted[1..]);
+                each.push(tree_sitter::InputEdit { start_byte: e.start + 1, old_end_byte: e.start + 1, new_end_byte: e.start + 1 + e.new_len, start_position: at, old_end_position: at, new_end_position: end_of(at, &rotated) });
+                continue;
+            }
+            // The same for lines taken away (`deleted_lines_mark`): `\nX` at the end of a line goes as `X\n` from the start of the next one.
+            if e.new_len == 0 && removed.starts_with('\n') && line_end_at(bs as usize + e.old_len) {
+                let at = Point { row: start.row + 1, column: 0 };
+                let rotated = format!("{}\n", &removed[1..]);
+                each.push(tree_sitter::InputEdit { start_byte: e.start + 1, old_end_byte: e.start + 1 + e.old_len, new_end_byte: e.start + 1, start_position: at, old_end_position: end_of(at, &rotated), new_end_position: at });
+                continue;
+            }
             each.push(tree_sitter::InputEdit {
                 start_byte: e.start,
                 old_end_byte: e.start + e.old_len,
