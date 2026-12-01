@@ -308,7 +308,7 @@ impl Text {
         } else {
             let lf = count_lf(&out);
             let (piece, add) = Piece::store(self.add_chunk(), &out, lf);
-            (Some(piece), add)
+            (Some(piece), add.or_else(|| self.add_chunk().cloned()))
         }
     }
 }

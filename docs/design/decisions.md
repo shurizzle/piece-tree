@@ -270,3 +270,14 @@ Full harness (all four libraries, three corpora, `benchmarks.md`): over the non-
 **Cost accepted**: typing with a version kept per key (`clone()` + `insert`) is 2.4% (system) / 5.5% (mimalloc) slower than the persistent `insert` it replaces (1.8-3.2 ns on 60-80); paste, random edits and the delete that spans pieces are equal or faster.
 
 **Not done**: the persistent `insert` is not kept as a second path to optimize; `Document` still has no `Clone` (it would copy the whole history, O(versions)).
+
+## D22. No reference count traffic when an edit only reshapes a piece
+
+**Decision**: `Piece::trim` and `Piece::split_off` edit a piece in place; `sub` and `split` are built on them. `delete_mut` trims a piece (prefix, suffix) with no `Arc` clone and cuts a middle range with one clone (`split_off` + `trim` of the right half) instead of two `sub` clones and one drop; `insert_mut` and `tree::split` split with `split_off`. `Piece::lf_before` returns at once for `0` and `len`, which `sub` and `split` ask for in most calls (one of the two searches of a prefix or suffix trim was always for an end). `Piece::store` returns the add chunk only when it made a new one, so `Text::insert` leaves `self.add` alone in the common case.
+
+**Why**: every `Arc<Chunk>` clone and drop is an atomic read-modify-write; a backspace did one of each plus a binary search that could not fail to be trivial. No `unsafe`, no persistence change: the pieces edited are inside nodes `make_mut` already made unique.
+
+**Measured** (benchmarks.md, "Pieces reshaped in place"): backspace 19.4 -> 17.1 ns (-12%), paste -4%, random edits -5%, delete across pieces -4..-7%; reads unchanged.
+
+**Rejected**: packing `Node::height` into the high bits of `lf` (a `Node` of 56 bytes, so `ArcInner<Node>` is 64: one cache line and a smaller allocator class). Paste +1.7%, random edits +2.8% in an alternating wall-time A/B, nothing better anywhere: not kept, see benchmarks.md.
+

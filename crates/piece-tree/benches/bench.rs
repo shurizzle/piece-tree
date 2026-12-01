@@ -79,6 +79,10 @@ fn main() {
     bench("line() random, loaded", 100_000, |rng| {
         (0..100_000).map(|_| loaded.line(rng.below(loaded.line_count())).len()).sum::<usize>()
     });
+    // One huge piece: the binary search over every newline of the chunk, cache misses included.
+    bench("offset_to_line random, loaded", 100_000, |rng| {
+        (0..100_000).map(|_| loaded.offset_to_line(rng.below(loaded.len()))).sum::<usize>()
+    });
     drop(loaded);
 
     let base = Text::from(sample(1 << 20).as_str());
@@ -136,6 +140,15 @@ fn main() {
             t.insert(off, "edit\n");
             let line = rng.below(t.line_count() - 1);
             t.delete(t.line_to_offset(line)..t.line_to_offset(line + 1));
+        }
+        t
+    });
+    // Ranges spanning several pieces of the fragmented text: `split` + `join2` in `delete_mut`.
+    bench("delete across pieces 1k, edited", 1_000, |rng| {
+        let mut t = edited.clone();
+        for _ in 0..1_000 {
+            let line = rng.below(t.line_count() - 20);
+            t.delete(t.line_to_offset(line)..t.line_to_offset(line + 10));
         }
         t
     });

@@ -31,13 +31,14 @@ impl Piece {
     }
 
     /// Stores non-empty `s` (at most `MAX_ADD_BYTES`, with `lf` newlines, no `\r`)
-    /// in the add chunk and returns its piece, plus the add chunk to use next.
+    /// in the add chunk and returns its piece, plus the new add chunk when `add` was full or
+    /// missing (`None`: keep `add`, so the common case does not touch its reference count).
     pub(crate) fn store(add: Option<&Arc<Chunk>>, s: &str, lf: usize) -> (Piece, Option<Arc<Chunk>>) {
         debug_assert!(s.len() <= MAX_ADD_BYTES);
         if let Some(add) = add
             && let Some(at) = add.try_append(s, lf, None)
         {
-            return (Piece::at(add.clone(), at, s.len(), lf), Some(add.clone()));
+            return (Piece::at(add.clone(), at, s.len(), lf), None);
         }
         let chunk = Chunk::for_add(add.map(|c| &**c), s.len(), lf);
         let at = chunk.try_append(s, lf, None).expect("fresh add chunk fits");
@@ -104,6 +105,13 @@ impl Piece {
 
     /// Number of `\n` in the first `off` bytes of the piece.
     pub(crate) fn lf_before(&self, off: usize) -> usize {
+        // The ends need no search (trims and splits ask for them all the time).
+        if off == 0 {
+            return 0;
+        }
+        if off == self.len() {
+            return self.lf();
+        }
         let pos = self.start + off as u32;
         self.newlines().partition_point(|&p| p < pos)
     }
@@ -115,36 +123,48 @@ impl Piece {
 
     /// The sub-piece `[from, to)`, with `from < to <= len` on char boundaries.
     pub(crate) fn sub(&self, from: usize, to: usize) -> Piece {
+        let mut p = self.clone();
+        p.trim(from, to);
+        p
+    }
+
+    /// Cuts this piece down to `[from, to)` in place (no `Arc` traffic), with `from < to <= len` on
+    /// char boundaries.
+    pub(crate) fn trim(&mut self, from: usize, to: usize) {
         let text = self.text();
         // A real assert: the result feeds `from_utf8_unchecked`.
         assert!(from < to && to <= self.len(), "invalid sub-piece {from}..{to}");
         assert!(text.is_char_boundary(from) && text.is_char_boundary(to), "offset not on a char boundary");
         let (lf_from, lf_to) = (self.lf_before(from) as u32, self.lf_before(to) as u32);
-        Piece {
-            chunk: self.chunk.clone(),
-            start: self.start + from as u32,
-            len: (to - from) as u32,
-            lf: lf_to - lf_from,
-            nl_first: self.nl_first + lf_from,
-        }
+        self.start += from as u32;
+        self.len = (to - from) as u32;
+        self.lf = lf_to - lf_from;
+        self.nl_first += lf_from;
     }
 
     /// Splits at `at`, with `0 < at < len` on a char boundary.
     fn split(&self, at: usize) -> (Piece, Piece) {
+        let mut left = self.clone();
+        let right = left.split_off(at);
+        (left, right)
+    }
+
+    /// Keeps `[0, at)` in `self` and returns `[at, len)`: one `Arc` clone for both halves.
+    pub(crate) fn split_off(&mut self, at: usize) -> Piece {
         // A real assert: the halves feed `from_utf8_unchecked`.
         assert!(at > 0 && at < self.len(), "invalid piece split at {at}");
         assert!(self.text().is_char_boundary(at), "offset not on a char boundary");
         let lf = self.lf_before(at) as u32;
-        let at = at as u32;
-        let left = Piece { len: at, lf, ..self.clone() };
         let right = Piece {
             chunk: self.chunk.clone(),
-            start: self.start + at,
-            len: self.len - at,
+            start: self.start + at as u32,
+            len: self.len - at as u32,
             lf: self.lf - lf,
             nl_first: self.nl_first + lf,
         };
-        (left, right)
+        self.len = at as u32;
+        self.lf = lf;
+        right
     }
 }
 
@@ -310,7 +330,8 @@ pub(crate) fn split(t: Tree, off: usize) -> (Tree, Tree) {
             0 => (l, join(None, p, r)),
             x if x == pl => (join(l, p, None), r),
             x => {
-                let (p1, p2) = p.split(x);
+                let mut p1 = p;
+                let p2 = p1.split_off(x);
                 (join(l, p1, None), join(None, p2, r))
             }
         }
@@ -498,9 +519,8 @@ pub(crate) fn insert_mut(t: &mut Tree, off: usize, p: Piece) {
     } else {
         // Inside a piece: shrink it to the left part, then insert the new piece and the right part
         // right after it (two ordinary insertions, each followed by its own rebalancing).
-        let (p1, p2) = n.piece.split(off - ll);
-        let at = ll + p1.len();
-        n.piece = p1;
+        let p2 = n.piece.split_off(off - ll);
+        let at = ll + n.piece.len();
         update(n);
         insert_mut(t, at, p2);
         insert_mut(t, at, p);
@@ -554,12 +574,12 @@ pub(crate) fn delete_mut(t: &mut Tree, a: usize, b: usize) {
     }
     let n = Arc::make_mut(arc);
     if ra == 0 {
-        n.piece = n.piece.sub(rb, pl);
+        n.piece.trim(rb, pl);
     } else if rb == pl {
-        n.piece = n.piece.sub(0, ra);
+        n.piece.trim(0, ra);
     } else {
-        let p2 = n.piece.sub(rb, pl);
-        n.piece = n.piece.sub(0, ra);
+        let mut p2 = n.piece.split_off(ra);
+        p2.trim(rb - ra, pl - ra);
         update(n);
         insert_mut(t, ll + ra, p2);
         return;

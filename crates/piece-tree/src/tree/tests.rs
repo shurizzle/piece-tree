@@ -148,7 +148,7 @@ fn store_creates_then_reuses_add_chunk() {
     let add = add.expect("first store creates an add chunk");
     assert!(Arc::ptr_eq(&a.chunk, &add));
     let (b, next) = store(Some(&add), "c\nd");
-    assert!(Arc::ptr_eq(&b.chunk, &add) && Arc::ptr_eq(next.as_ref().unwrap(), &add));
+    assert!(Arc::ptr_eq(&b.chunk, &add) && next.is_none(), "same add chunk: nothing to replace");
     assert_eq!((b.start, b.nl_first, b.text(), b.lf()), (3, 1, "c\nd", 1));
     assert_eq!(a.text(), "ab\n", "earlier piece unchanged");
 }

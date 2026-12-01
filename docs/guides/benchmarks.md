@@ -446,6 +446,26 @@ Typing without a kept version is 0.4 ns (3.2%) slower, in both allocators. The t
 
 Cross-library run (`tools/run.sh`, 3 runs per corpus and allocator, Apple M1 Pro; the harness adapter now calls `insert` / `delete`, and "clone per key" is `clone()` + `insert`), synthetic corpus, piece-tree before -> after, with the best other library of the same run: typing 12.3 -> 13.1 (system; ropey 2 beta 47.3 -> 49.0, 3.74x ahead), 12.8 -> 13.0 (mimalloc); clone per key 63.3 -> 68.3 (+8%; ropey 2 beta 501 -> 476) and 50.1 -> 46.6 (-7%) mimalloc; backspace 19.5 -> 19.9 and 19.5 -> 19.6; paste 331 -> 352 (system) and 324 -> 330 (mimalloc); random edits 309 -> 318. The three other libraries also moved +2-5% between the two runs (the machine, not the code), so read the "lead" column (system): paste 1.99x -> 2.01x, random edits 1.86x -> 1.91x, typing 3.85x -> 3.74x, backspace 3.80x -> 3.84x, clone per key 7.92x -> 6.96x. The Linux x86_64 table (`comparison-tables-linux.md`) was **not re-run**.
 
+## Pieces reshaped in place (D22)
+
+A/B against a standalone copy of HEAD (`ba08bd9`), both built in `bench`, 3 alternating runs of `cargo bench`, minimum of the 3 mins (ns per op, Apple M1 Pro, system allocator, the machine was not idle: the same binary spread 342-429 on paste). Two rows are new in `bench.rs`: `offset_to_line random, loaded` and `delete across pieces 1k, edited`.
+
+| Scenario | HEAD | D22 | |
+|---|---|---|---|
+| backspace 10k | 19.4 | 17.1 | -11.9% (17.1 in all 3 runs) |
+| paste mid-piece 1k on 10MB | 363.0 | 347.6 | -4.2% (noise) |
+| random edits 1k+1k on 10MB | 331.9 | 316.6 | -4.6% (noise) |
+| delete across pieces 1k, edited | 471.4 / 488.7 | 454.1 | -4..-7% (two HEAD runs) |
+| typing, `offset_to_line`, `line()`, `chunks_in`, `lines_in`, batches | | | within 1-2% |
+
+`compact edited` read +17% in the first A/B and -20% when repeated: noise of that row (it is mostly allocation), not the change. Wall time of the `profile` example (8 alternating rounds, min): paste -0.9%, edits -1.6%.
+
+Cross-library run after the change (`tools/run.sh`, 3 runs per corpus and allocator, Apple M1 Pro, `comparison-tables.md` regenerated), synthetic corpus, system allocator, piece-tree before -> after (best of 3, previous run -> this one): backspace 19.9 -> 16.8, paste 352 -> 337, random edits 318 -> 314, typing 13.1 -> 12.7, `offset_to_line` typed 12.6 -> 12.2. The other libraries moved -3..-5% between the two runs (the machine), so only backspace is a gain beyond it; paste and edits are within the noise. The Linux x86_64 tables (`comparison-tables-linux.md`) were **not** re-run.
+
+**Kept**: `Piece::trim`, `Piece::split_off` (one clone per split, none per trim), the `0` / `len` exits of `lf_before`, `store` returning the add chunk only when new. Backspace is the only row clearly above the noise; the others go the same way.
+
+**Rejected**: `Node` at 56 bytes (`height` in the top 8 bits of a `u64` with `lf`), so that the node and its `Arc` header are exactly 64 bytes instead of 72 (the 80-byte class of the allocators). Tests passed, `tree::check` asserted the size. Alternating A/B: paste 374.5 vs 342.0 (+9.5%) and edits 355.5 vs 313.8 (+13%) in the cache-friendly min, but the HEAD runs alone spread 342-429; the wall-time loop of the `profile` example (8 alternating rounds) gave paste +1.7% and edits +2.8% against HEAD (step before: -0.9% / -1.6%), reads unchanged. No row improved, so the shifts and masks are not paid back by the smaller allocation on this machine; not kept. Might change on a machine with a 64-byte-class allocator (mimalloc): untried.
+
 ## Estimate for in-place insert and delete (throwaway prototype)
 
 Question: D19 made typing 4x cheaper by editing the nodes of an unshared version in place. Does the same apply to the remaining edit rows (paste, random edits, backspace), where ropey 2 beta is still ahead with the system allocator (1.04x on paste, 1.10-1.18x on random edits)? Prototype in the same crate as the W1 estimate (`piece-tree-bench/w1proto`, `w1proto inplace`, outside the workspace): the AVL of `tree.rs` against the same AVL edited with `Arc::make_mut` along the path (a node with one owner is changed in place, a shared one is cloned, so a partly shared version needs no separate path), with rotations done in place and the cached `height`/`len`/`lf` fixed on the way back. Operations: insert of a piece in the middle of another (`insert_at` against `insert_mut`), delete of 40 bytes inside one piece (`delete_in` against `delete_mut`; deleting a whole piece or a range that spans pieces falls back to the persistent code), and deleting the last byte of a piece (backspace). The in-place trees were checked against the persistent ones for 4000 random inserts and deletes on trees of 0, 40 and 3000 pieces: same pieces in the same order, AVL balance and totals valid at every step, and versions kept before the edits unchanged. Same `Piece` and `Arc` as the library, min of 3 runs of 30 rounds of 512 ops, ns per op, persistent -> in place:

@@ -194,7 +194,9 @@ impl Text {
         }
         let (piece, add) = Piece::store(self.add.as_ref(), &s, lf);
         tree::insert_mut(&mut self.root, off, piece);
-        self.add = add;
+        if add.is_some() {
+            self.add = add;
+        }
     }
 
     /// [`Text::delete`] in place, with the sharing rules of [`Text::insert`]: the unshared nodes

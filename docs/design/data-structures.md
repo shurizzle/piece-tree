@@ -40,12 +40,12 @@ struct Piece { chunk: Arc<Chunk>, start: u32, len: u32, lf: u32, nl_first: u32 }
 - Soundness invariant: the range and slots are published, and both ends are char boundaries.
 - Constructors:
   - `whole(chunk)`: everything published (used for exact chunks).
-  - `store(add, s, lf)`: appends to the add chunk or a new one, and returns the piece plus the add chunk to keep.
+  - `store(add, s, lf)`: appends to the add chunk or a new one, and returns the piece plus the new add chunk (`None` when `add` took the text: the caller keeps it, no reference count traffic).
   - `try_extend(add, s, lf)`: the same piece grown by `s`, if it ends at `add`'s published end.
 - Queries:
   - `nth_newline(k)`: O(1).
-  - `lf_before(off)`: O(log lf), binary search over the piece's own newlines.
-  - `split(at)` and `sub(from, to)`: O(log lf). They assert the range (`invalid piece split` / `invalid sub-piece`) and the char boundaries (`offset not on a char boundary`). These are real `assert!`s, because the results feed `from_utf8_unchecked`, and they are the only boundary check edits need.
+  - `lf_before(off)`: O(log lf), binary search over the piece's own newlines; none for `off == 0` and `off == len`.
+  - `split(at)`, `sub(from, to)` and their in-place forms `split_off(at)` (keeps `[0, at)`, returns the rest) and `trim(from, to)`: O(log lf). The in-place forms are what `insert_mut` / `delete_mut` use on a node that `make_mut` made unique: one `Arc` clone for a split, none for a trim. They assert the range (`invalid piece split` / `invalid sub-piece`) and the char boundaries (`offset not on a char boundary`). These are real `assert!`s, because the results feed `from_utf8_unchecked`, and they are the only boundary check edits need.
 
 ## `Node` and `Tree` (`tree.rs`)
 
