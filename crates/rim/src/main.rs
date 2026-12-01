@@ -80,6 +80,7 @@ fn run() -> io::Result<()> {
     #[cfg(unix)]
     editor.set_clipboard_reader(read_clipboard);
     let _guard = TerminalGuard::enter()?;
+    editor.set_margin_scroll(margins_wanted());
     let mut out = BufWriter::new(io::stdout());
     let mut idle = true;
     let mut mouse_on = false;
@@ -132,16 +133,29 @@ fn set_mouse(on: &mut bool, want: bool) -> io::Result<()> {
 /// terminal without OSC 52 reads, or with them disabled).
 #[cfg(unix)]
 fn read_clipboard() -> Option<String> {
-    use rustix::event::{PollFd, PollFlags, Timespec, poll};
-    use std::os::fd::AsFd;
-    let mut out = io::stdout();
     // Mouse reports arriving meanwhile would end up in the reply and be lost.
     let mouse = MOUSE_ON.load(std::sync::atomic::Ordering::Relaxed);
     if mouse {
-        execute!(out, DisableMouseCapture).ok()?;
+        execute!(io::stdout(), DisableMouseCapture).ok()?;
     }
     let _restore = Restore(mouse);
-    out.write_all(b"\x1b]52;c;?\x07").ok()?;
+    query_terminal(b"\x1b]52;c;?\x07", CLIPBOARD_WAIT, editor::parse_osc52_reply)
+}
+
+/// Whether to use left and right margins (`DECSLRM`) to scroll a range of columns: only when `RIM_MARGINS=1` says so. Terminals answer
+/// `DECRQM` for mode 69 yes and then do not honor the margins (WezTerm clears past them), so what they say is no proof.
+fn margins_wanted() -> bool {
+    env::var("RIM_MARGINS").as_deref() == Ok("1")
+}
+
+/// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `parse` has an answer to what has
+/// come so far; None when it has none in `wait`.
+#[cfg(unix)]
+fn query_terminal<T>(request: &[u8], wait: Duration, parse: impl Fn(&[u8]) -> Option<T>) -> Option<T> {
+    use rustix::event::{PollFd, PollFlags, Timespec, poll};
+    use std::os::fd::AsFd;
+    let mut out = io::stdout();
+    out.write_all(request).ok()?;
     out.flush().ok()?;
     // Standard input is the text itself after `rim -`: the terminal answers on the tty then.
     // `poll` does not work on a tty opened by name on macOS (it reports it ready at once), so
@@ -152,7 +166,7 @@ fn read_clipboard() -> Option<String> {
         rustix::io::ioctl_fionbio(t, true).ok()?;
     }
     let fd = tty.as_ref().map_or_else(|| stdin.as_fd(), |t| t.as_fd());
-    let deadline = Instant::now() + CLIPBOARD_WAIT;
+    let deadline = Instant::now() + wait;
     let mut reply = Vec::new();
     let mut buf = [0; 4096];
     loop {
@@ -176,8 +190,8 @@ fn read_clipboard() -> Option<String> {
             return None;
         }
         reply.extend_from_slice(&buf[..n]);
-        if let Some(text) = editor::parse_osc52_reply(&reply) {
-            return Some(text);
+        if let Some(answer) = parse(&reply) {
+            return Some(answer);
         }
     }
 }

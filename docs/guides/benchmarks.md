@@ -902,3 +902,40 @@ Release build, 100×50 screen, the text of `render.rs` eight times over (480 KB,
 - Edit: `syntax_lines` after one inserted char 2.7 → 1.7 ms. `locals` was 0.4 ms of splitting the tree, 0.5 ms of hashing and cache lookup and 1.7 ms resolving every reference of the file; the references are now resolved only for the nodes that meet the drawn bytes, and the hash no longer copies each node's text (`Text::slice`). What remains is the split and the hash (SipHash over the 480 KB, ~0.5 ms): a faster hasher, or reusing the chunks of the untouched nodes, is not done.
 - Not done: `event::poll` to skip the frames of keys already waiting (a frame changes state, `update_topline` among it, which the golden corpora compare with Neovim's), a terminal scroll region for `Ctrl-E`, and the cell grid instead of `Span` strings. Grapheme splitting is not in the profile: `frame` of a cursor move is 78 µs for 50 rows.
 - `comparison-tables*.md` are not regenerated: the library did not change.
+
+### Scrolling by the terminal (same day)
+
+Same text and screen; `draw` alone, 20 rounds, min of the shapes below. Before: HEAD of the section above (rows that differ written, no scroll).
+
+| Scenario (`ed` has `number` and `relativenumber`) | bytes/frame before → after | `draw` µs |
+|---|---|---|
+| `^E`/`^Y` | 9 896 → 196 | 69 → 12 |
+| `^E`/`^Y` with `nonu nornu` | ~9 900 → 209 | → 11 |
+| `^D`/`^U` | 8 690 → 6 191 | 65 → 45 |
+| `j`×20 at the bottom | ~2 300 → 2 077 (700 with `nornu`) | → 30 |
+
+- `^D`/`^U` move 25 of 50 rows: the 25 that come in are new coloured text, which is what is left.
+- With `'relativenumber'` the number column of every row changes at a scroll, so rows are compared without it and written again after the terminal moved them (~35 bytes a row). **Rejected first**: comparing whole rows found no scroll at all with the default `ed` options.
+- **Rejected**: trying every shift `1..h` in both directions: 60 µs per frame whenever many rows changed and none moved (`j`/`k` with `rnu`: `draw` 22 → 82 µs). Shifts now come from the first, middle and last row whose text is not where it was; the first two only missed `^Y` (the rows at the top are the new ones). `draw` for `j`/`k` back to 8-23 µs.
+- The earlier mystery of "num+rnu" rows with the same bytes as "nonum" was this: `ed()` already sets `number` and `relativenumber`.
+
+### Cells instead of spans, and scrolling a range of columns (same day)
+
+`draw` now compares a grid of cells (`screen.rs`) instead of rows of spans, and can have the terminal scroll a range of columns (`DECSLRM`) as well as whole rows. Same text and screen (100×50, `render.rs` ×8, Rust syntax, cursor at line 5000), `draw` alone, mean of 40 rounds of the keys of each row, release; "before" is the span version of the two sections above (bytes from its own runs; `draw` µs were measured on the same harness). `margins` is `RIM_MARGINS=1` (off by default: WezTerm answers the query for the mode yes and does not honor it, see `limitations.md`); the benchmark has no terminal, and the correctness of the escapes is checked by an emulator in the tests, which is exactly what a real terminal can differ from.
+
+| Scenario | bytes/frame before → after | `draw` µs before → after |
+|---|---|---|
+| type a char in Insert | 209 → 111 | 12 → 21 |
+| `x` | 204 → 49 | 13 → 21 |
+| `^E`/`^Y` (default options, `nu rnu`) | 196 → 194 | 12 → 44 |
+| `^D`/`^U` | 6 191 → 4 692 | 45 → 62-79 |
+| `j`/`k` | 1 780 → 979 (1 043 with margins) | 23 → 28 |
+| `j`/`k`, `nonu nornu` | 417 → 574 | 7 → 23 |
+| `:vsplit`, `^E` in one window, no margins | not measured (two windows never scrolled) → 3 800 | → 90 |
+| `:vsplit`, `^E` in one window, margins | → 251 | → 79 |
+
+- Bytes: typing and `x` write half or a quarter of what they did (the diff is per cell, and a blank tail is one `EL`). A scroll in one of two windows is now 15 times smaller with margins (251 against 3 800 B), and still done without them whenever it saves more than rewriting the other window costs. `j`/`k` with `'relativenumber'` halved; **`j`/`k` without numbers got worse** (417 → 574 B): the cursor line's rows are written whole when its background moves, and the cell version writes each style change as `Reset` + colors where the span version did the same per span, so the gap is the cursor row padding; **not chased**.
+- Time: `draw` costs about 20 µs on every frame now (building the grid from the spans and comparing 5 000 cells), against 7-12 µs for the span version that skipped identical rows by comparing `Vec<Span>`. The frame itself is 65-2 000 µs, so it is the bytes that count; **open**: build the grid straight from the layout instead of from spans (the handoff's cell grid), and price scrolls cheaper (`cost` runs the diff of a row for every shift of every rectangle: `^E` is 44 µs, 69 with margins, of which the planning is most; the in-place price is kept per rectangle already).
+- Rejected on the way: pricing a row by the cells that match (equal non-blank cells + 12): text lines that differ in a digit (`line 3` / `line 0`) match 5 cells in place, so no scroll ever won (the test document was one of those); the price is now the bytes of the runs the diff would write.
+- The number column of a window scrolls apart from its text only where the numbers are a shift of the old ones: lines that wrap break that (a wrapped line has a number on its first row only), which is most of what is left of `j`/`k` in the benchmark text (long Rust lines in 100 columns).
+- The second window on the same buffer re-highlights the whole screen each frame (`Syntax::line_colors` keeps one range): `frame` is 1 200 µs with `:vsplit` against 70-220 with one window. Not `draw`; it is item 6 of the handoff and matters more now.

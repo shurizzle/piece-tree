@@ -1115,7 +1115,9 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
     draw(&f, &mut Shown::default(), &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
     assert_eq!(f.cursor_line, Some(0..3));
-    assert_eq!(out.matches("\x1b[48;5;236m").count(), f.rows[..3].iter().map(Vec::len).sum::<usize>(), "{out:?}");
+    let mut term = Term::new(6, 6);
+    term.write(&out);
+    assert!(term.bgs[..3].iter().all(|r| *r == [236; 6]) && term.bgs[3..].iter().flatten().all(|&b| b != 236), "{:?}", term.bgs);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1152,8 +1154,11 @@ fn cursor_line_is_padded_and_drawn_on_its_background() {
     let mut out = Vec::new();
     draw(&f, &mut Shown::default(), &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
-    // Every span of the cursor row, and only those, gets the background.
-    assert_eq!(out.matches("\x1b[48;5;236m").count(), f.rows[1].len(), "{out:?}");
+    // Every cell of the cursor row, and only those, gets the background.
+    let mut term = Term::new(10, 4);
+    term.write(&out);
+    assert_eq!(term.bgs[1], [236; 10], "{out:?}");
+    assert!(term.bgs[0].iter().chain(&term.bgs[2]).all(|&b| b != 236), "{out:?}");
     // Line numbers: orange on the cursor line, grey elsewhere.
     assert_eq!(f.rows[1][0].style, Style::CurrentNumber);
     assert_eq!(f.rows[0][0].style, Style::Number);
@@ -1836,7 +1841,11 @@ fn set_options() {
     }
     assert!(draw_out(":hi CursorLineNr guifg=#102030\n").contains("\x1b[38;5;214m"));
     assert!(draw_out(":hi CursorLineNr guifg=#102030\n:set tgc\n").contains("\x1b[38;2;16;32;48m"));
-    assert!(draw_out(":hi Normal ctermbg=17\n").contains("\x1b[48;5;17m\x1b[K"));
+    // The cells a row is cleared to take `Normal`'s background.
+    let out = draw_out(":hi Normal ctermbg=17\n");
+    let mut term = Term::new(10, 2);
+    term.write(&out);
+    assert_eq!(term.bgs[1], [17; 10], "{out:?}");
     assert!(draw_out(":hi clear\n:hi link CursorLine NONE\n").find("48;5;236").is_none());
     // The defaults per background (`init_highlight`): the user's groups keep what they were given.
     let mut h = hl::Highlights::default();
@@ -6709,7 +6718,7 @@ fn draw_writes_only_the_rows_that_changed() {
     // One row changed: only it is written, and the cursor is hidden while it is.
     feed(&mut e, "x");
     let edit = drawn(&mut e, &mut shown, 20, 6);
-    assert!(edit.contains("\x1b[?25l") && edit.contains("a") && !edit.contains("bb") && !edit.contains("ee"), "{edit:?}");
+    assert!(edit.contains("\x1b[?25l") && !edit.contains("bb") && !edit.contains("ee") && !edit.contains("cc"), "{edit:?}");
     // The shape of the cursor is written when it changes.
     assert!(!edit.contains("\x1b[2 q") || !drawn(&mut e, &mut shown, 20, 6).contains("\x1b[2 q"));
     // `:redraw` and a new screen size write everything again.
@@ -6721,12 +6730,236 @@ fn draw_writes_only_the_rows_that_changed() {
     assert!(drawn(&mut e, &mut fresh, 20, 6).contains("ee"));
 }
 
+
+/// The part of a terminal `draw` writes to: the cursor, text (wide chars take two cells), `K`, the scroll region, the left and right
+/// margins, `S`/`T`/`L`/`M`; the rest (colors, modes) is skipped.
+struct Term {
+    cells: Vec<Vec<char>>,
+    /// The `48;5;N` background each cell was written with (0: none).
+    bgs: Vec<Vec<u16>>,
+    bg: u16,
+    cursor: (usize, usize),
+    region: (usize, usize),
+    margins: (usize, usize),
+    lrm: bool,
+}
+
+impl Term {
+    fn new(w: usize, h: usize) -> Term {
+        Term { cells: vec![vec![' '; w]; h], bgs: vec![vec![0; w]; h], bg: 0, cursor: (0, 0), region: (0, h - 1), margins: (0, w - 1), lrm: false }
+    }
+
+    fn write(&mut self, bytes: &str) {
+        use unicode_width::UnicodeWidthChar;
+        let (w, h) = (self.cells[0].len(), self.cells.len());
+        let mut chars = bytes.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c != '\x1b' {
+                let (x, y) = self.cursor;
+                let cw = c.width().unwrap_or(1).max(1);
+                if x < w {
+                    self.cells[y][x] = c;
+                    self.bgs[y][x] = self.bg;
+                    if cw == 2 && x + 1 < w {
+                        self.cells[y][x + 1] = '\0';
+                        self.bgs[y][x + 1] = self.bg;
+                    }
+                }
+                self.cursor.0 += cw;
+                continue;
+            }
+            match chars.next() {
+                Some('[') => {}
+                // OSC: up to BEL.
+                Some(']') => {
+                    chars.by_ref().find(|&c| c == '\x07');
+                    continue;
+                }
+                other => panic!("escape {other:?}"),
+            }
+            let mut params = String::new();
+            let fin = loop {
+                let c = chars.next().expect("unfinished escape");
+                if c.is_ascii_alphabetic() {
+                    break c;
+                }
+                params.push(c);
+            };
+            let private = params.starts_with('?');
+            let nums: Vec<usize> = params.trim_start_matches('?').split(';').filter_map(|p| p.trim().parse().ok()).collect();
+            let n = nums.first().copied().unwrap_or(1);
+            match fin {
+                'H' => self.cursor = (nums.get(1).copied().unwrap_or(1) - 1, nums.first().copied().unwrap_or(1) - 1),
+                'K' => {
+                    let (x, y) = self.cursor;
+                    self.cells[y][x.min(w)..].fill(' ');
+                    self.bgs[y][x.min(w)..].fill(self.bg);
+                }
+                'r' => {
+                    self.region = if nums.len() == 2 { (nums[0] - 1, nums[1] - 1) } else { (0, h - 1) };
+                    self.cursor = (0, 0);
+                }
+                // DECSLRM, only with the mode on.
+                's' if self.lrm => {
+                    self.margins = if nums.len() == 2 { (nums[0] - 1, nums[1] - 1) } else { (0, w - 1) };
+                    self.cursor = (0, 0);
+                }
+                'h' | 'l' if private && params == "?69" => {
+                    self.lrm = fin == 'h';
+                    if !self.lrm {
+                        self.margins = (0, w - 1);
+                    }
+                }
+                'S' | 'T' | 'L' | 'M' => {
+                    // Scroll up and down move the region; insert and delete line the lines from the cursor's down, only with the
+                    // cursor inside the margins.
+                    let (top, bottom) = self.region;
+                    let (l, r) = if self.lrm { self.margins } else { (0, w - 1) };
+                    let top = if matches!(fin, 'L' | 'M') {
+                        let (x, y) = self.cursor;
+                        if !(top..=bottom).contains(&y) || !(l..=r).contains(&x) {
+                            continue;
+                        }
+                        y
+                    } else {
+                        top
+                    };
+                    let n = n.min(bottom + 1 - top);
+                    let up = matches!(fin, 'S' | 'M');
+                    for x in l..=r {
+                        let mut col: Vec<char> = (top..=bottom).map(|y| self.cells[y][x]).collect();
+                        if up {
+                            col.rotate_left(n);
+                            let len = col.len();
+                            col[len - n..].fill(' ');
+                        } else {
+                            col.rotate_right(n);
+                            col[..n].fill(' ');
+                        }
+                        for (k, y) in (top..=bottom).enumerate() {
+                            self.cells[y][x] = col[k];
+                        }
+                    }
+                }
+                // The background (`0` and `49` clear it); the rest of the colors and attributes are skipped.
+                'm' => {
+                    let all: Vec<usize> = params.split(';').map(|p| p.parse().unwrap_or(0)).collect();
+                    let mut i = 0;
+                    while i < all.len() {
+                        match all[i] {
+                            0 | 49 => self.bg = 0,
+                            48 if all.get(i + 1) == Some(&5) => (self.bg, i) = (all[i + 2] as u16, i + 2),
+                            48 => (self.bg, i) = (1000, i + 4),
+                            38 if all.get(i + 1) == Some(&5) => i += 2,
+                            38 => i += 4,
+                            _ => {}
+                        }
+                        i += 1;
+                    }
+                }
+                // Cursor visibility, shape, synchronized update.
+                'h' | 'l' | 'q' => {}
+                other => panic!("CSI {params:?} {other}"),
+            }
+        }
+    }
+
+    fn rows(&self) -> Vec<String> {
+        self.cells.iter().map(|r| r.iter().filter(|&&c| c != '\0').collect::<String>().trim_end().to_string()).collect()
+    }
+}
+
+fn frame_rows(f: &Frame) -> Vec<String> {
+    f.rows.iter().map(|r| r.iter().map(|s| s.text.as_str()).collect::<String>().trim_end().to_string()).collect()
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
-fn common_spans_keep_the_end_only_when_the_middle_keeps_its_width() {
-    let sp = |t: &str| Span { style: Style::Plain, text: t.into() };
-    let row = |v: &[&str]| v.iter().map(|t| sp(t)).collect::<Vec<_>>();
-    assert_eq!(common_spans(&row(&["1 ", "ab", "c"]), &row(&["2 ", "ab", "c"])), (0, 2));
-    assert_eq!(common_spans(&row(&["1 ", "ab"]), &row(&["1 ", "abc"])), (1, 0));
-    assert_eq!(common_spans(&row(&["1 ", "x", "z"]), &row(&["1 ", "yy", "z"])), (1, 0));
-    assert_eq!(common_spans(&row(&["1 ", "x"]), &row(&["1 ", "y", "z"])), (1, 0));
+fn draw_scrolls_rows_the_terminal_shows_like_the_frame() {
+    let text: String = (0..300).map(|i| format!("line {i} {}{}\n", "x".repeat(i % 17), if i % 7 == 0 { "日本語\tz" } else { "" })).collect();
+    for margins in [false, true] {
+        for setup in ["", ":set nonu nornu\n", ":set nu nornu\n", ":set nu nornu cursorline\n", ":set nu nornu\n:vsplit\n", ":set nornu\n:split\n", ":set nonu nornu nowrap\n", ":vsplit\n:vsplit\n"] {
+            let mut e = ed(&text);
+            feed(&mut e, setup);
+            let (mut term, mut shown) = (Term::new(60, 20), Shown::default());
+            shown.margins = margins;
+            let (mut scrolled, mut by_columns) = (0, 0);
+            let keys = ["\x05", "\x05", "\x05", "\x19", "\x04", "\x15", "\x06", "\x02", "j", "j", "G", "k", "k", "gg", "10j", "3dd", "ix\x1b", "5Oab\x1b", "u", "\x12", "zfj", "zo", "\x17w\x05", "\x17w\x05", "\x17p\x19", "\x17w3j", "\x17w\x04"];
+            for k in keys.iter().cycle().take(keys.len() * 8) {
+                feed(&mut e, k);
+                let f = e.frame(60, 20);
+                let mut out = Vec::new();
+                draw(&f, &mut shown, &mut out).unwrap();
+                let out = String::from_utf8(out).unwrap();
+                scrolled += usize::from(out.contains("\x1b[r"));
+                by_columns += usize::from(out.contains("\x1b[?69h"));
+                term.write(&out);
+                assert_eq!(term.rows(), frame_rows(&f), "margins {margins}, setup {setup:?} after {k:?}");
+            }
+            // Where the text of a row does not depend on the other window, the terminal scrolls; with three narrow windows and no
+            // margins the two that stay would cost more to write again than the one that moves saves.
+            assert!(scrolled > 5 || (setup.matches("vsplit").count() == 2 && !margins), "margins {margins}, setup {setup:?}: {scrolled} scrolls");
+            assert!(!(by_columns > 0 && !margins) && !(margins && setup.contains("vsplit") && by_columns == 0), "margins {margins}, setup {setup:?}: {by_columns} scrolls of columns");
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn draw_scrolls_instead_of_writing_the_rows_again() {
+    let text: String = (0..300).map(|i| format!("line {i}\n")).collect();
+    let mut e = ed(&text);
+    feed(&mut e, ":set nonu nornu\n");
+    let mut shown = Shown::default();
+    let first = drawn(&mut e, &mut shown, 40, 20);
+    assert!(first.contains("line 18"));
+    feed(&mut e, "\x05\x05\x05");
+    let scroll = drawn(&mut e, &mut shown, 40, 20);
+    // The rows that stay on the screen are not written: only the 3 new ones, the status row and the cursor.
+    assert!(scroll.contains("\x1b[3S") && scroll.contains("line 20"), "{scroll:?}");
+    assert!(!scroll.contains("line 10") && scroll.len() < 400, "{scroll:?}");
+    feed(&mut e, "\x19\x19");
+    let back = drawn(&mut e, &mut shown, 40, 20);
+    assert!(back.contains("\x1b[2T") && back.len() < 400, "{back:?}");
+    // With 'relativenumber' the number column of every row is written again, the text is not.
+    feed(&mut e, ":set nu rnu\n");
+    let _ = drawn(&mut e, &mut shown, 40, 20);
+    feed(&mut e, "\x05\x05\x05");
+    let rel = drawn(&mut e, &mut shown, 40, 20);
+    assert!(rel.contains("\x1b[3S") && rel.contains("line 20") && !rel.contains("line 10"), "{rel:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn draw_scrolls_one_window_and_the_numbers_apart() {
+    // Rows that share little with one another, as lines of code do.
+    let text: String = (0..300).map(|i| format!("{}\n", (0..4).map(|k| format!("w{:x}", (i * 7919 + k * 104_729) % 65_521)).collect::<Vec<_>>().join(" "))).collect();
+    let mut bytes = [0; 2];
+    for (k, margins) in [false, true].into_iter().enumerate() {
+        let mut e = ed(&text);
+        feed(&mut e, ":set nonu nornu\n:vsplit\n");
+        let mut shown = Shown::default();
+        shown.margins = margins;
+        let _ = drawn(&mut e, &mut shown, 40, 20);
+        feed(&mut e, "\x05\x05\x05");
+        let out = drawn(&mut e, &mut shown, 40, 20);
+        bytes[k] = out.len();
+        assert_eq!(out.contains("\x1b[?69h"), margins, "margins {margins}: {out:?}");
+    }
+    // The window that stays is written again only when the terminal cannot scroll the columns of the other one alone.
+    assert!(bytes[1] + 150 < bytes[0], "{bytes:?}");
+    // The numbers of 'relativenumber' move with the cursor, the text stays: the number column scrolls alone, where the terminal can.
+    let mut sizes = [0; 2];
+    for (k, margins) in [false, true].into_iter().enumerate() {
+        let mut e = ed(&text);
+        feed(&mut e, ":set nu rnu nocursorline\n8G");
+        let mut shown = Shown::default();
+        shown.margins = margins;
+        let _ = drawn(&mut e, &mut shown, 40, 20);
+        feed(&mut e, "j");
+        let out = drawn(&mut e, &mut shown, 40, 20);
+        assert_eq!(out.contains("\x1b[?69h\x1b[1;"), margins, "margins {margins}: {out:?}");
+        sizes[k] = out.len();
+    }
+    assert!(sizes[1] < sizes[0], "{sizes:?}");
 }

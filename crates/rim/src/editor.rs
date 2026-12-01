@@ -36,6 +36,7 @@ mod options;
 mod parse;
 mod registers;
 mod render;
+mod screen;
 mod search;
 mod session;
 mod sign;
@@ -600,7 +601,7 @@ pub struct Editor {
     /// A frame has been laid out, so `screen` is the real one.
     screen_drawn: bool,
     /// What the terminal shows (`draw` writes only what differs).
-    shown: render::Shown,
+    shown: screen::Shown,
     /// What the pressed mouse button is doing, and the last click (when, where, how many in a row).
     drag: Option<mouse::Drag>,
     click: Option<(std::time::Instant, usize, usize, usize)>,

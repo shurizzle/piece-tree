@@ -8,23 +8,22 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crossterm::{
-    cursor::{self, SetCursorStyle},
-    queue,
-    style::{Attribute, Color, Print, SetAttribute, SetBackgroundColor, SetForegroundColor},
-    terminal::{self, ClearType},
-};
+use crossterm::terminal;
 use unicode_width::UnicodeWidthChar;
 
 use super::{
     Editor, Mode, VKind, graphemes,
-    highlight::{self as hl, Attrs},
+    highlight as hl,
     layout::{LONG_LINE, Rows},
     messages::Level,
-    registers::osc52,
+    screen::PaneRect,
     search, sorted,
     windows::Rect,
 };
+
+pub(super) use super::screen::draw;
+#[cfg(test)]
+pub(super) use super::screen::Shown;
 
 /// The `fold:` item of `'fillchars'`.
 const FILL_FOLD: char = '\u{b7}';
@@ -87,6 +86,10 @@ pub struct Frame {
     pub ui: hl::Ui,
     /// Text to copy to the system clipboard (OSC 52).
     pub clipboard: Option<String>,
+    /// Columns of the screen.
+    pub width: usize,
+    /// Where each window's text rows are, for the scrolls `draw` asks the terminal for.
+    pub panes: Vec<PaneRect>,
 }
 
 /// Rows of one window, its cursor cell and the rows of its cursor line.
@@ -94,6 +97,8 @@ pub(super) struct Pane {
     rows: Vec<Vec<Span>>,
     pub cursor: (usize, usize),
     cursor_rows: Range<usize>,
+    /// Columns before the text (fold, sign and number columns).
+    gutter: usize,
 }
 
 impl Editor {
@@ -463,7 +468,7 @@ impl Editor {
                 if stc {
                     match self.stc_spans(first, 0, gutter, fdc) {
                         Some((cols, _)) => spans.extend(cols),
-                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0 },
+                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0 },
                     }
                 } else {
                 let rs = self.row_signs(first as usize - 1);
@@ -547,7 +552,7 @@ impl Editor {
                     }
                     match self.stc_spans(n as i64 + 1, (k - skip) as i64, gutter, fdc) {
                         Some((cols, _)) => stc_cols.push(Some(cols)),
-                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0 },
+                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0 },
                     }
                 }
             }
@@ -619,7 +624,7 @@ impl Editor {
             n += 1;
         }
 
-        Pane { rows, cursor, cursor_rows }
+        Pane { rows, cursor, cursor_rows, gutter }
     }
 
     /// `Rows`: 'window' is the lines of the screen less one unless it was set (`set_shellsize`).
@@ -677,6 +682,7 @@ impl Editor {
         let global = self.buf.opts.laststatus == 3;
         let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols) = ((0, 0), 0..0, 0..w);
+        let mut panes = Vec::new();
         for (id, r) in rects {
             let text_h = if has_status { r.h.saturating_sub(1).max(1) } else { r.h };
             let active = id == self.win.id;
@@ -696,6 +702,7 @@ impl Editor {
                 cursor_rows = r.y + pane.cursor_rows.start..r.y + pane.cursor_rows.end;
                 cursor_cols = r.x..r.x + r.w;
             }
+            panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter });
             for (i, mut spans) in pane.rows.into_iter().enumerate() {
                 // One window needs no padding: rows are cleared to their end.
                 if !single {
@@ -859,6 +866,8 @@ impl Editor {
             cursor_cols,
             ui: hl::Ui::new(&self.hl_groups, self.buf.opts.env()),
             clipboard: self.regs.clipboard.take(),
+            width: w,
+            panes,
         }
     }
 
@@ -1016,7 +1025,7 @@ impl Editor {
         let (w, h) = terminal::size()?;
         // The terminal reflows or clears on a resize: nothing of what it showed is known any more.
         if self.shown.size != (w, h) {
-            self.shown = Shown { size: (w, h), ..Shown::default() };
+            self.shown.reset((w, h));
         }
         let f = self.frame(w.into(), h.into());
         draw(&f, &mut self.shown, out)
@@ -1024,141 +1033,13 @@ impl Editor {
 
     /// The terminal shows something else than what was drawn (`:redraw`): the next frame is written whole.
     pub(super) fn invalidate_screen(&mut self) {
-        self.shown = Shown::default();
+        self.shown.reset((0, 0));
     }
-}
 
-const ATTRIBUTES: [(Attrs, Attribute); 6] = [
-    (Attrs::BOLD, Attribute::Bold),
-    (Attrs::ITALIC, Attribute::Italic),
-    (Attrs::UNDERLINE, Attribute::Underlined),
-    (Attrs::UNDERCURL, Attribute::Undercurled),
-    (Attrs::STRIKETHROUGH, Attribute::CrossedOut),
-    (Attrs::REVERSE, Attribute::Reverse),
-];
-
-fn color(c: hl::Color) -> Color {
-    match c {
-        hl::Color::Ansi(n) => Color::AnsiValue(n),
-        hl::Color::Rgb(r, g, b) => Color::Rgb { r, g, b },
+    /// The terminal scrolls a range of columns (`DECSLRM`), found out by `main`.
+    pub fn set_margin_scroll(&mut self, on: bool) {
+        self.shown.margins = on;
     }
-}
-
-/// What the terminal shows after the last `draw`: each row as it was written, and what else decided how (the columns of the cursor
-/// line background, when the row is on it), so a frame writes only the rows that differ. `None`: not known.
-/// A row as written, with the columns of the cursor line background it was written with (when it is on that line).
-type ShownRow = (Vec<Span>, Option<Range<usize>>);
-
-#[derive(Default)]
-pub struct Shown {
-    pub(super) size: (u16, u16),
-    rows: Vec<Option<ShownRow>>,
-    ui: Option<hl::Ui>,
-    /// The cursor is a bar (Insert), once known.
-    bar: Option<bool>,
-}
-
-pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Result<()> {
-    let ui = f.ui;
-    // A change of colors, or a screen of another height, is drawn whole.
-    if shown.ui != Some(ui) || shown.rows.len() != f.rows.len() {
-        shown.rows.clear();
-        shown.rows.resize(f.rows.len(), None);
-        shown.ui = Some(ui);
-    }
-    let key = |y: usize| f.cursor_line.as_ref().is_some_and(|r| r.contains(&y)).then(|| f.cursor_cols.clone());
-    let same = |shown: &Shown, y: usize| shown.rows[y].as_ref().is_some_and(|(spans, k)| *spans == f.rows[y] && *k == key(y));
-    let changed = (0..f.rows.len()).any(|y| !same(shown, y));
-    // The rows are shown together or not at all, where the terminal supports it.
-    queue!(out, terminal::BeginSynchronizedUpdate)?;
-    if let Some(text) = &f.clipboard {
-        queue!(out, Print(osc52(text)))?;
-    }
-    if changed {
-        queue!(out, cursor::Hide)?;
-    }
-    for (y, spans) in f.rows.iter().enumerate() {
-        if same(shown, y) {
-            continue;
-        }
-        // The spans both rows start and end with are not written again; the end only when what lies between keeps its width.
-        let (head, tail) = match shown.rows[y].take() {
-            Some((old, k)) if k == key(y) => common_spans(&old, spans),
-            _ => (0, 0),
-        };
-        shown.rows[y] = Some((spans.clone(), key(y)));
-        let mut x: usize = spans[..head].iter().map(|s| str_width(&s.text)).sum();
-        queue!(out, cursor::MoveTo(x as u16, y as u16))?;
-        if tail == 0 {
-            // The cells the row is cleared to take `Normal`'s background.
-            if let Some(c) = ui.normal.bg {
-                queue!(out, SetBackgroundColor(color(c)))?;
-            }
-            queue!(out, terminal::Clear(ClearType::UntilNewLine))?;
-        }
-        for s in &spans[head..spans.len() - tail] {
-            let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y)) && f.cursor_cols.contains(&x);
-            x += str_width(&s.text);
-            let st = match s.style {
-                Style::Plain => hl::Style::default(),
-                Style::CurrentNumber => ui.cursor_line_nr,
-                Style::Number => ui.line_nr,
-                Style::Folded => ui.folded,
-                Style::FoldColumn => ui.fold_column,
-                Style::CursorFoldColumn => ui.cursor_line_fold,
-                Style::Reverse => ui.visual,
-                Style::Match => ui.search,
-                Style::Syntax(st) => st,
-                Style::Status => ui.status,
-                Style::Split => ui.split,
-                Style::ErrorMsg => ui.error_msg,
-                Style::WarningMsg => ui.warning_msg,
-                Style::ModeMsg => ui.mode_msg,
-                Style::MoreMsg => ui.more_msg,
-                Style::Pmenu => ui.pmenu,
-                Style::PmenuSel => ui.pmenu_sel,
-                Style::PmenuSbar => ui.pmenu_sbar,
-                Style::PmenuThumb => ui.pmenu_thumb,
-                Style::WildMenu => ui.wild_menu,
-            };
-            // A span's own background (matches) wins over the cursor line's, which wins over `Normal`'s.
-            let fg = st.fg.or(ui.normal.fg);
-            let bg = st.bg.or(if line_bg { ui.cursor_line.bg } else { None }).or(ui.normal.bg);
-            // `Attribute::Reset` also clears colors, so they are set after it.
-            queue!(out, SetAttribute(Attribute::Reset))?;
-            for (a, attr) in ATTRIBUTES {
-                if st.attrs.has(a) {
-                    queue!(out, SetAttribute(attr))?;
-                }
-            }
-            if let Some(c) = fg {
-                queue!(out, SetForegroundColor(color(c)))?;
-            }
-            if let Some(c) = bg {
-                queue!(out, SetBackgroundColor(color(c)))?;
-            }
-            queue!(out, Print(&s.text), SetAttribute(Attribute::Reset))?;
-        }
-    }
-    queue!(out, cursor::MoveTo(f.cursor.0 as u16, f.cursor.1 as u16))?;
-    if shown.bar != Some(f.bar) {
-        queue!(out, if f.bar { SetCursorStyle::SteadyBar } else { SetCursorStyle::SteadyBlock })?;
-        shown.bar = Some(f.bar);
-    }
-    if changed {
-        queue!(out, cursor::Show)?;
-    }
-    queue!(out, terminal::EndSynchronizedUpdate)?;
-    out.flush()
-}
-
-/// How many spans `old` and `new` share at the start and at the end. The end counts only when the spans between have the same width
-/// in both (it then stays where it is on the screen).
-pub(super) fn common_spans(old: &[Span], new: &[Span]) -> (usize, usize) {
-    let head = old.iter().zip(new).take_while(|(a, b)| a == b).count();
-    let tail = old[head..].iter().rev().zip(new[head..].iter().rev()).take_while(|(a, b)| a == b).count();
-    let width = |spans: &[Span]| spans.iter().map(|s| str_width(&s.text)).sum::<usize>();
-    if width(&old[head..old.len() - tail]) == width(&new[head..new.len() - tail]) { (head, tail) } else { (head, 0) }
 }
 
 /// `win_col_off` for the number column: `number_width` (the digits of the last line, or of the window height for `'relativenumber'`
