@@ -113,6 +113,8 @@ pub(super) struct Options {
     pub comments: String,
     /// 'formatoptions': how `J`, `gq` and typing treat comments (`has_format_option`).
     pub formatoptions: String,
+    /// 'quoteescape': the chars that escape a quote for `i"`, `a'` (`find_next_quote`).
+    pub quoteescape: String,
     /// Windows get a status row: never (0), only with several windows (1), always (2).
     pub laststatus: i64,
     /// The message row shows the mode (`-- INSERT --`) and the pending keys.
@@ -279,6 +281,7 @@ impl Default for Options {
             commentstring: String::new(),
             comments: "s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:•".into(),
             formatoptions: "tcqj".into(),
+            quoteescape: "\\".into(),
             laststatus: 2,
             showmode: true,
             showcmd: true,
@@ -443,6 +446,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("commentstring", Some("cms"), false),
     ("comments", Some("com"), false),
     ("formatoptions", Some("fo"), false),
+    ("quoteescape", Some("qe"), false),
     ("laststatus", Some("ls"), false),
     ("showmode", Some("smd"), true),
     ("showcmd", Some("sc"), true),
@@ -971,6 +975,7 @@ impl Options {
             "commentstring" => format!("commentstring={}", self.commentstring),
             "comments" => format!("comments={}", self.comments),
             "formatoptions" => format!("formatoptions={}", self.formatoptions),
+            "quoteescape" => format!("quoteescape={}", self.quoteescape),
             _ => unreachable!("every option name of `long` is shown"),
         }
     }
@@ -1013,6 +1018,7 @@ impl Options {
             }
             "compactat" => self.compactat = value.parse().map_err(|_| invalid())?,
             "commentstring" => self.commentstring = value.to_string(),
+            "quoteescape" => self.quoteescape = value.to_string(),
             // `did_set_comments`: flags (`COM_ALL`, digits, `-`), a colon, then a string that is not empty. As in C, a flag error is
             // overwritten by `E525` when a comma follows the char after it.
             "comments" => {
@@ -1559,7 +1565,7 @@ fn has_local_value(name: &str) -> bool {
     matches!(
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "buftype"
+            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline"
     )
 }

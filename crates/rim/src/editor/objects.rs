@@ -16,13 +16,55 @@ pub(super) enum Obj {
 /// Objects a repeat in Visual mode grows outward (`vi(i(`).
 pub(super) const NESTED: &str = "()b[]{}B<>tfca";
 
-/// Byte offsets of the quotes `q` in `line`, skipping those escaped by an odd number of backslashes.
-fn quotes(line: &str, q: char) -> Vec<usize> {
+/// `find_next_quote`: the byte column of the first `q` from `col` that no char of `escape` (which also skips the char after it) hides.
+fn find_next_quote(line: &str, mut col: usize, q: u8, escape: Option<&str>) -> Option<usize> {
     let bytes = line.as_bytes();
-    let mut buf = [0; 4];
-    memchr::memmem::find_iter(bytes, q.encode_utf8(&mut buf).as_bytes())
-        .filter(|&i| bytes[..i].iter().rev().take_while(|&&b| b == b'\\').count() % 2 == 0)
-        .collect()
+    loop {
+        let c = *bytes.get(col)?;
+        if escape.is_some_and(|e| e.as_bytes().contains(&c)) {
+            col += 1;
+            if col >= bytes.len() {
+                return None;
+            }
+        } else if c == q {
+            return Some(col);
+        }
+        col += line[col..].chars().next().map_or(1, char::len_utf8);
+    }
+}
+
+/// `find_prev_quote`: the byte column of the last `q` before `col`, or 0 when there is none; a quote after an odd run of `escape` chars is skipped.
+fn find_prev_quote(line: &str, mut col: usize, q: u8, escape: Option<&str>) -> usize {
+    let bytes = line.as_bytes();
+    while col > 0 {
+        col -= 1;
+        while !line.is_char_boundary(col) {
+            col -= 1;
+        }
+        let mut n = 0;
+        if let Some(e) = escape {
+            while col - n > 0 && e.as_bytes().contains(&bytes[col - n - 1]) {
+                n += 1;
+            }
+        }
+        if n & 1 == 1 {
+            col -= n;
+        } else if bytes[col] == q {
+            break;
+        }
+    }
+    col
+}
+
+/// What `current_quote` decides, in byte columns of the cursor line.
+struct Quote {
+    /// Start of the area for an operator.
+    start: usize,
+    /// End of the area for an operator; the cursor in Visual mode.
+    cursor: usize,
+    /// New Visual anchor, when it moves.
+    vis: Option<usize>,
+    inclusive: bool,
 }
 
 /// Tag pairs `(open, close)` as byte ranges of the tags, found by one scan with a stack.
@@ -98,7 +140,7 @@ impl Editor {
             }
             't' => return self.tag_object(around, n),
             'f' | 'c' | 'a' => return self.syntax_object(around, obj, n).map(Obj::Chars),
-            '"' | '\'' | '`' => return self.quote_object(around, obj),
+            '"' | '\'' | '`' => return self.quote_object(around, obj, n),
             '(' | ')' | 'b' => ('(', ')'),
             '[' | ']' => ('[', ']'),
             '{' | '}' | 'B' => ('{', '}'),
@@ -252,24 +294,162 @@ impl Editor {
         Ok((if vis.is_some() { anchor.unwrap_or(op_start) } else { op_start }, cursor, inclusive))
     }
 
-    /// `i"`: between the first pair of unescaped quotes in the line that ends at or after the
-    /// cursor; `a"` adds the quotes and trailing blanks.
-    fn quote_object(&self, around: bool, q: char) -> Option<Obj> {
+    /// `current_quote` (`i"`, `a"`, `i'`, ...): `vis` is the Visual anchor when Visual mode is active. Columns are bytes, as in C.
+    fn current_quote(&self, vis: Option<Pos>, count: usize, include: bool, q: u8) -> Result<Quote, ()> {
         let line = self.buf.doc.text().line(self.win.line);
-        let quotes = quotes(&line, q);
-        // Quotes as byte offsets; the pair is the first one ending at or after the cursor's byte.
-        let cursor = self.line_byte(self.win.line, self.win.col);
-        let pair = quotes.as_chunks::<2>().0.iter().find(|p| p[1] >= cursor)?;
-        let off = self.buf.doc.text().line_to_offset(self.win.line);
-        if !around {
-            return Some(Obj::Chars(off + pair[0] + q.len_utf8()..off + pair[1]));
+        let line: &str = &line;
+        let at = |i: usize| line.as_bytes().get(i).copied().unwrap_or(0);
+        let escape = Some(self.buf.opts.quoteescape.as_str());
+        let cur = self.line_byte(self.win.line, self.win.col);
+        let mut col_start = cur;
+        let mut col_end;
+        let (mut vis_empty, mut vis_bef_curs, mut inside_quotes, mut selected_quote) = (true, false, false, false);
+        let vcol = match vis {
+            Some(v) => {
+                // This only works within one line.
+                if v.0 != self.win.line {
+                    return Err(());
+                }
+                let vcol = self.line_byte(v.0, v.1);
+                vis_bef_curs = vcol < cur;
+                vis_empty = vcol == cur;
+                vcol
+            }
+            None => 0,
+        };
+        let next = |i: usize| i + 1;
+        if !vis_empty {
+            // Check if the existing selection exactly spans the text inside quotes.
+            let mut i;
+            if vis_bef_curs {
+                inside_quotes = vcol > 0 && at(vcol - 1) == q && at(cur) != 0 && at(next(cur)) == q;
+                i = vcol;
+                col_end = cur;
+            } else {
+                inside_quotes = cur > 0 && at(cur - 1) == q && at(vcol) != 0 && at(next(vcol)) == q;
+                i = cur;
+                col_end = vcol;
+            }
+            // Find out if we have a quote in the selection.
+            while i <= col_end {
+                if at(i) == 0 {
+                    break;
+                }
+                i += 1;
+                if at(i - 1) == q {
+                    selected_quote = true;
+                    break;
+                }
+            }
         }
-        let after = pair[1] + q.len_utf8();
-        let white = |c: char| matches!(c, ' ' | '\t');
-        let trailing = line[after..].find(|c: char| !white(c)).unwrap_or(line.len() - after);
-        // With no blanks after the closing quote, the ones before the opening quote go with it.
-        let start = if trailing == 0 { line[..pair[0]].trim_end_matches(white).len() } else { pair[0] };
-        Some(Obj::Chars(off + start..off + after + trailing))
+        if !vis_empty && at(col_start) == q {
+            // Already selecting something and on a quote character: find the next quoted string.
+            if vis_bef_curs {
+                // Assume we are on a closing quote: move to after the next opening quote.
+                col_start = find_next_quote(line, col_start + 1, q, None).ok_or(())?;
+                match find_next_quote(line, col_start + 1, q, escape) {
+                    Some(e) => col_end = e,
+                    None => {
+                        // We were on a starting quote perhaps?
+                        col_end = col_start;
+                        col_start = cur;
+                    }
+                }
+            } else {
+                col_end = find_prev_quote(line, col_start, q, None);
+                if at(col_end) != q {
+                    return Err(());
+                }
+                col_start = find_prev_quote(line, col_end, q, escape);
+                if at(col_start) != q {
+                    // We were on an ending quote perhaps?
+                    col_start = col_end;
+                    col_end = cur;
+                }
+            }
+        } else if at(col_start) == q || !vis_empty {
+            let mut first_col = col_start;
+            if !vis_empty {
+                first_col = if vis_bef_curs { find_next_quote(line, col_start, q, None).unwrap_or(usize::MAX) } else { find_prev_quote(line, col_start, q, None) };
+            }
+            // The cursor is on a quote, we don't know if it's the opening or closing quote: search from the start of the line.
+            col_start = 0;
+            loop {
+                col_start = find_next_quote(line, col_start, q, None).ok_or(())?;
+                if col_start > first_col {
+                    return Err(());
+                }
+                col_end = find_next_quote(line, col_start + 1, q, escape).ok_or(())?;
+                // If the cursor is between the start and end quote, it is the target text object.
+                if col_start <= first_col && first_col <= col_end {
+                    break;
+                }
+                col_start = col_end + 1;
+            }
+        } else {
+            // Search backward for a starting quote.
+            col_start = find_prev_quote(line, col_start, q, escape);
+            if at(col_start) != q {
+                // No quote before the cursor, look after the cursor.
+                col_start = find_next_quote(line, col_start, q, None).ok_or(())?;
+            }
+            col_end = find_next_quote(line, col_start + 1, q, escape).ok_or(())?;
+        }
+        // When "include" is true, include spaces after the closing quote or before the starting quote.
+        let white = |c: u8| matches!(c, b' ' | b'\t');
+        if include {
+            if white(at(col_end + 1)) {
+                while white(at(col_end + 1)) {
+                    col_end += 1;
+                }
+            } else {
+                while col_start > 0 && white(at(col_start - 1)) {
+                    col_start -= 1;
+                }
+            }
+        }
+        // After vi" another i" must include the ". For v2i" include the quotes.
+        if !include && count < 2 && (vis_empty || !inside_quotes) {
+            col_start += 1;
+        }
+        let mut out = Quote { start: col_start, cursor: col_start, vis: None, inclusive: false };
+        if vis.is_some() {
+            // Set the start of the Visual area when it was empty, we were just inside quotes or it did not start at a quote and
+            // did not include a quote.
+            if vis_empty || (vis_bef_curs && !selected_quote && (inside_quotes || (at(vcol) != q && (vcol == 0 || at(vcol - 1) != q)))) {
+                out.vis = Some(col_start);
+            }
+        }
+        // Set the end position: `inc_cursor() == 2` is the move onto the NUL.
+        out.cursor = col_end;
+        if include || count > 1 || (!vis_empty && inside_quotes) {
+            col_end += line[col_end..].chars().next().map_or(1, char::len_utf8);
+            out.cursor = col_end;
+            out.inclusive = col_end >= line.len();
+        }
+        if vis.is_some() {
+            let dec = |c: usize| line[..c].char_indices().next_back().map_or(0, |(i, _)| i);
+            if vis_empty || vis_bef_curs {
+                out.cursor = dec(out.cursor);
+            } else {
+                // The cursor is at the start of the Visual area: set its end when it was just inside quotes or did not end at a quote.
+                if inside_quotes || (!selected_quote && at(vcol) != q && (at(vcol) == 0 || at(next(vcol)) != q)) {
+                    out.vis = Some(dec(out.cursor));
+                }
+                out.cursor = col_start;
+            }
+        }
+        Ok(out)
+    }
+
+    /// `i"`, `a"`... as an operator's area.
+    fn quote_object(&self, around: bool, q: char, n: usize) -> Option<Obj> {
+        let r = self.current_quote(None, n, around, q as u8).ok()?;
+        let off = self.buf.doc.text().line_to_offset(self.win.line);
+        let end = self.pos_of(off + r.cursor);
+        self.obj_inclusive.set(Some(r.inclusive));
+        self.obj_end_nul.set((r.inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+        Some(Obj::Chars(off + r.start..off + r.cursor))
     }
 
     /// `findmatch(NULL, findc)` with `'cpo'` `%`: the unmatched `findc` before (`backwards`) or after `p`, `initc` nesting.
@@ -591,6 +771,24 @@ impl Editor {
             }
             return;
         }
+        if matches!(obj, '"' | '\'' | '`') {
+            match self.current_quote(Some(self.anchor), n, around, obj as u8) {
+                Ok(r) => {
+                    let line = self.win.line;
+                    if let Some(v) = r.vis {
+                        self.anchor = (line, self.line_col(line, v));
+                    }
+                    self.win.col = self.line_col(line, r.cursor);
+                    self.win.want_set = true;
+                    // A linewise selection becomes charwise.
+                    if matches!(self.mode, super::Mode::Visual(super::VKind::Line)) {
+                        self.mode = super::Mode::Visual(super::VKind::Char);
+                    }
+                }
+                Err(()) => self.beep_flush(),
+            }
+            return;
+        }
         if obj == 's' {
             let (a, c, fresh) = self.current_sent(self.sent_p(self.win.line, self.win.col), Some(self.sent_p(self.anchor.0, self.anchor.1)), n, around);
             self.anchor = self.sent_pos(a);
@@ -678,11 +876,19 @@ mod tests {
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
-    fn finds_unescaped_quotes() {
-        assert_eq!(quotes(r#""a\"b\\"c"#, '"'), [0, 7]);
-        // Byte offsets, also past multi-byte chars and for a multi-byte quote.
-        assert_eq!(quotes("日\"é\"", '"'), [3, 6]);
-        assert_eq!(quotes("«a»«b»", '«'), [0, 5]);
+    fn finds_quotes_as_neovim() {
+        let l = r#"a "b\"c" d"#;
+        assert_eq!(find_next_quote(l, 0, b'"', Some("\\")), Some(2));
+        assert_eq!(find_next_quote(l, 3, b'"', Some("\\")), Some(7));
+        assert_eq!(find_next_quote(l, 3, b'"', None), Some(5));
+        // An escape char at the end of the line finds nothing.
+        assert_eq!(find_next_quote("a\\", 0, b'"', Some("\\")), None);
+        assert_eq!(find_prev_quote(l, 9, b'"', Some("\\")), 7);
+        assert_eq!(find_prev_quote(l, 7, b'"', Some("\\")), 2);
+        assert_eq!(find_prev_quote(l, 7, b'"', None), 5);
+        // Multibyte chars before the quote.
+        assert_eq!(find_prev_quote("日\"é", 5, b'"', None), 3);
+        assert_eq!(find_next_quote("日é\"", 0, b'"', None), Some(5));
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

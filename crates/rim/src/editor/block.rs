@@ -810,7 +810,7 @@ impl Editor {
     }
 
     /// `do_put` of a block register: every line goes into the next text line at one screen column.
-    pub(super) fn put_block(&mut self, text: &str, y_width: usize, after: bool, count: usize) {
+    pub(super) fn put_block(&mut self, text: &str, y_width: usize, after: bool, count: usize) -> usize {
         // `do_put`, block register: the lines the text goes into (the register's lines, up to the end of the buffer).
         let lines = text.split('\n').count();
         self.u_save(self.win.line, (self.win.line + lines + 2).min(self.line_count() + 1));
@@ -900,5 +900,8 @@ impl Editor {
         self.set_dot(dot);
         self.msgmore(nr_lines);
         self.cursor_at_byte(cl, cursor_b);
+        // `PUT_CURSEND`: `']` plus one, at most the end of its line.
+        let end_b = ((textcol + totlen - 1).max(0) as usize + 1).min(self.buf.doc.text().line(last).len());
+        self.buf.doc.text().line_to_offset(last) + end_b
     }
 }

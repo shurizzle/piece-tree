@@ -389,6 +389,8 @@ pub struct Editor {
     redo_force: bool,
     /// The last delete took the last line left (`ML_EMPTY`): "--No lines in buffer--" is kept to be shown.
     ml_empty: bool,
+    /// `PUT_CURSEND` for the put that runs next (`gp`, `gP`).
+    put_cursend: bool,
     /// The buffer each file mark (`A`-`Z`, `0`-`9`) is in; the mark is in the `marks` of that buffer.
     file_mark_owner: HashMap<char, usize>,
     /// The exclusive rule changed the end of the motion that runs (`oap->end_adjusted`).
@@ -691,6 +693,7 @@ impl Editor {
             dot_set: false,
             redo_force: false,
             ml_empty: false,
+            put_cursend: false,
             file_mark_owner: HashMap::new(),
             end_adjusted: false,
             marks_manual: false,
@@ -1909,7 +1912,10 @@ impl Editor {
             }
             G_PASTE | G_PASTE_BEFORE => {
                 // The cursor goes just after the pasted text.
-                if let Some(end) = self.paste(key == G_PASTE, n) {
+                self.put_cursend = true;
+                let end = self.paste(key == G_PASTE, n);
+                self.put_cursend = false;
+                if let Some(end) = end {
                     let end = end.min(self.buf.doc.text().len());
                     (self.win.line, self.win.col) = self.pos_of(end);
                     self.win.want_set = true;
@@ -2768,6 +2774,10 @@ impl Editor {
         // `beginline(BL_SOL | BL_FIX)` with 'nostartofline' leaves `w_curswant` alone.
         self.win.line = first;
         self.win.col = self.first_non_blank(first);
+        if !self.global_opts.startofline && curs_top {
+            // `beginline(BL_SOL | BL_FIX)` with 'nostartofline' is `coladvance(w_curswant)`.
+            self.win.col = self.coladvance(first, self.win.want_col);
+        }
         if self.global_opts.startofline && curs_top {
             // `op_shift` with `curs_top`: `beginline(BL_SOL | BL_FIX)` goes to the first non-blank (`:>` has no such call).
             self.win.col = self.first_non_blank(first).min(self.line_chars(first).saturating_sub(1));
@@ -2983,7 +2993,7 @@ impl Editor {
         self.block_excl = false;
     }
 
-    /// `p`/`P`: returns the offset just after the pasted text (not for a block).
+    /// `p`/`P`: returns the offset just after the pasted text (for a block, after `']`).
     fn paste(&mut self, after: bool, n: usize) -> Option<usize> {
         // `nv_put`: `prep_redo_cmd` comes before `do_put`, so `.` repeats a put that found nothing to put as well.
         self.redo_force = true;
@@ -3060,7 +3070,13 @@ impl Editor {
                     let piece = text.rsplit('\n').next().unwrap_or("");
                     let end_line = self.pos_of(one_end).0;
                     let start = self.buf.doc.text().line_to_offset(end_line);
-                    start + if piece.len() > 1 { piece.floor_char_boundary(piece.len() - 1) } else { 0 }
+                    if mem::take(&mut self.put_cursend) {
+                        // `PUT_CURSEND`: `']` is the cursor, one byte before it when the last piece has two bytes or more (the quirk
+                        // leaves it on the byte after a one-byte piece).
+                        start + if piece.len() > 1 { piece.len() - 1 } else { piece.len() }
+                    } else {
+                        start + if piece.len() > 1 { piece.floor_char_boundary(piece.len() - 1) } else { 0 }
+                    }
                 } else {
                     self.buf.doc.text().floor_char_boundary(off + s.len() - 1)
                 };
@@ -3069,8 +3085,7 @@ impl Editor {
                 Some(off + s.len())
             }
             RegKind::Block(width) => {
-                self.put_block(&text, width, after, n);
-                None
+                Some(self.put_block(&text, width, after, n))
             }
         }
     }
@@ -3194,6 +3209,12 @@ impl Editor {
             let n = num(cnt);
             self.pending.clear();
             self.visual_object(around, c, n);
+        } else if digits(rest.strip_suffix('g').unwrap_or("x")) && rest.ends_with('g') && matches!(c, 'p' | 'P') {
+            // `gp`/`gP` (`PUT_CURSEND`): `nv_put_opt` keeps the registers only for `P` itself, so both delete into them.
+            let n = num(rest.strip_suffix('g').unwrap_or(""));
+            self.pending.clear();
+            self.cur_reg = reg;
+            self.visual_put(kind, false, n, true);
         } else if digits(rest.strip_suffix('g').unwrap_or("x")) && rest.ends_with('g') && matches!(c, 'u' | 'U' | '~' | 'J') {
             // `gu`, `gU`, `g~` and `gJ` are `u`, `U`, `~` and `J` (without the spaces) on the area (`nv_operator`, `nv_join`).
             let n = num(rest.strip_suffix('g').unwrap_or(""));
@@ -3400,7 +3421,7 @@ impl Editor {
                     self.insert_at(if len > 0 && start_vcol != end_vcol { col + 1 } else { col });
                 }
             }
-            'p' | 'P' => self.visual_put(kind, c == 'P', n),
+            'p' | 'P' => self.visual_put(kind, c == 'P', n, false),
             _ => {
                 // The start of a linewise area is `VIsual` at column 0 (`oap->start`); the case operators leave the cursor there.
                 let (from, to, k) = if matches!(c, '~' | 'u' | 'U') { self.visual_range(kind, a_op, b_op) } else { self.visual_range(kind, a, b) };
@@ -3422,7 +3443,7 @@ impl Editor {
 
     /// `nv_put_opt` in Visual mode (`v_p`, `v_P`): the selection is deleted and the register put in its place; `p` leaves the deleted text in
     /// the unnamed register, `P` keeps the registers.
-    fn visual_put(&mut self, kind: VKind, keep: bool, n: usize) {
+    fn visual_put(&mut self, kind: VKind, keep: bool, n: usize, cursend: bool) {
         let name = self.cur_reg;
         // `PUT_LINE_FORWARD`: lines put over a block go below its end (`vi_end`, the cursor).
         let block_end = (self.win.line, self.win.col);
@@ -3432,6 +3453,9 @@ impl Editor {
         // same size, not the put.
         if !self.replaying {
             self.rec.pop();
+            if cursend {
+                self.rec.pop();
+            }
             while self.rec.last().is_some_and(|k| matches!(k.code, KeyCode::Char(c) if c.is_ascii_digit())) {
                 self.rec.pop();
             }
@@ -3467,7 +3491,8 @@ impl Editor {
             }
         }
         self.scripts.msg_silent -= 1;
-        let empty = self.buf.doc.text().is_empty();
+        // `empty = (curbuf->b_ml.ml_flags & ML_EMPTY)`: a charwise delete of everything leaves a line, but not the flag.
+        let empty = self.ml_empty && self.buf.doc.text().is_empty();
         self.cur_reg = None;
         // The cursor is on a char of the line, as `check_cursor` leaves it; after a linewise delete it is in column 0.
         self.clamp_normal();
@@ -3476,7 +3501,9 @@ impl Editor {
         }
         // When a linewise area was deleted the register is put as lines; after a charwise delete lines split the line.
         let start = self.buf.marks.get(&'[').copied().unwrap_or(crate::editor::buffers::Mark { line: 0, col: 0 });
-        let forward = if kind == VKind::Line { self.win.line < start.line } else { self.win.col < start.col };
+        // Marks hold byte columns (`curwin->w_cursor.col < b_op_start.col`).
+        let forward = if kind == VKind::Line { self.win.line < start.line } else { self.line_byte(self.win.line, self.win.col) < start.col };
+        let mut put_end = None;
         match saved {
             None => {
                 let off = self.offset();
@@ -3486,7 +3513,7 @@ impl Editor {
                 }
             }
             Some(reg) => {
-                let reg = if kind == VKind::Line && reg.kind != RegKind::Line { Reg { text: format!("{}\n", if reg.kind == RegKind::Char { reg.text.as_str() } else { reg.text.trim_end_matches('\n') }), kind: RegKind::Line } } else { reg };
+                let reg = if kind == VKind::Line && reg.kind != RegKind::Line { Reg { text: format!("{}\n", if reg.kind == RegKind::Line { reg.text.trim_end_matches('\n') } else { reg.text.as_str() }), kind: RegKind::Line } } else { reg };
                 if reg.text.is_empty() {
                     // An empty register puts nothing: `'[` and `']` stay on the cursor.
                     let off = self.offset();
@@ -3498,17 +3525,19 @@ impl Editor {
                     let at = if forward && self.win.col < len { self.win.col + 1 } else { self.win.col }.min(len);
                     let off = self.offset_of((self.win.line, at));
                     self.edit_insert(off, "\n");
-                    self.paste_reg(reg, true, n);
+                    put_end = self.paste_reg(reg, true, n);
                 } else if kind == VKind::Block && reg.kind == RegKind::Line && !keep {
                     (self.win.line, self.win.col) = (block_end.0.min(self.line_count() - 1), 0);
-                    self.paste_reg(reg, true, n);
+                    put_end = self.paste_reg(reg, true, n);
                 } else {
                     let line_text = (reg.kind == RegKind::Char && !reg.text.contains('\n') && kind == VKind::Block).then(|| reg.text.repeat(n));
                     let first = self.win.line;
                     let len = self.line_chars(first);
                     let at = if forward && self.win.col < len { self.win.col + 1 } else { self.win.col }.min(len);
                     let vcol = self.vcols_at((first, at)).0;
-                    self.paste_reg(reg, forward, n);
+                    self.put_cursend = cursend;
+                    put_end = self.paste_reg(reg, forward, n);
+                    self.put_cursend = false;
                     if let Some(text) = line_text.filter(|t| !t.is_empty()) {
                         for l in first + 1..=orig_end.min(self.line_count() - 1) {
                             let line = self.buf.doc.text().line(l);
@@ -3540,6 +3569,10 @@ impl Editor {
                 self.win.line = self.line_count() - 1;
                 self.win.col = self.coladvance(self.win.line, usize::MAX);
             }
+        }
+        // `PUT_CURSEND`: the cursor goes just after the text put.
+        if cursend && let Some(end) = put_end {
+            (self.win.line, self.win.col) = self.pos_of(end.min(self.buf.doc.text().len()));
         }
         // `gv` reselects the text just put (`b_visual.vi_start/vi_end` are `'[` and `']`).
         if let (Some(a), Some(b), Some((k, _, _))) = (self.buf.marks.get(&'[').copied(), self.buf.marks.get(&']').copied(), self.buf.last_visual) {
