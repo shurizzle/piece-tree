@@ -3582,7 +3582,7 @@ fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
             return empty();
         }
     }
-    Value::Str(std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().into())
+    Value::Str(super::super::buffers::cwd().unwrap_or_default().into())
 }
 
 /// `argc([{winid}])` (`f_argc`): the length of the argument list of the window, the global list with `-1`, `-1` for a window that is

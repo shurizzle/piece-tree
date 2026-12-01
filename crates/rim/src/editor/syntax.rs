@@ -19,7 +19,7 @@ mod query;
 
 use std::{
     cell::RefCell,
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     iter, mem,
     slice,
     ops::Range,
@@ -124,22 +124,31 @@ pub(super) struct Syntax {
     fold: Option<folds::FoldInfo>,
 }
 
-/// The locals of one parse: the queried chunks, and the references resolved for the bytes last drawn (scrolling resolves the new ones only).
+/// The locals of one parse: the queried chunks, and the references resolved for the ranges of bytes drawn (scrolling resolves the new ones
+/// only; each window of the buffer has its own).
 struct LocalsCache {
     version: usize,
     chunks: Rc<Chunks>,
-    want: Range<usize>,
-    refs: Rc<Refs>,
+    /// Ranges resolved with what they gave, the last used last.
+    resolved: Vec<(Range<usize>, Rc<Refs>)>,
 }
 
-/// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
+/// Ranges of bytes whose references are kept: a few windows of one buffer.
+const MAX_RESOLVED: usize = 4;
+
+/// The styles of the clusters of a line.
+pub(super) type LineStyles = Rc<[Option<hl::Style>]>;
+
+/// Styles per cluster of the lines drawn, for one parse, set of highlight groups and `Env`: each line once, whichever window or scroll asks.
 struct LineColors {
     version: usize,
-    lines: Range<usize>,
     generation: u64,
     env: Env,
-    colors: Rc<Vec<Vec<Option<hl::Style>>>>,
+    lines: HashMap<usize, LineStyles>,
 }
+
+/// Lines whose styles are kept before the cache starts again.
+const MAX_LINES: usize = 4096;
 
 impl Syntax {
     pub fn new(lang: Rc<Lang>) -> Self {
@@ -319,22 +328,28 @@ impl Syntax {
     /// The resolved references of the main tree for `range`, kept while the parse and the range stay inside what was resolved.
     fn refs_in(&self, tree: &Tree, text: &Text, range: &Range<usize>) -> Rc<Refs> {
         let mut slot = self.refs.borrow_mut();
-        if let Some(c) = &*slot
-            && c.version == self.version
-            && c.want.start <= range.start
-            && range.end <= c.want.end
+        if let Some(c) = slot.as_mut().filter(|c| c.version == self.version)
+            && let Some(i) = c.resolved.iter().position(|(w, _)| w.start <= range.start && range.end <= w.end)
         {
-            return c.refs.clone();
+            // The last one used goes last, so the oldest is the one dropped.
+            let hit = c.resolved.remove(i);
+            let refs = hit.1.clone();
+            c.resolved.push(hit);
+            return refs;
         }
-        let chunks = match slot.take() {
-            Some(c) if c.version == self.version => c.chunks,
-            _ => Rc::new(local_chunks(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX)),
+        let (chunks, mut resolved) = match slot.take() {
+            Some(c) if c.version == self.version => (c.chunks, c.resolved),
+            _ => (Rc::new(local_chunks(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX)), Vec::new()),
         };
         // Twice the range on each side: scrolling a few screens stays inside what was resolved.
         let pad = range.len() * 2;
         let want = range.start.saturating_sub(pad)..range.end.saturating_add(pad);
         let refs = Rc::new(resolve(&chunks, &want));
-        *slot = Some(LocalsCache { version: self.version, chunks, want, refs: refs.clone() });
+        if resolved.len() >= MAX_RESOLVED {
+            resolved.remove(0);
+        }
+        resolved.push((want, refs.clone()));
+        *slot = Some(LocalsCache { version: self.version, chunks, resolved });
         refs
     }
 
@@ -363,42 +378,46 @@ impl Syntax {
         out
     }
 
-    /// Styles per cluster of each of `lines` (empty for a line not highlighted), kept while the text, the highlight
-    /// groups and the `Env` stay as they are.
-    pub fn line_colors(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<Vec<Option<hl::Style>>>> {
-        if let Some(f) = &*self.frame.borrow()
-            && f.version == self.version
-            && f.lines == lines
-            && f.generation == hl.generation()
-            && f.env == env
-        {
-            return f.colors.clone();
+    /// Styles per cluster of each of `lines` (empty for a line not highlighted), each line kept while the text, the highlight groups and
+    /// the `Env` stay as they are: a window that scrolls, or another one on the same buffer, asks only for the lines nobody did.
+    pub fn line_colors(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
+        let mut cache = self.frame.borrow_mut();
+        let stamp = (self.version, hl.generation(), env);
+        let c = cache.get_or_insert_with(|| LineColors { version: stamp.0, generation: stamp.1, env, lines: HashMap::new() });
+        if (c.version, c.generation, c.env) != stamp || c.lines.len() > MAX_LINES {
+            *c = LineColors { version: stamp.0, generation: stamp.1, env, lines: HashMap::new() };
         }
-        let start = text.line_to_offset(lines.start);
-        let end = text.line_end(lines.end - 1).min(start + MAX_HL);
-        let bytes = self.highlight(text, start..end, hl, env);
-        let colors: Rc<Vec<Vec<Option<hl::Style>>>> = Rc::new(
-            lines
-                .clone()
-                .map(|l| {
-                    let at = text.line_to_offset(l);
-                    if text.line_end(l) - at > LONG_LINE {
-                        return Vec::new();
-                    }
-                    let line = text.line(l);
+        // The runs of lines nobody asked for yet are highlighted together.
+        let mut l = lines.start;
+        while l < lines.end {
+            if c.lines.contains_key(&l) {
+                l += 1;
+                continue;
+            }
+            let run_end = (l..lines.end).find(|k| c.lines.contains_key(k)).unwrap_or(lines.end);
+            let start = text.line_to_offset(l);
+            let end = text.line_end(run_end - 1).min(start + MAX_HL);
+            let bytes = self.highlight(text, start..end, hl, env);
+            for k in l..run_end {
+                let at = text.line_to_offset(k);
+                let styles: LineStyles = if text.line_end(k) - at > LONG_LINE {
+                    Rc::from(Vec::new())
+                } else {
+                    let line = text.line(k);
                     let mut b = at - start;
                     graphemes::iter(&line)
                         .map(|g| {
-                            let c = bytes.get(b).copied().flatten();
+                            let color = bytes.get(b).copied().flatten();
                             b += g.len();
-                            c
+                            color
                         })
                         .collect()
-                })
-                .collect(),
-        );
-        *self.frame.borrow_mut() = Some(LineColors { version: self.version, lines, generation: hl.generation(), env, colors: colors.clone() });
-        colors
+                };
+                c.lines.insert(k, styles);
+            }
+            l = run_end;
+        }
+        Rc::new(lines.map(|k| c.lines[&k].clone()).collect())
     }
 
     /// The `n`th smallest `kind` object (`function`, `class`, `parameter`) holding byte `off`, from the main tree and
@@ -490,7 +509,7 @@ impl Editor {
     }
 
     /// Styles per cluster column for each of `lines`, empty for a line not highlighted.
-    pub(super) fn syntax_lines(&mut self, lines: Range<usize>) -> Rc<Vec<Vec<Option<hl::Style>>>> {
+    pub(super) fn syntax_lines(&mut self, lines: Range<usize>) -> Rc<Vec<LineStyles>> {
         self.sync_syntax();
         match &self.buf.syntax {
             Some(syn) => syn.line_colors(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),

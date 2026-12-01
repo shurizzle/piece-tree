@@ -186,7 +186,7 @@ impl Editor {
     }
 
     /// Types `s` at the cursor, over the clusters it covers in overstrike mode.
-    fn line_insert(&mut self, s: &str) {
+    pub(super) fn line_insert(&mut self, s: &str) {
         let (at, over) = (self.line_pos, self.line_over);
         let buf = self.line_buf();
         if over {

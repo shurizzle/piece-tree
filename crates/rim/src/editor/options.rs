@@ -148,6 +148,9 @@ pub(super) struct Options {
     pub buftype: String,
     /// 'messagesopt' as it was set; `msg_hit_enter`, `msg_wait` and `msg_history` are what it says.
     pub mopt: String,
+    /// 'guicursor' (global) as it was set, and the cursor shape it gives each mode (`cursor.rs`).
+    pub guicursor: String,
+    pub cursor_shapes: super::cursor::Shapes,
     /// Output taller than the screen waits in a pager (`-- More --`) instead of showing its last rows.
     pub more: bool,
     /// Rows of the command-line window (`cmdwinheight`).
@@ -293,6 +296,8 @@ impl Default for Options {
             cpoptions: "aABceFs_".into(),
             buftype: String::new(),
             mopt: "hit-enter,history:500,progress:c".into(),
+            guicursor: super::cursor::DEFAULT.into(),
+            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT).unwrap_or([None; 11]),
             modifiable: true,
             readonly: false,
             bufhidden: String::new(),
@@ -451,6 +456,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("cmdwinheight", Some("cwh"), false),
     ("cmdheight", Some("ch"), false),
     ("messagesopt", Some("mopt"), false),
+    ("guicursor", Some("gcr"), false),
     ("shortmess", Some("shm"), false),
     ("cpoptions", Some("cpo"), false),
     ("wildmenu", Some("wmnu"), true),
@@ -513,6 +519,7 @@ impl Options {
         (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (self.ruler, self.rulerformat.clone(), self.ru_wid, self.showcmdloc.clone());
         (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
         to.mopt = self.mopt.clone();
+        (to.guicursor, to.cursor_shapes) = (self.guicursor.clone(), self.cursor_shapes);
         to.shortmess = self.shortmess.clone();
         to.cpoptions = self.cpoptions.clone();
         to.smarttab = self.smarttab;
@@ -946,6 +953,7 @@ impl Options {
             "cmdheight" => format!("cmdheight={}", self.cmdheight),
             "buftype" => format!("buftype={}", self.buftype),
             "messagesopt" => format!("messagesopt={}", self.mopt),
+            "guicursor" => format!("guicursor={}", self.guicursor),
             "tabstop" => format!("tabstop={}", self.tabstop),
             "vartabstop" => format!("vartabstop={}", self.vartabstop),
             "shiftwidth" => format!("shiftwidth={}", self.shiftwidth),
@@ -1065,6 +1073,10 @@ impl Options {
             "report" => self.report = value.parse().map_err(|_| invalid())?,
             "verbose" => self.verbose = value.parse().map_err(|_| invalid())?,
             "messagesopt" => self.set_messagesopt(value).ok_or_else(invalid)?,
+            "guicursor" => {
+                self.cursor_shapes = super::cursor::parse(value).map_err(Cow::Borrowed)?;
+                self.guicursor = value.to_string();
+            }
             "cpoptions" => {
                 // `did_set_cpoptions`: every char is one of `CPO_VI`.
                 if let Some(c) = value.chars().find(|c| !"aAbBcCdDeEfFiIJKlLmMnoOpPqrRsStuvWxXyZ$!%+>;~_".contains(*c)) {
@@ -1693,6 +1705,7 @@ fn meta(name: &str) -> Meta {
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
+        "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
         "shortmess" | "mouse" | "cpoptions" => Meta { flaglist: true, ..m },
         "whichwrap" => Meta { comma: true, flaglist: true, ..m },
@@ -1711,6 +1724,11 @@ pub(super) fn skip_to_white_esc(b: &[u8], mut i: usize) -> usize {
         i += 1;
     }
     i.min(b.len())
+}
+
+/// `is_tty_option`: `name` is all a TTY option (`t_Co`, `term`, `ttytype`, `t_` and two chars).
+pub fn is_tty_option(name: &str) -> bool {
+    find_tty_option_end(name) == Some(name.len())
 }
 
 /// `find_tty_option_end`: where the name of a TTY option or keycode option (`t_Co`, `<t_Co>`, `<Esc>`, `term`) ends.

@@ -615,7 +615,7 @@ fn highlight_groups_override_the_defaults_by_prefix() {
     let first = |g: &Highlights, env| s.line_colors(&t, 0..1, g, env)[0][0].and_then(|s| s.fg);
     let plain = Highlights::test_palette(false);
     assert_eq!(first(&plain, Env::DARK), Some(hl::Color::Ansi(176)));
-    assert!(Rc::ptr_eq(&s.line_colors(&t, 0..1, &plain, Env::DARK), &s.line_colors(&t, 0..1, &plain, Env::DARK)));
+    assert!(Rc::ptr_eq(&s.line_colors(&t, 0..1, &plain, Env::DARK)[0], &s.line_colors(&t, 0..1, &plain, Env::DARK)[0]));
     assert_eq!(first(&groups, Env::DARK), Some(hl::Color::Ansi(3)));
     assert_eq!(first(&Highlights::test_palette(true), Env::LIGHT), Some(hl::Color::Ansi(127)));
     groups.command("@keyword guifg=#010203", false, 80, false, (0, 0), None).unwrap();
@@ -873,4 +873,52 @@ fn every_capture_name_can_be_colored() {
     let lang = Lang::new("x", tree_sitter_rust::LANGUAGE.into(), &Queries { highlights: "(identifier) @mything.special", ..Default::default() }).unwrap();
     assert!(known_capture("mything") && known_capture("mything.special") && !known_capture("mything.other"));
     drop(lang);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn colors_of_a_line_are_kept_for_every_window_and_scroll() {
+    let src: String = (0..40).map(|i| format!("fn f{i}() {{ let x = {i}; }}\n")).collect();
+    let (s, t) = synced(&src);
+    let (hl, env) = (Highlights::test_palette(false), Env::DARK);
+    let a = s.line_colors(&t, 0..10, &hl, env);
+    // Another window on other lines does not take the first one's away.
+    let b = s.line_colors(&t, 20..30, &hl, env);
+    let a2 = s.line_colors(&t, 0..10, &hl, env);
+    assert!((0..10).all(|i| Rc::ptr_eq(&a[i], &a2[i])));
+    assert!(a[0][0].is_some() && !b[0].is_empty());
+    // A scroll by some lines: the lines that stay are the same ones.
+    let c = s.line_colors(&t, 3..13, &hl, env);
+    assert!((3..10).all(|i| Rc::ptr_eq(&a[i], &c[i - 3])));
+    // Other highlight groups start again.
+    let d = s.line_colors(&t, 0..10, &Highlights::test_palette(true), Env::LIGHT);
+    assert!(!Rc::ptr_eq(&a[0], &d[0]));
+}
+
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn an_edit_keeps_the_chunks_of_the_nodes_it_did_not_touch() {
+    // The chunks are kept by what is in the node, not by where the node lives in the tree: an edit makes the parser copy the path to it,
+    // and the address of every node on the path (what `Node::id` is) changes with it.
+    let src: String = (0..300).map(|i| format!("fn f{i}(a: u8) -> u8 {{ let b = a + {i}; b }}\n")).collect();
+    let mut doc = Document::new(&src);
+    let mut syn = Syntax::new(builtin("rust"));
+    syn.sync(doc.text(), &mut |_| None);
+    let mut cache = ChunkCache::new();
+    let _ = locals(&syn.lang, syn.tree.as_ref().unwrap(), doc.text(), &mut cache, CHUNK_MAX);
+    let known: std::collections::HashSet<_> = cache.keys().copied().collect();
+    assert!(known.len() > 200);
+    for at in [src.len() - 20, src.len() / 2, 5] {
+        let before = doc.text().clone();
+        doc.insert(at, " ");
+        syn.edit(&before, doc.last_edits(), doc.text());
+        syn.sync(doc.text(), &mut |_| None);
+        let _ = locals(&syn.lang, syn.tree.as_ref().unwrap(), doc.text(), &mut cache, CHUNK_MAX);
+        let new = cache.keys().filter(|k| !known.contains(*k)).count();
+        assert!(new <= 3, "{new} chunks were queried again after an edit at {at}");
+        // What was left of the old ones is dropped by the next call, so the count starts again.
+        let known2: std::collections::HashSet<_> = cache.keys().copied().collect();
+        assert!(known2.len() > 200);
+    }
 }

@@ -161,6 +161,127 @@ pub(super) struct StatusCol {
     pub fold_cells: String,
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Status lines drawn again from the last time, counted by the tests.
+    pub(super) static STL_REUSED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// What the status line of a window shows, with what it was made from (`StlCache::matches` asks the editor if any of it changed, without
+/// copying anything).
+pub(super) struct StlCache {
+    fmt: String,
+    local: bool,
+    maxwidth: usize,
+    active: bool,
+    win: usize,
+    buf: usize,
+    changedtick: u64,
+    dirty: bool,
+    path: Option<std::path::PathBuf>,
+    sfname: Option<String>,
+    lines: usize,
+    cursor: (usize, usize),
+    top: usize,
+    botline: isize,
+    mode: (u8, bool),
+    pending: String,
+    recording: Option<char>,
+    buf_opts: super::options::Options,
+    win_opts: super::options::WinOpts,
+    global_opts: super::options::Options,
+    generation: u64,
+    env: super::highlight::Env,
+    anchor: Option<(usize, usize)>,
+    pub spans: Vec<super::render::Span>,
+}
+
+/// The mode as the status line can tell it apart: its kind, and whether Insert replaces.
+fn mode_key(e: &Editor) -> (u8, bool) {
+    use super::{Mode, VKind};
+    let kind = match &e.mode {
+        Mode::Normal => 0,
+        Mode::Insert => 1,
+        Mode::Visual(VKind::Char) => 2,
+        Mode::Visual(VKind::Line) => 3,
+        Mode::Visual(VKind::Block) => 4,
+        Mode::Command(_) => 5,
+        Mode::Search(_) => 6,
+        Mode::Expr(_) => 7,
+        Mode::Confirm => 8,
+    };
+    (kind, e.replacing.is_some())
+}
+
+/// The other end of the Visual selection, which Neovim's `show_cursor_info_later` compares too (`w_stl_visual_*`): it changes with the
+/// cursor and the mode but for a selection started again elsewhere.
+fn visual_anchor(e: &Editor) -> Option<(usize, usize)> {
+    matches!(e.mode, super::Mode::Visual(_)).then_some(e.anchor)
+}
+
+impl StlCache {
+    fn new(e: &Editor, maxwidth: usize, active: bool, spans: Vec<super::render::Span>) -> StlCache {
+        let (fmt, opt) = e.statusline_format();
+        StlCache {
+            fmt,
+            local: matches!(opt, StlOpt::Statusline { local: true }),
+            maxwidth,
+            active,
+            win: e.win.id,
+            buf: e.buf.id,
+            changedtick: e.buf.changedtick,
+            dirty: e.buf.is_dirty(),
+            path: e.buf.path.clone(),
+            sfname: e.buf.sfname.clone(),
+            lines: e.line_count(),
+            cursor: (e.win.line, e.win.col),
+            top: e.win.top,
+            botline: e.win.view.botline,
+            mode: mode_key(e),
+            pending: e.pending.clone(),
+            recording: e.recording,
+            buf_opts: e.buf.opts.clone(),
+            win_opts: e.win.opts.clone(),
+            global_opts: e.global_opts.clone(),
+            generation: e.hl_groups.generation(),
+            env: e.buf.opts.env(),
+            anchor: visual_anchor(e),
+            spans,
+        }
+    }
+
+    fn matches(&mut self, e: &Editor, maxwidth: usize, active: bool) -> bool {
+        // The height and 'scroll' the options keep are the scratch of whichever window of the buffer was looked at last: not what a status line
+        // shows, and different at each look.
+        (self.buf_opts.win_height, self.buf_opts.scroll) = (e.buf.opts.win_height, e.buf.opts.scroll);
+        let local = !e.win.opts.statusline.is_empty();
+        let fmt = if local { &e.win.opts.statusline } else { &e.global_opts.statusline };
+        self.maxwidth == maxwidth
+            && self.active == active
+            && self.win == e.win.id
+            && self.buf == e.buf.id
+            && self.changedtick == e.buf.changedtick
+            && self.anchor == visual_anchor(e)
+            && self.local == local
+            && self.fmt == *fmt
+            && self.cursor == (e.win.line, e.win.col)
+            && self.top == e.win.top
+            && self.botline == e.win.view.botline
+            && self.mode == mode_key(e)
+            && self.lines == e.line_count()
+            && self.recording == e.recording
+            && self.generation == e.hl_groups.generation()
+            && self.dirty == e.buf.is_dirty()
+            && self.path == e.buf.path
+            && self.sfname == e.buf.sfname
+            && self.pending == e.pending
+            && self.env == e.buf.opts.env()
+            && self.buf_opts == e.buf.opts
+            && self.win_opts == e.win.opts
+            && self.global_opts == e.global_opts
+    }
+}
+
 /// The result of `build_stl_str_hl`.
 pub(super) struct StlOut {
     pub text: String,
@@ -469,6 +590,41 @@ impl Editor {
     /// `win_redr_custom` for the status line of the current window: the spans of one row `maxwidth` cells wide. `active` is whether the
     /// window is the current one (`StatusLine`, else `StatusLineNC`). The click definitions of the row are kept for the window.
     pub(super) fn status_line_spans(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+        self.status_line_cached(maxwidth, active)
+    }
+
+    /// `status_redraw_curbuf` and `status_redraw_all`: the status lines of the windows that show the current buffer, or of all, are made
+    /// again at the next frame.
+    pub(super) fn redraw_status(&mut self, all: bool) {
+        let buf = self.buf.id;
+        for w in self.windows.iter_mut().chain([&mut self.win]) {
+            if all || w.buf == buf {
+                w.stl_cache = None;
+            }
+        }
+    }
+
+    /// The status line of the window as it was made, while nothing it shows has changed: Neovim makes it again when the window is marked
+    /// for it (`redraw_status_later`: the buffer changed, the cursor of the window moved, the mode, an option, the size, `:redrawstatus`),
+    /// not at each redraw. What a `%{expr}` reads outside these (`g:x`, a register) shows at the next one, as there.
+    fn status_line_cached(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+        if let Some(mut c) = self.win.stl_cache.take()
+            && c.matches(self, maxwidth, active)
+        {
+            #[cfg(test)]
+            STL_REUSED.with(|n| n.set(n.get() + 1));
+            let spans = c.spans.clone();
+            self.win.stl_cache = Some(c);
+            return spans;
+        }
+        let errors = self.scripts.emsg_count;
+        let spans = self.status_line_spans_x(maxwidth, active);
+        // A format that failed went back to its default: the next one is made again.
+        self.win.stl_cache = (self.scripts.emsg_count == errors).then(|| StlCache::new(self, maxwidth, active, spans.clone()));
+        spans
+    }
+
+    fn status_line_spans_x(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
         let (fmt, opt) = self.statusline_format();
         let fill = self.fillchar_pub(if active { "stl" } else { "stlnc" }, ' ');
         let env = self.buf.opts.env();

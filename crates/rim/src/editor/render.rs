@@ -16,13 +16,14 @@ use super::{
     highlight as hl,
     layout::{LONG_LINE, Rows},
     messages::Level,
-    screen::PaneRect,
+    redraw::{Drawn, FOLD, RowHashes, RowKey, Same, TextRow, TextSig, row_hash, same_rows},
+    syntax::LineStyles,
+    screen::{PaneRect, SkipRun},
     search, sorted,
     windows::Rect,
 };
 
 pub(super) use super::screen::draw;
-#[cfg(test)]
 pub(super) use super::screen::Shown;
 
 /// The `fold:` item of `'fillchars'`.
@@ -32,7 +33,7 @@ const FILL_FOLDOPEN: char = '-';
 const FILL_FOLDCLOSED: char = '+';
 const FILL_FOLDSEP: char = '\u{2502}';
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Style {
     Plain,
     /// Line number of the cursor line (`CursorLineNr`).
@@ -66,7 +67,35 @@ pub enum Style {
     WildMenu,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+impl Style {
+    /// A number for each group that is not `Syntax` (the colors it carries are in the style): for the hash of a row.
+    pub(super) fn group(self) -> u64 {
+        match self {
+            Style::Plain => 0,
+            Style::CurrentNumber => 1,
+            Style::Number => 2,
+            Style::Folded => 3,
+            Style::FoldColumn => 4,
+            Style::CursorFoldColumn => 5,
+            Style::Reverse => 6,
+            Style::Match => 7,
+            Style::Status => 9,
+            Style::Split => 10,
+            Style::ErrorMsg => 11,
+            Style::WarningMsg => 12,
+            Style::ModeMsg => 13,
+            Style::MoreMsg => 14,
+            Style::Pmenu => 15,
+            Style::PmenuSel => 16,
+            Style::PmenuSbar => 17,
+            Style::PmenuThumb => 18,
+            Style::WildMenu => 19,
+            Style::Syntax(_) => u64::MAX,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Span {
     pub style: Style,
     pub text: String,
@@ -76,7 +105,8 @@ pub struct Span {
 pub struct Frame {
     pub rows: Vec<Vec<Span>>,
     pub cursor: (usize, usize),
-    pub bar: bool,
+    /// The `DECSCUSR` number of the cursor's shape in the mode (`'guicursor'`), none when the option is empty.
+    pub shape: Option<u8>,
     /// Rows drawn on the cursor line background (`cursorline`); padded to the full width so the
     /// background spans them.
     pub cursor_line: Option<Range<usize>>,
@@ -90,6 +120,14 @@ pub struct Frame {
     pub width: usize,
     /// Where each window's text rows are, for the scrolls `draw` asks the terminal for.
     pub panes: Vec<PaneRect>,
+    /// Rows that are the very cells the terminal shows once `panes` have scrolled: `draw` builds and compares nothing of them. Only for
+    /// the frame drawn right after the one with number `base_seq`.
+    pub same: Vec<bool>,
+    /// Spans of rows whose cells the terminal has (the text of a row of which only the number column changed, a whole row): `draw` copies
+    /// those cells and builds the rest.
+    pub skips: Vec<Vec<SkipRun>>,
+    pub seq: u64,
+    pub base_seq: u64,
 }
 
 /// Rows of one window, its cursor cell and the rows of its cursor line.
@@ -99,6 +137,20 @@ pub(super) struct Pane {
     cursor_rows: Range<usize>,
     /// Columns before the text (fold, sign and number columns).
     gutter: usize,
+    /// The rows that moved since the last frame: first and last row of the region, how many rows, up or down (`redraw.rs`).
+    scroll: Option<(usize, usize, usize, bool)>,
+    /// How many spans of each row are its gutter (none for a row that is not a line of text: all of it counts as the text).
+    gutter_spans: Vec<usize>,
+}
+
+/// What of a window's segment of a row the terminal has (`Frame::skips`): how much, where the gutter ends in spans and in columns, and the
+/// column the segment ends at.
+#[derive(Clone, Copy, Debug)]
+struct SegSkip {
+    same: Same,
+    gut_spans: usize,
+    gutter_w: usize,
+    end: usize,
 }
 
 impl Editor {
@@ -448,12 +500,25 @@ impl Editor {
         let syntax = self.syntax_lines(visible.clone());
         let matches = hl.map_or_else(Default::default, |re| self.matches_in(&re, visible));
         let mut rows: Vec<Vec<Span>> = Vec::new();
+        // What each row shows, for the scroll the terminal is told and the rows drawn again as they were (`redraw.rs`).
+        let mut keys: Vec<Option<RowKey>> = Vec::new();
+        let mut text_rows: Vec<Option<TextRow>> = Vec::new();
+        let mut gutter_spans: Vec<usize> = Vec::new();
+        let geometry = (text_w, self.win.rows, gutter, wrap, self.win.left);
+        let text_sig = TextSig { ts: self.buf.opts.tabstop, vts: vts.to_vec(), cpo_n: self.buf.opts.cpoptions.contains('n') };
+        // The text of a row is drawn again only with `'list'` off (its end depends on the row being the last one).
+        let old_drawn = self.win.drawn.take();
+        let old = old_drawn.as_ref().filter(|d| d.text_sig == text_sig && !self.win.opts.list).and_then(|d| d.index(geometry, self.buf.id, &text, &self.buf.redraw_log).map(|ix| (d, ix)));
+        let index_for_scroll = old_drawn.as_ref().and_then(|d| d.index(geometry, self.buf.id, &text, &self.buf.redraw_log));
         let mut cursor = (0, 0);
         let mut cursor_rows = 0..0;
         let mut n = self.win.top;
         while rows.len() < self.win.rows {
             if n >= text.line_count() {
                 rows.push(Vec::new());
+                keys.push(None);
+                text_rows.push(None);
+                gutter_spans.push(0);
                 continue;
             }
             // A closed fold is one row: its number, its text and the fill (`fold_line`).
@@ -468,7 +533,7 @@ impl Editor {
                 if stc {
                     match self.stc_spans(first, 0, gutter, fdc) {
                         Some((cols, _)) => spans.extend(cols),
-                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0 },
+                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0, scroll: None, gutter_spans: Vec::new() },
                     }
                 } else {
                 let rs = self.row_signs(first as usize - 1);
@@ -519,6 +584,9 @@ impl Editor {
                     cursor_rows = rows.len()..rows.len() + 1;
                 }
                 rows.push(spans);
+                keys.push(Some((first as usize - 1, FOLD)));
+                text_rows.push(None);
+                gutter_spans.push(0);
                 n = last as usize;
                 continue;
             }
@@ -526,7 +594,8 @@ impl Editor {
             let want = self.win.rows - rows.len();
             let sel = if active { self.selection(n) } else { 0..0 };
             let matches = matches.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
-            let syntax = syntax.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
+            let styles_rc = syntax.get(n - self.win.top);
+            let syntax = styles_rc.map_or(&[][..], |s| &s[..]);
             let cells = block.as_ref().filter(|(lines, _)| lines.contains(&n)).map(|(_, c)| c.clone());
             let style_at = |i: usize, x0: usize, x1: usize| {
                 if sel.contains(&i) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start) {
@@ -552,7 +621,7 @@ impl Editor {
                     }
                     match self.stc_spans(n as i64 + 1, (k - skip) as i64, gutter, fdc) {
                         Some((cols, _)) => stc_cols.push(Some(cols)),
-                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0 },
+                        None => return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0, scroll: None, gutter_spans: Vec::new() },
                     }
                 }
             }
@@ -593,7 +662,30 @@ impl Editor {
                     let last = r.done() && k + 1 == r.len();
                     let (lo, wr) = if wrap { (ww.row_start(k), ww) } else { (self.win.left, graphemes::Wrap::NONE) };
                     let gut = spans.len();
-                    spans.extend(row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list));
+                    let by_runs = |i: usize| {
+                        let (style, end) = style_run(start + i, &sel, matches, syntax);
+                        (style, end.saturating_sub(start))
+                    };
+                    // A row of the text that is only the text, the colors and the matches of its line is drawn again as it was.
+                    let plain = sel.start >= sel.end && cells.is_none() && !self.win.opts.list;
+                    let reused = old.as_ref().filter(|_| plain).and_then(|(d, index)| {
+                        let t = d.text_rows.get(*index.get(&(n, k as u16))?)?.as_ref()?;
+                        (same_styles(t.styles.as_ref(), styles_rc) && t.matches == matches).then_some(t)
+                    });
+                    let fresh;
+                    let text_spans: &[Span] = match reused {
+                        Some(t) => {
+                            #[cfg(test)]
+                            REUSED.with(|c| c.set(c.get() + 1));
+                            &t.spans
+                        }
+                        None => {
+                            fresh = row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), cells.is_none().then_some(&by_runs as &dyn Fn(usize) -> (Style, usize)), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list);
+                            &fresh
+                        }
+                    };
+                    text_rows.push(plain.then(|| TextRow { spans: text_spans.to_vec(), styles: styles_rc.cloned(), matches: matches.to_vec() }));
+                    spans.extend_from_slice(text_spans);
                     // `linehl` of a sign: the whole line gets the group, to the end of the window.
                     if let Some(ls) = line_style {
                         for sp in &mut spans[gut..] {
@@ -616,6 +708,8 @@ impl Editor {
                         }
                     }
                     rows.push(spans);
+                    keys.push(Some((n, k as u16)));
+                    gutter_spans.push(gut);
                 }
             });
             if n == self.win.line {
@@ -624,7 +718,11 @@ impl Editor {
             n += 1;
         }
 
-        Pane { rows, cursor, cursor_rows, gutter }
+        // What scrolled since the window was drawn: the rows that show what they showed, moved.
+        debug_assert_eq!((keys.len(), text_rows.len(), gutter_spans.len()), (rows.len(), rows.len(), rows.len()));
+        let scroll = index_for_scroll.and_then(|ix| Drawn::scroll_from(&ix, &keys));
+        self.win.drawn = Some(Drawn { buf: self.buf.id, text: text.clone(), log_pos: self.buf.redraw_log.pos(), geometry, text_sig, keys, text_rows });
+        Pane { rows, cursor, cursor_rows, gutter, scroll, gutter_spans }
     }
 
     /// `Rows`: 'window' is the lines of the screen less one unless it was set (`set_shellsize`).
@@ -653,8 +751,19 @@ impl Editor {
         }
     }
 
+    /// `same_rows` for this window, and the hashes of its rows kept for the next frame.
+    #[allow(clippy::too_many_arguments)]
+    fn row_flags(&mut self, rect: (usize, usize, usize, usize), gutter_w: usize, base_seq: u64, seq: u64, gutter: Vec<u64>, text: Vec<u64>, scroll: Option<(usize, usize, usize, bool)>, cursor_rows: Range<usize>) -> Vec<Same> {
+        let flags = same_rows(self.win.row_hashes.as_ref(), rect, gutter_w, base_seq, &gutter, &text, scroll, &cursor_rows);
+        self.win.row_hashes = Some(RowHashes { rect, seq, gutter_w, gutter, text, cursor_rows });
+        flags
+    }
+
     /// Lays out a `w`×`h` screen: the windows, then the status or command row.
     pub fn frame(&mut self, w: usize, h: usize) -> Frame {
+        let base_seq = self.frame_seq;
+        self.frame_seq += 1;
+        let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
         let w = w.max(1);
@@ -671,7 +780,7 @@ impl Editor {
         // the bottom have their (hidden) status row below the screen area.
         let cur_status = self.buf.opts.laststatus == 3 || self.below_of(self.win.id) == 1 && rects.iter().find(|(id, _)| *id == self.win.id).is_none_or(|(_, r)| r.y + r.h <= area.h);
         // Each screen row: segments by column, each exactly as wide as its window.
-        let mut grid: Vec<Vec<(usize, Vec<Span>)>> = (0..area.h).map(|_| Vec::new()).collect();
+        let mut grid: Vec<Vec<(usize, Vec<Span>)>> = (0..area.h).map(|_| Vec::with_capacity(if single { 2 } else { 4 })).collect();
         let mut put = |x: usize, y: usize, spans: Vec<Span>| {
             if let Some(row) = grid.get_mut(y) {
                 row.push((x, spans));
@@ -683,6 +792,11 @@ impl Editor {
         let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols) = ((0, 0), 0..0, 0..w);
         let mut panes = Vec::new();
+        // For each row, whether every window on it has it as the terminal has it (`same_rows`); not with one status line for all windows.
+        let mut same_acc: Vec<Option<bool>> = vec![None; area.h];
+        let skippable = !global;
+        // For each row, what of each window's segment of it `draw` need not build: where the segment is, and how.
+        let mut skip_info: Vec<Vec<(usize, SegSkip)>> = (0..area.h).map(|_| Vec::new()).collect();
         for (id, r) in rects {
             let text_h = if has_status { r.h.saturating_sub(1).max(1) } else { r.h };
             let active = id == self.win.id;
@@ -702,7 +816,9 @@ impl Editor {
                 cursor_rows = r.y + pane.cursor_rows.start..r.y + pane.cursor_rows.end;
                 cursor_cols = r.x..r.x + r.w;
             }
-            panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter });
+            let cursor_rows_in_pane = pane.cursor_rows.clone();
+            panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter, scroll: pane.scroll });
+            let (mut gutter_hashes, mut text_hashes) = (Vec::with_capacity(pane.rows.len()), Vec::with_capacity(pane.rows.len()));
             for (i, mut spans) in pane.rows.into_iter().enumerate() {
                 // One window needs no padding: rows are cleared to their end.
                 if !single {
@@ -711,7 +827,28 @@ impl Editor {
                         spans.push(Span { style: Style::Plain, text: " ".repeat(r.w - used) });
                     }
                 }
+                if skippable {
+                    let g = pane.gutter_spans.get(i).copied().unwrap_or(0).min(spans.len());
+                    gutter_hashes.push(row_hash(&spans[..g]));
+                    text_hashes.push(row_hash(&spans[g..]));
+                }
                 put(r.x, r.y + i, spans);
+            }
+            let mut row_same: Vec<Same> = Vec::new();
+            if skippable {
+                let rect = (r.x, r.y, r.w, text_h);
+                // The cursor line has the background of `CursorLine` on the spans `draw` makes of it, whatever the spans say.
+                let cursor_rows = if active && self.win.opts.cursorline { cursor_rows_in_pane.clone() } else { 0..0 };
+                row_same = if active { self.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows) } else { self.with_window(id, |e| e.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows)) };
+                let end = if single { w } else { r.x + r.w };
+                for (i, same) in row_same.iter().enumerate() {
+                    if let Some(a) = same_acc.get_mut(r.y + i) {
+                        *a = Some(a.unwrap_or(true) && *same == Same::All);
+                    }
+                    if let Some(info) = skip_info.get_mut(r.y + i) {
+                        info.push((r.x, SegSkip { same: *same, gut_spans: pane.gutter_spans.get(i).copied().unwrap_or(0), gutter_w: pane.gutter, end }));
+                    }
+                }
             }
             if global {
                 if let Some(spans) = status {
@@ -722,6 +859,9 @@ impl Editor {
                 }
             } else if let Some(spans) = status {
                 put(r.x, r.y + text_h, spans);
+                if let Some(a) = same_acc.get_mut(r.y + text_h) {
+                    *a = Some(false);
+                }
             }
             if r.x + r.w < w {
                 let end = if global { r.y + text_h } else { r.y + r.h };
@@ -730,6 +870,14 @@ impl Editor {
                 } else {
                     for y in r.y..end {
                         put(r.x + r.w, y, vec![Span { style: Style::Split, text: "│".into() }]);
+                        // The separator is where the window's right edge is: as the rows of the window are, it is.
+                        if let Some(Same::All) = row_same.get(y - r.y).copied()
+                            && let Some(info) = skip_info.get_mut(y)
+                        {
+                            info.push((r.x + r.w, SegSkip { same: Same::All, gut_spans: 0, gutter_w: 0, end: r.x + r.w + 1 }));
+                        } else if let Some(a) = same_acc.get_mut(y) {
+                            *a = Some(false);
+                        }
                     }
                 }
             }
@@ -776,11 +924,35 @@ impl Editor {
             }
         }
         self.cursor_cell = cursor;
+        let mut skips: Vec<Vec<SkipRun>> = Vec::with_capacity(area.h);
         let mut rows: Vec<Vec<Span>> = grid
             .into_iter()
-            .map(|mut segs| {
+            .zip(skip_info)
+            .map(|(mut segs, info)| {
                 segs.sort_by_key(|(x, _)| *x);
-                segs.into_iter().flat_map(|(_, s)| s).collect()
+                // The spans of each segment and the columns of what `draw` need not build of it (`Frame::skips`).
+                let mut runs: Vec<SkipRun> = Vec::new();
+                let mut row: Vec<Span> = if segs.len() == 1 { Vec::new() } else { Vec::with_capacity(segs.iter().map(|(_, s)| s.len()).sum()) };
+                let mut one = None;
+                let len = segs.len();
+                for (x, spans) in segs {
+                    let at = row.len();
+                    if let Some((_, sk)) = info.iter().find(|(ix, _)| *ix == x) {
+                        match sk.same {
+                            Same::All => runs.push(SkipRun { spans: at..at + spans.len(), cols: x..sk.end }),
+                            Same::Text if sk.gut_spans < spans.len() => runs.push(SkipRun { spans: at + sk.gut_spans..at + spans.len(), cols: x + sk.gutter_w..sk.end }),
+                            _ => {}
+                        }
+                    }
+                    if len == 1 {
+                        one = Some(spans);
+                    } else {
+                        row.extend(spans);
+                    }
+                }
+                skips.push(runs);
+                // One segment (a window with nothing beside it) is the row as it is: no copy.
+                one.unwrap_or(row)
             })
             .collect();
         let input = match &self.mode {
@@ -791,6 +963,14 @@ impl Editor {
             Mode::Expr(s) => Some((format!("={s}"), 1 + self.line_pos)),
             _ => None,
         };
+        // Rows are the windows' own but for the command line row: no command line typed, no message over them, no menu.
+        let mut quiet = input.is_none() && self.buf.opts.cmdheight > 0 && skippable;
+        let grid_rows = rows.len();
+        let in_mode = match &self.mode {
+            Mode::Insert => super::cursor::I,
+            Mode::Visual(_) => super::cursor::V,
+            _ => super::cursor::N,
+        };
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
             let (row, x) = wrap_cursor(&input[..upto], w);
@@ -798,18 +978,20 @@ impl Editor {
             lines.resize(lines.len().max(row + 1), String::new());
             let n = lines.len();
             let cmd_rows: Vec<Vec<Span>> = lines.into_iter().map(|text| vec![Span { style: Style::Plain, text }]).collect();
-            (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), true)
+            (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), super::cursor::C)
         } else if self.buf.opts.cmdheight == 0 && self.msgs.text().is_empty() {
             // 'cmdheight' 0: no mode, ruler or pending keys, the row is the windows' until a message needs it.
-            (Vec::new(), cursor, self.mode == Mode::Insert)
+            (Vec::new(), cursor, in_mode)
         } else {
-            (vec![self.message_row(w, cur_status)], cursor, self.mode == Mode::Insert)
+            (vec![self.message_row(w, cur_status)], cursor, in_mode)
         };
         // With 'cmdheight' 0 the command line and the messages are drawn over the last rows of the windows.
         rows.truncate(rows.len().saturating_sub(cmd_rows.len().saturating_sub(usize::from(self.buf.opts.cmdheight > 0))));
         let cmd_start = rows.len();
         rows.extend(cmd_rows);
-        for (y, x, spans) in self.wild_draw(w, cmd_start) {
+        let wild = self.wild_draw(w, cmd_start);
+        quiet &= wild.is_empty();
+        for (y, x, spans) in wild {
             overlay(&mut rows[y], x, spans);
         }
         let (mut cursor, mut bar) = (cursor, bar);
@@ -825,6 +1007,7 @@ impl Editor {
         };
         if lines.len() > 1 && !self.msgs.hint && !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm) {
             (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter);
+            quiet = false;
             let total = rows.len();
             if self.buf.opts.more && lines.len() + 1 > total {
                 // Taller than the screen: a pager shows a page at a time (keys in `Editor::pager_key`).
@@ -835,7 +1018,7 @@ impl Editor {
                 rows.extend(lines[top..top + page].iter().map(|(l, style)| self.msg_line_spans(l, *style)));
                 let prompt = if top + page >= lines.len() { "Press ENTER or type command to continue" } else { "-- More --" };
                 rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
-                (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), false);
+                (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), super::cursor::N);
             } else {
                 self.msgs.pager = None;
                 // shortcut: with `nomore` output taller than the screen shows its last rows, when someone needs them cut differently
@@ -850,18 +1033,28 @@ impl Editor {
                 } else {
                     let prompt = "Press ENTER or type command to continue";
                     rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
-                    (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), false);
+                    (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), super::cursor::N);
                 }
             }
+        }
+        // A command line, a message or a menu over the windows: the terminal shows them, not the rows the windows hashed, so the next frame
+        // cannot take its rows for the ones that are there.
+        if !quiet {
+            self.win.row_hashes = None;
+            self.windows.iter_mut().for_each(|w| w.row_hashes = None);
         }
         // The rest of a command line taller than a row: 'cmdheight'.
         for _ in 1..self.buf.opts.cmdheight {
             rows.push(Vec::new());
         }
         Frame {
+            same: (0..rows.len()).map(|y| quiet && y < grid_rows && same_acc.get(y).copied().flatten() == Some(true)).collect(),
+            skips: if quiet { skips.resize(rows.len(), Vec::new()); skips } else { vec![Vec::new(); rows.len()] },
+            seq,
+            base_seq,
             rows,
             cursor,
-            bar,
+            shape: self.buf.opts.cursor_shapes[bar],
             cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
             cursor_cols,
             ui: hl::Ui::new(&self.hl_groups, self.buf.opts.env()),
@@ -1036,9 +1229,24 @@ impl Editor {
         self.shown.reset((0, 0));
     }
 
-    /// The terminal scrolls a range of columns (`DECSLRM`), found out by `main`.
-    pub fn set_margin_scroll(&mut self, on: bool) {
-        self.shown.margins = on;
+    /// What the terminal is (`main`: `$TERM`, the terminfo database), asked once at start. What was found out about it (margins, synchronized
+    /// output) is kept.
+    pub fn set_terminal(&mut self, caps: super::tui::caps::Caps) {
+        let (margins, sync) = (self.shown.tui.has_left_and_right_margin_mode, self.shown.tui.has_sync_mode);
+        self.shown = Shown::new(caps);
+        self.shown.set_margins(margins);
+        self.shown.set_sync(sync);
+    }
+
+    /// The capabilities of the terminal (`&t_Co`, `&term`).
+    pub(super) fn tty_caps(&self) -> &super::tui::caps::Caps {
+        &self.shown.tui.caps
+    }
+
+    /// What the terminal answered to the queries for left and right margins (`DECSLRM`) and synchronized output, found out by `main`.
+    pub fn set_terminal_modes(&mut self, margins: bool, sync: bool) {
+        self.shown.set_margins(margins);
+        self.shown.set_sync(sync);
     }
 }
 
@@ -1079,12 +1287,84 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
     }
 }
 
+/// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
+/// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
+pub(super) fn style_run(i: usize, sel: &Range<usize>, matches: &[Range<usize>], syntax: &[Option<hl::Style>]) -> (Style, usize) {
+    if sel.contains(&i) {
+        return (Style::Reverse, sel.end);
+    }
+    // The selection starts ahead.
+    let mut end = if i < sel.start && sel.start < sel.end { sel.start } else { usize::MAX };
+    let at = matches.partition_point(|r| r.end <= i);
+    match matches.get(at) {
+        Some(r) if r.start <= i => (Style::Match, end.min(r.end)),
+        next => {
+            if let Some(r) = next {
+                end = end.min(r.start);
+            }
+            let color = syntax.get(i).copied().flatten();
+            // The run of the same syntax style; past the styles everything is plain.
+            let same = syntax.get(i..).map_or(0, |rest| rest.iter().take_while(|c| **c == color).count());
+            if i + same < syntax.len() || color.is_some() {
+                end = end.min(i + same.max(1));
+            }
+            (color.map_or(Style::Plain, Style::Syntax), end)
+        }
+    }
+}
+
+// Rows drawn again from the last frame, counted by the tests.
+#[cfg(test)]
+thread_local! {
+    pub(super) static REUSED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Whether two lines have the very colors that were asked for once (the same `Rc`), or both none.
+fn same_styles(a: Option<&LineStyles>, b: Option<&LineStyles>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => Rc::ptr_eq(a, b),
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+/// `row_spans` of a row of printable ASCII (a cell for each byte, no tab, `list` off): by runs of one style instead of by cluster.
+fn ascii_row_spans(line: &str, vcol0: usize, runs: &dyn Fn(usize) -> (Style, usize), style_at: &dyn Fn(usize, usize, usize) -> Style, left: usize, right: usize, last: bool) -> Vec<Span> {
+    let mut spans: Vec<Span> = Vec::new();
+    // The bytes whose cell is inside the window: `left <= vcol0 + i < right`.
+    let hi = right.saturating_sub(vcol0).min(line.len());
+    let mut i = left.saturating_sub(vcol0);
+    while i < hi {
+        let (style, end) = runs(i);
+        let end = end.clamp(i + 1, hi);
+        match spans.last_mut() {
+            Some(s) if s.style == style => s.text.push_str(&line[i..end]),
+            _ => spans.push(Span { style, text: line[i..end].to_string() }),
+        }
+        i = end;
+    }
+    // The line break shows as one cell after the last row of the line when selected.
+    if last && (left..right).contains(&(vcol0 + line.len())) && style_at(line.len(), usize::MAX, usize::MAX) == Style::Reverse {
+        match spans.last_mut() {
+            Some(s) if s.style == Style::Reverse => s.text.push(' '),
+            _ => spans.push(Span { style: Style::Reverse, text: " ".into() }),
+        }
+    }
+    spans
+}
+
 /// Cells of `line` between screen columns `left` and `left + width`, styled per cluster.
 /// Tabs expand to spaces (`>` then spaces with `list`), control chars show as `?`, a cluster of no
 /// width (a lone combining mark) is drawn on a space, and a wide cluster cut by the edge shows as
 /// spaces.
 #[allow(clippy::too_many_arguments)]
-fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, left: usize, width: usize, tabs: graphemes::Tabs, wrap: graphemes::Wrap, last: bool, list: bool) -> Vec<Span> {
+pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, runs: Option<&dyn Fn(usize) -> (Style, usize)>, left: usize, width: usize, tabs: graphemes::Tabs, wrap: graphemes::Wrap, last: bool, list: bool) -> Vec<Span> {
+    if let Some(runs) = runs
+        && !list
+        && line.bytes().all(|b| (0x20..0x7f).contains(&b))
+    {
+        return ascii_row_spans(line, vcol0, runs, &style_at, left, left + width, last);
+    }
     let mut spans: Vec<Span> = Vec::new();
     let (mut x, mut i) = (vcol0, 0);
     let right = left + width;

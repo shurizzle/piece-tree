@@ -946,6 +946,14 @@ impl Editor {
         self.opts_in();
         let found = if !ev {
             Some(Value::None)
+        } else if crate::editor::options::is_tty_option(name) {
+            // `get_tty_option`: the colors of the terminal and its name; the other `t_xx` were removed and are empty.
+            let caps = &self.tty_caps();
+            Some(Value::Str(match name {
+                "t_Co" if caps.max_colors > 1 => caps.max_colors.to_string().into(),
+                "term" | "ttytype" => if caps.term.is_empty() { "nvim".into() } else { caps.term.as_str().into() },
+                _ => "".into(),
+            }))
         } else if global {
             self.global_option(name)
         } else if scope_local && crate::editor::options::long(name) == Some("scrolloff") {

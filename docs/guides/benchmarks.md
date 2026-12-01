@@ -921,7 +921,7 @@ Same text and screen; `draw` alone, 20 rounds, min of the shapes below. Before: 
 
 ### Cells instead of spans, and scrolling a range of columns (same day)
 
-`draw` now compares a grid of cells (`screen.rs`) instead of rows of spans, and can have the terminal scroll a range of columns (`DECSLRM`) as well as whole rows. Same text and screen (100×50, `render.rs` ×8, Rust syntax, cursor at line 5000), `draw` alone, mean of 40 rounds of the keys of each row, release; "before" is the span version of the two sections above (bytes from its own runs; `draw` µs were measured on the same harness). `margins` is `RIM_MARGINS=1` (off by default: WezTerm answers the query for the mode yes and does not honor it, see `limitations.md`); the benchmark has no terminal, and the correctness of the escapes is checked by an emulator in the tests, which is exactly what a real terminal can differ from.
+`draw` now compares a grid of cells (`screen.rs`) instead of rows of spans, and can have the terminal scroll a range of columns (`DECSLRM`) as well as whole rows. Same text and screen (100×50, `render.rs` ×8, Rust syntax, cursor at line 5000), `draw` alone, mean of 40 rounds of the keys of each row, release; "before" is the span version of the two sections above (bytes from its own runs; `draw` µs were measured on the same harness). `margins` is what the terminal answers at start (`probe_margins`); the benchmark has no terminal, and the correctness of the escapes is checked by an emulator in the tests, which is exactly what a real terminal can differ from.
 
 | Scenario | bytes/frame before → after | `draw` µs before → after |
 |---|---|---|
@@ -939,3 +939,155 @@ Same text and screen; `draw` alone, 20 rounds, min of the shapes below. Before: 
 - Rejected on the way: pricing a row by the cells that match (equal non-blank cells + 12): text lines that differ in a digit (`line 3` / `line 0`) match 5 cells in place, so no scroll ever won (the test document was one of those); the price is now the bytes of the runs the diff would write.
 - The number column of a window scrolls apart from its text only where the numbers are a shift of the old ones: lines that wrap break that (a wrapped line has a number on its first row only), which is most of what is left of `j`/`k` in the benchmark text (long Rust lines in 100 columns).
 - The second window on the same buffer re-highlights the whole screen each frame (`Syntax::line_colors` keeps one range): `frame` is 1 200 µs with `:vsplit` against 70-220 with one window. Not `draw`; it is item 6 of the handoff and matters more now.
+
+### The TUI of Neovim, ported (same day)
+
+`draw` now tells a port of Neovim's TUI (`tui.rs`, `tui/caps.rs`) which cells changed and which rectangles moved, instead of writing runs itself. Same text, screen and harness as the section above (100×50, `render.rs` ×8, Rust syntax, cursor at line 5000, mean of 40 rounds, release); before = the cell-grid version of that section. Margins: the terminal said yes (`set_margins(true)`), as asked at start by `probe_modes`.
+
+| Scenario | bytes/frame before → after | `draw` µs before → after |
+|---|---|---|
+| type a char in Insert | 111 → 52 | 21 → 20 |
+| `x` (nothing left to delete after the first) | 49 → 0 | 21 → 16 |
+| `^E`/`^Y` (default options, `nu rnu`) | 194 → 164 | 44-69 → 46-69 |
+| `^D`/`^U` | 4 692 → 3 412 (3 325 with margins) | 62-79 → 105 |
+| `j`/`k` | 979 → 903 (848 with margins) | 28 → 42 |
+| `j`/`k`, `nonu nornu` | 574 → 462 | 23 → 29 |
+| `:vsplit`, `^E` in one window, no margins | 3 800 → 3 504 | 90 → 134 |
+| `:vsplit`, `^E` in one window, margins | 251 → 258 | 79 → 73 |
+| `:vsplit`, `^D`/`^U`, margins | 3 242 → 2 828 | 97-119 → 164 |
+
+- Bytes: down in every row but one, from what the TUI does that the runs did not: only the SGR that differs from the terminal's state (`update_attrs`), the cheapest cursor move (a `LF` or `CUF` instead of a `cup`), `EL`/`ECH`/`ED` for blank tails, and no write at all of a frame that changed nothing (the cursor move and its shape are written only when they change).
+- Time: `draw` got slower for the frames that write much (`^D` 62-79 → 105 µs, `:vsplit` 90 → 134): each capability is expanded by the `terminfo` crate, which parses its format string at every call (a `cup` and the colors of every run), and `plan` still compares cells (65 µs on a frame with several windows). **Open**: precompile the templates of the capabilities used with parameters (`cup`, `setaf`, `setab`, `cuf`...), and drop `plan` when the editor says what it scrolled (phase 2 of the plan).
+- **Rejected**: a `HashMap` for the ids of attributes (`Tui::attr_id`): `draw` 20 → 27 µs for typing. The table has tens of entries, and a linear search from the end beats hashing each span.
+- Not a measure of speed in a terminal: the terminal parses fewer bytes; the 52 B of typing against the 10 000 B of the first version is what it sees.
+
+### The editor says what scrolled (same day)
+
+`redraw.rs`: the windows and the buffer's log of edits tell `draw` which rectangle scrolled by how many rows, so the cell-comparing `plan` is gone. Same harness (100×50, `render.rs` ×8, Rust syntax, mean of 40 rounds, release, cursor at line 5010), `draw` alone; before = the TUI section above. New rows: `dd` (`ddjjdd`) and `O` (`Oab<Esc>jj`).
+
+| Scenario | bytes/frame before → after | `draw` µs before → after |
+|---|---|---|
+| `^E`/`^Y` (default options) | 164 → 238 | 46 → 26 |
+| `^E`/`^Y`, `nonu nornu` | 129 → 189 | 44 → 23 |
+| `^D`/`^U` | 3 412 → 3 569 | 105 → 100 |
+| `j`/`k` | 903 → 764 | 42 → 43 |
+| `dd`, `O` | not measured (the rows below were written) → 393, 331 | → 34, 30 |
+| `:vsplit`, `^E`, margins | 258 → 218 | 73 → 50 |
+| `:vsplit`, `^E`, no margins | 3 504 → 4 644 | 134 → 130 |
+
+- `plan` is gone (20-65 µs a frame), and `draw` of a scroll is half. Bytes of `^E` are a little more (the whole window, gutter included, scrolls, and the digits that changed are written: Neovim's way); `:vsplit` without margins writes more (the region of the window is invalid and drawn again from the grid, as Neovim's TUI does, not the cells that changed); WezTerm answers yes for margins.
+- `frame` is now the cost: 340-440 µs for `^E`, 1.0-1.5 ms after an edit (tree-sitter), 1.4-2.6 ms with `:vsplit` (the second window on the same buffer draws the same highlights again). **Open**: the rest of `win_update`.
+
+### Colors and locals kept per line and per window (same day)
+
+`Syntax::line_colors` kept the colors of the last range of lines asked for, and `refs_in` the references of the last range of bytes, so a scroll, or a second window on the buffer asking other lines, missed every frame. Now each line is kept (`LineColors`: a `HashMap` of lines, 4096 at most, by parse, groups and `Env`) and 4 ranges of references (`LocalsCache::resolved`). `Editor::frame` alone, release, 100×50, `render.rs` ×8 with Rust syntax, cursor at line 5010, mean of 40 rounds; before = the section above.
+
+| Scenario | `frame` µs before → after |
+|---|---|
+| `^E`/`^Y` | 350 → 80 |
+| `j`/`k` | 77 → 80 |
+| `^E` in the other of two windows | not measured → 84 |
+| `:vsplit`, `^E`/`^Y` | 1 450-1 790 → 153 |
+| `:vsplit`, `j`/`k` | 1 430-1 620 → 161 |
+| `:vsplit` and `:split` (3 windows), `^E` | not measured → 181 |
+| `:vsplit`, type a char | 2 100-2 900 → 1 285 |
+| type a char (one window) | 960-1 300 → 1 007 |
+
+- A scroll highlights only the lines that come in, in one query per run; the second window no longer evicts the first one. What is left of the 1 ms of an edit is tree-sitter (the parse, then the locals of the nodes the edit changed: handoff, item 4).
+
+### Rows built by runs of style (same day)
+
+Where `Editor::frame` spends its time (a temporary `Instant` for each phase of `window_rows_once`, release, 100×50, `render.rs` ×8 with Rust syntax; `^E`: 87 µs, `j`/`k`: 96 µs): `row_spans` 58-63 µs, the number column 3, `row_signs` 1, `syntax_lines` 1-2, the layout of the rows 3-4. A cache of rows (Neovim's `w_lines`/`UPD_*`) would save at most the 60 µs of `row_spans` and needs every input of a row (text, colors, matches, selection, signs, folds, number, options) to invalidate it: **not done**. The cost was the per-cluster work of `row_spans` (a `graphemes::cells` step, the style closure and a `String` push for each char), so a row of printable ASCII is now built by runs of one style (`ascii_row_spans`, `style_run`), checked against the per-cluster build on 20 000 random rows.
+
+| Scenario | `frame` µs before → after |
+|---|---|
+| `^E`/`^Y` | 80 → 37 |
+| `j`/`k` | 80 → 39 |
+| Visual `vlllhhh` | not measured → 36 |
+| `:vsplit`, `^E`/`^Y` | 153 → 105 |
+| `:vsplit`, `j`/`k` | 161 → 105 |
+
+- What is left of a `:vsplit` frame is more than twice the single window's although each window is half as wide: the other window is drawn through `with_window` (it swaps the buffer and the window in and out) and its rows are laid out again; not looked at.
+- `frame` is now a few tens of µs for what moves the cursor or scrolls; an edit costs ~1 ms, all of it tree-sitter (handoff, item 4).
+
+### The edit path of tree-sitter (same day)
+
+After an edit the locals of the whole file were queried again: the chunk cache missed for nearly every node, because it was keyed by `Node::id`, which is the address of the node in its parent's children array, and an edit makes the parser copy that array along the path to the edit, so every sibling of the path got a new id (the root has hundreds of children). Now the key is the kind, length, xxh3 hash of the text (the pieces streamed, no copy) and shape of the node; the outer scopes of a node are shared by its siblings (`Rc<[Range]>`), the comment kinds are looked up once per kind, `resolve` stops past the bytes drawn, and the colors of the definitions drawn come from the capture that was already made. `Editor::frame` after one edit, release, 100×50, `piece-tree/src/tree.rs` ×22 (500 KB of Rust, a file that does not change with the code), cursor at line 2010, mean per key of 80 rounds; before = a copy of `HEAD` (`679a8e2`) built the same way.
+
+| Keys | `frame` µs before → after |
+|---|---|
+| `ix<Esc>` | 979 → 529 |
+| `x` ×8 | 955 → 261 |
+| `ddp` | 1 589 → 846 |
+| `oab<Esc>` | 1 517 → 962 |
+| `^E`/`^Y` | 200 → 31 |
+
+Per `x` (200 in a row, the phases timed by a temporary `Instant`, µs): the hash of the nodes 1 944 → 72, `refs_in` 2 111 → 196, `line_colors` 2 174 → 252, the parse 632 (unchanged), the split of the tree 109 → 95. **Rejected**: foldhash over `Text::slice` (the node's text contiguous): 2 ms a frame once the text is fragmented by many edits (a node across pieces is copied); an xxh3 stream over the pieces costs nothing.
+- What is left is the parse (~500 µs, tree-sitter's own: the root has hundreds of children and its array is rebuilt and balanced), then the split of the tree (~100 µs) and the highlight query of the visible bytes (~50 µs).
+- A benchmark trap met on the way: the first text was `render.rs` ×8, a file that changed with the work; a stray `ab` typed at line 5010 of a later version made the parser's error recovery take the whole file (65 000 children at the root, 25-60 ms a parse) and looked like a regression of the code. The benchmarks of the edit path use a file that is not edited.
+
+### The rows of the last frame drawn again (same day)
+
+`redraw.rs` already maps the rows of a window's last frame to the rows it shows now; the text of a row (what `row_spans` made) is now kept in it and used again when the line, its colors (the same `Rc` from `Syntax::line_colors`) and its matches are the same. `Editor::frame` alone, release, 100×50, `piece-tree/src/tree.rs` ×22 with Rust syntax, cursor at line 2010, mean of 80 rounds; before = the section "Rows built by runs of style" on the same file.
+
+| Scenario | `frame` µs before → after |
+|---|---|
+| `^E`/`^Y` | 36 → 30 |
+| `j`/`k` | 38 → 31 |
+| Visual `vlllhhh` | 36 → 31 |
+| `:vsplit`, `^E`/`^Y` | 105 → 92 |
+| `:vsplit`, `j`/`k` | 105 → 98 |
+
+- As the measure said before building it, the saving is small: a row of text costs 12 µs of the 36 µs of a frame since it is built by runs of style, so a cache of rows saves about a third of that and its clone of the spans takes some back. It is kept because a row of text is the one part of a frame that grows with the window (a 200-row terminal) and because the test that compares the frames with and without it covers many more cases of what a row depends on than the golden corpora do.
+- What is left of a frame: `window_rows` 30 µs (row text 12 before this, number column 3, layout 3, the rest `update_topline` and the scroll state), and with `:vsplit` the status line of the other window, **22 µs** (`build_stl_str_hl` each frame), more than its rows (15 µs); the assembly of the frame (grid, sort, flatten) ~35 µs with two windows. **Open**: a status line kept while what it shows is the same, and the assembly of the frame.
+
+### The status line and the assembly of the frame (same day)
+
+A sampling profile of a `:vsplit` frame (macOS `sample`, 3 s) showed ~400 samples in `open`, `stat`, `fstat`, `fcntl` and `close`, nearly all under `Buffer::path_name` → `shorten_fname` → `std::env::current_dir()`: `getcwd` opens the directory on macOS, and the status line (`%f`) did it for each window at each frame: **63% of the status line**, not the Vimscript expressions of the default format (3.5 µs a window). The directory is now asked once (`buffers::cwd`). Then the status line is kept per window as Neovim does (`StlCache`). `Editor::frame` alone, release, 100×50, `piece-tree/src/tree.rs` ×22 with Rust syntax (a file that does not change), cursor at line 2010, mean of 80 rounds of `^E`/`^Y` (`j`/`k` the same within 3 µs); before = the section above.
+
+| Windows | `frame` µs before → after | status line (current / other window) µs |
+|---|---|---|
+| 1 (no status line) | 30 → 26 | - |
+| 2 (`:vsplit`) | 104 → 58 | 25 / 23 → 10 / 1 |
+| 3 (`:vsplit` and `:split`) | 122 → 57 | 25 / 45 → 10 / 1 each |
+
+Steps, kept and **rejected**:
+- `getcwd` once: a window's status line 23 → 8 µs (of which the two expressions of the default format 3.5). Kept; it was the largest single cost found by the profile and not the one the plan assumed.
+- The status line kept per window (`StlCache`): the window that is not current 8 → 1 µs; the current one is made again when its cursor moves (as in Neovim, for the ruler), 10 µs. The first key compared `Options` as they are: it missed at every frame because `Options` holds the height and 'scroll' of whichever window of the buffer was looked at last (a scratch that changes with the order of the windows); those two fields are now left out of the comparison. Kept.
+- Assembly: a row with one segment (a window with nothing beside it) is moved, not copied (`flatten` 4-7 → 0-3 µs), the segments of a row have a capacity, and `Tui::attr_id` remembers the last attributes it was asked for (~1 µs). Kept.
+- Not done: the padding of the rows of a window with several (`str_width` of each span, 4-5 µs), `Ui::new` (1 µs) and `fill` (~17 µs of `draw`: it writes ~5 000 cells, what the grid costs; skipping the rows that did not change needs the editor to say which, i.e. the `UPD_*` flags that the section on the rows of the last frame left out).
+
+### Rows that did not change are not built (same day)
+
+`frame()` hashes the spans of each row of each window and says which rows the terminal already has in their place (after the scrolls); `draw` copies those cells instead of building them (`fill`) and comparing them. `tree.rs` ×22 with Rust syntax, 100×50, release, cursor at line 2010, mean of 80 rounds, `draw` alone and `frame` alone in µs; the same build with and without the flags (`Shown::no_skip`). `ed()` has `number` and `relativenumber`, as the user's setup.
+
+| Scenario | `draw` all rows → skipping | `frame` (with the hashes) |
+|---|---|---|
+| `^E`/`^Y` | 17 → 7 | 26 → 30 |
+| `j`/`k` (relative numbers: every row changes) | 45 → 43 | 26 → 30 |
+| Visual `vlllhhh` | 14 → 5 | 26 → 29 |
+| `:vsplit`, Visual | 22 → 5 | 61 → 63 |
+| `:vsplit`, `^E` (no margins) | 119 → 103 | 61 → 65 |
+| `:vsplit` and `:split`, `^E` | 72 → 55 | 63 → 60 |
+| `:vsplit` and `:split`, `j`/`k` | 40 → 30 | 62 → 62 |
+
+- Kept: `draw` is 8-17 µs cheaper wherever rows stay as they are (a scroll, a selection, a cursor that moves inside a line, typing in a window beside another one), and the hashes cost ~3 µs of `frame` in every frame. With `relativenumber` a `j`/`k` changes the number column of every row, so no row is skipped and the frame is 3 µs dearer: **a net loss of ~3 µs for the most common movement with that option**. Rows whose text is the same but whose number column changed could be skipped for the text part only; not done.
+- **Rejected on the way**: hashing the spans with xxh3 through `#[derive(Hash)]` (a `write` for each field): 4 µs of `frame`; a word-at-a-time mix with the style in two words (`row_hash`): ~3 µs. A constant hash gives 26 µs, which is what the frame would cost with no flags.
+- Not a measure of what the terminal sees: the bytes are the same with and without the flags (a skipped row is one the comparison would have found equal).
+
+### `rnu` and the capability strings (same day)
+
+The first version of the skipped rows lost ~3 µs for `j`/`k` with `'relativenumber'` (every number changes, so no row was skipped). Two changes: the gutter and the text of a row are hashed apart, and when only the gutter changed the text cells are copied (`Same::Text`, `SkipRun`: the spans and columns after the number column); and a sampling profile of that loop showed the capability strings (`Caps::format` + the crate's `expansion::parse` + the allocations around them) as much as `draw` itself, so they are compiled once to a small program (`tui/expand.rs`) with the crate as the oracle in the tests. Same harness (`tree.rs` ×22, 100×50, release, mean of 80 rounds, `ed()` has `number` and `relativenumber`), `draw` and `frame` in µs:
+
+| Scenario | `draw` all rows → skipping | `frame` | before this step (`draw`) |
+|---|---|---|---|
+| `j`/`k` | 31 → 23 | 33 | 46 → 39 |
+| `:vsplit`, `j`/`k` | 37 → 22 | 65 | 52 → 37 |
+| `^E`/`^Y` | 17 → 6 | 32 | 17 → 7 |
+| Visual | 14 → 5 | 31 | 14 → 5 |
+| `:vsplit`, Visual | 23 → 5 | 66 | 22 → 5 |
+
+- `j`/`k` with `rnu` was `frame` 26 + `draw` 45 = 71 µs before the skipped rows, and is 33 + 23 = **56 µs** now (-21%); the compiled programs alone took `draw` of the same loop from 46 to 31 µs with every row built.
+- The crate and the specification differ in three places and the programs follow the specification (as Neovim's `terminfo_fmt` does): `%2d` pads with spaces (the crate with zeros), `%c` is one byte (the crate makes a UTF-8 char above 127) and `%!` of zero is 1 (the crate gives 0). The tests compare the other strings (the ones of the TUI, the `sgr` of xterm with nine parameters, an else-if chain, and the strings of the entries of the machine's database where there is one) with the crate on many parameters.
+- Checked by hand to fail the tests: the gutter taken as the same when only the text is; the width of the gutter not compared (a new test: `a_number_column_of_another_width_does_not_leave_the_text_of_the_rows_before`).
+

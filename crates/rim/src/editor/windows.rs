@@ -54,6 +54,12 @@ pub(super) struct Window {
     pub layout: RefCell<layout::Layouts>,
     /// Highlight matches of the last frame: text version, pattern, lines, result.
     pub match_cache: RefCell<Option<MatchCache>>,
+    /// What the last frame showed in each row, to tell the terminal what scrolled (`redraw.rs`).
+    pub drawn: Option<super::redraw::Drawn>,
+    /// The status line as it was made, and from what (`stl.rs`).
+    pub stl_cache: Option<super::stl::StlCache>,
+    /// The rows of the last frame as hashes (`redraw.rs`).
+    pub row_hashes: Option<super::redraw::RowHashes>,
     /// Cursor byte offset while the window is parked, shifted by the edits made in other windows;
     /// `line`/`col` are recomputed from it when the window comes back.
     pub off: Mark,
@@ -115,6 +121,9 @@ impl Window {
             fdc_seen: 0,
             layout: RefCell::default(),
             match_cache: RefCell::default(),
+            drawn: None,
+            stl_cache: None,
+            row_hashes: None,
             off: Mark { line: 0, col: 0 },
             jumps: Vec::new(),
             jump_idx: 0,
@@ -1076,6 +1085,7 @@ impl Editor {
     pub(super) fn redraw_cmd(&mut self) {
         // The screen is drawn again: nothing is written on the message row (`msg_didout`).
         self.msgs.wrote = false;
+        self.redraw_status(true);
         self.invalidate_screen();
         let rects = self.win_rects();
         let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) else { return };

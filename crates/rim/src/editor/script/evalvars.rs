@@ -215,7 +215,7 @@ fn expand_env_save(s: &str) -> String {
 
 /// `path_full_dir_name` + `append_path`: the directory part of a name made absolute.
 fn full_dir_name(dir: &str) -> Option<String> {
-    let cwd = || std::env::current_dir().ok().map(|p| p.to_string_lossy().into_owned());
+    let cwd = || super::super::buffers::cwd();
     if dir.is_empty() {
         return cwd();
     }
@@ -330,7 +330,7 @@ impl Editor {
                 has_fullname = false;
                 if let Some(p) = p {
                     if c == b'.' {
-                        let mut dirname = std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default();
+                        let mut dirname = super::super::buffers::cwd().unwrap_or_default();
                         if has_homerelative {
                             dirname = crate::editor::short_name(&dirname, &std::env::var("HOME").unwrap_or_default());
                         }

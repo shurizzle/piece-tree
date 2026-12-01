@@ -559,7 +559,7 @@ fn screen(f: &Frame) -> Vec<String> {
 fn snapshot(s: &str, keys: &str, w: usize, h: usize) -> (Vec<String>, (usize, usize), bool) {
     let mut e = run(s, keys);
     let f = e.frame(w, h);
-    (screen(&f), f.cursor, f.bar)
+    (screen(&f), f.cursor, f.shape == Some(6))
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1124,7 +1124,7 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
 #[test]
 fn frame_shows_the_command_line() {
     let (rows, cursor, bar) = snapshot("a", ":wq", 20, 3);
-    assert_eq!((rows[2].as_str(), cursor, bar), (":wq", (3, 2), true));
+    assert_eq!((rows[2].as_str(), cursor, bar), (":wq", (3, 2), false));
     let (rows, cursor, _) = snapshot("a", "/日本", 20, 2);
     assert_eq!((rows[1].as_str(), cursor), ("/日本", (5, 1)));
     assert_eq!(snapshot("a", ":abcdef", 4, 2).1, (3, 1));
@@ -1827,7 +1827,9 @@ fn set_options() {
     let draw_out = |keys: &str| {
         let mut e = run("a", keys);
         let mut out = Vec::new();
-        draw(&e.frame(10, 2), &mut Shown::default(), &mut out).unwrap();
+        // A terminal with extended underlines (WezTerm), so that an undercurl is not a plain underline.
+        let env = super::tui::caps::Env { term: "xterm-256color".into(), term_program: Some("WezTerm".into()), term_program_version: Some("20240203-110809-5046fc22".into()), ..Default::default() };
+        draw(&e.frame(10, 2), &mut Shown::new(super::tui::caps::Caps::builtin_for(&env)), &mut out).unwrap();
         String::from_utf8(out).unwrap()
     };
     assert!(draw_out("").contains("\x1b[48;5;236m"));
@@ -2319,6 +2321,14 @@ fn line_scans_count_chars_not_bytes() {
     assert_eq!(text(&run("日 \"é\" x \"y\"", "fédi\"")), "日 \"\" x \"y\"");
 }
 
+/// `row` with the age of an undo state in a message (`3 seconds ago`) made `0 seconds ago`: it is the clock's, and two frames are not made
+/// at the same time.
+fn age_free(row: &str) -> String {
+    let Some(end) = row.find(" second").map(|i| i + row[i..].find(" ago").map_or(0, |j| j + 4)).filter(|&e| e > 0) else { return row.to_string() };
+    let start = row[..row.find(" second").unwrap_or(0)].trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    format!("{}0 seconds ago{}", &row[..start], &row[end..])
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn cached_layouts_match_fresh_ones_over_random_sessions() {
@@ -2349,7 +2359,7 @@ fn cached_layouts_match_fresh_ones_over_random_sessions() {
             fresh.buf.cols.borrow_mut().clear();
             *fresh.win.match_cache.borrow_mut() = None;
             // The two editors made their undo messages a second apart at times: the age is not what is compared.
-            let aged = |rows: Vec<String>| rows.into_iter().map(|r| r.replace("1 second ago", "0 seconds ago")).collect::<Vec<_>>();
+            let aged = |rows: Vec<String>| rows.into_iter().map(|r| age_free(&r)).collect::<Vec<_>>();
             let want = aged(screen(&fresh.frame(w, h)));
             assert_eq!(aged(screen(&kept.frame(w, h))), want, "round {round} keys {done:?} size {w}x{h}");
             assert_eq!((kept.win.line, kept.win.col, kept.win.top, kept.win.top_sub), (fresh.win.line, fresh.win.col, fresh.win.top, fresh.win.top_sub), "{done:?}");
@@ -3424,7 +3434,7 @@ fn search_line_edits_at_the_cursor_with_incsearch() {
 fn frame_wraps_the_command_line_and_puts_the_cursor_on_it() {
     // The cursor follows the line cursor.
     let (rows, cursor, bar) = snapshot("a", ":abc", 20, 4);
-    assert_eq!((rows[3].as_str(), cursor, bar), (":abc", (4, 3), true));
+    assert_eq!((rows[3].as_str(), cursor, bar), (":abc", (4, 3), false));
     let mut e = ed("a");
     feed(&mut e, ":abcd");
     press(&mut e, KeyCode::Left);
@@ -6742,11 +6752,13 @@ struct Term {
     region: (usize, usize),
     margins: (usize, usize),
     lrm: bool,
+    /// The margins stay when the mode is turned off, and then clip what is written (what WezTerm does, it seems).
+    sticky: bool,
 }
 
 impl Term {
     fn new(w: usize, h: usize) -> Term {
-        Term { cells: vec![vec![' '; w]; h], bgs: vec![vec![0; w]; h], bg: 0, cursor: (0, 0), region: (0, h - 1), margins: (0, w - 1), lrm: false }
+        Term { cells: vec![vec![' '; w]; h], bgs: vec![vec![0; w]; h], bg: 0, cursor: (0, 0), region: (0, h - 1), margins: (0, w - 1), lrm: false, sticky: false }
     }
 
     fn write(&mut self, bytes: &str) {
@@ -6754,10 +6766,19 @@ impl Term {
         let (w, h) = (self.cells[0].len(), self.cells.len());
         let mut chars = bytes.chars().peekable();
         while let Some(c) = chars.next() {
+            // Controls: carriage return, line feed, backspace.
+            if c == '\r' || c == '\n' || c == '\x08' {
+                match c {
+                    '\r' => self.cursor.0 = 0,
+                    '\n' => self.cursor.1 = (self.cursor.1 + 1).min(h - 1),
+                    _ => self.cursor.0 = self.cursor.0.saturating_sub(1),
+                }
+                continue;
+            }
             if c != '\x1b' {
                 let (x, y) = self.cursor;
                 let cw = c.width().unwrap_or(1).max(1);
-                if x < w {
+                if x < w && x <= self.margins.1 {
                     self.cells[y][x] = c;
                     self.bgs[y][x] = self.bg;
                     if cw == 2 && x + 1 < w {
@@ -6770,6 +6791,11 @@ impl Term {
             }
             match chars.next() {
                 Some('[') => {}
+                // Select a character set: `ESC ( B`.
+                Some('(') => {
+                    chars.next();
+                    continue;
+                }
                 // OSC: up to BEL.
                 Some(']') => {
                     chars.by_ref().find(|&c| c == '\x07');
@@ -6790,10 +6816,30 @@ impl Term {
             let n = nums.first().copied().unwrap_or(1);
             match fin {
                 'H' => self.cursor = (nums.get(1).copied().unwrap_or(1) - 1, nums.first().copied().unwrap_or(1) - 1),
+                'A' => self.cursor.1 = self.cursor.1.saturating_sub(n),
+                'B' => self.cursor.1 = (self.cursor.1 + n).min(h - 1),
+                'C' => self.cursor.0 = (self.cursor.0 + n).min(w - 1),
+                'D' => self.cursor.0 = self.cursor.0.saturating_sub(n),
+                'X' => {
+                    let (x, y) = self.cursor;
+                    let to = (x + n).min(self.margins.1 + 1);
+                    self.cells[y][x..to].fill(' ');
+                    self.bgs[y][x..to].fill(self.bg);
+                }
+                'J' => {
+                    let (x, y) = self.cursor;
+                    let all = nums.first() == Some(&2);
+                    for yy in if all { 0 } else { y }..h {
+                        let from = if yy == y && !all { x } else { 0 };
+                        self.cells[yy][from..].fill(' ');
+                        self.bgs[yy][from..].fill(self.bg);
+                    }
+                }
                 'K' => {
                     let (x, y) = self.cursor;
-                    self.cells[y][x.min(w)..].fill(' ');
-                    self.bgs[y][x.min(w)..].fill(self.bg);
+                    let to = self.margins.1 + 1;
+                    self.cells[y][x.min(to)..to].fill(' ');
+                    self.bgs[y][x.min(to)..to].fill(self.bg);
                 }
                 'r' => {
                     self.region = if nums.len() == 2 { (nums[0] - 1, nums[1] - 1) } else { (0, h - 1) };
@@ -6806,7 +6852,7 @@ impl Term {
                 }
                 'h' | 'l' if private && params == "?69" => {
                     self.lrm = fin == 'h';
-                    if !self.lrm {
+                    if !self.lrm && !self.sticky {
                         self.margins = (0, w - 1);
                     }
                 }
@@ -6827,22 +6873,29 @@ impl Term {
                     let n = n.min(bottom + 1 - top);
                     let up = matches!(fin, 'S' | 'M');
                     for x in l..=r {
-                        let mut col: Vec<char> = (top..=bottom).map(|y| self.cells[y][x]).collect();
+                        let mut col: Vec<(char, u16)> = (top..=bottom).map(|y| (self.cells[y][x], self.bgs[y][x])).collect();
                         if up {
                             col.rotate_left(n);
                             let len = col.len();
-                            col[len - n..].fill(' ');
+                            col[len - n..].fill((' ', self.bg));
                         } else {
                             col.rotate_right(n);
-                            col[..n].fill(' ');
+                            col[..n].fill((' ', self.bg));
                         }
                         for (k, y) in (top..=bottom).enumerate() {
-                            self.cells[y][x] = col[k];
+                            (self.cells[y][x], self.bgs[y][x]) = col[k];
                         }
                     }
                 }
                 // The background (`0` and `49` clear it); the rest of the colors and attributes are skipped.
                 'm' => {
+                    if params.starts_with("48:") {
+                        self.bg = 1000;
+                        continue;
+                    }
+                    if params.starts_with("38:") {
+                        continue;
+                    }
                     let all: Vec<usize> = params.split(';').map(|p| p.parse().unwrap_or(0)).collect();
                     let mut i = 0;
                     while i < all.len() {
@@ -6882,7 +6935,8 @@ fn draw_scrolls_rows_the_terminal_shows_like_the_frame() {
             let mut e = ed(&text);
             feed(&mut e, setup);
             let (mut term, mut shown) = (Term::new(60, 20), Shown::default());
-            shown.margins = margins;
+            term.sticky = true;
+            shown.set_margins(margins);
             let (mut scrolled, mut by_columns) = (0, 0);
             let keys = ["\x05", "\x05", "\x05", "\x19", "\x04", "\x15", "\x06", "\x02", "j", "j", "G", "k", "k", "gg", "10j", "3dd", "ix\x1b", "5Oab\x1b", "u", "\x12", "zfj", "zo", "\x17w\x05", "\x17w\x05", "\x17p\x19", "\x17w3j", "\x17w\x04"];
             for k in keys.iter().cycle().take(keys.len() * 8) {
@@ -6896,9 +6950,9 @@ fn draw_scrolls_rows_the_terminal_shows_like_the_frame() {
                 term.write(&out);
                 assert_eq!(term.rows(), frame_rows(&f), "margins {margins}, setup {setup:?} after {k:?}");
             }
-            // Where the text of a row does not depend on the other window, the terminal scrolls; with three narrow windows and no
-            // margins the two that stay would cost more to write again than the one that moves saves.
-            assert!(scrolled > 5 || (setup.matches("vsplit").count() == 2 && !margins), "margins {margins}, setup {setup:?}: {scrolled} scrolls");
+            // The terminal scrolls whole rows or, with margins, the columns of a window (a window beside another one without
+            // margins is invalid and drawn again from the grid, as Neovim's TUI does).
+            assert!(scrolled > 5 || (setup.contains("vsplit") && !margins), "margins {margins}, setup {setup:?}: {scrolled} scrolls");
             assert!(!(by_columns > 0 && !margins) && !(margins && setup.contains("vsplit") && by_columns == 0), "margins {margins}, setup {setup:?}: {by_columns} scrolls of columns");
         }
     }
@@ -6916,22 +6970,22 @@ fn draw_scrolls_instead_of_writing_the_rows_again() {
     feed(&mut e, "\x05\x05\x05");
     let scroll = drawn(&mut e, &mut shown, 40, 20);
     // The rows that stay on the screen are not written: only the 3 new ones, the status row and the cursor.
-    assert!(scroll.contains("\x1b[3S") && scroll.contains("line 20"), "{scroll:?}");
+    assert!(scroll.contains("\x1b[3M") && scroll.contains("line 20"), "{scroll:?}");
     assert!(!scroll.contains("line 10") && scroll.len() < 400, "{scroll:?}");
     feed(&mut e, "\x19\x19");
     let back = drawn(&mut e, &mut shown, 40, 20);
-    assert!(back.contains("\x1b[2T") && back.len() < 400, "{back:?}");
+    assert!(back.contains("\x1b[2L") && back.len() < 400, "{back:?}");
     // With 'relativenumber' the number column of every row is written again, the text is not.
     feed(&mut e, ":set nu rnu\n");
     let _ = drawn(&mut e, &mut shown, 40, 20);
     feed(&mut e, "\x05\x05\x05");
     let rel = drawn(&mut e, &mut shown, 40, 20);
-    assert!(rel.contains("\x1b[3S") && rel.contains("line 20") && !rel.contains("line 10"), "{rel:?}");
+    assert!(rel.contains("\x1b[3M") && rel.contains("line 20") && !rel.contains("line 10"), "{rel:?}");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
-fn draw_scrolls_one_window_and_the_numbers_apart() {
+fn draw_scrolls_one_window_alone() {
     // Rows that share little with one another, as lines of code do.
     let text: String = (0..300).map(|i| format!("{}\n", (0..4).map(|k| format!("w{:x}", (i * 7919 + k * 104_729) % 65_521)).collect::<Vec<_>>().join(" "))).collect();
     let mut bytes = [0; 2];
@@ -6939,7 +6993,7 @@ fn draw_scrolls_one_window_and_the_numbers_apart() {
         let mut e = ed(&text);
         feed(&mut e, ":set nonu nornu\n:vsplit\n");
         let mut shown = Shown::default();
-        shown.margins = margins;
+        shown.set_margins(margins);
         let _ = drawn(&mut e, &mut shown, 40, 20);
         feed(&mut e, "\x05\x05\x05");
         let out = drawn(&mut e, &mut shown, 40, 20);
@@ -6948,18 +7002,408 @@ fn draw_scrolls_one_window_and_the_numbers_apart() {
     }
     // The window that stays is written again only when the terminal cannot scroll the columns of the other one alone.
     assert!(bytes[1] + 150 < bytes[0], "{bytes:?}");
-    // The numbers of 'relativenumber' move with the cursor, the text stays: the number column scrolls alone, where the terminal can.
-    let mut sizes = [0; 2];
-    for (k, margins) in [false, true].into_iter().enumerate() {
-        let mut e = ed(&text);
-        feed(&mut e, ":set nu rnu nocursorline\n8G");
-        let mut shown = Shown::default();
-        shown.margins = margins;
-        let _ = drawn(&mut e, &mut shown, 40, 20);
-        feed(&mut e, "j");
-        let out = drawn(&mut e, &mut shown, 40, 20);
-        assert_eq!(out.contains("\x1b[?69h\x1b[1;"), margins, "margins {margins}: {out:?}");
-        sizes[k] = out.len();
+    // With 'relativenumber' the numbers of every row change and are written, the text stays where it is.
+    let mut e = ed(&text);
+    feed(&mut e, ":set nu rnu nocursorline\n8G");
+    let mut shown = Shown::default();
+    let _ = drawn(&mut e, &mut shown, 40, 20);
+    feed(&mut e, "j");
+    let out = drawn(&mut e, &mut shown, 40, 20);
+    assert!(!out.contains("\x1b[?69h") && !out.contains(&text[..4]), "{out:?}");
+}
+
+#[test]
+fn mode_reply_is_read_once_the_attributes_answer() {
+    let reply = crate::editor::parse_mode_reply;
+    assert_eq!(reply(b"\x1b[?69;2$y\x1b[?2026;2$y\x1b[?62;4c"), Some((true, true)));
+    assert_eq!(reply(b"\x1b[?69;1$y\x1b[?2026;0$y\x1b[?1;2c"), Some((true, false)));
+    assert_eq!(reply(b"\x1b[?69;3$y\x1b[?62c"), Some((true, false)));
+    assert_eq!(reply(b"\x1b[?69;0$y\x1b[?2026;2$y\x1b[?62c"), Some((false, true)));
+    assert_eq!(reply(b"\x1b[?69;4$y\x1b[?2026;4$y\x1b[?62c"), Some((false, false)));
+    // No answer to the first requests: only the last one is.
+    assert_eq!(reply(b"\x1b[?62;4c"), Some((false, false)));
+    // The attributes are not in yet.
+    assert_eq!(reply(b"\x1b[?69;2$y"), None);
+    assert_eq!(reply(b"\x1b[?69;2$"), None);
+    assert_eq!(reply(b"junk"), None);
+    assert_eq!(reply(b""), None);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn deleted_and_inserted_lines_and_folds_scroll_the_rows_below() {
+    // Rows that share little with one another, as lines of code do.
+    let text: String = (0..300).map(|i| format!("{}\n", (0..5).map(|k| format!("w{:x}", (i * 7919 + k * 104_729) % 65_521)).collect::<Vec<_>>().join(" "))).collect();
+    let mut e = ed(&text);
+    feed(&mut e, ":set nonu nornu\n10G");
+    let (mut shown, mut term) = (Shown::default(), Term::new(60, 24));
+    let mut step = |e: &mut Editor, keys: &str| {
+        feed(e, keys);
+        let f = e.frame(60, 24);
+        let mut out = Vec::new();
+        draw(&f, &mut shown, &mut out).unwrap();
+        let out = String::from_utf8(out).unwrap();
+        term.write(&out);
+        assert_eq!(term.rows(), frame_rows(&f), "after {keys:?}");
+        out
+    };
+    let _ = step(&mut e, "");
+    // A line deleted in the middle of the window: the rows below move up, one row is new.
+    let out = step(&mut e, "5jdd");
+    assert!(out.contains("\x1b[M") && out.len() < 400, "{out:?}");
+    // Several lines.
+    let out = step(&mut e, "3dd");
+    assert!(out.contains("\x1b[3M") && out.len() < 400, "{out:?}");
+    // Lines opened: the rows below move down.
+    let out = step(&mut e, "2Oab cd ef\x1b");
+    assert!(out.contains("\x1b[2L") && out.len() < 500, "{out:?}");
+    // Undo gives them back: the same rows move the other way.
+    let out = step(&mut e, "u");
+    assert!(out.contains("\x1b[2M") && out.len() < 500, "{out:?}");
+    // A fold closed and opened.
+    let out = step(&mut e, "zfjzo");
+    assert!(out.len() < 800, "{out:?}");
+    let out = step(&mut e, "zc");
+    assert!(out.contains("\x1b[M") && out.len() < 400, "{out:?}");
+}
+
+#[cfg_attr(miri, ignore = "oracle test of safe logic: row_spans has no unsafe, which the reader_* tests of syntax/tests.rs cover for the parse")]
+#[test]
+fn ascii_rows_by_runs_equal_rows_by_clusters() {
+    let mut seed = 0x2545_f491_4f6c_dd1d_u64;
+    let mut next = |n: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % n as u64) as usize
+    };
+    let style = |k: usize| hl::Style { fg: Some(hl::Color::Ansi(k as u8)), bg: None, attrs: hl::Attrs::default() };
+    let tabs = graphemes::Tabs { ts: 8, vts: &[] };
+    for _ in 0..20_000 {
+        let len = next(60);
+        let line: String = (0..len).map(|_| char::from(0x20 + next(0x5f) as u8)).collect();
+        // Runs of syntax styles, some of no style, over some or all of the line.
+        let mut syntax: Vec<Option<hl::Style>> = Vec::new();
+        while syntax.len() < next(len + 3) {
+            let (k, n) = (next(4), 1 + next(8));
+            syntax.extend(std::iter::repeat_n(if k == 0 { None } else { Some(style(k)) }, n));
+        }
+        let sel = if next(3) == 0 { let a = next(len + 2); a..a + next(len + 2) } else { 0..0 };
+        let mut matches: Vec<std::ops::Range<usize>> = Vec::new();
+        let mut at = 0;
+        while next(3) != 0 && at < len + 2 {
+            let start = at + next(10);
+            let end = start + 1 + next(6);
+            matches.push(start..end);
+            at = end;
+        }
+        let (vcol0, left, width, last) = (next(12), next(10), 1 + next(70), next(2) == 0);
+        let style_at = |i: usize, _: usize, _: usize| {
+            if sel.contains(&i) {
+                Style::Reverse
+            } else if matches.get(matches.partition_point(|r| r.end <= i)).is_some_and(|r| r.start <= i) {
+                Style::Match
+            } else {
+                syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
+            }
+        };
+        let runs = |i: usize| style_run(i, &sel, &matches, &syntax);
+        let by_clusters = row_spans(&line, vcol0, style_at, None, left, width, tabs, graphemes::Wrap::NONE, last, false);
+        let by_runs = row_spans(&line, vcol0, style_at, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, false);
+        assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");
     }
-    assert!(sizes[1] < sizes[0], "{sizes:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn rows_drawn_again_from_the_last_frame_are_the_rows_made_from_scratch() {
+    // The same keys to two editors; one has the rows of the last frame kept as the editor keeps them, the other forgets them before each
+    // frame, so that all its rows are made from scratch. Every frame must be the same.
+    let text: String = (0..120)
+        .map(|i| format!("{}fn f{i}(a: u8) -> u8 {{ let b = a + {i}; /* {} */ b }}\t// 日本語 x{}\n", if i % 9 == 0 { "    " } else { "" }, "w".repeat(i % 40), "y".repeat(i % 13)))
+        .collect();
+    let setups = ["", ":set nonu nornu\n", ":set nowrap\n", ":set list\n", ":set ts=3\n", ":vsplit\n", ":set cursorline\n:set hlsearch\n/let\n", ":syntax on\n:set ft=rust\n", ":syntax on\n:set ft=rust\n:vsplit\n"];
+    let keys = [
+        "\x05", "\x05", "\x19", "\x04", "\x15", "j", "j", "5j", "k", "G", "gg", "20G", "dd", "u", "\x12", "ix\x1b", "o\x1b", "3Oab\x1b", "u", "vjj\x1b", "Vjj\x1b", "\x16jjl\x1b", "zfj", "zo", "zc", "zR", "/w\n", "n", "N", ":set ts=8\n", ":set nu\n", ":set rnu\n", ":set list\n", ":set nolist\n", ":set wrap\n", ":set nowrap\n", "3dd", "p", "u", "u", "\x17w", "\x05", "\x17w", ":s/a/ab/\n", ":%s/b/c/g\n", "u", "J", "~", ">>", "<<", "x", "10x", "A\x1b", "I\x1b", "\x17c", ":set cursorline\n", ":hi Normal ctermbg=17\n", "e", "w", "b", "$", "0", "10j", "10k",
+    ];
+    render::REUSED.with(|c| c.set(0));
+    for setup in setups {
+        let (mut a, mut b) = (ed(&text), ed(&text));
+        feed(&mut a, setup);
+        feed(&mut b, setup);
+        for round in 0..3 {
+            for k in keys {
+                feed(&mut a, k);
+                feed(&mut b, k);
+                b.win.drawn = None;
+                b.windows.iter_mut().for_each(|w| w.drawn = None);
+                let (mut fa, mut fb) = (a.frame(70, 24), b.frame(70, 24));
+                // The age of an undo state in the message (`1 second ago`) is the clock's, and the two frames are not made at the same time.
+                for f in [&mut fa, &mut fb] {
+                    if let Some(row) = f.rows.last_mut().filter(|r| r.iter().any(|s| s.text.contains(" ago"))) {
+                        row.clear();
+                    }
+                }
+                assert_eq!(fa.rows, fb.rows, "setup {setup:?} round {round} after {k:?}");
+                assert_eq!((fa.cursor, fa.shape, fa.cursor_line), (fb.cursor, fb.shape, fb.cursor_line), "setup {setup:?} round {round} after {k:?}");
+            }
+        }
+    }
+    // The cache was used: the test is not one of rows all made from scratch on both sides.
+    assert!(render::REUSED.with(|c| c.get()) > 5_000, "{} rows reused", render::REUSED.with(|c| c.get()));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn status_lines_kept_from_the_last_frame_are_the_ones_made_from_scratch() {
+    // The same keys to two editors; one has the status lines of the last frame kept as the editor keeps them, the other makes all of them
+    // again for each frame. Every frame, the status rows with it, must be the same.
+    let text: String = (0..80).map(|i| format!("line {i} {}\n", "w".repeat(i % 30))).collect();
+    let setups = [":vsplit\n", ":vsplit\n:split\n", ":set laststatus=2\n", ":set laststatus=3\n:vsplit\n", ":vsplit\n:set statusline=%f\\ %m%=%l/%L\\ %P\\ %{mode()}\n", ":vsplit\n:setlocal statusline=%#Error#%t%*%=%v\n", ":vsplit\n:set statusline=%!'%f\\ '.line('.')\n", ":vsplit\n:set ruler rulerformat=%l:%c\n"];
+    let keys = [
+        "j", "j", "5j", "k", "G", "gg", "\x05", "\x04", "\x15", "ix\x1b", "u", "\x12", "dd", "p", "vj\x1b", "Vj\x1b", "\x17w", "j", "\x17w", "\x17c", ":vsplit\n", ":split\n", "\x17o", ":set nomodified\n", ":set modified\n", ":set statusline&\n", ":set statusline=%t\n", ":hi StatusLine ctermbg=17\n", ":hi StatusLineNC ctermbg=18\n", ":redrawstatus\n", ":redraw!\n", "qa", "q", "10G", ":e other\n", ":b1\n", ":enew\n", ":bp\n", ":set ruler\n", ":set noruler\n", ":set showcmd\n", "2d", "\x1b", ":set ts=3\n", ":set nu\n", ":set laststatus=0\n", ":set laststatus=1\n",
+    ];
+    stl::STL_REUSED.with(|c| c.set(0));
+    for setup in setups {
+        let (mut a, mut b) = (ed(&text), ed(&text));
+        feed(&mut a, setup);
+        feed(&mut b, setup);
+        for round in 0..2 {
+            for k in keys {
+                feed(&mut a, k);
+                feed(&mut b, k);
+                b.win.stl_cache = None;
+                b.windows.iter_mut().for_each(|w| w.stl_cache = None);
+                let (fa, fb) = (a.frame(80, 24), b.frame(80, 24));
+                assert_eq!(fa.rows, fb.rows, "setup {setup:?} round {round} after {k:?}");
+            }
+        }
+    }
+    assert!(stl::STL_REUSED.with(|c| c.get()) > 40, "{} status lines reused", stl::STL_REUSED.with(|c| c.get()));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_status_line_shows_what_a_variable_became_at_the_next_redraw_of_it() {
+    // As in Neovim: a `%{g:x}` of a window that is not marked for a redraw shows the value it had until something marks it or `:redrawstatus`.
+    let mut e = ed("a\nb\nc");
+    feed(&mut e, ":let g:x = 'one'\n:set statusline=%{g:x}\n:vsplit\n");
+    let status = |e: &mut Editor| -> Vec<String> { let f = e.frame(20, 10); frame_rows(&f) };
+    assert!(status(&mut e).iter().any(|r| r.starts_with("one")));
+    feed(&mut e, ":let g:x = 'two'\n");
+    // Nothing tracked changed: the old value is still there.
+    assert!(status(&mut e).iter().any(|r| r.starts_with("one")), "{:?}", status(&mut e));
+    feed(&mut e, ":redrawstatus\n");
+    let rows = status(&mut e);
+    assert!(rows.iter().any(|r| r.starts_with("two")) && !rows.iter().any(|r| r.starts_with("one")), "{rows:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn redrawstatus_makes_the_status_lines_of_the_current_buffer_and_with_a_bang_all() {
+    // `ex_redrawstatus`: `status_redraw_curbuf()`, or `status_redraw_all()` with a `!`.
+    let mut e = ed("a\nb");
+    feed(&mut e, ":let g:x = 'one'\n:set statusline=%{g:x}\n:vsplit\n:enew\n");
+    let shown = |e: &mut Editor| -> (usize, usize) {
+        let rows = frame_rows(&e.frame(30, 6));
+        let row = rows.iter().find(|r| r.contains("one") || r.contains("two")).cloned().unwrap_or_default();
+        (row.matches("one").count(), row.matches("two").count())
+    };
+    assert_eq!(shown(&mut e), (2, 0));
+    feed(&mut e, ":let g:x = 'two'\n");
+    // Nothing marked: both still show the old value.
+    assert_eq!(shown(&mut e), (2, 0));
+    // The current window shows the new buffer: only its status line is made again, the other window's buffer is not the current one.
+    feed(&mut e, ":redrawstatus\n");
+    assert_eq!(shown(&mut e), (1, 1));
+    feed(&mut e, ":redrawstatus!\n");
+    assert_eq!(shown(&mut e), (0, 2));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_other_end_of_the_selection_is_part_of_what_a_status_line_is_made_from() {
+    // Neovim compares the Visual selection of the current window (`w_stl_visual_*`): the same cursor, mode and top line with another anchor.
+    let mut e = ed("a\nb\nc\nd\ne");
+    feed(&mut e, ":set statusline=%{line('v')}\n:vsplit\n");
+    let status = |e: &mut Editor| -> String {
+        let rows = frame_rows(&e.frame(30, 8));
+        rows[rows.len() - 2].clone()
+    };
+    feed(&mut e, "ggvjj");
+    assert!(status(&mut e).starts_with('1'));
+    // The cursor stays at the third line in the same mode; the selection now started there.
+    feed(&mut e, "\x1bgg3Gv");
+    assert!(status(&mut e).starts_with('3'));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn rows_the_frame_says_are_the_same_are_the_same_cells() {
+    // The same frames go to two screens, one that builds and compares every row and one that skips those the frame says are the terminal's
+    // own; they must be the same cells after each, and the second must be what the frame says.
+    let text: String = (0..160)
+        .map(|i| format!("{}fn f{i}(a: u8) -> u8 {{ let b = a + {i}; /* {} */ b }}\t// 日本語 x{}\n", if i % 9 == 0 { "    " } else { "" }, "w".repeat(i % 40), "y".repeat(i % 13)))
+        .collect();
+    let setups = ["", ":set nonu nornu\n", ":set nowrap\n", ":set list\n", ":vsplit\n", ":vsplit\n:split\n", ":set cursorline\n:set hlsearch\n/let\n", ":syntax on\n:set ft=rust\n", ":vsplit\n:set cursorline\n:syntax on\n:set ft=rust\n", ":set laststatus=3\n:vsplit\n"];
+    let keys = [
+        "j", "j", "5j", "k", "\x05", "\x05", "\x19", "\x04", "\x15", "G", "gg", "20G", "dd", "u", "\x12", "ix\x1b", "o\x1b", "3Oab\x1b", "u", "vjj\x1b", "Vjj\x1b", "\x16jjl\x1b", "zfj", "zo", "zc", "zR", "/w\n", "n", "N", ":set ts=8\n", ":set nu\n", ":set rnu\n", ":set list\n", ":set nolist\n", ":set wrap\n", ":set nowrap\n", "3dd", "p", "u", "\x17w", "\x05", "\x17w", ":s/a/ab/\n", "u", "J", "~", ">>", "x", "A\x1b", "\x17c", ":set cursorline\n", ":set nocursorline\n", ":hi Normal ctermbg=17\n", ":hi clear\n", ":echo 'a'\n", ":echo \"a\\nb\\nc\"\n", "\n", ":ls\n", "\n", ":", "ab", "\x1b", "w", "b", "$", "0", "10j", "10k", ":redraw!\n", ":set laststatus=2\n", ":set laststatus=1\n",
+    ];
+    screen::SKIPPED.with(|c| c.set(0));
+    screen::PARTIAL.with(|c| c.set(0));
+    for setup in setups {
+        let mut e = ed(&text);
+        feed(&mut e, setup);
+        let (mut a, mut b) = (Shown::default(), Shown::default());
+        b.no_skip = true;
+        let mut term = Term::new(70, 24);
+        for round in 0..2 {
+            for k in keys {
+                feed(&mut e, k);
+                let f = e.frame(70, 24);
+                let (mut oa, mut ob) = (Vec::new(), Vec::new());
+                draw(&f, &mut a, &mut oa).unwrap();
+                draw(&f, &mut b, &mut ob).unwrap();
+                assert!(a.same_screen(&b), "setup {setup:?} round {round} after {k:?}");
+                term.write(&String::from_utf8(oa).unwrap());
+                assert_eq!(term.rows(), frame_rows(&f), "setup {setup:?} round {round} after {k:?}");
+            }
+        }
+    }
+    assert!(screen::SKIPPED.with(|c| c.get()) > 2_000, "{} rows skipped", screen::SKIPPED.with(|c| c.get()));
+    // The rows of which only the number column changed (relative numbers) were copied after it.
+    assert!(screen::PARTIAL.with(|c| c.get()) > 2_000, "{} texts copied", screen::PARTIAL.with(|c| c.get()));
+}
+
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn rows_a_frame_calls_the_same_hold_only_for_the_frame_drawn_before_it() {
+    let text: String = (0..80).map(|i| format!("w{:x} line {i}\n", (i * 7919) % 65_521)).collect();
+    let mut e = ed(&text);
+    feed(&mut e, ":set nonu nornu\n");
+    let (mut a, mut b) = (Shown::default(), Shown::default());
+    b.no_skip = true;
+    let mut draw_both = |e: &mut Editor, draw_it: bool| {
+        let f = e.frame(40, 12);
+        if draw_it {
+            draw(&f, &mut a, &mut Vec::new()).unwrap();
+            draw(&f, &mut b, &mut Vec::new()).unwrap();
+            assert!(a.same_screen(&b));
+        }
+    };
+    draw_both(&mut e, true);
+    feed(&mut e, "\x05\x05");
+    // Laid out but not drawn (what a `frame()` that is not followed by `draw` does), then the keys go on.
+    draw_both(&mut e, false);
+    feed(&mut e, "\x05j");
+    draw_both(&mut e, true);
+    feed(&mut e, "\x19\x19");
+    draw_both(&mut e, true);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_number_column_of_another_width_does_not_leave_the_text_of_the_rows_before() {
+    // The text of the rows is the same and the gutter is not: the text is where the number column ends, which moved.
+    let text: String = (0..80).map(|i| format!("w{:x} line {i}\n", (i * 7919) % 65_521)).collect();
+    let mut e = ed(&text);
+    feed(&mut e, ":set nonu nornu\n");
+    let (mut a, mut b) = (Shown::default(), Shown::default());
+    b.no_skip = true;
+    let mut term = Term::new(40, 12);
+    let mut used = false;
+    for k in ["", ":set nu\n", ":set nonu\n", ":set nu rnu\n", "3j", ":set nornu\n", ":set numberwidth=6\n", "j"] {
+        feed(&mut e, k);
+        let f = e.frame(40, 12);
+        let mut out = Vec::new();
+        draw(&f, &mut a, &mut out).unwrap();
+        draw(&f, &mut b, &mut Vec::new()).unwrap();
+        used |= f.skips.iter().any(|r| !r.is_empty());
+        assert!(a.same_screen(&b), "after {k:?}");
+        term.write(&String::from_utf8(out).unwrap());
+        assert_eq!(term.rows(), frame_rows(&f), "after {k:?}");
+    }
+    assert!(used);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_cursor_shape_is_the_one_guicursor_gives_the_mode() {
+    let mut e = ed("abc\ndef\n");
+    let shape = |e: &mut Editor| e.frame(20, 5).shape;
+    assert_eq!(shape(&mut e), Some(2));
+    feed(&mut e, "i");
+    assert_eq!(shape(&mut e), Some(6));
+    feed(&mut e, "\x1bv");
+    assert_eq!(shape(&mut e), Some(2));
+    feed(&mut e, "\x1b:");
+    assert_eq!(shape(&mut e), Some(2));
+    feed(&mut e, "\x1b:set gcr=n:hor20-blinkon1,i-c:ver30,v:block\n");
+    assert_eq!(shape(&mut e), Some(3));
+    feed(&mut e, "i");
+    assert_eq!(shape(&mut e), Some(6));
+    feed(&mut e, "\x1b:");
+    assert_eq!(shape(&mut e), Some(6));
+    feed(&mut e, "\x1b:set gcr=\n");
+    assert_eq!(shape(&mut e), None);
+    feed(&mut e, ":set gcr=block\n");
+    assert!(e.msgs.text().contains("E545"), "{}", e.msgs.text());
+    feed(&mut e, ":set gcr&\n:set gcr?\n");
+    assert!(e.msgs.text().contains("guicursor=n-v-c-sm:block"), "{}", e.msgs.text());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn tty_options_read_what_the_terminal_is() {
+    let mut e = ed("a\n");
+    let ev = |e: &mut Editor, x: &str| {
+        feed(e, &format!(":echo string({x})\n"));
+        e.msgs.text().to_string()
+    };
+    // Headless Neovim: 256 colors and the name `nvim`; the other `t_xx` are empty.
+    assert_eq!(ev(&mut e, "[&t_Co, &term, &ttytype, &t_SI, &t_EI, &g:term, &l:t_Co]"), "['256', 'nvim', 'nvim', '', '', 'nvim', '256']");
+    feed(&mut e, ":let &t_Co = 8 | let &term = 'foo'\n");
+    assert_eq!(ev(&mut e, "[&t_Co, &term]"), "['256', 'nvim']");
+    e.set_terminal(super::Caps::load(&super::TermEnv { term: "xterm-256color".into(), ..Default::default() }));
+    assert_eq!(ev(&mut e, "[&term]"), "['xterm-256color']");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_paste_goes_in_as_it_is_in_every_mode() {
+    let buf = |e: &Editor| e.buf.doc.text().to_string();
+    // Insert: at the cursor, no 'autoindent', the cursor after it; one undo step.
+    let mut e = ed("  ab\n");
+    feed(&mut e, ":set ai\nA");
+    e.paste_text("x\r\ny\rz");
+    assert_eq!(buf(&e), "  abx\ny\nz\n");
+    feed(&mut e, "\x1bu");
+    assert_eq!(buf(&e), "  ab\n");
+    // Normal: after the cursor, the cursor on the last character, as one step; mappings do not see it.
+    let mut e = ed("ab\n");
+    feed(&mut e, ":nnoremap x dd\n");
+    e.paste_text("xy\nzx");
+    assert_eq!(buf(&e), "axy\nzxb\n");
+    assert_eq!((e.win.line, e.win.col), (1, 1));
+    feed(&mut e, "u");
+    assert_eq!(buf(&e), "ab\n");
+    // A final newline is a last empty line.
+    let mut e = ed("ab\n");
+    e.paste_text("q\n");
+    assert_eq!(buf(&e), "aq\nb\n");
+    // Visual: the selection is replaced; at the end of the line the text goes after the cursor.
+    let mut e = ed("abcd\n");
+    feed(&mut e, "lvl");
+    e.paste_text("XY");
+    assert_eq!(buf(&e), "aXYd\n");
+    let mut e = ed("abcd\n");
+    feed(&mut e, "lllv");
+    e.paste_text("XY");
+    assert_eq!(buf(&e), "abcXY\n");
+    // Command line: the first line only, the control characters as they are.
+    let mut e = ed("a\n");
+    feed(&mut e, ":echo ");
+    e.paste_text("'a\x01'\nignored");
+    assert!(matches!(&e.mode, Mode::Command(s) if s == "echo 'a\x01'"), "{:?}", matches!(e.mode, Mode::Command(_)));
 }

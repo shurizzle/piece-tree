@@ -3,13 +3,13 @@
 use std::{
     cmp::Reverse,
     collections::{HashMap, HashSet},
-    hash::{DefaultHasher, Hasher},
     iter,
     ops::Range,
     rc::Rc,
 };
 
 use piece_tree::{ChunksIn, Text};
+use xxhash_rust::xxh3::Xxh3;
 use tree_sitter::{Node, QueryCursor, StreamingIterator, TextProvider, Tree};
 
 use super::lang::{Lang, LocalKind};
@@ -48,8 +48,8 @@ pub(super) struct Chunk {
     refs: Vec<(Range<usize>, String)>,
 }
 
-/// Chunks already queried, by node, text hash and length: only what an edit changed is queried again.
-pub(super) type ChunkCache = HashMap<(usize, u64, usize), Rc<Chunk>>;
+/// Chunks already queried, by the kind, length, text hash and shape of the node: only what an edit changed is queried again.
+pub(super) type ChunkCache = HashMap<(u16, usize, u64, u32, usize), Rc<Chunk>>;
 
 /// Nodes at most this long are queried as one chunk; a longer one (an `impl` block) is split into its children.
 pub(super) const CHUNK_MAX: usize = 4096;
@@ -89,24 +89,36 @@ fn is_scope(lang: &Lang, node: Node, text: &Text) -> bool {
     false
 }
 
-/// Splits the subtree of `node` into the nodes queried on their own, each with the scopes of the long nodes above it.
-fn split<'t>(lang: &Lang, node: Node<'t>, outer: &[Range<usize>], text: &Text, max: usize, out: &mut Vec<(Node<'t>, Vec<Range<usize>>)>) {
+/// Whether nodes of each kind are comments, found out once for each kind (0: not known, 1: yes, 2: no).
+type CommentKinds = Vec<u8>;
+
+fn is_comment(kinds: &mut CommentKinds, node: Node) -> bool {
+    let id = usize::from(node.kind_id());
+    if kinds.len() <= id {
+        kinds.resize(id + 1, 0);
+    }
+    if kinds[id] == 0 {
+        kinds[id] = if node.kind().contains("comment") { 1 } else { 2 };
+    }
+    kinds[id] == 1
+}
+
+/// Splits the subtree of `node` into the nodes queried on their own, each with the scopes of the long nodes above it (shared by the
+/// nodes of one parent: no copy for each).
+fn split<'t>(lang: &Lang, node: Node<'t>, outer: &Rc<[Range<usize>]>, text: &Text, max: usize, kinds: &mut CommentKinds, out: &mut Vec<(Node<'t>, Rc<[Range<usize>]>)>) {
     let mut walk = node.walk();
     for child in node.children(&mut walk) {
         let r = child.byte_range();
         // Punctuation and comments (a long block has thousands, doc comments with children) hold no definition or use.
-        if r.is_empty() || (child.child_count() == 0 && !child.is_named()) || child.kind().contains("comment") {
+        if r.is_empty() || (child.child_count() == 0 && !child.is_named()) || is_comment(kinds, child) {
             continue;
         }
         if r.len() <= max || child.child_count() == 0 {
-            out.push((child, outer.to_vec()));
+            out.push((child, outer.clone()));
             continue;
         }
-        let mut outer = outer.to_vec();
-        if is_scope(lang, child, text) {
-            outer.push(r);
-        }
-        split(lang, child, &outer, text, max, out);
+        let outer: Rc<[Range<usize>]> = if is_scope(lang, child, text) { outer.iter().cloned().chain([r]).collect() } else { outer.clone() };
+        split(lang, child, &outer, text, max, kinds, out);
     }
 }
 
@@ -120,7 +132,7 @@ pub(super) fn locals(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCac
 }
 
 /// The nodes of `tree` queried on their own, each with the scopes of the long nodes above it: what `resolve` needs, valid for one parse.
-pub(super) type Chunks = Vec<(usize, Vec<Range<usize>>, Rc<Chunk>)>;
+pub(super) type Chunks = Vec<(usize, Rc<[Range<usize>]>, Rc<Chunk>)>;
 
 /// The chunks of `tree` (see `locals`); only what an edit changed is queried again.
 pub(super) fn local_chunks(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCache, max: usize) -> Chunks {
@@ -129,14 +141,17 @@ pub(super) fn local_chunks(lang: &Lang, tree: &Tree, text: &Text, cache: &mut Ch
         return Vec::new();
     }
     let mut nodes = Vec::new();
-    split(lang, root, &if is_scope(lang, root, text) { vec![root.byte_range()] } else { Vec::new() }, text, max, &mut nodes);
+    let top: Rc<[Range<usize>]> = if is_scope(lang, root, text) { Rc::from(vec![root.byte_range()]) } else { Rc::from(Vec::new()) };
+    split(lang, root, &top, text, max, &mut CommentKinds::new(), &mut nodes);
     let (mut seen, mut chunks) = (HashSet::new(), Vec::new());
     for (node, outer) in nodes {
         let r = node.byte_range();
-        // The piece bytes are fed as they are (`write` is streaming, so where the text is cut does not matter): no copy of the node's text for a hit.
-        let mut hash = DefaultHasher::new();
-        text.chunks_in(r.clone()).for_each(|c| hash.write(c.as_bytes()));
-        let key = (node.id(), hash.finish(), r.len());
+        // The pieces of the text are fed as they are: xxh3 gives the same hash wherever the text is cut, and a node across pieces is not
+        // copied for a hit.
+        let mut hash = Xxh3::new();
+        text.chunks_in(r.clone()).for_each(|c| hash.update(c.as_bytes()));
+        // Not `node.id()`: it is the address of the node in its parent's children, which an edit copies, so it changes for all of them.
+        let key = (node.kind_id(), r.len(), hash.digest(), node.child_count(), node.descendant_count());
         seen.insert(key);
         let chunk = cache.entry(key).or_insert_with(|| Rc::new(chunk_locals(lang, node, &text.slice(r.clone()), text))).clone();
         chunks.push((r.start, outer, chunk));
@@ -155,6 +170,10 @@ pub(super) fn resolve(chunks: &Chunks, want: &Range<usize>) -> Refs {
     let mut visible: HashMap<&str, Vec<Def>> = HashMap::new();
     let mut out: Refs = Vec::new();
     for (base, outer, c) in chunks {
+        // Nothing after what is drawn is seen by it: neither its uses nor the definitions it hands on.
+        if *base >= want.end {
+            break;
+        }
         let abs = |r: &Range<usize>| base + r.start..base + r.end;
         let mut scopes: Vec<Range<usize>> = c.scopes.iter().map(abs).chain(outer.iter().cloned()).collect();
         scopes.sort_by_key(|s| (s.start, Reverse(s.end)));
@@ -200,11 +219,14 @@ pub(super) fn resolve(chunks: &Chunks, want: &Range<usize>) -> Refs {
 /// definition (`refs`, from `locals`) in its color.
 /// The color of each definition asked for, which `defs` keeps for the caller as long as the tree and the colors stay the same.
 pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>], refs: &[(Range<usize>, Range<usize>)], defs: &mut DefColors) -> Vec<Option<hl::Style>> {
-    let mut out = captured(lang, tree, text, range.clone(), cols);
-    let cache = defs;
+    let base = captured(lang, tree, text, range.clone(), cols);
+    let mut out = base.clone();
     let first = refs.partition_point(|(r, _)| r.end <= range.start);
     for (r, def) in refs[first..].iter().take_while(|(r, _)| r.start < range.end) {
-        let c = *cache.entry(def.clone()).or_insert_with(|| captured(lang, tree, text, def.clone(), cols).first().copied().flatten());
+        // The color of a definition is the color its first byte has: it is in `base` when it is among the bytes drawn.
+        let c = *defs.entry(def.clone()).or_insert_with(|| {
+            if def.start >= range.start && def.start < range.end { base[def.start - range.start] } else { captured(lang, tree, text, def.clone(), cols).first().copied().flatten() }
+        });
         if let Some(c) = c {
             out[r.start.max(range.start) - range.start..r.end.min(range.end) - range.start].fill(Some(c));
         }

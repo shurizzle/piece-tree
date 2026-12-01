@@ -51,6 +51,8 @@ pub(super) struct Buffer {
     pub used: u64,
     /// `b:changedtick`: counted where Neovim's `changed_common()`, `changed()` and `unchanged()` count (commands rim lacks are not).
     pub changedtick: u64,
+    /// The lines the edits replaced, for the windows to see what scrolled (`redraw.rs`).
+    pub redraw_log: super::redraw::ChangeLog,
     /// `BF_NEVERLOADED`: made by `badd` or `bufadd()` and not read yet.
     pub never_loaded: bool,
     /// `BF_NOTEDITED`: the name is not the one of the file read (after `:file name`).
@@ -168,6 +170,7 @@ impl Buffer {
             last_used: 0,
             did_warn: false,
             changedtick: 2,
+            redraw_log: Default::default(),
             never_loaded: false,
             notedited: false,
             new_file: false,
@@ -307,14 +310,35 @@ fn writing_msg(path: &Path) -> String {
     format!("\"{}\" writing...", path.display())
 }
 
-/// `shorten_fname`: a full name under the current directory is shown without it; any other name as it is.
+thread_local! {
+    /// The current directory, asked of the system once: `getcwd` opens the directory on some systems (macOS), which a status line made at
+    /// each frame paid for in every window.
+    static CWD: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The current directory as `std::env::current_dir` says it, kept until `forget_cwd`.
+pub(super) fn cwd() -> Option<String> {
+    CWD.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.is_none() {
+            *c = std::env::current_dir().ok().map(|d| d.display().to_string());
+        }
+        c.clone()
+    })
+}
+
+/// The directory of the process changed (`:cd`, an editor starting): it is asked again.
+pub(super) fn forget_cwd() {
+    CWD.with(|c| *c.borrow_mut() = None);
+}
+
+/// `shorten_fname`: a full name under the current directory shown without it; any other name as it is.
 pub(super) fn shorten_fname(p: &Path) -> String {
     let full = p.display().to_string();
-    if let Ok(cwd) = std::env::current_dir() {
-        let cwd = cwd.display().to_string();
-        if let Some(rest) = full.strip_prefix(&cwd).filter(|r| r.starts_with('/') && cwd != "/") {
-            return rest.trim_start_matches('/').to_string();
-        }
+    if let Some(cwd) = cwd()
+        && let Some(rest) = full.strip_prefix(&cwd).filter(|r| r.starts_with('/') && cwd != "/")
+    {
+        return rest.trim_start_matches('/').to_string();
     }
     full
 }

@@ -479,6 +479,10 @@ impl Editor {
     pub(super) fn let_option(&mut self, name: &str, op: char, rhs: &Value) -> Res<Option<String>> {
         use super::options::OptKind;
         self.opts_in();
+        // `set_tty_option` and the removed `t_xx`: nothing to set.
+        if super::options::is_tty_option(name) {
+            return Ok(None);
+        }
         let scrolloff = super::options::long(name) == Some("scrolloff");
         let sidescrolloff = super::options::long(name) == Some("sidescrolloff");
         let Some(kind) = self.buf.opts.kind(name) else { return Err(format!("E355: Unknown option: {name}")) };

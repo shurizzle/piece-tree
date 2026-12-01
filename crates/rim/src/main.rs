@@ -12,13 +12,11 @@ use std::{
     time::Duration,
 };
 use std::time::Instant;
-#[cfg(unix)]
 use std::io::Write;
 
 use crossterm::{
-    cursor,
-    event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind},
-    execute, terminal,
+    event::{self, Event, KeyEventKind},
+    terminal,
 };
 use editor::{Background, Editor};
 use terminal_colorsaurus::{QueryOptions, ThemeMode};
@@ -36,6 +34,9 @@ const IDLE: Duration = Duration::from_secs(1);
 /// How long `"+p` waits for the terminal's answer to the OSC 52 clipboard query.
 #[cfg(unix)]
 const CLIPBOARD_WAIT: Duration = Duration::from_millis(500);
+/// How long the terminal has to answer the queries for its modes at start.
+#[cfg(unix)]
+const MODES_WAIT: Duration = Duration::from_millis(300);
 /// Pause between reads of the tty while the clipboard answer is awaited (`rim -`).
 #[cfg(unix)]
 const CLIPBOARD_TICK: Duration = Duration::from_millis(5);
@@ -79,8 +80,11 @@ fn run() -> io::Result<()> {
     editor.finish_start();
     #[cfg(unix)]
     editor.set_clipboard_reader(read_clipboard);
-    let _guard = TerminalGuard::enter()?;
-    editor.set_margin_scroll(margins_wanted());
+    let caps = editor::Caps::load(&editor::TermEnv::from_process());
+    let _guard = TerminalGuard::enter(&caps)?;
+    editor.set_terminal(caps);
+    let (margins, sync) = probe_modes();
+    editor.set_terminal_modes(margins, sync);
     let mut out = BufWriter::new(io::stdout());
     let mut idle = true;
     let mut mouse_on = false;
@@ -109,6 +113,7 @@ fn run() -> io::Result<()> {
         match event::read()? {
             Event::Key(key) if key.kind == KeyEventKind::Press && !editor.key(key) => return Ok(()),
             Event::Mouse(m) => editor.mouse(m, Instant::now()),
+            Event::Paste(text) => editor.paste_text(&text),
             _ => {}
         }
         // `:set mouse=` turns the terminal's mouse reporting on or off.
@@ -116,10 +121,17 @@ fn run() -> io::Result<()> {
     }
 }
 
+/// Mouse reporting by button events with SGR coordinates, as `tui_mouse_on` and `tui_mouse_off` of Neovim set them.
+fn mouse_out(on: bool) -> io::Result<()> {
+    let mut out = io::stdout();
+    out.write_all(if on { b"\x1b[?1002h\x1b[?1006h" } else { b"\x1b[?1006l\x1b[?1002l" })?;
+    out.flush()
+}
+
 /// Turns the terminal's mouse reporting on or off when `want` differs from `on`.
 fn set_mouse(on: &mut bool, want: bool) -> io::Result<()> {
     if want != *on {
-        if want { execute!(io::stdout(), EnableMouseCapture)? } else { execute!(io::stdout(), DisableMouseCapture)? }
+        if want { mouse_out(true)? } else { mouse_out(false)? }
         *on = want;
         #[cfg(unix)]
         MOUSE_ON.store(want, std::sync::atomic::Ordering::Relaxed);
@@ -136,16 +148,30 @@ fn read_clipboard() -> Option<String> {
     // Mouse reports arriving meanwhile would end up in the reply and be lost.
     let mouse = MOUSE_ON.load(std::sync::atomic::Ordering::Relaxed);
     if mouse {
-        execute!(io::stdout(), DisableMouseCapture).ok()?;
+        mouse_out(false).ok()?;
     }
     let _restore = Restore(mouse);
     query_terminal(b"\x1b]52;c;?\x07", CLIPBOARD_WAIT, editor::parse_osc52_reply)
 }
 
-/// Whether to use left and right margins (`DECSLRM`) to scroll a range of columns: only when `RIM_MARGINS=1` says so. Terminals answer
-/// `DECRQM` for mode 69 yes and then do not honor the margins (WezTerm clears past them), so what they say is no proof.
-fn margins_wanted() -> bool {
-    env::var("RIM_MARGINS").as_deref() == Ok("1")
+/// What the terminal can do that its terminfo entry does not say: left and right margins (`DECSLRM`, mode 69) and synchronized output
+/// (mode 2026), asked with `DECRQM` followed by a device attributes request, which every terminal answers, so that no answer to the
+/// first means no (as Neovim's `terminfo_start`, which does not ask Terminal.app). `RIM_MARGINS=0|1` decides the margins instead.
+fn probe_modes() -> (bool, bool) {
+    #[cfg(unix)]
+    let asked = if env::var("TERM_PROGRAM").as_deref() == Ok("Apple_Terminal") {
+        None
+    } else {
+        query_terminal(b"\x1b[?69$p\x1b[?2026$p\x1b[c", MODES_WAIT, editor::parse_mode_reply)
+    };
+    #[cfg(not(unix))]
+    let asked: Option<(bool, bool)> = None;
+    let (margins, sync) = asked.unwrap_or((false, false));
+    match env::var("RIM_MARGINS").as_deref() {
+        Ok("0") => (false, sync),
+        Ok("1") => (true, sync),
+        _ => (margins, sync),
+    }
 }
 
 /// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `parse` has an answer to what has
@@ -208,26 +234,34 @@ struct Restore(bool);
 impl Drop for Restore {
     fn drop(&mut self) {
         if self.0 {
-            let _ = execute!(io::stdout(), EnableMouseCapture);
+            let _ = mouse_out(true);
         }
     }
 }
 
 /// Restores the terminal on drop, including on panic.
-struct TerminalGuard;
+struct TerminalGuard {
+    /// What the terminal is given back with (`terminfo_stop`).
+    leave: Vec<u8>,
+}
 
 impl TerminalGuard {
-    fn enter() -> io::Result<Self> {
+    fn enter(caps: &editor::Caps) -> io::Result<Self> {
         terminal::enable_raw_mode()?;
-        let guard = Self;
-        execute!(io::stdout(), terminal::EnterAlternateScreen)?;
+        let (enter, leave) = caps.enter_leave();
+        let guard = Self { leave };
+        let mut out = io::stdout();
+        out.write_all(&enter)?;
+        out.flush()?;
         Ok(guard)
     }
 }
 
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
-        let _ = execute!(io::stdout(), DisableMouseCapture, terminal::LeaveAlternateScreen, cursor::SetCursorStyle::DefaultUserShape, cursor::Show);
+        let _ = mouse_out(false);
+        let mut out = io::stdout();
+        let _ = out.write_all(&self.leave).and_then(|()| out.flush());
         let _ = terminal::disable_raw_mode();
     }
 }

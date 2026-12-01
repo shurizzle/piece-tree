@@ -1013,6 +1013,11 @@ impl Editor {
                 self.redraw_cmd();
                 Ok(())
             }
+            // `:redrawstatus` (`ex_redrawstatus`): the status lines of the windows of the current buffer, or all with a `!`, are made again.
+            _ if abbr(n, "redraws", "redrawstatus") => {
+                self.redraw_status(bang);
+                Ok(())
+            }
             _ if abbr(n, "se", "set") => self.set_cmd(arg),
             _ if abbr(n, "setl", "setlocal") => self.set_cmd_in(arg, Scope::Local),
             _ if abbr(n, "setg", "setglobal") => self.setglobal_cmd(arg),
@@ -2363,7 +2368,7 @@ impl Editor {
     /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir` (`ex_cd`, `do_chdir`): `-` is the directory before, none is the home.
     // shortcut: 'cdpath' is not used and the directory is the process's, not the window's or the tab page's, when the scopes exist
     fn cd_cmd(&mut self, arg: &str) -> Result<(), String> {
-        let old = std::env::current_dir().map(|d| d.display().to_string()).unwrap_or_default();
+        let old = super::buffers::cwd().unwrap_or_default();
         let target = if arg.is_empty() {
             std::env::var("HOME").unwrap_or_default()
         } else if arg == "-" {
@@ -2386,11 +2391,13 @@ impl Editor {
         if self.buf.opts.verbose >= 5 {
             self.verbose_msg(format!("chdir({target})"));
         }
-        if std::env::set_current_dir(&target).is_err() {
+        let changed = std::env::set_current_dir(&target);
+        super::buffers::forget_cwd();
+        if changed.is_err() {
             self.error("E472: Command failed");
             return Ok(());
         }
-        if std::env::current_dir().map(|d| d.display().to_string()).unwrap_or_default() != old {
+        if super::buffers::cwd().unwrap_or_default() != old {
             self.prev_dir = Some(old);
         }
         // `shorten_fnames(true)`: every name is the full one under the new directory from now on.
@@ -2400,7 +2407,7 @@ impl Editor {
         }
         // A command typed shows the directory.
         if self.key_typed || self.buf.opts.verbose >= 5 {
-            let cwd = std::env::current_dir().map(|d| d.display().to_string()).unwrap_or_default();
+            let cwd = super::buffers::cwd().unwrap_or_default();
             self.pwd_msg(cwd);
         }
         Ok(())

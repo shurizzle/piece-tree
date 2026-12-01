@@ -4,6 +4,8 @@
 //! before drawing it, so both are tested without a terminal.
 
 mod block;
+mod cursor;
+mod paste;
 mod comments;
 mod bufarg;
 mod arglist;
@@ -35,8 +37,10 @@ mod objects;
 mod options;
 mod parse;
 mod registers;
+mod redraw;
 mod render;
 mod screen;
+mod tui;
 mod search;
 mod session;
 mod sign;
@@ -69,6 +73,8 @@ use piece_tree::{Document, LineEnding, Text};
 use objects::Obj;
 pub use options::Background;
 pub use registers::parse_osc52_reply;
+pub use screen::parse_mode_reply;
+pub use tui::caps::{Caps, Env as TermEnv};
 use options::Options;
 use wordclass::class;
 use parse::{Cmd, MAX_COUNT, OP_FOLD, OP_LOWER, OP_TOGGLE, OP_UPPER, Parse, VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg};
@@ -602,6 +608,8 @@ pub struct Editor {
     screen_drawn: bool,
     /// What the terminal shows (`draw` writes only what differs).
     shown: screen::Shown,
+    /// The number of the last frame laid out (`Frame::seq`).
+    frame_seq: u64,
     /// What the pressed mouse button is doing, and the last click (when, where, how many in a row).
     drag: Option<mouse::Drag>,
     click: Option<(std::time::Instant, usize, usize, usize)>,
@@ -633,6 +641,8 @@ impl Editor {
 
     /// An editor on `doc`, without a file (`[No Name]`) when `path` is none.
     pub fn with_path(doc: Document, path: Option<PathBuf>) -> Self {
+        // Another editor on this thread may have changed the directory of the process.
+        buffers::forget_cwd();
         let mut e = Self {
             buf: Buffer::new(1, doc, path, Options::start()).for_window(FIRST_WIN_ID).first_in_window(),
             global_opts: Options::start(),
@@ -800,6 +810,7 @@ impl Editor {
             menu_hit: Vec::new(),
             screen_drawn: false,
             shown: Default::default(),
+            frame_seq: 0,
             clipboard_reader: None,
             runtime: None,
             syntax_on: true,
@@ -1247,8 +1258,11 @@ impl Editor {
     /// Moves every mark through the last `Document` call's edits, made to text `before`; the line
     /// indexes of `before` follow them, others are dropped.
     fn map_marks(&mut self, before: &Text) {
-        let Buffer { doc, cols, syntax, .. } = &mut self.buf;
+        let Buffer { doc, cols, syntax, redraw_log, .. } = &mut self.buf;
         let (edits, text) = (doc.last_edits(), doc.text());
+        if !edits.is_empty() {
+            redraw_log.push(redraw::change_of(edits, before, text));
+        }
         if let Some(s) = syntax {
             s.edit(before, edits, text);
         }

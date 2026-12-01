@@ -64,7 +64,7 @@ def check(name, ok):
         failures.append(name)
 
 
-on, off = b"\x1b[?1000h", b"\x1b[?1000l"
+on, off = b"\x1b[?1002h", b"\x1b[?1002l"
 # rim asks the terminal for its colors first and waits for an answer that never comes here.
 start = b""
 for _ in range(8):
@@ -92,7 +92,7 @@ check("Ctrl+G shows the name with `~`", b"~/.rimpty" in pump(0.4))
 # The file ends with a line break: that is not a line of its own (Neovim's buffer has 1).
 send(b"G:redraw!\r")
 out = pump(0.6)
-check("a file ending with a newline has no extra line", b"Ln 1" in out and b"Ln 2" not in out)
+check("a file ending with a newline has no extra line", b"1,1" in out and b"2,1" not in out)
 # `'fixendofline'` (default): a write ends the file with a line break even when it had none.
 send(b":e ~/.rimnoeol\r")
 pump(0.4)

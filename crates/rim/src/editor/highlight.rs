@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use super::hltable::{COLORS, GROUPS, INIT_BOTH, INIT_CMDLINE, INIT_DARK, INIT_LIGHT};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Color {
     /// xterm 256-color index.
     Ansi(u8),
@@ -13,7 +13,7 @@ pub enum Color {
 }
 
 /// Text attributes (`cterm=`, `gui=`), as a bit set.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Attrs(u8);
 
 
@@ -31,7 +31,7 @@ impl Attrs {
 }
 
 /// What a group draws: colors and attributes, after links and the `termguicolors` choice.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Style {
     pub fg: Option<Color>,
     pub bg: Option<Color>,

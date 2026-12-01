@@ -15,6 +15,10 @@ Code: `crates/rim/src/editor/stl.rs` (port of `statusline.c` `build_stl_str_hl`,
 
 Each screen row calls `stc_spans(lnum, virtnum, width, fdc)`; `v:lnum`, `v:relnum`, `v:virtnum` are set (`virtnum` is the row within the line). `%s` combines SignColumn/CursorLineSign, `%C` carries FoldColumn/CursorLineFold, other text uses the line number style. The click regions of the first row of the window are kept in `Window.stc_click_defs`.
 
+### When it is made
+
+As Neovim marks a window for its status line (`redraw_status_later`) instead of making it at each redraw, a window keeps its last status line (`Window::stl_cache`, `StlCache` in `stl.rs`) and makes it again only when something it shows changed: the format and the width, the buffer (id, `changedtick`, name, modified), the window's cursor, top line and bottom line, the mode, the pending keys and the register being recorded, the line count, all the options (the buffer's, the window's and the global ones: `&ruler`, `&showcmdloc`, `&busy`...), the highlight groups (`Highlights::generation`) and `:redrawstatus` (the windows of the current buffer, all with a `!`, as Neovim's `status_redraw_curbuf` and `status_redraw_all`) or `:redraw` (all, `Editor::redraw_status`). The other end of a Visual selection is part of it too, as Neovim compares it (`w_stl_visual_*`). The height and 'scroll' that `Options` keeps for the window last looked at are not part of it. Whatever a `%{expr}` reads outside this (`g:x`, a register, the time) shows at the next time one of these changes or at `:redrawstatus`, as in Neovim; a status line whose build gave an error is made again at the next frame. `status_lines_kept_from_the_last_frame_are_the_ones_made_from_scratch` runs the same keys on two editors, one that forgets its status lines before each frame, and compares the frames; `a_status_line_shows_what_a_variable_became_at_the_next_redraw_of_it` is the `g:x` case.
+
 ## Clicks
 
 A click in the column puts the cursor on the line and calls the `%@func@` of the cell with `(minwid, clicks, 'l', mods)`; a click on a `%C` fold mark opens or closes the fold (`MOUSE_FOLD_OPEN`/`_CLOSE`).
