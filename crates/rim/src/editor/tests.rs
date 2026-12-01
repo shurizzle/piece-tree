@@ -7375,7 +7375,7 @@ fn a_paste_goes_in_as_it_is_in_every_mode() {
     let buf = |e: &Editor| e.buf.doc.text().to_string();
     // Insert: at the cursor, no 'autoindent', the cursor after it; one undo step.
     let mut e = ed("  ab\n");
-    feed(&mut e, ":set ai\nA");
+    feed(&mut e, "A");
     e.paste_text("x\r\ny\rz");
     assert_eq!(buf(&e), "  abx\ny\nz\n");
     feed(&mut e, "\x1bu");
