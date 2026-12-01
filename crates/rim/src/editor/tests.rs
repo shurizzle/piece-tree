@@ -7407,3 +7407,21 @@ fn a_paste_goes_in_as_it_is_in_every_mode() {
     e.paste_text("'a\x01'\nignored");
     assert!(matches!(&e.mode, Mode::Command(s) if s == "echo 'a\x01'"), "{:?}", matches!(e.mode, Mode::Command(_)));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn ctrl_l_stops_the_highlight_and_draws_the_screen_again() {
+    let mut e = ed("foo bar foo\n");
+    feed(&mut e, "/foo\n");
+    assert!(e.hl);
+    let mut out = Vec::new();
+    let f = e.frame(30, 5);
+    draw(&f, &mut e.shown, &mut out).unwrap();
+    feed(&mut e, "\x0c");
+    assert!(!e.hl);
+    out.clear();
+    let f = e.frame(30, 5);
+    draw(&f, &mut e.shown, &mut out).unwrap();
+    // Everything is written again, not only the match.
+    assert!(String::from_utf8_lossy(&out).contains("foo bar foo"), "{out:?}");
+}

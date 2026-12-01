@@ -519,3 +519,5 @@ See [limitations.md](limitations.md): vim subset only, blocks take a tab cut by 
 ### Paste
 
 `Event::Paste` runs `Editor::paste_text` (`editor/paste.rs`, `vim.paste` once): no mappings, 'autoindent' or 'textwidth'. Insert: the text at the cursor, one undo step. Normal: put after the cursor as characters, cursor on the last one. Visual: the selection is deleted and the text takes its place. Command line: the first line, control characters as typed after `Ctrl+V`. A paste is one frame, not one per key.
+
+`CTRL-L` (Normal and Visual) stops the search highlight and draws the screen again, as the default mapping `:nohlsearch|diffupdate|normal! <C-L>` of Neovim does (`:redraw`: `invalidate_screen`).

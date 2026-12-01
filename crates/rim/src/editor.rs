@@ -2135,6 +2135,12 @@ impl Editor {
             '.' => self.repeat(count),
             G_EARLIER => self.undo_time(-(n as i64), false, false, false),
             '\x07' => self.info(self.file_info()),
+            // The default mapping of Neovim, `:nohlsearch|diffupdate|normal! <C-L>`: `nv_clear` draws the whole screen again.
+            '\x0c' => {
+                self.hl = false;
+                self.noh_done = true;
+                self.redraw_cmd();
+            }
             '\x17' => self.window_cmd(arg(), count),
             '\x1e' if !self.cmdwin_refuses() => self.alternate_buffer(),
             '\x1e' => {}

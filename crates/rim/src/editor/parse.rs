@@ -12,7 +12,7 @@ pub(super) const MAX_COUNT: usize = 1_000_000;
 pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} +-_\r\x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
 /// Ctrl+R redo, Ctrl+V block, Ctrl+A/X numbers, Ctrl+G file info, Ctrl+W windows, Ctrl+^ alternate
 /// buffer, Ctrl+O/Ctrl+I jumps, Ctrl+E/Ctrl+Y lines and Ctrl+F/Ctrl+B pages of scroll.
-pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15][";
+pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07\x0c&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15][";
 /// Keys followed by a char argument.
 pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17][";
 /// Keys acting on the selection in Visual mode; any other key is parsed as a motion.
