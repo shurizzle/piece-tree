@@ -4358,7 +4358,12 @@ impl Editor {
             self.confirm = Some(Confirm { search, rep: s.rep, all: s.all, next: start, end, n: 0, lines: 0, last_line: None, cur: 0..0, did_save: false, virt });
             self.mode = Mode::Confirm;
             if !self.confirm_prompt() {
-                self.error(format!("E486: Pattern not found: {pat}"));
+                // No match: nothing to ask, so the session must not outlive the command (it would swallow every key).
+                self.confirm = None;
+                self.mode = Mode::Normal;
+                if s.error && !self.scripts.global_busy {
+                    self.error(format!("E486: Pattern not found: {pat}"));
+                }
             }
             return;
         }

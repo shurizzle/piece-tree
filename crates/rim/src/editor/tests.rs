@@ -1397,6 +1397,11 @@ fn substitute_confirm_count_and_repeat() {
     let e = run(s, ":%s/a/x/gn\n");
     assert_eq!((text(&e).as_str(), e.msg()), (s, "6 matches on 2 lines"));
     assert_eq!(run(s, ":s/q/x/n\n").msg(), "E486: Pattern not found: q");
+    // Confirm without a match ends at once: back in Normal, keys work.
+    let mut e = run(s, ":2s/a/x/gc\n");
+    assert_eq!((&e.mode, e.msg()), (&Mode::Normal, "E486: Pattern not found: a"));
+    feed(&mut e, "G");
+    assert_eq!(pos(&e).0, 2);
     // Confirm: y n a q l, one undo step, per-line without `g`.
     let mut e = run(s, ":%s/a/x/c\n");
     assert_eq!((pos(&e), e.msg()), ((0, 0), "replace with x (y/n/a/q/l)?"));
