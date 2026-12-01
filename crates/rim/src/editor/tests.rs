@@ -5489,6 +5489,22 @@ fn host_variables_are_set() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn the_jump_list_starts_with_the_first_position() {
+    // `main()` calls `setpcmark()` once the first buffer is entered: `Ctrl+O` after a move that is no jump goes back there.
+    let mut e = ed("a\nb\nc\nd");
+    e.finish_start();
+    feed(&mut e, "3j\x0f");
+    assert_eq!((e.win.line, e.win.col), (0, 0));
+    // Still on the first line the entry is a phantom jump (`cleanup_jumplist`): `Ctrl+O` finds nothing.
+    let mut e = ed("a\nb");
+    e.finish_start();
+    feed(&mut e, "\x0f");
+    assert_eq!((e.win.line, e.win.col), (0, 0));
+    assert_eq!(e.eval_text("len(getjumplist()[0])").unwrap(), "0");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn vim_starting_is_true_until_the_start_is_finished() {
     let mut e = ed("");
     assert_eq!(e.eval_text("has('vim_starting')").unwrap(), "1");

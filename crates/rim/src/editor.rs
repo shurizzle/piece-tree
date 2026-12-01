@@ -944,6 +944,9 @@ impl Editor {
 
     /// The init file and the files of the command line are loaded: `has('vim_starting')` is false from now on.
     pub fn finish_start(&mut self) {
+        // `main()`: `setpcmark()` after the first buffer is entered, so the jump list starts with the first position and `Ctrl+O`
+        // after a move that is no jump goes back there.
+        self.set_jump();
         self.scripts.started = true;
         // After the init file, which may set `nomodeline`.
         self.check_modelines();
@@ -1407,8 +1410,10 @@ impl Editor {
 
     /// `cleanup_jumplist`: an entry that has a later one on the same line of the same buffer goes; with the index past the end,
     /// a last entry on the cursor line goes too (no phantom jump).
-    fn cleanup_jumplist(&mut self) {
-        let (cur_buf, cur_line) = (self.buf.id, self.win.line);
+    pub(super) fn cleanup_jumplist(&mut self) {
+        // The phantom jump is compared with the current buffer (`curbuf`) and the cursor line of the window cleaned (`wp->w_cursor`), which
+        // differ for a window other than the current one.
+        let (cur_buf, cur_line) = (self.actual_cur.map_or(self.buf.id, |c| c.1), self.win.line);
         let jumps = std::mem::take(&mut self.win.jumps);
         let (len, mut idx) = (jumps.len(), self.win.jump_idx);
         let mut kept: Vec<(usize, buffers::Mark)> = Vec::with_capacity(len);
@@ -1461,7 +1466,7 @@ impl Editor {
             count += if count < 0 { -1 } else { 1 };
         };
         if target.0 != self.buf.id {
-            self.switch_buffer(target.0);
+            self.enter_buffer_msg(target.0);
         }
         // `mark_check_line_bounds`: the line went with a delete of the last lines.
         if target.1.line >= self.line_count() {
@@ -2148,7 +2153,7 @@ impl Editor {
                 self.redraw_cmd();
             }
             '\x17' => self.window_cmd(arg(), count),
-            '\x1e' if !self.cmdwin_refuses() => self.alternate_buffer(),
+            '\x1e' if !self.cmdwin_refuses() => self.alternate_buffer(count.unwrap_or(0)),
             '\x1e' => {}
             // `&` is `:s`, `g&` is `:%s//~/&` (last substitute on the whole text, same flags).
             '&' => self.substitute(substitute::Sub::again(false)),

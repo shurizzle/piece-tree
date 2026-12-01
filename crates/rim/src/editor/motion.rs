@@ -624,9 +624,7 @@ impl Editor {
                         return None;
                     }
                     self.set_jump();
-                    self.switch_buffer(id);
-                    // `buflist_getfile` leaves an empty message line behind (the file info is off in 'shortmess').
-                    self.capture_msg("", false);
+                    self.enter_buffer_msg(id);
                 }
                 let Some(off) = self.mark(m) else {
                     self.error("E20: Mark not set");

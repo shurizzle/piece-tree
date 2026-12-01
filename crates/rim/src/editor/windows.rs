@@ -1342,6 +1342,8 @@ impl Editor {
         }
         // `win_init`: the new window has the alternate file of the old one.
         w.alt = self.win.alt;
+        // `win_init`: `copy_jumplist`.
+        (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
         // `win_init_some`: the new window uses the argument list of the old one.
         (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
         // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.

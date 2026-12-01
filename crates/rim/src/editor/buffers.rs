@@ -804,7 +804,7 @@ impl Editor {
             self.unload_if_unused(prev, !hide);
             // `do_ecmd` of a buffer that is loaded already: `msg_start()` before the file info (`'shortmess'` `F` has it off).
             if loaded {
-                self.capture_msg("", false);
+                self.oldbuf_message();
             }
             return Ok(());
         }
@@ -979,11 +979,40 @@ impl Editor {
         Ok(())
     }
 
-    /// `Ctrl+^`.
-    pub(super) fn alternate_buffer(&mut self) {
-        match self.win.alt.filter(|&id| self.buffer(id).is_some()) {
-            Some(id) => self.switch_buffer(id),
-            None => self.error("No alternate file"),
+    /// `nv_hat` -> `buflist_getfile(count, 0, GETF_SETMARK | GETF_ALT, false)`: buffer `n`, the alternate one for 0.
+    pub(super) fn alternate_buffer(&mut self, n: usize) {
+        let id = if n == 0 { self.win.alt.filter(|&id| self.buffer(id).is_some()) } else { self.buffer(n).map(|b| b.id) };
+        let Some(id) = id else {
+            return self.error(if n == 0 { "E23: No alternate file".to_string() } else { format!("E92: Buffer {n} not found") });
+        };
+        // `getfile`: the same buffer is nothing to do; another one may not leave a changed buffer behind.
+        if id == self.buf.id {
+            return;
+        }
+        if !self.buf_hide() && self.buf_nwindows() == 1 && self.buf.is_dirty() {
+            return self.error(ex::DIRTY);
+        }
+        self.set_jump();
+        let (prev, unload) = (self.buf.id, !self.buf_hide() && !self.buf.is_dirty());
+        self.enter_buffer_msg(id);
+        self.unload_if_unused(prev, unload);
+    }
+
+    /// `do_ecmd` of a buffer that is loaded already (`getfile`, `:edit` of it): `msg_start()` begins a message line of its own and
+    /// the file info follows unless 'shortmess' has `F`.
+    pub(super) fn oldbuf_message(&mut self) {
+        self.capture_msg("", false);
+        if !self.buf.opts.shortmess('F') {
+            self.info(self.file_info());
+        }
+    }
+
+    /// `buflist_getfile` once the buffer is chosen: the window goes there, with the message of `do_ecmd`.
+    pub(super) fn enter_buffer_msg(&mut self, id: usize) {
+        let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
+        self.switch_buffer(id);
+        if loaded {
+            self.oldbuf_message();
         }
     }
 

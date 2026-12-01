@@ -184,6 +184,7 @@ const FUNCS: &[Func] = &[
     func("uniq", 1, 3, |e, a| do_sort_uniq(e, a, false)),
     func("values", 1, 1, |e, a| f_dict2list(e, a, Dict2List::Values)),
     func("getcurpos", 0, 1, f_getcurpos),
+    func("getjumplist", 0, 2, f_getjumplist),
     func("virtcol", 1, 3, f_virtcol),
     func("changenr", 0, 0, f_changenr),
     func("getpos", 1, 1, f_getpos),
@@ -3825,6 +3826,39 @@ fn undo_entries(t: &super::super::undo::UndoTree, first: Option<usize>) -> Value
         uhp = h.prev;
     }
     Value::list(list)
+}
+
+/// `getjumplist([{winnr} [, {tabnr}]])`: `[entries, index]` after `cleanup_jumplist`; an entry is `{lnum, col, coladd, bufnr}` (`col` 0-based).
+fn f_getjumplist(e: &mut Editor, a: &[Value]) -> Value {
+    let id = match a.first() {
+        None => e.win.id,
+        Some(w) => {
+            // `find_tabwin`: a tab page number other than 1 (or 0) finds none.
+            if let Some(t) = a.get(1) {
+                let tab = e.nr(t);
+                if tab != 0 && tab != 1 {
+                    return Value::list(Vec::new());
+                }
+            }
+            match find_win_by_nr_or_id(e, w) {
+                Some(id) => id,
+                None => return Value::list(Vec::new()),
+            }
+        }
+    };
+    let (jumps, idx) = e.with_window(id, |e| {
+        e.cleanup_jumplist();
+        (e.win.jumps.clone(), e.win.jump_idx)
+    });
+    let mut items = Vec::with_capacity(jumps.len());
+    for (buf, mk) in jumps {
+        let mut d = DictMap::new();
+        for (k, v) in [("lnum", mk.line as i64 + 1), ("col", mk.col as i64), ("coladd", 0), ("bufnr", buf as i64)] {
+            d.insert(k.into(), int(v));
+        }
+        items.push(Value::dict(d));
+    }
+    Value::list(vec![Value::list(items), int(idx as i64)])
 }
 
 /// `f_undotree`: the undo tree of the current buffer or of the one `{buf}` names (`get_buf_arg`: `E158` for none).
