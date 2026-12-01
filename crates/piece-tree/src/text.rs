@@ -163,48 +163,11 @@ impl Text {
         }
     }
 
-    pub fn insert(&self, off: usize, s: &str) -> Text {
-        // Char boundaries are checked where an edit cuts a piece (`Piece::split`/`sub`):
-        // piece edges always are boundaries, so no extra descent is needed.
-        assert!(off <= self.len(), "offset {off} out of bounds");
-        let s = normalize(s);
-        if s.is_empty() {
-            return self.clone();
-        }
-        if s.len() > MAX_ADD_BYTES {
-            // Too big to extend a piece or share a chunk: one exact chunk, one scan.
-            return Text {
-                root: tree::insert_at(&self.root, off, Piece::whole(big_chunk(s))),
-                add: self.add.clone(),
-            };
-        }
-        let lf = count_lf(&s);
-        self.insert_small(off, &s, lf)
-    }
-
-    /// [`Text::insert`] of normalized, non-empty `s` of at most `MAX_ADD_BYTES` with `lf` newlines.
-    #[inline(always)] // the typing path: it was one function before, keep it so
-    fn insert_small(&self, off: usize, s: &str, lf: usize) -> Text {
-        if let Some(add) = &self.add
-            && let Some(root) = tree::extend_at(&self.root, off, |p| p.try_extend(add, s, lf))
-        {
-            return Text {
-                root,
-                add: self.add.clone(),
-            };
-        }
-        let (piece, add) = Piece::store(self.add.as_ref(), s, lf);
-        Text {
-            root: tree::insert_at(&self.root, off, piece),
-            add,
-        }
-    }
-
-    /// [`Text::insert`] in place: `self` becomes the edited text. The nodes of the path that no
+    /// Inserts `s` at byte `off` in place: `self` becomes the edited text. The nodes of the path that no
     /// other version shares (`Text::clone` is O(1) and shares them all) are edited where they are,
     /// so typing and repeated edits of a value nobody keeps allocate almost nothing; a shared node
     /// is cloned alone, never changed. Versions cloned before the call keep their content.
-    pub fn insert_mut(&mut self, off: usize, s: &str) {
+    pub fn insert(&mut self, off: usize, s: &str) {
         assert!(off <= self.len(), "offset {off} out of bounds");
         let s = normalize(s);
         if s.is_empty() {
@@ -219,10 +182,12 @@ impl Text {
         if let Some(add) = &self.add {
             match tree::extend_in_place(&mut self.root, off, add, &s, lf) {
                 tree::InPlace::Done => return,
-                // Typing right after a version somebody keeps: the copying path extends the piece.
+                // Typing right after a version somebody keeps: copy the path and extend the piece;
+                // when no piece ends at `off` the general insert below copies it as it goes.
                 tree::InPlace::Shared => {
-                    *self = self.insert_small(off, &s, lf);
-                    return;
+                    if extend_shared(&mut self.root, off, add, &s, lf) {
+                        return;
+                    }
                 }
                 tree::InPlace::Declined => {}
             }
@@ -232,34 +197,16 @@ impl Text {
         self.add = add;
     }
 
-    /// [`Text::delete`] in place, with the sharing rules of [`Text::insert_mut`]: a range inside one
-    /// piece edits the unshared nodes of its path; one that spans pieces or equals a whole piece
-    /// takes the persistent code.
-    pub fn delete_mut(&mut self, range: Range<usize>) {
+    /// [`Text::delete`] in place, with the sharing rules of [`Text::insert`]: the unshared nodes
+    /// of the path are edited where they are, a shared one is cloned alone. A range that spans pieces
+    /// or equals a whole piece is split out of the subtree that holds it and the sides are joined.
+    pub fn delete(&mut self, range: Range<usize>) {
         assert!(range.start <= range.end, "invalid range {range:?}");
         assert!(range.end <= self.len(), "offset {} out of bounds", range.end);
         if range.is_empty() {
             return;
         }
-        if !tree::delete_mut(&mut self.root, range.start, range.end) {
-            *self = self.delete(range);
-        }
-    }
-
-    pub fn delete(&self, range: Range<usize>) -> Text {
-        assert!(range.start <= range.end, "invalid range {range:?}");
-        assert!(
-            range.end <= self.len(),
-            "offset {} out of bounds",
-            range.end
-        );
-        if range.is_empty() {
-            return self.clone();
-        }
-        Text {
-            root: tree::delete_range(&self.root, range.start, range.end),
-            add: self.add.clone(),
-        }
+        tree::delete_mut(&mut self.root, range.start, range.end);
     }
 
     /// Applies many edits in one pass: each `(range, replacement)` replaces `range` of *this*
@@ -788,9 +735,23 @@ impl Text {
     }
 }
 
+/// The copying extension of the piece ending at `off`, for typing right after a version somebody
+/// keeps. `false` (nothing changed) when no piece ends there. Out of line: it is the side of
+/// `Text::insert` that typing on an unshared text never takes.
+#[inline(never)]
+fn extend_shared(root: &mut Tree, off: usize, add: &Arc<Chunk>, s: &str, lf: usize) -> bool {
+    let Some(next) = tree::extend_at(root, off, |p| p.try_extend(add, s, lf)) else { return false };
+    *root = next;
+    true
+}
+
 impl From<&str> for Text {
     fn from(s: &str) -> Self {
-        Text::new().insert(0, s)
+        {
+            let mut t = Text::new();
+            t.insert(0, s);
+            t
+        }
     }
 }
 

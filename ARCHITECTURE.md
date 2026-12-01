@@ -70,7 +70,7 @@ rim (TUI)  ──uses──▶  Document  ──owns──▶  undo tree of Text
 3. AVL balance: `|height(left) - height(right)| <= 1` at every node. So the height is below `tree::MAX_HEIGHT` (64) for any text that fits in memory; `ChunksIn` relies on it (its inline path panics, never reads out of bounds, if a tree were taller).
 4. Node `len` and `lf` are **totals of the whole subtree** (not left-only as in VS Code); pieces cache their own `lf`. Chars are not cached: char conversions scan (see D15).
 5. Public offsets are **bytes** and must be on UTF-8 char boundaries (asserted).
-6. **No version is ever observable as changed.** `Text::insert` and friends return a new `Text`. The in-place paths (`Text::insert_mut`, `Text::delete_mut`) only change a node that `Arc::get_mut` / `Arc::make_mut` shows has a single owner and clone a shared one before touching it, so a clone, an undo state or a snapshot keeps its content (D19, D20).
+6. **No version is ever observable as changed.** `Text::insert` and `Text::delete` edit `self` in place (a version kept needs `clone()` first, O(1)); `apply_edits` and the replace functions return a new `Text`. The in-place paths only change a node that `Arc::get_mut` / `Arc::make_mut` shows has a single owner and clone a shared one before touching it, so a clone, an undo state or a snapshot keeps its content (D19, D20).
 7. **Soundness**: a piece only covers published chunk bytes and newline slots, and its ends are char boundaries. `Piece::text` relies on it (`from_utf8_unchecked`); `Piece::split` asserts it.
 8. **A file's last line break is not a line of the buffer.** `read_doc` takes it out (the kind stays in `Document::eol`, `'endofline'` says whether the file had one); a write puts exactly one back unless `'fixendofline'` is off and `'endofline'` with it (`'binary'` works the same way), and a buffer that is empty and was never filled, or was emptied by an edit (`ML_EMPTY`), writes nothing.
 
@@ -78,12 +78,12 @@ rim (TUI)  ──uses──▶  Document  ──owns──▶  undo tree of Text
 
 ## Edit flow
 
-`Text::insert(off, s)`: assert `off <= len`, normalize `s`, then:
-- `s` > 64 KiB: one exact chunk (copied and newline-indexed in one pass, or the normalized copy taken over), inserted with `insert_at`;
-- else, if the piece ending at `off` ends at the reserved end of the add chunk: append there and **extend that piece** (`extend_at`, one path copy, no rebalancing);
-- else append to the add chunk (or a new, larger one) and insert a new piece (`insert_at`, persistent AVL insert).
+`Text::insert(&mut self, off, s)`: assert `off <= len`, normalize `s`, then:
+- `s` > 64 KiB: one exact chunk (copied and newline-indexed in one pass, or the normalized copy taken over), inserted with `tree::insert_mut`;
+- else, if the piece ending at `off` ends at the reserved end of the add chunk: append there and **extend that piece** (`tree::extend_in_place`; a shared node on the path sends it to the copying `extend_at`);
+- else append to the add chunk (or a new, larger one) and insert a new piece (`tree::insert_mut`: AVL insert with `Arc::make_mut` along the path).
 
-`Text::delete(a..b)`: inside one piece → `delete_in` (one path copy); otherwise `split` at `a`, `split` rest at `b - a`, `join2(left, right)`.
+`Text::delete(&mut self, a..b)` is `tree::delete_mut`: inside one piece the piece is trimmed or cut in place; otherwise the subtree that holds the range is split at `a` and `b` and the sides are joined (`split`, `join2`).
 
 Char boundaries are asserted where a piece is cut (`Piece::split`/`sub`). Old versions stay valid because chunks never change completed ranges. Details: [docs/design/algorithms.md](docs/design/algorithms.md).
 

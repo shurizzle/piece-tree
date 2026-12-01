@@ -140,12 +140,13 @@ impl Document {
         let edit = Edit { start: off, old_len: 0, new_len: s.len() };
         if let Some(text) = self.group_text() {
             let len = text.len();
-            text.insert_mut(off, s);
+            text.insert(off, s);
             let changed = text.len() != len;
             self.record_in_group(edit, changed);
             return;
         }
-        let next = self.text().insert(off, s);
+        let mut next = self.text().clone();
+        next.insert(off, s);
         self.apply(next, &[edit]);
     }
 
@@ -153,12 +154,13 @@ impl Document {
         let edit = Edit { start: range.start, old_len: range.len(), new_len: 0 };
         if let Some(text) = self.group_text() {
             let len = text.len();
-            text.delete_mut(range);
+            text.delete(range);
             let changed = text.len() != len;
             self.record_in_group(edit, changed);
             return;
         }
-        let next = self.text().delete(range);
+        let mut next = self.text().clone();
+        next.delete(range);
         self.apply(next, &[edit]);
     }
 
@@ -171,12 +173,14 @@ impl Document {
         }
         let edit = Edit { start: range.start, old_len: range.len(), new_len: s.len() };
         if let Some(text) = self.group_text() {
-            text.delete_mut(range.clone());
-            text.insert_mut(range.start, s);
+            text.delete(range.clone());
+            text.insert(range.start, s);
             self.record_in_group(edit, true);
             return;
         }
-        let next = self.text().delete(range.clone()).insert(range.start, s);
+        let mut next = self.text().clone();
+        next.delete(range.clone());
+        next.insert(range.start, s);
         self.apply(next, &[edit]);
     }
 
@@ -315,11 +319,13 @@ impl Document {
         let base = self.text().clone();
         // An empty match after the line break is past the end of the text.
         let end = base.len();
-        let (mut next, mut edits) = base.insert(end, "\n").replace_matching_edits(re, rep, |m| m.start <= end && keep(m));
+        let mut padded = base.clone();
+        padded.insert(end, "\n");
+        let (mut next, mut edits) = padded.replace_matching_edits(re, rep, |m| m.start <= end && keep(m));
         // A match that reaches the end of the text took the line break; the edits are in the text left by the ones before.
         match edits.last_mut() {
             Some(e) if e.old_len > 0 && e.start + e.new_len == next.len() => e.old_len -= 1,
-            _ => next = next.delete(next.len() - 1..next.len()),
+            _ => next.delete(next.len() - 1..next.len()),
         }
         Replacement { base, next, edits }
     }

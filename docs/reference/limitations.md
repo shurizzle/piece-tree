@@ -4,7 +4,7 @@
 
 | Limit | Impact | Upgrade path |
 |---|---|---|
-| In-place edits need an unshared version | `Text::insert_mut` / `delete_mut` and `Document` inside a group update nodes in place (typing 13 ns per key, paste 330 ns, backspace 20 ns); when each edit must stay a version (`Document` without a group, or a clone per edit) the path is copied: 50-60 ns per key, ~610 ns per paste | Nothing to do: a kept version needs its own path. Ranges that span pieces, and whole-piece deletes, are always persistent (`split` + `join2`) |
+| In-place edits need an unshared version | `Text::insert` / `delete` and `Document` inside a group update nodes in place (typing 13 ns per key, paste 330 ns, backspace 20 ns); when each edit must stay a version (`Document` without a group, or a clone per edit) the path is copied: 50-60 ns per key, ~610 ns per paste | Nothing to do: a kept version needs its own path. |
 | Pieces still multiply under scattered edits | Extension only helps contiguous typing; random edits still add pieces (~3000 after 2000 random edits) until `Text::compact`/`Document::compact` runs (the editor does it on idle past `compactat` pieces) | Compaction is explicit: the library never compacts on its own |
 | Chunks stay alive while referenced | A chunk whose text is mostly deleted is kept whole by the remaining pieces, and by every version in the undo history, also after `compact` | `Document::drop_history_before` frees what only older versions use |
 | `memory_bytes` is approximate | Counts chunk buffers at capacity and nodes, not allocator overhead or `Arc` headers; shared structure is counted in every version | Good enough for `:stats`; exact accounting would need allocator hooks |

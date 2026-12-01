@@ -285,7 +285,10 @@ impl Confirm {
         if self.next > text.len() {
             return None;
         }
-        let hay = if self.virt { text.insert(text.len(), "\n") } else { text.clone() };
+        let mut hay = text.clone();
+        if self.virt {
+            hay.insert(text.len(), "\n");
+        }
         let (m, rep) = hay.replacement_at(&self.search.re, self.next, &self.rep).filter(|(m, _)| m.start <= self.end)?;
         Some((m.start..m.end.min(text.len()), rep, m.end > text.len()))
     }
@@ -4351,7 +4354,10 @@ impl Editor {
         let (start, end) = (text.line_to_offset(first), self.line_end_offset(last));
         // The last line has a line break the text does not hold: a `\n` in the pattern can match it.
         let virt = pat.contains("\\n");
-        let hay = if virt { text.insert(text.len(), "\n") } else { text.clone() };
+        let mut hay = text.clone();
+        if virt {
+            hay.insert(text.len(), "\n");
+        }
         if s.confirm && !s.count {
             self.set_last_search(Some(search.clone()));
             self.hl = true;

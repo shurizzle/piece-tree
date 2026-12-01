@@ -422,6 +422,30 @@ Reads and the batch row did not move (`line()` 0.96-1.06x, batch 1k 0.98-1.03x).
 
 The estimate below projected paste ~385 / ~275 ns and random edits ~330 / ~275 ns (system / mimalloc), backspace -25%: the system allocator did better than projected (330 and 316), mimalloc about 13% worse (316 and 304), backspace much better (it never allocates: a suffix trim only shrinks a piece).
 
+## One edit API: `insert` / `delete` in place (D21)
+
+`Text::delete` (the former `delete_mut`) now handles ranges that span pieces or equal one inside `tree::delete_mut`, without the persistent fallback. A/B against a standalone copy of HEAD (before D21) built the same way, harness examples `edits_mut` (in-place API, no version kept) and `edits_shared` (every version kept: `kept.push(t.clone())` then the in-place call, and the persistent API with the old version pushed; 500 deletes of 20 lines after 200 pastes for `wide-delete`), alternating runs, min ns per operation, 15 rounds (final code; the table is the last run):
+
+| Row | system: HEAD | system: now | mimalloc: HEAD | mimalloc: now |
+|---|---|---|---|---|
+| `wide-delete`, clone + in place | 759.1 | 700.2 (-7.8%) | 603.8 | 574.0 (-4.9%) |
+| paste, clone + in place | 677.6 | 648.3 (-4.3%) | 537.1 | 509.2 (-5.2%) |
+| edits, clone + in place | 678.3 | 654.2 (-3.6%) | 526.7 | 511.4 (-2.9%) |
+| typing, clone + in place (10k keys, every version kept) | 77.5 | 78.3 (+1.0%) | 66.3 | 61.3 (-7.5%) |
+| paste, no version kept | 339.6 | 340.9 (+0.4%) | 328.5 | 327.3 (-0.4%) |
+| random edits, no version kept | 326.0 | 326.7 (+0.2%) | 305.1 | 303.3 (-0.6%) |
+| backspace, no version kept | 19.9 | 19.4 (-2.5%) | 19.9 | 19.3 (-3.0%) |
+| typing, no version kept | 12.4 | 12.8 (+3.2%) | 12.4 | 12.8 (+3.2%) |
+| `line()` | 3.8 | 3.7 | 3.9 | 3.7 |
+
+Kept: clone + in place on shared nodes is faster than HEAD's own in place call (3-8%: the path of a delete that spans pieces is no longer cloned and then redone, and the typing fallback no longer normalizes twice). Against HEAD's **persistent** API, which D21 removes (every version kept, min of 12 rounds, system / mimalloc): paste 683.3 -> 646.5 / 549.3 -> 509.2 (-5.4% / -7.3%), edits 650.5 -> 652.0 / 520.1 -> 510.8 (+0.2% / -1.8%), `wide-delete` 718.0 -> 700.2 / 595.3 -> 569.7 (-2.5% / -4.3%), **typing 76.2 -> 78.0 / 58.1 -> 61.3 (+2.4% / +5.5%)**: a version per key costs the `clone()`, the refused `get_mut` at the root and the copying `extend_at`, 1.8-3.2 ns per key on top of the 60-80 ns. That row is the price of one API; not recovered.
+
+Rejected: a `fix_mut` that checked `abs_diff > 2` for `join` and then called `rebalance_mut`, which reads the heights again. Backspace went from 19.9 to 20.6 ns (+3.5%, 20 alternating rounds, 19.9-20.9 against 20.5-21.5, both allocators): the extra read costs on every level of a 20 ns operation. Kept: one `match` on the height difference (0 or 1: nothing; 2: `rebalance_mut`; more: `join`), `#[inline(always)]`: 19.4 ns, 20 rounds.
+
+Typing without a kept version is 0.4 ns (3.2%) slower, in both allocators. The typing path (`tree::extend_in_place`) is unchanged; what changed in `Text::insert` is the arm for a shared path, which used the persistent `insert_small` and now is `extend_shared`. Tried to get it back: the arm out of line (`#[inline(never)]`, 12.8), the same with `#[cold]` (12.8), `insert_small` restored as it was (12.6, 15 rounds): none returns to 12.4, so it is taken as code placement of two binaries (the same size as the placement effects recorded above, 4-10%). Not fixed, left on record.
+
+Cross-library run (`tools/run.sh`, 3 runs per corpus and allocator, Apple M1 Pro; the harness adapter now calls `insert` / `delete`, and "clone per key" is `clone()` + `insert`), synthetic corpus, piece-tree before -> after, with the best other library of the same run: typing 12.3 -> 13.1 (system; ropey 2 beta 47.3 -> 49.0, 3.74x ahead), 12.8 -> 13.0 (mimalloc); clone per key 63.3 -> 68.3 (+8%; ropey 2 beta 501 -> 476) and 50.1 -> 46.6 (-7%) mimalloc; backspace 19.5 -> 19.9 and 19.5 -> 19.6; paste 331 -> 352 (system) and 324 -> 330 (mimalloc); random edits 309 -> 318. The three other libraries also moved +2-5% between the two runs (the machine, not the code), so read the "lead" column (system): paste 1.99x -> 2.01x, random edits 1.86x -> 1.91x, typing 3.85x -> 3.74x, backspace 3.80x -> 3.84x, clone per key 7.92x -> 6.96x. The Linux x86_64 table (`comparison-tables-linux.md`) was **not re-run**.
+
 ## Estimate for in-place insert and delete (throwaway prototype)
 
 Question: D19 made typing 4x cheaper by editing the nodes of an unshared version in place. Does the same apply to the remaining edit rows (paste, random edits, backspace), where ropey 2 beta is still ahead with the system allocator (1.04x on paste, 1.10-1.18x on random edits)? Prototype in the same crate as the W1 estimate (`piece-tree-bench/w1proto`, `w1proto inplace`, outside the workspace): the AVL of `tree.rs` against the same AVL edited with `Arc::make_mut` along the path (a node with one owner is changed in place, a shared one is cloned, so a partly shared version needs no separate path), with rotations done in place and the cached `height`/`len`/`lf` fixed on the way back. Operations: insert of a piece in the middle of another (`insert_at` against `insert_mut`), delete of 40 bytes inside one piece (`delete_in` against `delete_mut`; deleting a whole piece or a range that spans pieces falls back to the persistent code), and deleting the last byte of a piece (backspace). The in-place trees were checked against the persistent ones for 4000 random inserts and deletes on trees of 0, 40 and 3000 pieces: same pieces in the same order, AVL balance and totals valid at every step, and versions kept before the edits unchanged. Same `Piece` and `Arc` as the library, min of 3 runs of 30 rounds of 512 ops, ns per op, persistent -> in place:

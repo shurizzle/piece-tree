@@ -1,5 +1,5 @@
 use super::*;
-use crate::test_util::Rng;
+use crate::test_util::{Rng, TextExt};
 use crate::{Document, chunk::MAX_ADD_BYTES};
 
 /// `s` split into pieces of random lengths (inserting at the front never extends a piece).
@@ -10,7 +10,7 @@ fn pieced(s: &str, rng: &mut Rng) -> Text {
         let next = bounds.iter().copied().find(|&b| b > *cuts.last().unwrap() + rng.below(6)).unwrap_or(s.len());
         cuts.push(next);
     }
-    cuts.windows(2).rev().fold(Text::new(), |t, w| t.insert(0, &s[w[0]..w[1]]))
+    cuts.windows(2).rev().fold(Text::new(), |t, w| t.ins(0, &s[w[0]..w[1]]))
 }
 
 /// Texts to search: empty, one piece, many pieces, and random edits on top.
@@ -218,7 +218,7 @@ fn replace_all_with_a_large_replacement() {
 #[test]
 fn replace_all_keeps_typing_extensible() {
     let (out, _) = Text::from("ab").replace_all(&Regex::new("b").unwrap(), "c");
-    let t = out.insert(out.len(), "d");
+    let t = out.ins(out.len(), "d");
     assert_eq!((t.to_string().as_str(), t.chunks().last()), ("acd", Some("cd")));
 }
 
@@ -239,7 +239,7 @@ fn document_replace_all_is_one_undo_step() {
 fn literal_alternation_across_piece_boundaries() {
     // Unpatched regex-cursor 0.1.5 skips the middle match here: its literal
     // search restarted from the chunk left by the previous search.
-    let t = Text::from("é").insert(0, "é").insert(0, "é");
+    let t = Text::from("é").ins(0, "é").ins(0, "é");
     assert_eq!(t.chunks().count(), 3);
     let re = Regex::new("é|🦀").unwrap();
     assert_eq!(t.find_iter(&re).collect::<Vec<_>>(), [0..2, 2..4, 4..6]);

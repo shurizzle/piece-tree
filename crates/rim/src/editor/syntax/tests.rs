@@ -840,14 +840,14 @@ fn reader_returns_bytes_from_any_offset_and_they_stay_valid() {
 fn reader_bytes_survive_typing_into_the_shared_chunk() {
     let base = Text::from("fn main() {}\n");
     let mut typed = base.clone();
-    typed.insert_mut(typed.len(), "// ");
+    typed.insert(typed.len(), "// ");
     let snapshot = typed.clone();
     let mut reader = Reader::new(&snapshot);
     let held: Vec<&[u8]> = (0..snapshot.len()).map(|b| reader.read(b)).collect();
     let before: Vec<Vec<u8>> = held.iter().map(|s| s.to_vec()).collect();
     // The same chunk grows (in place while the path is unique, else by a new piece) and the old bytes do not move.
     for word in ["typed", " ", "after", " ", "the", " ", "snapshot", "\n"] {
-        typed.insert_mut(typed.len(), word);
+        typed.insert(typed.len(), word);
     }
     for (held, before) in held.iter().zip(&before) {
         assert_eq!(*held, before.as_slice());

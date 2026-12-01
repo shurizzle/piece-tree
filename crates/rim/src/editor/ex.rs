@@ -2556,7 +2556,9 @@ impl Editor {
         let (a, b) = self.range0(r, true)?;
         let text = self.buf.doc.text();
         // The lines of the range without their last break: `write_atomic` ends the file with one.
-        let part = text.delete(text.line_end(b)..text.len()).delete(0..text.line_to_offset(a));
+        let mut part = text.clone();
+        part.delete(text.line_end(b)..text.len());
+        part.delete(0..text.line_to_offset(a));
         let eol = self.buf.doc.eol();
         let o = &self.buf.opts;
         // The last line of the buffer keeps its break on `'endofline'` alone (`bufwrite.c`).

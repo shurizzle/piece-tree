@@ -1,7 +1,7 @@
 use std::{collections::HashSet, thread};
 
 use super::*;
-use crate::test_util::Rng;
+use crate::test_util::{Rng, TextExt};
 
 /// Compares every query of `t` against the model string `m`.
 /// `full` checks every line; otherwise a random sample.
@@ -80,7 +80,7 @@ fn differential(seed: u64, steps: usize, cap: usize, delete_pct: usize) {
                 2 => rng.boundary(&m)..m.len(),
                 _ => rng.range(&m),
             };
-            t = t.delete(r.clone());
+            t.delete(r.clone());
             m.replace_range(r, "");
         } else {
             let off = match rng.below(10) {
@@ -89,7 +89,7 @@ fn differential(seed: u64, steps: usize, cap: usize, delete_pct: usize) {
                 _ => rng.boundary(&m),
             };
             let s = rng.text(6);
-            t = t.insert(off, &s);
+            t.insert(off, &s);
             m.insert_str(off, &s);
         }
         assert_same(&t, &m, &mut rng, m.len() < 512 || step % 64 == 0);
@@ -146,14 +146,14 @@ fn empty_text() {
 #[test]
 fn empty_inputs_return_same_version() {
     let t = Text::from("abc");
-    assert!(t.insert(1, "").ptr_eq(&t));
-    assert!(t.delete(2..2).ptr_eq(&t));
+    assert!(t.ins(1, "").ptr_eq(&t));
+    assert!(t.del(2..2).ptr_eq(&t));
     assert!(Text::from("").is_empty());
 }
 
 #[test]
 fn delete_everything_gives_empty_text() {
-    let t = Text::from("a\nb").insert(3, "\nc").delete(0..5);
+    let t = Text::from("a\nb").ins(3, "\nc").del(0..5);
     assert!(t.is_empty());
     assert!(t.ptr_eq(&Text::new()));
 }
@@ -173,9 +173,9 @@ fn normalizes_inserted_line_endings() {
     let t = Text::from("a\r\nb\rc");
     assert_eq!(t.to_string(), "a\nb\nc");
     assert_eq!(t.line_count(), 3);
-    let t = t.insert(1, "\r\r\n");
+    let t = t.ins(1, "\r\r\n");
     assert_eq!(t.to_string(), "a\n\n\nb\nc");
-    assert_eq!(t.insert(0, "\r").len(), t.len() + 1);
+    assert_eq!(t.ins(0, "\r").len(), t.len() + 1);
 }
 
 #[test]
@@ -203,14 +203,14 @@ fn offset_to_line_around_newlines() {
 fn queries_across_many_pieces() {
     // One piece per char: inserting at the front never extends a piece.
     let s = "ab\n\ncé\n🦀d\n";
-    let t = s.chars().rev().fold(Text::new(), |t, c| t.insert(0, c.encode_utf8(&mut [0; 4])));
+    let t = s.chars().rev().fold(Text::new(), |t, c| t.ins(0, c.encode_utf8(&mut [0; 4])));
     assert_eq!(t.chunks().count(), s.chars().count());
     assert_same(&t, s, &mut Rng(3), true);
 }
 
 #[test]
 fn slice_borrows_within_a_piece_and_owns_across() {
-    let t = Text::from(" world").insert(0, "hello");
+    let t = Text::from(" world").ins(0, "hello");
     assert_eq!(t.chunks().count(), 2);
     assert!(matches!(t.slice(1..4), Cow::Borrowed("ell")));
     assert!(matches!(t.slice(6..11), Cow::Borrowed("world")));
@@ -221,7 +221,7 @@ fn slice_borrows_within_a_piece_and_owns_across() {
 
 #[test]
 fn chunks_are_in_order() {
-    let t = Text::from("dddd").insert(0, "ccc").insert(0, "bb").insert(0, "a");
+    let t = Text::from("dddd").ins(0, "ccc").ins(0, "bb").ins(0, "a");
     assert_eq!(t.chunks().collect::<Vec<_>>(), ["a", "bb", "ccc", "dddd"]);
 }
 
@@ -246,7 +246,7 @@ fn chunks_in_and_lines_in_match_the_model() {
 
 #[test]
 fn lines_in_borrows_unless_a_line_spans_pieces() {
-    let t = Text::from("ld\nxy").insert(0, "hello wor").insert(0, "ab\n");
+    let t = Text::from("ld\nxy").ins(0, "hello wor").ins(0, "ab\n");
     assert_eq!(t.to_string(), "ab\nhello world\nxy");
     let lines: Vec<_> = t.lines_in(0..t.len()).collect();
     assert!(matches!(lines[..], [Cow::Borrowed("ab"), Cow::Owned(ref s), Cow::Borrowed("xy")] if s == "hello world"));
@@ -286,9 +286,9 @@ fn lines_in_start_inside_char_panics() {
 #[test]
 fn multibyte_boundaries_are_accepted() {
     let t = Text::from("é🦀ß");
-    let t = t.insert(2, "|").insert(7, "|").insert(t.len() + 2, "|");
+    let t = t.ins(2, "|").ins(7, "|").ins(t.len() + 2, "|");
     assert_eq!(t.to_string(), "é|🦀|ß|");
-    assert_eq!(t.delete(2..3).delete(6..7).to_string(), "é🦀ß|");
+    assert_eq!(t.del(2..3).del(6..7).to_string(), "é🦀ß|");
 }
 
 #[test]
@@ -301,14 +301,14 @@ fn large_text() {
     assert_same(&t, &m, &mut rng, false);
     for _ in 0..200 {
         let off = rng.boundary(&m);
-        t = t.insert(off, "new\n");
+        t.insert(off, "new\n");
         m.insert_str(off, "new\n");
         let start = rng.boundary(&m);
         let mut end = (start + rng.below(50)).min(m.len());
         while !m.is_char_boundary(end) {
             end -= 1;
         }
-        t = t.delete(start..end);
+        t.delete(start..end);
         m.replace_range(start..end, "");
     }
     assert_same(&t, &m, &mut rng, false);
@@ -325,11 +325,11 @@ fn node_ptrs(t: &Tree, out: &mut HashSet<*const Node>) {
 #[test]
 #[cfg_attr(miri, ignore = "slow under Miri; same unsafe paths as the small tests")]
 fn edits_copy_only_a_path() {
-    let base = (0..4096).fold(Text::new(), |t, i| t.insert(0, if i % 7 == 0 { "\n" } else { "x" }));
+    let base = (0..4096).fold(Text::new(), |t, i| t.ins(0, if i % 7 == 0 { "\n" } else { "x" }));
     let (h, ..) = tree::check(&base.root);
     let mut old = HashSet::new();
     node_ptrs(&base.root, &mut old);
-    for edited in [base.insert(2048, "y"), base.delete(100..3000), base.insert(0, "z"), base.delete(4000..4096)] {
+    for edited in [base.ins(2048, "y"), base.del(100..3000), base.ins(0, "z"), base.del(4000..4096)] {
         let mut new = HashSet::new();
         node_ptrs(&edited.root, &mut new);
         let fresh = new.difference(&old).count();
@@ -342,7 +342,7 @@ fn snapshots_are_shareable_across_threads() {
     let t = Text::from("shared\nsnapshot");
     let snapshot = t.clone();
     let reader = thread::spawn(move || (snapshot.line(1).into_owned(), snapshot.len()));
-    let t = t.delete(0..7);
+    let t = t.del(0..7);
     assert_eq!(reader.join().unwrap(), ("snapshot".to_string(), 15));
     assert_eq!(t.to_string(), "snapshot");
 }
@@ -356,7 +356,7 @@ const SAVE_ROUNDS: usize = 5;
 /// in place, appending to the same add chunk past the clone's published end.
 #[test]
 fn snapshot_written_on_a_thread_while_editing_in_place() {
-    let mut t = Text::from("a\n").insert(2, "typed");
+    let mut t = Text::from("a\n").ins(2, "typed");
     let expect = "a\r\ntyped";
     let snapshot = t.clone();
     let writer = thread::spawn(move || {
@@ -370,10 +370,10 @@ fn snapshot_written_on_a_thread_while_editing_in_place() {
     });
     let mut m = t.to_string();
     for i in 0..SAVE_ROUNDS {
-        t.insert_mut(t.len(), "x\n");
+        t.insert(t.len(), "x\n");
         m.push_str("x\n");
         if i % 3 == 0 {
-            t.delete_mut(0..1);
+            t.delete(0..1);
             m.remove(0);
         }
     }
@@ -394,38 +394,38 @@ fn is_send_sync() {
 #[test]
 #[should_panic(expected = "char boundary")]
 fn insert_inside_char_panics() {
-    Text::from("é").insert(1, "x");
+    Text::from("é").ins(1, "x");
 }
 
 #[test]
 #[should_panic(expected = "out of bounds")]
 fn insert_out_of_bounds_panics() {
-    Text::from("ab").insert(3, "x");
+    Text::from("ab").ins(3, "x");
 }
 
 #[test]
 #[should_panic(expected = "invalid range")]
 fn delete_reversed_range_panics() {
     #[allow(clippy::reversed_empty_ranges)]
-    Text::from("abc").delete(2..1);
+    Text::from("abc").del(2..1);
 }
 
 #[test]
 #[should_panic(expected = "out of bounds")]
 fn delete_out_of_bounds_panics() {
-    Text::from("abc").delete(1..4);
+    Text::from("abc").del(1..4);
 }
 
 #[test]
 #[should_panic(expected = "char boundary")]
 fn delete_start_inside_char_panics() {
-    Text::from("aé").delete(2..3);
+    Text::from("aé").del(2..3);
 }
 
 #[test]
 #[should_panic(expected = "char boundary")]
 fn delete_end_inside_char_panics() {
-    Text::from("éa").delete(0..1);
+    Text::from("éa").del(0..1);
 }
 
 #[test]
@@ -469,7 +469,7 @@ fn slice_inside_char_panics() {
 fn typing_extends_one_piece() {
     let mut t = Text::from("start\n");
     for c in "hello\nworld".chars() {
-        t = t.insert(t.len(), c.encode_utf8(&mut [0; 4]));
+        t.insert(t.len(), c.encode_utf8(&mut [0; 4]));
     }
     assert_eq!(t.chunks().count(), 1);
     assert_same(&t, "start\nhello\nworld", &mut Rng(5), true);
@@ -479,7 +479,7 @@ fn typing_extends_one_piece() {
 fn typing_in_the_middle_extends_the_typed_piece() {
     let mut t = Text::from("ab");
     for (i, c) in ["x", "y", "\n", "z"].into_iter().enumerate() {
-        t = t.insert(1 + i, c);
+        t.insert(1 + i, c);
     }
     assert_eq!(t.chunks().collect::<Vec<_>>(), ["a", "xy\nz", "b"]);
 }
@@ -487,10 +487,10 @@ fn typing_in_the_middle_extends_the_typed_piece() {
 #[test]
 fn diverging_versions_do_not_extend_each_other() {
     let base = Text::from("ab");
-    let a = base.insert(2, "A");
+    let a = base.ins(2, "A");
     // `base`'s piece no longer ends at the chunk's published end.
-    let b = base.insert(2, "B");
-    let a2 = a.insert(3, "A");
+    let b = base.ins(2, "B");
+    let a2 = a.ins(3, "A");
     assert_eq!((base.to_string(), a2.to_string(), b.to_string()), ("ab".into(), "abAA".into(), "abB".into()));
     assert_eq!(b.chunks().count(), 2);
     assert_eq!(a2.chunks().count(), 2, "`a` extended into a new region, not over `B`");
@@ -503,7 +503,7 @@ fn typing_continues_in_a_new_chunk_when_full() {
     let mut m = String::new();
     for i in 0..2000 {
         let s = if i % 9 == 0 { "\n" } else { "abc" };
-        t = t.insert(t.len(), s);
+        t.insert(t.len(), s);
         m.push_str(s);
     }
     assert!(t.chunks().count() > 1, "several chunks filled");
@@ -515,9 +515,9 @@ fn typing_continues_in_a_new_chunk_when_full() {
 fn large_insert_gets_its_own_chunk_and_keeps_the_add_chunk() {
     // Just above `MAX_ADD_BYTES`, so it gets its own exact chunk.
     let big = "line\n".repeat(MAX_ADD_BYTES / 5 + 1);
-    let t = Text::from("ab").insert(1, &big);
+    let t = Text::from("ab").ins(1, &big);
     assert_eq!(t.chunks().count(), 3);
-    let t = t.insert(t.len(), "c");
+    let t = t.ins(t.len(), "c");
     assert_eq!(t.chunks().last(), Some("bc"), "typing after `b` still extends its piece");
 }
 
@@ -525,9 +525,9 @@ fn large_insert_gets_its_own_chunk_and_keeps_the_add_chunk() {
 fn large_insert_with_cr_takes_over_the_normalized_copy() {
     let big = "line\r\n".repeat(MAX_ADD_BYTES / 5 + 1);
     let want = format!("a{}b", "line\n".repeat(MAX_ADD_BYTES / 5 + 1));
-    let t = Text::from("ab").insert(1, &big);
+    let t = Text::from("ab").ins(1, &big);
     let mut m = Text::from("ab");
-    m.insert_mut(1, &big);
+    m.insert(1, &big);
     for t in [t, m] {
         assert_eq!(t.to_string(), want);
         assert_eq!(t.line_count(), MAX_ADD_BYTES / 5 + 2);
@@ -537,9 +537,9 @@ fn large_insert_with_cr_takes_over_the_normalized_copy() {
 
 #[test]
 fn delete_keeps_extending_the_typed_piece() {
-    let t = Text::from("abc").delete(2..3).insert(2, "X");
+    let t = Text::from("abc").del(2..3).ins(2, "X");
     assert_eq!(t.chunks().collect::<Vec<_>>(), ["ab", "X"], "\"c\" was published after \"ab\"");
-    let t = Text::from("abc").insert(3, "d").delete(3..4).insert(3, "e");
+    let t = Text::from("abc").ins(3, "d").del(3..4).ins(3, "e");
     assert_eq!(t.to_string(), "abce");
 }
 
@@ -554,7 +554,7 @@ fn concurrent_edits_on_shared_versions() {
                 for i in 0..if cfg!(miri) { 5 } else { 300 } {
                     let s = format!("{w}:{i}\n");
                     let off = if i % 3 == 0 { 0 } else { t.len() };
-                    t = t.insert(off, &s);
+                    t.insert(off, &s);
                     m.insert_str(off, &s);
                 }
                 (t, m)
@@ -571,16 +571,16 @@ fn concurrent_edits_on_shared_versions() {
 #[test]
 fn line_fast_and_fallback_paths() {
     // Pieces: "ab\ncd" | "ef\ngh\n" | "ij"
-    let t = Text::from("ij").insert(0, "ef\ngh\n").insert(0, "ab\ncd");
+    let t = Text::from("ij").ins(0, "ef\ngh\n").ins(0, "ab\ncd");
     assert_eq!(t.chunks().count(), 3);
     assert!(matches!(t.line(0), Cow::Borrowed("ab")), "line 0 inside the first piece");
     assert!(matches!(t.line(1), Cow::Owned(ref s) if s == "cdef"), "spans two pieces");
     assert!(matches!(t.line(2), Cow::Borrowed("gh")), "inside the middle piece");
     assert!(matches!(t.line(3), Cow::Borrowed("ij")), "last line, last piece");
     // Line 0 spanning pieces, and a last line spanning pieces.
-    let t = Text::from("b\nd").insert(0, "a");
+    let t = Text::from("b\nd").ins(0, "a");
     assert!(matches!(t.line(0), Cow::Owned(ref s) if s == "ab"));
-    let t = Text::from("x").insert(0, "a\nb");
+    let t = Text::from("x").ins(0, "a\nb");
     assert!(matches!(t.line(1), Cow::Owned(ref s) if s == "bx"));
     // Text ending with `\n`: the last line is empty and starts past the piece.
     let t = Text::from("a\n");
@@ -596,7 +596,7 @@ fn from_string_takes_over_large_texts() {
     assert_eq!(t.chunks().count(), 1);
     assert_eq!(t.chunks().next().unwrap().as_ptr(), ptr, "no copy");
     assert_same(&t, &expected, &mut Rng(4), false);
-    let t = t.insert(3, "x");
+    let t = t.ins(3, "x");
     assert_eq!(t.line(0), "linxe ✓");
 }
 
@@ -631,12 +631,12 @@ fn char_metrics_on_long_pieces() {
     for _ in 0..40 {
         let off = rng.boundary(&m);
         let s = rng.text(3);
-        t = t.insert(off, &s);
+        t.insert(off, &s);
         m.insert_str(off, &s);
         let r = rng.range(&m);
         let r = r.start..r.start + (r.end - r.start).min(64);
         let r = r.start..(r.start..=r.end).rev().find(|&e| m.is_char_boundary(e)).unwrap();
-        t = t.delete(r.clone());
+        t.delete(r.clone());
         m.replace_range(r, "");
         assert_same(&t, &m, &mut rng, false);
     }
@@ -670,7 +670,9 @@ fn char_metrics_panics() {
 fn line_conversions_across_pieces() {
     let mut t = Text::from("aé日\nxyz");
     // "é" 2 bytes, "日" 3 bytes: pieces split mid-line at every kind of boundary.
-    t = t.insert(1, "1").insert(4, "2🦀").insert(0, "<");
+    t.insert(1, "1");
+    t.insert(4, "2🦀");
+    t.insert(0, "<");
     let line: String = t.line(0).into_owned();
     assert_eq!(line, "<a1é2🦀日");
     assert!(t.line_count() == 2 && t.chunks().count() > 3);
@@ -699,7 +701,7 @@ fn line_conversions_across_pieces() {
 #[test]
 fn char_boundaries() {
     let mut t = Text::from("aé");
-    t = t.insert(3, "🦀x");
+    t.insert(3, "🦀x");
     let m = "aé🦀x";
     for off in 0..=m.len() + 2 {
         assert_eq!(t.is_char_boundary(off), m.is_char_boundary(off), "{off}");
@@ -753,14 +755,14 @@ fn fragmented(rng: &mut Rng, steps: usize) -> (Text, String) {
     for _ in 0..steps {
         let off = rng.boundary(&m);
         let s = rng.text(3);
-        t = t.insert(off, &s);
+        t.insert(off, &s);
         m.insert_str(off, &s);
         // Short deletes only: long ones would keep the text (and the piece count) small.
         let a = rng.boundary(&m);
         if rng.below(4) == 0
             && let Some(c) = m[a..].chars().next()
         {
-            t = t.delete(a..a + c.len_utf8());
+            t.delete(a..a + c.len_utf8());
             m.replace_range(a..a + c.len_utf8(), "");
         }
     }
@@ -825,7 +827,7 @@ fn char_to_offset_matches_the_model() {
     let mut t = Text::from(m.as_str());
     for (at, ins) in [(4, "XY日"), (7, "é🦀"), (1, "z"), (9, "")] {
         let off = t.floor_char_boundary(m.len() * at / 10);
-        t = t.insert(off, ins);
+        t.insert(off, ins);
         m.insert_str(off, ins);
     }
     assert!(t.chunks().count() >= 6);
@@ -855,7 +857,7 @@ fn insert_mut_matches_insert() {
             // Mostly typing at the cursor (extends the piece in place), sometimes elsewhere.
             let off = if rng.below(4) == 0 { rng.boundary(&m) } else { cursor };
             let s = if rng.below(160) == 0 { &big } else { &texts[rng.below(texts.len())] };
-            t.insert_mut(off, s);
+            t.insert(off, s);
             let norm = s.replace("\r\n", "\n").replace('\r', "\n");
             m.insert_str(off, &norm);
             cursor = off + norm.len();
@@ -874,15 +876,15 @@ fn insert_mut_matches_insert() {
 fn insert_mut_edge_cases() {
     let mut t = Text::from("abc");
     let before = t.clone();
-    t.insert_mut(1, "");
+    t.insert(1, "");
     assert!(t.ptr_eq(&before), "nothing to insert: same version");
     let mut empty = Text::new();
-    empty.insert_mut(0, "x");
-    empty.insert_mut(1, "y");
+    empty.insert(0, "x");
+    empty.insert(1, "y");
     assert_eq!(empty.to_string(), "xy");
     // The clone `before` keeps the old version while `t` grows.
-    t.insert_mut(3, "d");
-    t.insert_mut(4, "e");
+    t.insert(3, "d");
+    t.insert(4, "e");
     assert_eq!((t.to_string().as_str(), before.to_string().as_str()), ("abcde", "abc"));
 }
 
@@ -902,12 +904,12 @@ fn edits_in_place_match_the_model() {
                 let a = rng.boundary(&m);
                 let n = [0, 1, 2, 5, 40][rng.below(5)];
                 let b = m[a..].char_indices().map(|(i, _)| a + i).chain([m.len()]).nth(n).unwrap_or(m.len());
-                t.delete_mut(a..b);
+                t.delete(a..b);
                 m.replace_range(a..b, "");
             } else {
                 let off = rng.boundary(&m);
                 let s = &texts[rng.below(texts.len())];
-                t.insert_mut(off, s);
+                t.insert(off, s);
                 m.insert_str(off, &s.replace("\r\n", "\n").replace('\r', "\n"));
             }
             if step % 8 == 0 {
@@ -925,38 +927,38 @@ fn edits_in_place_match_the_model() {
 fn delete_mut_edge_cases() {
     let mut t = Text::from("héllo wörld");
     let before = t.clone();
-    t.delete_mut(3..3);
+    t.delete(3..3);
     assert!(t.ptr_eq(&before), "empty range: same version");
-    t.delete_mut(0..1);
-    t.delete_mut(0..t.len());
+    t.delete(0..1);
+    t.delete(0..t.len());
     assert_eq!((t.to_string().as_str(), before.to_string().as_str()), ("", "héllo wörld"));
-    t.delete_mut(0..0);
+    t.delete(0..0);
     assert!(t.is_empty());
 }
 
 #[test]
 #[should_panic(expected = "out of bounds")]
 fn delete_mut_rejects_out_of_bounds() {
-    Text::from("ab").delete_mut(1..3);
+    Text::from("ab").delete(1..3);
 }
 
 #[test]
 #[should_panic(expected = "invalid range")]
 fn delete_mut_rejects_reversed_ranges() {
     #[allow(clippy::reversed_empty_ranges)]
-    Text::from("abc").delete_mut(2..1);
+    Text::from("abc").delete(2..1);
 }
 
 #[test]
 #[should_panic(expected = "char boundary")]
 fn delete_mut_rejects_cutting_a_char() {
-    Text::from("aé").delete_mut(0..2);
+    Text::from("aé").delete(0..2);
 }
 
 #[test]
 #[should_panic(expected = "out of bounds")]
 fn insert_mut_rejects_out_of_bounds() {
-    Text::from("ab").insert_mut(3, "x");
+    Text::from("ab").insert(3, "x");
 }
 
 #[test]
@@ -1077,7 +1079,7 @@ fn piece_count_bounds_hold_on_every_shape() {
     let mut rng = Rng(21);
     let mut t = Text::new();
     for step in 0..400 {
-        t = t.insert(rng.boundary(&t.to_string()), "x\ny");
+        t.insert(rng.boundary(&t.to_string()), "x\ny");
         if step % 7 == 0 {
             let (n, h) = (t.chunks().count(), tree::height(t.root()));
             assert!(tree::min_pieces(t.root()) <= n && n <= tree::max_pieces(t.root()), "{n} pieces, height {h}");
@@ -1105,11 +1107,11 @@ fn compact_differential() {
         let off = rng.boundary(&m);
         if rng.below(3) == 0 && !m.is_empty() {
             let r = rng.range(&m);
-            t = t.delete(r.clone());
+            t.delete(r.clone());
             m.replace_range(r, "");
         } else {
             let s = rng.text(4);
-            t = t.insert(off, &s);
+            t.insert(off, &s);
             m.insert_str(off, &s);
         }
         if step % 20 == 19 {
@@ -1130,7 +1132,7 @@ fn compact_differential() {
 fn compact_merges_runs_up_to_max() {
     let mut t = Text::from("0123456789");
     for off in [8, 6, 4, 2] {
-        t = t.insert(off, "x");
+        t.insert(off, "x");
     }
     assert_eq!(t.piece_count(), 9);
     // Nothing merges: same version.
@@ -1145,12 +1147,12 @@ fn compact_merges_runs_up_to_max() {
     // Merged runs live in owned chunks sized to the run.
     assert!(one.memory_bytes() >= 14);
     // Longer pieces than `max` stay as they are, shared.
-    let big = Text::from("a".repeat(100).as_str()).insert(50, "b").insert(0, "c");
+    let big = Text::from("a".repeat(100).as_str()).ins(50, "b").ins(0, "c");
     assert_eq!(big.compact(10).chunks().map(str::len).collect::<Vec<_>>(), [1, 50, 1, 50]);
     assert!(big.compact(10).ptr_eq(&big));
     assert_eq!(big.compact(60).chunks().map(str::len).collect::<Vec<_>>(), [52, 50]);
     // The add chunk survives: typing goes on after compacting.
-    let typed = one.insert(one.len(), "!");
+    let typed = one.ins(one.len(), "!");
     assert_eq!(typed.to_string(), "01x23x45x67x89!");
 }
 
@@ -1162,15 +1164,15 @@ fn piece_chunk_and_memory_counts() {
     assert_eq!((t.piece_count(), t.chunk_count()), (1, 1));
     assert!(t.memory_bytes() >= 11 + 4);
     // A small load leaves room in its chunk, so the insert lands there: one chunk, three pieces.
-    let e = t.insert(5, "!!");
+    let e = t.ins(5, "!!");
     assert_eq!((e.piece_count(), e.chunk_count()), (3, 1));
     assert!(e.memory_bytes() > t.memory_bytes());
     // A large load is sealed: inserts open an add chunk, still counted once deleted.
     let big = Text::from("a".repeat(crate::chunk::MAX_ADD_BYTES + 1).as_str());
-    let d = big.insert(5, "!!").delete(5..7);
+    let d = big.ins(5, "!!").del(5..7);
     assert_eq!((d.piece_count(), d.chunk_count()), (2, 2));
     // A word-storage add chunk reports its whole allocation.
-    let typed = Text::new().insert(0, "x");
+    let typed = Text::new().ins(0, "x");
     assert_eq!(typed.chunk_count(), 1);
     assert!(typed.memory_bytes() >= crate::chunk::MIN_ADD_BYTES);
 }

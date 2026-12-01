@@ -370,16 +370,20 @@ mod tests {
     fn the_lines_of_edits_made_in_order_are_combined() {
         let before = Text::from("a\nb\nc\nd\ne\nf");
         // One edit: "c\n" deleted; two lines opened after "a\n" in two edits, as an undo of `2O` does.
-        let after = before.delete(4..6);
+        let mut after = before.clone();
+        after.delete(4..6);
         assert_eq!(lines_of(change_of(&[Edit { start: 4, old_len: 2, new_len: 0 }], &before, &after)), (2, 2, 1));
-        let after = before.insert(2, "x\n").insert(4, "y\n");
+        let mut after = before.clone();
+        after.insert(2, "x\n");
+        after.insert(4, "y\n");
         let edits = [Edit { start: 2, old_len: 0, new_len: 2 }, Edit { start: 4, old_len: 0, new_len: 2 }];
         assert_eq!(lines_of(change_of(&edits, &before, &after)), (1, 1, 3));
         // The same two lines taken away again.
         let edits = [Edit { start: 4, old_len: 2, new_len: 0 }, Edit { start: 2, old_len: 2, new_len: 0 }];
         assert_eq!(lines_of(change_of(&edits, &after, &before)), (1, 3, 1));
         // A change inside a line is that line; no edit or many are not known.
-        let after = before.insert(1, "zz");
+        let mut after = before.clone();
+        after.insert(1, "zz");
         assert_eq!(lines_of(change_of(&[Edit { start: 1, old_len: 0, new_len: 2 }], &before, &after)), (0, 1, 1));
         assert!(matches!(change_of(&[], &before, &before), Change::Unknown));
         assert!(matches!(change_of(&[Edit { start: 0, old_len: 0, new_len: 0 }; MAX_EDITS + 1], &before, &before), Change::Unknown));

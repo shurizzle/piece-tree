@@ -35,33 +35,33 @@ fn main() {
         match scenario.as_str() {
             "typing" => {
                 for (i, off) in (start..start + 10_000).enumerate() {
-                    t = t.insert(off, if i % 40 == 39 { "\n" } else { "x" });
+                    t.insert(off, if i % 40 == 39 { "\n" } else { "x" });
                 }
             }
             "backspace" => {
-                t = t.insert(start, &"x".repeat(10_000));
+                t.insert(start, &"x".repeat(10_000));
                 for off in (start..start + 10_000).rev() {
-                    t = t.delete(off..off + 1);
+                    t.delete(off..off + 1);
                 }
             }
             "paste" => {
                 for _ in 0..10_000 {
                     let off = t.line_to_offset(below(t.line_count() - 1)) + 4;
-                    t = t.insert(off, "paste\n");
+                    t.insert(off, "paste\n");
                 }
             }
             "edits" => {
                 for _ in 0..5_000 {
                     let off = t.line_to_offset(below(t.line_count()));
-                    t = t.insert(off, "edit\n");
+                    t.insert(off, "edit\n");
                     let line = below(t.line_count() - 1);
-                    t = t.delete(t.line_to_offset(line)..t.line_to_offset(line + 1));
+                    t.delete(t.line_to_offset(line)..t.line_to_offset(line + 1));
                 }
             }
             "read" => {
                 // Reads over a typed text; the typing itself is a small part of the run.
                 for (i, off) in (start..start + 10_000).enumerate() {
-                    t = t.insert(off, if i % 40 == 39 { "\n" } else { "x" });
+                    t.insert(off, if i % 40 == 39 { "\n" } else { "x" });
                 }
                 for _ in 0..20 {
                     black_box((0..t.line_count()).map(|i| t.line(i).len()).sum::<usize>());

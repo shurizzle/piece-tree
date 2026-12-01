@@ -510,47 +510,61 @@ pub(crate) fn insert_mut(t: &mut Tree, off: usize, p: Piece) {
     rebalance_mut(t);
 }
 
-/// [`delete_in`] in place: removes `[a, b)` (non-empty) when it lies inside one piece and is not
-/// all of it. `false`, with the text unchanged, for a range that spans pieces or equals one (the
-/// caller then uses the persistent code, which joins subtrees).
-pub(crate) fn delete_mut(t: &mut Tree, a: usize, b: usize) -> bool {
+/// Restores the balance of a node whose children changed height: after an insertion the heights
+/// differ by at most 2 (rotations), after a delete that joined subtrees by any amount (`join`).
+#[inline(always)] // runs on every level of every in-place delete: backspace measured +3.5% without it
+fn fix_mut(t: &mut Tree) {
+    let n = t.as_ref().expect("fix of an empty tree");
+    match height(&n.left).abs_diff(height(&n.right)) {
+        0 | 1 => {}
+        2 => rebalance_mut(t),
+        _ => {
+            let (l, p, r) = expose(t.take().expect("checked above"));
+            *t = join(l, p, r);
+        }
+    }
+}
+
+/// [`delete_range`] in place: removes `[a, b)` (non-empty, in bounds) from `t`. Every node on the
+/// path that has one owner is edited where it is and every shared one is cloned (only that node),
+/// so versions that share nodes with `t` are never changed. A range inside one piece is trimmed or
+/// cut in the piece; one that spans pieces, or is a whole piece, is split out of the subtree that
+/// holds it and the two sides are joined (`split` + `join2`, which reuse the nodes with one owner).
+pub(crate) fn delete_mut(t: &mut Tree, a: usize, b: usize) {
     let arc = t.as_mut().expect("a non-empty range lies in a non-empty subtree");
     let (ll, pl) = (len(&arc.left), arc.piece.len());
     if b <= ll || a >= ll + pl {
         let n = Arc::make_mut(arc);
-        let ok = if b <= ll {
-            delete_mut(&mut n.left, a, b)
+        if b <= ll {
+            delete_mut(&mut n.left, a, b);
         } else {
-            delete_mut(&mut n.right, a - ll - pl, b - ll - pl)
-        };
-        if ok {
-            update(n);
-            // A middle cut below inserted a node: the heights may have changed.
-            rebalance_mut(t);
+            delete_mut(&mut n.right, a - ll - pl, b - ll - pl);
         }
-        return ok;
+        update(n);
+        // A middle cut below inserted a node, a join below may have made the side much shorter.
+        fix_mut(t);
+        return;
     }
-    if a < ll || b > ll + pl {
-        return false;
-    }
-    let (a, b) = (a - ll, b - ll);
-    if a == 0 && b == pl {
-        return false;
+    let (ra, rb) = (a.saturating_sub(ll), (b - ll).min(pl));
+    if a < ll || b > ll + pl || (ra == 0 && rb == pl) {
+        let (l, rest) = split(t.take(), a);
+        let (_, r) = split(rest, b - a);
+        *t = join2(l, r);
+        return;
     }
     let n = Arc::make_mut(arc);
-    if a == 0 {
-        n.piece = n.piece.sub(b, pl);
-    } else if b == pl {
-        n.piece = n.piece.sub(0, a);
+    if ra == 0 {
+        n.piece = n.piece.sub(rb, pl);
+    } else if rb == pl {
+        n.piece = n.piece.sub(0, ra);
     } else {
-        let p2 = n.piece.sub(b, pl);
-        n.piece = n.piece.sub(0, a);
+        let p2 = n.piece.sub(rb, pl);
+        n.piece = n.piece.sub(0, ra);
         update(n);
-        insert_mut(t, ll + a, p2);
-        return true;
+        insert_mut(t, ll + ra, p2);
+        return;
     }
     update(n);
-    true
 }
 
 /// Persistent AVL insert of `p` at byte `off`, splitting the piece there if

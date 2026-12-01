@@ -61,7 +61,7 @@ fn type_into(base: &Text) -> Text {
     let mut t = base.clone();
     let start = t.line_to_offset(t.line_count() / 2);
     for (i, off) in (start..start + 10_000).enumerate() {
-        t = t.insert(off, if i % 40 == 39 { "\n" } else { "x" });
+        t.insert(off, if i % 40 == 39 { "\n" } else { "x" });
     }
     t
 }
@@ -110,7 +110,7 @@ fn main() {
     bench("backspace 10k", 10_000, |_| {
         let mut t = typed.clone();
         for off in (end - 10_000..end).rev() {
-            t = t.delete(off..off + 1);
+            t.delete(off..off + 1);
         }
         t
     });
@@ -125,7 +125,7 @@ fn main() {
         for _ in 0..1_000 {
             // Every line but the empty last one starts with 4 ASCII spaces.
             let off = t.line_to_offset(rng.below(t.line_count() - 1)) + 4;
-            t = t.insert(off, "paste\n");
+            t.insert(off, "paste\n");
         }
         t
     });
@@ -133,9 +133,9 @@ fn main() {
         let mut t = base.clone();
         for _ in 0..1_000 {
             let off = t.line_to_offset(rng.below(t.line_count()));
-            t = t.insert(off, "edit\n");
+            t.insert(off, "edit\n");
             let line = rng.below(t.line_count() - 1);
-            t = t.delete(t.line_to_offset(line)..t.line_to_offset(line + 1));
+            t.delete(t.line_to_offset(line)..t.line_to_offset(line + 1));
         }
         t
     });
@@ -194,8 +194,8 @@ fn main() {
         bench(&format!("batch {} edits {name}: one by one", edits.len()), edits.len(), |_| {
             let mut t = text.clone();
             for (r, s) in edits.iter().rev() {
-                t = t.delete(r.clone());
-                t = t.insert(r.start, s);
+                t.delete(r.clone());
+                t.insert(r.start, s);
             }
             t
         });

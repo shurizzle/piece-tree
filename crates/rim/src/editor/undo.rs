@@ -552,16 +552,20 @@ fn del_lines(text: &Text, a: usize, n: usize) -> Text {
     } else {
         0..text.len()
     };
-    text.delete(range)
+    let mut t = text.clone();
+    t.delete(range);
+    t
 }
 
 /// `text` with `lines` (no line break after the last) put before the 0-based line `at`.
 fn ins_lines(text: &Text, at: usize, lines: &str) -> Text {
+    let mut t = text.clone();
     if at < text.line_count() {
-        text.insert(text.line_to_offset(at), &format!("{lines}\n"))
+        t.insert(text.line_to_offset(at), &format!("{lines}\n"));
     } else {
-        text.insert(text.len(), &format!("\n{lines}"))
+        t.insert(text.len(), &format!("\n{lines}"));
     }
+    t
 }
 
 /// `undo_fmt_time`: "N seconds ago" for a change less than 100 seconds old, else the clock time (the date too after 12 hours).

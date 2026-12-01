@@ -243,7 +243,7 @@ fn in_place_edits_match_the_persistent_ones() {
         ("small pieces", mixed_pieces(&sample(if cfg!(miri) { 20 } else { 60 }))),
         ("big pieces", cut(&big, [big.len() / 3, big.len() / 3 + 1, big.len() - 2 * (big.len() / 3) - 1])),
     ];
-    for (seed, (name, ps)) in starts.into_iter().enumerate() {
+    for (seed, (_, ps)) in starts.into_iter().enumerate() {
         let mut rng = Rng(seed as u64 + 5);
         let mut m = text_of(&ps);
         let (mut a, mut b) = (append_all(&ps), append_all(&ps));
@@ -269,11 +269,7 @@ fn in_place_edits_match_the_persistent_ones() {
                 if x == y {
                     continue;
                 }
-                let before = content(&a);
-                if !delete_mut(&mut a, x, y) {
-                    assert_eq!(content(&a), before, "{name}: a refused delete changed the text");
-                    a = delete_range(&a, x, y);
-                }
+                delete_mut(&mut a, x, y);
                 b = delete_range(&b, x, y);
                 m.replace_range(x..y, "");
             }
@@ -287,8 +283,8 @@ fn in_place_edits_match_the_persistent_ones() {
 }
 
 /// Every outcome of `delete_mut` on one 16-byte piece placed first, in the middle and last of three:
-/// prefix, suffix and middle cuts succeed (the middle one adds a node), the whole piece and a range
-/// that spans pieces are refused with the text unchanged.
+/// prefix, suffix and middle cuts, the whole piece, and a range that spans pieces; each on a tree
+/// nobody else holds and on one a kept version shares, which must not change.
 #[test]
 fn delete_mut_cases() {
     let s = "0123456789abcdef";
@@ -298,20 +294,56 @@ fn delete_mut_cases() {
         let first: usize = ps.iter().take_while(|p| p.len() != s.len()).map(Piece::len).sum();
         let spanning = if first > 0 { (first - 1, first + 2) } else { (first + 15, first + 17) };
         let cases = [
-            (first, first + 3, true),
-            (first + 13, first + 16, true),
-            (first + 3, first + 5, true),
-            (first, first + 16, false),
-            (spanning.0, spanning.1, false),
+            (first, first + 3),
+            (first + 13, first + 16),
+            (first + 3, first + 5),
+            (first, first + 16),
+            spanning,
+            (0, text_of(&ps).len()),
         ];
-        for (x, y, ok) in cases {
-            let mut t = append_all(&ps);
-            let mut m = text_of(&ps);
-            assert_eq!(delete_mut(&mut t, x, y), ok, "at {at}, {x}..{y}");
-            if ok {
+        for (x, y) in cases {
+            for shared in [false, true] {
+                let mut t = append_all(&ps);
+                let kept = shared.then(|| t.clone());
+                let mut m = text_of(&ps);
+                delete_mut(&mut t, x, y);
                 m.replace_range(x..y, "");
+                assert_tree(&t, &m);
+                if let Some(k) = kept {
+                    assert_tree(&k, &text_of(&ps));
+                }
             }
+        }
+    }
+}
+
+/// `delete_mut` of wide ranges (many pieces, so a join drops a side by several levels) on a tree of
+/// one-char pieces, alone and sharing nodes with kept versions that must not change.
+#[test]
+fn delete_mut_wide_ranges() {
+    let n = if cfg!(miri) { 40 } else { 400 };
+    let ps = char_pieces(&sample(n));
+    for shared in [false, true] {
+        let mut rng = Rng(77);
+        let mut t = append_all(&ps);
+        let mut m = text_of(&ps);
+        let mut kept: Vec<(Tree, String)> = Vec::new();
+        while m.len() > 2 {
+            if shared {
+                kept.push((t.clone(), m.clone()));
+            }
+            let x = rng.boundary(&m);
+            let span = 1 + rng.below(m.len() / 2 + 1);
+            let y = m[x..].char_indices().map(|(i, _)| x + i).chain([m.len()]).nth(span).unwrap_or(m.len());
+            if x == y {
+                continue;
+            }
+            delete_mut(&mut t, x, y);
+            m.replace_range(x..y, "");
             assert_tree(&t, &m);
+        }
+        for (k, s) in &kept {
+            assert_tree(k, s);
         }
     }
 }

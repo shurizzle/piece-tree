@@ -32,3 +32,24 @@ impl Rng {
         (0..1 + self.below(max_atoms)).map(|_| ATOMS[self.below(ATOMS.len())]).collect()
     }
 }
+
+/// The persistent edits the library no longer has: a copy of the text with the edit applied, for
+/// tests that keep the version they started from or chain edits in one expression.
+pub(crate) trait TextExt {
+    fn ins(&self, off: usize, s: &str) -> crate::Text;
+    fn del(&self, range: std::ops::Range<usize>) -> crate::Text;
+}
+
+impl TextExt for crate::Text {
+    fn ins(&self, off: usize, s: &str) -> crate::Text {
+        let mut t = self.clone();
+        t.insert(off, s);
+        t
+    }
+
+    fn del(&self, range: std::ops::Range<usize>) -> crate::Text {
+        let mut t = self.clone();
+        t.delete(range);
+        t
+    }
+}

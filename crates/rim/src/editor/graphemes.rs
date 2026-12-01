@@ -922,7 +922,8 @@ mod tests {
             // `Text` turns a lone `\r` into a line break.
             let unit = unit.replace(['\n', '\r'], "");
             let line = unit.repeat(12_000 / unit.len().max(1) + 1);
-            let mut text = Text::new().insert(0, &format!("x\n{line}\nz"));
+            let mut text = Text::new();
+            text.insert(0, &format!("x\n{line}\nz"));
             let mut ix = LineIndex::build(&text, 1);
             for _ in 0..8 {
                 let (start, end) = (text.line_to_offset(1), text.line_end(1));
@@ -935,7 +936,9 @@ mod tests {
                     1 => (text.len(), 0),
                     _ => (at, del),
                 };
-                let new = text.delete(at..at + del).insert(at, &ins);
+                let mut new = text.clone();
+                new.delete(at..at + del);
+                new.insert(at, &ins);
                 let edits = [Edit { start: at, old_len: del, new_len: 0 }, Edit { start: at, old_len: 0, new_len: ins.len() }];
                 assert!(ix.update(&edits, &new), "round {round}");
                 text = new;
@@ -954,9 +957,11 @@ mod tests {
             }
         }
         // A line break in the change drops the index.
-        let text = Text::new().insert(0, &"a".repeat(9000));
+        let mut text = Text::new();
+        text.insert(0, &"a".repeat(9000));
         let mut ix = LineIndex::build(&text, 0);
-        let new = text.insert(5, "\n");
+        let mut new = text.clone();
+        new.insert(5, "\n");
         assert!(!ix.update(&[Edit { start: 5, old_len: 0, new_len: 1 }], &new));
     }
 
