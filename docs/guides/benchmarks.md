@@ -1106,3 +1106,5 @@ The first version of the skipped rows lost ~3 µs for `j`/`k` with `'relativenum
 
 - `ix<Esc>` is 14-18% faster; the scrolls do not change, and ten `^E` in a row cost ~4% more (the chunks are made again past `upto` now and then).
 - Test: `chunks_up_to_a_byte_resolve_the_references_before_it_as_all_of_them_do`.
+- Profile after the change (`sample`, `ix<Esc>`, 2537 samples a frame): `ts_parser_parse` 55% (C), `highlight` 33% (`captured` ~12%, `local_chunks` ~12%, `resolve` ~7%), the rest of `window_rows_once` ~12%. `split` fell from ~10% to ~3-4% of a frame. `captured` is 210 of its 223 samples inside `ts_query_cursor_next_capture` (C): our `sort_by_key` and `fill` are ~5.
+- **Rejected:** keeping the colors of the lines an edit did not touch (`changed_ranges` plus a remap of the lines an edit moves), to skip the highlight query on the 50 lines of the window after each edit. At most ~12% of a frame (~220 µs of 1.9 ms), and a wrong color (a string or comment spanning lines, a node outside the changed ranges) is a visible bug in a core feature. Not worth the risk.

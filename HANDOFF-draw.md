@@ -55,6 +55,7 @@ Nothing here is blocking; the rendering engine is at the point where more work g
 
 ## Not worth it (measured or checked)
 
+- Keeping line colors across edits (`captured` is ~12% of an edit frame, all in `ts_query_cursor_next_capture`): a wrong color is a visible bug for at most ~220 µs; rejected, see benchmarks.md "Locals queried only up to the window".
 - Grapheme splitting (`graphemes.rs`: SIMD-friendly runs, ASCII/CJK fast paths, lazy `Rows`): not in any profile.
 - A cache of whole rows of Neovim's kind (`UPD_*`, `w_lines`, a `ScreenGrid` per window): the rows are 12 µs of a 36 µs frame, so it saves at most the gutter and the layout (~10 µs) for the price of tracking every input of a row; the text of the row and the skipped rows took the part that pays.
 - `HashMap` for `Tui::attr_id` (SipHash on tens of entries is slower than the search; an ultimo-usato memo is what stayed).
