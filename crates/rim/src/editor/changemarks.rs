@@ -301,14 +301,15 @@ impl Editor {
         let edits: Vec<Edit> = self.buf.doc.last_edits().to_vec();
         let (mut cum, mut prev_end) = (0isize, 0usize);
         for ed in &edits {
-            let bs = (ed.start as isize - cum) as usize;
+            let bs = ed.start as isize - cum;
             cum += ed.new_len as isize - ed.old_len as isize;
-            if ed.start < prev_end || bs + ed.old_len > before.len() || ed.start + ed.new_len > after.len() {
+            if ed.start < prev_end || bs < 0 || bs as usize + ed.old_len > before.len() || ed.start + ed.new_len > after.len() {
                 // Not in order (undo and redo have their own marks code).
                 prev_end = prev_end.max(ed.start + ed.new_len);
                 continue;
             }
             prev_end = ed.start + ed.new_len;
+            let bs = bs as usize;
             let (r, i) = (super::newlines_in(before, bs..bs + ed.old_len), super::newlines_in(&after, ed.start..ed.start + ed.new_len));
             if r == 0 && i == 0 {
                 continue;

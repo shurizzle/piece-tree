@@ -869,3 +869,16 @@ A timed release run (`cargo test --release -p rim`, a temporary ignored test, si
 | `syntax` with the buffer's own tree, parsed with the line break after the text (kept) | 14.3 s |
 
 The second parse was a real cost (95 ms per edit, the markdown block parser re-parses to the end of a list or a section); sharing the tree removed it. Rejected: a parser of its own for the fold tree (same 100 ms: the cost is the parse, not the parser state). On one 20000-item list the parse of an edit takes 40-100 ms with either tree (the whole list is rebuilt), as Neovim's does.
+
+### The fold tree follows the splices of `on_bytes` (2026-12-01)
+
+The fold copy of the tree used to be edited by `fold_tree_edit`, which rebuilt Neovim's edits from the text diff and a set of hints (`line_del`, `line_add`, `line_join`). It is now edited by the splices of `on_bytes` themselves (`Syntax::splice`, the ones the signs follow; `By` in `sign.rs` carries their bytes). A/B against a standalone copy of the commit before (`git worktree` of HEAD, own target dir, both `cargo test --release -p rim`, temporary ignored test, runs interleaved, min of 5), Apple M1 Pro, per edit `sync_syntax` + `run_scheduled`:
+
+| scenario | before | after |
+|---|---|---|
+| Markdown 10000 sections (36000 lines), `Gox<Esc>` at 300 places, total per edit | 44.7 ms | 44.8 ms |
+| same, `sync_syntax` + `run_scheduled` only | 36.0 ms | 36.0 ms |
+| C 22500 lines, `ox<Esc>` at 300 places, total per edit | 4.7 ms | 4.8 ms |
+| Markdown, 300 edits then `u` 300 times and `CTRL-R` 300 times, per undo/redo step | 55.0 ms | 55.4 ms |
+
+Equal within the noise. Rejected: **one tree edited by the `X\n` splices of Neovim** (no copy, no merged edit): `sync` 30 -> 66 ms per edit on the Markdown buffer (parse 20 -> 49 ms: tree-sitter takes a line added as `X\n` from the start of the next row about twice as slow as `\nX` after the row above, and a Markdown root has thousands of children that every edit copies and summarizes); touching splices merged into one edit before applying them did not help (the cost is the shape). Rejected: rotating those splices back to `\nX` for the one tree (parse 26 ms) because `changed_ranges` then differs from Neovim's: 2 cases of `foldts2` fail. Kept: the buffer's tree edited by the merged text-diff edit (cheap parse), and the fold copy edited by the splices (what Neovim's own tree is) for `changed_ranges`.

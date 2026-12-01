@@ -107,3 +107,9 @@ The directory must be under `$HOME` (the VM does not see `/private/tmp`). The em
 ## Differential corpora and threads
 
 `golden.rs` runs the cases of the `fold*` corpora on every core (`run_shard`: thread `k` takes the cases `k, k + n, ...`; each case makes its own `Editor`), which brings the 3600-case `foldts3` to about 30 s. The other corpora run in one thread: their cases share the environment variables (`edge` sets `$VAR`), the working directory (`CWD_CORPORA`) or files of the process, and parallel runs of them were not stable. `tools/vimscript_oracle.py` records the cases on every core too.
+
+## The `splices` corpus
+
+`splices.vim` (600 cases) compares the splices each edit sends to `on_bytes` (`SignOp` carries the byte sizes, `Buffer::apply_sign_op` logs them under `cfg(test)` in `SPLICE_LOG`). A case sets its text up, has a line `"attach`, then edits; the oracle replaces that line with a `lua` call to `nvim_buf_attach` and prints the nine numbers of each callback (start row/col/byte, old row/col/byte, new row/col/byte); rim sources the case in two parts and prints its log. `merge_splices` (golden.rs) first joins the touching splices inside a line (typed chars taken in one call, the autoindent taken away char by char), which a parse cannot tell apart. `KNOWN` lists 9 cases whose text edit `Document` trims differently from the command's (the shift of an indent, a Visual block, `:s/\n//`, deleting the whole buffer with `d}`): same text, other start column.
+
+`RIM_GOLDEN_ONLY=<n>` runs only case `n` of a corpus (to look at one with prints); `RIM_GOLDEN_RUNTIME=<dir>` makes the editor of the golden tests load the grammars installed in `<dir>/grammars` (with their `queries/`) instead of the built-in ones, to tell a difference of the grammar from one of the editor.

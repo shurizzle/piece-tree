@@ -480,6 +480,7 @@ pub struct Editor {
     /// The join the next edit makes, as the command asks it (start byte, bytes taken, bytes put): `Document` trims what both sides share,
     /// which moves the edit when the next line is empty, and Neovim's tree is edited at the end of the first line.
     line_join: Option<(usize, usize, usize)>,
+    line_join_now: Option<(usize, usize, usize)>,
     last_search: Option<Search>,
     /// Last `:s` (pattern, replacement, flags) for `&`, `:&`, `g&`.
     last_sub: Option<substitute::LastSub>,
@@ -724,6 +725,7 @@ impl Editor {
             line_add: None,
             line_add_now: None,
             line_join: None,
+            line_join_now: None,
             last_search: None,
             last_sub: None,
             sub_flags: substitute::SubFlags::default(),
@@ -1194,21 +1196,13 @@ impl Editor {
             self.win.col -= usize::from(bump);
             self.changed_common(lnum, lnume, col, xtra, joined, &after);
             self.win.col += usize::from(bump);
-            if let Some(sy) = &mut self.buf.syntax {
-                sy.line_del = line_del;
-                sy.line_join = line_join;
-                sy.line_add = line_add;
-            }
             self.line_del_now = line_del;
             self.line_add_now = line_add;
+            self.line_join_now = line_join;
             self.map_marks(&before);
             self.line_del_now = None;
             self.line_add_now = None;
-            if let Some(sy) = &mut self.buf.syntax {
-                sy.line_del = None;
-                sy.line_join = None;
-                sy.line_add = None;
-            }
+            self.line_join_now = None;
             // `changed_common`: the folds of the windows that show the buffer are updated (after `mark_adjust`, which is where
             // Neovim's callers have called `foldMarkAdjust` by then).
             // Whole lines that come (`appended_lines_mark`, `open_line`, `do_put`) tell `foldUpdate` the new lines only. Insert
@@ -1740,7 +1734,10 @@ impl Editor {
         let n = count.unwrap_or(1);
         let arg = || arg.expect("parse requires an argument");
         if let (Some(op), 'i' | 'a') = (op, key) {
-            self.sync_syntax();
+            // Only the objects of the grammar need the tree (a parse Neovim does not make here would give the folds other changed ranges).
+            if matches!(arg(), 'f' | 'c' | 'a') {
+                self.sync_syntax();
+            }
             match self.text_object(key == 'a', arg(), n) {
                 Some(Obj::Chars(r)) => {
                     let (a, b) = self.include_folds(self.pos_of(r.start), self.pos_of(r.end), Kind::Exclusive);
@@ -2545,6 +2542,7 @@ impl Editor {
                 self.fold_update_off += u32::from(two_step);
                 self.marks_manual = true;
                 let nothing_to_cut = range.start + indent.len() >= range.end;
+                let orig = self.buf.doc.text().clone();
                 self.edit_delete(range.start + indent.len()..range.end);
                 self.marks_manual = false;
                 // `truncate_line` reports the line as changed (`changed_bytes`) also when there was nothing to cut: the folds are updated.
@@ -2558,7 +2556,13 @@ impl Editor {
                 self.mark_adjust(a.0 + 1, b.0 - a.0, None, -((b.0 - a.0) as isize));
                 // `deleted_lines_mark`: the rows after the first go (the edit above ran with the marks manual).
                 if b.0 > a.0 {
-                    self.sign_op(sign::SignOp::Splice { start: (a.0 + 1, 0), old: (b.0 - a.0, 0), new: (0, 0) });
+                    let (s0, e0) = (orig.line_to_offset(a.0 + 1), orig.line_end(b.0) + 1);
+                    self.sign_op(sign::SignOp::Splice { start: (a.0 + 1, 0), old: (b.0 - a.0, 0), new: (0, 0), by: sign::By::new(s0, e0 - s0, 0) });
+                }
+                // `truncate_line`: the rest of the first line goes (`del_bytes`).
+                let cut = orig.line(a.0).len() - indent.len();
+                if cut > 0 && !nothing_to_cut {
+                    self.sign_op(sign::SignOp::Splice { start: (a.0, indent.len()), old: (0, cut), new: (0, 0), by: sign::By::new(orig.line_to_offset(a.0) + indent.len(), cut, 0) });
                 }
                 if let Some((text, line)) = first_text {
                     self.fold_update_off -= 1;

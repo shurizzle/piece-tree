@@ -110,9 +110,12 @@ impl Editor {
             let append_lnum = if append { lnum as usize - 1 } else { e.line_count() };
             let (mut lnum, mut ret, mut added) = (lnum, 1, 0usize);
             let (tick0, mut replaced) = (e.buf.changedtick, 0u64);
+            // The lines that go below the last one are put in together: `appended_lines_mark` is called once for all of them.
+            let mut pending: Vec<&str> = Vec::new();
+            let mut first_idx = 0;
             for line in &strings {
                 ret = 1;
-                if lnum > e.line_count() as i64 + 1 {
+                if lnum > (e.line_count() + added) as i64 + 1 {
                     break;
                 }
                 let idx = lnum as usize - 1;
@@ -133,23 +136,29 @@ impl Editor {
                         ret = 0;
                     }
                 } else if added > 0 || e.u_save(idx, idx + 1) {
-                    added += 1;
-                    if idx >= e.line_count() {
-                        let end = e.buf.doc.text().len();
-                        // `appended_lines_mark`: a line below the last one.
-                        e.marks_below = true;
-                        e.edit_insert(end, &format!("\n{line}"));
-                        e.marks_below = false;
-                    } else {
-                        let start = e.buf.doc.text().line_to_offset(idx);
-                        e.edit_insert(start, &format!("{line}\n"));
+                    if added == 0 {
+                        first_idx = idx;
                     }
+                    added += 1;
+                    pending.push(line);
                     ret = 0;
                 }
                 if one {
                     break;
                 }
                 lnum += 1;
+            }
+            if !pending.is_empty() {
+                if first_idx >= e.line_count() {
+                    let end = e.buf.doc.text().len();
+                    // `appended_lines_mark`: lines below the last one.
+                    e.marks_below = true;
+                    e.edit_insert(end, &format!("\n{}", pending.join("\n")));
+                    e.marks_below = false;
+                } else {
+                    let start = e.buf.doc.text().line_to_offset(first_idx);
+                    e.edit_insert(start, &format!("{}\n", pending.join("\n")));
+                }
             }
             // `inserted_bytes` counts once per replaced line, `appended_lines_mark` once for all the appended ones.
             e.buf.changedtick = tick0 + replaced + u64::from(added > 0);

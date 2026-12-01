@@ -36,7 +36,7 @@ use layers::{Layer, build, discover};
 use query::{CHUNK_MAX, ChunkCache, Nodes, Refs, colors, locals};
 
 use super::{
-    Editor, builtin, filetype, graphemes,
+    Editor, builtin, filetype, graphemes, sign,
     highlight::{self as hl, Env, Highlights},
     layout::LONG_LINE,
 };
@@ -120,12 +120,6 @@ pub(super) struct Syntax {
     frame: RefCell<Option<LineColors>>,
     /// The cache of the fold levels (`folds.rs`), once a window asks for them.
     fold: Option<folds::FoldInfo>,
-    /// The whole lines (first row, count) the edit that is being told takes away (see `Editor::line_del`).
-    pub(super) line_del: Option<(usize, usize)>,
-    /// The join the edit that is being told is (see `Editor::line_join`).
-    pub(super) line_join: Option<(usize, usize, usize)>,
-    /// The first row of the whole lines the edit that is being told adds (see `Editor::line_add`).
-    pub(super) line_add: Option<usize>,
 }
 
 /// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
@@ -142,10 +136,11 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None, line_del: None, line_join: None, line_add: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
     }
 
-    /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`.
+    /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`. This is the edit the text diff gives, the one that
+    /// parses cheaply: tree-sitter takes a line added as `\nX` after the row above about twice as fast as the `X\n` Neovim sends.
     pub fn edit(&mut self, before: &Text, edits: &[Edit], after: &Text) {
         let Some(first) = edits.first() else { return };
         // The changed region as (start, end in the old text, end in the new one), grown by each edit in turn.
@@ -168,15 +163,40 @@ impl Syntax {
             old_end_position: point(before, old_end),
             new_end_position: point(after, new_end),
         };
-        // The folds have a tree of their own: it takes the edit whatever happens to this one.
-        self.fold_tree_edit(before, edits, after, &ie);
-        let Some(tree) = self.tree.as_mut().filter(|_| self.text.ptr_eq(before)) else { return };
-        tree.edit(&ie);
+        if self.tree.is_none() || !self.text.ptr_eq(before) {
+            return;
+        }
+        self.apply_edit(&ie);
         self.text = after.clone();
+    }
+
+    /// `LanguageTree:_on_bytes`, for the tree of the folds: the text from `start` (row, column) of extent `old` (rows, columns; bytes
+    /// `by.old`) became one of extent `new` (`by.new` bytes). The offsets are those of a buffer with a line break after its last line,
+    /// which is the text the tree is parsed from. `changed_ranges` of the next parse is taken against this tree, edited as Neovim edits its own.
+    pub(super) fn splice(&mut self, start: (usize, usize), old: (usize, usize), new: (usize, usize), by: sign::By) {
+        let end = |ext: (usize, usize)| if ext.0 == 0 { Point { row: start.0, column: start.1 + ext.1 } } else { Point { row: start.0 + ext.0, column: ext.1 } };
+        let ie = InputEdit {
+            start_byte: by.start,
+            old_end_byte: by.start + by.old,
+            new_end_byte: by.start + by.new,
+            start_position: Point { row: start.0, column: start.1 },
+            old_end_position: end(old),
+            new_end_position: end(new),
+        };
+        if let Some(tree) = self.fold.as_mut().and_then(|i| i.tree.as_mut()) {
+            tree.edit(&ie);
+        }
+    }
+
+    /// The edit goes to the tree and the injected layers.
+    fn apply_edit(&mut self, ie: &InputEdit) {
+        let Some(tree) = self.tree.as_mut() else { return };
+        tree.edit(ie);
         self.stale = true;
         if self.lang.injections.is_none() {
             return;
         }
+        let (start, old_end, new_end) = (ie.start_byte, ie.old_end_byte, ie.new_end_byte);
         // A layer wholly before the edit stays as it is, one wholly after it moves, one touching it is rebuilt.
         let shift = |b: usize| b + new_end - old_end;
         for d in &mut self.dirty {
@@ -190,14 +210,14 @@ impl Syntax {
         for l in &mut self.layers {
             if l.dirty {
                 // Dropped at the next sync, its tree is the old tree of the parse that replaces it: every edit reaches it.
-                l.tree.edit(&ie);
+                l.tree.edit(ie);
             } else if l.ranges.last().is_some_and(|r| r.end < start) {
                 // Wholly before the edit: nothing moves.
             } else if l.ranges.first().is_some_and(|r| r.start > old_end) {
-                l.tree.edit(&ie);
+                l.tree.edit(ie);
                 l.ranges.iter_mut().for_each(|r| *r = shift(r.start)..shift(r.end));
             } else {
-                l.tree.edit(&ie);
+                l.tree.edit(ie);
                 l.dirty = true;
             }
         }
@@ -209,13 +229,28 @@ impl Syntax {
         if !self.text.ptr_eq(text) {
             let old = mem::replace(&mut self.text, text.clone());
             (self.tree, self.stale, self.full) = (None, true, true);
-            self.fold_tree_resync(&old, text);
+            let _ = old;
         }
         if !self.stale && self.tree.is_some() {
             return;
         }
         let old = self.tree.take();
         let tree = parse(&mut self.parser, text, old.as_ref());
+        // `on_changedtree`: what the parse changed against the tree of the last parse, edited as Neovim edits its own; the first parse
+        // changes everything, and so does one whose old tree is not the text any more.
+        if let (Some(info), Some(t)) = (self.fold.as_mut(), &tree) {
+            let all = |t: &Tree| {
+                let r = t.root_node().range();
+                vec![(r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)]
+            };
+            let sound = |o: &Tree| o.root_node().end_byte() == text.len() + 1 && o.root_node().end_position().row == text.line_count();
+            let batch = match &info.tree {
+                Some(o) if sound(o) => o.changed_ranges(t).map(|r| (r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)).collect(),
+                _ => all(t),
+            };
+            info.tree = Some(t.clone());
+            info.changes.push(batch);
+        }
         self.stale = tree.is_none();
         self.version += 1;
         let mut dirty = mem::take(&mut self.dirty);
@@ -471,8 +506,8 @@ impl Editor {
         if let Some((s, e)) = first {
             self.fold_tree_foldupdate(s, e);
         }
-        let second = self.buf.syntax.as_mut().and_then(|syn| syn.fold_parse_changes(&text, cfg));
-        if let Some((s, e)) = second {
+        let second = self.buf.syntax.as_mut().map(|syn| syn.fold_parse_changes(&text, cfg)).unwrap_or_default();
+        for (s, e) in second {
             self.fold_tree_foldupdate(s, e);
         }
         true

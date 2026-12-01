@@ -1,0 +1,4060 @@
+NVIM v0.12.6
+
+10 fewer lines; before #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+0 0 0 1 0 2 0 0 0
+"---
+
+Pattern not found: x
+0 0 0 0 1 1 0 1 1
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+"---
+
+3 fewer lines
+1 0 8 1 0 1 0 0 0
+3 0 22 1 0 1 0 0 0
+6 0 47 1 0 1 0 0 0
+"---
+
+12 0 63 0 1 1 0 1 1
+7 10 48 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3>
+1 0 5 0 0 0 1 0 3
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 3 3
+"---
+
+0 0 0 0 1 1 0 0 0
+"---
+
+1 0 1 0 0 0 1 0 2
+"---
+
+1 0 2 1 0 1 0 0 0
+"---
+
+1 1 2 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+"---
+
+0 0 0 0 0 0 0 1 1
+"---
+
+"---
+
+Error in {file}:
+line    4:
+E353: Nothing in register "
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: x
+line    5:
+E353: Nothing in register "
+1 0 15 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :3,5d
+"---
+
+3 lines moved
+1 0 8 3 0 15 0 0 0
+10 0 53 0 0 0 3 0 15
+12 0 61 1 0 7 0 0 0
+0 0 0 0 0 0 1 0 7
+"---
+
+1 0 8 1 0 1 0 0 0
+0 0 0 0 7 7 0 0 0
+10 3 54 0 0 0 1 0 1
+11 0 55 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3>
+"---
+
+0 0 0 0 0 0 1 0 2
+1 0 2 1 0 15 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+0 1 1 1 0 1 0 0 0
+0 1 1 1 0 1 0 1 1
+0 18 18 1 4 5 0 1 1
+0 27 27 1 8 9 0 1 1
+0 32 32 1 4 5 0 1 1
+0 34 34 1 0 1 0 0 0
+0 34 34 1 4 5 0 1 1
+0 44 44 1 0 1 0 1 1
+0 46 46 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: x
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+7 fewer lines; before #1  0 seconds ago
+1 0 1 6 0 10 0 0 0
+"---
+
+Pattern not found: x
+Already at newest change
+Error in {file}:
+line    5:
+E16: Invalid range
+1 0 1 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+1 line less; before #1  0 seconds ago
+"---
+
+6 fewer lines
+6 fewer lines; before #1  0 seconds ago
+8 0 80 0 0 0 1 0 1
+3 0 33 0 0 0 1 0 5
+3 4 37 0 0 0 0 1 1
+1 0 15 6 0 56 0 0 0
+1 0 15 0 0 0 6 0 56
+3 4 37 0 1 1 0 0 0
+3 0 33 1 0 5 0 0 0
+8 0 80 1 0 1 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3j
+2 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 2
+0 0 0 1 0 2 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+"---
+
+0 0 0 0 0 0 1 0 15
+3 0 31 1 0 17 0 0 0
+2 0 30 0 0 0 1 0 17
+3 0 47 0 0 0 1 0 1
+6 0 62 2 0 19 0 0 0
+"---
+
+10 0 83 0 0 0 1 0 2
+"---
+
+"---
+
+5 0 59 0 0 0 1 0 2
+5 0 59 0 1 1 0 0 0
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+1 0 1 0 0 0 1 0 3
+"---
+
+0 0 0 0 1 1 0 1 1
+"---
+
+Error in {file}:
+line    6:
+E16: Invalid range: :2put =['p','q']
+0 1 1 0 0 0 1 0 1
+2 0 3 0 0 0 1 0 1
+0 0 0 1 0 2 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 1 0 1 1 0 1
+"---
+
+3 0 33 0 0 0 0 1 1
+6 0 66 0 0 0 1 0 1
+"---
+
+"---
+
+6 fewer lines
+0 0 0 6 0 65 0 0 0
+"---
+
+0 0 0 0 0 0 1 0 1
+"---
+
+1 0 2 0 0 0 1 0 2
+3 0 5 0 0 0 1 0 1
+4 0 6 0 0 0 1 0 2
+1 0 2 0 0 0 0 1 1
+1 0 2 0 1 1 0 2 2
+"---
+
+Already at newest change
+2 0 3 0 0 0 1 0 1
+2 0 3 0 0 0 1 0 2
+"---
+
+2 fewer lines; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+Already at newest change
+"---
+
+Already at newest change
+0 0 0 0 4 4 0 0 0
+"---
+
+10 more lines
+1 0 15 0 0 0 1 0 15
+3 0 31 0 0 0 1 0 1
+5 0 49 0 0 0 1 0 17
+7 0 79 0 0 0 1 0 13
+9 0 105 0 0 0 1 0 13
+11 0 124 0 0 0 1 0 6
+13 0 131 0 0 0 1 0 1
+15 0 146 0 0 0 1 0 14
+17 0 162 0 0 0 1 0 2
+19 0 165 0 0 0 1 0 1
+6 0 66 0 1 1 0 0 0
+"---
+
+2 0 3 1 0 1 0 0 0
+3 0 4 0 0 0 1 0 1
+"---
+
+14 fewer lines; before #1  0 seconds ago
+Already at oldest change
+5 6 30 1 1 2 0 0 0
+2 0 9 0 0 0 2 0 4
+2 0 9 2 0 4 0 0 0
+5 6 30 0 0 0 1 1 2
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+"---
+
+2 0 3 0 0 0 1 0 1
+5 0 6 0 0 0 1 0 3
+6 0 9 0 0 0 1 0 1
+"---
+
+13 substitutions on 13 lines
+1 0 8 1 0 1 0 0 0
+2 0 15 0 0 0 1 0 1
+2 0 15 1 0 1 0 0 0
+3 0 22 0 0 0 1 0 1
+0 7 7 0 0 0 1 0 1
+2 6 15 0 0 0 1 0 1
+4 6 23 0 0 0 1 0 1
+6 0 25 0 0 0 1 0 1
+8 0 27 0 0 0 1 0 1
+10 6 35 0 0 0 1 0 1
+12 6 43 0 0 0 1 0 1
+14 10 55 0 0 0 1 0 1
+16 0 57 0 0 0 1 0 1
+18 3 62 0 0 0 1 0 1
+20 4 68 0 0 0 1 0 1
+22 3 73 0 0 0 1 0 1
+24 4 79 0 0 0 1 0 1
+"---
+
+1 0 2 0 0 0 1 0 2
+"---
+
+1 line less; before #1  0 seconds ago
+0 1 1 1 0 1 0 0 0
+0 0 0 1 0 2 1 0 1
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 0 0
+0 0 0 1 0 1 1 0 2
+0 1 1 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Pattern not found: a
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    4:
+E486: Pattern not found: a
+"---
+
+0 0 0 1 0 1 1 0 1
+"---
+
+4 fewer lines
+1 0 15 1 0 1 0 0 0
+2 0 32 0 0 0 1 0 1
+2 0 32 1 0 1 0 0 0
+3 0 45 0 0 0 1 0 1
+5 0 59 4 0 23 0 0 0
+6 0 60 0 0 0 1 0 1
+"---
+
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+Already at newest change
+"---
+
+Already at newest change
+3 4 37 0 8 8 0 0 0
+3 4 37 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :3,5d
+0 0 0 0 0 0 1 0 2
+2 0 4 0 0 0 1 0 2
+"---
+
+3 fewer lines
+0 0 0 0 0 0 0 1 1
+1 1 3 0 0 0 0 1 1
+2 0 5 0 0 0 0 1 1
+3 0 7 0 0 0 0 1 1
+4 2 11 0 0 0 0 1 1
+5 0 13 0 0 0 0 1 1
+6 1 16 0 0 0 0 1 1
+0 0 0 3 0 7 0 0 0
+2 0 6 2 0 5 0 0 0
+"---
+
+1 0 15 0 0 0 1 0 15
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: x
+"---
+
+0 0 0 1 0 5 1 0 1
+"---
+
+Already at newest change
+Already at newest change
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3>
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :3,5d
+0 changes; before #1  0 seconds ago
+0 changes; after #1  0 seconds ago
+0 0 0 1 0 5 1 0 1
+0 0 0 1 0 1 1 0 5
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 0 4 4
+0 0 0 1 0 5 1 0 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+1 0 1 6 0 10 0 0 0
+0 0 0 0 0 0 1 0 2
+"---
+
+2 fewer lines; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+2 0 3 0 0 0 2 0 4
+1 0 2 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+0 0 0 2 0 3 0 0 0
+2 0 4 1 0 2 0 0 0
+"---
+
+0 1 1 0 0 0 0 1 1
+1 0 3 0 0 0 0 1 1
+1 0 3 0 1 1 0 0 0
+1 0 3 1 0 1 0 0 0
+"---
+
+7 0 11 0 0 0 2 0 3
+1 0 1 0 1 1 0 0 0
+1 0 1 0 0 0 0 1 1
+1 1 2 1 0 1 0 0 0
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E486: Pattern not found: x
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3>
+Pattern not found: a
+line    6:
+E16: Invalid range: :3,5d
+"---
+
+1 0 8 1 0 1 0 0 0
+12 0 67 0 0 0 2 0 15
+13 2 77 0 1 1 0 1 1
+"---
+
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+6 0 31 0 2 2 0 0 0
+2 0 9 0 6 6 0 0 0
+2 0 9 0 0 0 0 1 1
+"---
+
+0 0 0 0 0 0 1 0 2
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3>
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+1 0 1 0 0 0 1 0 3
+"---
+
+"---
+
+Already at newest change
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Already at newest change
+Error in {file}:
+line    4:
+E16: Invalid range: :1,2d|3d
+"---
+
+Already at newest change
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+11 fewer lines; before #1  1 second ago
+8 0 80 0 0 0 1 0 5
+8 4 84 0 0 0 0 1 1
+8 4 84 0 1 1 0 0 0
+8 0 80 1 0 5 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+3 lines moved
+10 fewer lines; before #1  0 seconds ago
+3 12 45 0 0 0 0 2 2
+1 0 15 3 0 33 0 0 0
+7 0 52 0 0 0 3 0 33
+7 0 52 3 0 33 0 0 0
+1 0 15 0 0 0 3 0 33
+3 12 45 0 2 2 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+13 0 68 0 0 0 1 0 2
+"---
+
+5 0 59 0 0 0 2 0 7
+6 0 65 0 0 0 0 1 1
+"---
+
+1 0 2 0 0 0 1 0 3
+0 1 1 1 0 1 0 1 1
+0 4 4 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3j
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+0 0 0 0 0 0 1 0 2
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+"---
+
+Already at newest change
+0 changes; before #1  0 seconds ago
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+"---
+
+10 fewer lines; before #1  0 seconds ago
+7 0 66 0 2 2 0 0 0
+8 0 78 0 1 1 0 0 0
+8 0 78 0 0 0 0 1 1
+7 0 66 0 0 0 0 2 2
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+8 fewer lines
+2 fewer lines; before #1  0 seconds ago
+2 0 16 8 0 67 0 0 0
+2 0 16 0 0 0 8 0 67
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+3 12 45 1 8 9 0 1 1
+4 4 55 0 1 1 0 0 0
+4 4 55 0 0 0 0 1 1
+9 0 75 0 0 0 1 0 1
+1 0 15 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3normal ddp
+"---
+
+1 0 15 0 0 0 1 0 1
+1 0 15 0 0 0 0 1 1
+0 10 10 0 1 1 0 1 1
+3 5 23 0 1 1 0 1 1
+0 14 14 1 0 1 0 1 1
+0 16 16 1 0 1 0 0 0
+0 16 16 1 0 1 0 1 1
+0 33 33 1 4 5 0 1 1
+0 42 42 1 8 9 0 1 1
+0 47 47 1 4 5 0 1 1
+0 49 49 1 0 1 0 0 0
+0 49 49 1 4 5 0 1 1
+0 59 59 1 0 1 0 1 1
+0 61 61 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :3,5d
+0 0 0 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+0 0 0 1 0 5 1 0 1
+1 0 1 0 0 0 1 0 5
+"---
+
+0 0 0 1 0 5 1 0 1
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+0 0 0 0 0 0 0 1 1
+"---
+
+0 0 0 1 0 15 0 0 0
+1 0 1 0 0 0 1 0 15
+"---
+
+1 0 1 0 1 1 0 1 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3d
+3 changes; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 1 1 0 1 1
+0 0 0 2 0 3 1 0 1
+0 0 0 1 0 1 2 0 3
+0 0 0 0 1 1 0 1 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 1
+"---
+
+9 fewer lines; before #1  0 seconds ago
+1 0 15 1 1 2 0 0 0
+9 0 81 0 0 0 1 0 2
+2 0 31 1 0 13 0 0 0
+2 0 31 0 0 0 1 0 13
+9 0 81 1 0 2 0 0 0
+1 0 15 0 0 0 1 1 2
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+1 0 1 0 0 0 1 0 1
+"---
+
+7 0 38 0 0 0 1 0 7
+"---
+
+0 0 0 1 0 5 1 0 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3>
+2 fewer lines; before #1  1 second ago
+0 0 0 1 0 2 0 0 0
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+1 0 1 0 1 1 0 0 0
+1 0 1 1 0 1 0 0 0
+0 0 0 0 0 0 1 0 2
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+"---
+
+Pattern not found: ^$
+1 0 5 0 0 0 1 0 5
+2 0 10 0 0 0 1 0 5
+2 0 10 0 0 0 1 0 5
+"---
+
+Already at newest change
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+10 more lines; after #1  0 seconds ago
+3 0 33 0 4 4 0 5 5
+3 0 33 0 5 5 0 4 4
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 14 14
+1 0 15 0 0 0 9 0 68
+3 0 33 0 4 4 0 5 5
+"---
+
+"---
+
+2 0 16 0 16 16 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    4:
+E353: Nothing in register "
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range
+0 0 0 1 0 1 1 0 1
+"---
+
+Already at newest change
+0 1 1 1 0 1 0 0 0
+"---
+
+0 0 0 0 0 0 1 0 2
+"---
+
+1 0 2 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: x
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+1 0 2 1 0 1 0 0 0
+"---
+
+Already at newest change
+Error in {file}:
+line    4:
+E353: Nothing in register "
+1 0 2 0 0 0 1 0 2
+1 1 3 1 0 1 0 0 0
+"---
+
+12 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 0 1 1
+0 0 0 1 0 9 0 0 0
+0 0 0 0 0 0 1 0 9
+0 0 0 0 1 1 0 0 0
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+11 fewer lines; before #1  0 seconds ago
+Already at oldest change
+9 0 50 2 0 9 0 0 0
+10 0 54 0 4 4 0 0 0
+10 0 54 0 0 0 0 4 4
+9 0 50 0 0 0 2 0 9
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+8 fewer lines
+2 fewer lines; before #1  0 seconds ago
+2 0 16 8 0 67 0 0 0
+2 0 16 0 0 0 8 0 67
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+Error in {file}:
+line    4:
+E486: Pattern not found: x
+0 4 4 0 0 0 0 1 1
+"---
+
+11 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    5:
+E486: Pattern not found: a
+1 0 15 0 0 0 1 0 3
+1 0 15 1 0 3 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Pattern not found: a
+0 1 1 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 0 0 0 1 1
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+2 0 9 0 0 0 0 1 1
+11 0 60 0 3 3 0 0 0
+"---
+
+3 fewer lines
+Pattern not found: x
+2 0 9 1 0 7 0 0 0
+2 0 9 1 0 7 0 0 0
+8 0 40 3 0 14 0 0 0
+7 0 36 0 3 3 0 0 0
+7 0 36 0 0 0 0 1 1
+"---
+
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at newest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 1 1
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    6:
+E16: Invalid range: :3,5d
+2 0 16 1 0 17 0 0 0
+0 0 0 0 0 0 1 0 17
+0 0 0 1 0 17 0 0 0
+2 0 16 0 0 0 1 0 17
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Already at newest change
+"---
+
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+1 line less; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+0 0 0 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+"---
+
+4 fewer lines
+0 0 0 1 0 1 0 0 0
+1 0 2 1 0 1 0 0 0
+1 0 2 1 0 1 0 0 0
+2 0 5 1 0 1 0 0 0
+1 0 2 2 0 5 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+Already at newest change
+"---
+
+Already at newest change
+0 0 0 1 0 1 1 0 1
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: :2,4m$
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+"---
+
+0 0 0 1 0 2 0 0 0
+"---
+
+0 0 0 1 0 2 0 0 0
+"---
+
+0 0 0 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+"---
+
+3 fewer lines
+7 0 11 0 0 0 2 0 3
+1 0 1 3 0 4 0 0 0
+5 0 8 0 1 1 0 0 0
+6 0 9 0 0 0 1 0 1
+"---
+
+5 0 8 0 0 0 1 0 3
+4 0 5 0 0 0 1 0 1
+"---
+
+5 0 8 1 0 1 0 0 0
+4 0 5 0 2 2 0 0 0
+4 0 5 0 0 0 0 1 1
+3 0 4 0 0 0 1 0 2
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+6 fewer lines; before #1  0 seconds ago
+Already at oldest change
+3 0 4 1 0 1 0 0 0
+3 0 4 0 0 0 1 0 1
+1 0 1 6 0 10 0 0 0
+"---
+
+1 0 1 2 0 3 0 0 0
+"---
+
+2 5 14 0 1 1 0 1 1
+12 1 64 0 1 1 0 1 1
+"---
+
+10 more lines
+8 0 80 0 1 1 0 0 0
+9 0 81 0 0 0 0 2 2
+1 0 15 0 0 0 1 0 15
+3 0 31 0 0 0 1 0 1
+5 0 49 0 0 0 1 0 17
+7 0 79 0 0 0 1 0 13
+9 0 105 0 0 0 1 0 13
+11 0 124 0 0 0 1 0 6
+13 0 131 0 0 0 1 0 1
+15 0 146 0 0 0 1 0 14
+17 0 161 0 0 0 1 0 1
+19 0 165 0 0 0 1 0 3
+"---
+
+2 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 2
+0 0 0 1 0 2 0 0 0
+0 0 0 0 4 4 0 0 0
+"---
+
+1 1 2 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: :1,2t$
+2 fewer lines; before #1  1 second ago
+0 0 0 0 1 1 0 0 0
+0 1 1 0 0 0 0 1 1
+0 4 4 0 0 0 1 0 1
+1 0 5 0 0 0 0 1 1
+1 0 5 0 1 1 0 0 0
+0 4 4 1 0 1 0 0 0
+0 1 1 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 4 4 0 0 0
+"---
+
+10 fewer lines; before #1  0 seconds ago
+11 0 59 2 0 9 0 0 0
+10 0 54 1 0 5 0 0 0
+10 0 54 0 0 0 1 0 5
+11 0 59 0 0 0 2 0 9
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 0 2 2
+"---
+
+3 0 33 0 5 5 0 0 0
+10 0 78 0 0 0 2 0 16
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+0 0 0 0 0 0 0 2 2
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+2 more lines; after #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+1 0 2 0 0 0 1 0 1
+0 0 0 0 0 0 1 0 2
+0 0 0 1 0 2 0 0 0
+1 0 2 0 0 0 1 0 2
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: x
+"---
+
+"---
+
+0 0 0 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: x
+line    4:
+E486: Pattern not found: x
+10 fewer lines; before #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+0 0 0 13 0 68 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+0 0 0 0 1 1 0 0 0
+"---
+
+3 fewer lines
+6 0 65 2 0 15 0 0 0
+2 0 16 3 0 43 0 0 0
+"---
+
+5 fewer lines
+Error in {file}:
+line    5:
+E16: Invalid range
+8 0 49 5 0 19 0 0 0
+"---
+
+1 0 5 0 0 0 1 0 3
+0 0 0 2 0 8 2 0 8
+0 0 0 1 0 3 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+0 changes; before #1  0 seconds ago
+0 changes; after #1  0 seconds ago
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+0 0 0 0 0 0 1 0 1
+"---
+
+10 fewer lines; before #1  0 seconds ago
+0 10 10 0 1 1 0 1 1
+2 5 21 0 1 1 0 1 1
+2 5 21 0 1 1 0 1 1
+0 10 10 0 1 1 0 1 1
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+13 substitutions on 13 lines
+0 7 7 0 0 0 1 0 1
+2 0 9 0 0 0 1 0 1
+4 6 17 0 0 0 1 0 1
+6 6 25 0 0 0 1 0 1
+8 0 27 0 0 0 1 0 1
+10 6 35 0 0 0 1 0 1
+12 6 43 0 0 0 1 0 1
+14 10 55 0 0 0 1 0 1
+16 0 57 0 0 0 1 0 1
+18 3 62 0 0 0 1 0 1
+20 4 68 0 0 0 1 0 1
+22 3 73 0 0 0 1 0 1
+24 4 79 0 0 0 1 0 1
+"---
+
+0 4 4 0 0 0 1 0 1
+1 0 5 0 0 0 0 1 1
+1 0 5 1 0 2 0 0 0
+"---
+
+"---
+
+1 line less; before #1  0 seconds ago
+0 changes; before #2  0 seconds ago
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 1 0 2 1 0 1
+0 0 0 1 0 1 1 0 2
+0 0 0 0 1 1 0 0 0
+"---
+
+5 fewer lines
+8 fewer lines; before #1  0 seconds ago
+Already at oldest change
+8 0 49 5 0 19 0 0 0
+8 0 49 0 0 0 5 0 19
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+Already at newest change
+"---
+
+3 fewer lines
+10 fewer lines; before #1  0 seconds ago
+10 0 54 3 0 14 0 0 0
+9 0 50 0 3 3 0 0 0
+9 0 50 0 0 0 0 1 1
+7 2 40 0 8 8 0 0 0
+7 1 39 0 1 1 0 0 0
+7 0 38 0 1 1 0 0 0
+7 0 38 0 0 0 0 10 10
+9 0 50 0 1 1 0 3 3
+10 0 54 0 0 0 3 0 14
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+2 0 9 0 0 0 2 0 4
+1 0 8 1 0 1 0 0 0
+2 0 10 0 0 0 1 0 1
+2 0 10 1 0 1 0 0 0
+3 0 12 0 0 0 1 0 1
+4 5 18 0 1 1 0 1 1
+14 1 68 0 1 1 0 1 1
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+10 more lines; after #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 14 14
+1 0 15 0 0 0 9 0 68
+7 13 79 0 0 0 0 2 2
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+Already at newest change
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3normal ddp
+3 fewer lines; before #1  1 second ago
+Already at oldest change
+1 0 2 0 0 0 1 0 1
+1 0 2 0 0 0 0 1 1
+1 0 2 0 1 1 0 0 0
+1 0 2 1 0 1 0 0 0
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Already at newest change
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+"---
+
+10 fewer lines; before #1  0 seconds ago
+2 0 16 0 1 1 0 1 1
+2 0 16 0 1 1 0 1 1
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+2 0 9 0 0 0 1 0 1
+2 0 9 0 0 0 0 1 1
+1 0 8 0 0 0 1 0 1
+1 0 8 0 0 0 0 1 1
+3 0 11 1 0 2 0 0 0
+2 0 10 0 0 0 1 0 2
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+0 changes; before #1  0 seconds ago
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+"---
+
+5 0 24 1 1 8 0 0 0
+4 0 23 0 0 0 1 0 1
+4 0 23 0 0 0 0 1 1
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 1 0 1
+"---
+
+3 fewer lines
+0 0 0 3 0 4 0 0 0
+"---
+
+0 0 0 1 0 1 1 0 1
+"---
+
+0 0 0 1 0 5 1 0 1
+"---
+
+1 0 1 0 0 0 1 0 1
+1 0 1 1 0 1 0 0 0
+0 0 0 0 0 0 1 0 1
+"---
+
+Already at newest change
+Already at newest change
+3 fewer lines
+2 0 9 3 0 15 0 0 0
+0 0 0 1 0 8 0 0 0
+"---
+
+9 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 15 1 0 1 0 0 0
+1 0 15 0 0 0 1 0 1
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+1 0 1 0 0 0 1 0 2
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+"---
+
+10 fewer lines; before #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+"---
+
+Pattern not found: a
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 0 0 0 1 1
+"---
+
+0 0 0 0 0 0 1 0 2
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+Error in {file}:
+line    5:
+E353: Nothing in register "
+"---
+
+0 14 14 0 0 0 0 1 1
+1 0 16 0 0 0 0 1 1
+2 16 34 0 0 0 0 1 1
+3 12 48 0 0 0 0 1 1
+4 12 62 0 0 0 0 1 1
+5 5 69 0 0 0 0 1 1
+6 0 71 0 0 0 0 1 1
+7 13 86 0 0 0 0 1 1
+8 1 89 0 0 0 0 1 1
+9 0 91 0 0 0 0 1 1
+3 0 36 2 0 28 0 0 0
+2 0 18 0 0 0 1 0 1
+2 0 18 0 0 0 0 1 1
+"---
+
+0 1 1 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+"---
+
+0 0 0 1 0 8 0 0 0
+1 0 1 0 0 0 1 0 8
+3 0 16 0 4 4 0 0 0
+3 0 16 0 0 0 0 1 1
+0 0 0 13 0 65 1 0 1
+"---
+
+Error in {file}:
+line    4:
+E353: Nothing in register "
+0 0 0 0 0 0 1 0 1
+2 0 6 0 0 0 2 0 4
+"---
+
+Already at newest change
+1 0 1 0 0 0 1 0 1
+"---
+
+"---
+
+3 fewer lines
+2 0 16 3 0 43 0 0 0
+1 0 15 1 4 5 0 0 0
+0 0 0 1 0 15 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+0 0 0 2 0 3 1 0 1
+"---
+
+Already at newest change
+1 0 2 0 0 0 1 0 3
+0 0 0 0 0 0 1 0 1
+"---
+
+Already at newest change
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+1 0 1 0 0 0 1 0 1
+"---
+
+0 0 0 0 0 0 1 0 2
+0 0 0 0 1 1 0 0 0
+1 0 1 0 0 0 1 0 1
+0 0 0 2 0 2 0 0 0
+"---
+
+1 0 5 0 0 0 1 0 5
+"---
+
+"---
+
+13 0 68 0 0 0 1 0 2
+"---
+
+9 fewer lines; before #1  0 seconds ago
+Already at oldest change
+6 0 65 0 0 0 0 1 1
+9 0 83 1 0 1 0 0 0
+9 0 83 0 0 0 1 0 1
+6 0 65 0 1 1 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+14 substitutions on 14 lines
+5 0 24 0 0 0 1 0 1
+0 7 7 0 0 0 1 0 1
+2 0 9 0 0 0 1 0 1
+4 6 17 0 0 0 1 0 1
+6 6 25 0 0 0 1 0 1
+8 0 27 0 0 0 1 0 1
+10 0 29 0 0 0 1 0 1
+12 6 37 0 0 0 1 0 1
+14 6 45 0 0 0 1 0 1
+16 10 57 0 0 0 1 0 1
+18 0 59 0 0 0 1 0 1
+20 3 64 0 0 0 1 0 1
+22 4 70 0 0 0 1 0 1
+24 3 75 0 0 0 1 0 1
+26 4 81 0 0 0 1 0 1
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+3 fewer lines
+Pattern not found: x
+10 changes; before #1  0 seconds ago
+Already at oldest change
+2 0 16 3 0 43 0 0 0
+0 0 0 7 0 40 1 0 1
+0 0 0 1 0 1 7 0 40
+2 0 16 0 0 0 3 0 43
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+13 0 68 0 0 0 1 0 2
+"---
+
+1 0 1 1 0 2 0 0 0
+0 0 0 0 0 0 1 0 2
+3 0 4 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+3 0 5 0 0 0 0 1 1
+"---
+
+"---
+
+0 changes; before #1  0 seconds ago
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 1 1
+0 0 0 1 0 6 1 0 1
+0 0 0 1 0 1 1 0 6
+0 0 0 0 1 1 0 1 1
+0 0 0 0 5 5 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E353: Nothing in register "
+"---
+
+6 fewer lines
+4 12 58 1 4 5 0 1 1
+4 14 60 1 0 1 0 0 0
+2 0 16 6 0 62 0 0 0
+2 0 16 0 0 0 1 0 1
+"---
+
+Pattern not found: x
+Error in {file}:
+line    4:
+E16: Invalid range
+"---
+
+Pattern not found: a
+"---
+
+Already at newest change
+"---
+
+"---
+
+1 0 1 0 0 0 1 0 3
+0 0 0 0 0 0 0 1 1
+1 2 4 0 0 0 0 1 1
+"---
+
+0 changes; before #1  0 seconds ago
+Already at oldest change
+0 0 0 1 0 5 1 0 1
+0 0 0 1 0 1 1 0 5
+0 0 0 0 4 4 0 0 0
+"---
+
+7 more lines
+1 0 1 0 0 0 1 0 1
+3 0 4 0 0 0 1 0 2
+5 0 7 0 0 0 1 0 1
+7 0 9 0 0 0 1 0 1
+9 0 13 0 0 0 1 0 3
+11 0 17 0 0 0 1 0 1
+13 0 20 0 0 0 1 0 2
+"---
+
+11 fewer lines; before #1  0 seconds ago
+Already at oldest change
+7 0 66 0 0 0 1 0 1
+7 0 66 1 0 1 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+1 0 1 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E353: Nothing in register "
+1 changes; before #2  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+8 fewer lines; before #1  0 seconds ago
+6 0 9 1 0 2 0 0 0
+4 0 5 0 0 0 1 0 2
+5 0 7 0 0 0 1 0 1
+5 0 7 1 0 1 0 0 0
+4 0 5 1 0 2 0 0 0
+6 0 9 0 0 0 1 0 2
+1 0 1 6 0 10 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: :3,5d
+0 0 0 10 0 83 1 0 1
+"---
+
+0 0 0 1 0 1 0 0 0
+5 0 8 0 1 1 0 1 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+1 0 1 6 0 10 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 3d
+line    4:
+E16: Invalid range
+Already at newest change
+0 0 0 2 0 3 1 0 1
+"---
+
+Already at newest change
+0 0 0 0 1 1 0 1 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    4:
+E16: Invalid range: :1,2t$
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+"---
+
+14 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 8
+0 0 0 1 0 8 0 0 0
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+1 0 1 0 0 0 1 0 1
+"---
+
+3 fewer lines
+3 0 33 1 0 13 0 0 0
+2 0 16 3 0 36 0 0 0
+3 0 17 0 0 0 0 1 1
+"---
+
+4 fewer lines
+3 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E16: Invalid range: :3,5d
+line    6:
+E16: Invalid range: :2,4m$
+3 0 4 4 0 7 0 0 0
+3 0 4 0 0 0 4 0 7
+1 0 1 6 0 10 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+1 0 2 0 0 0 0 1 1
+"---
+
+Already at newest change
+"---
+
+2 0 3 0 0 0 1 0 2
+"---
+
+7 fewer lines
+1 line less; before #1  0 seconds ago
+4 0 5 0 0 0 1 0 1
+1 0 1 7 0 11 0 0 0
+1 0 1 0 0 0 7 0 11
+4 0 5 1 0 1 0 0 0
+1 0 1 6 0 10 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+3 fewer lines
+5 0 24 3 0 25 0 0 0
+9 0 38 1 0 5 0 0 0
+7 4 33 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2put =['p','q']
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Pattern not found: x
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+0 0 0 13 0 68 1 0 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+1 0 1 6 0 10 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+"---
+
+2 0 9 0 0 0 0 1 1
+2 6 15 0 1 1 0 1 1
+12 1 65 0 1 1 0 1 1
+"---
+
+14 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Pattern not found: x
+9 0 50 0 0 0 1 0 3
+9 0 50 1 0 3 0 0 0
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+1 more line; after #1  0 seconds ago
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3normal ddp
+line    4:
+E16: Invalid range: :2,4m$
+line    5:
+E16: Invalid range: :2,3normal ddp
+0 0 0 0 1 1 0 0 0
+"---
+
+5 0 8 0 0 0 1 0 1
+"---
+
+1 0 2 0 0 0 1 0 1
+0 0 0 0 0 0 1 0 2
+1 0 2 0 0 0 0 1 1
+"---
+
+1 0 2 0 0 0 1 0 1
+1 0 2 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3normal ddp
+1 0 2 0 0 0 1 0 3
+1 0 2 1 0 3 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: :3,5d
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 1 1 1 0 1 0 0 0
+0 1 1 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+Already at newest change
+1 line less; before #1  0 seconds ago
+1 more line; after #1  0 seconds ago
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 0 0
+"---
+
+3 fewer lines
+1 0 15 0 0 0 1 0 15
+8 0 81 3 0 17 0 0 0
+"---
+
+0 0 0 7 0 11 7 0 11
+"---
+
+15 fewer lines; before #1  0 seconds ago
+Already at oldest change
+2 0 9 0 0 0 2 0 4
+2 0 9 2 0 4 0 0 0
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+7 more lines; after #1  0 seconds ago
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+1 0 1 0 0 0 6 0 10
+1 0 1 6 0 10 0 0 0
+"---
+
+Already at newest change
+Error in {file}:
+line    5:
+E486: Pattern not found: x
+0 0 0 2 0 16 0 0 0
+2 0 30 1 0 13 0 0 0
+7 0 54 0 0 0 2 0 30
+"---
+
+Already at newest change
+1 0 1 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range
+6 substitutions on 6 lines
+0 0 0 0 0 0 1 0 2
+3 0 5 2 0 2 0 0 0
+0 1 1 0 0 0 1 0 1
+2 0 3 0 0 0 1 0 1
+4 1 6 0 0 0 1 0 1
+6 2 10 0 0 0 1 0 1
+8 0 12 0 0 0 1 0 1
+10 1 15 0 0 0 1 0 1
+"---
+
+Already at newest change
+"---
+
+0 0 0 2 0 3 2 0 3
+"---
+
+6 fewer lines
+3 0 33 1 0 13 0 0 0
+2 0 16 0 16 16 0 0 0
+0 0 0 6 0 37 0 0 0
+"---
+
+0 0 0 13 0 68 1 0 1
+"---
+
+3 0 33 1 0 13 0 0 0
+6 0 53 0 0 0 1 0 6
+"---
+
+1 0 8 0 0 0 1 0 3
+"---
+
+Error in {file}:
+line    4:
+E353: Nothing in register "
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+0 0 0 0 1 1 0 1 1
+"---
+
+3 fewer lines
+2 0 3 3 0 5 0 0 0
+2 0 3 0 0 0 1 0 1
+4 0 5 1 0 2 0 0 0
+1 0 1 1 0 2 0 0 0
+0 0 0 0 0 0 1 0 2
+"---
+
+0 0 0 2 0 3 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 1 0 1 0 0 0
+0 2 2 1 0 1 0 0 0
+0 2 2 1 0 1 0 1 1
+"---
+
+0 0 0 0 1 1 0 1 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+0 0 0 7 0 11 7 0 11
+0 0 0 7 0 11 7 0 11
+1 0 1 6 0 10 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+2 more lines; after #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    6:
+E16: Invalid range: :2,4m$
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 14 14
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+5 fewer lines
+8 fewer lines; before #1  0 seconds ago
+8 0 49 5 0 19 0 0 0
+8 0 49 0 0 0 5 0 19
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 1 0 1
+"---
+
+Already at newest change
+Already at newest change
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+3 lines moved
+1 0 8 3 0 15 0 0 0
+10 0 53 0 0 0 3 0 15
+9 0 48 0 4 4 0 0 0
+0 7 7 1 0 1 0 0 0
+0 7 7 1 0 1 0 1 1
+0 14 14 1 2 3 0 1 1
+0 19 19 1 4 5 0 1 1
+0 26 26 1 0 1 0 0 0
+0 26 26 1 0 1 0 1 1
+0 30 30 1 0 1 0 1 1
+0 35 35 1 0 1 0 1 1
+0 39 39 1 0 1 0 0 0
+0 39 39 1 0 1 0 0 0
+0 39 39 1 0 1 0 1 1
+0 46 46 1 0 1 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3normal ddp
+"---
+
+3 lines moved
+1 0 1 3 0 4 0 0 0
+4 0 7 0 0 0 3 0 4
+"---
+
+0 0 0 0 0 0 1 0 2
+1 0 2 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range
+1 0 1 0 0 0 1 0 2
+0 0 0 2 0 3 1 0 1
+"---
+
+0 0 0 0 1 1 0 1 1
+1 0 2 0 0 0 0 3 3
+1 2 4 0 1 1 0 0 0
+1 2 4 0 0 0 0 1 1
+"---
+
+10 4 58 0 0 0 0 2 2
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 0 0 0 0 1 1
+1 0 1 0 1 1 0 0 0
+1 0 1 6 0 10 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+0 1 1 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 0 0 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Already at newest change
+5 0 24 0 0 0 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+2 0 3 0 0 0 1 0 3
+"---
+
+3 fewer lines
+9 0 50 1 0 4 0 0 0
+11 0 59 0 0 0 1 0 4
+3 0 16 0 0 0 0 1 1
+8 0 50 3 0 10 0 0 0
+0 7 7 1 0 1 0 0 0
+0 7 7 1 0 1 0 1 1
+0 14 14 1 0 1 0 1 1
+0 22 22 1 0 1 0 0 0
+0 22 22 1 0 1 0 1 1
+0 29 29 1 2 3 0 1 1
+0 34 34 1 4 5 0 1 1
+0 41 41 1 0 1 0 1 1
+0 45 45 1 0 1 0 1 1
+"---
+
+12 fewer lines; before #1  0 seconds ago
+Already at oldest change
+12 0 63 1 0 5 0 0 0
+0 7 7 0 0 0 0 1 1
+1 0 9 0 0 0 0 1 1
+2 6 17 0 0 0 0 1 1
+3 6 25 0 0 0 0 1 1
+4 0 27 0 0 0 0 1 1
+5 6 35 0 0 0 0 1 1
+6 6 43 0 0 0 0 1 1
+7 10 55 0 0 0 0 1 1
+8 0 57 0 0 0 0 1 1
+9 3 62 0 0 0 0 1 1
+10 4 68 0 0 0 0 1 1
+11 3 73 0 0 0 0 1 1
+0 0 0 12 0 75 12 0 75
+0 0 0 12 0 75 12 0 75
+11 3 73 0 1 1 0 0 0
+10 4 68 0 1 1 0 0 0
+9 3 62 0 1 1 0 0 0
+8 0 57 0 1 1 0 0 0
+7 10 55 0 1 1 0 0 0
+6 6 43 0 1 1 0 0 0
+5 6 35 0 1 1 0 0 0
+4 0 27 0 1 1 0 0 0
+3 6 25 0 1 1 0 0 0
+2 6 17 0 1 1 0 0 0
+1 0 9 0 1 1 0 0 0
+0 7 7 0 1 1 0 0 0
+12 0 63 0 0 0 1 0 5
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,4m$
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+6 0 9 0 1 1 0 0 0
+6 0 9 0 0 0 0 1 1
+1 0 1 6 0 10 0 0 0
+"---
+
+2 0 9 0 0 0 0 1 1
+2 0 9 1 0 8 0 0 0
+0 0 0 0 0 0 1 0 8
+"---
+
+1 0 15 1 0 1 0 0 0
+"---
+
+6 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 0 1 1
+1 1 3 0 0 0 0 1 1
+2 0 5 0 0 0 0 1 1
+3 0 7 0 0 0 0 1 1
+4 2 11 0 0 0 0 1 1
+5 0 13 0 0 0 0 1 1
+6 1 16 0 0 0 0 1 1
+1 2 4 1 0 1 0 1 1
+1 2 4 0 1 1 1 0 1
+6 1 16 0 1 1 0 0 0
+5 0 13 0 1 1 0 0 0
+4 2 11 0 1 1 0 0 0
+3 0 7 0 1 1 0 0 0
+2 0 5 0 1 1 0 0 0
+1 1 3 0 1 1 0 0 0
+0 0 0 0 1 1 0 0 0
+1 0 1 6 0 10 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3j
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+Pattern not found: a
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+Already at newest change
+0 0 0 0 4 4 0 0 0
+"---
+
+0 0 0 0 0 0 1 0 8
+7 0 39 0 2 2 0 0 0
+8 0 44 0 2 2 0 0 0
+0 0 0 1 0 8 0 0 0
+12 0 59 1 0 5 0 0 0
+"---
+
+1 0 15 1 0 1 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 1 1
+1 16 18 0 0 0 0 2 2
+2 11 32 2 5 20 0 0 0
+"---
+
+6 0 9 0 0 0 0 1 1
+2 0 3 1 0 1 0 0 0
+0 0 0 6 0 11 6 0 11
+5 0 8 0 0 0 1 0 1
+5 0 8 0 0 0 0 1 1
+"---
+
+Already at newest change
+2 0 9 0 4 4 0 0 0
+2 0 9 0 0 0 0 1 1
+4 0 20 1 0 1 0 0 0
+"---
+
+"---
+
+3 fewer lines
+1 line less; before #1  0 seconds ago
+0 0 0 0 0 0 0 1 1
+1 1 3 0 0 0 0 1 1
+2 0 5 0 0 0 0 1 1
+3 0 7 0 0 0 0 1 1
+4 2 11 0 0 0 0 1 1
+5 0 13 0 0 0 0 1 1
+6 1 16 0 0 0 0 1 1
+6 1 16 0 1 1 0 0 0
+6 1 16 0 0 0 0 1 1
+0 0 0 2 0 5 0 0 0
+2 0 4 1 0 4 0 0 0
+1 0 2 3 0 7 0 0 0
+1 0 2 0 0 0 3 0 7
+2 0 4 0 0 0 1 0 4
+0 0 0 0 0 0 2 0 5
+6 1 16 0 1 1 0 1 1
+6 1 16 0 1 1 0 0 0
+5 0 13 0 1 1 0 0 0
+4 2 11 0 1 1 0 0 0
+3 0 7 0 1 1 0 0 0
+2 0 5 0 1 1 0 0 0
+1 1 3 0 1 1 0 0 0
+0 0 0 0 1 1 0 0 0
+1 0 1 6 0 10 0 0 0
+"---
+
+Already at newest change
+0 0 0 0 0 0 0 1 1
+0 1 1 0 0 0 0 2 2
+"---
+
+12 fewer lines; before #1  0 seconds ago
+10 0 54 1 0 5 0 0 0
+9 3 53 0 0 0 0 2 2
+9 3 53 0 2 2 0 0 0
+10 0 54 0 0 0 1 0 5
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+3 lines moved
+3 fewer lines
+1 0 8 3 0 15 0 0 0
+10 0 53 0 0 0 3 0 15
+1 0 8 1 0 1 0 0 0
+4 0 33 1 0 1 0 0 0
+8 0 51 1 0 1 0 0 0
+"---
+
+0 0 0 2 0 16 0 0 0
+2 0 30 1 0 13 0 0 0
+"---
+
+2 0 3 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+0 1 1 1 0 1 0 0 0
+"---
+
+Already at newest change
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3j
+0 1 1 1 0 1 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    6:
+E16: Invalid range: :2,3>
+0 0 0 0 1 1 0 1 1
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 0 1 1 0 1 1
+0 0 0 0 4 4 0 0 0
+"---
+
+10 fewer lines; before #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+0 0 0 0 1 1 0 1 1
+"---
+
+2 0 16 2 0 30 0 0 0
+7 0 52 1 0 1 0 0 0
+4 0 35 1 12 13 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+2 more lines; after #1  0 seconds ago
+0 0 0 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+1 0 1 0 1 1 0 0 0
+0 0 0 1 0 1 0 0 0
+0 0 0 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+"---
+
+"---
+
+0 0 0 7 0 11 1 0 1
+"---
+
+Already at newest change
+13 0 68 0 0 0 2 0 9
+1 0 8 0 0 0 1 0 1
+"---
+
+Already at newest change
+2 0 3 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+7 0 11 1 0 2 0 0 0
+5 0 7 1 0 3 0 0 0
+4 0 6 0 0 0 0 1 1
+"---
+
+1 0 2 0 0 0 1 0 1
+0 0 0 0 0 0 1 0 2
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: a
+line    5:
+E353: Nothing in register "
+0 0 0 0 0 0 0 1 1
+"---
+
+Pattern not found: x
+0 changes; before #1  0 seconds ago
+Already at oldest change
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+0 0 0 0 0 0 1 0 1
+"---
+
+3 fewer lines
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    5:
+E16: Invalid range: :1,2t$
+2 0 16 3 0 43 0 0 0
+2 0 16 0 0 0 3 0 43
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3>
+0 0 0 0 4 4 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+"---
+
+Already at newest change
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+0 0 0 2 0 3 1 0 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+"---
+
+7 0 11 0 0 0 2 0 3
+"---
+
+Pattern not found: a
+6 0 9 0 0 0 1 0 1
+1 0 1 0 1 1 0 0 0
+5 0 7 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3normal ddp
+1 0 1 0 0 0 1 0 3
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+0 0 0 1 0 1 1 0 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 0 0 0 0 1 1
+1 0 1 0 1 1 0 0 0
+1 0 1 6 0 10 0 0 0
+"---
+
+10 0 54 0 0 0 1 0 1
+10 0 54 0 0 0 0 1 1
+8 0 49 0 0 0 0 1 1
+8 0 49 0 0 0 0 1 1
+"---
+
+1 0 2 1 0 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 0 0 1 0 2
+1 0 2 0 0 0 1 0 1
+1 0 2 0 0 0 0 1 1
+"---
+
+"---
+
+0 4 4 0 0 0 1 0 1
+1 0 5 0 0 0 0 1 1
+"---
+
+Already at newest change
+"---
+
+Already at newest change
+3 0 33 0 0 0 1 0 5
+3 3 36 0 1 1 0 0 0
+3 2 35 0 1 1 0 0 0
+3 1 34 0 1 1 0 0 0
+3 0 33 0 1 1 0 0 0
+"---
+
+0 1 1 0 0 0 1 0 1
+2 0 3 0 0 0 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+"---
+
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 1 0 1 1 0 1
+"---
+
+14 fewer lines; before #1  0 seconds ago
+Already at oldest change
+2 0 9 0 6 6 0 0 0
+13 0 62 0 0 0 1 0 2
+13 0 62 1 0 2 0 0 0
+2 0 9 0 0 0 0 6 6
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+0 0 0 1 0 2 0 0 0
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+1 more line; after #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 0 4 4
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+Error in {file}:
+line    5:
+E486: Pattern not found: x
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+1 0 1 0 0 0 1 0 3
+0 0 0 1 0 1 0 0 0
+0 0 0 0 0 0 1 0 1
+1 0 1 1 0 3 0 0 0
+0 0 0 0 0 0 1 0 1
+"---
+
+0 0 0 0 7 7 0 0 0
+"---
+
+Already at newest change
+Already at newest change
+7 fewer lines; before #1  0 seconds ago
+Pattern not found: a
+1 0 1 6 0 10 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range
+"---
+
+Error in {file}:
+line    4:
+E486: Pattern not found: x
+line    6:
+E353: Nothing in register "
+1 0 5 0 0 0 1 0 2
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+1 0 1 1 0 2 0 0 0
+1 0 1 0 0 0 1 0 2
+1 0 1 0 1 1 0 0 0
+0 0 0 1 0 1 0 0 0
+"---
+
+Already at newest change
+Pattern not found: x
+2 fewer lines; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 0 1 1 0 1 1
+1 0 1 0 1 1 0 1 1
+1 0 1 6 0 10 0 0 0
+"---
+
+5 0 24 0 2 2 0 0 0
+11 0 57 0 0 0 2 0 9
+7 0 36 0 5 5 0 0 0
+"---
+
+1 0 8 0 0 0 1 0 3
+"---
+
+Already at newest change
+0 0 0 0 0 0 1 0 1
+2 1 3 0 0 0 1 0 1
+3 0 4 0 0 0 0 1 1
+"---
+
+10 0 83 0 0 0 2 0 16
+1 0 15 1 0 1 0 0 0
+1 16 31 1 4 5 0 1 1
+9 0 93 0 0 0 0 1 1
+8 0 78 0 0 0 1 0 1
+8 0 78 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3>
+"---
+
+Already at newest change
+Pattern not found: a
+"---
+
+Already at newest change
+12 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 1 0 1 0 0 0
+1 0 8 0 0 0 1 0 1
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+"---
+
+9 0 82 1 0 1 0 0 0
+"---
+
+Already at newest change
+Error in {file}:
+line    5:
+E16: Invalid range: 3d
+0 0 0 0 0 0 1 0 1
+0 0 0 2 0 2 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3j
+1 0 1 0 0 0 1 0 1
+"---
+
+1 0 5 0 0 0 1 0 5
+"---
+
+1 0 1 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: 3d
+line    6:
+E16: Invalid range: :2,3normal ddp
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 0 1 1
+1 0 2 0 0 0 1 0 2
+0 0 0 2 0 4 1 0 1
+"---
+
+"---
+
+0 0 0 1 0 1 1 0 1
+1 0 1 0 0 0 1 0 3
+"---
+
+0 1 1 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 0 0 0 0 1 1
+"---
+
+Already at newest change
+0 14 14 0 0 0 0 1 1
+1 0 16 0 0 0 0 1 1
+2 16 34 0 0 0 0 1 1
+3 12 48 0 0 0 0 1 1
+4 12 62 0 0 0 0 1 1
+5 5 69 0 0 0 0 1 1
+6 0 71 0 0 0 0 1 1
+7 13 86 0 0 0 0 1 1
+8 1 89 0 0 0 0 1 1
+9 0 91 0 0 0 0 1 1
+0 0 0 10 0 93 10 0 93
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E353: Nothing in register "
+0 0 0 0 4 4 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :1,2d|3d
+Already at newest change
+line    5:
+E16: Invalid range: :2put =['p','q']
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,3normal ddp
+line    4:
+E16: Invalid range: :2,4m$
+2 fewer lines; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+2 0 3 0 0 0 1 0 2
+1 0 2 0 0 0 1 0 1
+1 0 2 0 0 0 0 1 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+0 0 0 0 0 0 0 1 1
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    6:
+E353: Nothing in register "
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+0 0 0 1 0 15 0 0 0
+1 0 1 0 0 0 1 0 15
+"---
+
+"---
+
+0 0 0 0 0 0 0 1 1
+1 1 3 0 0 0 0 1 1
+2 0 5 0 0 0 0 1 1
+3 0 7 0 0 0 0 1 1
+4 2 11 0 0 0 0 1 1
+5 0 13 0 0 0 0 1 1
+6 1 16 0 0 0 0 1 1
+"---
+
+Already at newest change
+0 0 0 1 0 5 1 0 1
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+"---
+
+0 0 0 2 0 3 0 0 0
+2 0 2 1 0 3 0 0 0
+"---
+
+7 fewer lines; before #1  0 seconds ago
+7 more lines; after #1  0 seconds ago
+1 0 1 6 0 10 0 0 0
+1 0 1 0 0 0 6 0 10
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+"---
+
+2 0 9 1 0 7 0 0 0
+2 0 9 1 0 7 0 0 0
+4 0 17 0 0 0 1 0 7
+"---
+
+0 0 0 1 0 5 1 0 1
+"---
+
+2 0 16 0 0 0 0 1 1
+5 0 60 0 0 0 1 0 13
+0 14 14 1 0 1 0 0 0
+0 14 14 1 0 1 0 0 0
+0 31 31 1 0 1 0 0 0
+0 43 43 1 0 1 0 0 0
+0 55 55 1 0 1 0 0 0
+0 67 67 1 0 1 0 0 0
+0 72 72 1 0 1 0 0 0
+0 72 72 1 0 1 0 0 0
+0 85 85 1 0 1 0 0 0
+0 86 86 1 0 1 0 0 0
+"---
+
+8 fewer lines
+5 0 59 1 0 6 0 0 0
+7 0 74 0 0 0 1 0 6
+0 0 0 8 0 80 0 0 0
+1 0 2 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: x
+0 0 0 0 0 0 0 1 1
+0 0 0 1 0 2 1 0 1
+"---
+
+3 lines moved
+0 0 0 0 0 0 1 0 8
+1 0 8 3 0 16 0 0 0
+11 0 60 0 0 0 3 0 16
+12 0 68 1 0 1 0 0 0
+"---
+
+0 0 0 1 0 8 0 0 0
+"---
+
+"---
+
+1 line less; before #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+line    6:
+E16: Invalid range: :1,2t$
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+10 more lines; after #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 14 14
+1 0 15 0 0 0 9 0 68
+"---
+
+13 0 68 0 0 0 2 0 9
+0 0 0 0 1 1 0 0 0
+"---
+
+1 0 8 0 0 0 1 0 3
+0 0 0 2 0 11 0 0 0
+"---
+
+11 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+7 0 38 2 0 12 0 0 0
+7 0 38 0 0 0 2 0 12
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+1 0 1 0 0 0 1 0 1
+"---
+
+Already at newest change
+"---
+
+0 0 0 0 0 0 0 1 1
+"---
+
+0 0 0 1 0 1 1 0 1
+"---
+
+9 fewer lines; before #1  0 seconds ago
+9 more lines; after #1  0 seconds ago
+7 0 11 0 0 0 2 0 3
+7 0 11 2 0 3 0 0 0
+1 0 1 6 0 10 0 0 0
+1 0 1 0 0 0 6 0 10
+7 0 11 0 0 0 2 0 3
+"---
+
+0 7 7 0 0 0 0 1 1
+1 0 9 0 0 0 0 1 1
+2 6 17 0 0 0 0 1 1
+3 6 25 0 0 0 0 1 1
+4 0 27 0 0 0 0 1 1
+5 6 35 0 0 0 0 1 1
+6 6 43 0 0 0 0 1 1
+7 10 55 0 0 0 0 1 1
+8 0 57 0 0 0 0 1 1
+9 3 62 0 0 0 0 1 1
+10 4 68 0 0 0 0 1 1
+11 3 73 0 0 0 0 1 1
+12 4 79 0 0 0 0 1 1
+"---
+
+4 2 7 1 0 1 0 0 0
+"---
+
+3 lines moved
+1 0 8 3 0 15 0 0 0
+10 0 53 0 0 0 3 0 15
+"---
+
+Already at newest change
+3 0 33 1 0 13 0 0 0
+1 0 15 1 0 1 0 0 0
+2 0 32 0 0 0 1 0 1
+2 0 32 1 0 1 0 0 0
+3 0 45 0 0 0 1 0 1
+"---
+
+"---
+
+"---
+
+Already at newest change
+0 10 10 0 1 1 0 1 1
+2 5 21 0 1 1 0 1 1
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+"---
+
+7 10 48 1 0 1 0 0 0
+7 10 48 1 0 1 0 1 1
+2 0 9 0 0 0 0 1 1
+0 0 0 0 0 0 1 0 2
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3normal ddp
+1 0 1 6 0 10 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Pattern not found: a
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+Already at newest change
+Already at newest change
+"---
+
+4 0 23 1 0 1 0 0 0
+3 0 16 0 0 0 1 0 1
+"---
+
+0 0 0 1 0 2 0 0 0
+"---
+
+9 fewer lines; before #1  0 seconds ago
+Already at oldest change
+9 more lines; after #1  0 seconds ago
+Already at newest change
+8 0 80 1 0 2 0 0 0
+8 0 80 0 0 0 1 0 2
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 14 14
+1 0 15 0 0 0 9 0 68
+8 0 80 1 0 2 0 0 0
+"---
+
+5 fewer lines
+8 fewer lines; before #1  0 seconds ago
+8 0 49 5 0 19 0 0 0
+2 5 14 0 1 1 0 1 1
+2 5 14 0 1 1 0 1 1
+8 0 49 0 0 0 5 0 19
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+"---
+
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+1 more line; after #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+0 0 0 0 0 0 0 4 4
+"---
+
+3 fewer lines
+0 0 0 0 0 0 1 0 15
+2 0 30 3 0 31 0 0 0
+1 0 15 1 0 15 0 0 0
+0 0 0 0 0 0 1 0 15
+1 14 29 1 8 9 0 1 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: :1,2t$
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+0 10 10 0 1 1 0 1 1
+2 5 21 0 1 1 0 1 1
+2 5 21 0 1 1 0 1 1
+0 10 10 0 1 1 0 1 1
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+2 0 16 1 0 17 0 0 0
+0 0 0 0 0 0 1 0 17
+0 16 16 1 0 1 0 0 0
+0 30 30 1 0 1 0 0 0
+0 30 30 1 0 1 0 0 0
+0 42 42 1 0 1 0 0 0
+0 54 54 1 0 1 0 0 0
+0 59 59 1 0 1 0 0 0
+0 59 59 1 0 1 0 0 0
+0 72 72 1 0 1 0 0 0
+0 73 73 1 0 1 0 0 0
+0 73 73 0 0 0 0 2 2
+0 0 0 0 1 1 0 1 1
+0 1 1 0 1 1 0 1 1
+0 2 2 0 1 1 0 1 1
+0 4 4 0 1 1 0 1 1
+0 5 5 0 1 1 0 1 1
+0 6 6 0 1 1 0 1 1
+0 7 7 0 1 1 0 1 1
+0 9 9 0 1 1 0 1 1
+0 10 10 0 1 1 0 1 1
+0 11 11 0 1 1 0 1 1
+0 12 12 0 1 1 0 1 1
+0 17 17 0 1 1 0 1 1
+0 18 18 0 1 1 0 1 1
+0 19 19 0 1 1 0 1 1
+0 20 20 0 1 1 0 1 1
+0 21 21 0 1 1 0 1 1
+0 22 22 0 1 1 0 1 1
+0 23 23 0 1 1 0 1 1
+0 26 26 0 1 1 0 1 1
+0 28 28 0 1 1 0 1 1
+0 34 34 0 1 1 0 1 1
+0 35 35 0 1 1 0 1 1
+0 38 38 0 1 1 0 1 1
+0 50 50 0 1 1 0 1 1
+0 63 63 0 1 1 0 1 1
+0 64 64 0 1 1 0 1 1
+0 65 65 0 1 1 0 1 1
+0 66 66 0 1 1 0 1 1
+0 67 67 0 1 1 0 1 1
+0 68 68 0 1 1 0 1 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :1,2d|3d
+1 0 5 0 0 0 1 0 1
+1 0 5 0 0 0 0 1 1
+"---
+
+0 0 0 1 0 5 1 0 1
+1 0 1 0 0 0 1 0 1
+0 0 0 2 0 2 1 0 1
+"---
+
+Pattern not found: x
+2 0 3 2 0 2 0 0 0
+5 0 9 0 0 0 1 0 2
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: a
+0 0 0 0 0 0 1 0 5
+1 0 5 0 0 0 1 0 1
+1 0 5 0 0 0 0 1 1
+"---
+
+1 0 2 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+7 fewer lines; before #1  0 seconds ago
+1 0 1 6 0 10 0 0 0
+"---
+
+1 0 8 0 0 0 1 0 8
+1 0 8 1 0 8 0 0 0
+0 0 0 0 0 0 1 0 8
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :1,2d|3d
+line    4:
+E16: Invalid range: :1,2d|3d
+line    5:
+E16: Invalid range: :2,4m$
+0 0 0 0 0 0 0 1 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+2 changes; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 1 0 2 1 0 1
+0 0 0 1 0 1 1 0 2
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+3 fewer lines
+Already at newest change
+2 0 3 3 0 5 0 0 0
+3 0 4 0 0 0 1 0 1
+0 0 0 5 0 7 5 0 7
+"---
+
+0 1 1 0 0 0 0 2 2
+"---
+
+"---
+
+5 0 59 2 0 7 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+8 fewer lines
+2 fewer lines; before #1  1 second ago
+1 0 15 1 0 1 0 0 0
+2 0 32 0 0 0 1 0 1
+2 0 32 1 0 1 0 0 0
+3 0 45 0 0 0 1 0 1
+2 12 44 0 0 0 0 2 2
+2 0 32 8 0 53 0 0 0
+2 0 32 0 0 0 8 0 53
+2 12 44 0 2 2 0 0 0
+3 0 45 1 0 1 0 0 0
+2 0 32 0 0 0 1 0 1
+2 0 32 1 0 1 0 0 0
+1 0 15 0 0 0 1 0 1
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+"---
+
+4 fewer lines
+4 0 23 4 0 26 0 0 0
+8 4 41 0 0 0 1 0 1
+9 0 42 0 0 0 0 1 1
+2 5 14 0 1 1 0 1 1
+8 1 38 0 1 1 0 1 1
+"---
+
+10 fewer lines; before #1  0 seconds ago
+2 0 16 0 0 0 0 1 1
+2 0 16 0 1 1 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 1 0 1
+"---
+
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E16: Invalid range
+1 more line; after #1  0 seconds ago
+1 0 2 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+"---
+
+3 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+0 0 0 0 0 0 1 0 2
+0 0 0 1 0 2 0 0 0
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+0 0 0 0 0 0 1 0 1
+1 0 1 0 1 1 0 1 1
+1 1 2 0 0 0 1 0 1
+2 0 3 0 0 0 0 1 1
+0 0 0 1 0 1 0 0 0
+0 1 1 1 0 1 0 1 1
+0 3 3 1 0 1 0 0 0
+"---
+
+0 0 0 1 0 1 1 0 1
+1 0 1 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: :2put =['p','q']
+1 0 2 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 2
+1 0 2 0 0 0 1 0 2
+3 0 6 0 0 0 1 0 2
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Error in {file}:
+line    5:
+E486: Pattern not found: a
+0 0 0 0 0 0 0 1 1
+0 0 0 1 0 2 1 0 1
+"---
+
+0 0 0 0 1 1 0 0 0
+0 0 0 0 1 1 0 1 1
+0 0 0 1 0 4 1 0 1
+"---
+
+2 0 9 0 0 0 2 0 4
+"---
+
+Error in {file}:
+line    5:
+E486: Pattern not found: x
+6 0 31 1 0 7 0 0 0
+6 0 31 1 0 11 0 0 0
+0 0 0 0 0 0 1 0 11
+"---
+
+0 changes; before #1  0 seconds ago
+Already at oldest change
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+0 0 0 0 0 0 0 1 1
+0 0 0 0 0 0 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 4 4 0 0 0
+"---
+
+0 0 0 1 0 5 1 0 1
+1 0 1 0 0 0 1 0 5
+2 0 6 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+"---
+
+3 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    6:
+E16: Invalid range: :2,4m$
+0 0 0 0 1 1 0 1 1
+2 0 3 0 0 0 1 0 1
+2 0 3 1 0 1 0 0 0
+0 0 0 0 1 1 0 1 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 1 0 1
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 1 6 0 10 0 0 0
+"---
+
+2 0 9 0 1 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :1,2d|3d
+Already at newest change
+Already at newest change
+"---
+
+7 0 66 0 0 0 1 0 1
+7 0 66 0 0 0 0 1 1
+"---
+
+1 line less; before #1  0 seconds ago
+2 changes; before #2  0 seconds ago
+0 0 0 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+0 0 0 0 0 0 1 0 1
+0 0 0 1 0 1 0 0 0
+"---
+
+13 more lines
+26 more lines
+1 0 8 0 0 0 1 0 8
+3 0 17 0 0 0 1 0 1
+5 0 25 0 0 0 1 0 7
+7 0 39 0 0 0 1 0 7
+9 0 47 0 0 0 1 0 1
+11 0 55 0 0 0 1 0 7
+13 0 69 0 0 0 1 0 7
+15 0 87 0 0 0 1 0 11
+17 0 99 0 0 0 1 0 1
+19 0 104 0 0 0 1 0 4
+21 0 113 0 0 0 1 0 5
+23 0 122 0 0 0 1 0 4
+25 0 131 0 0 0 1 0 5
+1 0 8 0 0 0 1 0 8
+3 0 24 0 0 0 1 0 8
+5 0 33 0 0 0 1 0 1
+7 0 35 0 0 0 1 0 1
+9 0 43 0 0 0 1 0 7
+11 0 57 0 0 0 1 0 7
+13 0 71 0 0 0 1 0 7
+15 0 85 0 0 0 1 0 7
+17 0 93 0 0 0 1 0 1
+19 0 95 0 0 0 1 0 1
+21 0 103 0 0 0 1 0 7
+23 0 117 0 0 0 1 0 7
+25 0 131 0 0 0 1 0 7
+27 0 145 0 0 0 1 0 7
+29 0 163 0 0 0 1 0 11
+31 0 185 0 0 0 1 0 11
+33 0 197 0 0 0 1 0 1
+35 0 199 0 0 0 1 0 1
+37 0 204 0 0 0 1 0 4
+39 0 212 0 0 0 1 0 4
+41 0 221 0 0 0 1 0 5
+43 0 231 0 0 0 1 0 5
+45 0 240 0 0 0 1 0 4
+47 0 248 0 0 0 1 0 4
+49 0 257 0 0 0 1 0 5
+51 0 267 0 0 0 1 0 5
+11 0 57 1 1 8 0 0 0
+"---
+
+Error in {file}:
+line    6:
+E99: Current buffer is not in diff mode
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 0 0
+"---
+
+Already at newest change
+1 0 5 0 0 0 1 0 3
+0 0 0 2 0 8 2 0 8
+"---
+
+Already at newest change
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+0 1 1 1 0 1 0 0 0
+"---
+
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+4 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    5:
+E16: Invalid range: :2,4m$
+0 0 0 2 0 3 0 0 0
+2 0 2 1 0 3 0 0 0
+2 0 2 0 0 0 1 0 3
+0 0 0 0 0 0 2 0 3
+1 0 1 6 0 10 0 0 0
+"---
+
+0 0 0 1 0 1 1 0 1
+1 0 1 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+0 0 0 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+8 0 49 0 0 0 1 0 3
+8 1 50 0 1 1 0 0 0
+8 0 49 0 1 1 0 0 0
+1 0 8 1 0 1 0 0 0
+2 0 15 0 0 0 1 0 1
+2 0 15 1 0 1 0 0 0
+3 0 22 0 0 0 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+0 0 0 0 1 1 0 1 1
+0 1 1 0 1 1 0 1 1
+0 2 2 0 1 1 0 1 1
+0 3 3 0 1 1 0 1 1
+0 3 3 0 1 1 0 1 1
+0 2 2 0 1 1 0 1 1
+0 1 1 0 1 1 0 1 1
+0 0 0 0 1 1 0 1 1
+0 0 0 0 4 4 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 2
+1 0 2 0 0 0 1 0 2
+3 0 5 0 0 0 1 0 1
+"---
+
+Already at newest change
+"---
+
+11 fewer lines; before #1  0 seconds ago
+5 0 59 0 0 0 1 0 6
+5 0 59 1 0 6 0 0 0
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Already at newest change
+Error in {file}:
+line    5:
+E353: Nothing in register "
+2 0 3 0 0 0 0 2 2
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 0 0 0 2 2
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 3d
+0 0 0 2 0 3 1 0 1
+1 0 1 0 0 0 2 0 3
+"---
+
+0 changes; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E16: Invalid range: :2,3>
+0 changes; after #1  0 seconds ago
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+"---
+
+Error in {file}:
+line    5:
+E486: Pattern not found: a
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+3 0 4 1 0 1 0 0 0
+2 0 3 2 0 4 0 0 0
+"---
+
+3 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 1
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 0 0
+0 0 0 1 0 1 0 0 0
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+9 0 82 1 0 1 0 0 0
+"---
+
+Pattern not found: x
+0 0 0 7 0 11 7 0 11
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+0 0 0 7 0 11 1 0 1
+"---
+
+Pattern not found: a
+"---
+
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+0 0 0 13 0 68 13 0 68
+0 0 0 13 0 68 13 0 68
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+3 fewer lines
+1 0 15 1 0 1 0 0 0
+5 0 64 1 0 1 0 0 0
+7 0 80 1 0 1 0 0 0
+4 0 58 0 0 0 1 0 5
+4 4 62 0 0 0 0 1 1
+0 0 0 8 0 86 1 0 1
+0 0 0 0 0 0 1 0 1
+"---
+
+1 0 2 1 0 1 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Error in {file}:
+line    5:
+E16: Invalid range: :2,4m$
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 0 0 0 1 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at newest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 0 0 1 0 1
+"---
+
+Already at newest change
+"---
+
+Already at newest change
+2 16 32 1 4 5 0 1 1
+9 0 79 0 0 0 1 0 2
+"---
+
+4 0 23 2 0 8 0 0 0
+"---
+
+Already at newest change
+2 0 3 0 0 0 2 0 2
+6 0 7 0 1 1 0 1 1
+5 0 6 0 0 0 1 0 1
+5 0 6 0 0 0 0 1 1
+"---
+
+2 0 3 1 0 1 0 0 0
+4 0 7 0 0 0 1 0 1
+0 0 0 0 0 0 1 0 1
+1 0 1 0 0 0 0 1 1
+"---
+
+Error in {file}:
+line    5:
+E16: Invalid range: :2,3j
+line    6:
+E16: Invalid range: :1,2t$
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+3 lines moved
+1 0 15 1 0 1 0 0 0
+2 0 32 0 0 0 1 0 1
+2 0 32 1 0 1 0 0 0
+3 0 45 0 0 0 1 0 1
+1 0 15 3 0 31 0 0 0
+7 0 52 0 0 0 3 0 31
+1 0 15 0 5 5 0 0 0
+"---
+
+0 0 0 1 0 5 1 0 1
+"---
+
+10 substitutions on 10 lines
+5 0 59 1 0 6 0 0 0
+4 0 46 0 0 0 1 0 6
+0 14 14 0 0 0 1 0 1
+2 0 16 0 0 0 1 0 1
+4 16 34 0 0 0 1 0 1
+6 12 48 0 0 0 1 0 1
+8 5 55 0 0 0 1 0 1
+10 12 69 0 0 0 1 0 1
+12 0 71 0 0 0 1 0 1
+14 13 86 0 0 0 1 0 1
+16 1 89 0 0 0 1 0 1
+18 0 91 0 0 0 1 0 1
+0 14 14 0 0 0 0 1 1
+1 0 16 0 0 0 0 1 1
+2 0 18 0 0 0 0 1 1
+3 0 20 0 0 0 0 1 1
+4 16 38 0 0 0 0 1 1
+5 0 40 0 0 0 0 1 1
+6 12 54 0 0 0 0 1 1
+7 0 56 0 0 0 0 1 1
+8 5 63 0 0 0 0 1 1
+9 0 65 0 0 0 0 1 1
+10 12 79 0 0 0 0 1 1
+11 0 81 0 0 0 0 1 1
+12 0 83 0 0 0 0 1 1
+13 0 85 0 0 0 0 1 1
+14 13 100 0 0 0 0 1 1
+15 0 102 0 0 0 0 1 1
+16 1 105 0 0 0 0 1 1
+17 0 107 0 0 0 0 1 1
+18 0 109 0 0 0 0 1 1
+19 0 111 0 0 0 0 1 1
+4 0 22 0 0 0 1 0 6
+"---
+
+14 fewer lines; before #1  0 seconds ago
+0 0 0 0 0 0 1 0 8
+6 0 32 0 0 0 1 0 1
+6 0 32 0 0 0 0 1 1
+4 0 24 1 0 7 0 0 0
+4 0 24 0 0 0 1 0 7
+6 0 32 0 1 1 0 0 0
+6 0 32 1 0 1 0 0 0
+0 0 0 1 0 8 0 0 0
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+Already at newest change
+Already at newest change
+"---
+
+Already at newest change
+0 0 0 1 0 1 0 0 0
+"---
+
+1 0 1 0 1 1 0 0 0
+"---
+
+2 0 16 0 0 0 1 0 1
+2 0 16 0 0 0 0 1 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    4:
+E486: Pattern not found: a
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+7 fewer lines; before #1  0 seconds ago
+Error in {file}:
+line    6:
+E486: Pattern not found: x
+0 0 0 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 0 0 1 0 1
+1 0 1 6 0 10 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+0 0 0 1 0 2 0 0 0
+1 0 1 0 0 0 1 0 1
+2 0 2 0 0 0 1 0 1
+2 0 2 0 0 0 0 1 1
+"---
+
+3 fewer lines
+1 0 1 1 0 2 0 0 0
+0 0 0 0 0 0 0 1 1
+5 1 9 0 0 0 1 0 1
+6 0 10 0 0 0 0 1 1
+4 0 7 3 0 5 0 0 0
+"---
+
+10 substitutions on 10 lines
+0 14 14 0 0 0 1 0 1
+2 0 16 0 0 0 1 0 1
+4 16 34 0 0 0 1 0 1
+6 12 48 0 0 0 1 0 1
+8 12 62 0 0 0 1 0 1
+10 5 69 0 0 0 1 0 1
+12 0 71 0 0 0 1 0 1
+14 13 86 0 0 0 1 0 1
+16 1 89 0 0 0 1 0 1
+18 0 91 0 0 0 1 0 1
+"---
+
+Already at newest change
+"---
+
+3 fewer lines
+3 more lines
+1 0 15 0 0 0 0 2 2
+2 0 18 3 0 43 0 0 0
+4 0 25 0 0 0 3 0 43
+7 13 81 0 0 0 1 4 5
+8 4 86 0 0 0 0 1 1
+"---
+
+0 changes; before #1  0 seconds ago
+0 0 0 1 0 1 1 0 1
+0 0 0 1 0 1 1 0 1
+"---
+
+1 line less; before #1  0 seconds ago
+0 0 0 0 4 4 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+0 0 0 2 0 16 0 0 0
+1 0 17 0 4 4 0 5 5
+2 0 31 0 8 8 0 2 2
+"---
+
+0 0 0 0 1 1 0 1 1
+0 0 0 1 0 2 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+"---
+
+Error in {file}:
+line    4:
+E486: Pattern not found: x
+Pattern not found: x
+0 changes; before #1  0 seconds ago
+Already at oldest change
+0 0 0 1 0 5 1 0 1
+0 0 0 1 0 1 1 0 5
+0 0 0 0 4 4 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+"---
+
+2 0 9 0 0 0 0 1 1
+0 7 7 1 0 1 0 0 0
+0 7 7 1 1 2 0 1 1
+0 14 14 1 0 1 0 1 1
+0 21 21 1 0 1 0 0 0
+0 21 21 1 0 1 0 1 1
+0 28 28 1 2 3 0 1 1
+0 33 33 1 4 5 0 1 1
+0 40 40 1 0 1 0 0 0
+0 40 40 1 0 1 0 1 1
+0 44 44 1 0 1 0 1 1
+0 49 49 1 0 1 0 1 1
+0 53 53 1 0 1 0 1 1
+"---
+
+0 0 0 0 1 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+1 line less; before #2  0 seconds ago
+0 14 14 1 0 1 0 0 0
+0 14 14 1 0 1 0 1 1
+0 31 31 1 4 5 0 1 1
+0 40 40 1 8 9 0 1 1
+0 45 45 1 4 5 0 1 1
+0 47 47 1 0 1 0 0 0
+0 47 47 1 4 5 0 1 1
+0 57 57 1 0 1 0 1 1
+0 59 59 1 0 1 0 0 0
+0 59 59 0 0 0 1 0 1
+0 57 57 0 1 1 1 0 1
+0 47 47 0 1 1 1 4 5
+0 47 47 0 0 0 1 0 1
+0 45 45 0 1 1 1 4 5
+0 40 40 0 1 1 1 8 9
+0 31 31 0 1 1 1 4 5
+0 14 14 0 1 1 1 0 1
+0 14 14 0 0 0 1 0 1
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 0 1 1
+0 0 0 0 1 1 0 0 0
+"---
+
+0 0 0 0 0 0 0 2 2
+"---
+
+2 fewer lines; before #1  0 seconds ago
+0 1 1 0 0 0 0 1 1
+1 0 3 0 0 0 0 1 1
+1 0 3 0 1 1 0 0 0
+0 1 1 0 1 1 0 0 0
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+0 0 0 0 0 0 0 1 1
+"---
+
+13 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,4m$
+Already at newest change
+0 0 0 2 0 3 2 0 3
+"---
+
+3 fewer lines
+4 fewer lines; before #1  0 seconds ago
+Already at oldest change
+2 0 3 3 0 5 0 0 0
+2 0 3 0 0 0 3 0 5
+1 0 1 6 0 10 0 0 0
+"---
+
+13 more lines
+1 0 8 0 0 0 1 0 8
+3 0 17 0 0 0 1 0 1
+5 0 25 0 0 0 1 0 7
+7 0 39 0 0 0 1 0 7
+9 0 47 0 0 0 1 0 1
+11 0 55 0 0 0 1 0 7
+13 0 69 0 0 0 1 0 7
+15 0 87 0 0 0 1 0 11
+17 0 99 0 0 0 1 0 1
+19 0 104 0 0 0 1 0 4
+21 0 113 0 0 0 1 0 5
+23 0 122 0 0 0 1 0 4
+25 0 131 0 0 0 1 0 5
+25 0 131 1 0 5 0 0 0
+24 0 126 0 0 0 1 0 5
+8 0 46 1 0 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: :2,4m$
+line    4:
+E16: Invalid range: :2,3j
+"---
+
+10 fewer lines; before #1  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+0 0 0 0 0 0 1 0 2
+"---
+
+2 0 9 0 1 1 0 1 1
+0 0 0 2 0 9 0 0 0
+2 0 14 1 0 1 0 0 0
+7 0 44 0 0 0 1 0 4
+"---
+
+5 4 63 0 1 1 0 0 0
+5 4 63 0 0 0 0 1 1
+0 0 0 0 0 0 1 0 6
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 3d
+0 0 0 2 0 3 1 0 1
+"---
+
+4 fewer lines
+0 0 0 1 0 1 0 0 0
+1 0 2 1 0 1 0 0 0
+1 0 2 1 0 1 0 0 0
+2 0 5 1 0 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+"---
+
+Already at newest change
+Error in {file}:
+line    5:
+E16: Invalid range
+2 0 3 0 0 0 2 0 4
+"---
+
+0 1 1 0 0 0 0 1 1
+1 0 3 0 0 0 0 1 1
+1 0 3 1 0 2 0 0 0
+1 0 3 0 0 0 1 0 2
+1 0 3 0 1 1 0 0 0
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+1 0 2 0 0 0 1 0 1
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+1 line less; before #1  0 seconds ago
+Already at oldest change
+1 0 1 0 0 0 1 0 1
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+"---
+
+9 fewer lines; before #1  0 seconds ago
+9 more lines; after #1  0 seconds ago
+3 0 16 2 0 8 0 0 0
+10 0 55 1 0 5 0 0 0
+9 0 51 1 0 4 0 0 0
+9 0 51 0 0 0 1 0 4
+10 0 55 0 0 0 1 0 5
+3 0 16 0 0 0 2 0 8
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 0 7 7
+1 0 8 0 0 0 12 0 60
+3 0 16 2 0 8 0 0 0
+10 0 55 1 0 5 0 0 0
+9 0 51 1 0 4 0 0 0
+"---
+
+3 fewer lines
+1 0 15 1 0 1 0 0 0
+5 0 64 1 0 1 0 0 0
+7 0 80 1 0 1 0 0 0
+1 16 31 1 4 5 0 1 1
+5 1 75 0 0 0 0 2 2
+"---
+
+10 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range
+"---
+
+10 fewer lines; before #1  0 seconds ago
+0 changes; before #2  0 seconds ago
+1 0 15 9 0 68 0 0 0
+0 0 0 0 14 14 0 0 0
+"---
+
+0 0 0 0 0 0 0 1 1
+0 0 0 2 0 4 1 0 1
+"---
+
+2 fewer lines; before #1  0 seconds ago
+Already at oldest change
+1 0 2 1 0 1 0 0 0
+0 0 0 0 1 1 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: a
+"---
+
+Error in {file}:
+line    5:
+E486: Pattern not found: x
+2 0 3 0 0 0 2 0 4
+"---
+
+0 0 0 10 0 83 10 0 83
+7 0 49 0 1 1 0 1 1
+"---
+
+13 fewer lines; before #1  0 seconds ago
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+12 fewer lines; before #1  0 seconds ago
+Already at oldest change
+9 3 53 1 0 1 0 0 0
+9 3 53 0 0 0 1 0 1
+1 0 8 12 0 60 0 0 0
+0 0 0 0 7 7 0 0 0
+"---
+
+5 fewer lines
+8 0 33 1 0 6 0 0 0
+9 0 37 0 0 0 1 0 6
+6 0 23 5 0 21 0 0 0
+4 6 21 1 0 1 0 0 0
+12 0 69 0 0 0 1 0 5
+12 4 73 0 0 0 0 1 1
+1 0 8 0 0 0 1 0 1
+1 0 8 0 0 0 0 4 4
+"---
+
+5 fewer lines
+11 0 44 0 0 0 0 1 1
+6 0 23 5 0 21 0 0 0
+10 0 53 0 3 3 0 0 0
+2 0 9 1 0 5 0 0 0
+3 0 10 0 0 0 1 0 5
+8 0 39 0 0 0 1 0 1
+8 0 39 0 0 0 0 1 1
+"---
+
+6 fewer lines
+6 fewer lines
+22 0 110 1 0 4 0 0 0
+11 0 44 6 0 34 0 0 0
+7 0 27 0 0 0 1 0 1
+7 0 27 0 0 0 0 1 1
+6 0 23 6 0 23 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E353: Nothing in register "
+line    5:
+E486: Pattern not found: x
+6 0 23 0 1 1 0 0 0
+11 0 43 0 0 0 0 1 1
+4 0 15 0 0 0 1 0 1
+4 0 15 0 0 0 0 1 1
+2 0 9 0 4 4 0 0 0
+"---
+
+3 fewer lines
+3 fewer lines
+11 0 44 0 0 0 0 1 1
+11 0 44 3 0 28 0 0 0
+3 0 14 1 0 1 0 0 0
+2 0 9 3 0 13 0 0 0
+"---
+
+7 0 27 0 2 2 0 3 3
+10 0 44 1 0 1 0 0 0
+10 4 48 0 0 0 0 2 2
+12 0 61 0 0 0 1 0 1
+12 0 61 0 0 0 0 1 1
+4 0 15 1 0 7 0 0 0
+5 0 16 0 0 0 1 0 7
+"---
+
+5 fewer lines
+20 fewer lines; before #1  0 seconds ago
+20 more lines; after #1  0 seconds ago
+6 0 23 5 0 21 0 0 0
+7 0 28 0 0 0 1 0 1
+7 0 28 0 0 0 0 4 4
+7 4 32 0 0 0 1 0 1
+8 0 33 0 0 0 0 1 1
+8 0 33 1 0 2 0 0 0
+0 0 0 0 0 0 1 0 2
+0 0 0 1 0 2 0 0 0
+8 0 33 0 0 0 1 0 2
+8 0 33 0 1 1 0 0 0
+7 4 32 1 0 1 0 0 0
+7 0 28 0 4 4 0 0 0
+7 0 28 1 0 1 0 0 0
+6 0 23 0 0 0 5 0 21
+1 0 8 22 0 106 0 0 0
+0 0 0 0 7 7 0 0 0
+0 0 0 0 0 0 0 7 7
+1 0 8 0 0 0 22 0 106
+6 0 23 5 0 21 0 0 0
+7 0 28 0 0 0 1 0 1
+7 0 28 0 0 0 0 4 4
+7 4 32 0 0 0 1 0 1
+8 0 33 0 0 0 0 1 1
+8 0 33 1 0 2 0 0 0
+0 0 0 0 0 0 1 0 2

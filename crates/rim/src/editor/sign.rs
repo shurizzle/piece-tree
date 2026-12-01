@@ -113,13 +113,43 @@ impl Sign {
 /// What an edit did to the signs of a buffer, kept in the undo header (`ExtmarkSplice`, `ExtmarkMove`).
 #[derive(Clone, Copy, Debug)]
 pub(super) enum SignOp {
-    Splice { start: (usize, usize), old: (usize, usize), new: (usize, usize) },
+    /// `by`: the same splice in bytes, as `on_bytes` of Neovim has it (the buffer has a line break after its last line).
+    Splice { start: (usize, usize), old: (usize, usize), new: (usize, usize), by: By },
     /// All the `n` rows of the buffer go (a splice to nothing for the signs); the buffer keeps one empty row, which the tree-sitter folds
     /// hear of (`on_bytes` has 1 new row).
-    Whole { n: usize },
+    Whole { n: usize, by: By },
     /// The undo of `Whole`.
-    Unwhole { n: usize },
-    Move { start: usize, n: usize, new_row: usize },
+    Unwhole { n: usize, by: By },
+    /// `by`: the bytes of the first row, of the `n` rows, and of the row they go to.
+    Move { start: usize, n: usize, new_row: usize, by: By },
+}
+
+/// A splice as `on_bytes` has it: start, old extent, new extent, in bytes.
+type Splice = ((usize, usize), (usize, usize), (usize, usize), By);
+
+/// A splice in bytes: where it starts, and the size of the text before and after.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct By {
+    pub start: usize,
+    pub old: usize,
+    pub new: usize,
+}
+
+impl By {
+    pub(super) fn new(start: usize, old: usize, new: usize) -> Self {
+        By { start, old, new }
+    }
+
+    /// The same splice seen from the text it made: an undo.
+    fn rev(self) -> Self {
+        By { start: self.start, old: self.new, new: self.old }
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The splices `apply_sign_op` was given, as `on_bytes` of Neovim prints them (`splices` corpus).
+    pub(super) static SPLICE_LOG: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// `group_get_ns`: a group as a namespace filter.
@@ -235,23 +265,25 @@ fn end_of(start: (usize, usize), ext: (usize, usize)) -> (usize, usize) {
 
 impl Buffer {
     pub(super) fn apply_sign_op(&mut self, op: SignOp) {
-        // The tree-sitter folds hear the same splices (`on_bytes`); a move is a delete and an insert.
-        if let Some(s) = &mut self.syntax {
-            match op {
-                SignOp::Splice { start, old, new } => s.fold_splice(start, old, new),
-                SignOp::Whole { n } => s.fold_splice((0, 0), (n, 0), (1, 0)),
-                SignOp::Unwhole { n } => s.fold_splice((0, 0), (1, 0), (n, 0)),
-                SignOp::Move { start, n, new_row } => {
-                    s.fold_splice((start, 0), (n, 0), (0, 0));
-                    s.fold_splice((new_row, 0), (0, 0), (n, 0));
-                }
+        // `on_bytes`: the splices in the form of Neovim's callback (one for a move: a delete and an insert).
+        let splices: [Option<Splice>; 2] = match op {
+            SignOp::Splice { start, old, new, by } => [Some((start, old, new, by)), None],
+            SignOp::Whole { n, by } => [Some(((0, 0), (n, 0), (1, 0), by)), None],
+            SignOp::Unwhole { n, by } => [Some(((0, 0), (1, 0), (n, 0), by)), None],
+            SignOp::Move { start, n, new_row, by } => [Some(((start, 0), (n, 0), (0, 0), By::new(by.start, by.old, 0))), Some(((new_row, 0), (0, 0), (n, 0), By::new(by.new, 0, by.old)))],
+        };
+        for (start, old, new, by) in splices.into_iter().flatten() {
+            #[cfg(test)]
+            SPLICE_LOG.with(|l| l.borrow_mut().push(format!("{} {} {} {} {} {} {} {} {}", start.0, start.1, by.start, old.0, old.1, by.old, new.0, new.1, by.new)));
+            if let Some(s) = &mut self.syntax {
+                s.fold_splice(start, old, new, By::new(by.start, by.old, by.new));
             }
         }
         match op {
-            SignOp::Splice { start, old, new } => self.signs_splice(start, old, new),
-            SignOp::Whole { n } => self.signs_splice((0, 0), (n, 0), (0, 0)),
-            SignOp::Unwhole { n } => self.signs_splice((0, 0), (0, 0), (n, 0)),
-            SignOp::Move { start, n, new_row } => self.signs_move(start, n, new_row),
+            SignOp::Splice { start, old, new, .. } => self.signs_splice(start, old, new),
+            SignOp::Whole { n, .. } => self.signs_splice((0, 0), (n, 0), (0, 0)),
+            SignOp::Unwhole { n, .. } => self.signs_splice((0, 0), (0, 0), (n, 0)),
+            SignOp::Move { start, n, new_row, .. } => self.signs_move(start, n, new_row),
         }
     }
 
@@ -310,13 +342,37 @@ impl Editor {
     /// The one empty line of a buffer is deleted: no text changes, but the buffer is `ML_EMPTY` and `deleted_lines_mark` takes the signs on
     /// the line (`extmark_adjust` with `made_empty`: one row replaced by one row).
     pub(super) fn sign_empty_line_deleted(&mut self) {
-        self.sign_op(SignOp::Splice { start: (0, 0), old: (1, 0), new: (1, 0) });
+        self.sign_op(SignOp::Splice { start: (0, 0), old: (1, 0), new: (1, 0), by: By::new(0, 1, 1) });
     }
 
     /// The splice of an edit is kept in the open undo header and applied to the signs (`extmark_splice_impl`).
     pub(super) fn sign_op(&mut self, op: SignOp) {
         if let Some(h) = self.buf.undo.newhead.and_then(|n| self.buf.undo.headers.get_mut(n)) {
-            h.signs.push(op);
+            // Small inserts within a line merge with each other, and so do small deletes (`extmark_splice_impl`).
+            let merged = match (op, h.signs.last_mut()) {
+                (SignOp::Splice { start, old, new, by }, Some(SignOp::Splice { start: ls, old: lo, new: ln, by: lb })) if old.0 == 0 && new.0 == 0 && ls.0 == start.0 && lo.0 == 0 && ln.0 == 0 => {
+                    if old.1 == 0 && start.1 >= ls.1 && start.1 <= ls.1 + ln.1 {
+                        ln.1 += new.1;
+                        lb.new += by.new;
+                        true
+                    } else if new.1 == 0 && start.1 == ls.1 + ln.1 {
+                        lo.1 += old.1;
+                        lb.old += by.old;
+                        true
+                    } else if new.1 == 0 && start.1 + old.1 == ls.1 {
+                        (ls.1, lb.start) = (start.1, by.start);
+                        lo.1 += old.1;
+                        lb.old += by.old;
+                        true
+                    } else {
+                        false
+                    }
+                }
+                _ => false,
+            };
+            if !merged {
+                h.signs.push(op);
+            }
         }
         self.buf.apply_sign_op(op);
     }
@@ -329,10 +385,10 @@ impl Editor {
         if undo {
             for op in ops.iter().rev() {
                 self.buf.apply_sign_op(match *op {
-                    SignOp::Splice { start, old, new } => SignOp::Splice { start, old: new, new: old },
-                    SignOp::Whole { n } => SignOp::Unwhole { n },
-                    SignOp::Unwhole { n } => SignOp::Whole { n },
-                    SignOp::Move { start, n, new_row } => SignOp::Move { start: new_row, n, new_row: start },
+                    SignOp::Splice { start, old, new, by } => SignOp::Splice { start, old: new, new: old, by: by.rev() },
+                    SignOp::Whole { n, by } => SignOp::Unwhole { n, by: by.rev() },
+                    SignOp::Unwhole { n, by } => SignOp::Whole { n, by: by.rev() },
+                    SignOp::Move { start, n, new_row, by } => SignOp::Move { start: new_row, n, new_row: start, by: By { start: by.new, old: by.old, new: by.start } },
                 });
             }
         } else {
@@ -365,14 +421,21 @@ impl Editor {
             let inserted = after.slice(ed.start..ed.start + ed.new_len);
             let row = after.offset_to_line(ed.start);
             let start = (row, ed.start - after.line_to_offset(row));
+            // A join, as the command asks it: the line break and the blanks around it go, a space may come (`do_join`).
+            if let (Some((off, taken, put)), 1) = (self.line_join_now, edits.len()) {
+                let row = before.offset_to_line(off);
+                self.sign_op(SignOp::Splice { start: (row, off - before.line_to_offset(row)), old: (1, taken - 1), new: (0, put), by: By::new(off, taken, put) });
+                continue;
+            }
             // Lines added, the command says which rows.
             if let Some(r) = self.line_add_now.filter(|_| ed.old_len == 0 && ed.new_len > 0) {
-                self.sign_op(SignOp::Splice { start: (r, 0), old: (0, 0), new: (inserted.matches('\n').count(), 0) });
+                self.sign_op(SignOp::Splice { start: (r, 0), old: (0, 0), new: (inserted.matches('\n').count(), 0), by: By::new(after.line_to_offset(r.min(after.line_count() - 1)), 0, ed.new_len) });
                 continue;
             }
             // Lines taken away, the command says which rows (the bytes can be `\nX` or `X\n` when a row is empty).
             if let Some((r, c)) = self.line_del_now.filter(|_| ed.new_len == 0 && ed.old_len > 0 && !self.marks_chardel) {
-                self.sign_op(if r == 0 && c == before.line_count() { SignOp::Whole { n: c } } else { SignOp::Splice { start: (r, 0), old: (c, 0), new: (0, 0) } });
+                let by = By::new(before.line_to_offset(r.min(before.line_count() - 1)), ed.old_len, 0);
+                self.sign_op(if r == 0 && c == before.line_count() { SignOp::Whole { n: c, by: By::new(0, before.len() + 1, 1) } } else { SignOp::Splice { start: (r, 0), old: (c, 0), new: (0, 0), by } });
                 continue;
             }
             // A delete of whole lines is `deleted_lines_mark`: `count` rows and no column. The text of the edit leaves out the line break
@@ -381,13 +444,14 @@ impl Editor {
                 let to_end = bs + ed.old_len == before.len();
                 let r = removed.matches('\n').count();
                 if removed.starts_with('\n') && to_end && start != (0, 0) {
-                    self.sign_op(SignOp::Splice { start: (row + 1, 0), old: (r, 0), new: (0, 0) });
+                    self.sign_op(SignOp::Splice { start: (row + 1, 0), old: (r, 0), new: (0, 0), by: By::new(ed.start + 1, ed.old_len, 0) });
                     continue;
                 }
                 if !self.marks_chardel && start.1 == 0 && (removed.ends_with('\n') || (to_end && row == 0)) {
                     // The whole buffer goes with all its lines, the last one empty or not.
                     let n = r + usize::from(!removed.ends_with('\n') || (to_end && start == (0, 0)));
-                    self.sign_op(if start == (0, 0) && after.is_empty() { SignOp::Whole { n } } else { SignOp::Splice { start: (row, 0), old: (n, 0), new: (0, 0) } });
+                    let by = By::new(ed.start, ed.old_len + usize::from(!removed.ends_with('\n')), 0);
+                    self.sign_op(if start == (0, 0) && after.is_empty() { SignOp::Whole { n, by: By::new(0, before.len() + 1, 1) } } else { SignOp::Splice { start: (row, 0), old: (n, 0), new: (0, 0), by } });
                     continue;
                 }
             }
@@ -396,7 +460,7 @@ impl Editor {
             // On an empty line the same text is also a line put above it (`:t0`): only the commands that open lines below say so.
             if ed.old_len == 0 && inserted.starts_with('\n') && (before.slice(bs..before.floor_char_boundary((bs + 1).min(before.len()))) == "\n" || bs == before.len()) && self.marks_below {
                 let n = inserted.matches('\n').count();
-                self.sign_op(SignOp::Splice { start: (row + 1, 0), old: (0, 0), new: (n, 0) });
+                self.sign_op(SignOp::Splice { start: (row + 1, 0), old: (0, 0), new: (n, 0), by: By::new(ed.start + 1, 0, ed.new_len) });
                 continue;
             }
             // Whole lines replaced by whole lines (`:sort`: the new lines go in, then the old ones are deleted).
@@ -404,7 +468,7 @@ impl Editor {
             if ed.old_len > 0 && ed.new_len > 0 && start.1 == 0 && (removed.contains('\n') || inserted.contains('\n')) && whole(&removed, bs + ed.old_len == before.len()) && whole(&inserted, ed.start + ed.new_len == after.len()) {
                 let n = removed.matches('\n').count() + usize::from(!removed.ends_with('\n'));
                 let m = inserted.matches('\n').count() + usize::from(!inserted.ends_with('\n'));
-                self.sign_op(SignOp::Splice { start: (row, 0), old: (n, 0), new: (m, 0) });
+                self.sign_op(SignOp::Splice { start: (row, 0), old: (n, 0), new: (m, 0), by: By::new(ed.start, ed.old_len + usize::from(!removed.ends_with('\n')), ed.new_len + usize::from(!inserted.ends_with('\n'))) });
                 continue;
             }
             // A replacement of a text by one that holds most of it (a line rewritten for a char) is the change of the middle only: that is
@@ -417,14 +481,14 @@ impl Editor {
                 let mut col = start.1 + pre;
                 for (a, b) in r.chars().zip(i.chars()) {
                     if a != b {
-                        self.sign_op(SignOp::Splice { start: (start.0, col), old: (0, a.len_utf8()), new: (0, b.len_utf8()) });
+                        self.sign_op(SignOp::Splice { start: (start.0, col), old: (0, a.len_utf8()), new: (0, b.len_utf8()), by: By::new(ed.start + (col - start.1), a.len_utf8(), b.len_utf8()) });
                     }
                     col += b.len_utf8();
                 }
                 continue;
             }
             let start = (start.0, start.1 + pre);
-            self.sign_op(SignOp::Splice { start, old: extent(r), new: extent(i) });
+            self.sign_op(SignOp::Splice { start, old: extent(r), new: extent(i), by: By::new(ed.start + pre, r.len(), i.len()) });
         }
     }
 

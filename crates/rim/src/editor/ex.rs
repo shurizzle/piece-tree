@@ -1573,6 +1573,7 @@ impl Editor {
             b
         } else {
             let block = self.lines_text(a, b);
+            let src_byte = self.buf.doc.text().line_to_offset(a);
             // `do_move` copies the lines to their place, then deletes the old ones (`extra` lines were added before them).
             self.marks_manual = true;
             // `disable_fold_update`: the folds are worked out once, when the lines are in their place (the last `changed_lines`).
@@ -1585,7 +1586,8 @@ impl Editor {
             self.marks_manual = false;
             // `extmark_move_region`: the signs of the lines go with them.
             let new_row = if dest > b { dest - n } else { dest };
-            self.sign_op(super::sign::SignOp::Move { start: a, n, new_row });
+            let by = super::sign::By::new(src_byte, block.len() + 1, self.buf.doc.text().line_to_offset(new_row));
+            self.sign_op(super::sign::SignOp::Move { start: a, n, new_row, by });
             // `do_move`: the marks of the moved lines go to the end of the text, the lines between the old and the new place
             // move over, then the marks at the end come back to the new place (1-based `line1`, `line2`, `dest` as in C).
             let (l1, l2, last_line) = (a + 1, b + 1, old_count + n);
@@ -2219,7 +2221,8 @@ impl Editor {
         }
         if moved || deleted > 0 {
             // `extmark_splice` of the lines: the count of rows before and after.
-            self.sign_op(super::sign::SignOp::Splice { start: (a, 0), old: (lines.len(), 0), new: (lines.len() - deleted, 0) });
+            let by = super::sign::By::new(start, lines.iter().map(|l| l.len() + 1).sum(), out.iter().map(|l| l.len() + 1).sum());
+            self.sign_op(super::sign::SignOp::Splice { start: (a, 0), old: (lines.len(), 0), new: (lines.len() - deleted, 0), by });
         }
         if !same {
             // `changed_lines(line1, 0, line2 + 1, -deleted)`: `'.` is the first line sorted.

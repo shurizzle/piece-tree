@@ -54,9 +54,13 @@ def normalize(out):
     return out
 
 
-def run_case(nvim, script, typed=False):
+def run_case(nvim, script, typed=False, splices=False):
     with tempfile.TemporaryDirectory() as d:
         d = pathlib.Path(d).resolve()
+        if splices:
+            # `on_bytes` is what the folds of Neovim hear of an edit: a case prints the splices that follow its `"attach` line.
+            attach = "lua _G.sp = {} vim.api.nvim_buf_attach(0, false, {on_bytes = function(_, _, _, sr, sc, sb, orow, oc, ob, nr, nc, nb) table.insert(_G.sp, table.concat({sr, sc, sb, orow, oc, ob, nr, nc, nb}, ' ')) end})"
+            script = script.replace('"attach', attach)
         (d / "case.vim").write_text(script + "\n")
         # One `-c` per command: an error aborts the rest of a command line, and `silent!` would
         # change how errors are reported (their source is repeated every time).
@@ -79,6 +83,7 @@ def run_case(nvim, script, typed=False):
             # A file, not a variable: `redir => g:out` would be a global of the script.
             "redir! > {o}".format(o=d / "out.txt"),
             *body,
+            *(["lua if #_G.sp > 0 then vim.cmd('echo ' .. vim.json.encode(table.concat(_G.sp, '\\n'))) end"] if splices else []),
             "redir END",
             "qa!",
         ]
@@ -103,7 +108,7 @@ def main():
             scripts = [x.replace("fdm=syntax", "fdm=expr foldexpr=v:lua.vim.treesitter.foldexpr()") for x in scripts]
         # Each case runs in its own directory and Neovim process: all the cores work.
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
-            outs = list(pool.map(lambda s: run_case(nvim, s, typed), scripts))
+            outs = list(pool.map(lambda s: run_case(nvim, s, typed, f.name.startswith("splices")), scripts))
         (f.parent / (f.name[: -len(".vim")] + ".golden")).write_text(f"{version}\n" + f"\n{SEP}\n".join(outs))
         print(f"{f.name}: {len(outs)} cases")
 

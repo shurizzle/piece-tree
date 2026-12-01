@@ -652,7 +652,9 @@ impl Editor {
         let sel = self.range(a, b, super::Kind::Inclusive);
         let grows = NESTED.contains(obj) && a != b;
         let mut n = n;
-        self.sync_syntax();
+        if matches!(obj, 'f' | 'c' | 'a') {
+            self.sync_syntax();
+        }
         loop {
             // `nv_object`: no such object is `clearopbeep`.
             let Some(o) = self.text_object(around, obj, n) else { return self.beep_flush() };
