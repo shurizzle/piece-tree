@@ -3,7 +3,7 @@
 use std::{
     cmp::Reverse,
     collections::{HashMap, HashSet},
-    hash::{DefaultHasher, Hash, Hasher},
+    hash::{DefaultHasher, Hasher},
     iter,
     ops::Range,
     rc::Rc,
@@ -32,6 +32,9 @@ impl<'a> TextProvider<&'a [u8]> for Nodes<'a> {
         self.0.chunks_in(r.start.min(end)..end).map(str::as_bytes as fn(&'a str) -> &'a [u8])
     }
 }
+
+/// The color of the definitions looked at, by their byte range (a query each: it is not asked again while nothing changes).
+pub(super) type DefColors = HashMap<Range<usize>, Option<hl::Style>>;
 
 /// Resolved local references: (use, definition) byte ranges, sorted by use.
 pub(super) type Refs = Vec<(Range<usize>, Range<usize>)>;
@@ -111,7 +114,16 @@ fn split<'t>(lang: &Lang, node: Node<'t>, outer: &[Range<usize>], text: &Text, m
 /// definition of the same name in the nearest enclosing scope that starts before the reference. The tree is split
 /// into nodes of at most `max` bytes queried on their own (`cache` keeps the results, so only what an edit changed is queried again);
 /// a definition whose scope reaches out of its node is visible in the nodes after it.
+#[cfg(test)]
 pub(super) fn locals(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCache, max: usize) -> Refs {
+    resolve(&local_chunks(lang, tree, text, cache, max), &(0..usize::MAX))
+}
+
+/// The nodes of `tree` queried on their own, each with the scopes of the long nodes above it: what `resolve` needs, valid for one parse.
+pub(super) type Chunks = Vec<(usize, Vec<Range<usize>>, Rc<Chunk>)>;
+
+/// The chunks of `tree` (see `locals`); only what an edit changed is queried again.
+pub(super) fn local_chunks(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCache, max: usize) -> Chunks {
     let root = tree.root_node();
     if lang.locals.is_none() || root.byte_range().len() > MAX_LOCALS {
         return Vec::new();
@@ -121,22 +133,28 @@ pub(super) fn locals(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCac
     let (mut seen, mut chunks) = (HashSet::new(), Vec::new());
     for (node, outer) in nodes {
         let r = node.byte_range();
-        let src = text.slice(r.clone());
+        // The piece bytes are fed as they are (`write` is streaming, so where the text is cut does not matter): no copy of the node's text for a hit.
         let mut hash = DefaultHasher::new();
-        src.hash(&mut hash);
+        text.chunks_in(r.clone()).for_each(|c| hash.write(c.as_bytes()));
         let key = (node.id(), hash.finish(), r.len());
         seen.insert(key);
-        let chunk = cache.entry(key).or_insert_with(|| Rc::new(chunk_locals(lang, node, &src, text))).clone();
+        let chunk = cache.entry(key).or_insert_with(|| Rc::new(chunk_locals(lang, node, &text.slice(r.clone()), text))).clone();
         chunks.push((r.start, outer, chunk));
     }
     cache.retain(|k, _| seen.contains(k));
+    chunks
+}
+
+/// Resolved references of `chunks` as (reference, definition) byte ranges sorted by reference, for the references in the chunks that
+/// meet `want`: the definitions of all the chunks are looked at (one may be far above its use), the uses only where they are drawn.
+pub(super) fn resolve(chunks: &Chunks, want: &Range<usize>) -> Refs {
     type Def = (Range<usize>, Option<Range<usize>>);
     // Scope length (none is the widest), then the later definition.
     type Rank = (usize, Reverse<usize>);
     // Definitions the nodes after see, by name: those whose scope is not inside their own node.
     let mut visible: HashMap<&str, Vec<Def>> = HashMap::new();
     let mut out: Refs = Vec::new();
-    for (base, outer, c) in &chunks {
+    for (base, outer, c) in chunks {
         let abs = |r: &Range<usize>| base + r.start..base + r.end;
         let mut scopes: Vec<Range<usize>> = c.scopes.iter().map(abs).chain(outer.iter().cloned()).collect();
         scopes.sort_by_key(|s| (s.start, Reverse(s.end)));
@@ -151,7 +169,9 @@ pub(super) fn locals(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCac
             let r = abs(r);
             local.entry(name.as_str()).or_default().push((r.clone(), scope_of(&r)));
         }
-        for (r, name) in &c.refs {
+        // Uses outside what is drawn are not resolved: most of the cost of an edit in a big file.
+        let shown = *base < want.end && want.start < base + c.len;
+        for (r, name) in c.refs.iter().filter(|_| shown) {
             let r = abs(r);
             // The smaller scope wins (none is the widest), then the later definition.
             let mut best: Option<(Rank, Range<usize>)> = None;
@@ -178,9 +198,10 @@ pub(super) fn locals(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCac
 
 /// Colors of the bytes of `range` from `lang`'s queries on `tree`: highlights, then the uses of a local
 /// definition (`refs`, from `locals`) in its color.
-pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>], refs: &[(Range<usize>, Range<usize>)]) -> Vec<Option<hl::Style>> {
+/// The color of each definition asked for, which `defs` keeps for the caller as long as the tree and the colors stay the same.
+pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>], refs: &[(Range<usize>, Range<usize>)], defs: &mut DefColors) -> Vec<Option<hl::Style>> {
     let mut out = captured(lang, tree, text, range.clone(), cols);
-    let mut cache: HashMap<Range<usize>, Option<hl::Style>> = HashMap::new();
+    let cache = defs;
     let first = refs.partition_point(|(r, _)| r.end <= range.start);
     for (r, def) in refs[first..].iter().take_while(|(r, _)| r.start < range.end) {
         let c = *cache.entry(def.clone()).or_insert_with(|| captured(lang, tree, text, def.clone(), cols).first().copied().flatten());

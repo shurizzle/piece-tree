@@ -1076,6 +1076,7 @@ impl Editor {
     pub(super) fn redraw_cmd(&mut self) {
         // The screen is drawn again: nothing is written on the message row (`msg_didout`).
         self.msgs.wrote = false;
+        self.invalidate_screen();
         let rects = self.win_rects();
         let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) else { return };
         let h = r.h.saturating_sub(1usize);

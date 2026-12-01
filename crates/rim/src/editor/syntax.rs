@@ -33,7 +33,7 @@ pub(super) use lang::{Lang, Queries};
 #[cfg(test)]
 pub(super) use lang::known_capture;
 use layers::{Layer, build, discover};
-use query::{CHUNK_MAX, ChunkCache, Nodes, Refs, colors, locals};
+use query::{CHUNK_MAX, ChunkCache, Chunks, DefColors, Nodes, Refs, colors, local_chunks, resolve};
 
 use super::{
     Editor, builtin, filetype, graphemes, sign,
@@ -113,13 +113,23 @@ pub(super) struct Syntax {
     full: bool,
     /// Parses so far, and the resolved locals of the main tree as of that one.
     version: usize,
-    refs: RefCell<Option<(usize, Rc<Refs>)>>,
+    refs: RefCell<Option<LocalsCache>>,
+    /// The colors of the definitions the uses were painted with, for one parse, set of highlight groups and `Env`.
+    defs: RefCell<(usize, u64, Env, DefColors)>,
     /// Locals of the top-level nodes of the main tree already queried.
     chunks: RefCell<ChunkCache>,
     /// The colors last asked for per line, while nothing they depend on changes (most frames only move the cursor).
     frame: RefCell<Option<LineColors>>,
     /// The cache of the fold levels (`folds.rs`), once a window asks for them.
     fold: Option<folds::FoldInfo>,
+}
+
+/// The locals of one parse: the queried chunks, and the references resolved for the bytes last drawn (scrolling resolves the new ones only).
+struct LocalsCache {
+    version: usize,
+    chunks: Rc<Chunks>,
+    want: Range<usize>,
+    refs: Rc<Refs>,
 }
 
 /// Styles per cluster of each line of a range of lines, for one parse, set of highlight groups and `Env`.
@@ -136,7 +146,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`. This is the edit the text diff gives, the one that
@@ -306,19 +316,38 @@ impl Syntax {
         build(found, 0, text, resolve, 0, &mut self.next_layer, &mut self.layers, &mut reuse);
     }
 
+    /// The resolved references of the main tree for `range`, kept while the parse and the range stay inside what was resolved.
+    fn refs_in(&self, tree: &Tree, text: &Text, range: &Range<usize>) -> Rc<Refs> {
+        let mut slot = self.refs.borrow_mut();
+        if let Some(c) = &*slot
+            && c.version == self.version
+            && c.want.start <= range.start
+            && range.end <= c.want.end
+        {
+            return c.refs.clone();
+        }
+        let chunks = match slot.take() {
+            Some(c) if c.version == self.version => c.chunks,
+            _ => Rc::new(local_chunks(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX)),
+        };
+        // Twice the range on each side: scrolling a few screens stays inside what was resolved.
+        let pad = range.len() * 2;
+        let want = range.start.saturating_sub(pad)..range.end.saturating_add(pad);
+        let refs = Rc::new(resolve(&chunks, &want));
+        *slot = Some(LocalsCache { version: self.version, chunks, want, refs: refs.clone() });
+        refs
+    }
+
     /// Style of each byte of `range` (a synced tree); injected layers paint over the text they cover.
     pub fn highlight(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> Vec<Option<hl::Style>> {
         let Some(tree) = &self.tree else { return vec![None; range.len()] };
-        let refs = match &*self.refs.borrow() {
-            Some((v, refs)) if *v == self.version => Some(refs.clone()),
-            _ => None,
-        };
-        let refs = refs.unwrap_or_else(|| {
-            let refs = Rc::new(locals(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX));
-            *self.refs.borrow_mut() = Some((self.version, refs.clone()));
-            refs
-        });
-        let mut out = colors(&self.lang, tree, text, range.clone(), &self.lang.capture_styles(hl, env), &refs);
+        let refs = self.refs_in(tree, text, &range);
+        let mut defs = self.defs.borrow_mut();
+        if (defs.0, defs.1, defs.2) != (self.version, hl.generation(), env) {
+            *defs = (self.version, hl.generation(), env, DefColors::new());
+        }
+        let mut out = colors(&self.lang, tree, text, range.clone(), &self.lang.capture_styles(hl, env), &refs, &mut defs.3);
+        drop(defs);
         for l in &self.layers {
             let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else { continue };
             let r = first.start.max(range.start)..last.end.min(range.end);
@@ -326,8 +355,8 @@ impl Syntax {
                 continue;
             }
             let at = r.start - range.start;
-            let refs = locals(&l.lang, &l.tree, text, &mut ChunkCache::new(), CHUNK_MAX);
-            for (k, c) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs).into_iter().enumerate() {
+            let refs = resolve(&local_chunks(&l.lang, &l.tree, text, &mut ChunkCache::new(), CHUNK_MAX), &r);
+            for (k, c) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()).into_iter().enumerate() {
                 out[at + k] = c.or(out[at + k]);
             }
         }

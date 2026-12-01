@@ -67,7 +67,7 @@ pub enum Style {
     WildMenu,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Span {
     pub style: Style,
     pub text: String,
@@ -1014,7 +1014,17 @@ impl Editor {
 
     pub fn render(&mut self, out: &mut impl Write) -> io::Result<()> {
         let (w, h) = terminal::size()?;
-        draw(&self.frame(w.into(), h.into()), out)
+        // The terminal reflows or clears on a resize: nothing of what it showed is known any more.
+        if self.shown.size != (w, h) {
+            self.shown = Shown { size: (w, h), ..Shown::default() };
+        }
+        let f = self.frame(w.into(), h.into());
+        draw(&f, &mut self.shown, out)
+    }
+
+    /// The terminal shows something else than what was drawn (`:redraw`): the next frame is written whole.
+    pub(super) fn invalidate_screen(&mut self) {
+        self.shown = Shown::default();
     }
 }
 
@@ -1034,21 +1044,59 @@ fn color(c: hl::Color) -> Color {
     }
 }
 
-pub(super) fn draw(f: &Frame, out: &mut impl Write) -> io::Result<()> {
+/// What the terminal shows after the last `draw`: each row as it was written, and what else decided how (the columns of the cursor
+/// line background, when the row is on it), so a frame writes only the rows that differ. `None`: not known.
+/// A row as written, with the columns of the cursor line background it was written with (when it is on that line).
+type ShownRow = (Vec<Span>, Option<Range<usize>>);
+
+#[derive(Default)]
+pub struct Shown {
+    pub(super) size: (u16, u16),
+    rows: Vec<Option<ShownRow>>,
+    ui: Option<hl::Ui>,
+    /// The cursor is a bar (Insert), once known.
+    bar: Option<bool>,
+}
+
+pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Result<()> {
     let ui = f.ui;
+    // A change of colors, or a screen of another height, is drawn whole.
+    if shown.ui != Some(ui) || shown.rows.len() != f.rows.len() {
+        shown.rows.clear();
+        shown.rows.resize(f.rows.len(), None);
+        shown.ui = Some(ui);
+    }
+    let key = |y: usize| f.cursor_line.as_ref().is_some_and(|r| r.contains(&y)).then(|| f.cursor_cols.clone());
+    let same = |shown: &Shown, y: usize| shown.rows[y].as_ref().is_some_and(|(spans, k)| *spans == f.rows[y] && *k == key(y));
+    let changed = (0..f.rows.len()).any(|y| !same(shown, y));
+    // The rows are shown together or not at all, where the terminal supports it.
+    queue!(out, terminal::BeginSynchronizedUpdate)?;
     if let Some(text) = &f.clipboard {
         queue!(out, Print(osc52(text)))?;
     }
-    queue!(out, cursor::Hide)?;
+    if changed {
+        queue!(out, cursor::Hide)?;
+    }
     for (y, spans) in f.rows.iter().enumerate() {
-        queue!(out, cursor::MoveTo(0, y as u16))?;
-        // The cells the row is cleared to take `Normal`'s background.
-        if let Some(c) = ui.normal.bg {
-            queue!(out, SetBackgroundColor(color(c)))?;
+        if same(shown, y) {
+            continue;
         }
-        queue!(out, terminal::Clear(ClearType::UntilNewLine))?;
-        let mut x = 0;
-        for s in spans {
+        // The spans both rows start and end with are not written again; the end only when what lies between keeps its width.
+        let (head, tail) = match shown.rows[y].take() {
+            Some((old, k)) if k == key(y) => common_spans(&old, spans),
+            _ => (0, 0),
+        };
+        shown.rows[y] = Some((spans.clone(), key(y)));
+        let mut x: usize = spans[..head].iter().map(|s| str_width(&s.text)).sum();
+        queue!(out, cursor::MoveTo(x as u16, y as u16))?;
+        if tail == 0 {
+            // The cells the row is cleared to take `Normal`'s background.
+            if let Some(c) = ui.normal.bg {
+                queue!(out, SetBackgroundColor(color(c)))?;
+            }
+            queue!(out, terminal::Clear(ClearType::UntilNewLine))?;
+        }
+        for s in &spans[head..spans.len() - tail] {
             let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y)) && f.cursor_cols.contains(&x);
             x += str_width(&s.text);
             let st = match s.style {
@@ -1092,9 +1140,25 @@ pub(super) fn draw(f: &Frame, out: &mut impl Write) -> io::Result<()> {
             queue!(out, Print(&s.text), SetAttribute(Attribute::Reset))?;
         }
     }
-    let shape = if f.bar { SetCursorStyle::SteadyBar } else { SetCursorStyle::SteadyBlock };
-    queue!(out, cursor::MoveTo(f.cursor.0 as u16, f.cursor.1 as u16), shape, cursor::Show)?;
+    queue!(out, cursor::MoveTo(f.cursor.0 as u16, f.cursor.1 as u16))?;
+    if shown.bar != Some(f.bar) {
+        queue!(out, if f.bar { SetCursorStyle::SteadyBar } else { SetCursorStyle::SteadyBlock })?;
+        shown.bar = Some(f.bar);
+    }
+    if changed {
+        queue!(out, cursor::Show)?;
+    }
+    queue!(out, terminal::EndSynchronizedUpdate)?;
     out.flush()
+}
+
+/// How many spans `old` and `new` share at the start and at the end. The end counts only when the spans between have the same width
+/// in both (it then stays where it is on the screen).
+pub(super) fn common_spans(old: &[Span], new: &[Span]) -> (usize, usize) {
+    let head = old.iter().zip(new).take_while(|(a, b)| a == b).count();
+    let tail = old[head..].iter().rev().zip(new[head..].iter().rev()).take_while(|(a, b)| a == b).count();
+    let width = |spans: &[Span]| spans.iter().map(|s| str_width(&s.text)).sum::<usize>();
+    if width(&old[head..old.len() - tail]) == width(&new[head..new.len() - tail]) { (head, tail) } else { (head, 0) }
 }
 
 /// `win_col_off` for the number column: `number_width` (the digits of the last line, or of the window height for `'relativenumber'`

@@ -882,3 +882,23 @@ The fold copy of the tree used to be edited by `fold_tree_edit`, which rebuilt N
 | Markdown, 300 edits then `u` 300 times and `CTRL-R` 300 times, per undo/redo step | 55.0 ms | 55.4 ms |
 
 Equal within the noise. Rejected: **one tree edited by the `X\n` splices of Neovim** (no copy, no merged edit): `sync` 30 -> 66 ms per edit on the Markdown buffer (parse 20 -> 49 ms: tree-sitter takes a line added as `X\n` from the start of the next row about twice as slow as `\nX` after the row above, and a Markdown root has thousands of children that every edit copies and summarizes); touching splices merged into one edit before applying them did not help (the cost is the shape). Rejected: rotating those splices back to `\nX` for the one tree (parse 26 ms) because `changed_ranges` then differs from Neovim's: 2 cases of `foldts2` fail. Kept: the buffer's tree edited by the merged text-diff edit (cheap parse), and the fold copy edited by the splices (what Neovim's own tree is) for `changed_ranges`.
+
+## rim: redraw writes only what changed, locals only where drawn (2026-12-01)
+
+Release build, 100×50 screen, the text of `render.rs` eight times over (480 KB, 9 000 lines) as Rust with syntax on, cursor at line 5000, `Editor::key` then `frame` then `draw` into a `Vec<u8>` (temporary ignored test, removed), mean of 40 rounds. Before: HEAD (`bb1c577`); frame and `draw` are µs, bytes are written by `draw` per frame.
+
+| Scenario | frame before → after | `draw` before → after | bytes/frame before → after |
+|---|---|---|---|
+| `j`/`k` (relative numbers: every gutter changes) | 80 → 78 µs | 54 → 22 µs | 10 291 → 2 328 |
+| type a char in Insert | 1 327 → 955 µs | 56 → 12 µs | 10 218 → 209 |
+| `x` | 3 578 → 2 035 µs | 56 → 13 µs | 10 115 → 204 |
+| Visual `vllhh` | 78 → 75 µs | 53 → 7 µs | 10 260 → 160 |
+| `Ctrl-E`/`Ctrl-Y` (A/B, 3 alternating runs of HEAD and the change, min) | 379 → 274 µs | not measured | 10 273 → 9 896 |
+| `Ctrl-D`/`Ctrl-U` (same) | 412 → 289 µs | not measured | 10 066 → 8 690 |
+| `x`, same A/B | 3 238 → 1 466 µs | | |
+
+- Before, every frame rewrote all rows (`MoveTo`, clear, every span with its reset and colors): 10 KB per key whatever changed, which a terminal has to parse and paint. Now `draw` keeps the rows it wrote (`Shown`), skips the rows that did not change, and in a changed row skips the spans that both versions share at its start and (when the width between is the same) at its end. The CPU of `draw` was never the cost (55 µs); the bytes are. Kept.
+- First version of the locals change made scrolling slower (frame 0.4 → 1.0 ms: the references were resolved again for each new window). **Rejected as it was**; kept with the resolved range padded by twice its length on each side (`refs_in`), which scrolls within it hit. That alone left scrolling 45% slower than HEAD (570 against 390 µs): `colors` asked the highlight query for every definition a use points to (29 distinct ones in a window, ~9 µs each, a `QueryCursor` from the root) on every pass. Their colors are now kept per parse, highlight groups and `Env` (`Syntax::defs`), which also took the work out of HEAD's path: scroll 390 → 275 µs.
+- Edit: `syntax_lines` after one inserted char 2.7 → 1.7 ms. `locals` was 0.4 ms of splitting the tree, 0.5 ms of hashing and cache lookup and 1.7 ms resolving every reference of the file; the references are now resolved only for the nodes that meet the drawn bytes, and the hash no longer copies each node's text (`Text::slice`). What remains is the split and the hash (SipHash over the 480 KB, ~0.5 ms): a faster hasher, or reusing the chunks of the untouched nodes, is not done.
+- Not done: `event::poll` to skip the frames of keys already waiting (a frame changes state, `update_topline` among it, which the golden corpora compare with Neovim's), a terminal scroll region for `Ctrl-E`, and the cell grid instead of `Span` strings. Grapheme splitting is not in the profile: `frame` of a cursor move is 78 µs for 50 rows.
+- `comparison-tables*.md` are not regenerated: the library did not change.

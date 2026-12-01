@@ -11,7 +11,7 @@ use super::{
     super::{highlight::{self as hl, Env, Highlights}, options::Background},
     lang::{language_of, read_query},
     layers::MAX_DEPTH,
-    query::Nodes,
+    query::{Nodes, locals},
     *,
 };
 

@@ -599,6 +599,8 @@ pub struct Editor {
     user_digraphs: Vec<(char, char, char)>,
     /// A frame has been laid out, so `screen` is the real one.
     screen_drawn: bool,
+    /// What the terminal shows (`draw` writes only what differs).
+    shown: render::Shown,
     /// What the pressed mouse button is doing, and the last click (when, where, how many in a row).
     drag: Option<mouse::Drag>,
     click: Option<(std::time::Instant, usize, usize, usize)>,
@@ -796,6 +798,7 @@ impl Editor {
             click: None,
             menu_hit: Vec::new(),
             screen_drawn: false,
+            shown: Default::default(),
             clipboard_reader: None,
             runtime: None,
             syntax_on: true,

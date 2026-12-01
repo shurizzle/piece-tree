@@ -1112,7 +1112,7 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
     let mut e = w("abcdefghij\nx", "");
     let f = e.frame(6, 6);
     let mut out = Vec::new();
-    draw(&f, &mut out).unwrap();
+    draw(&f, &mut Shown::default(), &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
     assert_eq!(f.cursor_line, Some(0..3));
     assert_eq!(out.matches("\x1b[48;5;236m").count(), f.rows[..3].iter().map(Vec::len).sum::<usize>(), "{out:?}");
@@ -1135,7 +1135,7 @@ fn frame_shows_the_command_line() {
 fn draw_emits_text_and_cursor_shape() {
     let mut e = run("hello", "");
     let mut out = Vec::new();
-    draw(&e.frame(20, 2), &mut out).unwrap();
+    draw(&e.frame(20, 2), &mut Shown::default(), &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
     assert!(out.contains("hello") && out.contains("\x1b[2 q"), "{out:?}");
 }
@@ -1150,7 +1150,7 @@ fn cursor_line_is_padded_and_drawn_on_its_background() {
     assert_eq!(row, "2 b日     ");
     assert_eq!(f.rows[0].iter().map(|s| s.text.as_str()).collect::<String>(), "1 a");
     let mut out = Vec::new();
-    draw(&f, &mut out).unwrap();
+    draw(&f, &mut Shown::default(), &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
     // Every span of the cursor row, and only those, gets the background.
     assert_eq!(out.matches("\x1b[48;5;236m").count(), f.rows[1].len(), "{out:?}");
@@ -1626,7 +1626,7 @@ fn named_numbered_and_clipboard_registers() {
     let f = e.frame(20, 2);
     assert_eq!(f.clipboard.as_deref(), Some("abc\n"));
     let mut out = Vec::new();
-    draw(&f, &mut out).unwrap();
+    draw(&f, &mut Shown::default(), &mut out).unwrap();
     assert!(String::from_utf8(out).unwrap().contains(&osc52("abc\n")));
     assert_eq!(e.frame(20, 2).clipboard, None);
     // Reading asks the terminal; without an answer nothing is pasted (no copy of the editor's own).
@@ -1822,7 +1822,7 @@ fn set_options() {
     let draw_out = |keys: &str| {
         let mut e = run("a", keys);
         let mut out = Vec::new();
-        draw(&e.frame(10, 2), &mut out).unwrap();
+        draw(&e.frame(10, 2), &mut Shown::default(), &mut out).unwrap();
         String::from_utf8(out).unwrap()
     };
     assert!(draw_out("").contains("\x1b[48;5;236m"));
@@ -6688,4 +6688,45 @@ fn syntax_colors_lines_below_a_closed_fold_in_another_window() {
     let rows = colored(&e.frame(30, 12));
     let fold = rows.iter().position(|r| r.contains("+--")).expect("a closed fold is shown");
     assert!(rows[fold + 1].contains('<'), "{rows:?}");
+}
+
+fn drawn(e: &mut Editor, shown: &mut Shown, w: usize, h: usize) -> String {
+    let mut out = Vec::new();
+    draw(&e.frame(w, h), shown, &mut out).unwrap();
+    String::from_utf8(out).unwrap()
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn draw_writes_only_the_rows_that_changed() {
+    let mut e = ed("aa\nbb\ncc\ndd\nee");
+    let mut shown = Shown::default();
+    let first = drawn(&mut e, &mut shown, 20, 6);
+    assert!(["aa", "bb", "cc", "dd", "ee"].iter().all(|t| first.contains(t)));
+    // Nothing changed: the cursor is placed and no row is written, not even cleared.
+    let again = drawn(&mut e, &mut shown, 20, 6);
+    assert!(!again.contains("bb") && !again.contains("\x1b[K"), "{again:?}");
+    // One row changed: only it is written, and the cursor is hidden while it is.
+    feed(&mut e, "x");
+    let edit = drawn(&mut e, &mut shown, 20, 6);
+    assert!(edit.contains("\x1b[?25l") && edit.contains("a") && !edit.contains("bb") && !edit.contains("ee"), "{edit:?}");
+    // The shape of the cursor is written when it changes.
+    assert!(!edit.contains("\x1b[2 q") || !drawn(&mut e, &mut shown, 20, 6).contains("\x1b[2 q"));
+    // `:redraw` and a new screen size write everything again.
+    e.shown = shown;
+    e.invalidate_screen();
+    let mut shown = std::mem::take(&mut e.shown);
+    assert!(drawn(&mut e, &mut shown, 20, 6).contains("ee"));
+    let mut fresh = Shown::default();
+    assert!(drawn(&mut e, &mut fresh, 20, 6).contains("ee"));
+}
+
+#[test]
+fn common_spans_keep_the_end_only_when_the_middle_keeps_its_width() {
+    let sp = |t: &str| Span { style: Style::Plain, text: t.into() };
+    let row = |v: &[&str]| v.iter().map(|t| sp(t)).collect::<Vec<_>>();
+    assert_eq!(common_spans(&row(&["1 ", "ab", "c"]), &row(&["2 ", "ab", "c"])), (0, 2));
+    assert_eq!(common_spans(&row(&["1 ", "ab"]), &row(&["1 ", "abc"])), (1, 0));
+    assert_eq!(common_spans(&row(&["1 ", "x", "z"]), &row(&["1 ", "yy", "z"])), (1, 0));
+    assert_eq!(common_spans(&row(&["1 ", "x"]), &row(&["1 ", "y", "z"])), (1, 0));
 }
