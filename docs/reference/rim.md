@@ -510,7 +510,7 @@ See [limitations.md](limitations.md): vim subset only, blocks take a tab cut by 
 
 ## Cursor shape
 
-`'guicursor'` (`editor/cursor.rs`, `parse_shape_opt` of `cursor_shape.c`, same errors `E545`, `E546`, `E548`, `E549`) gives each mode the `DECSCUSR` number `Frame::shape`: block 1, underline 3, bar 5, plus 1 when `blinkon` is 0 (steady). The command line is a block with the default value, as in Neovim. An empty option sends `Se` once and leaves the cursor to the terminal. Only the modes rim has (`n`, `v`, `i`, `c`) are read.
+`'guicursor'` (`editor/cursor.rs`, `parse_shape_opt` of `cursor_shape.c`, same errors `E545`, `E546`, `E548`, `E549`) gives each mode the `DECSCUSR` number `Frame::shape`: block 1, underline 3, bar 5, plus 1 when `blinkon` is 0 (steady). The command line is a block with the default value, as in Neovim. An empty option sends `Se` once and leaves the cursor to the terminal. The mode is picked as `cursor_get_mode_idx` does: Replace (`r`), Insert (`i`), the command line (`c` at its end, `cr` overstriking, else `ci`), an operator waiting for its motion (`o`, `parse::op_pending`), Visual (`v`), Normal (`n`). `ve`, `sm` and `t` are not read (no `'selection'`, showmatch flash or terminal buffer).
 
 ## Terminal options
 

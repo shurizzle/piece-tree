@@ -784,8 +784,10 @@ fn replace_mode() {
     assert_eq!(text(&run("abcdef", "2Rxy\x1b")), "xyxyef");
     assert_eq!(text(&run("abcd", "Rx\x1bl.")), "xxcd");
     assert_eq!(text(&run("abc", "Rxy\x1bu")), "abc");
-    let (rows, _, bar) = snapshot("abc", "R", 40, 2);
-    assert!(rows[1].contains("REPLACE") && bar);
+    // The cursor is the underline of `r` in 'guicursor' (`hor20`, steady), not the bar of Insert.
+    let mut e = run("abc", "R");
+    let f = e.frame(40, 2);
+    assert!(screen(&f)[1].contains("REPLACE") && f.shape == Some(4));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -7424,4 +7426,29 @@ fn ctrl_l_stops_the_highlight_and_draws_the_screen_again() {
     draw(&f, &mut e.shown, &mut out).unwrap();
     // Everything is written again, not only the match.
     assert!(String::from_utf8_lossy(&out).contains("foo bar foo"), "{out:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_cursor_shape_follows_replace_operator_pending_and_the_command_line_cursor() {
+    let mut e = ed("abc\ndef\n");
+    let shape = |e: &mut Editor| e.frame(20, 5).shape;
+    // Defaults: `r-cr-o` are an underline (hor20: `Ss` 4), `i-ci-ve` a bar (6), the rest a block (2).
+    feed(&mut e, "R");
+    assert_eq!(shape(&mut e), Some(4));
+    feed(&mut e, "\x1bd");
+    assert_eq!(shape(&mut e), Some(4));
+    feed(&mut e, "\x1b2y");
+    assert_eq!(shape(&mut e), Some(4));
+    feed(&mut e, "\x1bgU");
+    assert_eq!(shape(&mut e), Some(4));
+    feed(&mut e, "\x1bg");
+    assert_eq!(shape(&mut e), Some(2));
+    // The command line: a block at its end, a bar when the cursor is inside the text, an underline overstriking.
+    feed(&mut e, "\x1b:abc");
+    assert_eq!(shape(&mut e), Some(2));
+    press(&mut e, KeyCode::Left);
+    assert_eq!(shape(&mut e), Some(6));
+    press(&mut e, KeyCode::Insert);
+    assert_eq!(shape(&mut e), Some(4));
 }

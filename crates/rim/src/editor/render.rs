@@ -966,10 +966,17 @@ impl Editor {
         // Rows are the windows' own but for the command line row: no command line typed, no message over them, no menu.
         let mut quiet = input.is_none() && self.buf.opts.cmdheight > 0 && skippable;
         let grid_rows = rows.len();
+        // `cursor_get_mode_idx`: Replace, Insert, the command line (at its end, overstriking, inserting), an operator waiting, Visual, Normal.
         let in_mode = match &self.mode {
+            Mode::Insert if self.replacing.is_some() => super::cursor::R,
             Mode::Insert => super::cursor::I,
             Mode::Visual(_) => super::cursor::V,
+            _ if super::parse::op_pending(&self.pending) => super::cursor::O,
             _ => super::cursor::N,
+        };
+        let line_idx = match &self.mode {
+            Mode::Command(s) | Mode::Search(s) | Mode::Expr(s) if self.line_pos < s.len() => if self.line_over { super::cursor::CR } else { super::cursor::CI },
+            _ => super::cursor::C,
         };
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
@@ -978,7 +985,7 @@ impl Editor {
             lines.resize(lines.len().max(row + 1), String::new());
             let n = lines.len();
             let cmd_rows: Vec<Vec<Span>> = lines.into_iter().map(|text| vec![Span { style: Style::Plain, text }]).collect();
-            (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), super::cursor::C)
+            (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), line_idx)
         } else if self.buf.opts.cmdheight == 0 && self.msgs.text().is_empty() {
             // 'cmdheight' 0: no mode, ruler or pending keys, the row is the windows' until a message needs it.
             (Vec::new(), cursor, in_mode)

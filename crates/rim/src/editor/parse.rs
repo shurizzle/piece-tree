@@ -84,6 +84,24 @@ pub(super) fn valid_reg(c: char) -> bool {
 
 /// Parses pending keys: `["x] [count] cmd [arg]` or `["x] [count] op [count] (motion [arg] | (i|a) obj | op)`.
 /// The register may also follow the count (`3"ap`).
+/// An operator was typed and waits for its motion (`finish_op`): `d`, `c`, `y`, `<`, `>`, `gu`, `gU`, `g~`, `zf`, after a register and counts.
+pub(super) fn op_pending(s: &str) -> bool {
+    let mut it = s.chars().peekable();
+    let mut reg = None;
+    if register(&mut it, &mut reg).is_err() {
+        return false;
+    }
+    count(&mut it);
+    if reg.is_none() && register(&mut it, &mut reg).is_err() {
+        return false;
+    }
+    match (it.next(), it.peek()) {
+        (Some('d' | 'c' | 'y' | '<' | '>'), _) => true,
+        (Some('g'), Some('u' | 'U' | '~')) | (Some('z'), Some('f')) => true,
+        _ => false,
+    }
+}
+
 pub(super) fn parse(s: &str) -> Parse {
     let mut it = s.chars().peekable();
     let mut reg = None;

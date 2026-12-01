@@ -6,7 +6,11 @@ const MODES: [&str; 11] = ["n", "v", "i", "r", "c", "ci", "cr", "sm", "o", "ve",
 pub const N: usize = 0;
 pub const V: usize = 1;
 pub const I: usize = 2;
+pub const R: usize = 3;
 pub const C: usize = 4;
+pub const CI: usize = 5;
+pub const CR: usize = 6;
+pub const O: usize = 8;
 
 /// What 'guicursor' says for each mode: the number `Ss` is given (block 1, underline 3, bar 5, plus 1 when it does not blink), none for
 /// an empty option, which leaves the terminal's cursor alone.
