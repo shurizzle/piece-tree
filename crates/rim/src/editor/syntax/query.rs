@@ -105,10 +105,14 @@ fn is_comment(kinds: &mut CommentKinds, node: Node) -> bool {
 
 /// Splits the subtree of `node` into the nodes queried on their own, each with the scopes of the long nodes above it (shared by the
 /// nodes of one parent: no copy for each).
-fn split<'t>(lang: &Lang, node: Node<'t>, outer: &Rc<[Range<usize>]>, text: &Text, max: usize, kinds: &mut CommentKinds, out: &mut Vec<(Node<'t>, Rc<[Range<usize>]>)>) {
+fn split<'t>(lang: &Lang, node: Node<'t>, outer: &Rc<[Range<usize>]>, text: &Text, (max, upto): (usize, usize), kinds: &mut CommentKinds, out: &mut Vec<(Node<'t>, Rc<[Range<usize>]>)>) {
     let mut walk = node.walk();
     for child in node.children(&mut walk) {
         let r = child.byte_range();
+        // Children are in order: nothing after this one starts before `upto` either.
+        if r.start >= upto {
+            break;
+        }
         // Punctuation and comments (a long block has thousands, doc comments with children) hold no definition or use.
         if r.is_empty() || (child.child_count() == 0 && !child.is_named()) || is_comment(kinds, child) {
             continue;
@@ -118,7 +122,7 @@ fn split<'t>(lang: &Lang, node: Node<'t>, outer: &Rc<[Range<usize>]>, text: &Tex
             continue;
         }
         let outer: Rc<[Range<usize>]> = if is_scope(lang, child, text) { outer.iter().cloned().chain([r]).collect() } else { outer.clone() };
-        split(lang, child, &outer, text, max, kinds, out);
+        split(lang, child, &outer, text, (max, upto), kinds, out);
     }
 }
 
@@ -128,21 +132,21 @@ fn split<'t>(lang: &Lang, node: Node<'t>, outer: &Rc<[Range<usize>]>, text: &Tex
 /// a definition whose scope reaches out of its node is visible in the nodes after it.
 #[cfg(test)]
 pub(super) fn locals(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCache, max: usize) -> Refs {
-    resolve(&local_chunks(lang, tree, text, cache, max), &(0..usize::MAX))
+    resolve(&local_chunks(lang, tree, text, cache, max, usize::MAX), &(0..usize::MAX))
 }
 
 /// The nodes of `tree` queried on their own, each with the scopes of the long nodes above it: what `resolve` needs, valid for one parse.
 pub(super) type Chunks = Vec<(usize, Rc<[Range<usize>]>, Rc<Chunk>)>;
 
-/// The chunks of `tree` (see `locals`); only what an edit changed is queried again.
-pub(super) fn local_chunks(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCache, max: usize) -> Chunks {
+/// The chunks of `tree` (see `locals`) for the nodes that start before `upto`; only what an edit changed is queried again.
+pub(super) fn local_chunks(lang: &Lang, tree: &Tree, text: &Text, cache: &mut ChunkCache, max: usize, upto: usize) -> Chunks {
     let root = tree.root_node();
     if lang.locals.is_none() || root.byte_range().len() > MAX_LOCALS {
         return Vec::new();
     }
     let mut nodes = Vec::new();
     let top: Rc<[Range<usize>]> = if is_scope(lang, root, text) { Rc::from(vec![root.byte_range()]) } else { Rc::from(Vec::new()) };
-    split(lang, root, &top, text, max, &mut CommentKinds::new(), &mut nodes);
+    split(lang, root, &top, text, (max, upto), &mut CommentKinds::new(), &mut nodes);
     let (mut seen, mut chunks) = (HashSet::new(), Vec::new());
     for (node, outer) in nodes {
         let r = node.byte_range();
@@ -156,7 +160,11 @@ pub(super) fn local_chunks(lang: &Lang, tree: &Tree, text: &Text, cache: &mut Ch
         let chunk = cache.entry(key).or_insert_with(|| Rc::new(chunk_locals(lang, node, &text.slice(r.clone()), text))).clone();
         chunks.push((r.start, outer, chunk));
     }
-    cache.retain(|k, _| seen.contains(k));
+    // A prefix does not see the tail: dropping what it did not see would query the tail again at every scroll, so only a cache that
+    // holds mostly stale entries (the old text of edited nodes) is cleaned.
+    if cache.len() > 2 * seen.len() + 64 {
+        cache.retain(|k, _| seen.contains(k));
+    }
     chunks
 }
 

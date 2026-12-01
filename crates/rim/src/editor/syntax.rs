@@ -129,6 +129,8 @@ pub(super) struct Syntax {
 struct LocalsCache {
     version: usize,
     chunks: Rc<Chunks>,
+    /// The chunks hold the nodes that start before this byte.
+    upto: usize,
     /// Ranges resolved with what they gave, the last used last.
     resolved: Vec<(Range<usize>, Rc<Refs>)>,
 }
@@ -337,19 +339,25 @@ impl Syntax {
             c.resolved.push(hit);
             return refs;
         }
-        let (chunks, mut resolved) = match slot.take() {
-            Some(c) if c.version == self.version => (c.chunks, c.resolved),
-            _ => (Rc::new(local_chunks(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX)), Vec::new()),
-        };
         // Twice the range on each side: scrolling a few screens stays inside what was resolved.
         let pad = range.len() * 2;
         let want = range.start.saturating_sub(pad)..range.end.saturating_add(pad);
+        let (mut chunks, mut resolved, mut upto) = match slot.take() {
+            Some(c) if c.version == self.version => (Some(c.chunks), c.resolved, c.upto),
+            _ => (None, Vec::new(), 0),
+        };
+        if chunks.is_none() || upto < want.end {
+            // Doubling: a scroll down a big file queries the chunks a few times, not at every screen.
+            upto = want.end.max(upto.saturating_mul(2));
+            chunks = Some(Rc::new(local_chunks(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX, upto)));
+        }
+        let chunks = chunks.expect("set above");
         let refs = Rc::new(resolve(&chunks, &want));
         if resolved.len() >= MAX_RESOLVED {
             resolved.remove(0);
         }
         resolved.push((want, refs.clone()));
-        *slot = Some(LocalsCache { version: self.version, chunks, resolved });
+        *slot = Some(LocalsCache { version: self.version, chunks, upto, resolved });
         refs
     }
 
@@ -370,7 +378,7 @@ impl Syntax {
                 continue;
             }
             let at = r.start - range.start;
-            let refs = resolve(&local_chunks(&l.lang, &l.tree, text, &mut ChunkCache::new(), CHUNK_MAX), &r);
+            let refs = resolve(&local_chunks(&l.lang, &l.tree, text, &mut ChunkCache::new(), CHUNK_MAX, r.end), &r);
             for (k, c) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()).into_iter().enumerate() {
                 out[at + k] = c.or(out[at + k]);
             }

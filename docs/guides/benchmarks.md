@@ -1091,3 +1091,18 @@ The first version of the skipped rows lost ~3 µs for `j`/`k` with `'relativenum
 - The crate and the specification differ in three places and the programs follow the specification (as Neovim's `terminfo_fmt` does): `%2d` pads with spaces (the crate with zeros), `%c` is one byte (the crate makes a UTF-8 char above 127) and `%!` of zero is 1 (the crate gives 0). The tests compare the other strings (the ones of the TUI, the `sgr` of xterm with nine parameters, an else-if chain, and the strings of the entries of the machine's database where there is one) with the crate on many parameters.
 - Checked by hand to fail the tests: the gutter taken as the same when only the text is; the width of the gutter not compared (a new test: `a_number_column_of_another_width_does_not_leave_the_text_of_the_rows_before`).
 
+
+
+### Locals queried only up to the window (2026-12-04)
+
+`local_chunks` split and hashed the whole file though `resolve` stops at the end of the bytes drawn. It takes `upto` now: only the nodes that start before it are split, hashed and queried (`split` stops at the first child past it). `Syntax::refs_in` asks for the end of the range it resolves and, when a later range reaches past what the chunks hold, makes them again with `upto` at least doubled (a scroll down a big file pays a few times, not at every screen). The chunk cache is cleaned (`retain(seen)`) only when it holds more than `2 × seen + 64` entries: a prefix does not see the tail, and dropping it would query it again at the next extension. Injection layers pass the end of their range. Release, 100×50, `piece-tree/src/tree.rs` ×22 (500 KB of Rust), cursor at line 2010, best of 5 rounds of 20 iterations, A/B against a worktree of `HEAD` (`5561256`), two alternated runs:
+
+| Scenario | before | after |
+|---|---|---|
+| `ix<Esc>` (µs, `feed` + `frame` + `draw`) | 2227-2250 | 1830-1937 |
+| `^E` | 65-66 | 65-66 |
+| `jjjjkkkk` | 56-57 | 56-57 |
+| `^E` ×10 | 185-187 | 194-198 |
+
+- `ix<Esc>` is 14-18% faster; the scrolls do not change, and ten `^E` in a row cost ~4% more (the chunks are made again past `upto` now and then).
+- Test: `chunks_up_to_a_byte_resolve_the_references_before_it_as_all_of_them_do`.

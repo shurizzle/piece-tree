@@ -922,3 +922,22 @@ fn an_edit_keeps_the_chunks_of_the_nodes_it_did_not_touch() {
         assert!(known2.len() > 200);
     }
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn chunks_up_to_a_byte_resolve_the_references_before_it_as_all_of_them_do() {
+    let src: String = (0..200).map(|i| format!("fn f{i}(a: u8) -> u8 {{ let b = a + {i}; b }}\n")).collect();
+    let doc = Document::new(&src);
+    let mut syn = Syntax::new(builtin("rust"));
+    syn.sync(doc.text(), &mut |_| None);
+    let (tree, text) = (syn.tree.as_ref().unwrap(), doc.text());
+    let all = local_chunks(&syn.lang, tree, text, &mut ChunkCache::new(), CHUNK_MAX, usize::MAX);
+    for upto in [0, 1, src.len() / 3, src.len() / 2 + 7] {
+        let part = local_chunks(&syn.lang, tree, text, &mut ChunkCache::new(), CHUNK_MAX, upto);
+        assert!(part.len() <= all.len() && (upto == 0 || !part.is_empty() || upto == 1));
+        let want = 0..upto;
+        assert_eq!(resolve(&part, &want), resolve(&all, &want), "upto {upto}");
+    }
+    let half = local_chunks(&syn.lang, tree, text, &mut ChunkCache::new(), CHUNK_MAX, src.len() / 2);
+    assert!(half.len() < all.len());
+}
