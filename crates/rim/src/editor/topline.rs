@@ -1668,8 +1668,8 @@ impl Editor {
 
     /// `do_mousescroll`: a turn of the wheel. `down` is the wheel towards the user (`MSCR_UP`: the window scrolls up), `vertical` its
     /// direction, `fast` Shift or Ctrl; `hor` and `ver` are `'mousescroll'`.
-    pub(super) fn do_mousescroll(&mut self, kind: crossterm::event::MouseEventKind, fast: bool, ver: usize, hor: usize) {
-        use crossterm::event::MouseEventKind as K;
+    pub(super) fn do_mousescroll(&mut self, kind: crate::keys::MouseEventKind, fast: bool, ver: usize, hor: usize) {
+        use crate::keys::MouseEventKind as K;
         match kind {
             K::ScrollDown | K::ScrollUp => {
                 let down = kind == K::ScrollDown;
@@ -1752,7 +1752,7 @@ impl Editor {
 
     /// A turn of the wheel over window `id`: `do_mousescroll` with the window made the current one for it (`nv_mousescroll`,
     /// `ins_mousescroll`); in Insert mode a cursor that moved ends the insert as a cursor key does (`start_arrow`).
-    pub(super) fn wheel_at(&mut self, id: usize, kind: crossterm::event::MouseEventKind, fast: bool) {
+    pub(super) fn wheel_at(&mut self, id: usize, kind: crate::keys::MouseEventKind, fast: bool) {
         let (ver, hor) = super::mouse::parse_scroll(&self.buf.opts.mousescroll).unwrap_or((3, 6));
         let orig = (self.win.line, self.win.col);
         self.with_window(id, |e| e.do_mousescroll(kind, fast, ver, hor));
@@ -1764,7 +1764,7 @@ impl Editor {
     /// The wheel key number `n` (`parse::WHEEL_KEY`) typed in Normal, Visual or Insert mode: the mouse is where Neovim starts with it
     /// (row 0, column 0), so the window at the top left scrolls.
     pub(super) fn wheel_key(&mut self, n: u8) {
-        use crossterm::event::MouseEventKind as K;
+        use crate::keys::MouseEventKind as K;
         if !matches!(self.mode, super::Mode::Normal | super::Mode::Visual(_) | super::Mode::Insert) {
             return;
         }

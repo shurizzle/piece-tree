@@ -5,6 +5,10 @@ use std::{
     collections::HashMap,
     fs, io, mem,
     path::{Path, PathBuf},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
     thread::{self, JoinHandle},
 };
 
@@ -44,6 +48,10 @@ pub(super) enum BufStart {
 pub(super) struct Buffer {
     /// Number shown by `:ls` and taken by `:b N`, never reused.
     pub id: usize,
+    /// `b_maphash`: the mappings made with `<buffer>`.
+    pub maps: super::mapping::MapTable,
+    /// The abbreviations made with `<buffer>`.
+    pub abbrs: super::mapping::MapTable,
     pub doc: Document,
     /// The file; none for a buffer made by `:enew` or started without one (`[No Name]`).
     pub path: Option<PathBuf>,
@@ -140,6 +148,8 @@ impl Buffer {
         let doc_empty = doc.text().is_empty();
         Self {
             id,
+            maps: Default::default(),
+            abbrs: super::mapping::MapTable::flat(),
             modified: false,
             modified_was_set: false,
             start_eol: doc.eol(),
@@ -302,6 +312,8 @@ pub(super) struct Saving {
     noeol: bool,
     lines: usize,
     handle: JoinHandle<io::Result<u64>>,
+    /// Set by the thread when the write is over, before it wakes the loop: `JoinHandle::is_finished` can still say no right after that.
+    done: Arc<AtomicBool>,
     /// `Messages::seq` after the "writing" message: the write reports itself only if nothing else was shown since.
     seq: u64,
 }
@@ -1099,14 +1111,23 @@ impl Editor {
         let empty = b.ml_empty();
         let mut ok = self.wait_saves_where(|s| same_file(&s.path, &path));
         let (new, noeol, lines) = (!path.exists(), !final_eol, if empty { 0 } else { text.line_count() });
+        let done = Arc::new(AtomicBool::new(false));
         let handle = {
-            let (path, text) = (path.clone(), text.clone());
-            thread::spawn(move || ex::write_atomic(&path, &text, eol, final_eol, empty))
+            let (path, text, done, waker) = (path.clone(), text.clone(), Arc::clone(&done), self.waker.clone());
+            thread::spawn(move || {
+                let r = ex::write_atomic(&path, &text, eol, final_eol, empty);
+                done.store(true, Ordering::Release);
+                // The loop is asleep until something happens: this is what happens.
+                if let Some(wake) = waker {
+                    wake();
+                }
+                r
+            })
         };
         // A write is a command of its own in Neovim (`msg_scroll`): its message is never cut.
         self.info_whole(writing_msg(&path));
         let seq = self.msgs.seq;
-        self.saves.push(Saving { buf: id, path, name, eol, silent: self.scripts.msg_silent > 0, new, noeol, lines, handle, seq });
+        self.saves.push(Saving { buf: id, path, name, eol, silent: self.scripts.msg_silent > 0, new, noeol, lines, handle, done, seq });
         // `u_update_save_nr`: the change this text ends with is the one of this write (`:earlier 1f`).
         // `unchanged()`, `save_file_ff()` and `u_unchanged()` as the write begins (`bufwrite.c`): later edits and the steps they
         // make count from here; a write that fails gives the flag back.
@@ -1126,13 +1147,19 @@ impl Editor {
         ok
     }
 
+    /// What wakes the loop when a write is over (`main` makes it: the loop does not poll for it).
+    pub fn set_waker(&mut self, wake: Arc<dyn Fn() + Send + Sync>) {
+        self.waker = Some(wake);
+    }
+
+    #[cfg(test)]
     pub fn saving(&self) -> bool {
         !self.saves.is_empty()
     }
 
     /// Applies the writes that ended (called by `main` while `saving`, and after every key).
     pub fn poll_saves(&mut self) {
-        self.wait_saves_where(|s| s.handle.is_finished());
+        self.wait_saves_where(|s| s.done.load(Ordering::Acquire));
     }
 
     /// Waits for every running write (before quitting).

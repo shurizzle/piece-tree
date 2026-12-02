@@ -1,0 +1,911 @@
+NVIM v0.12.6
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+!  a             q
+!  abc           zzz
+!  ab            xyz
+!  a             q
+!  abc           zzz
+!  ab            xyz
+!  a             q
+!  abc           zzz
+!  ab            xyz
+!  a             q
+!  abc           zzz
+!  ab            xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  ab            xyz
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  a             q
+i  abc           zzz
+i  ab            xyz
+i  a             q
+i  abc           zzz
+i  ab            xyz
+i  a             q
+i  abc           zzz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+c  ab            xyz
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+c  a             q
+c  abc           zzz
+c  ab            xyz
+c  a             q
+c  abc           zzz
+c  ab            xyz
+
+No abbreviation found
+c  a             q
+c  abc           zzz
+c  ab            xyz
+"---
+
+!  ab          * xyz
+!  ab          * xyz
+!  ab          * xyz
+"---
+
+!  ab          * xyz
+!  ab          * xyz
+!  ab          * xyz
+!  ab          * xyz
+"---
+
+!  a           * q
+!  abc         * zzz
+!  ab          * xyz
+!  a           * q
+!  abc         * zzz
+!  ab          * xyz
+!  a           * q
+!  abc         * zzz
+!  ab          * xyz
+!  a           * q
+!  abc         * zzz
+!  ab          * xyz
+"---
+
+i  ab          * xyz
+i  ab          * xyz
+
+No abbreviation found
+"---
+
+i  ab          * xyz
+i  ab          * xyz
+i  ab          * xyz
+
+No abbreviation found
+"---
+
+i  a           * q
+i  abc         * zzz
+i  ab          * xyz
+i  a           * q
+i  abc         * zzz
+i  ab          * xyz
+i  a           * q
+i  abc         * zzz
+i  ab          * xyz
+
+No abbreviation found
+"---
+
+c  ab          * xyz
+
+No abbreviation found
+c  ab          * xyz
+"---
+
+c  ab          * xyz
+c  ab          * xyz
+
+No abbreviation found
+c  ab          * xyz
+"---
+
+c  a           * q
+c  abc         * zzz
+c  ab          * xyz
+c  a           * q
+c  abc         * zzz
+c  ab          * xyz
+
+No abbreviation found
+c  a           * q
+c  abc         * zzz
+c  ab          * xyz
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(unabbreviate):E24: No such abbreviation
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+Vim(unabbreviate):E474: Invalid argument
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iunabbrev):E24: No such abbreviation
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+Vim(iunabbrev):E474: Invalid argument
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(cunabbrev):E24: No such abbreviation
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+Vim(cunabbrev):E474: Invalid argument
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(unabbreviate):E24: No such abbreviation
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+Vim(unabbreviate):E474: Invalid argument
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+Vim(iunabbrev):E24: No such abbreviation
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+Vim(iunabbrev):E474: Invalid argument
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+Vim(cunabbrev):E24: No such abbreviation
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+Vim(cunabbrev):E474: Invalid argument
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(unabbreviate):E24: No such abbreviation
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+Vim(unabbreviate):E474: Invalid argument
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+i  ab            RHS
+i  ab            RHS
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+i  -b            RHS
+i  -b            RHS
+
+No abbreviation found
+"---
+
+i  a-            RHS
+i  a-            RHS
+
+No abbreviation found
+"---
+
+i  -             RHS
+i  -             RHS
+
+No abbreviation found
+"---
+
+i  --            RHS
+i  --            RHS
+
+No abbreviation found
+"---
+
+i  a             b RHS
+i  a             b RHS
+
+No abbreviation found
+"---
+
+i  #i            RHS
+i  #i            RHS
+
+No abbreviation found
+"---
+
+i  a#            RHS
+i  a#            RHS
+
+No abbreviation found
+"---
+
+i  @@            RHS
+i  @@            RHS
+
+No abbreviation found
+"---
+
+i  teh           RHS
+i  teh           RHS
+
+No abbreviation found
+"---
+
+i  x.            RHS
+i  x.            RHS
+
+No abbreviation found
+"---
+
+i  .x            RHS
+i  .x            RHS
+
+No abbreviation found
+"---
+
+i  ..            RHS
+i  ..            RHS
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+i  1             RHS
+i  1             RHS
+
+No abbreviation found
+"---
+
+i  1a            RHS
+i  1a            RHS
+
+No abbreviation found
+"---
+
+i  é             RHS
+i  é             RHS
+
+No abbreviation found
+"---
+
+i  éa            RHS
+i  éa            RHS
+
+No abbreviation found
+"---
+
+i  a;            RHS
+i  a;            RHS
+
+No abbreviation found
+"---
+
+i  ;;            RHS
+i  ;;            RHS
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E474: Invalid argument
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+i  é-            RHS
+i  é-            RHS
+
+No abbreviation found
+"---
+
+i  -é            RHS
+i  -é            RHS
+
+No abbreviation found
+"---
+
+i  a-b-          RHS
+i  a-b-          RHS
+
+No abbreviation found
+"---
+
+i  -a-           RHS
+i  -a-           RHS
+
+No abbreviation found
+"---
+
+i  a_b           RHS
+i  a_b           RHS
+
+No abbreviation found
+"---
+
+i  _a            RHS
+i  _a            RHS
+
+No abbreviation found
+"---
+
+i  _-            RHS
+i  _-            RHS
+
+No abbreviation found
+"---
+
+i  ab           @xyz
+i  ab           @xyz
+
+No abbreviation found
+"---
+
+i  ab           @zzz
+i  ab            xyz
+i  ab           @zzz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+c  ab           @xyz
+
+No abbreviation found
+c  ab           @xyz
+"---
+
+!  ab           @xyz
+!  ab           @xyz
+!  ab           @xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  ab            zzz
+i  ab            zzz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E226: Abbreviation already exists for ab
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  ab            zzz
+i  ab            zzz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  ab            zzz
+i  ab            zzz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+i  ab          & xyz
+i  ab          & xyz
+
+No abbreviation found
+"---
+
+i  ab          & zzz
+i  ab          & zzz
+
+No abbreviation found
+"---
+
+c  ab          & xyz
+
+No abbreviation found
+c  ab          & xyz
+"---
+
+!  ab          & xyz
+!  ab          & xyz
+!  ab          & xyz
+"---
+
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+i  ab            zzz
+i  ab            zzz
+
+No abbreviation found
+"---
+
+c  ab            xyz
+
+No abbreviation found
+c  ab            xyz
+"---
+
+!  ab            xyz
+!  ab            xyz
+!  ab            xyz
+"---
+
+i  ab           @xyz
+i  ab           @xyz
+
+No abbreviation found
+"---
+
+i  ab           @zzz
+i  ab            xyz
+i  ab           @zzz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+c  ab           @xyz
+
+No abbreviation found
+c  ab           @xyz
+"---
+
+!  ab           @xyz
+!  ab           @xyz
+!  ab           @xyz
+"---
+
+i  ab           @xyz
+i  ab           @xyz
+
+No abbreviation found
+"---
+
+Vim(iabbrev):E224: Global abbreviation already exists for ab
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found
+"---
+
+c  ab           @xyz
+
+No abbreviation found
+c  ab           @xyz
+"---
+
+!  ab           @xyz
+!  ab           @xyz
+!  ab           @xyz
+"---
+
+i  ab           @2
+i  ab            1
+i  ab           @2
+i  ab           @2
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+
+No abbreviation found
+c  cc            2
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+
+No abbreviation found
+"---
+
+
+No abbreviation found
+i  ab           @1
+Vim(abclear):E474: Invalid argument
+i  ab           @1
+i  ab           @1
+
+No abbreviation found
+"---
+
+i  a             3
+i  abc           2
+i  ab            1
+i  a             3
+i  abc           2
+i  ab            1
+i  a             3
+i  abc           2
+i  ab            1
+i  a             3
+i  abc           2
+i  ab            1
+
+No abbreviation found
+i  a             3
+i  abc           2
+i  ab            1
+i  a             3
+i  abc           2
+i  ab            1
+
+No abbreviation found
+"---
+
+i  ij            a  b <Space>
+i  gh            a b
+i  ef            <x>
+i  cd            <Plug>x
+i  ab            <C-V><Esc>
+i  ij            a  b <Space>
+i  gh            a b
+i  ef            <x>
+i  cd            <Plug>x
+i  ab            <C-V><Esc>
+i  ij            a  b <Space>
+i  gh            a b
+i  ef            <x>
+i  cd            <Plug>x
+i  ab            <C-V><Esc>
+
+No abbreviation found
+"---
+
+i  ab            xyz
+i  ab            d
+   ab            c
+i  ab            xyz
+i  ab            xyz
+
+No abbreviation found

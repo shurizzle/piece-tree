@@ -1,0 +1,1863 @@
+NVIM v0.12.6
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['YYaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zYzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaYabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zYzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaYabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['YYaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zYzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaYabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['YYaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 -1
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 0
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 1
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 -1
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 0
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 1
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 -1
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 0
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 1 1
+"---
+
+['ZZXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zZzabc def', 'second'] [1, 3] n 0 1
+"---
+
+['ZbZbabc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXZabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zazabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zazabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaaabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['bbaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['Qc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zbzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aababc def', 'second'] [1, 3] n 1 -1
+"---
+
+['bbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 2] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['Qc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zbzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aababc def', 'second'] [1, 3] n 1 0
+"---
+
+['bbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 2] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['Qc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['bbaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['Qc def', 'second'] [1, 1] n 0 1
+"---
+
+['zbzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aababc def', 'second'] [1, 3] n 1 1
+"---
+
+['bbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 2] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['Qc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['bbaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['Qc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+ZZb
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: ZX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+ZZb
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: ZX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+ZZb
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: ZX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+ZZb
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: ZX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+ZZb
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: ZX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+ZZb
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: ZX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+['zazabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zazabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaaabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['aaaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aa
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['zazabc def', 'second'] [1, 3] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abababc def', 'second'] [1, 4] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['XXaabc def', 'second'] [1, 3] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+aab
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['aaXabc def', 'second'] [1, 3] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=2
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 -1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 -1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 -1
+"---
+
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 0
+"---
+
+['abababc def', 'second'] [1, 4] n 1 0
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 0
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 0
+"---
+
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 0
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zXzabc def', 'second'] [1, 3] n 1 1
+"---
+
+['abababc def', 'second'] [1, 4] n 1 1
+"---
+
+['aaXabc def', 'second'] [1, 3] n 1 1
+"---
+
+['Xbc def', 'second'] [1, 1] n 1 1
+"---
+
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 1 1
+"---
+
+['zazabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abababc def', 'second'] [1, 4] n 0 1
+"---
+
+['XXaabc def', 'second'] [1, 3] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+aab
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+Vim(substitute):E486: Pattern not found: aX
+['abc def', 'second'] [1, 1] n 0 1
+"---
+
+['aabc def', 'second'] [1, 1] n 0 -1
+"---
+
+['aabc def', 'second'] [1, 1] n 1 -1
+"---
+
+['Xabc def', 'second'] [1, 1] n 1 -1
+"---
+
+1
+1
+['abc def', 'second'] [1, 1] n 1 -1
+"---
+
+Vim(set):E474: Invalid argument: iminsert=3
+0
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+Vim(set):E474: Invalid argument: imsearch=-2
+-1
+['abc def', 'second'] [1, 1] n 0 -1
+"---
+
+  iminsert=0
+  imsearch=-1
+  iminsert=1
+  imsearch=1
+  imsearch=-1
+  iminsert=0
+['abc def', 'second'] [1, 1] n 0 -1

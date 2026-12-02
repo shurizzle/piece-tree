@@ -1,4 +1,4 @@
-//! Screen layout (`Frame`) and drawing with crossterm.
+//! Screen layout (`Frame`) and drawing.
 
 use std::{
     io::{self, Write},
@@ -8,7 +8,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crossterm::terminal;
 use unicode_width::UnicodeWidthChar;
 
 use super::{
@@ -1085,13 +1084,14 @@ impl Editor {
                 _ => "",
             };
             let rec = self.recording.map_or_else(String::new, |r| format!("recording @{r}"));
-            (Style::ModeMsg, if o.showmode { format!("{mode}{rec}") } else { String::new() })
+            // `showmode()`: `'showmode'` is for the mode, the recording shows without it (`do_mode || reg_recording != 0`).
+            (Style::ModeMsg, format!("{}{rec}", if o.showmode { mode } else { "" }))
         } else {
             (msg_style(self.msgs.level()), msg_cells(self.msgs.text()))
         };
         // The pending keys and the ruler go where `comp_col` puts them, when the message leaves room.
         let (sc_col, _) = self.comp_col(w, has_status);
-        let keys = if o.showcmd && o.showcmdloc == "last" { self.pending.clone() } else { String::new() };
+        let keys = if o.showcmd && o.showcmdloc == "last" { self.showcmd_text() } else { String::new() };
         let mut right: Vec<(usize, Vec<Span>)> = Vec::new();
         if !keys.is_empty() {
             right.push((sc_col, vec![Span { style: Style::Plain, text: keys }]));
@@ -1222,7 +1222,7 @@ impl Editor {
     }
 
     pub fn render(&mut self, out: &mut impl Write) -> io::Result<()> {
-        let (w, h) = terminal::size()?;
+        let (w, h) = crate::term::size()?;
         // The terminal reflows or clears on a resize: nothing of what it showed is known any more.
         if self.shown.size != (w, h) {
             self.shown.reset((w, h));

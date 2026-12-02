@@ -192,7 +192,7 @@ pub(in crate::editor) struct State {
     pub started: bool,
     pub did_endif: bool,
     /// `do_cmdline` nesting (`cmdline_call_depth`).
-    depth: usize,
+    pub depth: usize,
     /// The `Reader` of each `do_cmdline` running, the innermost last.
     pub(super) readers: Vec<Reader>,
     /// `*eap->cmdlinep`: the whole command line the running command came from (a `trim` here document needs its indent).
@@ -272,6 +272,8 @@ pub(in crate::editor) struct State {
     pub list_cookies: Vec<(super::value::List, std::rc::Rc<std::cell::Cell<usize>>)>,
     /// `emsg_skip`: while a command is only being walked over (to find where it ends) its errors are not given.
     pub emsg_skip: u32,
+    /// `textlock`: while an `<expr>` mapping is evaluated the text and the windows may not change.
+    pub textlock: u32,
     /// `tv_equal_recurse_limit`.
     pub equal_limit: usize,
     /// `global_busy`: a `:global` runs its commands; their reports come once at the end.
@@ -290,9 +292,9 @@ pub(in crate::editor) struct State {
     /// The command that ran ends its line (an `:unlet` whose lvalue failed): no command after it.
     pub drop_next: bool,
     /// Keys a command put into the typeahead (`:put .`), typed once the outermost command line is done.
-    pub stuffed: Vec<Vec<crossterm::event::KeyEvent>>,
+    pub stuffed: Vec<Vec<crate::keys::KeyEvent>>,
     /// Keys `feedkeys()` queued without the 'x' flag, run by the next call that has it.
-    pub feedq: Vec<crossterm::event::KeyEvent>,
+    pub feedq: Vec<(crate::keys::KeyEvent, bool, bool)>,
     /// The register, count and flags `do_one_cmd` read for the command that runs (`eap->regname`, the count, `eap->flags`).
     pub ea: cmdline::Prefix,
     /// What follows the argument of the command that runs, up to the end of its line (`| echo 1`): a message that quotes
@@ -870,6 +872,25 @@ impl Editor {
             };
             let long = def.long;
             cmd_name = Some(long);
+            // `text_locked`: a command that changes the text or the windows is refused (`E565`), one that starts `:normal` too (`E523`).
+            if self.scripts.textlock > 0 && !skip {
+                const NAMED: &[&str] = &[
+                    "update", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
+                ];
+                const PLAIN: &[&str] = &["earlier", "later", "undo", "redo", "delete", "put", "read", "join", "copy", "t", "move", ">", "<", "substitute", "&", "&&", "~", "global", "vglobal"];
+                if NAMED.contains(&long) {
+                    errormsg = Some(format!("E565: Not allowed to change text or change window: {}", err_cmdline.trim()));
+                    break 'doend;
+                }
+                if PLAIN.contains(&long) {
+                    self.error("E565: Not allowed to change text or change window");
+                    break 'doend;
+                }
+                if long == "normal" {
+                    self.error("E523: Not allowed here");
+                    break 'doend;
+                }
+            }
             let argt = def.argt;
             // 3. `!`, and what the command allows.
             let forceit = argtxt.starts_with('!') && !matches!(long, "substitute" | "&" | "&&" | "~");
@@ -1166,6 +1187,27 @@ impl Editor {
                     Ok(())
                 }
                 // A here document in an inactive block is read and thrown away.
+                // `ex_map`, `ex_unmap`, `ex_mapclear`.
+                n if !skip && super::super::mapping::map_command(n).is_some() => {
+                    let (kind, mode, _) = super::super::mapping::map_command(n).expect("checked above");
+                    self.do_map(kind, bare, mode, forceit);
+                    Ok(())
+                }
+                n if !skip && super::super::mapping::mapclear_mode(n).is_some() => {
+                    let (mode, _) = super::super::mapping::mapclear_mode(n).expect("checked above");
+                    self.do_mapclear(mode, forceit, bare, false);
+                    Ok(())
+                }
+                n if !skip && super::super::mapping::abbrev_command(n).is_some() => {
+                    let (kind, mode) = super::super::mapping::abbrev_command(n).expect("checked above");
+                    self.do_abbrev(kind, bare, mode);
+                    Ok(())
+                }
+                n if !skip && super::super::mapping::abclear_mode(n).is_some() => {
+                    let mode = super::super::mapping::abclear_mode(n).expect("checked above");
+                    self.do_mapclear(mode, false, bare, true);
+                    Ok(())
+                }
                 "let" if skip => {
                     if let Some(h) = cmdline::heredoc_arg(bare) {
                         let cmdline = self.scripts.cmdlinep.clone();

@@ -8,12 +8,16 @@ license = "MIT"
 [dependencies]
 regex = "1.13.2"
 piece-tree = { path = "../piece-tree" }
-crossterm = { version = "0.29", features = ["use-dev-tty", "bracketed-paste"] }
 unicode-width = "0.2"
 memchr = "2.8"
 str_indices = "0.4.4"
 base64 = "0.23"
 terminal-colorsaurus = "1.0"
+rustix = { version = "1.1", features = ["event", "pipe", "fs", "termios", "stdio"] }
+signal-hook = "0.3"
+termina = "0.4"
+parking_lot = "0.12"
+calloop = "0.14"
 mimalloc = "0.1"
 unicode-segmentation = "1.13.3"
 tree-sitter = "0.27"
@@ -72,8 +76,5 @@ lang-gitignore = ["dep:konomanoasa-tree-sitter-gitignore"]
 lang-gitattributes = ["dep:konomanoasa-tree-sitter-gitattributes"]
 lang-gitconfig = ["dep:konomanoasa-tree-sitter-gitconfig"]
 
-[target.'cfg(unix)'.dependencies]
-rustix = { version = "1.1", features = ["event"] }
 
 [dev-dependencies]
-parking_lot = "0.12"

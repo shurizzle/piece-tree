@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 use nucleo_matcher::{
     Config, Matcher,
     pattern::{AtomKind, CaseMatching, Normalization, Pattern},
@@ -67,7 +67,7 @@ pub(super) fn parse_key(s: &str) -> Option<(KeyCode, bool)> {
         return match inner.to_ascii_lowercase().as_str() {
             "tab" => Some((KeyCode::Tab, false)),
             "s-tab" => Some((KeyCode::BackTab, false)),
-            "esc" => Some((KeyCode::Esc, false)),
+            "esc" => Some((KeyCode::Escape, false)),
             "cr" | "enter" => Some((KeyCode::Enter, false)),
             "space" => Some((KeyCode::Char(' '), false)),
             c => {
@@ -79,7 +79,7 @@ pub(super) fn parse_key(s: &str) -> Option<(KeyCode, bool)> {
     let n: u32 = s.parse().ok()?;
     match n {
         9 => Some((KeyCode::Tab, false)),
-        27 => Some((KeyCode::Esc, false)),
+        27 => Some((KeyCode::Escape, false)),
         13 => Some((KeyCode::Enter, false)),
         1..=26 => ctrl_letter(char::from(b'a' + n as u8 - 1)),
         n => char::from_u32(n).filter(|c| !c.is_control()).map(|c| (KeyCode::Char(c), false)),
@@ -585,10 +585,10 @@ mod tests {
         use super::super::options::string_to_key;
         let k = |code, mods| KeyEvent::new(code, mods);
         let none = KeyModifiers::NONE;
-        assert!(key_is_num(string_to_key("<F5>"), k(KeyCode::F(5), none)));
-        assert!(!key_is_num(string_to_key("<F5>"), k(KeyCode::F(6), none)));
-        assert!(key_is_num(string_to_key("<S-F5>"), k(KeyCode::F(5), KeyModifiers::SHIFT)));
-        assert!(!key_is_num(string_to_key("<S-F5>"), k(KeyCode::F(5), none)));
+        assert!(key_is_num(string_to_key("<F5>"), k(KeyCode::Function(5), none)));
+        assert!(!key_is_num(string_to_key("<F5>"), k(KeyCode::Function(6), none)));
+        assert!(key_is_num(string_to_key("<S-F5>"), k(KeyCode::Function(5), KeyModifiers::SHIFT)));
+        assert!(!key_is_num(string_to_key("<S-F5>"), k(KeyCode::Function(5), none)));
         assert!(key_is_num(string_to_key("<C-Left>"), k(KeyCode::Left, KeyModifiers::CONTROL)));
         assert!(key_is_num(string_to_key("<Up>"), k(KeyCode::Up, none)));
         assert!(key_is_num(string_to_key("<S-Tab>"), k(KeyCode::BackTab, KeyModifiers::SHIFT)));

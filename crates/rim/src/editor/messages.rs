@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::string_builder::StringBuilder;
 
@@ -141,6 +141,23 @@ pub(super) fn trans_in<II: IntoIterator<Item = char>, B: StringBuilder>(out: &mu
                 out.push((c as u8 ^ 0x40) as char);
             }
             '\u{80}'..='\u{9f}' => { let _ =  write!(out, "<{:02x}>", c as u32); },
+            // A key that is no char is the bytes of `K_SPECIAL` in Neovim's string.
+            c if let Some(k) = super::getchar::char_mkey(c) => {
+                for b in super::getchar::key_bytes(k) {
+                    match b {
+                        b'\n' => out.push('\n'),
+                        0..=0x1f => {
+                            out.push('^');
+                            out.push((b ^ 0x40) as char);
+                        }
+                        0x7f => out.push_str("^?"),
+                        0x80.. => {
+                            let _ = write!(out, "<{b:02x}>");
+                        }
+                        b => out.push(b as char),
+                    }
+                }
+            }
             c if !utf_printable(c as u32) => { let _ = write!(out, "<{:04x}>", c as u32); },
             c => out.push(c),
         }
@@ -616,20 +633,23 @@ impl Editor {
     /// How long `main` waits for a key: `base` (save poll or idle period, if any) or the time left
     /// before a message goes away (`wait:N`), whichever is shorter; `None` waits forever.
     pub fn poll_timeout(&self, base: Option<Duration>) -> Option<Duration> {
+        let base = match (base, self.map_wait()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
         match (base, self.message_wait()) {
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         }
     }
 
-    /// No key came within `poll_timeout`: the message expires, else running saves are polled, else
-    /// the idle work runs. True when the idle work ran (the editor is idle again).
-    pub fn timed_out(&mut self, saving: bool) -> bool {
-        if self.expire_message() {
+    /// No key came within `poll_timeout`: the keys that wait for the rest of a mapping are given up, else the message expires, else the
+    /// idle work runs. True when the idle work ran (the editor is idle again).
+    pub fn timed_out(&mut self) -> bool {
+        if self.map_timed_out() {
             return false;
         }
-        if saving {
-            self.poll_saves();
+        if self.expire_message() {
             return false;
         }
         self.idle();
@@ -674,7 +694,7 @@ impl Editor {
             self.msgs.pager = Some(t);
             return true;
         }
-        let stop = matches!(key.code, KeyCode::Esc | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
+        let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
         if stop {
             self.msgs.clear();
             return true;

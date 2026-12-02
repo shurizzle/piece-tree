@@ -1,0 +1,343 @@
+//! The event loop (unix): `calloop` over the tty and SIGWINCH, with the deadlines the editor has (`Editor::poll_timeout`) and the one
+//! of `'ttimeoutlen'`, the time a lone `ESC` waits to see if it is the start of a key.
+//!
+//! One event goes to the editor for each frame drawn, as when the keys were read one at a time: what a frame skips while input
+//! waits (`Editor::set_defer_parse`) depends on it.
+
+use std::cell::RefCell;
+use std::fs::OpenOptions;
+use std::io::{self, BufWriter, Read, Stdout};
+use std::mem;
+use std::os::fd::{AsFd, OwnedFd};
+use std::os::unix::net::UnixStream;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
+
+use calloop::generic::Generic;
+use calloop::{EventLoop, Interest, LoopHandle, Mode, PostAction, channel};
+
+use crate::editor::{Editor, KeyReader, Sleeper};
+use crate::input::{InEvent, Input};
+use crate::{IDLE, MAX_DEFER, set_mouse, tty};
+
+/// What the callbacks of the loop fill and the loop (and `getchar()`) reads: the editor is not in it, so a key can be waited for while the
+/// editor is at work.
+struct Shared {
+    input: Input,
+    /// Bytes came in since the loop last waited.
+    fed: bool,
+    /// The window changed size: draw again.
+    woke: bool,
+    quit: bool,
+    err: Option<io::Error>,
+}
+
+impl Shared {
+    fn feed(&mut self, bytes: &[u8]) {
+        self.input.feed(bytes, Instant::now());
+        self.fed = true;
+    }
+
+    /// The time left before a sequence that waits is given up, `wait` being how long it may.
+    fn esc_left(&self, wait: Option<Duration>) -> Option<Duration> {
+        let (since, wait) = (self.input.wait_since()?, wait?);
+        Some((since + wait).saturating_duration_since(Instant::now()))
+    }
+}
+
+type Loop = Rc<RefCell<EventLoop<'static, Shared>>>;
+
+/// How the tty is read.
+enum Tty {
+    /// Stdin is the tty: `poll` with no wait tells whether input waits.
+    Stdin,
+    /// A tty opened by name that the poller takes (Linux): no way to ask.
+    Named,
+    /// The thread, when the poller does not take the tty or `RIM_INPUT_THREAD=1`.
+    Thread(Rc<tty::Thread>),
+}
+
+thread_local! {
+    /// The thread that reads the tty, for `hold`.
+    static THREAD: RefCell<Option<Rc<tty::Thread>>> = const { RefCell::new(None) };
+}
+
+/// Puts the reading of the tty on hold while the guard lives (a read of the terminal's answer, a command that owns the terminal).
+pub fn hold() -> Option<tty::Hold> {
+    THREAD.with(|t| t.borrow().as_ref().map(|t| t.hold()))
+}
+
+/// Takes the tty into the loop: a descriptor of it, or the thread when that is not possible.
+fn add_tty(handle: &LoopHandle<'static, Shared>) -> io::Result<Tty> {
+    let stdin = io::stdin();
+    let is_stdin = rustix::termios::isatty(&stdin);
+    let fd: OwnedFd = if is_stdin { stdin.as_fd().try_clone_to_owned()? } else { OpenOptions::new().read(true).write(true).open("/dev/tty")?.into() };
+    // The fall back needs a descriptor of its own, and a poller that takes the tty has to be known before the loop gets it: a source the
+    // poller refuses can leave the descriptor registered in it (the next one with that number then fails with `AlreadyExists`).
+    let spare = fd.try_clone()?;
+    if std::env::var_os("RIM_INPUT_THREAD").is_none_or(|v| v != "1") && poller_takes(&fd) {
+        let source = Generic::new(fd, Interest::READ, Mode::Level);
+        handle
+            .insert_source(source, |_, fd, st: &mut Shared| {
+                let mut buf = [0u8; 4096];
+                match rustix::io::read(&*fd, &mut buf) {
+                    Ok(0) => st.quit = true,
+                    Ok(n) => st.feed(&buf[..n]),
+                    Err(rustix::io::Errno::INTR | rustix::io::Errno::AGAIN) => {}
+                    Err(e) => st.err = Some(e.into()),
+                }
+                Ok(PostAction::Continue)
+            })
+            .map_err(|e| io::Error::other(e.to_string()))?;
+        return Ok(if is_stdin { Tty::Stdin } else { Tty::Named });
+    }
+    let (tx, rx) = channel::channel::<Vec<u8>>();
+    let thread = Rc::new(tty::Thread::spawn(spare, tx)?);
+    let queued = thread.counter();
+    handle
+        .insert_source(rx, move |ev, _, st: &mut Shared| {
+            if let channel::Event::Msg(bytes) = ev {
+                queued.fetch_sub(1, Ordering::AcqRel);
+                st.feed(&bytes);
+            }
+        })
+        .map_err(|e| io::Error::other(e.to_string()))?;
+    Ok(Tty::Thread(thread))
+}
+
+/// Whether the poller of this platform takes `fd` (kqueue does not take a tty opened by name): tried on a loop of its own, thrown away.
+fn poller_takes(fd: &OwnedFd) -> bool {
+    let Ok(dup) = fd.try_clone() else { return false };
+    let Ok(probe) = EventLoop::<()>::try_new() else { return false };
+    probe.handle().insert_source(Generic::new(dup, Interest::READ, Mode::Level), |_, _, ()| Ok(PostAction::Continue)).is_ok()
+}
+
+/// SIGWINCH wakes the loop through a pipe, so the next frame has the new size.
+fn add_winch(handle: &LoopHandle<'static, Shared>) -> io::Result<()> {
+    let (rd, wr) = UnixStream::pair()?;
+    rd.set_nonblocking(true)?;
+    wr.set_nonblocking(true)?;
+    signal_hook::low_level::pipe::register(signal_hook::consts::SIGWINCH, wr)?;
+    handle
+        .insert_source(Generic::new(rd, Interest::READ, Mode::Level), |_, s, st: &mut Shared| {
+            let mut sink = [0u8; 64];
+            let mut r: &UnixStream = s;
+            while r.read(&mut sink).is_ok_and(|n| n > 0) {}
+            st.woke = true;
+            Ok(PostAction::Continue)
+        })
+        .map_err(|e| io::Error::other(e.to_string()))?;
+    Ok(())
+}
+
+/// Whether more input waits, besides what is parsed already (`Editor::set_defer_parse`).
+fn input_waiting(sh: &Shared, tty: &Tty, queued: &Arc<AtomicUsize>) -> bool {
+    sh.input.has_events()
+        || match tty {
+            // `poll` with no wait does not see what is still in the kernel's buffer on macOS for a tty opened by name, so it is not asked there.
+            Tty::Stdin => tty::readable_now(io::stdin()),
+            Tty::Named => false,
+            Tty::Thread(_) => queued.load(Ordering::Acquire) > 0,
+        }
+}
+
+/// The keys of the terminal for `getchar()`: the screen is drawn when it has to wait, and the loop is run (nested) until a key comes, the
+/// time is over, or a lone `ESC` has waited long enough to be one.
+fn key_reader(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdout>>>) -> KeyReader {
+    Box::new(move |editor: &mut Editor, wait: Option<Duration>, peek: bool| {
+        let end = wait.map(|w| Instant::now() + w);
+        let mut drawn = false;
+        loop {
+            {
+                let mut sh = shared.borrow_mut();
+                // What is parsed: the first key (the mouse and paste events of a wait for a key are dropped).
+                while let Some(ev) = sh.input.peek() {
+                    if let InEvent::Key(k) = ev {
+                        let k = *k;
+                        if !peek {
+                            sh.input.pop();
+                        }
+                        return Some(k);
+                    }
+                    sh.input.pop();
+                }
+                if sh.quit || sh.err.is_some() {
+                    return None;
+                }
+            }
+            let left = end.map(|e| e.saturating_duration_since(Instant::now()));
+            // A wait that is not over shows what there is first (what the script has echoed).
+            if !drawn && left != Some(Duration::ZERO) {
+                drawn = true;
+                if let Err(e) = editor.render(&mut *out.borrow_mut()) {
+                    shared.borrow_mut().err = Some(e);
+                    return None;
+                }
+            }
+            let esc = shared.borrow().esc_left(editor.keycode_wait());
+            let timeout = match (left, esc) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
+            let mut sh = shared.borrow_mut();
+            sh.fed = false;
+            if let Err(e) = el.borrow_mut().dispatch(timeout, &mut sh) {
+                sh.err = Some(io::Error::other(e.to_string()));
+                return None;
+            }
+            if sh.fed {
+                continue;
+            }
+            if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
+                sh.input.flush();
+                continue;
+            }
+            if end.is_some_and(|e| Instant::now() >= e) && !sh.input.has_events() {
+                return None;
+            }
+        }
+    })
+}
+
+/// `:sleep`: the loop runs for `dur`: the screen is drawn first (what a script echoed is seen), what is scheduled runs, `CTRL-C` ends it
+/// (and is taken), and every other event waits in the queue for the loop to take it after.
+fn sleeper(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdout>>>) -> Sleeper {
+    Box::new(move |editor: &mut Editor, dur: Duration| {
+        let end = Instant::now() + dur;
+        let mut draw = true;
+        loop {
+            {
+                let mut sh = shared.borrow_mut();
+                if sh.input.take_ctrl_c() || sh.quit || sh.err.is_some() {
+                    return;
+                }
+            }
+            if editor.run_scheduled() {
+                draw = true;
+            }
+            if mem::take(&mut draw)
+                && let Err(e) = editor.render(&mut *out.borrow_mut())
+            {
+                shared.borrow_mut().err = Some(e);
+                return;
+            }
+            let left = end.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return;
+            }
+            let mut sh = shared.borrow_mut();
+            sh.fed = false;
+            if let Err(e) = el.borrow_mut().dispatch(Some(left), &mut sh) {
+                sh.err = Some(io::Error::other(e.to_string()));
+                return;
+            }
+        }
+    })
+}
+
+/// Gives an event to the editor; false when it asks to quit.
+fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
+    match ev {
+        InEvent::Key(k) => editor.key(k),
+        InEvent::Mouse(m) => {
+            editor.mouse(m, Instant::now());
+            true
+        }
+        InEvent::Paste(text) => {
+            editor.paste_text(&text);
+            true
+        }
+    }
+}
+
+pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool) -> io::Result<()> {
+    let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
+    let handle = el.borrow().handle();
+    let tty = add_tty(&handle)?;
+    add_winch(&handle)?;
+    // A write that ends wakes the loop, which takes its outcome (`Editor::poll_saves`): nothing polls for it.
+    let (ping, ping_source) = calloop::ping::make_ping().map_err(io::Error::other)?;
+    handle.insert_source(ping_source, |(), _, st: &mut Shared| st.woke = true).map_err(|e| io::Error::other(e.to_string()))?;
+    editor.set_waker(Arc::new(move || ping.ping()));
+    let queued = if let Tty::Thread(t) = &tty { t.counter() } else { Arc::new(AtomicUsize::new(0)) };
+    if let Tty::Thread(t) = &tty {
+        THREAD.with(|slot| *slot.borrow_mut() = Some(Rc::clone(t)));
+    }
+    let shared = Rc::new(RefCell::new(Shared { input: Input::default(), fed: false, woke: false, quit: false, err: None }));
+    let out = Rc::new(RefCell::new(out));
+    editor.set_key_reader(key_reader(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
+    editor.set_sleeper(sleeper(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
+    let mut idle = true;
+    let mut quiet = false;
+    // Frames drawn while input waits skip the syntax parse, but never for longer than `MAX_DEFER`: a flood of keys must not freeze the screen.
+    let mut last_parsed = Instant::now();
+    loop {
+        {
+            let mut sh = shared.borrow_mut();
+            if let Some(e) = sh.err.take() {
+                return Err(e);
+            }
+            if sh.quit {
+                return Ok(());
+            }
+        }
+        // Bytes that made no event (the middle of a paste, the start of a sequence) change nothing on the screen: no frame for them.
+        if !mem::take(&mut quiet) {
+            let defer = last_parsed.elapsed() < MAX_DEFER && input_waiting(&shared.borrow(), &tty, &queued);
+            editor.set_defer_parse(defer);
+            editor.render(&mut *out.borrow_mut())?;
+            if !defer {
+                last_parsed = Instant::now();
+            }
+            // The callbacks Neovim schedules run while it waits for a key; their changes are drawn at once.
+            if editor.run_scheduled() {
+                continue;
+            }
+        }
+        let event = shared.borrow_mut().input.pop();
+        if let Some(ev) = event {
+            idle = false;
+            if !handle_event(&mut editor, ev) {
+                return Ok(());
+            }
+            // `:set mouse=` turns the terminal's mouse reporting on or off.
+            set_mouse(&mut mouse_on, editor.mouse_enabled())?;
+            continue;
+        }
+        // The writes that ended while the loop was busy or asleep.
+        editor.poll_saves();
+        let base = if idle { None } else { Some(IDLE) };
+        let esc = shared.borrow().esc_left(editor.keycode_wait());
+        let timeout = match (editor.poll_timeout(base), esc) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        {
+            let mut sh = shared.borrow_mut();
+            (sh.fed, sh.woke) = (false, false);
+            el.borrow_mut().dispatch(timeout, &mut sh).map_err(|e| io::Error::other(e.to_string()))?;
+            if sh.quit {
+                return Ok(());
+            }
+            if sh.fed {
+                idle = false;
+                quiet = !sh.input.has_events();
+                continue;
+            }
+            if sh.woke {
+                continue;
+            }
+            // Nothing came: a deadline passed.
+            if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
+                sh.input.flush();
+                continue;
+            }
+        }
+        idle |= editor.timed_out();
+        if editor.quitting() {
+            return Ok(());
+        }
+    }
+}

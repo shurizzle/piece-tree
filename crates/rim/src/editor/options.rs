@@ -171,6 +171,16 @@ pub(super) struct Options {
     pub viewoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
+    /// `'timeout'`, `'ttimeout'`: a mapping that is only started waits for the rest of its keys for `timeoutlen` ms (`ttimeoutlen` is how long a lone `ESC` waits to be the start of a key).
+    pub timeout: bool,
+    pub ttimeout: bool,
+    pub timeoutlen: i64,
+    pub ttimeoutlen: i64,
+    /// `'maxmapdepth'`: how many mappings a key makes before `E223`.
+    pub maxmapdepth: i64,
+    /// `'iminsert'`, `'imsearch'`: whether `:lmap` mappings are used in Insert mode and on the command line (1; 0 not; -1 for search: as 'iminsert').
+    pub iminsert: i64,
+    pub imsearch: i64,
     pub wildchar: i64,
     pub wildcharm: i64,
     /// Rows of the popup menu at most (0: as many as fit) and its least width.
@@ -315,6 +325,13 @@ impl Default for Options {
             viewoptions: "folds,cursor,curdir".into(),
             wildignore: String::new(),
             wildignorecase: false,
+            timeout: true,
+            ttimeout: true,
+            timeoutlen: 1000,
+            ttimeoutlen: 50,
+            maxmapdepth: 1000,
+            iminsert: 0,
+            imsearch: -1,
             wildchar: 9,
             wildcharm: 0,
             pumheight: 0,
@@ -471,6 +488,13 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("viewoptions", Some("vop"), false),
     ("wildignore", Some("wig"), false),
     ("wildignorecase", Some("wic"), true),
+    ("timeout", Some("to"), true),
+    ("ttimeout", None, true),
+    ("timeoutlen", Some("tm"), false),
+    ("ttimeoutlen", Some("ttm"), false),
+    ("maxmapdepth", Some("mmd"), false),
+    ("iminsert", Some("imi"), false),
+    ("imsearch", Some("ims"), false),
     ("wildchar", Some("wc"), false),
     ("wildcharm", Some("wcm"), false),
     ("pumheight", Some("ph"), false),
@@ -540,6 +564,8 @@ impl Options {
         to.jumpoptions = self.jumpoptions.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
+        (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
+        (to.iminsert, to.imsearch) = (self.iminsert, self.imsearch);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
         (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
         to.cedit = self.cedit.clone();
@@ -852,6 +878,8 @@ impl Options {
             "wildmenu" => Some(&mut self.wildmenu),
             "equalalways" => Some(&mut self.equalalways),
             "wildignorecase" => Some(&mut self.wildignorecase),
+            "timeout" => Some(&mut self.timeout),
+            "ttimeout" => Some(&mut self.ttimeout),
             "modeline" => Some(&mut self.modeline),
             "modified" => Some(&mut self.modified),
             "endofline" => Some(&mut self.endofline),
@@ -926,6 +954,13 @@ impl Options {
             "winwidth" => format!("winwidth={}", self.winwidth),
             "winminwidth" => format!("winminwidth={}", self.winminwidth),
             "wildignorecase" => on(self.wildignorecase, name),
+            "timeout" => on(self.timeout, name),
+            "ttimeout" => on(self.ttimeout, name),
+            "timeoutlen" => format!("timeoutlen={}", self.timeoutlen),
+            "ttimeoutlen" => format!("ttimeoutlen={}", self.ttimeoutlen),
+            "maxmapdepth" => format!("maxmapdepth={}", self.maxmapdepth),
+            "iminsert" => format!("iminsert={}", self.iminsert),
+            "imsearch" => format!("imsearch={}", self.imsearch),
             "modeline" => on(self.modeline, name),
             "modified" => on(self.dirty, name),
             "endofline" => on(self.endofline, name),
@@ -1237,6 +1272,11 @@ impl Options {
             // `opt_ff_values`
             "fileformat" => self.fileformat = opt_strings_flags(value, &["unix", "dos", "mac"], false).then(|| value.to_string()).ok_or_else(invalid)?,
             "pumheight" => self.pumheight = value.parse().map_err(|_| invalid())?,
+            "timeoutlen" => self.timeoutlen = value.parse().map_err(|_| invalid())?,
+            "ttimeoutlen" => self.ttimeoutlen = value.parse().map_err(|_| invalid())?,
+            "maxmapdepth" => self.maxmapdepth = value.parse().map_err(|_| invalid())?,
+            "iminsert" => self.iminsert = value.parse().ok().filter(|n| (0..=1).contains(n)).ok_or_else(invalid)?,
+            "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
             "cmdheight" => self.cmdheight = value.parse().map_err(|_| invalid())?,
@@ -1566,7 +1606,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch"
     )
 }
 

@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
 
 use super::{
     Editor, Mode, Pos, VKind, graphemes,
@@ -96,7 +96,7 @@ impl Editor {
             MouseEventKind::Down(MouseButton::Left) => self.mouse_down(x, y, now),
             MouseEventKind::Drag(MouseButton::Left) => self.mouse_drag(x, y),
             MouseEventKind::Up(MouseButton::Left) => self.drag = None,
-            MouseEventKind::ScrollUp | MouseEventKind::ScrollDown | MouseEventKind::ScrollLeft | MouseEventKind::ScrollRight => self.mouse_scroll(ev.kind, ev.modifiers.intersects(crossterm::event::KeyModifiers::SHIFT | crossterm::event::KeyModifiers::CONTROL), x, y),
+            MouseEventKind::ScrollUp | MouseEventKind::ScrollDown | MouseEventKind::ScrollLeft | MouseEventKind::ScrollRight => self.mouse_scroll(ev.kind, ev.modifiers.intersects(crate::keys::KeyModifiers::SHIFT | crate::keys::KeyModifiers::CONTROL), x, y),
             _ => {}
         }
     }

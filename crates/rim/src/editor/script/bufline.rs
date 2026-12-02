@@ -207,6 +207,10 @@ impl Editor {
 }
 
 pub(super) fn f_setline(e: &mut Editor, a: &[Value]) -> Value {
+    if e.scripts.textlock > 0 {
+        e.error("E565: Not allowed to change text or change window");
+        return int(1);
+    }
     let before = e.scripts.emsg_count;
     let lnum = tv_get_lnum(e, &a[0]);
     if e.scripts.emsg_count != before {
@@ -217,6 +221,10 @@ pub(super) fn f_setline(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 pub(super) fn f_append(e: &mut Editor, a: &[Value]) -> Value {
+    if e.scripts.textlock > 0 {
+        e.error("E565: Not allowed to change text or change window");
+        return int(1);
+    }
     let before = e.scripts.emsg_count;
     let lnum = tv_get_lnum(e, &a[0]);
     if e.scripts.emsg_count != before {

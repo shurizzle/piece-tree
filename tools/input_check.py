@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Checks how `rim` reads the terminal, in a real pty: a lone `ESC` and `'ttimeoutlen'`, `ESC` + key as `Alt`, a bracketed paste split
+over reads, a resize with no key, `rim -` (the text on stdin, the keys on the tty), and the timeout of a mapping that is only started.
+Run it twice, to try both ways the loop has of reading the tty: the descriptor (the default) and the thread (`RIM_INPUT_THREAD=1`).
+
+    cargo build -p rim && python3 -I tools/input_check.py target/debug/rim
+    RIM_INPUT_THREAD=1 python3 -I tools/input_check.py target/debug/rim
+"""
+import fcntl
+import os
+import pty
+import select
+import shutil
+import struct
+import sys
+import tempfile
+import termios
+import time
+
+exe = sys.argv[1]
+home = tempfile.mkdtemp(dir="/tmp")
+failures = []
+
+
+class Rim:
+    """`rim` on a pty; `cmd` is run by `sh` when given (`rim -` needs a pipe)."""
+
+    def __init__(self, args=(), shell=None):
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            os.environ["XDG_CONFIG_HOME"] = "/nonexistent"
+            os.environ["HOME"] = home
+            os.environ["TERM"] = "xterm-256color"
+            if shell:
+                os.execv("/bin/sh", ["sh", "-c", shell.replace("RIM", exe)])
+            os.execv(exe, [exe, *args])
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
+        self.seen = b""
+        # rim asks the terminal for its colors first and waits for an answer that never comes here.
+        for _ in range(8):
+            self.pump(0.4)
+            if b"\x1b[?1002h" in self.seen:
+                break
+
+    def pump(self, t):
+        out, end = b"", time.time() + t
+        while time.time() < end:
+            if select.select([self.fd], [], [], 0.05)[0]:
+                try:
+                    out += os.read(self.fd, 65536)
+                except OSError:
+                    break
+        self.seen += out
+        return out
+
+    def send(self, b):
+        os.write(self.fd, b)
+
+    def ask(self, expr, wait=0.5):
+        """The value of a Vimscript expression, through `:echo`."""
+        self.send(b':echo "<<".(' + expr.encode() + b').">>"\r')
+        out = self.pump(wait)
+        s = out.decode("utf8", "replace")
+        i = s.rfind("<<")
+        j = s.find(">>", i)
+        return s[i + 2 : j] if i >= 0 and j >= 0 else None
+
+    def quit(self):
+        self.send(b":qa!\r")
+        self.pump(0.3)
+        try:
+            os.waitpid(self.pid, 0)
+        except ChildProcessError:
+            pass
+
+
+def check(name, ok):
+    print(("ok   " if ok else "FAIL ") + name)
+    if not ok:
+        failures.append(name)
+
+
+# A lone ESC is the key `Esc` once 'ttimeoutlen' (50 ms) has passed, and not before the next key arrives.
+r = Rim()
+r.send(b"ix")
+r.pump(0.2)
+r.send(b"\x1b")
+r.pump(0.4)
+check("a lone ESC leaves Insert mode", r.ask("mode()") == "n")
+# `ESC j` written together is `Alt-j`, and ESC with a key long after it is two keys.
+r.send(b":nnoremap <M-j> :let g:alt = 1<CR>\r:let g:alt = 0\r")
+r.pump(0.3)
+r.send(b"\x1bj")
+r.pump(0.3)
+check("ESC and j in one write is Alt-j", r.ask("g:alt") == "1")
+r.send(b":let g:alt = 0\r")
+r.pump(0.2)
+r.send(b"\x1b")
+r.pump(0.3)
+r.send(b"j")
+r.pump(0.3)
+check("ESC then j after the timeout is two keys", r.ask("g:alt") == "0")
+# With a long 'ttimeoutlen' the same two keys, written apart, are one.
+r.send(b":set ttimeoutlen=600\r")
+r.pump(0.3)
+r.send(b"\x1b")
+r.pump(0.2)
+r.send(b"j")
+r.pump(0.3)
+check("ESC then j inside 'ttimeoutlen' is Alt-j", r.ask("g:alt") == "1")
+# A negative one uses 'timeoutlen'; with 'nottimeout' and 'nottimeout' ESC waits for ever (the next key is `Alt`).
+r.send(b":set ttimeoutlen=-1 timeoutlen=200 | let g:alt = 0\ri")
+r.pump(0.3)
+r.send(b"\x1b")
+r.pump(0.6)
+check("a negative 'ttimeoutlen' falls back to 'timeoutlen'", r.ask("mode()") == "n")
+r.send(b":set nottimeout notimeout | let g:alt = 0\r")
+r.pump(0.3)
+r.send(b"\x1b")
+r.pump(0.6)
+r.send(b"j")
+r.pump(0.3)
+check("with both off a lone ESC waits for more", r.ask("g:alt") == "1")
+r.quit()
+
+# A paste in two reads, the second half after the first has been parsed.
+r = Rim()
+r.send(b"i\x1b[200~hel")
+r.pump(0.3)
+r.send(b"lo\x1b[201~\x1b")
+r.pump(0.4)
+check("a paste split over two reads is one paste", r.ask("getline(1)") == "hello")
+r.quit()
+
+# A resize repaints without a key.
+r = Rim()
+r.pump(0.3)
+fcntl.ioctl(r.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 12, 40, 0, 0))
+check("a resize repaints with no key", len(r.pump(0.8)) > 0)
+r.quit()
+
+# A mapping that is only started waits 'timeoutlen', then goes as it is.
+r = Rim()
+r.send(b":set timeoutlen=300\r:inoremap jk <Esc>\r")
+r.pump(0.3)
+r.send(b"ijk")
+r.pump(0.2)
+check("a mapping that is completed runs at once", r.ask("mode()") == "n")
+r.send(b"ij")
+r.pump(0.7)
+r.send(b"\x1b")
+r.pump(0.3)
+check("a mapping that is only started gives up after 'timeoutlen'", r.ask("getline(1)") == "j")
+r.quit()
+
+
+# `getchar()` waits for a key of the terminal, draws what the script has echoed first, and a lone ESC it gets is `<Esc>`.
+r = Rim()
+r.send(b':nnoremap Z :let g:c = getchar()<CR>\r:nnoremap Y :echo "PROMPT"<Bar>let g:c = getchar()<CR>\r')
+r.pump(0.3)
+r.send(b"Z")
+r.pump(0.3)
+r.send(b"j")
+r.pump(0.3)
+check("getchar() gets the next key from the terminal", r.ask("g:c") == "106")
+r.send(b"Z")
+r.pump(0.2)
+r.send(b"\x1b")
+r.pump(0.4)
+check("getchar() gets a lone ESC as 27", r.ask("g:c") == "27")
+r.send(b"Y")
+check("the screen shows the message while getchar() waits", b"PROMPT" in r.pump(0.5))
+r.send(b"k")
+r.pump(0.3)
+check("and the key ends the wait", r.ask("g:c") == "107")
+check("getchar(0) with nothing typed is 0 at once", r.ask("getchar(0)") == "0")
+r.quit()
+
+# The mapping of the user's init: a macro on each line of a Visual selection, the register read with getchar().
+r = Rim()
+r.send(b':call setline(1, ["a", "b", "c"])\r:let @q = "A!\\<Esc>"\r')
+r.pump(0.3)
+r.send(b':xnoremap @ :<C-u>exe ":\'<,\'>normal @".nr2char(getchar())<CR>\r')
+r.pump(0.3)
+r.send(b"ggVj@")
+r.pump(0.3)
+r.send(b"q")
+r.pump(0.4)
+check("a Visual @ with getchar() runs the macro on each line", r.ask("join(getline(1, 3), ',')") == "a!,b!,c")
+r.quit()
+
+# A write that ends wakes the loop: its outcome shows with no key and no polling.
+r = Rim()
+out = os.path.join(home, "written.txt")
+r.send(b':call setline(1, map(range(20000), "v:val . \' text\'"))\r')
+r.pump(0.3)
+r.send(b":w! " + out.encode() + b"\r")
+shown = r.pump(1.5)
+check("the outcome of a :w shows with no key", b"written" in shown)
+check("and the file is there", os.path.exists(out) and os.path.getsize(out) > 100000)
+r.quit()
+
+# The terminal is raw while rim runs, and what it was before when rim is gone (a shell after it asks `stty` for the flags).
+r = Rim(shell="RIM; echo STTY; stty -a")
+lflag = termios.tcgetattr(r.fd)[3]
+check("rim puts the terminal in raw mode", not lflag & (termios.ICANON | termios.ECHO | termios.ISIG))
+r.send(b"\x1b")
+r.pump(0.3)
+r.send(b":qa!\r")
+tail = r.pump(1.5).decode("utf8", "replace")
+flags = tail.split("STTY", 1)[-1]
+words = flags.replace(";", " ").split()
+check("and gives it back when it quits", all(f in words for f in ("icanon", "echo", "isig")))
+
+# `:sleep` runs the loop: the screen shows what was echoed, CTRL-C ends it (and is taken), the other keys wait for its end.
+r = Rim()
+r.send(b':echo "HELLO" | sleep 2\r')
+check("the screen shows the message while :sleep waits", b"HELLO" in r.pump(0.6))
+r.pump(2.0)
+t0 = time.time()
+r.send(b":sleep 5\r")
+r.pump(0.3)
+r.send(b"\x03")
+r.send(b':echo "SLEPT"\r')
+check("CTRL-C ends :sleep", b"SLEPT" in r.pump(1.5) and time.time() - t0 < 3)
+r.send(b":call setline(1, 'abc')\r:sleep 1500m\r")
+r.pump(0.3)
+r.send(b"x")
+r.pump(0.3)
+check("a key typed during :sleep is not taken before its end", r.ask("getline(1)", wait=0.2) in (None, "abc"))
+r.pump(1.5)
+check("and it is taken after", r.ask("getline(1)") == "bc")
+r.quit()
+
+# `rim -`: the text is on stdin and the keys come from the tty.
+r = Rim(shell='printf "one\\ntwo\\n" | RIM -')
+r.pump(0.5)
+check("rim - reads the text on stdin", r.ask("getline(1)") == "one")
+r.send(b"dd")
+r.pump(0.3)
+check("rim - gets keys from the tty", r.ask("getline(1)") == "two")
+r.send(b"ix")
+r.pump(0.2)
+r.send(b"\x1b")
+r.pump(0.4)
+check("rim - resolves a lone ESC", r.ask("mode()") == "n")
+r.quit()
+
+shutil.rmtree(home, ignore_errors=True)
+sys.exit(1 if failures else 0)

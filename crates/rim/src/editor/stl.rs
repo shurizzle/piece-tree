@@ -238,7 +238,7 @@ impl StlCache {
             top: e.win.top,
             botline: e.win.view.botline,
             mode: mode_key(e),
-            pending: e.pending.clone(),
+            pending: e.showcmd_text(),
             recording: e.recording,
             buf_opts: e.buf.opts.clone(),
             win_opts: e.win.opts.clone(),
@@ -274,7 +274,7 @@ impl StlCache {
             && self.dirty == e.buf.is_dirty()
             && self.path == e.buf.path
             && self.sfname == e.buf.sfname
-            && self.pending == e.pending
+            && self.pending == e.showcmd_text()
             && self.env == e.buf.opts.env()
             && self.buf_opts == e.buf.opts
             && self.win_opts == e.win.opts
@@ -1118,7 +1118,7 @@ impl Editor {
                 // `find_option(p_sloc) == opt_idx`: the pending keys show where 'showcmdloc' says.
                 b'S' => {
                     if self.buf.opts.showcmd && matches!(opt, StlOpt::Statusline { .. }) && self.buf.opts.showcmdloc == "statusline" {
-                        s = Some(self.pending.clone());
+                        s = Some(self.showcmd_text());
                     } else if opt == StlOpt::None {
                         s = Some(String::new());
                     }

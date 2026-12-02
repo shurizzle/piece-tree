@@ -104,7 +104,24 @@ pub(super) struct UndoTree {
     lastmark: usize,
 }
 
+#[cfg(test)]
+thread_local! {
+    /// A clock a test has stopped (`freeze_clock`): the editors of a test that compares two frames made at different instants stamp the
+    /// same second, so the age in an undo message (`3 seconds ago`) is the same in both.
+    static TEST_NOW: std::cell::Cell<Option<i64>> = const { std::cell::Cell::new(None) };
+}
+
+/// Stops the clock of this thread (the test) at `t` seconds.
+#[cfg(test)]
+pub(super) fn freeze_clock(t: i64) {
+    TEST_NOW.with(|c| c.set(Some(t)));
+}
+
 pub(super) fn now() -> i64 {
+    #[cfg(test)]
+    if let Some(t) = TEST_NOW.with(std::cell::Cell::get) {
+        return t;
+    }
     // Miri's isolation has no wall clock.
     #[cfg(miri)]
     return 0;

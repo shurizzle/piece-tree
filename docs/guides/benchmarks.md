@@ -34,6 +34,19 @@ Build settings: `[profile.release]` and `[profile.bench]` use `lto = "fat"`, `co
 | `random edits 1k+1k on 10MB` | 1000 inserts + 1000 whole-line deletes at random lines | ns per edit |
 | `line() all, after edits` | every line after the random edits (~3000 pieces) | ns per line |
 
+## Terminal input of `rim` (`termina` + `calloop` against the loop that crossterm read)
+
+`tools/feel_check.py`: the time from a flood of input to the frame that shows its end, in a pty (40 x 120), `master` at `6a52530` built in a copy against the working tree, both `--release`, min of 5 runs, a file of 200 000 lines, macOS (Apple M1 Pro).
+
+| Case | crossterm loop | `termina` + `calloop` |
+|---|---|---|
+| `j` x 4000 held | 220 ms | 215 ms |
+| `i` and 3000 chars typed | 208 ms | 206 ms |
+| paste of 1 MiB (one write; `ESC` and the marker cost 150 ms of it) | 443 ms | 452 ms |
+| `:%s/line/LINE/g` with three resizes | 155 ms | 154 ms |
+
+Kept: all four are inside the noise (+-8%). **Found and fixed on the way:** the loop drew a frame for every read (4 KiB) that made no event, which a paste does 256 times: the paste took 510 ms against 440 (alternating, 7 runs each); a read that makes no event (`Input::has_events`) now skips the frame, 470 against 445. **Rejected:** none tried. What is not measured: a held key with `'ttimeoutlen'` pending, and the tty thread (`RIM_INPUT_THREAD=1`), which only runs for `rim -` on macOS.
+
 ## Regex search (`search.rs`)
 
 Load average ~2, minimum of 7 runs. "regex+copy" is `regex::Regex` on `Text::to_string()`, copy included: what a caller would do without the cursor.

@@ -17,6 +17,8 @@ mod expr;
 pub(in crate::editor) mod funcs;
 mod heredoc;
 mod keycodes;
+mod mapfuncs;
+mod charfuncs;
 mod keytable;
 
 #[cfg(test)]
@@ -80,7 +82,7 @@ pub(in crate::editor) fn cmdline_argt(name: &str) -> u32 {
 #[cfg(test)]
 pub(in crate::editor) use docmd::expand_env;
 pub(in crate::editor) use docmd::expand_env_opt;
-pub(in crate::editor) use keycodes::{key_event, key_has_name, option_key, special_key_name};
+pub(in crate::editor) use keycodes::{ALT, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name, simplify_key, special_codes, special_key_name, special_key_name_mods, table_name, unsimplify_key};
 pub(in crate::editor) use funcs::bsd_qsort;
 pub(in crate::editor) use evalvars::{full_name, isfname_table, strtoimax};
 pub(super) use value::{List, Lock, Value, str_to_int};
@@ -1024,8 +1026,10 @@ impl Editor {
     // shortcut: a name that is a variable holding a Funcref and `dict.func()` need Funcrefs
     pub(super) fn call_cmd(&mut self, r: Option<&crate::editor::ex::LineRange>, arg: &str, defer: bool) -> Res<()> {
         // `trans_function_name`: the name (`get_lval`, read only), without a leading `g:`.
-        let (end, lv) = self.get_lval(arg, 0, None, false, false, false, cmdline::FNE_CHECK_START, true);
-        if end == Some(0) {
+        // A literal `<SID>` or `<SNR>` is part of the name, and what follows it may start with a digit (`<SNR>12_F`): `trans_function_name`.
+        let lead = Some(userfunc::eval_fname_script(arg)).filter(|&n| n > 2).unwrap_or(0);
+        let (end, lv) = self.get_lval(arg, lead, None, false, false, false, if lead > 0 { 0 } else { cmdline::FNE_CHECK_START }, true);
+        if end == Some(lead) {
             return Err("E129: Function name required".into());
         }
         let Some(end) = end else {

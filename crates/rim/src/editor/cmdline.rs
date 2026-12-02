@@ -2,7 +2,7 @@
 
 use std::mem;
 
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{Editor, LIST_MAX, Mode, class, digraphs, graphemes, literal, search};
 
@@ -68,6 +68,7 @@ impl Editor {
             _ => 0,
         };
         self.mode = mode;
+        self.cmd_lang = false;
         (self.line_over, self.line_pending, self.hist_at, self.wild) = (false, None, None, None);
     }
 
@@ -282,7 +283,7 @@ impl Editor {
             }
             ('K', KeyCode::Char(c)) if !ctrl => self.dig_first.take().map(|a| digraphs::typed(&self.user_digraphs, a, c).to_string()),
             ('v', KeyCode::Tab) => Some("\t".into()),
-            ('v', KeyCode::Esc) => Some("\x1b".into()),
+            ('v', KeyCode::Escape) => Some("\x1b".into()),
             ('v', KeyCode::Enter) => Some("\r".into()),
             _ => None,
         };
@@ -375,8 +376,11 @@ impl Editor {
                 self.line_cut(from..pos);
             }
             KeyCode::Char('u') if ctrl => self.line_cut(0..pos),
-            KeyCode::Esc => self.line_leave(),
+            // `c_<Esc>`: typed, it leaves the line; in a macro, a mapping or `:normal` (or with 'x' in 'cpoptions') it runs it.
+            KeyCode::Escape if !self.key_typed || self.buf.opts.cpoptions.contains('x') => self.line_enter(),
+            KeyCode::Escape => self.line_leave(),
             KeyCode::Char('c') if ctrl => self.line_leave(),
+            KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(searching),
             _ if !matches!(self.mode, Mode::Expr(_)) && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
                 let (text, pos) = (self.line_buf().clone(), self.line_pos);
                 self.open_cmdwin(if searching { if self.search_back { '?' } else { '/' } } else { ':' }, &text, pos);

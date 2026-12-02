@@ -1303,3 +1303,45 @@ fn readcmd_cases_match_neovim() {
 fn splices_cases_match_neovim() {
     run("splices", include_str!("cases/splices.vim"), include_str!("cases/splices.golden"));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn map_cases_match_neovim() {
+    run("map", include_str!("cases/map.vim"), include_str!("cases/map.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn mapx_cases_match_neovim() {
+    run("mapx", include_str!("cases/mapx.vim"), include_str!("cases/mapx.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn mapfunc_cases_match_neovim() {
+    run("mapfunc", include_str!("cases/mapfunc.vim"), include_str!("cases/mapfunc.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn abbr_cases_match_neovim() {
+    run("abbr", include_str!("cases/abbr.vim"), include_str!("cases/abbr.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn abbrx_cases_match_neovim() {
+    run("abbrx", include_str!("cases/abbrx.vim"), include_str!("cases/abbrx.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn lmapx_cases_match_neovim() {
+    run("lmapx", include_str!("cases/lmapx.vim"), include_str!("cases/lmapx.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn getchar_cases_match_neovim() {
+    run("getchar", include_str!("cases/getchar.vim"), include_str!("cases/getchar.golden"));
+}

@@ -29,6 +29,8 @@ mod hltable;
 mod inserttab;
 mod layout;
 mod literal;
+mod getchar;
+mod mapping;
 mod messages;
 mod modeline;
 mod motion;
@@ -67,10 +69,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 use piece_tree::{Document, LineEnding, Text};
 
 use objects::Obj;
+pub use getchar::{KeyReader, Sleeper};
 pub use options::Background;
 pub use registers::parse_osc52_reply;
 pub use screen::parse_mode_reply;
@@ -326,6 +329,8 @@ pub struct Editor {
     /// Buffer `Ctrl+^` goes back to.
     /// `:w` writes running on threads.
     saves: Vec<buffers::Saving>,
+    /// Called by a save thread that is done (`set_waker`).
+    waker: Option<std::sync::Arc<dyn Fn() + Send + Sync>>,
     /// Window area and cursor cell of the last frame, for `Ctrl+W hjkl`.
     screen: windows::Rect,
     /// `Rows`: the lines of the terminal; the windows have what 'cmdheight' leaves.
@@ -377,6 +382,30 @@ pub struct Editor {
     anchor: Pos,
     /// Normal-mode keys typed so far, re-parsed on every key.
     pending: String,
+    /// The mappings of every buffer (`maphash`); the ones of a buffer are in `Buffer::maps`.
+    maps: mapping::MapTable,
+    /// The abbreviations (`:abbreviate`); the ones of a buffer are in `Buffer::abbrs`.
+    abbrs: mapping::MapTable,
+    /// How many of the next keys are not abbreviated: the ones an abbreviation put there (`tb_no_abbr_cnt`).
+    no_abbr: usize,
+    /// `:lmap` mappings are in use on the `:` line that is typed.
+    cmd_lang: bool,
+    /// Where the text of Insert mode began again after a key that moved the cursor.
+    abbr_min: Option<Pos>,
+    /// The keys that wait to be given to a command: the start of a mapping, and what a mapping has put in front (`getchar.rs`).
+    tb: std::collections::VecDeque<getchar::TKey>,
+    /// Mappings made since a key was given to a command (`mapdepth`, against `'maxmapdepth'`).
+    mapdepth: usize,
+    /// When the keys that wait for the rest of a mapping are given up.
+    map_deadline: Option<std::time::Instant>,
+    /// Whether the keys that come now may be mapped: not those of `.`, `:normal!` and `feedkeys(..., 'n')`.
+    input_remap: mapping::Remap,
+    /// The key being run was made by a mapping.
+    mapped_exec: bool,
+    /// How many keys are being run inside each other (`feedkeys()` keys wait for the outer one).
+    key_depth: u32,
+    /// The keys of the `:normal!` or `feedkeys(.., 'n')` that runs are not mapped.
+    keys_noremap: bool,
  /// Depth of `run_keys_as`: the keys come from `exec_normal`, not from the terminal.
  exec_normal: usize,
  /// 'smoothscroll', which a page scroll turns on while it scrolls (`scroll_with_sms`); no option of it exists.
@@ -555,6 +584,16 @@ pub struct Editor {
     recording: Option<char>,
     macro_keys: Vec<KeyEvent>,
     last_macro: Option<char>,
+    /// The keys of the `:normal` or the macro that runs and are not given yet (`getchar()` takes them first).
+    rest: std::collections::VecDeque<KeyEvent>,
+    /// The register the last macro was recorded in (`reg_recorded()`).
+    last_recorded: Option<char>,
+    /// The modifiers of the key `getchar()` last gave (`getcharmod()`).
+    last_mod: u32,
+    /// Where `getchar()` gets a key of the terminal when no key waits.
+    key_reader: Option<getchar::KeyReader>,
+    /// How `:sleep` waits while the loop runs.
+    sleeper: Option<getchar::Sleeper>,
     macro_depth: usize,
     macro_abort: bool,
     quit: bool,
@@ -665,6 +704,7 @@ impl Editor {
             next_buf: 1,
             next_win: FIRST_WIN_ID,
             saves: Vec::new(),
+            waker: None,
             screen: windows::Rect { x: 0, y: 0, w: 80, h: 23 },
             term_rows: 24,
             min_set_ch: 1,
@@ -690,6 +730,18 @@ impl Editor {
             mode: Mode::Normal,
             anchor: (0, 0),
             pending: String::new(),
+            maps: Default::default(),
+            abbrs: mapping::MapTable::flat(),
+            no_abbr: 0,
+            cmd_lang: false,
+            abbr_min: None,
+            tb: Default::default(),
+            mapdepth: 0,
+            map_deadline: None,
+            input_remap: mapping::Remap::Yes,
+            mapped_exec: false,
+            key_depth: 0,
+            keys_noremap: false,
  exec_normal: 0,
  sms: false,
             regs: Registers::default(),
@@ -781,6 +833,11 @@ impl Editor {
             recording: None,
             macro_keys: Vec::new(),
             last_macro: None,
+            rest: Default::default(),
+            last_recorded: None,
+            last_mod: 0,
+            key_reader: None,
+            sleeper: None,
             macro_depth: 0,
             macro_abort: false,
             quit: false,
@@ -825,6 +882,8 @@ impl Editor {
             defer_parse: false,
             langs: HashMap::new(),
         };
+        // The mappings Neovim starts with that are not Lua (`:help default-mappings`).
+        e.install_default_maps();
         e.msgs.show_hint("i insert | Esc normal | :w save | :q quit");
         e
     }
@@ -1512,7 +1571,23 @@ impl Editor {
     }
 
     /// Returns false to quit.
-    pub fn key(&mut self, key: KeyEvent) -> bool {
+    /// `set_vcount`: `v:count` and `v:count1` are the count of the command that runs, `v:prevcount` the one of the command before.
+    fn set_vcount(&mut self, count: Option<usize>) {
+        let n = count.map_or(0, |c| i64::try_from(c).unwrap_or(i64::MAX));
+        let mut vars = self.vim_vars.borrow_mut();
+        if let Some(old) = vars.get("count").cloned() {
+            vars.insert("prevcount".into(), old);
+        }
+        vars.insert("count".into(), script::Value::Int(n));
+        vars.insert("count1".into(), script::Value::Int(n.max(1)));
+    }
+
+    /// Whether a command asked to quit.
+    pub fn quitting(&self) -> bool {
+        self.quit
+    }
+
+    fn key_exec(&mut self, key: KeyEvent) -> bool {
         if self.msgs.hint {
             self.msgs.clear();
         }
@@ -1529,15 +1604,15 @@ impl Editor {
             self.msgs.scrolled = false;
             // `wait_return`: the next error names its file and line again.
             self.scripts.reset_last_sourcing();
-            if prompt && !drawn && matches!(self.mode, Mode::Normal) && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Esc].iter().any(|&c| key == c.into()) {
+            if prompt && !drawn && matches!(self.mode, Mode::Normal) && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
                 // The key goes on as a no-op, as the Enter of a macro always did.
                 self.swallow_key = true;
-            } else if prompt && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Esc].iter().any(|&c| key == c.into()) {
+            } else if prompt && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
                 return true;
             }
         }
         // `nv_mousescroll`: a wheel key is a command of its own.
-        if let KeyCode::F(n @ parse::WHEEL_KEY..=251) = key.code {
+        if let KeyCode::Function(n @ parse::WHEEL_KEY..=251) = key.code {
             // A command waiting for its argument (`i`, `z`, `"`) takes the key as it: nothing it knows, so it fails.
             if self.pending.chars().any(|c| !c.is_ascii_digit()) {
                 self.pending.clear();
@@ -1554,7 +1629,7 @@ impl Editor {
             self.update_topline();
             self.validate_cursor();
         }
-        self.key_typed = !self.replaying && self.macro_depth == 0;
+        self.key_typed = !self.replaying && self.macro_depth == 0 && !self.mapped_exec;
         self.may_sync_undo();
         let win_before = self.win.id;
         let before = mem::discriminant(&self.mode);
@@ -1587,17 +1662,18 @@ impl Editor {
     fn key_inner(&mut self, key: KeyEvent) -> bool {
         // A `Ctrl+O` command in progress (not the `Ctrl+O` key itself).
         let one = self.insert_one.is_some();
-        if let Some(r) = self.recording
-            && self.macro_depth == 0
-            && !self.replaying
-        {
-            if self.mode == Mode::Normal && self.pending.is_empty() && key == KeyCode::Char('q').into() {
+        if let Some(r) = self.recording {
+            // `q` ends the recording wherever it comes from (a `:normal`, a macro, a mapping: `nv_record` is a command); what is recorded is what was typed.
+            if !self.replaying && self.mode == Mode::Normal && self.pending.is_empty() && key == KeyCode::Char('q').into() {
                 let text = mem::take(&mut self.macro_keys).into_iter().filter_map(parse::key_char).collect();
                 self.regs.set_macro(r, text);
+                self.last_recorded = Some(r);
                 self.recording = None;
                 return !self.quit;
             }
-            self.macro_keys.push(key);
+            if self.macro_depth == 0 && !self.replaying && !self.mapped_exec {
+                self.macro_keys.push(key);
+            }
         }
         if !self.replaying {
             if self.mode == Mode::Normal && self.pending.is_empty() {
@@ -1699,7 +1775,7 @@ impl Editor {
     }
 
     fn normal_key(&mut self, key: KeyEvent) {
-        if key.code == KeyCode::Esc {
+        if key.code == KeyCode::Escape {
             self.pending.clear();
             return;
         }
@@ -1752,6 +1828,7 @@ impl Editor {
                 self.redo_vis = None;
             }
             self.cur_reg = cmd.reg;
+            self.set_vcount(cmd.count);
             self.normal(cmd);
         } else {
             // `nv_error`: not a command.
@@ -2011,7 +2088,15 @@ impl Editor {
                 self.rec_cmd = None;
                 self.win.want_set = true;
             }
-            ':' => self.enter_line(Mode::Command(String::new())),
+            // `nv_colon`: a count is a range, `3:` is `:.,.+2`.
+            ':' => {
+                let range = match count {
+                    None => String::new(),
+                    Some(1) => ".".to_string(),
+                    Some(n) => format!(".,.+{}", n - 1),
+                };
+                self.enter_line(Mode::Command(range))
+            }
             '/' | '?' => {
                 self.search_origin = (self.win.line, self.win.col);
                 self.search_back = key == '?';
@@ -2243,6 +2328,7 @@ impl Editor {
             // `normal_cmd` takes `old_col` before `do_pending_operator` sets the column of the redone area.
             self.redo_old_col = Some(self.win.want_col);
             self.replaying = true;
+            let saved = self.tb_save(mapping::Remap::None);
             for (i, &k) in keys.iter().enumerate() {
                 self.peek_key = keys.get(i + 1).copied();
                 self.flush_typeahead = false;
@@ -2251,6 +2337,7 @@ impl Editor {
                 }
             }
             self.peek_key = None;
+            self.tb_restore(saved, false);
             self.replaying = false;
             self.redo_old_col = None;
             return;
@@ -2258,6 +2345,7 @@ impl Editor {
         let digits = count.or(lc.count).map(|n| n.to_string()).unwrap_or_default();
         let keys: Vec<KeyEvent> = digits.chars().chain(lc.cmd.chars()).map(char_key).chain(lc.tail).collect();
         self.replaying = true;
+        let saved = self.tb_save(mapping::Remap::None);
         for (i, &k) in keys.iter().enumerate() {
             self.peek_key = keys.get(i + 1).copied();
             self.flush_typeahead = false;
@@ -2266,6 +2354,7 @@ impl Editor {
             }
         }
         self.peek_key = None;
+        self.tb_restore(saved, false);
         self.replaying = false;
     }
 
@@ -2284,9 +2373,21 @@ impl Editor {
         }
         self.last_macro = Some(r);
         self.macro_depth += 1;
+        let outer_rest = mem::take(&mut self.rest);
+        // What waits in the typeahead comes after the keys of the register.
+        let saved = self.tb_save(mapping::Remap::Yes);
         'outer: for _ in 0..n {
-            for (i, &k) in keys.iter().enumerate() {
-                self.peek_key = keys.get(i + 1).copied();
+            if self.has_maps() {
+                // The keys of the register go through the mappings, with the ones that wait after them.
+                self.feed_keys(&keys, false, false);
+                if self.macro_abort {
+                    break 'outer;
+                }
+                continue;
+            }
+            self.rest = keys.iter().copied().collect();
+            while let Some(k) = self.rest.pop_front() {
+                self.peek_key = self.rest.front().copied();
                 self.flush_typeahead = false;
                 if !self.key(k) || self.macro_abort || mem::take(&mut self.flush_typeahead) {
                     break 'outer;
@@ -2294,6 +2395,8 @@ impl Editor {
             }
         }
         self.peek_key = None;
+        self.rest = outer_rest;
+        self.tb_restore(saved, false);
         self.macro_depth -= 1;
         if self.macro_depth == 0 && mem::take(&mut self.macro_abort) {
             self.error("Macro recursion too deep");
@@ -3171,7 +3274,7 @@ impl Editor {
             self.buf.last_visual = Some((kind, self.mark_at(self.offset_of(self.anchor)), self.mark_at(self.offset())));
             self.vis_want = self.cursor_want();
         }
-        if key.code == KeyCode::Esc {
+        if key.code == KeyCode::Escape {
             // A command that waits for its argument (`i`, `a`, `"`) takes the Esc as it: it fails and Visual mode goes on.
             if self.pending.chars().any(|c| !c.is_ascii_digit()) {
                 self.pending.clear();
@@ -3259,6 +3362,7 @@ impl Editor {
             if let Parse::Cmd(cmd) = parsed
                 && cmd.op.is_none()
             {
+                self.set_vcount(cmd.count);
                 if matches!(cmd.key, G_NEXT | G_PREV) {
                     self.select_match(None, cmd.key == G_NEXT);
                 } else if cmd.key == G_VISUAL || matches!(cmd.key, '\x05' | '\x19' | '\x06' | '\x02' | '\x04' | '\x15' | 'z') {
@@ -3633,7 +3737,7 @@ impl Editor {
 
     fn insert_key_inner(&mut self, key: KeyEvent) {
         let ctrl_c = key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
-        if (key.code != KeyCode::Esc && !ctrl_c) || self.insert_pending.is_some() {
+        if (key.code != KeyCode::Escape && !ctrl_c) || self.insert_pending.is_some() {
             self.insert_keys.push(key);
         }
         // Cursor keys are not part of what an insertion types: not for the repeat, nor for `.`, nor for the `.` register.
@@ -3643,7 +3747,7 @@ impl Editor {
                 self.rec.pop();
             }
         }
-        if !matches!(key.code, KeyCode::Esc | KeyCode::Enter) {
+        if !matches!(key.code, KeyCode::Escape | KeyCode::Enter) {
             self.auto_indent = None;
         }
         if let Some(p) = self.insert_pending.take() {
@@ -3675,14 +3779,14 @@ impl Editor {
         }
         let moves = matches!(key.code, KeyCode::Left | KeyCode::Right | KeyCode::Up | KeyCode::Down | KeyCode::Home | KeyCode::End | KeyCode::PageUp | KeyCode::PageDown);
         let before = (self.win.line, self.win.col);
-        if !moves && self.arrow_used && key.code != KeyCode::Esc && !(ctrl && key.code == KeyCode::Char('c')) {
+        if !moves && self.arrow_used && key.code != KeyCode::Escape && !(ctrl && key.code == KeyCode::Char('c')) {
             self.stop_arrow();
         }
         // `stop_arrow`: the line is saved for undo before the first change, and again after a cursor key.
-        if !moves && key.code != KeyCode::Esc && !(ctrl && key.code == KeyCode::Char('c')) && mem::take(&mut self.ins_need_undo) {
+        if !moves && key.code != KeyCode::Escape && !(ctrl && key.code == KeyCode::Char('c')) && mem::take(&mut self.ins_need_undo) {
             self.u_save_cursor();
         }
-        if !moves && key.code != KeyCode::Esc && !(ctrl && key.code == KeyCode::Char('c')) {
+        if !moves && key.code != KeyCode::Escape && !(ctrl && key.code == KeyCode::Char('c')) {
             self.ins_edited = true;
         }
         match key.code {
@@ -3696,10 +3800,12 @@ impl Editor {
                 }
                 self.leave_insert();
             }
-            KeyCode::Esc => self.leave_insert(),
+            KeyCode::Escape => self.leave_insert(),
             KeyCode::Char('w') if ctrl => self.delete_before(true),
             KeyCode::Char('u') if ctrl => self.delete_before(false),
             KeyCode::Char(c @ ('r' | 'v' | 'k')) if ctrl => self.insert_pending = Some(c),
+            // `ins_ctrl_hat`: with `:lmap` mappings, Ctrl+^ turns their use on and off.
+            KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(false),
             // `Ctrl+G`: `u`, `j`, `k` follow; none of them is typed text.
             KeyCode::Char('g') if ctrl => {
                 self.insert_keys.pop();
@@ -3829,7 +3935,7 @@ impl Editor {
                 None => return,
             },
             ('v', KeyCode::Tab) => "\t".into(),
-            ('v', KeyCode::Esc) => "\x1b".into(),
+            ('v', KeyCode::Escape) => "\x1b".into(),
             ('v', KeyCode::Enter) => "\n".into(),
             _ => return,
         };
@@ -4573,7 +4679,7 @@ impl Editor {
         if self.ask.is_some() {
             return self.ask_key(key);
         }
-        let k = if key.code == KeyCode::Esc { 'q' } else { normal_char(key).unwrap_or(' ') };
+        let k = if key.code == KeyCode::Escape { 'q' } else { normal_char(key).unwrap_or(' ') };
         if !matches!(k, 'y' | 'n' | 'a' | 'l' | 'q') {
             self.confirm_prompt();
             return;
@@ -4643,7 +4749,7 @@ impl Editor {
     /// `y` answers yes; `n`, Esc and `Ctrl+C` answer no; any other key leaves the question open.
     fn ask_key(&mut self, key: KeyEvent) {
         let answer = match key.code {
-            KeyCode::Esc => 'n',
+            KeyCode::Escape => 'n',
             KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => 'n',
             _ => normal_char(key).unwrap_or(' '),
         };

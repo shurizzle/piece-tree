@@ -2,7 +2,7 @@
 
 use std::{iter::Peekable, str::Chars};
 
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
 /// Caps counts so a typo like `99999999999p` cannot exhaust memory.
 pub(super) const MAX_COUNT: usize = 1_000_000;
@@ -271,7 +271,7 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
     Some(match key.code {
         KeyCode::Char(c) if key.modifiers.contains(KeyModifiers::CONTROL) => match c {
             'a'..='z' => char::from(c as u8 - b'a' + 1),
-            // Terminals send Ctrl+^ as 0x1e, which crossterm reports as Ctrl+6.
+            // Terminals send Ctrl+^ as 0x1e, which `termina` reports as Ctrl+6.
             '6' | '^' => '\x1e',
             _ => return None,
         },
@@ -346,9 +346,19 @@ pub(super) fn special_key_char(name: &str) -> Option<char> {
         "<pageup>" => KeyCode::PageUp,
         "<pagedown>" => KeyCode::PageDown,
         "<del>" | "<delete>" => KeyCode::Delete,
-        _ => return None,
+        // Any other key: the char of `getchar.rs`.
+        _ => {
+            return match super::script::parse_key_name(name, true) {
+                Ok(Some((code, mods, len))) if len == name.len() => super::getchar::mkey_char(super::mapping::MKey { code, mods }),
+                _ => None,
+            };
+        }
     };
     key_char(code.into())
+}
+
+pub(super) fn is_ctrl_home_end_char(c: char) -> bool {
+    c == CTRL_HOME_CHAR || c == CTRL_END_CHAR
 }
 
 /// A key as register text: chars as themselves, Ctrl+<letter> as its control char, Esc `\x1b`,
@@ -358,13 +368,13 @@ pub(super) fn key_char(key: KeyEvent) -> Option<char> {
     Some(match key.code {
         KeyCode::Char(_) if key.modifiers.contains(KeyModifiers::CONTROL) => normal_char(key)?,
         KeyCode::Char(c) => c,
-        KeyCode::Esc => '\x1b',
+        KeyCode::Escape => '\x1b',
         KeyCode::Enter => '\r',
         KeyCode::Backspace => '\x7f',
         KeyCode::Tab => '\t',
         KeyCode::Home if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_HOME_CHAR,
         KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_END_CHAR,
-        KeyCode::F(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char"),
+        KeyCode::Function(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char"),
         code => char::from_u32(0xE200 + SPECIAL.iter().position(|&k| k == code)? as u32).expect("private-use char"),
     })
 }
@@ -372,16 +382,19 @@ pub(super) fn key_char(key: KeyEvent) -> Option<char> {
 /// Keys of register text (a macro, `:normal`): the inverse of `key_char`; `\n` is Enter too.
 pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
     s.chars()
-        .map(|c| match c {
-            '\x1b' => KeyCode::Esc.into(),
+        .filter_map(|c| Some(match c {
+            '\x1b' => KeyCode::Escape.into(),
             '\r' | '\n' => KeyCode::Enter.into(),
             '\x7f' => KeyCode::Backspace.into(),
             c if (0xE200..0xE200 + SPECIAL.len() as u32).contains(&(c as u32)) => SPECIAL[c as usize - 0xE200].into(),
             CTRL_HOME_CHAR => KeyEvent::new(KeyCode::Home, KeyModifiers::CONTROL),
             CTRL_END_CHAR => KeyEvent::new(KeyCode::End, KeyModifiers::CONTROL),
-            c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => KeyCode::F(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into(),
-            c => char_key(c),
-        })
+            c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => KeyCode::Function(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into(),
+            c => match super::getchar::char_mkey(c) {
+                Some(k) => return super::getchar::event_of(k),
+                None => char_key(c),
+            },
+        }))
         .collect()
 }
 
@@ -486,7 +499,7 @@ mod tests {
         }
         assert_eq!(char_key('\x09'), KeyCode::Tab.into());
         // Register text round trip, special keys included.
-        let keys: Vec<KeyEvent> = [KeyCode::Char('a'), KeyCode::Esc, KeyCode::Enter, KeyCode::Backspace, KeyCode::Tab, KeyCode::Left, KeyCode::Delete]
+        let keys: Vec<KeyEvent> = [KeyCode::Char('a'), KeyCode::Escape, KeyCode::Enter, KeyCode::Backspace, KeyCode::Tab, KeyCode::Left, KeyCode::Delete]
             .into_iter()
             .map(KeyEvent::from)
             .chain([KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL)])
@@ -495,8 +508,8 @@ mod tests {
         assert_eq!(text, "a\x1b\r\x7f\t\u{e200}\u{e208}\x17");
         assert_eq!(text_keys(&text), keys);
         assert_eq!(text_keys("\n"), [KeyEvent::from(KeyCode::Enter)]);
-        assert_eq!(key_char(KeyCode::F(1).into()), None);
+        assert_eq!(key_char(KeyCode::Function(1).into()), None);
         assert_eq!(normal_char(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::CONTROL)), None);
-        assert_eq!(normal_char(KeyCode::F(1).into()), None);
+        assert_eq!(normal_char(KeyCode::Function(1).into()), None);
     }
 }

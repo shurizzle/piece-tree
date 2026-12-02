@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crossterm::event::{KeyCode, KeyEvent};
+use crate::keys::{KeyCode, KeyEvent};
 use piece_tree::{Edit, LineEnding, Text};
 
 use super::{graphemes::Tabs, options::{Scope, SetCtx, WinOpts, tabstop_set},  registers::{Reg, RegKind}, script::{AddrType, EXFLAG_LIST, EXFLAG_NR}, Editor, Kind, Mode, windows::Resize, graphemes, parse::{self}, script, search::{self, Search}, substitute};
@@ -977,6 +977,8 @@ impl Editor {
             _ if abbr(n, "do", "doautocmd") => self.doautocmd_cmd(a),
             _ if abbr(n, "doautoa", "doautoall") => self.doautocmd_cmd(a),
             _ if abbr(n, "colo", "colorscheme") => self.colorscheme_cmd(a),
+            // `:diffupdate`: there is no diff mode to update.
+            _ if abbr(n, "dif", "diffupdate") => Ok(()),
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.hl = false;
                 self.noh_done = true;
@@ -1039,7 +1041,12 @@ impl Editor {
             _ if abbr(n, "pu", "put") => self.put_cmd(r, bang),
             _ if abbr(n, "ma", "mark") => self.mark_cmd(r, a),
             "=" => self.lines(r, (self.line_count(), self.line_count())).map(|(_, b)| self.info(b.to_string())),
-            _ if abbr(n, "norm", "normal") => self.normal_cmd(r, arg),
+            _ if abbr(n, "norm", "normal") => {
+                self.keys_noremap = bang;
+                let res = self.normal_cmd(r, arg);
+                self.keys_noremap = false;
+                res
+            }
             _ if abbr(n, "sor", "sort") => self.sort(r, bang, a),
             _ if abbr(n, "g", "global") => self.global(r, bang, a),
             _ if abbr(n, "v", "vglobal") => self.global(r, true, a),
@@ -1771,7 +1778,7 @@ impl Editor {
                 };
                 let mut stuffed = vec![KeyEvent::from(KeyCode::Char('i'))];
                 stuffed.extend(keys);
-                stuffed.push(KeyCode::Esc.into());
+                stuffed.push(KeyCode::Escape.into());
                 self.scripts.stuffed.push(stuffed);
                 return Ok(());
             }
@@ -1889,18 +1896,36 @@ impl Editor {
         if !visual {
             self.mode = Mode::Normal;
         }
-        for (i, &k) in keys.iter().enumerate() {
-            self.peek_key = keys.get(i + 1).copied();
-            self.flush_typeahead = false;
-            // `flush_buffers(FLUSH_MINIMAL)` drops the mapped part of the typeahead only: keys `feedkeys(.., 't')` typed stay.
-            if !self.key(k) || (mem::take(&mut self.flush_typeahead) && !typed) {
-                break;
+        // The typeahead waits while the keys run; `:normal!` and `feedkeys(.., 'n')` give keys that no mapping takes.
+        let saved = self.tb_save(if self.keys_noremap { super::mapping::Remap::None } else { super::mapping::Remap::Yes });
+        // The keys `feedkeys()` queued before wait for the end of the command; the ones the keys queue run with them.
+        let queued = mem::take(&mut self.scripts.feedq);
+        if self.has_maps() {
+            // The keys are all there is: a mapping that was only started is not waited for.
+            self.feed_keys(keys, typed, true);
+        } else {
+            let outer_rest = mem::replace(&mut self.rest, keys.iter().copied().collect());
+            while let Some(k) = self.rest.pop_front() {
+                self.peek_key = self.rest.front().copied();
+                self.flush_typeahead = false;
+                // `flush_buffers(FLUSH_MINIMAL)` drops the mapped part of the typeahead only: keys `feedkeys(.., 't')` typed stay.
+                if !self.key(k) || (mem::take(&mut self.flush_typeahead) && !typed) {
+                    break;
+                }
             }
+            self.rest = outer_rest;
         }
+        self.tb_flush();
+        self.run_feedq();
+        self.tb_flush();
+        self.scripts.feedq = queued;
         self.peek_key = None;
         if self.mode != Mode::Normal && !matches!(self.mode, Mode::Visual(_)) {
-            self.key(KeyCode::Esc.into());
+            // No key is left: Insert mode gets an `<Esc>`, a command line a `Ctrl-C` (`vgetorpeek` with `ex_normal_busy`).
+            let cmdline = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_));
+            self.key_exec(if cmdline { KeyEvent::new(KeyCode::Char('c'), crate::keys::KeyModifiers::CONTROL) } else { KeyCode::Escape.into() });
         }
+        self.tb_restore(saved, false);
         self.pending.clear();
         if !typed {
             self.macro_depth -= 1;

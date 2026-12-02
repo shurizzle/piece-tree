@@ -597,14 +597,16 @@ impl Editor {
         true
     }
 
-    /// `do_sleep`: the event loop runs for `msec` milliseconds, so the scheduled callbacks run.
-    // shortcut: CTRL-C does not end the wait and the screen is not drawn before it, when that matters
+    /// `do_sleep`: the event loop runs for `msec` milliseconds, so the scheduled callbacks run, the screen shows what was echoed, and
+    /// `CTRL-C` ends it. The keys typed meanwhile are for after it.
+    // shortcut: a script with no loop (the tests) does not wait
     pub(super) fn do_sleep(&mut self, msec: i64) {
         self.run_scheduled();
-        #[cfg(not(test))]
-        std::thread::sleep(std::time::Duration::from_millis(msec.max(0) as u64));
-        #[cfg(test)]
-        let _ = msec;
+        let dur = std::time::Duration::from_millis(msec.max(0) as u64);
+        if let Some(mut sleep) = self.sleeper.take() {
+            sleep(self, dur);
+            self.sleeper = Some(sleep);
+        }
     }
 
     /// `FoldInfo:foldupdate`: the folds of the rows `srow..erow` are worked out in the windows of the buffer, or when Insert mode ends.

@@ -11,9 +11,9 @@ pub(super) enum Key {
     Special,
 }
 
-const SHIFT: u32 = 0x02;
-const CTRL: u32 = 0x04;
-const ALT: u32 = 0x08;
+pub(in crate::editor) const SHIFT: u32 = 0x02;
+pub(in crate::editor) const CTRL: u32 = 0x04;
+pub(in crate::editor) const ALT: u32 = 0x08;
 
 /// `name_to_mod_mask`.
 fn name_to_mod_mask(c: u8) -> u32 {
@@ -30,16 +30,16 @@ fn name_to_mod_mask(c: u8) -> u32 {
     }
 }
 
-/// `get_special_key_code`: the key of the name at the start of `name` (`keycodes.lua`, any case): a char, or `Some(None)` for a
-/// key with a code of its own; `None` when there is no such name.
-fn get_special_key_code(name: &str) -> Option<Option<char>> {
+/// `get_special_key_code`: the number of the key at the start of `name` (`keycodes.lua`, any case): a char, or the negative code of a
+/// key of its own (`<t_xx>`: the two bytes of `xx`); `None` when there is no such name.
+fn get_special_key_code(name: &str) -> Option<i32> {
     let b = name.as_bytes();
     if b.starts_with(b"t_") && b.len() > 3 {
-        return Some(None);
+        return Some(-(i32::from(b[2]) + (i32::from(b[3]) << 8)));
     }
     let len = b.iter().take_while(|&&c| ascii_isident(c)).count();
     let name = &name[..len];
-    KEY_NAMES.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|&(_, k, _)| u32::try_from(k).ok().and_then(char::from_u32))
+    KEY_NAMES.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|&(_, k, _)| k)
 }
 
 fn ascii_isident(c: u8) -> bool {
@@ -71,6 +71,15 @@ fn extract_modifiers(mut key: char, mods: &mut u32, simplify: bool) -> Option<ch
 /// quote. Returns the key and the length of the name, `Ok(None)` when it is not one; `Err` is the error
 /// `emsg()` gives (the caller goes on with the `<` as it is).
 pub(super) fn find_special_key(src: &str, simplify: bool) -> Result<Option<(Key, usize)>, &'static str> {
+    Ok(parse_key_name(src, simplify)?.map(|(code, mods, len)| {
+        let plain = u32::try_from(code).ok().and_then(char::from_u32).filter(|&c| c != '\0');
+        (if mods == 0 && let Some(c) = plain { Key::Char(c) } else { Key::Special }, len)
+    }))
+}
+
+/// `find_special_key` itself: the key of the name at the start of `src` as Neovim numbers it (a char, or the negative code of a key of
+/// its own, `<S-F1>` simplified to `K_S_F1`), the modifiers left (`<M-a>`) and the length of the name.
+pub(in crate::editor) fn parse_key_name(src: &str, simplify: bool) -> Result<Option<(i32, u32, usize)>, &'static str> {
     const E_INVARG: &str = "E474: Invalid argument";
     let b = src.as_bytes();
     let g = |i: usize| b.get(i).copied().unwrap_or(0);
@@ -127,8 +136,8 @@ pub(super) fn find_special_key(src: &str, simplify: bool) -> Result<Option<(Key,
     if bp < last_dash {
         return Ok(None);
     }
-    // `Some(None)`: a special key; `None`: not a key.
-    let key: Option<Option<char>> = if src.is_char_boundary(last_dash + 1)
+    // The number of the key; `None`: not a key.
+    let num: Option<i32> = if src.is_char_boundary(last_dash + 1)
         && src[last_dash + 1..].len() >= 5
         && src.is_char_boundary(last_dash + 6)
         && src[last_dash + 1..last_dash + 6].eq_ignore_ascii_case("char-")
@@ -140,37 +149,57 @@ pub(super) fn find_special_key(src: &str, simplify: bool) -> Result<Option<(Key,
             return Err(E_INVARG);
         }
         // A number that is no character is a key code of Neovim, bytes in a string.
-        Some(u32::try_from(n).ok().and_then(char::from_u32).filter(|&c| c != '\0'))
+        Some(i32::try_from(n).unwrap_or(0))
     } else {
         let (off, l) = if g(last_dash + 1) == b'\\' && g(last_dash + 2) == b'"' { (2, 2) } else { (1, char_len(last_dash + 1)) };
         if mods != 0 && g(last_dash + l + 1) == b'>' {
-            src[last_dash + off..].chars().next().map(Some)
+            src[last_dash + off..].chars().next().map(|c| c as i32)
         } else {
             get_special_key_code(&src[last_dash + off..])
         }
     };
-    let Some(key) = key else { return Ok(None) };
-    // A key with a special code stays special; `<S-Tab>` is the special `K_S_TAB`.
-    let Some(mut ch) = key else { return Ok(Some((Key::Special, end_of_name))) };
-    if ch == '\t' && mods & SHIFT != 0 {
-        return Ok(Some((Key::Special, end_of_name)));
+    let Some(mut key) = num else { return Ok(None) };
+    // A key with a code of its own stays special; `<S-Tab>` is the special `K_S_TAB`.
+    if key == 9 && mods & SHIFT != 0 {
+        return Ok(Some((K_S_TAB, mods & !SHIFT, end_of_name)));
     }
-    let Some(c) = extract_modifiers(ch, &mut mods, simplify) else { return Ok(Some((Key::Special, end_of_name))) };
-    ch = c;
+    if key < 0 {
+        if simplify {
+            key = simplify_key(key, &mut mods);
+        }
+        return Ok(Some((key, mods, end_of_name)));
+    }
+    let Some(c) = char::from_u32(key as u32).and_then(|c| extract_modifiers(c, &mut mods, simplify)) else {
+        return Ok(Some((K_ZERO, mods, end_of_name)));
+    };
     // A modifier that is left (`<M-a>`, `<C-Space>`) is written as bytes before the key.
-    Ok(Some((if mods == 0 { Key::Char(ch) } else { Key::Special }, end_of_name)))
+    Ok(Some((c as i32, mods, end_of_name)))
 }
 
 /// `K_S_TAB` and `K_ZERO`.
-const K_S_TAB: i32 = -17003;
+pub(in crate::editor) const K_S_TAB: i32 = -17003;
+const K_ZERO: i32 = -22783;
+
+/// The codes of the keys that have one of their own (`K_UP`...), sorted: the position of a key in them is its place in a string.
+pub(in crate::editor) fn special_codes() -> Vec<i32> {
+    let mut v: Vec<i32> = KEY_NAMES.iter().map(|&(_, k, _)| k).chain(MODIFIER_KEYS.iter().flat_map(|&(_, with, without)| [with, without])).chain([K_S_TAB]).filter(|&k| k < 0).collect();
+    v.sort_unstable();
+    v.dedup();
+    v
+}
+
+/// The number of the key the table gives `name` (any case), for the keys a terminal sends.
+pub(in crate::editor) fn key_number(name: &str) -> Option<i32> {
+    KEY_NAMES.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|&(_, k, _)| k)
+}
 
 /// `find_special_key_in_table`: the name `get_special_key_name` gives to key `c` (an alternative name is never used).
-fn table_name(c: i32) -> Option<&'static str> {
+pub(in crate::editor) fn table_name(c: i32) -> Option<&'static str> {
     KEY_NAMES.iter().find(|&&(_, k, alt)| k == c && !alt).map(|&(n, _, _)| n)
 }
 
 /// `simplify_key`: a key with a modifier that has a code of its own (`<S-F1>`, `<C-Left>`) loses the modifier.
-fn simplify_key(key: i32, mods: &mut u32) -> i32 {
+pub(in crate::editor) fn simplify_key(key: i32, mods: &mut u32) -> i32 {
     if *mods & (SHIFT | CTRL) == 0 {
         return key;
     }
@@ -189,7 +218,7 @@ fn simplify_key(key: i32, mods: &mut u32) -> i32 {
 }
 
 /// `unsimplify_key`, the inverse of `simplify_key`.
-fn unsimplify_key(c: i32, mods: &mut u32) -> i32 {
+pub(in crate::editor) fn unsimplify_key(c: i32, mods: &mut u32) -> i32 {
     if c >= 0 {
         return c;
     }
@@ -221,8 +250,8 @@ pub(in crate::editor) fn option_key(arg: &str) -> Option<(i64, usize)> {
         i += 2;
     }
     let number = match get_special_key_code(std::str::from_utf8(&inner[i..]).ok()?)? {
-        Some(c) => c as i32,
-        None => KEY_NAMES.iter().find(|(n, _, _)| n.as_bytes().eq_ignore_ascii_case(&inner[i..])).map(|&(_, k, _)| k)?,
+        n if n >= 0 => n,
+        _ => KEY_NAMES.iter().find(|(n, _, _)| n.as_bytes().eq_ignore_ascii_case(&inner[i..])).map(|&(_, k, _)| k)?,
     };
     let number = simplify_key(number, &mut mods);
     (mods == 0).then_some((i64::from(number), len))
@@ -235,8 +264,12 @@ pub(in crate::editor) fn key_has_name(n: i64) -> bool {
 
 /// `get_special_key_name(c, 0)`: `<Tab>`, `<S-F1>`, `<C-Left>`, `<t_xx>` for a key that has no name here.
 pub(in crate::editor) fn special_key_name(c: i64) -> String {
-    let mut c = i32::try_from(c).unwrap_or(0);
-    let mut mods = 0;
+    special_key_name_mods(i32::try_from(c).unwrap_or(0), 0)
+}
+
+/// `get_special_key_name(c, modifiers)`: the name of key `c` with the modifiers that stay in front of it (`<M-a>`, `<C-A>`).
+pub(in crate::editor) fn special_key_name_mods(c: i32, mut mods: u32) -> String {
+    let mut c = c;
     // A key that stands for a normal character.
     if c < 0 && (-c) & 0xff == 242 {
         c = ((-c) >> 8) & 0xff;
@@ -254,6 +287,14 @@ pub(in crate::editor) fn special_key_name(c: i64) -> String {
             out.push(letter);
             out.push('-');
         }
+    }
+    // The clicks of a mouse key (`<2-LeftMouse>`), then the Command key.
+    if let Some(n) = [(0x60, '4'), (0x40, '3'), (0x20, '2')].into_iter().find(|&(m, _)| mods & 0x60 == m).map(|(_, n)| n) {
+        out.push(n);
+        out.push('-');
+    }
+    if mods & 0x80 != 0 {
+        out.push_str("D-");
     }
     match table {
         Some(name) => out.push_str(name),
@@ -293,8 +334,8 @@ pub(in crate::editor) fn special_key_name(c: i64) -> String {
 }
 
 /// The key a number of 'wildchar' is, as the terminal reports it: the code and the modifiers (`None` for a key rim never gets).
-pub(in crate::editor) fn key_event(n: i64) -> Option<(crossterm::event::KeyCode, crossterm::event::KeyModifiers)> {
-    use crossterm::event::{KeyCode, KeyModifiers};
+pub(in crate::editor) fn key_event(n: i64) -> Option<(crate::keys::KeyCode, crate::keys::KeyModifiers)> {
+    use crate::keys::{KeyCode, KeyModifiers};
     let mut mods = 0;
     let base = unsimplify_key(i32::try_from(n).ok()?, &mut mods);
     let name = table_name(base)?;
@@ -312,7 +353,7 @@ pub(in crate::editor) fn key_event(n: i64) -> Option<(crossterm::event::KeyCode,
         "bs" => KeyCode::Backspace,
         "tab" => KeyCode::Tab,
         "kenter" => KeyCode::Enter,
-        f => KeyCode::F(f.strip_prefix('f').or_else(|| f.strip_prefix("xf"))?.parse().ok()?),
+        f => KeyCode::Function(f.strip_prefix('f').or_else(|| f.strip_prefix("xf"))?.parse().ok()?),
     };
     let modifiers = [(SHIFT, KeyModifiers::SHIFT), (CTRL, KeyModifiers::CONTROL)].iter().filter(|(m, _)| mods & m != 0).fold(KeyModifiers::NONE, |a, (_, k)| a | *k);
     Some((code, modifiers))

@@ -1,0 +1,7908 @@
+NVIM v0.12.6
+
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   abc           e<Space>
+   a             d<Space>
+   ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   abc         * e<Space>
+   a           * d<Space>
+   ab          * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(mapclear):E474: Invalid argument
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a           * b<Space>
+   a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a           * b<Space>
+   a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  abc           e<Space>
+n  a             d<Space>
+n  ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  abc         * e<Space>
+n  a           * d<Space>
+n  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nmapclear):E474: Invalid argument
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  abc           e<Space>
+v  a             d<Space>
+v  ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  abc         * e<Space>
+v  a           * d<Space>
+v  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(vunmap):E31: No such mapping
+v  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(vunmap):E31: No such mapping
+v  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(vmapclear):E474: Invalid argument
+v  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a           * b<Space>
+v  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a           * b<Space>
+v  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  abc           e<Space>
+x  a             d<Space>
+x  ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  abc         * e<Space>
+x  a           * d<Space>
+x  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(xunmap):E31: No such mapping
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(xunmap):E31: No such mapping
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(xmapclear):E474: Invalid argument
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  a           * b<Space>
+x  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  a           * b<Space>
+x  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  abc           e<Space>
+s  a             d<Space>
+s  ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  abc         * e<Space>
+s  a           * d<Space>
+s  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(sunmap):E31: No such mapping
+s  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(sunmap):E31: No such mapping
+s  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(smapclear):E474: Invalid argument
+s  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a           * b<Space>
+s  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a           * b<Space>
+s  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+o  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+o  abc           e<Space>
+o  a             d<Space>
+o  ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+o  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+o  abc         * e<Space>
+o  a           * d<Space>
+o  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(ounmap):E31: No such mapping
+o  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(ounmap):E31: No such mapping
+o  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(omapclear):E474: Invalid argument
+o  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+o  a           * b<Space>
+o  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+o  a           * b<Space>
+o  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  abc           e<Space>
+i  a             d<Space>
+i  ab            c<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  abc         * e<Space>
+i  a           * d<Space>
+i  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(iunmap):E31: No such mapping
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(iunmap):E31: No such mapping
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(imapclear):E474: Invalid argument
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+i  a           * b<Space>
+
+No mapping found
+i  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+i  a           * b<Space>
+
+No mapping found
+i  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+c  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+c  abc           e<Space>
+c  a             d<Space>
+c  ab            c<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+c  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+c  abc         * e<Space>
+c  a           * d<Space>
+c  ab          * c<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(cunmap):E31: No such mapping
+
+No mapping found
+c  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(cunmap):E31: No such mapping
+
+No mapping found
+c  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(cmapclear):E474: Invalid argument
+
+No mapping found
+c  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+c  a           * b<Space>
+
+No mapping found
+c  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+c  a           * b<Space>
+
+No mapping found
+c  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+l  a             b<Space>
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+l  abc           e<Space>
+l  a             d<Space>
+l  ab            c<Space>
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+l  a           * b<Space>
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+l  abc         * e<Space>
+l  a           * d<Space>
+l  ab          * c<Space>
+
+No mapping found
+"---
+
+Vim(lunmap):E31: No such mapping
+
+No mapping found
+
+No mapping found
+l  a             b<Space>
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(lunmap):E31: No such mapping
+
+No mapping found
+
+No mapping found
+l  a             b<Space>
+
+No mapping found
+"---
+
+Vim(lmapclear):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+l  a             b<Space>
+
+No mapping found
+"---
+
+l  a           * b<Space>
+
+No mapping found
+
+No mapping found
+l  a           * b<Space>
+
+No mapping found
+"---
+
+l  a           * b<Space>
+
+No mapping found
+
+No mapping found
+l  a           * b<Space>
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a             b<Space>
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  abc           e<Space>
+t  a             d<Space>
+t  ab            c<Space>
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a           * b<Space>
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  abc         * e<Space>
+t  a           * d<Space>
+t  ab          * c<Space>
+"---
+
+Vim(tunmap):E31: No such mapping
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a             b<Space>
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(tunmap):E31: No such mapping
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a             b<Space>
+"---
+
+Vim(tmapclear):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a             b<Space>
+"---
+
+t  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a           * b<Space>
+"---
+
+t  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a           * b<Space>
+"---
+
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+   a             c<Space>
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+!  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+   a           * c<Space>
+!  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+
+No mapping found
+!  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+
+No mapping found
+!  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+   a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+!  a           * b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  nmap! a b | catch | echo v:exception | endtry
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  vmap! a b | catch | echo v:exception | endtry
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  omap! a b | catch | echo v:exception | endtry
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  imap! a b | catch | echo v:exception | endtry
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  nunmap! a b | catch | echo v:exception | endtry
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  nmapclear! a b | catch | echo v:exception | endtry
+"---
+
+Vim(mapclear):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Error in {file}[7]..{file}:
+line    2:
+E477: No ! allowed:  vnoremap! a b a b | catch | echo v:exception | endtry
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           & b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           &@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Buffer>    * a b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <BUFFER>    * a b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@c<Space>
+n  a           *@c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+n  a           * c<Space>
+n  a           *@b<Space>
+n  a           *@b<Space>
+n  a           * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+n  a           *@b<Space>
+n  a           * c<Space>
+Vim(nunmap):E31: No such mapping
+Vim(nunmap):E31: No such mapping
+n  a           *@b<Space>
+n  a           * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nnoremap):E227: Mapping already exists for a
+n  ab          * c<Space>
+n  a           * b<Space>
+n  b           * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nnoremap):E225: Global mapping already exists for a
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  b           *@c<Space>
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           *@b<Space>
+n  a           * c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nmap):E227: Mapping already exists for a
+Vim(map):E227: Mapping already exists for a
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(map):E227: Mapping already exists for a
+n  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             x<Space>
+n  a             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ab          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ab            x<Space>
+n  ab            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  ab            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         x<Space>
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         x<Space>
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         x<Space>
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         x<Space>
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-A>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-F1>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-F1>        x<Space>
+n  <S-F1>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-F1>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <F5>        * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <F5>          x<Space>
+n  <F5>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <F5>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Tab>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Tab>       x<Space>
+n  <S-Tab>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-Tab>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Tab>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Tab>         x<Space>
+n  <Tab>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Tab>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-I>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-I>         x<Space>
+n  <C-I>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-I>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-a>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-a>         x<Space>
+n  <M-a>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-a>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-b>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-b>         x<Space>
+n  <M-b>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-b>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <D-x>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <D-x>         x<Space>
+n  <D-x>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <D-x>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <T-x>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <T-x>         x<Space>
+n  <T-x>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <T-x>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-C-A>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-C-A>       x<Space>
+n  <M-C-A>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-C-A>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-A>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-A>       x<Space>
+n  <C-S-A>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-S-A>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A             x<Space>
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A             x<Space>
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space>       x<Space>
+n  <Space>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Space>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <             x<Space>
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  |           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  |             x<Space>
+n  |             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  |             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \             x<Space>
+n  \             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  \             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \x          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \x            x<Space>
+n  \x            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  \x            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \y          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \y            x<Space>
+n  \y            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  \y            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Plug>x     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Plug>x       x<Space>
+n  <Plug>x       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Plug>x       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <SNR>1_x    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <SNR>1_x      x<Space>
+n  <SNR>1_x      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <SNR>1_x      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Nop>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Nop>         x<Space>
+n  <Nop>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Nop>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Esc>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Esc>         x<Space>
+n  <Esc>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Esc>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <CR>        * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <CR>          x<Space>
+n  <CR>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <CR>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <NL>        * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <NL>          x<Space>
+n  <NL>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <NL>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-@>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-@>         x<Space>
+n  <C-@>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-@>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-[>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-[>         x<Space>
+n  <C-[>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-[>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-V>x      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-V>x        x<Space>
+n  <C-V>x        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-V>x        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-V>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-V>         x<Space>
+n  <C-V>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-V>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \<          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \<            x<Space>
+n  \<            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  \<            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \             x<Space>
+n  \             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  \             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \\          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \\            x<Space>
+n  \\            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  \\            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  #1          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  #1            x<Space>
+n  #1            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  #1            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  #0          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  #0            x<Space>
+n  #0            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  #0            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  #5          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  #5            x<Space>
+n  #5            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  #5            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  é           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  é             x<Space>
+n  é             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  é             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  😀          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  😀            x<Space>
+n  😀            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  😀            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A             x<Space>
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  A             x<Space>
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  A             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Esc>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Esc>         x<Space>
+n  <Esc>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Esc>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <lt>        * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <lt>          x<Space>
+n  <lt>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <lt>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <xyz>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <xyz>         x<Space>
+n  <xyz>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <xyz>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <             x<Space>
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-         * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-           x<Space>
+n  <C-           x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-           x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C->        * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C->          x<Space>
+n  <C->          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C->          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <>          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <>            x<Space>
+n  <>            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <>            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <<          * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <<            x<Space>
+n  <<            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <<            x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  >           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  >             x<Space>
+n  >             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  >             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <lt         * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <lt           x<Space>
+n  <lt           x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <lt           x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <             x<Space>
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <             x<Space>
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <F1>x       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <F1>x         x<Space>
+n  <F1>x         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <F1>x         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  x<F1>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  x<F1>         x<Space>
+n  x<F1>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  x<F1>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Home>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Home>        x<Space>
+n  <Home>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Home>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Home>    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Home>      x<Space>
+n  <C-Home>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-Home>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Home>    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Home>      x<Space>
+n  <S-Home>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-Home>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Left>    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Left>      x<Space>
+n  <C-Left>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-Left>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Up>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Up>        x<Space>
+n  <S-Up>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-Up>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Del>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Del>         x<Space>
+n  <Del>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Del>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <kEnter>    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <kEnter>      x<Space>
+n  <kEnter>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <kEnter>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Insert>    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Insert>      x<Space>
+n  <Insert>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Insert>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Help>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Help>        x<Space>
+n  <Help>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Help>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Undo>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Undo>        x<Space>
+n  <Undo>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Undo>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <LeftMouse> * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <LeftMouse>   x<Space>
+n  <LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <ScrollWheelUp> * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <ScrollWheelUp>   x<Space>
+n  <ScrollWheelUp>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <ScrollWheelUp>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-ScrollWheelUp> * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-ScrollWheelUp>   x<Space>
+n  <C-ScrollWheelUp>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-ScrollWheelUp>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-LeftMouse> * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-LeftMouse>   x<Space>
+n  <S-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <2-LeftMouse> * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <2-LeftMouse>   x<Space>
+n  <2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <BS>        * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <BS>          x<Space>
+n  <BS>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <BS>          x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-BS>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-BS>        x<Space>
+n  <C-BS>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-BS>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-BS>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-BS>        x<Space>
+n  <S-BS>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-BS>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Space>   * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Space>     x<Space>
+n  <C-Space>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-Space>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Space>   * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-Space>     x<Space>
+n  <S-Space>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-Space>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-CR>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-CR>        x<Space>
+n  <C-CR>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-CR>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-CR>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-CR>        x<Space>
+n  <S-CR>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <S-CR>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Tab>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Tab>       x<Space>
+n  <C-Tab>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-Tab>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-Tab>   * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-Tab>     x<Space>
+n  <C-S-Tab>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-S-Tab>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-Tab>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-Tab>       x<Space>
+n  <M-Tab>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-Tab>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-Space>   * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-Space>     x<Space>
+n  <M-Space>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-Space>     x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-?>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-?>         x<Space>
+n  <C-?>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-?>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-_>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-_>         x<Space>
+n  <C-_>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-_>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-^>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-^>         x<Space>
+n  <C-^>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-^>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-6>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-6>         x<Space>
+n  <C-6>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-6>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-1>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-1>         x<Space>
+n  <C-1>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-1>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-1>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-1>         x<Space>
+n  <M-1>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-1>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-lt>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-lt>        x<Space>
+n  <C-lt>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-lt>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-lt>      * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-lt>        x<Space>
+n  <M-lt>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <M-lt>        x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Bar>     * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Bar>       x<Space>
+n  <C-Bar>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-Bar>       x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Bslash>  * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-Bslash>    x<Space>
+n  <C-Bslash>    x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <C-Bslash>    x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Cmd>       * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Cmd>         x<Space>
+n  <Cmd>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Cmd>         x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Ignore>    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Ignore>      x<Space>
+n  <Ignore>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <Ignore>      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <SNR>1_x    * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <SNR>1_x      x<Space>
+n  <SNR>1_x      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  <SNR>1_x      x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+Vim(nunmap):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+Vim(nunmap):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  x           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  x             x<Space>
+n  x             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * x<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Nop><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Nop><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <nop><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <nop><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <NOP><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <NOP><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Nop>x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Nop>x<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * x<Nop><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * x<Nop><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <x<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <SNR>1_x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <SNR>1_x<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Cmd>echo 1<CR><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Cmd>echo 1<CR><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * :echo "a"<CR><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * :echo "a"<CR><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <C-R>=1<CR><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <C-R>=1<CR><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * |<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * |<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * |<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * |<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * x|y<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * x|y<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Space><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Space><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * x<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <F5><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <F5><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <C-A><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <C-A><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <S-F1><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <S-F1><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Tab><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Tab><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <M-a><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <M-a><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Plug>y<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Plug>y<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * \x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * \x<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * é<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * é<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <Esc><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <Esc><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <C-V><Esc><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <C-V><Esc><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * \<Esc><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * \<Esc><Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <<<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <<<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * <lt<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * <lt<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * #1<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * #1<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a           * A<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  a           * A<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         <Plug>x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>         <SNR>1_f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-F1>        <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-F1>        <Plug>x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-F1>        <SNR>1_f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-a>         <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-a>         <Plug>x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-a>         <SNR>1_f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \q            <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \q            <Plug>x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \q            <SNR>1_f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b <Space>
+n  a             b <Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b  <Space>
+n  a             b  <Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+1
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b | echo 1<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b| echo 1<Space>
+n  a             b| echo 1<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b|echo 1<Space>
+n  a             b|echo 1<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<Space>
+n  c             d<Space>
+n  a             b<Space>
+n  c             d<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b "comment<Space>
+n  a             b "comment<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b"<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             "b<Space>
+n  a             "b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  "a            b<Space>
+n  "a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-V>|a       b<Space>
+n  <C-V>|a       b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a<C-V>        b<Space>
+n  a<C-V>        b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a\            b c<Space>
+n  a\            b c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E474: Invalid argument
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E474: Invalid argument
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(xunmap):E31: No such mapping
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(sunmap):E31: No such mapping
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(vunmap):E31: No such mapping
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(ounmap):E31: No such mapping
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+Vim(nunmap):E31: No such mapping
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             c<Space>
+ov a             b<Space>
+n  a             c<Space>
+ov a             b<Space>
+ov a             b<Space>
+n  a             c<Space>
+ov a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a             d<Space>
+n  a             c<Space>
+o  a             b<Space>
+n  a             c<Space>
+v  a             d<Space>
+o  a             b<Space>
+v  a             d<Space>
+n  a             c<Space>
+o  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a             d<Space>
+o  a             c<Space>
+n  a             b<Space>
+v  a             d<Space>
+o  a             c<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a             b<Space>
+i  a             c<Space>
+   a             b<Space>
+i  a             c<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+   a             b<Space>
+!  a             c<Space>
+   a             b<Space>
+!  a             c<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+c  a             c<Space>
+i  a             d<Space>
+
+No mapping found
+c  a             c<Space>
+i  a             d<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+l  a             c<Space>
+
+No mapping found
+
+No mapping found
+l  a             c<Space>
+
+No mapping found
+"---
+
+t  a             c<Space>
+Vim(tunmap):E31: No such mapping
+t  a             c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+t  a             c<Space>
+"---
+
+   a             c<Space>
+t  a             b<Space>
+   a             c<Space>
+
+No mapping found
+
+No mapping found
+t  a             b<Space>
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+ov a             b<Space>
+
+No mapping found
+ov a             b<Space>
+ov a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+no a             b<Space>
+no a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+nosa             b<Space>
+nosa             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+noxa             b<Space>
+noxa             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+nv a             b<Space>
+nv a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a             b<Space>
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a            @b<Space>
+   a            @b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(mapclear):E474: Invalid argument
+   a            @b<Space>
+   a            @b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+   a             b<Space>
+
+No mapping found
+   a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+i  a             b<Space>
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+i  a             b<Space>
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+i  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+c  a             b<Space>
+c  a             b<Space>
+
+No mapping found
+c  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(iunmap):E31: No such mapping
+!  a             b<Space>
+!  a             b<Space>
+!  a             b<Space>
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(cunmap):E31: No such mapping
+!  a             b<Space>
+!  a             b<Space>
+!  a             b<Space>
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+!  a             b<Space>
+!  a             b<Space>
+!  a             b<Space>
+
+No mapping found
+!  a             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Tab>         10<Space>
+n  <Esc>         11<Space>
+n  <Space>       7<Space>
+n  0             9<Space>
+n  A             8<Space>
+n  az            20<Space>
+n  a2            19<Space>
+n  a1            18<Space>
+n  a             1<Space>
+n  b             21<Space>
+n  z             0<Space>
+n  ~             2<Space>
+n  <C-W>         17<Space>
+n  <C-W>d        16<Space>
+n  <Cmd>y        15<Space>
+n  <Plug>x       14<Space>
+n  <M-a>         13<Space>
+n  <C-Z>         12<Space>
+n  <C-A>         4<Space>
+n  <F1>          3<Space>
+n  é             5<Space>
+n  😀            6<Space>
+"---
+
+i  <M-a>         13<Space>
+i  <C-Z>         12<Space>
+i  <C-A>         4<Space>
+i  <F1>          3<Space>
+i  é             5<Space>
+i  😀            6<Space>
+i  <Tab>         10<Space>
+i  <Esc>         11<Space>
+i  <Space>       7<Space>
+i  0             9<Space>
+i  A             8<Space>
+i  a             1<Space>
+i  z             0<Space>
+i  ~             2<Space>
+"---
+
+   a             1<Space>
+   z             0<Space>
+   ~             2<Space>
+!  a             1<Space>
+!  z             0<Space>
+!  ~             2<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             d<Space>
+n  a             d<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  abc           d<Space>
+n  ab            c<Space>
+n  a             b<Space>
+n  abc           d<Space>
+n  ab            c<Space>
+n  a             b<Space>
+n  abc           d<Space>
+n  ab            c<Space>
+n  a             b<Space>
+n  abc           d<Space>
+n  ab            c<Space>
+n  a             b<Space>
+n  abc           d<Space>
+n  ab            c<Space>
+n  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<Space>
+n  ab            c<Space>
+n  abc           d<Space>
+n  a             b<Space>
+n  ab            c<Space>
+n  abc           d<Space>
+n  a             b<Space>
+n  ab            c<Space>
+n  abc           d<Space>
+n  a             b<Space>
+n  ab            c<Space>
+n  abc           d<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>y        c<Space>
+n  <C-A>x        b<Space>
+n  <C-A>y        c<Space>
+n  <C-A>x        b<Space>
+n  <C-A>y        c<Space>
+n  <C-A>x        b<Space>
+
+No mapping found
+n  <C-A>y        c<Space>
+n  <C-A>x        b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <F5>x         c<Space>
+n  <F5>          b<Space>
+
+No mapping found
+
+No mapping found
+n  <F5>x         c<Space>
+n  <F5>          b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <             c<Space>
+n  <             c<Space>
+n  <             c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space>       b<Space>
+n  <Space>       b<Space>
+n  '             ' c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<Space>
+n  b             a<Space>
+n  c             c<Space>
+n  a             b<Space>
+n  b             a<Space>
+n  c             c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <2-D-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <2-D-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-2-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <3-D-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <3-D-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-3-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <S-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <M-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <4-D-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <4-D-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-S-4-LeftMouse>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             bc<Space>
+n  a             bc<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+n  a             <C-A><Space>
+n  a             <C-A><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  x             b<Space>
+n  x             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+i  x             b<Space>
+
+No mapping found
+i  x             b<Space>
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(unmap):E31: No such mapping
+   a             x<Space>
+   a             x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  g           *@h<Space>
+n  a             b<Space>
+n  c           * d<Space>
+n  e           & f<Space>
+n  g           *@h<Space>
+n  a             b<Space>
+n  c           * d<Space>
+n  e           & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ggggg       *@h<Space>
+n  aaaaa         b<Space>
+n  ccccc       * d<Space>
+n  eeeee       & f<Space>
+n  ggggg       *@h<Space>
+n  aaaaa         b<Space>
+n  ccccc       * d<Space>
+n  eeeee       & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  gggggggggg  *@h<Space>
+n  aaaaaaaaaa    b<Space>
+n  cccccccccc  * d<Space>
+n  eeeeeeeeee  & f<Space>
+n  gggggggggg  *@h<Space>
+n  aaaaaaaaaa    b<Space>
+n  cccccccccc  * d<Space>
+n  eeeeeeeeee  & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ggggggggggg *@h<Space>
+n  aaaaaaaaaaa   b<Space>
+n  ccccccccccc * d<Space>
+n  eeeeeeeeeee & f<Space>
+n  ggggggggggg *@h<Space>
+n  aaaaaaaaaaa   b<Space>
+n  ccccccccccc * d<Space>
+n  eeeeeeeeeee & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  gggggggggggg *@h<Space>
+n  aaaaaaaaaaaa   b<Space>
+n  cccccccccccc * d<Space>
+n  eeeeeeeeeeee & f<Space>
+n  gggggggggggg *@h<Space>
+n  aaaaaaaaaaaa   b<Space>
+n  cccccccccccc * d<Space>
+n  eeeeeeeeeeee & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ggggggggggggg *@h<Space>
+n  aaaaaaaaaaaaa   b<Space>
+n  ccccccccccccc * d<Space>
+n  eeeeeeeeeeeee & f<Space>
+n  ggggggggggggg *@h<Space>
+n  aaaaaaaaaaaaa   b<Space>
+n  ccccccccccccc * d<Space>
+n  eeeeeeeeeeeee & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  gggggggggggggg *@h<Space>
+n  aaaaaaaaaaaaaa   b<Space>
+n  cccccccccccccc * d<Space>
+n  eeeeeeeeeeeeee & f<Space>
+n  gggggggggggggg *@h<Space>
+n  aaaaaaaaaaaaaa   b<Space>
+n  cccccccccccccc * d<Space>
+n  eeeeeeeeeeeeee & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  gggggggggggggggggggg *@h<Space>
+n  aaaaaaaaaaaaaaaaaaaa   b<Space>
+n  cccccccccccccccccccc * d<Space>
+n  eeeeeeeeeeeeeeeeeeee & f<Space>
+n  gggggggggggggggggggg *@h<Space>
+n  aaaaaaaaaaaaaaaaaaaa   b<Space>
+n  cccccccccccccccccccc * d<Space>
+n  eeeeeeeeeeeeeeeeeeee & f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space><Space><Space><Space><Space><Space><Space><Space><Space><Space><Space><Space><Space>   x<Space>
+n  <C-A><C-B><C-C>   x<Space>
+n  <F1><F2><F3><F4>   x<Space>
+n  <Space><Space><Space><Space><Space><Space><Space><Space><Space><Space><Space><Space><Space>   x<Space>
+n  <C-A><C-B><C-C>   x<Space>
+n  <F1><F2><F3><F4>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   x<Space>
+n  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nmap):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1>   x<Space>
+n  <F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1><F1>   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nmap):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ééééééééééééééééééééééééé   x<Space>
+n  ééééééééééééééééééééééééé   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nmap):E474: Invalid argument
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   x<Space>
+n  <C-A>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <C-A>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   x<Space>
+n  <C-A>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   x<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ,c            d<Space>
+n  ,b            c<Space>
+n  ,a            b<Space>
+n  \e            f<Space>
+n  ,c            d<Space>
+n  ,b            c<Space>
+n  ,a            b<Space>
+n  \e            f<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \a            b<Space>
+n  \a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  5a            b<Space>
+n  5a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space>a      b<Space>
+n  <Space>a      b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  aba           b<Space>
+n  aba           b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space>a      b<Space>
+n  <Space>a      b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  <Space>a      <Space>b<Space>
+n  <Space>a      <Space>b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ;\a           b<Space>
+n  ;a            b<Space>
+n  ;\a           b<Space>
+n  ;a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ;a            b<Space>
+n  ;a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \a            b<Space>
+n  \a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  \a            b<Space>
+n  \a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a|b           c<Space>
+n  a|b           c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a\b           c<Space>
+n  a\b           c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b|c<Space>
+n  a             b|c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  ab            c<Space>
+n  ab            c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(set):E539: Illegal character <<>: cpo+=<
+n  <C-A>         <F1><Space>
+n  <C-A>         <F1><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(set):E539: Illegal character <<>: cpo+=<
+n  <C-A>         <F1><Space>
+n  <C-A>         <F1><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(set):E539: Illegal character <<>: cpo+=<
+n  <a            <Space><Space>
+n  <a            <Space><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(set):E539: Illegal character <<>: cpo+=<
+n  \a            b<Space>
+n  \a            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b\<Space>
+n  a             b\<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b\<Space>
+n  a             b\<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a\            b<Space>
+n  a\            b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a             b<C-V><Space>
+n  a             b<C-V><Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a<C-V>        b<Space>
+n  a<C-V>        b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a            @c<Space>
+n  a            @b<Space>
+n  a            @b<Space>
+n  a            @b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+
+No mapping found
+n  a            @c<Space>
+n  a            @c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a            @b<Space>
+n  a             c<Space>
+n  a             c<Space>
+Vim(nunmap):E31: No such mapping
+n  a             c<Space>
+n  a             c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  a            @b<Space>
+n  a             c<Space>
+n  a            @b<Space>
+n  a            @b<Space>
+n  a             c<Space>
+n  a            @b<Space>
+n  a             c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+n  aa            a<Space>
+n  bb            b<Space>
+n  cc            c<Space>
+n  dd            d<Space>
+n  ee            e<Space>
+n  ff            f<Space>
+n  gg            g<Space>
+n  hh            h<Space>
+n  ii            i<Space>
+n  jj            j<Space>
+n  kk            k<Space>
+n  ll            l<Space>
+n  mm            m<Space>
+n  nn            n<Space>
+n  oo            o<Space>
+n  pp            p<Space>
+n  qq            q<Space>
+n  rr            r<Space>
+n  ss            s<Space>
+n  tt            t<Space>
+n  uu            u<Space>
+n  vv            v<Space>
+n  ww            w<Space>
+n  xx            x<Space>
+n  yy            y<Space>
+n  zz            z<Space>
+"---
+
+n  af            a<Space>
+n  ae            a<Space>
+n  ad            a<Space>
+n  ac            a<Space>
+n  ab            a<Space>
+n  aa            a<Space>
+"---
+
+n  af            f<Space>
+n  ae            e<Space>
+n  ad            d<Space>
+n  ac            c<Space>
+n  ab            b<Space>
+n  aa            a<Space>
+n  ab            b<Space>
+n  ab            b<Space>
+
+No mapping found
+n  af            f<Space>
+n  ae            e<Space>
+n  ad            d<Space>
+n  ac            c<Space>
+n  ab            b<Space>
+n  aa            a<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  a             i<Space>
+o  a             d<Space>
+s  a             j<Space>
+n  a             b<Space>
+c  a             f<Space>
+i  a             e<Space>
+n  a             b<Space>
+x  a             i<Space>
+s  a             j<Space>
+x  a             i<Space>
+s  a             j<Space>
+o  a             d<Space>
+i  a             e<Space>
+c  a             f<Space>
+l  a             g<Space>
+t  a             h<Space>
+x  a             i<Space>
+o  a             d<Space>
+s  a             j<Space>
+n  a             b<Space>
+c  a             f<Space>
+i  a             e<Space>
+l  a             g<Space>
+t  a             h<Space>
+"---
+
+x  a             i<Space>
+o  a             d<Space>
+s  a             j<Space>
+n  a             b<Space>
+c  a             f<Space>
+i  a             e<Space>
+n  a             b<Space>
+x  a             i<Space>
+s  a             j<Space>
+x  a             i<Space>
+s  a             j<Space>
+o  a             d<Space>
+i  a             e<Space>
+c  a             f<Space>
+l  a             g<Space>
+t  a             h<Space>
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+Vim(xunmap):E31: No such mapping
+   a             b<Space>
+n  a             y<Space>
+o  a             x<Space>
+v  a             b<Space>
+n  a             y<Space>
+o  a             x<Space>
+v  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+Vim(sunmap):E31: No such mapping
+o  a             x<Space>
+nv a             b<Space>
+o  a             x<Space>
+nv a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+x  a             d<Space>
+n  a             c<Space>
+os a             b<Space>
+x  a             d<Space>
+n  a             c<Space>
+os a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(nunmap):E31: No such mapping
+o  a             c<Space>
+nv a             b<Space>
+o  a             c<Space>
+nv a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a           * c<Space>
+no a             b<Space>
+v  a           * c<Space>
+no a             b<Space>
+v  a           * c<Space>
+no a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a           * b<Space>
+x  a           * b<Space>
+s  a           * b<Space>
+x  a           * b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a             b<Space>
+x  a             b<Space>
+s  a             b<Space>
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+v  a             c<Space>
+v  a             c<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+s  a             c<Space>
+x  a             b<Space>
+s  a             c<Space>
+x  a             b<Space>
+s  a             c<Space>
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(vunmap):E31: No such mapping
+s  a             b<Space>
+x  a             b<Space>
+s  a             b<Space>
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found
+"---
+
+Vim(xunmap):E31: No such mapping
+s  a             b<Space>
+x  a             b<Space>
+s  a             b<Space>
+x  a             b<Space>
+
+No mapping found
+
+No mapping found
+
+No mapping found

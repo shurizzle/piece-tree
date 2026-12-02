@@ -15,7 +15,7 @@ pub(super) fn ed(s: &str) -> Editor {
 fn feed(e: &mut Editor, keys: &str) -> bool {
     keys.chars().all(|c| {
         e.key(match c {
-            '\x1b' => KeyCode::Esc.into(),
+            '\x1b' => KeyCode::Escape.into(),
             '\n' => KeyCode::Enter.into(),
             '\x7f' => KeyCode::Backspace.into(),
             '\x01'..='\x1a' | '\x1e' => char_key(c),
@@ -277,6 +277,31 @@ fn quit_commands() {
     let mut e = run("a", "x:wq\n");
     assert!(e.msg().starts_with("Save failed"));
     assert!(feed(&mut e, ":x\n:w\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_write_that_ends_wakes_the_loop_and_poll_saves_takes_it() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let dir = env_dir();
+    let path = dir.join("wake.txt");
+    let woken = std::sync::Arc::new(AtomicUsize::new(0));
+    let mut e = Editor::new(Document::new("a"), path.clone());
+    let w = std::sync::Arc::clone(&woken);
+    e.set_waker(std::sync::Arc::new(move || {
+        w.fetch_add(1, Ordering::AcqRel);
+    }));
+    feed(&mut e, "x:w\n");
+    // The thread says it is done, then wakes the loop: nothing polls.
+    let start = std::time::Instant::now();
+    while woken.load(Ordering::Acquire) == 0 && start.elapsed() < std::time::Duration::from_secs(10) {
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    assert_eq!(woken.load(Ordering::Acquire), 1);
+    assert!(e.saving());
+    e.poll_saves();
+    assert!(!e.saving() && !e.is_dirty());
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -916,17 +941,17 @@ fn init_file_sets_options() {
     fs::write(&path, "syntax off\n").unwrap();
     e.load_init(&path);
     assert!(!e.syntax_on);
-    fs::write(&path, "syn on\nsyntax maybe\nmap x y").unwrap();
+    fs::write(&path, "syn on\nsyntax maybe\nfrob x y").unwrap();
     e.msgs.redir = Some(String::new());
     e.load_init(&path);
     assert!(e.syntax_on);
-    assert_eq!(e.msgs.redir.take().unwrap(), format!("\nError in {}:\nline    2:\nInvalid argument: maybe\nline    3:\nE492: Not an editor command: map x y", path.display()));
+    assert_eq!(e.msgs.redir.take().unwrap(), format!("\nError in {}:\nline    2:\nInvalid argument: maybe\nline    3:\nE492: Not an editor command: frob x y", path.display()));
     // Errors name their lines; the other lines still apply.
-    fs::write(&path, "set nu\nmap x y\nset foo\nset rnu!").unwrap();
+    fs::write(&path, "set nu\nfrob x y\nset foo\nset rnu!").unwrap();
     let mut e = ed("a");
     e.msgs.redir = Some(String::new());
     e.load_init(&path);
-    assert_eq!(e.msgs.redir.take().unwrap(), format!("\nError in {}:\nline    2:\nE492: Not an editor command: map x y\nline    3:\nE518: Unknown option: foo", path.display()));
+    assert_eq!(e.msgs.redir.take().unwrap(), format!("\nError in {}:\nline    2:\nE492: Not an editor command: frob x y\nline    3:\nE518: Unknown option: foo", path.display()));
     assert!(!e.win.opts.relativenumber);
     // A buffer opened later shows with the window's options.
     let other = dir.join("b.txt");
@@ -1011,7 +1036,7 @@ fn wrap_screen_rows_motions_and_scroll() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn tabs_go_to_the_next_stop_and_over_the_edge_of_a_wrapped_row() {
-    use crossterm::event::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
     use std::time::Instant;
     // A Tab ends at the next multiple of 'tabstop', not `tabstop` cells on: `a` + Tab is 4 cells at ts=4, so `b` is in cell 4.
     let (rows, ..) = snapshot("a\tb", ":set ts=4 list nonu nornu\n", 20, 2);
@@ -1060,7 +1085,7 @@ fn smarttab_softtabstop_and_varsofttabstop_in_insert_mode() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn vartabstop_sets_the_stops_drawn_clicked_and_retabbed() {
-    use crossterm::event::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
     use std::time::Instant;
     // Stops at 2, 6 and then every 4: `a` + Tab fills 1 cell, `b` + Tab fills 3.
     let (rows, ..) = snapshot("a\tb\tc", ":set vts=2,4 list nonu nornu\n", 20, 2);
@@ -1435,8 +1460,9 @@ fn substitute_confirm_count_and_repeat() {
     assert_eq!(run(s, "&").msg(), "E33: No previous substitute regular expression");
     let mut e = run(s, ":s/a/x/g\n");
     assert_eq!(text(&e), "xx xx\nb\naa");
+    // The default mapping of `&` is `:&&<CR>`: the flags stay.
     feed(&mut e, "G&");
-    assert_eq!(text(&e), "xx xx\nb\nxa");
+    assert_eq!(text(&e), "xx xx\nb\nxx");
     feed(&mut e, ":&&\n");
     assert_eq!(text(&e), "xx xx\nb\nxx");
     let mut e = run("aa\naa\naa", ":s/a/x/g\nj:&\n");
@@ -1667,6 +1693,12 @@ fn macros() {
     assert_eq!(text(&run("a\nb\nc", "qaA!\x1bjq@a@@")), "a!\nb!\nc!");
     assert!(screen(&run("a", "qb").frame(100, 2))[1].contains("recording @b"));
     assert!(!screen(&run("a", "qbq").frame(100, 2))[1].contains("recording"));
+    // `'showmode'` is for the mode text: the recording shows without it, as in Neovim (`do_mode || reg_recording != 0`).
+    let mut e = run("a", ":set noshowmode\n");
+    feed(&mut e, "qb");
+    assert!(screen(&e.frame(100, 2))[1].contains("recording @b"));
+    feed(&mut e, "i");
+    assert!(screen(&e.frame(100, 2))[1].starts_with("recording @b"));
     // Command line and search keys are recorded too.
     assert_eq!(text(&run("x\ny\nx", "qa/x\nrzq@a")), "z\ny\nz");
     // A macro calling itself stops at the depth limit.
@@ -2328,17 +2360,11 @@ fn line_scans_count_chars_not_bytes() {
     assert_eq!(text(&run("日 \"é\" x \"y\"", "fédi\"")), "日 \"\" x \"y\"");
 }
 
-/// `row` with the age of an undo state in a message (`3 seconds ago`) made `0 seconds ago`: it is the clock's, and two frames are not made
-/// at the same time.
-fn age_free(row: &str) -> String {
-    let Some(end) = row.find(" second").map(|i| i + row[i..].find(" ago").map_or(0, |j| j + 4)).filter(|&e| e > 0) else { return row.to_string() };
-    let start = row[..row.find(" second").unwrap_or(0)].trim_end_matches(|c: char| c.is_ascii_digit()).len();
-    format!("{}0 seconds ago{}", &row[..start], &row[end..])
-}
-
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn cached_layouts_match_fresh_ones_over_random_sessions() {
+    // Two editors make their frames at different instants: the age of an undo state (`3 seconds ago`) must not tell them apart.
+    undo::freeze_clock(1_000_000);
     let mut seed = 0x1405_7B7E_F767_814Fu64;
     let mut next = |n: u64| {
         seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
@@ -2365,10 +2391,8 @@ fn cached_layouts_match_fresh_ones_over_random_sessions() {
             *fresh.win.layout.borrow_mut() = Default::default();
             fresh.buf.cols.borrow_mut().clear();
             *fresh.win.match_cache.borrow_mut() = None;
-            // The two editors made their undo messages a second apart at times: the age is not what is compared.
-            let aged = |rows: Vec<String>| rows.into_iter().map(|r| age_free(&r)).collect::<Vec<_>>();
-            let want = aged(screen(&fresh.frame(w, h)));
-            assert_eq!(aged(screen(&kept.frame(w, h))), want, "round {round} keys {done:?} size {w}x{h}");
+            let want = screen(&fresh.frame(w, h));
+            assert_eq!(screen(&kept.frame(w, h)), want, "round {round} keys {done:?} size {w}x{h}");
             assert_eq!((kept.win.line, kept.win.col, kept.win.top, kept.win.top_sub), (fresh.win.line, fresh.win.col, fresh.win.top, fresh.win.top_sub), "{done:?}");
         }
     }
@@ -3190,7 +3214,8 @@ fn laststatus_showmode_and_showcmd() {
     assert!(screen(&e.frame(40, 4))[3].starts_with("-- VISUAL --"));
     feed(&mut e, "\x1b:set nosmd nosc\nqa");
     let last = screen(&e.frame(40, 4)).pop().unwrap();
-    assert_eq!(last.trim_start(), "2,1           50%");
+    // The recording shows without 'showmode' (Neovim: `recording @a` and the ruler on the last row).
+    assert!(last.starts_with("recording @a") && last.ends_with("2,1           50%"), "{last}");
     feed(&mut e, ":set smd\n");
     assert_eq!(screen(&e.frame(40, 4))[3].find("recording @a"), Some(0));
     feed(&mut e, ":set ls=3\n");
@@ -3245,13 +3270,11 @@ fn poll_timeout_follows_the_message_deadline() {
     assert_eq!(e.poll_timeout(Some(Duration::from_millis(50))), Some(Duration::from_millis(50)));
     assert!(e.poll_timeout(Some(s(60))).unwrap() <= s(5));
     // Not over yet: the idle work runs, the message stays.
-    assert!(e.timed_out(false) && !e.msg().is_empty());
+    assert!(e.timed_out() && !e.msg().is_empty());
     // Over: the message goes, nothing else runs, and there is nothing left to wait for.
     e.msgs.deadline = Some(std::time::Instant::now());
-    assert!(!e.timed_out(false) && e.msg().is_empty());
+    assert!(!e.timed_out() && e.msg().is_empty());
     assert_eq!(e.poll_timeout(None), None);
-    // A running save is polled instead of idling.
-    assert!(!e.timed_out(true));
 }
 
 fn press(e: &mut Editor, code: KeyCode) {
@@ -3815,7 +3838,7 @@ fn pager_shows_tall_messages_a_page_at_a_time() {
     feed(&mut e, "xyz");
     assert_eq!((text(&e).as_str(), page(&mut e).0.as_str()), ("text", "l1"));
     // q and Esc stop; so does Ctrl+C.
-    for stop in [KeyCode::Char('q'), KeyCode::Esc] {
+    for stop in [KeyCode::Char('q'), KeyCode::Escape] {
         press(&mut e, stop);
         assert_eq!(e.msg(), "");
         e.info(long.clone());
@@ -4401,7 +4424,7 @@ fn cedit_lastused_and_globs() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn mouse_clicks_drags_wheel_and_windows() {
-    use crossterm::event::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
     use std::time::{Duration, Instant};
     let t0 = Instant::now();
     let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
@@ -4491,7 +4514,7 @@ fn mouse_clicks_drags_wheel_and_windows() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn mouse_in_hit_enter_and_the_completion_menu() {
-    use crossterm::event::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
     use std::time::Instant;
     let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
     let mut e = ed("a");
@@ -4555,7 +4578,7 @@ fn winheight_applies_to_every_way_of_entering_a_window() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn fuzzy_completion_orders_by_score_and_drags_clamp_at_the_minimum() {
-    use crossterm::event::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
     // The better match comes first: a start of word beats letters spread out.
     let mut e = ed("a");
     feed(&mut e, ":set wop=fuzzy\n");
@@ -6147,7 +6170,7 @@ fn the_size_of_the_terminal_is_known_before_the_first_frame() {
 #[cfg_attr(miri, ignore = "safe editor logic")]
 #[test]
 fn horizontal_wheel_shift_wheel_and_scroll_options() {
-    use crossterm::event::{MouseEvent, MouseEventKind as K};
+    use crate::keys::{MouseEvent, MouseEventKind as K};
     let t0 = std::time::Instant::now();
     let wheel = |e: &mut Editor, kind, mods| e.mouse(MouseEvent { kind, column: 5, row: 2, modifiers: mods }, t0);
     // A window that does not wrap: the wheel to the right scrolls `mousescroll` hor columns, Shift a whole window width.
@@ -6363,7 +6386,7 @@ fn fold_column_marks_the_folds_and_a_click_opens_or_closes_them() {
     assert_eq!(f.rows[2][0].style, Style::FoldColumn);
     script(&mut e, &["set nocul", "normal! 1G"]);
     // A click on the `-` closes the fold, a click on the `+` opens it; the cursor stays.
-    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     let click = |e: &mut Editor| e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 1, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
     click(&mut e);
     assert_eq!(e.has_folding(2), Some((2, 4)));
@@ -6539,7 +6562,7 @@ fn statuscolumn_draws_the_sign_and_fold_columns() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
 #[test]
 fn a_click_in_the_statuscolumn_runs_its_function_and_toggles_folds() {
-    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     let mut e = ed("one\ntwo\nthree\nfour\nfive");
     script(
         &mut e,
@@ -6642,7 +6665,7 @@ fn showcmdloc_says_where_the_pending_keys_are() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
 #[test]
 fn a_click_in_the_status_line_runs_its_function() {
-    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     let mut e = ed("a\nb\nc");
     script(
         &mut e,
@@ -7166,6 +7189,8 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn rows_drawn_again_from_the_last_frame_are_the_rows_made_from_scratch() {
+    // Two editors make their frames at different instants: the age of an undo state (`3 seconds ago`) must not tell them apart.
+    undo::freeze_clock(1_000_000);
     // The same keys to two editors; one has the rows of the last frame kept as the editor keeps them, the other forgets them before each
     // frame, so that all its rows are made from scratch. Every frame must be the same.
     let text: String = (0..120)
@@ -7186,13 +7211,7 @@ fn rows_drawn_again_from_the_last_frame_are_the_rows_made_from_scratch() {
                 feed(&mut b, k);
                 b.win.drawn = None;
                 b.windows.iter_mut().for_each(|w| w.drawn = None);
-                let (mut fa, mut fb) = (a.frame(70, 24), b.frame(70, 24));
-                // The age of an undo state in the message (`1 second ago`) is the clock's, and the two frames are not made at the same time.
-                for f in [&mut fa, &mut fb] {
-                    if let Some(row) = f.rows.last_mut().filter(|r| r.iter().any(|s| s.text.contains(" ago"))) {
-                        row.clear();
-                    }
-                }
+                let (fa, fb) = (a.frame(70, 24), b.frame(70, 24));
                 assert_eq!(fa.rows, fb.rows, "setup {setup:?} round {round} after {k:?}");
                 assert_eq!((fa.cursor, fa.shape, fa.cursor_line), (fb.cursor, fb.shape, fb.cursor_line), "setup {setup:?} round {round} after {k:?}");
             }
@@ -7205,6 +7224,8 @@ fn rows_drawn_again_from_the_last_frame_are_the_rows_made_from_scratch() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn status_lines_kept_from_the_last_frame_are_the_ones_made_from_scratch() {
+    // Two editors make their frames at different instants: the age of an undo state (`3 seconds ago`) must not tell them apart.
+    undo::freeze_clock(1_000_000);
     // The same keys to two editors; one has the status lines of the last frame kept as the editor keeps them, the other makes all of them
     // again for each frame. Every frame, the status rows with it, must be the same.
     let text: String = (0..80).map(|i| format!("line {i} {}\n", "w".repeat(i % 30))).collect();

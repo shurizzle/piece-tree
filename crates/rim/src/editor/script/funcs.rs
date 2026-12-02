@@ -149,6 +149,18 @@ const FUNCS: &[Func] = &[
     func("list2blob", 1, 1, f_list2blob),
     func("readblob", 1, 3, f_readblob),
     func("map", 2, 2, |e, a| filter_map(e, a, FilterMap::Map)),
+    func("getchar", 0, 2, super::charfuncs::f_getchar),
+    func("getcharstr", 0, 2, super::charfuncs::f_getcharstr),
+    func("getcharmod", 0, 0, super::charfuncs::f_getcharmod),
+    func("getcmdline", 0, 0, super::charfuncs::f_getcmdline),
+    func("getcmdpos", 0, 0, super::charfuncs::f_getcmdpos),
+    func("getcmdtype", 0, 0, super::charfuncs::f_getcmdtype),
+    func("reg_recorded", 0, 0, super::charfuncs::f_reg_recorded),
+    func("maparg", 1, 4, super::mapfuncs::f_maparg),
+    func("mapcheck", 1, 3, super::mapfuncs::f_mapcheck),
+    func("hasmapto", 1, 3, super::mapfuncs::f_hasmapto),
+    func("maplist", 0, 1, super::mapfuncs::f_maplist),
+    func("mapset", 1, 3, super::mapfuncs::f_mapset),
     func("mapnew", 2, 2, |e, a| filter_map(e, a, FilterMap::Mapnew)),
     func("max", 1, 1, |e, a| max_min(e, &a[0], true)),
     func("min", 1, 1, |e, a| max_min(e, &a[0], false)),
@@ -3950,27 +3962,35 @@ fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `feedkeys({keys} [, {mode}])`: with 'x' the keys run now, as typed with 't' (an unfinished command or Insert mode ends as
 /// with Esc, as in `:normal`).
-// shortcut: without 'x' the keys wait until a later call with 'x' (Neovim runs them when the script is done); the flags 'm', 'n', 'L', 'c' and '!' do nothing, when someone needs a mapping or a key that is not run at once
+// shortcut: the flags 'L', 'c' and '!' do nothing, when someone needs a mapping or a key that is not run at once
 fn f_feedkeys(e: &mut Editor, a: &[Value]) -> Value {
     let Some(keys) = e.str_chk(&a[0]) else { return int(0) };
     let flags = a.get(1).and_then(|v| e.str_chk(v)).unwrap_or_default();
     let keys = crate::editor::parse::text_keys(&keys);
+    let (noremap, typed) = (flags.contains('n'), flags.contains('t'));
     if flags.contains('x') {
-        let mut all = std::mem::take(&mut e.scripts.feedq);
+        let mut all: Vec<_> = std::mem::take(&mut e.scripts.feedq).into_iter().map(|k| k.0).collect();
         if flags.contains('i') {
             all.splice(0..0, keys);
         } else {
             all.extend(keys);
         }
-        if flags.contains('t') {
+        // `n`: the keys are not mapped.
+        e.keys_noremap = noremap;
+        if typed {
             e.run_typed_keys(&all);
         } else {
             e.run_keys_untyped(&all);
         }
-    } else if flags.contains('i') {
-        e.scripts.feedq.splice(0..0, keys);
+        e.keys_noremap = false;
     } else {
-        e.scripts.feedq.extend(keys);
+        // The keys wait in the typeahead: they run when the command that is running is done (`run_feedq`).
+        let keys = keys.into_iter().map(|k| (k, noremap, typed));
+        if flags.contains('i') {
+            e.scripts.feedq.splice(0..0, keys);
+        } else {
+            e.scripts.feedq.extend(keys);
+        }
     }
     int(0)
 }

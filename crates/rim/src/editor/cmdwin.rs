@@ -2,7 +2,7 @@
 //! or `/` in a window at the bottom of the screen, to edit with every Normal and Insert command.
 //! Enter runs the line under the cursor, `Ctrl+C` goes back to the command line with it.
 
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 use piece_tree::Document;
 
 use super::{
@@ -103,7 +103,7 @@ impl Editor {
             return false;
         }
         if self.mode == Mode::Insert {
-            self.key_inner(KeyCode::Esc.into());
+            self.key_inner(KeyCode::Escape.into());
         }
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         self.close_cmdwin();

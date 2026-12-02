@@ -1,0 +1,1696 @@
+NVIM v0.12.6
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['third', 'fourth one'] [1, 1] n second line here
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['third', 'fourth one'] [1, 1] n second line here
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+3 fewer lines
+['fourth one'] [1, 1] n abc def ghi
+second line here
+third
+
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+3 fewer lines
+['fourth one'] [1, 1] n abc def ghi
+second line here
+third
+
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 9] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [2, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 9] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [2, 1] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n  
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n  
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E223: Recursive mapping
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['axbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+
+['axbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+
+['axbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+
+['aaaaxbc def ghi', 'second line here', 'third', 'fourth one'] [1, 5] n 
+"---
+
+
+['aaaabc def ghi', 'second line here', 'third', 'fourth one'] [1, 4] n 
+"---
+
+Vim(normal):E223: Recursive mapping
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E223: Recursive mapping
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['', 'second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+"---
+
+['', 'second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+"---
+
+['', 'second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+"---
+
+['', 'second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abdbc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['axbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['axbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['axbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['abxbc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['aabc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['aabc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['aabc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n bc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n bc def ghi
+
+"---
+
+['aabbc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['aabbc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n bc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n bc def ghi
+
+"---
+
+['aabbc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n bc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n bc def ghi
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['jxxabc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['jxxabc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['fooxabc def ghi', 'second line here', 'third', 'fourth one'] [1, 4] n 
+"---
+
+['bbbabc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['bbbabc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['baabc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['cabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['babc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['xabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['xyabc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+['abc def ghiabc def ghi', 'second line here', 'third', 'fourth one'] [1, 11] n 
+"---
+
+['zzzzzzabc def ghi', 'second line here', 'third', 'fourth one'] [1, 6] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+1
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+1
+['zabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+1
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+1
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+n
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+v
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] v 
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] v 
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] v 
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 5] n 
+"---
+
+['X def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc
+"---
+
+['abc def gh line here', 'third', 'fourth one'] [1, 11] n i
+second
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 4] n a
+"---
+
+['def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E353: Nothing in register "
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 5] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 5] n 
+"---
+
+Vim(normal):E353: Nothing in register "
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc dyf ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Error in {file}[11]..{file}:
+line    6:
+E15: Invalid expression: "\<C-A>"\<CR>" | catch | echo v:exception | endtry"
+"---
+
+Error in {file}:
+line    7:
+E121: Undefined variable: g:x
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Error in {file}:
+line    7:
+E121: Undefined variable: g:x
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['aabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['ccabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n y
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['ebc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 6] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 5] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'abc def ghi', 'second line here', 'third', 'fourth one'] [2, 1] n abc def ghi
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+4 fewer lines; before #1  0 seconds ago
+[''] [1, 1] n a
+"---
+
+['ABC DEF GHI', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'ourth one'] [4, 1] n f
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [2, 1] n a
+"---
+
+['bqc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 4] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 11] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abcdef ghi', 'second line here', 'third', 'fourth one'] [1, 4] n  
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n ab
+"---
+
+['third', 'fourth one'] [1, 1] n abc def ghi
+second line here
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['third', 'fourth one'] [1, 1] n abc def ghi
+second line here
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['xabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['third', 'fourth one'] [1, 1] n second line here
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Error in {file}[10]..{file}:
+line    7:
+E748: No previously used register
+"---
+
+[''] [1, 1] n fourth one
+
+"---
+
+['third', 'fourth one'] [1, 1] n second line here
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['third', 'fourth one'] [1, 1] n second line here
+
+"---
+
+['second line here', 'fourth one'] [2, 1] n third
+
+"---
+
+['xx\\abc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['xx\x\x\\abc def ghi', 'second line here', 'third', 'fourth one'] [1, 7] n 
+"---
+
+['x\abc def ghi', 'sx\econd line here', 'third', 'fourth one'] [2, 3] n 
+"---
+
+4 fewer lines; before #1  0 seconds ago
+[''] [1, 1] n 
+"---
+
+4 fewer lines; before #1  0 seconds ago
+[''] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+[' def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n c
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['bbc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['third', 'fourth one'] [1, 1] n second line here
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['econd line here', 'third', 'fourth one'] [1, 1] n s
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['ajbbc def ghi', 'second line here', 'third', 'fourth one'] [1, 3] n 
+"---
+
+['bc def ghi', 'econd line here', 'hird', 'ourth one'] [4, 2] n f
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['ab | catch | echo v:exception | endtrybc def ghi', 'sb | catch | echo v:exception | endtryecond line here', 'tb | catch | echo v:exception | endtryhird', 'fb | catch | echo v:exception | endtryourth one'] [4, 38] n 
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+[''] [1, 1] n second line here
+
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['abc def ghi', 'third'] [2, 2] n fourth one
+
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+[''] [1, 1] n fourth one
+
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['bc def ghi', 'econd line here', 'hird', 'ourth one'] [4, 2] n f
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+[''] [1, 1] n fourth one
+
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['abc def ghi!\', 'second line here!\', 'third!\', 'fourth one!\'] [4, 12] n 
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['abc def ghi!', 'second line here!', 'third!', 'fourth one!'] [4, 11] n 
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [4, 2] n 
+Error in {file}[9]..{file}:
+line    9:
+E600: Missing :endtry
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'econd line here', 'third', 'fourth one'] [2, 1] n s
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E117: Unknown function: nonexistent
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['', 'second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['xabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['xabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n b
+"---
+
+['abbc def ghi', 'second line here', 'third', 'fourth one'] [1, 2] n 
+"---
+
+5
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+1
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+1
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+Error in {file}:
+line    7:
+E121: Undefined variable: g:z
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+1
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+1
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+2
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n ab
+"---
+
+['c def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n c def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] ^V 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['aabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+Vim(normal):E471: Argument required: normal  
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E471: Argument required: normal  
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+4
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+3
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['zabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['zabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+z
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80>k1
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+<80>k1
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80><fc>^Ha
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80><fd>U
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80>kB
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80>kD
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+a<80>klb
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80><fd>S
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80><fd>h
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80><fd>R
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+<80><fc>^L<80>#4
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+Vim(normal):E565: Not allowed to change text or change window
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E565: Not allowed to change text or change window
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E523: Not allowed here
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E523: Not allowed here
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(substitute):E565: Not allowed to change text or change window
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(new):E565: Not allowed to change text or change window: new
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(undo):E565: Not allowed to change text or change window
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(edit):E565: Not allowed to change text or change window: edit zz
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [2, 1] n 
+"---
+
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+Vim(join):E565: Not allowed to change text or change window
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(t):E565: Not allowed to change text or change window
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(sort):E565: Not allowed to change text or change window: sort
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(enew):E565: Not allowed to change text or change window: enew
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(bnext):E565: Not allowed to change text or change window: bnext
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghixbc def ghi', 'second line here', 'third', 'fourth one'] [1, 12] n 
+"---
+
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [4, 10] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['bc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n a
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E729: Using a Funcref as a String
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(normal):E976: Using a Blob as a String
+
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+9 none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+9 none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+18 none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [2, 1] n 
+"---
+
+9 none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+9 none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+none none 
+['<SNR>1_abc def ghi', 'second line here', 'third', 'fourth one'] [1, 7] n 
+"---
+
+none none 
+['<Plug>xabc def ghi', 'second line here', 'third', 'fourth one'] [1, 7] n 
+"---
+
+Vim(echo):E115: Missing quote: '<Plug>x
+none none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+none none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+none none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+none none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+none none 
+['second line here', 'third', 'fourth one'] [1, 1] n abc def ghi
+
+"---
+
+none none 
+['xabc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+Vim(let):E115: Missing quote: 'x
+none none 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+none <Plug> 
+['abc def ghi', 'second line here', 'third', 'fourth one'] [1, 1] n 
+"---
+
+9
+"---
+
+9
+"---
+
+9
+"---
+
+9
+"---
+
+18
+"---
+
+Vim(call):E117: Unknown function: <SNR>1_Nope
+none
+"---
+
+Vim(call):E117: Unknown function: <SNR>2_F
+none
+"---
+
+Vim(call):E129: Function name required
+none
+"---
+
+Vim(call):E129: Function name required
+none
+"---
+
+9
+"---
+
+Vim(call):E116: Invalid arguments for function <SNR>1_F
+none
+"---
+
+9
+"---
+
+0
+9
+"---
+
+0
+9
+"---
+
+9
+"---
+
+Vim(call):E488: Trailing characters: x
+9
+"---
+
+none 2 n
+"---
+
+none 1 n
+"---
+
+none 3 n
+"---
+
+none 4 n
+"---
+
+none 1 n
+"---
+
+9 1 n
+"---
+
+27 3 n
+"---
+
+9 1 n
+"---
+
+9 1 n
+"---
+
+Vim(call):E16: Invalid range
+none 1 n

@@ -2,7 +2,7 @@
 //! 'autoindent' or 'textwidth', as a single change.
 
 use super::{Editor, Mode, VKind, Reg, RegKind};
-use crossterm::event::{KeyCode, KeyEvent};
+use crate::keys::{KeyCode, KeyEvent};
 
 impl Editor {
     /// What the terminal pasted. Command line: its first line, control characters as typed after `Ctrl+V`. Insert and Replace mode:
