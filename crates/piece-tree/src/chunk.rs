@@ -25,6 +25,8 @@ pub(crate) const MAX_ADD_BYTES: usize = 64 * 1024;
 /// owned chunk paths with ~1 KiB of text instead of 64 KiB.
 #[cfg(miri)]
 pub(crate) const MAX_ADD_BYTES: usize = 1024;
+/// Longest text whose newline offsets `try_append` writes with a byte loop instead of the block scan.
+const SHORT_SCAN: usize = 16;
 /// First add chunk of a text; later ones double up to `MAX_ADD_BYTES`.
 pub(crate) const MIN_ADD_BYTES: usize = 256;
 
@@ -191,7 +193,21 @@ impl Chunk {
         // SAFETY: the range is inside the byte area (capacity checked) and was
         // reserved by this call only; no piece references it yet.
         unsafe { ptr::copy_nonoverlapping(s.as_ptr(), self.bytes_ptr().add(start.len as usize), s.len()) };
-        if lf > 0 {
+        if lf > 0 && s.len() <= SHORT_SCAN {
+            // Short text (a keystroke, a pasted line): the block scan below zero-pads 64 bytes for a
+            // handful of hits, which cost more than a byte loop (typing +2%, paste +4%, benchmarks.md).
+            let mut k = 0;
+            for (i, _) in s.bytes().enumerate().filter(|&(_, b)| b == b'\n') {
+                // `lf` is the caller's count; never write past the slots reserved for it.
+                if k < lf {
+                    // SAFETY: `start.nl + k < start.nl + lf <= nl_cap` (capacity checked); slot
+                    // reserved by this call.
+                    unsafe { self.nl_ptr().add(start.nl as usize + k).write(start.len + i as u32) };
+                }
+                k += 1;
+            }
+            debug_assert_eq!(k, lf, "`lf` disagrees with the newline scan");
+        } else if lf > 0 {
             let (slots, mut k) = (start.nl as usize, 0);
             crate::newlines::positions_callback(s.as_bytes(), |i| {
                 // `lf` is the caller's count; never write past the slots reserved for it.

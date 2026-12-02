@@ -104,6 +104,17 @@ fn append_with_too_small_lf_stays_in_its_slots() {
     c.try_append("a\nb\n", 1, None).unwrap();
 }
 
+/// The same on the block scan (text past `SHORT_SCAN`).
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic(expected = "disagrees with the newline scan")]
+fn long_append_with_too_small_lf_stays_in_its_slots() {
+    let s = "a\nbbbbbbbbbbbbbbbbbbbbbbbb\n";
+    assert!(s.len() > SHORT_SCAN);
+    let c = Chunk::for_add(None, s.len(), 1);
+    c.try_append(s, 1, None).unwrap();
+}
+
 #[test]
 fn conditional_append_requires_the_published_end() {
     let c = Chunk::for_add(None, 1, 0);
