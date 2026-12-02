@@ -249,6 +249,14 @@ impl Editor {
         self.fold_env(|env| self.win.fold.has_folding(env, lnum).0)
     }
 
+    /// `has_folding` and `fold_info` of `lnum` in one descent.
+    pub(super) fn fold_and_info(&self, lnum: i64) -> (Option<(i64, i64)>, FoldInfo) {
+        if !self.has_any_folding() {
+            return (None, FoldInfo::default());
+        }
+        self.fold_env(|env| self.win.fold.has_folding(env, lnum))
+    }
+
     /// `fold_info(curwin, lnum)`.
     pub(super) fn fold_info(&self, lnum: i64) -> FoldInfo {
         if !self.has_any_folding() {

@@ -2,6 +2,7 @@
 //! 'autoindent' or 'textwidth', as a single change.
 
 use super::{Editor, Mode, VKind, Reg, RegKind};
+use std::mem;
 use crate::keys::{KeyCode, KeyEvent};
 
 impl Editor {
@@ -43,10 +44,17 @@ impl Editor {
 
     fn paste_insert(&mut self, text: &str) {
         if self.replacing.is_some() {
-            for c in text.chars() {
-                let mut b = [0; 4];
-                self.insert_typed(c.encode_utf8(&mut b));
+            // `vim.paste` in Replace mode: the line from the cursor on takes the text, which overwrites as many bytes as it has (newlines
+            // not counted) and splits the line where it has line breaks; the cursor stays.
+            if mem::take(&mut self.ins_need_undo) {
+                self.u_save_cursor();
             }
+            let (off, end) = (self.offset(), self.line_end_offset(self.win.line));
+            let mut stop = (off + text.replace('\n', "").len()).min(end);
+            while !self.buf.doc.text().is_char_boundary(stop) {
+                stop += 1;
+            }
+            self.edit_replace(off..stop, text);
         } else {
             self.insert(text);
         }

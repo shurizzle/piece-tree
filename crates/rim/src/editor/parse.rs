@@ -95,11 +95,7 @@ pub(super) fn op_pending(s: &str) -> bool {
     if reg.is_none() && register(&mut it, &mut reg).is_err() {
         return false;
     }
-    match (it.next(), it.peek()) {
-        (Some('d' | 'c' | 'y' | '<' | '>'), _) => true,
-        (Some('g'), Some('u' | 'U' | '~')) | (Some('z'), Some('f')) => true,
-        _ => false,
-    }
+    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>'), _) | (Some('g'), Some('u' | 'U' | '~')) | (Some('z'), Some('f')))
 }
 
 pub(super) fn parse(s: &str) -> Parse {

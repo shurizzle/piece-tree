@@ -507,8 +507,9 @@ impl Editor {
             self.buf.syntax = None;
             return;
         }
-        let want = filetype::grammar(&self.buf.opts.filetype).to_string();
-        if self.buf.syntax.as_ref().is_none_or(|s| s.lang.name != *want) {
+        let want = filetype::grammar(&self.buf.opts.filetype);
+        if self.buf.syntax.as_ref().is_none_or(|s| s.lang.name != want) {
+            let want = want.to_string();
             self.buf.syntax = if want.is_empty() { None } else { self.lang(&want).map(Syntax::new) };
         }
     }

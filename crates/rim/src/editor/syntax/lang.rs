@@ -1,12 +1,15 @@
 //! A grammar and its queries: loading from the runtime directory, the styles of capture names.
 
-use std::{cell::RefCell, collections::HashSet, fs, mem, path::Path};
+use std::{cell::RefCell, collections::HashSet, fs, mem, path::Path, rc::Rc};
 
 use libloading::{Library, Symbol};
 use tree_sitter::{Language, Query};
 use tree_sitter_language::LanguageFn;
 
 use crate::editor::highlight::{self as hl, Env, Highlights};
+
+/// What each capture of the highlights is drawn with.
+pub(super) type CaptureStyles = Rc<Vec<Option<hl::Style>>>;
 
 /// A loaded grammar with its queries.
 pub(in crate::editor) struct Lang {
@@ -19,6 +22,8 @@ pub(in crate::editor) struct Lang {
     pub(super) folds: Option<Query>,
     /// What each capture of the locals query is.
     pub(super) local_kinds: Vec<LocalKind>,
+    /// `capture_styles` of the last highlight generation and environment asked for.
+    styles: RefCell<Option<(u64, Env, CaptureStyles)>>,
 }
 
 /// A capture of `locals.scm`.
@@ -101,8 +106,16 @@ pub(super) fn valid_name(name: &str) -> bool {
 
 impl Lang {
     /// What each capture of the highlights is drawn with.
-    pub(super) fn capture_styles(&self, hl: &Highlights, env: Env) -> Vec<Option<hl::Style>> {
-        self.highlights.capture_names().iter().map(|n| hl.capture(n, env)).collect()
+    pub(super) fn capture_styles(&self, hl: &Highlights, env: Env) -> CaptureStyles {
+        let mut slot = self.styles.borrow_mut();
+        if let Some((generation, e, styles)) = &*slot
+            && (*generation, *e) == (hl.generation(), env)
+        {
+            return styles.clone();
+        }
+        let styles: Rc<Vec<_>> = Rc::new(self.highlights.capture_names().iter().map(|n| hl.capture(n, env)).collect());
+        *slot = Some((hl.generation(), env, styles.clone()));
+        styles
     }
 
     pub fn new(name: &str, language: Language, q: &Queries) -> Result<Lang, String> {
@@ -123,7 +136,7 @@ impl Lang {
                 })
                 .collect()
         });
-        Ok(Lang { name: name.into(), language, highlights, objects, locals, injections, folds, local_kinds })
+        Ok(Lang { name: name.into(), language, highlights, objects, locals, injections, folds, local_kinds, styles: Default::default() })
     }
 
     /// Loads grammar `name` from `dir`; `Ok(None)` when it is not installed.

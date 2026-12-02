@@ -521,8 +521,10 @@ impl Editor {
                 continue;
             }
             // A closed fold is one row: its number, its text and the fill (`fold_line`).
-            if let Some((first, last)) = self.has_folding(n as i64 + 1) {
-                let info = self.fold_info(first);
+            let (closed, info_here) = self.fold_and_info(n as i64 + 1);
+            if let Some((first, last)) = closed {
+                // The info is of the first line of the fold, which is this one unless the fold starts above.
+                let info = if first == n as i64 + 1 { info_here } else { self.fold_info(first) };
                 let text = self.get_foldtext(first, last, info.level);
                 let mut spans = Vec::new();
                 let cursor_in = (first - 1..last).contains(&(self.win.line as i64));

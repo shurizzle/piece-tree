@@ -7471,6 +7471,12 @@ fn a_paste_goes_in_as_it_is_in_every_mode() {
     feed(&mut e, "lllv");
     e.paste_text("XY");
     assert_eq!(buf(&e), "abcXY\n");
+    // Replace (checked against `nvim --headless`): overwrites as many bytes as it has and splits the line; the cursor stays.
+    let mut e = ed("abcdefghij\nsecond\n");
+    feed(&mut e, "llR");
+    e.paste_text("XY\nZW\nQ");
+    assert_eq!(buf(&e), "abXY\nZW\nQhij\nsecond\n");
+    assert_eq!((e.win.line, e.win.col), (0, 2));
     // Command line: the first line only, the control characters as they are.
     let mut e = ed("a\n");
     feed(&mut e, ":echo ");

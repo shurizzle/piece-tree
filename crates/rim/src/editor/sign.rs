@@ -1522,10 +1522,9 @@ impl Editor {
 
     /// `decor_redraw_signs` for a row (0-based).
     pub(super) fn row_signs(&self, row: usize) -> Option<RowSigns> {
-        let mut signs: Vec<&Sign> = self.buf.signs.iter().filter(|s| s.row == row && s.is_sign()).collect();
-        if signs.is_empty() {
-            return None;
-        }
+        let mut hits = self.buf.signs.iter().filter(|s| s.row == row && s.is_sign()).peekable();
+        hits.peek()?;
+        let mut signs: Vec<&Sign> = hits.collect();
         let num_text = signs.iter().filter(|s| s.text[0] != 0).count();
         let width = if self.scl_range().0 == -2 { 1 } else { self.sign_width() };
         let len = width.min(num_text);
