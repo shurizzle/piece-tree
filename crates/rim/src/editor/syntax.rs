@@ -407,25 +407,28 @@ impl Syntax {
             let end = text.line_end(run_end - 1).min(start + MAX_HL);
             let bytes = self.highlight(text, start..end, hl, env);
             for k in l..run_end {
-                let at = text.line_to_offset(k);
-                let styles: LineStyles = if text.line_end(k) - at > LONG_LINE {
-                    Rc::from(Vec::new())
-                } else {
-                    let line = text.line(k);
-                    let mut b = at - start;
-                    graphemes::iter(&line)
-                        .map(|g| {
-                            let color = bytes.get(b).copied().flatten();
-                            b += g.len();
-                            color
-                        })
-                        .collect()
-                };
-                c.lines.insert(k, styles);
+                c.lines.insert(k, line_styles(text, k, start, &bytes));
             }
             l = run_end;
         }
         Rc::new(lines.map(|k| c.lines[&k].clone()).collect())
+    }
+
+    /// Whether the tree can be drawn from as the edits left it, without a parse: it exists, it has edits not parsed yet, and it follows `text`.
+    pub fn deferrable(&self, text: &Text) -> bool {
+        self.stale && self.tree.is_some() && self.text.ptr_eq(text)
+    }
+
+    /// [`Syntax::line_colors`] from the tree as `edit` left it, not parsed again: the captures only (no locals, no injected layers) over
+    /// the shifted nodes, which are right away from the edits and approximate at them. Nothing is kept: the lines of the cache are those
+    /// of the last parse. A frame drawn while more keys wait, so that the parse (the cost of an edit in a big file) runs once for them.
+    pub fn line_colors_stale(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
+        *self.frame.borrow_mut() = None;
+        let Some(tree) = &self.tree else { return Rc::new(lines.map(|_| LineStyles::default()).collect()) };
+        let start = text.line_to_offset(lines.start);
+        let end = text.line_end(lines.end - 1).min(start + MAX_HL);
+        let bytes = query::captured_stale(&self.lang, tree, text, start..end, &self.lang.capture_styles(hl, env));
+        Rc::new(lines.map(|k| line_styles(text, k, start, &bytes)).collect())
     }
 
     /// The `n`th smallest `kind` object (`function`, `class`, `parameter`) holding byte `off`, from the main tree and
@@ -465,6 +468,23 @@ fn with_comma(text: &Text, r: Range<usize>) -> Range<usize> {
         Some(h) => r.start - (before.len() - h.len())..r.end,
         None => r,
     }
+}
+
+/// The styles per cluster of line `k`, from `bytes`, the styles of the bytes of the text from `start`.
+fn line_styles(text: &Text, k: usize, start: usize, bytes: &[Option<hl::Style>]) -> LineStyles {
+    let at = text.line_to_offset(k);
+    if text.line_end(k) - at > LONG_LINE {
+        return Rc::from(Vec::new());
+    }
+    let line = text.line(k);
+    let mut b = at - start;
+    graphemes::iter(&line)
+        .map(|g| {
+            let color = bytes.get(b).copied().flatten();
+            b += g.len();
+            color
+        })
+        .collect()
 }
 
 /// `colors/default.vim` of Neovim's runtime (without the part for the syntax that rim has not).
@@ -518,6 +538,14 @@ impl Editor {
 
     /// Styles per cluster column for each of `lines`, empty for a line not highlighted.
     pub(super) fn syntax_lines(&mut self, lines: Range<usize>) -> Rc<Vec<LineStyles>> {
+        if self.defer_parse && self.syntax_on {
+            // More keys wait (`set_defer_parse`): draw from the edited tree and parse once the input stops.
+            self.ensure_syntax();
+            let text = self.buf.doc.text();
+            if let Some(syn) = self.buf.syntax.as_ref().filter(|s| s.deferrable(text)) {
+                return syn.line_colors_stale(text, lines, &self.hl_groups, self.buf.opts.env());
+            }
+        }
         self.sync_syntax();
         match &self.buf.syntax {
             Some(syn) => syn.line_colors(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),

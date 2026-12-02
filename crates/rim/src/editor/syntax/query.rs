@@ -33,6 +33,20 @@ impl<'a> TextProvider<&'a [u8]> for Nodes<'a> {
     }
 }
 
+/// [`Nodes`] for a tree the text has moved on from (an edited tree whose edits were not parsed yet): `Tree::edit` shifts the ranges
+/// of the nodes, it does not make them the nodes of the new text, so one may end inside a char there; its text is cut at the chars.
+pub(super) struct StaleNodes<'a>(pub(super) &'a Text);
+
+impl<'a> TextProvider<&'a [u8]> for StaleNodes<'a> {
+    type I = iter::Map<ChunksIn<'a>, fn(&'a str) -> &'a [u8]>;
+
+    fn text(&mut self, node: Node) -> Self::I {
+        let r = node.byte_range();
+        let end = self.0.floor_char_boundary(r.end);
+        self.0.chunks_in(self.0.floor_char_boundary(r.start).min(end)..end).map(str::as_bytes as fn(&'a str) -> &'a [u8])
+    }
+}
+
 /// The color of the definitions looked at, by their byte range (a query each: it is not asked again while nothing changes).
 pub(super) type DefColors = HashMap<Range<usize>, Option<hl::Style>>;
 
@@ -244,11 +258,20 @@ pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>,
 
 /// Highlight captures over `range`: larger nodes first, so inner ones and later patterns win.
 pub(super) fn captured(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>]) -> Vec<Option<hl::Style>> {
+    captured_with(lang, tree, range, cols, Nodes(text))
+}
+
+/// [`captured`] on a tree the text has moved on from (see [`StaleNodes`]).
+pub(super) fn captured_stale(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>]) -> Vec<Option<hl::Style>> {
+    captured_with(lang, tree, range, cols, StaleNodes(text))
+}
+
+fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Option<hl::Style>], text: impl TextProvider<&'t [u8]>) -> Vec<Option<hl::Style>> {
     let mut out = vec![None; range.len()];
     let mut cursor = QueryCursor::new();
     cursor.set_byte_range(range.clone());
     let mut caps = Vec::new();
-    let mut it = cursor.captures(&lang.highlights, tree.root_node(), Nodes(text));
+    let mut it = cursor.captures(&lang.highlights, tree.root_node(), text);
     while let Some((m, i)) = it.next() {
         let c = m.captures()[*i];
         if let Some(col) = cols[c.index as usize] {
@@ -257,7 +280,9 @@ pub(super) fn captured(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize
     }
     caps.sort_by_key(|(r, p, _)| (Reverse(r.len()), *p));
     for (r, _, col) in caps {
-        out[r.start.max(range.start) - range.start..r.end.min(range.end).max(r.start.max(range.start)) - range.start].fill(Some(col));
+        // Clamped at both ends: the ranges of a stale tree may reach past the bytes asked for.
+        let (from, to) = (r.start.clamp(range.start, range.end), r.end.clamp(range.start, range.end));
+        out[from - range.start..to.max(from) - range.start].fill(Some(col));
     }
     out
 }

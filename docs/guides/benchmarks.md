@@ -486,6 +486,21 @@ Backspace in that run went 16.8 -> 17.1, although neither change is on its path 
 
 The two changes together measured typing 12.7 -> 12.1 (-4.7%): all of it comes from the newline loop (the typing row has a `\n` every 40 keys, and a block scan pads 64 bytes for one hit; paste and edits insert a line each). The scalar `\r` pass is no faster than two `memchr` calls on 1 byte and slightly slower on the typing row. `Relaxed` is not faster on the M1 (`casal` against `cas` makes no visible difference in a 13 ns key), and it would need a new argument in the `SAFETY` comments: not worth the risk for nothing. Miri passes on the `chunk` tests with the new loop.
 
+## rim: frames while input waits (2026-12-02)
+
+Profile of the editor (release, `sample` on macOS, a pty driving the keys; the library is not the cost): on a 214 000 line Rust file (10 MB) 71% of the busy samples are tree-sitter and `piece_tree` is 0.3% (46 samples of 14481); on 4 000 lines the editor is 97% idle and `piece_tree` does not appear. The cost of an edit is the incremental reparse that `render` asks for (`sync_syntax`, 87% of the samples of a typing run), and it grows with the file, measured as busy time per edit over a mixed typing run (insert, `o`, `5dd`): 4 000 lines 2.9 ms, 17 800 3.7, 71 000 12, 214 000 43 ms; edits at the end of the file cost half (21 ms): the parse follows the items after the edit. Everything is inside `ts_parser_parse` (`ts_subtree_summarize_children`, `ts_subtree_compress`, `reusable_node_advance`): not a rim defect, tree-sitter on a file with very many top-level items.
+
+**Kept**: a frame drawn while input waits does not parse (`Editor::set_defer_parse`, `syntax_lines`, `Syntax::line_colors_stale`; syntax.md). Same file and same keys, old release binary against new, busy ms per iteration (a 60-key run, one key every 5 ms, `sample`):
+
+| Run | 214 000 lines | 71 000 lines |
+|---|---|---|
+| a character repeated (`y`) | 558 -> 481 (-14%) | 190 -> 151 (-20%) |
+| Enter repeated, then `60u` | 530 -> 533 (0%) | 185 -> 176 (-5%) |
+
+The gain is real but modest: typing a character is an edit of ~9 ms even in the big file, and the run also has frames that must parse (the first key, the one 100 ms later, the `Esc`, the undo). A burst written to the pty in one `write` gave -8% / -5% only, because the first version used `event::poll(Duration::ZERO)`, which never saw the bytes waiting (even with a 40 ms frame and a key every 5 ms): `poll(2 ms)` did. The kernel check (`rustix::event::poll` on stdin with a zero timeout) is what makes it work; it applies when stdin is the tty, not for `rim -` (a tty opened by name: `poll` reports it ready at once on macOS).
+
+**Not done**: the parse itself (a debounce of the frame, a limit of time for the parse with `progress_callback`, or a cheaper edit for the repeat of top-level items): the profile says where the time is, none was tried.
+
 ## Estimate for in-place insert and delete (throwaway prototype)
 
 Question: D19 made typing 4x cheaper by editing the nodes of an unshared version in place. Does the same apply to the remaining edit rows (paste, random edits, backspace), where ropey 2 beta is still ahead with the system allocator (1.04x on paste, 1.10-1.18x on random edits)? Prototype in the same crate as the W1 estimate (`piece-tree-bench/w1proto`, `w1proto inplace`, outside the workspace): the AVL of `tree.rs` against the same AVL edited with `Arc::make_mut` along the path (a node with one owner is changed in place, a shared one is cloned, so a partly shared version needs no separate path), with rotations done in place and the cached `height`/`len`/`lf` fixed on the way back. Operations: insert of a piece in the middle of another (`insert_at` against `insert_mut`), delete of 40 bytes inside one piece (`delete_in` against `delete_mut`; deleting a whole piece or a range that spans pieces falls back to the persistent code), and deleting the last byte of a piece (backspace). The in-place trees were checked against the persistent ones for 4000 random inserts and deletes on trees of 0, 40 and 3000 pieces: same pieces in the same order, AVL balance and totals valid at every step, and versions kept before the edits unchanged. Same `Piece` and `Arc` as the library, min of 3 runs of 30 rounds of 512 ops, ns per op, persistent -> in place:

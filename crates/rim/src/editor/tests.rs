@@ -2935,6 +2935,32 @@ fn colored(f: &Frame) -> Vec<String> {
         .collect()
 }
 
+/// A frame drawn while input waits (`set_defer_parse`) does not parse: it is colored from the edited tree, and the next one parses.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn frame_with_input_waiting_does_not_parse() {
+    let mut e = ed("fn a() {\n    1\n}\nfn b() {}\n");
+    e.buf.opts.filetype = "rust".into();
+    e.frame(30, 8);
+    let stale = |e: &Editor| e.buf.syntax.as_ref().unwrap().deferrable(e.buf.doc.text());
+    assert!(!stale(&e));
+    feed(&mut e, "ofn é() { 2 }\x1b");
+    e.set_defer_parse(true);
+    let deferred = colored(&e.frame(30, 8));
+    assert!(stale(&e), "nothing parsed it");
+    assert!(deferred.iter().any(|r| r.contains('<')), "still colored: {deferred:?}");
+    e.set_defer_parse(false);
+    let full = colored(&e.frame(30, 8));
+    assert!(!stale(&e), "the frame without the flag parsed");
+    assert_eq!(deferred.len(), full.len());
+    // Syntax off, or no tree yet: the flag changes nothing.
+    feed(&mut e, ":syntax off\n");
+    e.set_defer_parse(true);
+    assert!(colored(&e.frame(30, 8)).iter().all(|r| !r.contains('<')));
+    feed(&mut e, ":syntax on\n");
+    assert!(colored(&e.frame(30, 8)).iter().any(|r| r.contains('<')), "no tree yet: parsed even with the flag");
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn syntax_off_and_on() {

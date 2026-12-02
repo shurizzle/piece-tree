@@ -634,6 +634,8 @@ pub struct Editor {
     langs: HashMap<String, Option<Rc<syntax::Lang>>>,
     /// `:syntax on|off`: while off nothing is parsed or colored and the `f`/`c`/`a` objects do nothing.
     syntax_on: bool,
+    /// More keys wait to be read: the next frame draws from the syntax tree as the edits left it and does not parse (`set_defer_parse`).
+    defer_parse: bool,
     /// The global values of the options, which a new buffer starts from (`:set` and `:let &` change them with the buffer's
     /// own; a modeline only the buffer's, but for the options of global scope).
     global_opts: Options,
@@ -820,6 +822,7 @@ impl Editor {
             clipboard_reader: None,
             runtime: None,
             syntax_on: true,
+            defer_parse: false,
             langs: HashMap::new(),
         };
         e.msgs.show_hint("i insert | Esc normal | :w save | :q quit");
@@ -964,6 +967,12 @@ impl Editor {
     pub fn set_termguicolors(&mut self, on: bool) {
         self.buf.opts.termguicolors = on;
         self.global_opts.termguicolors = on;
+    }
+
+    /// Tells the next `render` that input is waiting, so it does not parse the syntax tree: the parse is the cost of an edit in a big
+    /// file (43 ms at 200 000 lines, benchmarks.md), and the keys that wait would each pay it for a frame nobody sees.
+    pub fn set_defer_parse(&mut self, on: bool) {
+        self.defer_parse = on;
     }
 
     pub fn set_background(&mut self, bg: Background) {

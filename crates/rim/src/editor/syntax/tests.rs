@@ -121,6 +121,49 @@ fn incremental_tree_matches_a_fresh_parse() {
     }
 }
 
+/// Colors drawn from a tree the edits were not parsed into never panic (the shifted ranges of its nodes may end inside a char of the new
+/// text) and leave nothing behind: after the parse the colors are those of a tree parsed from scratch.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn stale_colors_do_not_panic_and_leave_no_trace() {
+    const SNIPPETS: [&str; 9] = ["fn f() {}", "\n", "é", "{", "}", "\"€", "//日本", "(a, b)", "let ü = 1;"];
+    let (hl, env) = (Highlights::test_palette(false), Env { light: false, gui: false });
+    let mut doc = Document::new("fn añb() {\n    let é = \"ü€\"; // 日本語\n}\nstruct S { x: u8 }\n");
+    let mut syn = Syntax::new(rust());
+    syn.sync(doc.text(), &mut |_| None);
+    assert!(!syn.deferrable(doc.text()), "an up to date tree is parsed, not deferred");
+    let mut rng = Lcg(11);
+    let mut drawn = 0;
+    for step in 0..120 {
+        let before = doc.text().clone();
+        let t = doc.text().clone();
+        match rng.below(4) {
+            0 if !t.is_empty() => {
+                let a = t.floor_char_boundary(rng.below(t.len()));
+                doc.delete(a..t.floor_char_boundary((a + 1 + rng.below(9)).min(t.len())));
+            }
+            1 => _ = doc.undo(),
+            _ => doc.insert(t.floor_char_boundary(rng.below(t.len() + 1)), SNIPPETS[rng.below(9)]),
+        }
+        syn.edit(&before, doc.last_edits(), doc.text());
+        let text = doc.text().clone();
+        if syn.deferrable(&text) {
+            let colors = syn.line_colors_stale(&text, 0..text.line_count(), &hl, env);
+            assert_eq!(colors.len(), text.line_count(), "step {step}");
+            drawn += 1;
+        }
+        if step % 4 == 3 {
+            syn.sync(&text, &mut |_| None);
+            assert!(!syn.deferrable(&text));
+            let (mut fresh, t2) = (Syntax::new(rust()), text.clone());
+            fresh.sync(&t2, &mut |_| None);
+            let all = 0..text.line_count();
+            assert_eq!(syn.line_colors(&text, all.clone(), &hl, env), fresh.line_colors(&text, all, &hl, env), "step {step}");
+        }
+    }
+    assert!(drawn > 60, "the stale path ran {drawn} times");
+}
+
 #[cfg_attr(miri, ignore = "dlopen and C code are foreign calls Miri cannot run; the unsafe they reach is a library load")]
 #[test]
 fn loading_grammars() {

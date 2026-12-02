@@ -41,6 +41,9 @@ const MODES_WAIT: Duration = Duration::from_millis(300);
 #[cfg(unix)]
 const CLIPBOARD_TICK: Duration = Duration::from_millis(5);
 
+/// Longest a run of frames drawn without parsing the syntax tree (input waiting) may last before one parses.
+const MAX_DEFER: Duration = Duration::from_millis(100);
+
 /// How often a running background `:w` is checked for completion.
 const SAVE_POLL: Duration = Duration::from_millis(50);
 
@@ -89,8 +92,15 @@ fn run() -> io::Result<()> {
     let mut idle = true;
     let mut mouse_on = false;
     set_mouse(&mut mouse_on, editor.mouse_enabled())?;
+    // Frames drawn while input waits skip the syntax parse, but never for longer than `MAX_DEFER`: a flood of keys must not freeze the screen.
+    let mut last_parsed = Instant::now();
     loop {
+        let defer = last_parsed.elapsed() < MAX_DEFER && input_waiting()?;
+        editor.set_defer_parse(defer);
         editor.render(&mut out)?;
+        if !defer {
+            last_parsed = Instant::now();
+        }
         // The callbacks Neovim schedules run while it waits for a key; their changes are drawn at once.
         if editor.run_scheduled() {
             continue;
@@ -172,6 +182,25 @@ fn probe_modes() -> (bool, bool) {
         Ok("1") => (true, sync),
         _ => (margins, sync),
     }
+}
+
+/// Whether a key (or any input) waits to be read. `event::poll` with no wait does not see the bytes still in the kernel's buffer
+/// (measured on macOS: never true while a 40 ms frame is drawn and a key arrives every 5 ms), so the terminal is asked too when stdin is
+/// it (not for a tty opened by name, which `poll` reports ready at once on macOS: no answer then).
+fn input_waiting() -> io::Result<bool> {
+    if event::poll(Duration::ZERO)? {
+        return Ok(true);
+    }
+    #[cfg(unix)]
+    {
+        use rustix::event::{PollFd, PollFlags, Timespec, poll};
+        let stdin = io::stdin();
+        if rustix::termios::isatty(&stdin) {
+            let none = Timespec { tv_sec: 0, tv_nsec: 0 };
+            return Ok(poll(&mut [PollFd::new(&stdin, PollFlags::IN)], Some(&none)).is_ok_and(|n| n > 0));
+        }
+    }
+    Ok(false)
 }
 
 /// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `parse` has an answer to what has
