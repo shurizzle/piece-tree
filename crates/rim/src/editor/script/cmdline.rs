@@ -470,7 +470,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
-        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
+        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
         _ => None,
     }
 }

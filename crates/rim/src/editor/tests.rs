@@ -7574,6 +7574,33 @@ fn the_cursor_shape_follows_replace_operator_pending_and_the_command_line_cursor
     assert_eq!(shape(&mut e), Some(4));
 }
 
+/// `!{motion}` opens the command line with the range (`op_colon`); the filter it runs is repeated by `.` (checked against `nvim --headless`).
+#[cfg_attr(miri, ignore = "runs shell commands")]
+#[test]
+fn bang_operator_opens_the_command_line_with_the_range_and_dot_repeats_the_filter() {
+    let mut e = ed("d\nc\nb\na\nx\n");
+    feed(&mut e, ":set shell=/bin/sh\n");
+    for (keys, line) in [("!!", ".!"), ("!j", ".,.+1!"), ("2!!", ".,.+1!"), ("!G", ".,$!"), ("2!j", ".,.+2!"), ("ggVj!", "'<,'>!"), ("gg\x16j!", "'<,'>!")] {
+        feed(&mut e, keys);
+        assert_eq!(e.mode, Mode::Command(line.into()), "{keys:?}");
+        feed(&mut e, "\x1b\x1b");
+    }
+    feed(&mut e, "gg!jsort\n");
+    assert_eq!((e.buf.doc.text().to_string(), e.win.line, e.win.col), ("c\nd\nb\na\nx\n".into(), 0, 0));
+    feed(&mut e, "3G!!tr a-z A-Z\n");
+    assert_eq!((e.buf.doc.text().to_string(), e.win.line), ("c\nd\nB\na\nx\n".into(), 2));
+    // `.` filters the same number of lines from the cursor line with the same command.
+    feed(&mut e, "gg.");
+    assert_eq!((e.buf.doc.text().to_string(), e.win.line), ("C\nd\nB\na\nx\n".into(), 0));
+    feed(&mut e, "ggVj!tr A-Z a-z\n");
+    assert_eq!(e.buf.doc.text().to_string(), "c\nd\nB\na\nx\n");
+    // `%` in the command is kept as it was typed when the filter is repeated.
+    feed(&mut e, "4G!!echo \\%\n");
+    assert_eq!(e.buf.doc.text().to_string(), "c\nd\nB\n%\nx\n");
+    feed(&mut e, "5G.");
+    assert_eq!(e.buf.doc.text().to_string(), "c\nd\nB\n%\n%\n");
+}
+
 /// `:!cmd` runs the command on a pipe and shows the command and what it wrote; `!` is the last command; `:stop`, `:suspend` and `Ctrl-Z`
 /// (Normal and Visual mode) ask the terminal side to stop the process.
 #[cfg_attr(miri, ignore = "runs a shell")]
@@ -7588,15 +7615,24 @@ fn bang_runs_a_command_and_stop_asks_the_host_to_suspend() {
     assert_eq!(e.msg(), ":!sh -c 'exit 3'\n\nshell returned 3");
     feed(&mut e, ":echo v:shell_error\n");
     assert_eq!(e.msg(), "3");
+    // `:silent` hides neither the output nor the status of the shell (`os_call_shell`, checked against `nvim --headless` with `:redir`),
+    // `:silent!` hides the status: a redirection sees it.
+    feed(&mut e, ":redir => g:o\n:silent !sh -c 'exit 3'\n:redir END\n:echo g:o\n");
+    assert_eq!(e.msg(), "\n:!sh -c 'exit 3'\n\nshell returned 3");
+    feed(&mut e, ":redir => g:o\n:silent! !sh -c 'exit 3'\n:redir END\n:echo g:o\n");
+    assert_eq!(e.msg(), "\n:!sh -c 'exit 3'");
     // `!` is the previous command (`\\!` a plain `!`), also for `:!!`.
     feed(&mut e, ":!echo x\n:!!\n");
     assert_eq!(e.msg(), ":!echo x\nx");
     feed(&mut e, ":!echo a\\!b\n");
     assert_eq!(e.msg(), ":!echo a!b\na!b");
-    // The text is not touched, and a range (a filter) is not a command of rim.
+    // `:!` does not touch the text; a range is a filter.
     assert_eq!(e.buf.doc.text().to_string(), "a\n");
     feed(&mut e, ":1!cat\n");
-    assert_eq!(e.msg(), "Not an editor command: 1!cat");
+    assert_eq!(e.buf.doc.text().to_string(), "a\n");
+    feed(&mut e, ":1!tr a b\n");
+    assert_eq!(e.buf.doc.text().to_string(), "b\n");
+    feed(&mut e, "u");
     // Suspend.
     assert_eq!(e.take_host_request(), None);
     for cmd in [":stop\n", ":st\n", ":sus\n", ":suspend!\n", "\x1a", "v\x1a"] {

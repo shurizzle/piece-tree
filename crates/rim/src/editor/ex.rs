@@ -1,6 +1,7 @@
 //! Ex command lines: the range (`%`, `.`, `$`, `N`, `'x`, `/pat/`, `?pat?`, `\/`, `\?`, `\&`,
 //! `+N`/`-N`, `,`/`;`), the command name and its argument, and the commands that work on lines.
 
+use super::parse::char_key;
 use std::{
     fs,
     io::{self, BufWriter, Write},
@@ -1051,7 +1052,10 @@ impl Editor {
             _ if abbr(n, "g", "global") => self.global(r, bang, a),
             _ if abbr(n, "v", "vglobal") => self.global(r, true, a),
             _ if abbr(n, "r", "read") => self.read(r, bang, a),
-            "!" if r.is_none() => self.bang(c.arg),
+            "!" => match r {
+                None => self.bang(c.arg),
+                Some(_) => self.filter(r, c.arg),
+            },
             _ if abbr(n, "st", "stop") || abbr(n, "sus", "suspend") => {
                 self.host_request = Some(super::HostRequest::Suspend);
                 Ok(())
@@ -2348,7 +2352,31 @@ impl Editor {
                 None => break,
             }
         }
-        Ok(String::from_utf8_lossy(&new).into_owned())
+        let cmd = String::from_utf8_lossy(&new).into_owned();
+        // Only a command to run is kept (`prevcmd`).
+        if !cmd.is_empty() {
+            self.prevcmd = Some(cmd.clone());
+        }
+        // `bangredo`: a command line opened by the `!` operator puts its command in the redo buffer, with `%` and `#` escaped (the
+        // replay does not take the file name), and a line break; any other `:!` after an aborted one does the same (Neovim's too).
+        if self.bangredo {
+            let Some(prev) = self.prevcmd.clone() else { return Ok(cmd) };
+            if !self.replaying
+                && let Some(lc) = &mut self.last_change
+            {
+                for c in prev.chars() {
+                    if matches!(c, '%' | '#') {
+                        lc.tail.push(char_key('\\'));
+                    } else if c < ' ' || c == '\x7f' {
+                        lc.tail.push(char_key('\x16'));
+                    }
+                    lc.tail.push(char_key(c));
+                }
+                lc.tail.push(char_key('\r'));
+            }
+            self.bangredo = false;
+        }
+        Ok(cmd)
     }
 
     /// `:!cmd` (`do_bang` without a range): runs the command in `'shell'` on a pipe, not a terminal, and shows what it wrote (standard
@@ -2359,11 +2387,7 @@ impl Editor {
             return Ok(());
         }
         self.prevcmd = Some(cmd.clone());
-        let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
-        if argv.is_empty() {
-            argv.push("sh".into());
-        }
-        argv.extend(["-c".into(), cmd.clone()]);
+        let argv = self.shell_argv(&cmd);
         let (status, out) = super::script::run_command(&argv, None);
         self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
         let mut text = format!(":!{cmd}\n");
@@ -2371,11 +2395,77 @@ impl Editor {
             text.push_str(&String::from_utf8_lossy(&o));
         }
         text.push('\n');
-        if status != 0 && self.scripts.msg_silent == 0 && self.scripts.emsg_silent == 0 {
+        // `os_call_shell` only looks at `:silent!`: `:silent` hides neither the output nor the status.
+        if status != 0 && self.scripts.emsg_silent == 0 {
             text.push_str(&format!("shell returned {status}"));
         }
-        if self.scripts.msg_silent == 0 {
-            self.info(text.trim_end_matches('\n'));
+        self.info(text.trim_end_matches('\n'));
+        Ok(())
+    }
+
+    /// `'shell'` with `-c` and the command.
+    fn shell_argv(&self, cmd: &str) -> Vec<String> {
+        let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
+        if argv.is_empty() {
+            argv.push("sh".into());
+        }
+        argv.extend(["-c".into(), cmd.to_string()]);
+        argv
+    }
+
+    /// `:{range}!cmd` (`do_bang`, `do_filter` with input and output): the lines go through the command (standard input; its standard
+    /// output and error replace them). The new lines are put below the old ones, the marks of the old lines move to them, then the old
+    /// lines go, so undo is one step and the cursor ends on the first new line.
+    fn filter(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
+        let (a, b) = self.range0(r, false)?;
+        let cmd = self.bang_command(arg)?;
+        if cmd.is_empty() {
+            return Ok(());
+        }
+        self.prevcmd = Some(cmd.clone());
+        let n = b - a + 1;
+        // `do_filter` reads and writes through pipes (`'shelltemp'` is off): the cursor is on the last line when undo saves it.
+        (self.win.line, self.win.col) = (b, 0);
+        let mut input = self.lines_text(a, b).into_bytes();
+        input.push(b'\n');
+        self.u_save(b + 1, b + 2);
+        let (status, out) = super::script::run_command(&self.shell_argv(&cmd), Some(input));
+        self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
+        // `os_call_shell` only looks at `:silent!` here, not `:silent`.
+        if status != 0 && self.scripts.emsg_silent == 0 {
+            self.info(format!("shell returned {status}"));
+        }
+        let mut read = 0;
+        if let Some(out) = out.filter(|o| !o.is_empty()) {
+            let doc = super::doc_without_final_eol(String::from_utf8_lossy(&out).into_owned());
+            let t = doc.text();
+            read = t.line_count();
+            let s = t.slice(0..t.len()).into_owned();
+            self.insert_lines(b + 1, &s);
+        }
+        // `mark_adjust`: the marks of the old lines go where the new ones will be once the old ones are gone; those with no new line go.
+        if read >= n {
+            self.mark_adjust(a, n, Some(n as isize), 0);
+        } else {
+            self.mark_adjust(a, read, Some(n as isize), 0);
+            self.mark_adjust(a + read, n - read, None, 0);
+        }
+        self.u_savedel(a + 1, n);
+        self.delete_lines(a, b);
+        self.u_clearline();
+        // `'[` is the first new line and `']` the last, a line above `'[` when the command wrote nothing (none above line 1).
+        self.set_op_marks_bytes((a, 0), (a + read.saturating_sub(1), 0));
+        if read == 0 {
+            match a.checked_sub(1) {
+                Some(l) => self.set_op_marks_bytes((a, 0), (l, 0)),
+                None => {
+                    self.buf.marks.remove(&']');
+                }
+            }
+        }
+        self.first_line(a);
+        if n > self.buf.opts.report {
+            self.info(format!("{n} lines filtered"));
         }
         Ok(())
     }
@@ -2389,16 +2479,11 @@ impl Editor {
         // `do_filter` puts the cursor on the line the text goes below before it saves the line: that is where undo brings it back to.
         (self.win.line, self.win.col) = (after.saturating_sub(1), 0);
         self.u_save(after, after + 1);
-        let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
-        if argv.is_empty() {
-            argv.push("sh".into());
-        }
-        argv.push("-c".into());
-        argv.push(cmd);
+        let argv = self.shell_argv(&cmd);
         let (status, out) = super::script::run_command(&argv, None);
         self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
-        // `os_call_shell`: a command that failed says so, unless `:silent` (the output is read first).
-        if status != 0 && self.scripts.msg_silent == 0 && self.scripts.emsg_silent == 0 {
+        // `os_call_shell`: a command that failed says so, unless `:silent!` (`:silent` does not hide it).
+        if status != 0 && self.scripts.emsg_silent == 0 {
             self.info(format!("shell returned {status}"));
         }
         let Some(out) = out.filter(|o| !o.is_empty()) else {

@@ -273,7 +273,7 @@ fn wants_char(pending: &str) -> bool {
     };
     match c {
         'f' | 'F' | 't' | 'T' | 'r' | 'm' | '\'' | '`' | '@' | 'q' | '[' | ']' | 'Z' | 'g' | 'z' if rest.is_empty() => true,
-        'd' | 'c' | 'y' | '<' | '>' => motion(&rest),
+        'd' | 'c' | 'y' | '<' | '>' | '!' => motion(&rest),
         'g' if matches!(rest.chars().next(), Some('u' | 'U' | '~')) => motion(&rest[1..]),
         'z' if rest.starts_with('f') => motion(&rest[1..]),
         _ => false,

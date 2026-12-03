@@ -426,6 +426,8 @@ pub struct Editor {
     dot_set: bool,
     /// An operator ran (not `y`): `prep_redo` made it the command `.` repeats, whether or not it changed the text.
     redo_force: bool,
+    /// `bangredo`: the command line a `!` operator opened puts the command it runs in the redo buffer (`do_bang`).
+    bangredo: bool,
     /// The last delete took the last line left (`ML_EMPTY`): "--No lines in buffer--" is kept to be shown.
     ml_empty: bool,
     /// `PUT_CURSEND` for the put that runs next (`gp`, `gP`).
@@ -762,6 +764,7 @@ impl Editor {
             reg_one: false,
             dot_set: false,
             redo_force: false,
+            bangredo: false,
             ml_empty: false,
             put_cursend: false,
             file_mark_owner: HashMap::new(),
@@ -2581,6 +2584,16 @@ impl Editor {
             self.shift(a.0, b.0, op == '>', 1, a.1, true);
             return;
         }
+        if op == '!' {
+            // `op_colon`: the cursor is on the first line, so the range is `.`, then `$` or `.+N`; the command line waits for the command.
+            let mut range = ".".to_string();
+            if b.0 > a.0 {
+                range.push_str(&if b.0 + 1 == self.line_count() { ",$".to_string() } else { format!(",.+{}", b.0 - a.0) });
+            }
+            self.bangredo = true;
+            self.enter_line(Mode::Command(format!("{range}!")));
+            return;
+        }
         let (old_lines, regname) = (self.line_count() as i64, self.cur_reg);
         if let Some(f) = case_fn(op)
             && kind == Kind::Exclusive
@@ -3532,6 +3545,13 @@ impl Editor {
             ':' => {
                 (self.win.line, self.win.col) = a_op;
                 self.enter_line(Mode::Command("'<,'>".into()))
+            }
+            // `op_colon` with `'<,'>`, also for a block; `do_bang` puts the command in the redo buffer.
+            '!' => {
+                (self.win.line, self.win.col) = a_op;
+                self.redo_force = true;
+                self.bangredo = true;
+                self.enter_line(Mode::Command("'<,'>!".into()))
             }
             '<' | '>' if kind == VKind::Block => self.block_shift(c == '>', n),
             '<' | '>' => {

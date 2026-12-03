@@ -1,0 +1,166 @@
+NVIM v0.12.6
+
+5 lines filtered
+S ['  c', 'a', 'b', 'd', 'e'] 1 3 [1, 1] [5, 1] [0, 0] [0, 0] 0 1
+5 changes; before #1  0 seconds ago
+S ['b', 'a', '  c', 'd', 'e'] 5 1 [1, 1] [5, 1] [0, 0] [0, 0] 0 0
+5 changes; after #1  0 seconds ago
+S ['  c', 'a', 'b', 'd', 'e'] 5 1 [1, 1] [5, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'A', '  C', 'd', 'e'] 2 1 [2, 1] [3, 1] [0, 0] [0, 0] 0 1
+"---
+
+S ['b', 'A', '  C', 'd', 'e'] 2 1 [2, 1] [3, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [3, 1] [2, 1] [4, 1] 0 1
+"---
+
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [2, 1] [3, 1] 0 1
+"---
+
+2 lines filtered
+S ['b', '1', '2', '3', '4', 'd', 'e'] 2 1 [2, 1] [5, 1] [2, 1] [3, 1] 0 1
+"---
+
+2 lines filtered
+S ['b', 'd', 'e'] 2 1 [2, 1] [1, 1] [0, 0] [2, 1] 0 1
+"---
+
+5 lines filtered
+S [''] 1 1 [1, 1] [0, 0] [0, 0] [0, 0] 0 1
+5 more lines; before #1  0 seconds ago
+S ['b', 'a', '  c', 'd', 'e'] 5 1 [1, 1] [5, 1] [0, 0] [0, 0] 0 0
+"---
+
+shell returned 3
+2 lines filtered
+S ['b', 'err', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [4, 1] [0, 0] [0, 0] 3 1
+"---
+
+1 lines filtered
+1 lines filtered
+S ['b', 'a', '  c', 'd', 'e'] 3 3 [3, 1] [3, 1] [0, 0] [0, 0] 0 1
+"---
+
+1 lines filtered
+1 lines filtered
+S ['a! b', 'a! b', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+"---
+
+S ['b', 'f.zzz', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+S ['b', 'f.zzz', 'f.zzz', 'd', 'e'] 3 1 [3, 1] [3, 1] [0, 0] [0, 0] 0 1
+"---
+
+1 lines filtered
+S ['b', 'a', '  c', 'd', 'E'] 5 1 [5, 1] [5, 1] [0, 0] [0, 0] 0 1
+1 lines filtered
+S ['B', 'a', '  c', 'd', 'E'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'a', 'd', '  c', 'e'] 3 1 [3, 1] [4, 1] [0, 0] [0, 0] 0 1
+S ['b', 'a', 'd', '  c', 'e'] 3 1 [3, 1] [4, 1] [0, 0] [0, 0] 0 1
+"---
+
+5 lines filtered
+S ['x'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [3, 1] [0, 0] [0, 0] 0 1
+2 changes; before #1  0 seconds ago
+S ['b', 'a', '  c', 'd', 'e'] 3 1 [2, 1] [4, 1] [0, 0] [0, 0] 0 0
+"---
+
+1 lines filtered
+S ['b', 'a', '  c', 'd', 'e'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 0 1
+ERR Vim(!):E493: Backwards range given: 2,1!cat
+S ['b', 'a', '  c', 'd', 'e'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 0 1
+ERR Vim(!):E16: Invalid range: 9!cat
+S ['b', 'a', '  c', 'd', 'e'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 0 1
+"---
+
+shell returned 127
+5 lines filtered
+S ['/bin/sh: nonexistent_cmd_zz: command not found'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 127 1
+"---
+
+shell returned 2
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+2 lines filtered
+S ['b', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [3, 1] [0, 0] [0, 0] 0 1
+2 changes; before #1  0 seconds ago
+0 changes; before #1  0 seconds ago
+S ['b', 'a', '  c', 'd', 'e'] 3 1 [2, 1] [4, 1] [0, 0] [0, 0] 0 0
+0 changes; before #1  0 seconds ago
+S ['b', 'a', '  c', 'd', 'e'] 3 1 [2, 1] [4, 1] [0, 0] [0, 0] 0 0
+5 lines filtered
+S ['  c', 'a', 'b', 'd', 'e'] 1 3 [1, 1] [5, 1] [0, 0] [0, 0] 0 1
+10 changes; before #2  0 seconds ago
+S ['b', 'a', '  c', 'd', 'e'] 3 1 [1, 1] [5, 1] [0, 0] [0, 0] 0 1
+10 changes; after #2  0 seconds ago
+S ['  c', 'a', 'b', 'd', 'e'] 3 1 [1, 1] [5, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+shell returned 2
+1 more line
+S ['b', 'x', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+shell returned 2
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+1 more line
+S ['b', 'x', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+"---
+
+1 more line
+S ['b', 'x', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+1 more line
+S ['b', 'x', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+"---
+
+shell returned 2
+1 more line
+S ['b', 'x', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+shell returned 2
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 2 1
+"---
+
+1 more line
+S ['b', 'x', 'a', '  c', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
+"---
+
+2 lines filtered
+S ['b', 'x', 'd', 'e'] 2 1 [2, 1] [2, 1] [0, 0] [0, 0] 0 1
