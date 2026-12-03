@@ -7,6 +7,7 @@
 //! is when the wait began). That is what Vim does with key codes, and what a parser that decides on what one read returned cannot.
 
 use std::collections::VecDeque;
+use std::mem;
 use std::time::Instant;
 
 use crate::keys::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent};
@@ -16,7 +17,9 @@ use crate::keys::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent};
 pub enum InEvent {
     Key(KeyEvent),
     Mouse(MouseEvent),
-    Paste(String),
+    /// A piece of a bracketed paste and its phase as `nvim_paste` takes it: -1 the whole paste, 1 the first piece, 2 one in the middle,
+    /// 3 the last (`tui/input.c`: one per read of the terminal, and one each time 4096 bytes are waiting).
+    Paste(String, i8),
     /// The terminal window got (true) or lost the focus (`?1004h`).
     Focus(bool),
 }
@@ -28,6 +31,25 @@ pub struct Input {
     out: VecDeque<InEvent>,
     /// When the last bytes that may be the start of a sequence came (an `ESC` was in them); `flush` clears it.
     since: Option<Instant>,
+    /// The phase of the paste in progress (`input->paste`): 0 none, 1 no piece sent yet, 2 some sent.
+    paste: i8,
+    /// The text of the paste not sent yet (`key_buffer`), bytes: a piece ends where a char does.
+    pbuf: Vec<u8>,
+    /// The end of a read that may be the start of `START_PASTE`/`END_PASTE` (`incomplete`): the next read goes on from it.
+    held: Vec<u8>,
+}
+
+const START_PASTE: &[u8] = b"\x1b[200~";
+const END_PASTE: &[u8] = b"\x1b[201~";
+/// `KEY_BUFFER_SIZE`: the most a piece of a paste holds.
+const KEY_BUFFER_SIZE: usize = 4096;
+
+/// Where `marker` starts in `data`, or where a proper prefix of it ends `data` (what could still become it).
+fn find_marker(data: &[u8], marker: &[u8]) -> Option<(usize, bool)> {
+    if let Some(i) = memchr::memmem::find(data, marker) {
+        return Some((i, true));
+    }
+    (1..marker.len()).rev().find(|&n| data.ends_with(&marker[..n])).map(|n| (data.len() - n, false))
 }
 
 impl Input {
@@ -36,10 +58,43 @@ impl Input {
         if bytes.is_empty() {
             return;
         }
-        self.parser.parse(bytes, true);
         // A sequence can only be waiting if an `ESC` has come; plain typing never starts the clock.
         if bytes.contains(&0x1b) || self.since.is_some() {
             self.since = Some(now);
+        }
+        // `handle_raw_buffer`: the bracketed paste is cut out of the bytes before the parser sees them, so a paste is made of the pieces
+        // the reads of the terminal give (`termina` would wait for its end).
+        let mut data = mem::take(&mut self.held);
+        data.extend_from_slice(bytes);
+        let mut rest = &data[..];
+        while !rest.is_empty() {
+            let marker = if self.paste == 0 { START_PASTE } else { END_PASTE };
+            let (at, whole) = find_marker(rest, marker).unwrap_or((rest.len(), false));
+            let (before, after) = rest.split_at(at);
+            if self.paste == 0 {
+                self.parser.parse(before, true);
+            } else {
+                self.enqueue(before);
+            }
+            if !whole {
+                // Either all of it was used, or the end may be the start of a marker: wait for the next read.
+                self.held.extend_from_slice(after);
+                break;
+            }
+            rest = &after[marker.len()..];
+            if self.paste == 0 {
+                // Flush before starting the paste; phase "first-chunk".
+                self.drain();
+                self.paste = 1;
+            } else {
+                // Phase "last-chunk".
+                self.send(true);
+                self.paste = 0;
+            }
+        }
+        // `tinput_flush` at the end of a read: the piece of the paste so far, if any.
+        if self.paste != 0 {
+            self.send(false);
         }
         self.drain();
     }
@@ -47,8 +102,54 @@ impl Input {
     /// Gives up the sequence that waits (`'ttimeoutlen'` is over): a lone `ESC` is the key `Esc`.
     pub fn flush(&mut self) {
         self.since = None;
+        let held = mem::take(&mut self.held);
+        if self.paste == 0 {
+            self.parser.parse(&held, true);
+        } else {
+            self.enqueue(&held);
+            if !self.pbuf.is_empty() {
+                self.send(false);
+            }
+        }
         self.parser.parse(&[], false);
         self.drain();
+    }
+
+    /// `tinput_enqueue`: text of the paste goes in the buffer, which is sent when it would overflow.
+    fn enqueue(&mut self, mut text: &[u8]) {
+        while !text.is_empty() {
+            if self.pbuf.len() == KEY_BUFFER_SIZE {
+                self.send(false);
+            }
+            let (now, later) = text.split_at(text.len().min(KEY_BUFFER_SIZE - self.pbuf.len()));
+            self.pbuf.extend_from_slice(now);
+            text = later;
+        }
+    }
+
+    /// `tinput_flush` of a paste: a piece with the phase it has. A piece ends at a char: the start of one that is not whole stays for the
+    /// next (Neovim sends bytes), unless the paste is over.
+    fn send(&mut self, last: bool) {
+        let end = if last {
+            self.pbuf.len()
+        } else {
+            match std::str::from_utf8(&self.pbuf) {
+                Ok(_) => self.pbuf.len(),
+                Err(e) if e.error_len().is_none() => e.valid_up_to(),
+                Err(_) => self.pbuf.len(),
+            }
+        };
+        let text = String::from_utf8_lossy(&self.pbuf[..end]).into_owned();
+        self.pbuf.drain(..end);
+        // A piece in the middle with nothing in it (the start of a char is all that came) is not worth an event.
+        if text.is_empty() && !last && self.paste == 2 {
+            return;
+        }
+        let phase = if last { if self.paste == 2 { 3 } else { -1 } } else { self.paste };
+        if !last && self.paste == 1 {
+            self.paste = 2;
+        }
+        self.out.push_back(InEvent::Paste(text, phase));
     }
 
     /// When the bytes that may go on began to wait, if any do.
@@ -88,7 +189,6 @@ impl Input {
                     m.modifiers -= KeyModifiers::CAPS_LOCK | KeyModifiers::NUM_LOCK;
                     Some(InEvent::Mouse(m))
                 }
-                termina::Event::Paste(s) => Some(InEvent::Paste(s)),
                 termina::Event::FocusIn => Some(InEvent::Focus(true)),
                 termina::Event::FocusOut => Some(InEvent::Focus(false)),
                 // The replies of the terminal that the editor asks for are read by `main::query_terminal`, not here.
@@ -186,7 +286,11 @@ mod tests {
         assert_eq!(events(&[b"\x1b[<32;11;5M"], false), [m(MouseEventKind::Drag(MouseButton::Left), 10, 4, NONE)]);
         assert_eq!(events(&[b"\x1b[<68;10;5M"], false), [m(MouseEventKind::ScrollUp, 9, 4, KeyModifiers::SHIFT)]);
         assert_eq!(events(&[b"\x1b[<66;10;5M"], false), [m(MouseEventKind::ScrollLeft, 9, 4, NONE)]);
-        assert_eq!(events(&[b"\x1b[200~hel", b"lo\nx\x1b[2", b"01~"], false), [InEvent::Paste("hello\nx".into())]);
+        assert_eq!(
+            events(&[b"\x1b[200~hel", b"lo\nx\x1b[2", b"01~"], false),
+            [InEvent::Paste("hel".into(), 1), InEvent::Paste("lo\nx".into(), 2), InEvent::Paste("".into(), 3)]
+        );
+        assert_eq!(events(&[b"\x1b[200~hello\nx\x1b[201~"], false), [InEvent::Paste("hello\nx".into(), -1)]);
     }
 
     #[cfg_attr(miri, ignore = "safe logic")]
@@ -195,6 +299,44 @@ mod tests {
         // The answer to a request of the mode `2026`.
         assert_eq!(events(&[b"\x1b[?2026;2$y"], false), []);
         assert_eq!(events(&[b"\x1b[I", b"\x1b[O"], false), [InEvent::Focus(true), InEvent::Focus(false)]);
+    }
+
+    #[cfg_attr(miri, ignore = "safe logic")]
+    #[test]
+    fn a_paste_is_cut_into_the_pieces_of_neovims_tui() {
+        let p = |s: &str, n| InEvent::Paste(s.into(), n);
+        // The markers split anywhere across reads; keys before and after the paste are keys.
+        assert_eq!(events(&[b"a\x1b[2", b"00~hi", b"\x1b[20", b"1~b"], false), [k(KeyCode::Char('a'), NONE), p("hi", 1), p("", 3), k(KeyCode::Char('b'), NONE)]);
+        // A read with nothing but the start gives the first piece empty; a read with the end only gives the last one.
+        assert_eq!(events(&[b"\x1b[200~", b"x", b"\x1b[201~"], false), [p("", 1), p("x", 2), p("", 3)]);
+        // A start inside a paste is text, a lone `ESC` too, and an end without a start is dropped.
+        assert_eq!(events(&[b"\x1b[200~a\x1b[200~b\x1bc\x1b[201~"], false), [p("a\x1b[200~b\x1bc", -1)]);
+        assert_eq!(events(&[b"\x1b[201~z"], false), [k(KeyCode::Char('z'), NONE)]);
+        // A char cut by the end of a read waits for its rest.
+        let euro = "\u{20ac}".as_bytes();
+        assert_eq!(events(&[b"\x1b[200~a", &euro[..2], &euro[2..], b"\x1b[201~"], false), [p("a", 1), p("\u{20ac}", 2), p("", 3)]);
+        // Bytes that are not text are replaced.
+        assert_eq!(events(&[b"\x1b[200~\xff\x1b[201~"], false), [p("\u{fffd}", -1)]);
+        // A piece holds at most 4096 bytes: the paste is cut there, in one read too.
+        let big = "x".repeat(KEY_BUFFER_SIZE * 2 + 5);
+        let mut data = b"\x1b[200~".to_vec();
+        data.extend_from_slice(big.as_bytes());
+        data.extend_from_slice(b"\x1b[201~");
+        assert_eq!(
+            events(&[&data], false),
+            [p(&big[..KEY_BUFFER_SIZE], 1), p(&big[..KEY_BUFFER_SIZE], 2), p(&big[..5], 3)]
+        );
+        // What may be a marker and is not goes on when `'ttimeoutlen'` passes: outside a paste to the parser, inside to the text.
+        let mut i = Input::default();
+        let t = Instant::now();
+        i.feed(b"\x1b[2", t);
+        assert_eq!(i.pop(), None);
+        i.flush();
+        assert_eq!(i.pop(), None);
+        i.feed(b"\x1b[200~ab\x1b[2", t);
+        assert_eq!(i.pop(), Some(p("ab", 1)));
+        i.flush();
+        assert_eq!(i.pop(), Some(p("\x1b[2", 2)));
     }
 
     #[cfg_attr(miri, ignore = "safe logic")]

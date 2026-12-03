@@ -132,6 +132,32 @@ r.pump(0.4)
 check("a paste split over two reads is one paste", r.ask("getline(1)") == "hello")
 r.quit()
 
+# A long paste in pieces with pauses (and the marker cut in two) lands whole, in one undo step, and the text shows before the end.
+r = Rim()
+r.send(b"i")
+r.pump(0.3)
+r.send(b"\x1b[200~" + b"a" * 1000 + b"\n")
+out = r.pump(0.4)
+check("the first piece of a paste is drawn before the end comes", b"aaaaaaaaaa" in out)
+# The pty holds a few KB: write in small pieces and read what rim draws between them, or both ends wait for each other.
+for _ in range(3):
+    for _ in range(5):
+        r.send(b"b" * 1000)
+        r.pump(0.05)
+    r.send(b"\n")
+    r.pump(0.1)
+# The end marker cut in two, the halves written one after the other (what waits for longer than 'ttimeoutlen' is text, as in Neovim).
+r.send(b"c\x1b[20")
+r.send(b"1~\x1b")
+r.pump(1.0)
+# The echoed command must fit the 60 columns, or its wrap is read as the answer.
+check("a paste in pieces is all there", [r.ask("line('$')"), r.ask("len(getline(1))"), r.ask("len(getline(2))")] == ["5", "1000", "5000"])
+check("and the marker is not text", r.ask("getline(5)") == "c")
+r.send(b"u")
+r.pump(0.3)
+check("and it is one undo step", [r.ask("line('$')"), r.ask("len(getline(1))")] == ["1", "0"])
+r.quit()
+
 # A resize repaints without a key.
 r = Rim()
 r.pump(0.3)

@@ -7488,33 +7488,107 @@ fn tty_options_read_what_the_terminal_is() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn a_paste_in_pieces_is_the_paste_in_one() {
+    // Every case is `nvim_paste(data, true, phase)` piece by piece in `nvim --headless` (`vim.paste` keeps its state between them).
+    let buf = |e: &Editor| e.buf.doc.text().to_string();
+    // Insert: the pieces are one undo step.
+    let mut e = ed("x\ny\n");
+    feed(&mut e, "i");
+    for (t, p) in [("ab\ncd", 1), ("ef", 2), ("g\nh", 3)] {
+        e.paste_text(t, p);
+    }
+    feed(&mut e, "\x1b");
+    assert_eq!(buf(&e), "ab\ncdefg\nhx\ny\n");
+    feed(&mut e, "u");
+    assert_eq!(buf(&e), "x\ny\n");
+    // Normal: a piece after one that ended with a line break goes before the cursor, which waits at the start of the next line.
+    let mut e = ed("xy\nz\n");
+    e.paste_text("A\n", 1);
+    assert_eq!(buf(&e), "xA\ny\nz\n");
+    e.paste_text("B", 3);
+    assert_eq!(buf(&e), "xA\nBy\nz\n");
+    feed(&mut e, "u");
+    assert_eq!(buf(&e), "xy\nz\n");
+    let mut e = ed("xy\nz\n");
+    for (t, p) in [("A\n", 1), ("B\n", 2), ("C", 3)] {
+        e.paste_text(t, p);
+    }
+    assert_eq!(buf(&e), "xA\nB\nCy\nz\n");
+    // `.` puts the whole paste again, not the last piece.
+    feed(&mut e, "j.");
+    assert_eq!(buf(&e), "xA\nB\nCy\nzA\nB\nC\n");
+    let mut e = ed("x\ny\n");
+    e.paste_text("A\n", 1);
+    e.paste_text("B", 3);
+    feed(&mut e, "j.");
+    assert_eq!(buf(&e), "xA\nB\nyA\nB\n");
+    // A piece without text in the middle does nothing; pieces in Normal mode put one after the other.
+    let mut e = ed("x\n");
+    for (t, p) in [("", 1), ("ab", 2), ("cd", 2), ("", 3)] {
+        e.paste_text(t, p);
+    }
+    assert_eq!(buf(&e), "xabcd\n");
+    feed(&mut e, "u");
+    assert_eq!(buf(&e), "x\n");
+    // Visual: the first piece takes the selection's place.
+    let mut e = ed("abcd\nef\n");
+    feed(&mut e, "lv");
+    e.paste_text("Q\n", 1);
+    e.paste_text("R", 3);
+    assert_eq!(buf(&e), "aQ\nRcd\nef\n");
+    // Replace: the first piece overwrites, the others cannot (the paste is cancelled and the rest skipped).
+    let mut e = ed("abcdefgh\n");
+    feed(&mut e, "lR");
+    for (t, p) in [("XY", 1), ("ZW", 2), ("Q", 3)] {
+        e.paste_text(t, p);
+    }
+    feed(&mut e, "\x1b");
+    assert_eq!(buf(&e), "aXYdefgh\n");
+    // Command line: the first line over the pieces.
+    let mut e = ed("a\n");
+    feed(&mut e, ":echo ");
+    e.paste_text("'a", 1);
+    e.paste_text("b'\nignored", 2);
+    e.paste_text("zzz", 3);
+    assert!(matches!(&e.mode, Mode::Command(s) if s == "echo 'ab'"), "{:?}", e.mode);
+    // `'[` is where the whole paste began.
+    let mut e = ed("x\ny\n");
+    e.paste_text("A\nB", 1);
+    e.paste_text("C\nD", 3);
+    assert_eq!(buf(&e), "xA\nBC\nD\ny\n");
+    feed(&mut e, "`[");
+    assert_eq!((e.win.line, e.win.col), (0, 1));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn a_paste_is_repeated_by_dot_and_kept_by_a_recording() {
     let buf = |e: &Editor| e.buf.doc.text().to_string();
     // `.` puts a Normal mode paste again, with a count `count` times (`paste_store`, `paste_repeat`; checked against `nvim --headless`).
     let mut e = ed("x\ny\n");
-    e.paste_text("A\nB");
+    e.paste_text("A\nB", -1);
     feed(&mut e, "j.");
     assert_eq!(buf(&e), "xA\nB\nyA\nB\n");
     let mut e = ed("x\ny\n");
-    e.paste_text("A\nB");
+    e.paste_text("A\nB", -1);
     feed(&mut e, "j3.");
     assert_eq!(buf(&e), "xA\nB\nyA\nBA\nBA\nB\n");
     // Visual mode: the selection goes, and `.` puts the text in Normal mode.
     let mut e = ed("abcd\nxy\n");
     feed(&mut e, "lvl");
-    e.paste_text("Q");
+    e.paste_text("Q", -1);
     feed(&mut e, "j.");
     assert_eq!(buf(&e), "aQd\nxyQ\n");
     // Insert mode: the paste is part of the insert, which `.` repeats whole.
     let mut e = ed("\n\n");
     feed(&mut e, "ifoo");
-    e.paste_text("P\nQ");
+    e.paste_text("P\nQ", -1);
     feed(&mut e, "bar\x1bj.");
     assert_eq!(buf(&e), "fooP\nQbar\nfooP\nQbar\n");
     // A recording keeps it, and the macro puts it again.
     let mut e = ed("a\nb\n");
     feed(&mut e, "qq");
-    e.paste_text("Z");
+    e.paste_text("Z", -1);
     feed(&mut e, "q");
     assert_eq!(e.reg('q').map(|r| r.text.clone()).as_deref().map(|t| t.contains('Z')), Some(true));
     feed(&mut e, "j@q");
@@ -7524,7 +7598,7 @@ fn a_paste_is_repeated_by_dot_and_kept_by_a_recording() {
     let odd = "Z \x1b\x01\u{E200}\u{E3F0}\u{E3F1}\u{E3F2} foo \n\u{E300}";
     let mut e = ed("a\n");
     feed(&mut e, ":nnoremap Z dd\n:inoremap Z X\n:inoreabbrev foo bar\nqqA");
-    e.paste_text(odd);
+    e.paste_text(odd, -1);
     feed(&mut e, "\x1bq");
     assert_eq!(buf(&e), format!("a{odd}\n"));
     feed(&mut e, "@q");
@@ -7532,7 +7606,7 @@ fn a_paste_is_repeated_by_dot_and_kept_by_a_recording() {
     // An abbreviation is not expanded by the first char of a paste.
     let mut e = ed("\n\n");
     feed(&mut e, ":inoreabbrev foo bar\nqqifoo");
-    e.paste_text(" x");
+    e.paste_text(" x", -1);
     feed(&mut e, "\x1bqj@q");
     assert_eq!(buf(&e), "foo x\nfoo x\n");
     // The mapping is there for what is typed.
@@ -7540,9 +7614,9 @@ fn a_paste_is_repeated_by_dot_and_kept_by_a_recording() {
     assert_eq!(buf(&e).matches('\n').count(), 2);
     // The command line has no redo.
     let mut e = ed("a\n");
-    e.paste_text("Z");
+    e.paste_text("Z", -1);
     feed(&mut e, ":echo ");
-    e.paste_text("Y");
+    e.paste_text("Y", -1);
     feed(&mut e, "\x1b.");
     assert_eq!(buf(&e), "aZZ\n");
 }
@@ -7554,41 +7628,41 @@ fn a_paste_goes_in_as_it_is_in_every_mode() {
     // Insert: at the cursor, no 'autoindent', the cursor after it; one undo step.
     let mut e = ed("  ab\n");
     feed(&mut e, "A");
-    e.paste_text("x\r\ny\rz");
+    e.paste_text("x\r\ny\rz", -1);
     assert_eq!(buf(&e), "  abx\ny\nz\n");
     feed(&mut e, "\x1bu");
     assert_eq!(buf(&e), "  ab\n");
     // Normal: after the cursor, the cursor on the last character, as one step; mappings do not see it.
     let mut e = ed("ab\n");
     feed(&mut e, ":nnoremap x dd\n");
-    e.paste_text("xy\nzx");
+    e.paste_text("xy\nzx", -1);
     assert_eq!(buf(&e), "axy\nzxb\n");
     assert_eq!((e.win.line, e.win.col), (1, 1));
     feed(&mut e, "u");
     assert_eq!(buf(&e), "ab\n");
     // A final newline is a last empty line.
     let mut e = ed("ab\n");
-    e.paste_text("q\n");
+    e.paste_text("q\n", -1);
     assert_eq!(buf(&e), "aq\nb\n");
     // Visual: the selection is replaced; at the end of the line the text goes after the cursor.
     let mut e = ed("abcd\n");
     feed(&mut e, "lvl");
-    e.paste_text("XY");
+    e.paste_text("XY", -1);
     assert_eq!(buf(&e), "aXYd\n");
     let mut e = ed("abcd\n");
     feed(&mut e, "lllv");
-    e.paste_text("XY");
+    e.paste_text("XY", -1);
     assert_eq!(buf(&e), "abcXY\n");
     // Replace (checked against `nvim --headless`): overwrites as many bytes as it has and splits the line; the cursor stays.
     let mut e = ed("abcdefghij\nsecond\n");
     feed(&mut e, "llR");
-    e.paste_text("XY\nZW\nQ");
+    e.paste_text("XY\nZW\nQ", -1);
     assert_eq!(buf(&e), "abXY\nZW\nQhij\nsecond\n");
     assert_eq!((e.win.line, e.win.col), (0, 2));
     // Command line: the first line only, the control characters as they are.
     let mut e = ed("a\n");
     feed(&mut e, ":echo ");
-    e.paste_text("'a\x01'\nignored");
+    e.paste_text("'a\x01'\nignored", -1);
     assert!(matches!(&e.mode, Mode::Command(s) if s == "echo 'a\x01'"), "{:?}", matches!(e.mode, Mode::Command(_)));
 }
 

@@ -1,33 +1,148 @@
-//! Bracketed paste (`vim.paste` of Neovim's runtime, in one piece): the text goes in as it is, with no mappings, abbreviations,
-//! 'autoindent' or 'textwidth', as a single change.
+//! Bracketed paste (`nvim_paste` and `vim.paste` of Neovim's runtime): the text goes in as it is, with no mappings, abbreviations,
+//! 'autoindent' or 'textwidth', as a single change. A big paste comes in pieces (`input.rs`, phases 1, 2 and 3; a small one is phase -1)
+//! and each piece is put when it arrives, so the text grows on the screen while the terminal still sends it.
 
+use super::buffers::Mark;
 use super::{parse, Editor, LastChange, Mode, VKind, Reg, RegKind};
-use std::mem;
 use crate::keys::{KeyCode, KeyEvent};
+use std::mem;
+use std::time::{Duration, Instant};
+
+/// What `vim.paste` and `nvim_paste` keep between the pieces of a paste.
+#[derive(Default)]
+pub(super) struct PasteState {
+    /// `cancelled` of `nvim_paste`: a piece could not be put, the rest of the paste is skipped.
+    cancelled: bool,
+    /// `tdots`, `tick`: the dots shown while a long paste goes on, one more each 100 ms.
+    tdots: Option<Instant>,
+    tick: usize,
+    /// The command line takes the first line only: whether a piece had a line break already.
+    got_line1: bool,
+    /// A piece was put: the next one joins its undo step.
+    undo_started: bool,
+    /// The last piece ended with a line break: the cursor is at the start of the next line, so the next piece goes before it.
+    trailing_nl: bool,
+    /// `'[` after the first piece: the start of the whole paste.
+    startpos: Option<Mark>,
+    /// `paste_store`: how the text is kept for `.` and `q` (None: not at all), and the text so far.
+    store: Option<Store>,
+    stored: String,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Store {
+    /// The paste is part of the insert, which `.` repeats whole.
+    Insert,
+    /// The paste is the whole change.
+    Change,
+}
 
 impl Editor {
-    /// What the terminal pasted. Command line: its first line, control characters as typed after `Ctrl+V`. Insert and Replace mode:
-    /// the text at the cursor, which ends after it. Normal mode: put after the cursor, as `p` of characters, ending on its last
-    /// character. Visual mode: the selection is deleted first and the text takes its place. Any other mode ignores it.
-    pub fn paste_text(&mut self, text: &str) {
-        // `readfile()`-style lines: `\r\n` and `\r` end one too; the text of a final newline makes a last empty line.
-        let text = text.replace("\r\n", "\n").replace('\r', "\n");
-        let (insert, normal) = (matches!(self.mode, Mode::Insert), matches!(self.mode, Mode::Normal | Mode::Visual(_)));
-        self.paste_apply(&text);
-        if !insert && !normal {
+    /// What the terminal pasted, one piece of it (`phase` is -1 for all of it, 1 for the first piece, 2 for one between, 3 for the last).
+    /// Command line: its first line, control characters as typed after `Ctrl+V`. Insert and Replace mode: the text at the cursor, which
+    /// ends after it. Normal mode: put after the cursor, as `p` of characters, ending on its last character. Visual mode: the selection is
+    /// deleted first and the text takes its place. Any other mode ignores it.
+    pub fn paste_text(&mut self, text: &str, phase: i8) {
+        if matches!(phase, -1 | 1) {
+            self.paste_state.cancelled = false;
+            self.paste_state.stored.clear();
+            self.paste_state.store = None;
+            let kind = match self.mode {
+                Mode::Insert => Some(Store::Insert),
+                Mode::Normal | Mode::Visual(_) => Some(Store::Change),
+                _ => None,
+            };
+            self.paste_state.store = kind;
+        } else if self.paste_state.cancelled {
             return;
         }
-        // `paste_store`: the redo (Insert mode: the insert's own, which goes on; the others: only the paste) and the recording keep the
-        // text between two marker keys, and `paste_repeat` puts it again.
-        let keys = parse::paste_keys(&text);
+        // `readfile()`-style lines: `\r\n` and `\r` end one too; the text of a final newline makes a last empty line.
+        let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        let started = phase < 2 && self.paste_state.store.is_some();
+        if !self.vim_paste(&text, phase) {
+            self.paste_state.cancelled = true;
+        }
+        let cancelled = self.paste_state.cancelled;
+        if started && cancelled {
+            self.paste_state.store = None;
+        }
+        if !cancelled || self.paste_state.store.is_some() {
+            self.paste_state.stored.push_str(&text);
+        }
+        // `nvim_paste`: the end of the paste is the last piece, or, after a cancel, the piece that was refused.
+        if phase == 3 || phase == if cancelled { 2 } else { -1 } {
+            self.paste_store_end();
+        }
+    }
+
+    /// `paste_store` at the end of a paste: the redo (Insert mode: the insert's own, which goes on; the others: only the paste) and the
+    /// recording keep the text between two marker keys, and `paste_repeat` puts it again.
+    fn paste_store_end(&mut self) {
+        let Some(kind) = self.paste_state.store.take() else { return };
+        let keys = parse::paste_keys(&mem::take(&mut self.paste_state.stored));
         if self.recording.is_some() {
             self.macro_keys.extend(keys.iter().copied());
         }
-        if insert {
-            self.rec.extend(keys);
-        } else {
-            self.last_change = Some(LastChange { vis: None, count: None, cmd: String::new(), tail: keys });
+        match kind {
+            Store::Insert => self.rec.extend(keys),
+            Store::Change => self.last_change = Some(LastChange { vis: None, count: None, cmd: String::new(), tail: keys }),
         }
+    }
+
+    /// `vim.paste`: puts one piece in the mode the editor is in; false when the paste cannot go on.
+    fn vim_paste(&mut self, text: &str, phase: i8) -> bool {
+        let is_last = matches!(phase, -1 | 3);
+        if phase < 2 {
+            let st = &mut self.paste_state;
+            (st.tdots, st.tick, st.got_line1, st.undo_started, st.trailing_nl) = (Some(Instant::now()), 0, false, false, false);
+        }
+        // An empty piece in the middle of a stream has edge cases of its own: nothing is done until the last.
+        if text.is_empty() && !is_last {
+            return true;
+        }
+        if matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+            if !self.paste_state.got_line1 {
+                self.paste_state.got_line1 = text.contains('\n');
+                let first = text.split('\n').next().unwrap_or("");
+                if !first.is_empty() {
+                    self.line_insert(first);
+                }
+            }
+            return true;
+        }
+        if self.msgs.hint {
+            self.msgs.clear();
+        }
+        if self.paste_state.undo_started {
+            self.ex_undojoin();
+        }
+        if !self.paste_apply(text, phase) {
+            return false;
+        }
+        self.paste_state.undo_started = true;
+        self.paste_state.trailing_nl = text.ends_with('\n') || text.is_empty();
+        // The dots of a long paste. `vim.paste` ends with `:redraw` because Neovim does not draw until the callback returns; here a frame
+        // follows each piece, and rim's `:redraw` would write the whole screen again, so only the message of the dots is cleared.
+        if !is_last && self.paste_state.tdots.is_none_or(|t| t.elapsed() >= Duration::from_millis(100)) {
+            let st = &mut self.paste_state;
+            let dots = ".".repeat(st.tick % 4);
+            (st.tdots, st.tick) = (Some(Instant::now()), st.tick + 1);
+            self.do_cmdline(Some(format!("echo \"{dots}\"")), false, false, false);
+        }
+        // `'[` is where the whole paste starts, not the piece.
+        match self.paste_state.startpos {
+            None => self.paste_state.startpos = self.mark_get('['),
+            Some(m) => {
+                self.buf.marks.insert('[', m);
+            }
+        }
+        if is_last {
+            self.paste_state.startpos = None;
+            if self.paste_state.tick > 1 {
+                self.do_cmdline(Some("echo \"\"".into()), false, false, false);
+            }
+        }
+        true
     }
 
     /// A key of a paste that a redo or a macro puts again (`paste_repeat`): the text between the markers, put `count` times (a count
@@ -39,7 +154,8 @@ impl Editor {
                 let (text, count) = (mem::take(buf), *count);
                 self.paste_buf = None;
                 for _ in 0..count {
-                    self.paste_apply(&text);
+                    self.paste_state.cancelled = false;
+                    self.vim_paste(&text, -1);
                 }
             } else if let Some(c) = parse::key_char(key) {
                 buf.push(if c == '\r' { '\n' } else { c });
@@ -54,26 +170,19 @@ impl Editor {
         true
     }
 
-    /// Puts the text in the mode the editor is in.
-    fn paste_apply(&mut self, text: &str) {
-        if self.msgs.hint {
-            self.msgs.clear();
-        }
+    /// Puts the text in the mode the editor is in: false for a mode that takes none.
+    fn paste_apply(&mut self, text: &str, phase: i8) -> bool {
         match self.mode {
-            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => {
-                let first = text.split('\n').next().unwrap_or("");
-                if !first.is_empty() {
-                    self.line_insert(first);
-                }
-            }
+            Mode::Insert if self.replacing.is_some() && phase >= 2 => return false,
             Mode::Insert => self.paste_insert(text),
-            Mode::Normal => self.paste_put(text, true),
+            // After a piece that ended with a line break the cursor is on the first character of the next line: before it.
+            Mode::Normal => self.paste_put(text, !self.paste_state.trailing_nl),
             Mode::Visual(kind) => {
                 let (a, b) = (self.anchor, (self.win.line, self.win.col));
                 let start = a.min(b);
                 self.key(KeyEvent::from(KeyCode::Char('d')));
                 if !matches!(self.mode, Mode::Normal) {
-                    return;
+                    return true;
                 }
                 if kind == VKind::Line && self.win.line < start.0 {
                     // The lines were the last ones: a new empty line to take the text.
@@ -82,8 +191,9 @@ impl Editor {
                 let after = kind != VKind::Line && self.win.col < start.1;
                 self.paste_put(text, after);
             }
-            Mode::Confirm => {}
+            _ => return false,
         }
+        true
     }
 
     fn paste_insert(&mut self, text: &str) {

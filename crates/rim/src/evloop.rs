@@ -245,8 +245,8 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
             editor.mouse(m, Instant::now());
             true
         }
-        InEvent::Paste(text) => {
-            editor.paste_text(&text);
+        InEvent::Paste(text, phase) => {
+            editor.paste_text(&text, phase);
             true
         }
         InEvent::Focus(gained) => {

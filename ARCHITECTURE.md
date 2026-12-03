@@ -33,7 +33,7 @@ crates/
   rim/                 minimal vim-like terminal editor (termina (the parser of the terminal's input), calloop (the event loop), rustix (termios, select, poll), dumpster (cycle-collecting `Gc` for Vimscript Lists and Dictionaries), stacker (grows the stack for nested `:source`/`:execute`), tree-sitter + libloading + the grammar crates of the common languages (cargo features `lang-*`), unicode-width, unicode-segmentation, memchr, str_indices, base64, terminal-colorsaurus, rustix on unix, mimalloc as global allocator)
     src/main.rs            CLI, theme detection, terminal guard, OSC 52 and mode queries
     src/evloop.rs          the event loop (calloop: the tty, SIGWINCH, a ping when a write ends, the deadlines of the editor and of a lone `ESC`; `Editor::idle` after 1 s without events; `key_reader`: the nested wait of `getchar()`)
-    src/input.rs           the bytes of the terminal parsed by `termina` into key, mouse and paste events; `Input::flush` after `'ttimeoutlen'`
+    src/input.rs           the bytes of the terminal parsed by `termina` into key and mouse events, and cut into the pieces of a bracketed paste (`tui/input.c`: phases 1, 2, 3 or -1); `Input::flush` after `'ttimeoutlen'`
     src/keys.rs            the key and mouse types (termina's) under the names the editor uses
     src/term.rs            the tty, raw mode, the size of the window (termios)
     src/tty.rs             the thread that reads the tty where the poller cannot take it (`select(2)`, on hold during a terminal query)

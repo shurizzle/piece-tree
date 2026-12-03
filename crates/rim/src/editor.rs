@@ -596,6 +596,8 @@ pub struct Editor {
     macro_keys: Vec<KeyEvent>,
     /// A paste replayed from a redo or a macro (`K_PASTE_START` .. `K_PASTE_END`): its text so far and how many times it is put.
     paste_buf: Option<(String, usize)>,
+    /// What `vim.paste` keeps from one piece of a streamed paste to the next.
+    paste_state: paste::PasteState,
     last_macro: Option<char>,
     /// The keys of the `:normal` or the macro that runs and are not given yet (`getchar()` takes them first).
     rest: std::collections::VecDeque<KeyEvent>,
@@ -852,6 +854,7 @@ impl Editor {
             recording: None,
             macro_keys: Vec::new(),
             paste_buf: None,
+            paste_state: paste::PasteState::default(),
             last_macro: None,
             rest: Default::default(),
             last_recorded: None,
