@@ -198,7 +198,7 @@ pub(super) const NAMES: &[&str] = &[
     "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "close", "compact", "const", "continue", "copy", "defer", "delete", "digraphs", "earlier", "echo", "echoerr",
     "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "later",
     "let", "lockvar", "ls", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
-    "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "vglobal", "vnew", "vsplit", "while", "wq", "wqall", "write", "xall", "xit", "yank",
+    "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "version", "vglobal", "vnew", "vsplit", "while", "wq", "wqall", "write", "xall", "xit", "yank",
 ];
 
 /// Commands whose argument is a file name, as (shortest abbreviation, name).
@@ -1058,6 +1058,10 @@ impl Editor {
             }
             _ if abbr(n, "sav", "saveas") => self.save_as(bang, a),
             _ if abbr(n, "ret", "retab") => self.retab(r, bang, a),
+            _ if abbr(n, "ve", "version") => {
+                self.info(format!("rim {}", env!("CARGO_PKG_VERSION")));
+                Ok(())
+            }
             "stats" => {
                 self.info(self.stats());
                 Ok(())

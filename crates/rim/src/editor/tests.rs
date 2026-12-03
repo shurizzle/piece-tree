@@ -2636,6 +2636,16 @@ fn ex_retab_and_fileformat() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn version_cmd() {
+    let mut e = run("a", "");
+    for cmd in [":version\n", ":ve\n"] {
+        feed(&mut e, cmd);
+        assert_eq!(e.msg(), concat!("rim ", env!("CARGO_PKG_VERSION")));
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn stats_compact_and_idle() {
     // `x` on every other char: one piece per kept char.
     let mut e = run("abcdefgh", "xlxlxlx");

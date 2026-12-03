@@ -126,6 +126,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("res", "resize", RANGE | EXTRA | TRLBAR),
 
+    c("ve", "version", EXTRA | TRLBAR),
+
     c("vert", "vertical", NEEDARG | EXTRA | NOTRLCOM),
 
     c("ene", "enew", BANG | TRLBAR),
