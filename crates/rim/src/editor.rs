@@ -594,6 +594,8 @@ pub struct Editor {
     /// Register being recorded into (`q`) and the keys so far; macros live in registers as text.
     recording: Option<char>,
     macro_keys: Vec<KeyEvent>,
+    /// A paste replayed from a redo or a macro (`K_PASTE_START` .. `K_PASTE_END`): its text so far and how many times it is put.
+    paste_buf: Option<(String, usize)>,
     last_macro: Option<char>,
     /// The keys of the `:normal` or the macro that runs and are not given yet (`getchar()` takes them first).
     rest: std::collections::VecDeque<KeyEvent>,
@@ -849,6 +851,7 @@ impl Editor {
             block_insert: None,
             recording: None,
             macro_keys: Vec::new(),
+            paste_buf: None,
             last_macro: None,
             rest: Default::default(),
             last_recorded: None,
@@ -1687,10 +1690,13 @@ impl Editor {
     fn key_inner(&mut self, key: KeyEvent) -> bool {
         // A `Ctrl+O` command in progress (not the `Ctrl+O` key itself).
         let one = self.insert_one.is_some();
+        if self.paste_key(key) {
+            return !self.quit;
+        }
         if let Some(r) = self.recording {
             // `q` ends the recording wherever it comes from (a `:normal`, a macro, a mapping: `nv_record` is a command); what is recorded is what was typed.
             if !self.replaying && self.mode == Mode::Normal && self.pending.is_empty() && key == KeyCode::Char('q').into() {
-                let text = mem::take(&mut self.macro_keys).into_iter().filter_map(parse::key_char).collect();
+                let text = parse::macro_text(mem::take(&mut self.macro_keys));
                 self.regs.set_macro(r, text);
                 self.last_recorded = Some(r);
                 self.recording = None;

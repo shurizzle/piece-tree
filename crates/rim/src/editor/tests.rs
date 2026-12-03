@@ -7488,6 +7488,67 @@ fn tty_options_read_what_the_terminal_is() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn a_paste_is_repeated_by_dot_and_kept_by_a_recording() {
+    let buf = |e: &Editor| e.buf.doc.text().to_string();
+    // `.` puts a Normal mode paste again, with a count `count` times (`paste_store`, `paste_repeat`; checked against `nvim --headless`).
+    let mut e = ed("x\ny\n");
+    e.paste_text("A\nB");
+    feed(&mut e, "j.");
+    assert_eq!(buf(&e), "xA\nB\nyA\nB\n");
+    let mut e = ed("x\ny\n");
+    e.paste_text("A\nB");
+    feed(&mut e, "j3.");
+    assert_eq!(buf(&e), "xA\nB\nyA\nBA\nBA\nB\n");
+    // Visual mode: the selection goes, and `.` puts the text in Normal mode.
+    let mut e = ed("abcd\nxy\n");
+    feed(&mut e, "lvl");
+    e.paste_text("Q");
+    feed(&mut e, "j.");
+    assert_eq!(buf(&e), "aQd\nxyQ\n");
+    // Insert mode: the paste is part of the insert, which `.` repeats whole.
+    let mut e = ed("\n\n");
+    feed(&mut e, "ifoo");
+    e.paste_text("P\nQ");
+    feed(&mut e, "bar\x1bj.");
+    assert_eq!(buf(&e), "fooP\nQbar\nfooP\nQbar\n");
+    // A recording keeps it, and the macro puts it again.
+    let mut e = ed("a\nb\n");
+    feed(&mut e, "qq");
+    e.paste_text("Z");
+    feed(&mut e, "q");
+    assert_eq!(e.reg('q').map(|r| r.text.clone()).as_deref().map(|t| t.contains('Z')), Some(true));
+    feed(&mut e, "j@q");
+    assert_eq!(buf(&e), "aZ\nbZ\n");
+    // What a macro puts again goes through no mapping and no abbreviation, and every char of it is itself: control and private-use
+    // chars, the markers (`paste_repeat` has `no_mapping`; the text is escaped in the register).
+    let odd = "Z \x1b\x01\u{E200}\u{E3F0}\u{E3F1}\u{E3F2} foo \n\u{E300}";
+    let mut e = ed("a\n");
+    feed(&mut e, ":nnoremap Z dd\n:inoremap Z X\n:inoreabbrev foo bar\nqqA");
+    e.paste_text(odd);
+    feed(&mut e, "\x1bq");
+    assert_eq!(buf(&e), format!("a{odd}\n"));
+    feed(&mut e, "@q");
+    assert_eq!(buf(&e), format!("a{odd}{odd}\n"));
+    // An abbreviation is not expanded by the first char of a paste.
+    let mut e = ed("\n\n");
+    feed(&mut e, ":inoreabbrev foo bar\nqqifoo");
+    e.paste_text(" x");
+    feed(&mut e, "\x1bqj@q");
+    assert_eq!(buf(&e), "foo x\nfoo x\n");
+    // The mapping is there for what is typed.
+    feed(&mut e, "ggZ");
+    assert_eq!(buf(&e).matches('\n').count(), 2);
+    // The command line has no redo.
+    let mut e = ed("a\n");
+    e.paste_text("Z");
+    feed(&mut e, ":echo ");
+    e.paste_text("Y");
+    feed(&mut e, "\x1b.");
+    assert_eq!(buf(&e), "aZZ\n");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn a_paste_goes_in_as_it_is_in_every_mode() {
     let buf = |e: &Editor| e.buf.doc.text().to_string();
     // Insert: at the cursor, no 'autoindent', the cursor after it; one undo step.

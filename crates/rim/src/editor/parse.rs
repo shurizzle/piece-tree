@@ -295,6 +295,13 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
 const SPECIAL: [KeyCode; 9] =
     [KeyCode::Left, KeyCode::Right, KeyCode::Up, KeyCode::Down, KeyCode::Home, KeyCode::End, KeyCode::PageUp, KeyCode::PageDown, KeyCode::Delete];
 
+/// `K_PASTE_START` and `K_PASTE_END`: the keys that fence the text of a paste in a redo or a recording, as `paste_store` does.
+pub(super) const PASTE_START_KEY: u8 = 252;
+pub(super) const PASTE_END_KEY: u8 = 253;
+const PASTE_START_CHAR: char = '\u{E3F0}';
+const PASTE_END_CHAR: char = '\u{E3F1}';
+const PASTE_ESC_CHAR: char = '\u{E3F2}';
+
 /// The mouse wheel keys (`<ScrollWheelUp>`, `<S-ScrollWheelDown>`, `<C-ScrollWheelLeft>`...) are `F(WHEEL_KEY + n)` keys and the private-use
 /// chars from U+E300: `n % 4` is the direction (up, down, left, right), `n / 4` the modifier (none, Shift, Ctrl).
 pub(super) const WHEEL_KEY: u8 = 240;
@@ -370,19 +377,23 @@ pub(super) fn key_char(key: KeyEvent) -> Option<char> {
         KeyCode::Tab => '\t',
         KeyCode::Home if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_HOME_CHAR,
         KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_END_CHAR,
+        KeyCode::Function(PASTE_START_KEY) => PASTE_START_CHAR,
+        KeyCode::Function(PASTE_END_KEY) => PASTE_END_CHAR,
         KeyCode::Function(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char"),
         code => char::from_u32(0xE200 + SPECIAL.iter().position(|&k| k == code)? as u32).expect("private-use char"),
     })
 }
 
-/// Keys of register text (a macro, `:normal`): the inverse of `key_char`; `\n` is Enter too.
+/// Keys of register text (a macro, `:normal`): the inverse of `key_char`; `\n` is Enter too. The text between the paste markers is
+/// literal, each char one key, and `PASTE_ESC_CHAR` takes the next one as it is (`macro_text` writes it).
 pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
-    s.chars()
-        .filter_map(|c| Some(match c {
+    let one = |c: char| -> Option<KeyEvent> {
+        Some(match c {
             '\x1b' => KeyCode::Escape.into(),
             '\r' | '\n' => KeyCode::Enter.into(),
             '\x7f' => KeyCode::Backspace.into(),
             c if (0xE200..0xE200 + SPECIAL.len() as u32).contains(&(c as u32)) => SPECIAL[c as usize - 0xE200].into(),
+            PASTE_END_CHAR => KeyCode::Function(PASTE_END_KEY).into(),
             CTRL_HOME_CHAR => KeyEvent::new(KeyCode::Home, KeyModifiers::CONTROL),
             CTRL_END_CHAR => KeyEvent::new(KeyCode::End, KeyModifiers::CONTROL),
             c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => KeyCode::Function(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into(),
@@ -390,8 +401,61 @@ pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
                 Some(k) => return super::getchar::event_of(k),
                 None => char_key(c),
             },
-        }))
-        .collect()
+        })
+    };
+    let mut out = Vec::new();
+    let mut chars = s.chars();
+    while let Some(c) = chars.next() {
+        if c != PASTE_START_CHAR {
+            out.extend(one(c));
+            continue;
+        }
+        out.push(KeyCode::Function(PASTE_START_KEY).into());
+        let mut literal = false;
+        for c in chars.by_ref() {
+            if !literal && c == PASTE_ESC_CHAR {
+                literal = true;
+            } else if !literal && c == PASTE_END_CHAR {
+                break;
+            } else {
+                literal = false;
+                out.push(KeyCode::Char(c).into());
+            }
+        }
+        out.push(KeyCode::Function(PASTE_END_KEY).into());
+    }
+    out
+}
+
+/// The keys of a paste for a redo or a recording: the markers around one plain key per char.
+pub(super) fn paste_keys(text: &str) -> Vec<KeyEvent> {
+    let mut keys = vec![KeyCode::Function(PASTE_START_KEY).into()];
+    keys.extend(text.chars().map(|c| KeyEvent::from(KeyCode::Char(c))));
+    keys.push(KeyCode::Function(PASTE_END_KEY).into());
+    keys
+}
+
+/// What a recording stores in the register: `key_char` of each key, the text of a paste as it is, escaping the three chars that
+/// would end or start one.
+pub(super) fn macro_text(keys: Vec<KeyEvent>) -> String {
+    let mut out = String::new();
+    let mut in_paste = false;
+    for k in keys {
+        match k.code {
+            KeyCode::Function(PASTE_START_KEY) => in_paste = true,
+            KeyCode::Function(PASTE_END_KEY) => in_paste = false,
+            KeyCode::Char(c) if in_paste => {
+                if matches!(c, PASTE_START_CHAR | PASTE_END_CHAR | PASTE_ESC_CHAR) {
+                    out.push(PASTE_ESC_CHAR);
+                }
+                out.push(c);
+                continue;
+            }
+            _ => {}
+        }
+        out.extend(key_char(k));
+    }
+    out
 }
 
 /// Inverse of `normal_char`, for replaying stored commands.
