@@ -961,7 +961,7 @@ impl Editor {
             // Where the argument starts: what is in front of it is the command, rebuilt for the handler.
             let head_len = argpos + (argtxt.len() - arg_in.len());
             let after_bang = arg_in;
-            let usefilter = (long == "write" && after_bang.starts_with('!')) || (long == "read" && (forceit || after_bang.starts_with('!')));
+            let usefilter = long == "!" || (long == "write" && after_bang.starts_with('!')) || (long == "read" && (forceit || after_bang.starts_with('!')));
             // `++opt=val` first, then `+cmd` (`getargopt`, `getargcmd`).
             let mut ecmd: Option<String> = None;
             if !usefilter {

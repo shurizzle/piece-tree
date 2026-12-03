@@ -228,7 +228,7 @@ fn wide_chars_print_once_and_move_the_cursor_two_cells() {
 #[test]
 fn the_screen_is_entered_and_left_by_the_entry() {
     let (enter, leave) = Caps::builtin().enter_leave();
-    assert_eq!(enter, b"\x1b[?1049h\x1b[?1h\x1b=\x1b[?2004h");
+    assert_eq!(enter, b"\x1b[?1049h\x1b[?1h\x1b=\x1b[?2004h\x1b[?1004h");
     // The terminal's own shape, the cursor shown, the main screen.
-    assert_eq!(String::from_utf8(leave).unwrap(), "\x1b[?2004l\x1b[?12l\x1b[?25h\x1b[?1l\x1b>\x1b[?1049l");
+    assert_eq!(String::from_utf8(leave).unwrap(), "\x1b[?1004l\x1b[?2004l\x1b[?12l\x1b[?25h\x1b[?1l\x1b>\x1b[?1049l");
 }

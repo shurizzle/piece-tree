@@ -2996,7 +2996,7 @@ fn a_parse_out_of_time_is_resumed_by_the_next_frame() {
         e.buf.opts.filetype = "rust".into();
         e.frame(60, 8);
         if let Some(b) = budget {
-            e.parse_budget = b;
+            e.parse_budget = Some(b);
         }
         feed(&mut e, "ofn é() { 2 }\x1b");
         let first = colored(&e.frame(60, 8));
@@ -3008,7 +3008,7 @@ fn a_parse_out_of_time_is_resumed_by_the_next_frame() {
     assert!(first.iter().any(|r| r.contains('<')), "still colored: {first:?}");
     // An edit while it waits starts the parse again from the edited tree.
     feed(&mut slow, "ox\x1b");
-    slow.parse_budget = std::time::Duration::from_secs(60);
+    slow.parse_budget = None;
     let done = colored(&slow.frame(60, 8));
     assert!(!slow.parse_pending && slow.poll_timeout(None).is_none());
     let (mut fast, _) = run(None);
@@ -3016,7 +3016,7 @@ fn a_parse_out_of_time_is_resumed_by_the_next_frame() {
     assert_eq!(done, colored(&fast.frame(60, 8)));
     // Resumed without an edit in between.
     let (mut slow, _) = run(Some(std::time::Duration::ZERO));
-    slow.parse_budget = std::time::Duration::from_secs(60);
+    slow.parse_budget = None;
     let (mut fast, _) = run(None);
     assert_eq!(colored(&slow.frame(60, 8)), colored(&fast.frame(60, 8)));
     assert!(!slow.parse_pending);
@@ -7562,4 +7562,50 @@ fn the_cursor_shape_follows_replace_operator_pending_and_the_command_line_cursor
     assert_eq!(shape(&mut e), Some(6));
     press(&mut e, KeyCode::Insert);
     assert_eq!(shape(&mut e), Some(4));
+}
+
+/// `:!cmd` runs the command on a pipe and shows the command and what it wrote; `!` is the last command; `:stop`, `:suspend` and `Ctrl-Z`
+/// (Normal and Visual mode) ask the terminal side to stop the process.
+#[cfg_attr(miri, ignore = "runs a shell")]
+#[test]
+fn bang_runs_a_command_and_stop_asks_the_host_to_suspend() {
+    let mut e = ed("a\n");
+    feed(&mut e, ":!echo hi; echo err >&2\n");
+    assert_eq!(e.msg(), ":!echo hi; echo err >&2\nhi\nerr");
+    feed(&mut e, ":echo v:shell_error\n");
+    assert_eq!(e.msg(), "0");
+    feed(&mut e, ":!sh -c 'exit 3'\n");
+    assert_eq!(e.msg(), ":!sh -c 'exit 3'\n\nshell returned 3");
+    feed(&mut e, ":echo v:shell_error\n");
+    assert_eq!(e.msg(), "3");
+    // `!` is the previous command (`\\!` a plain `!`), also for `:!!`.
+    feed(&mut e, ":!echo x\n:!!\n");
+    assert_eq!(e.msg(), ":!echo x\nx");
+    feed(&mut e, ":!echo a\\!b\n");
+    assert_eq!(e.msg(), ":!echo a!b\na!b");
+    // The text is not touched, and a range (a filter) is not a command of rim.
+    assert_eq!(e.buf.doc.text().to_string(), "a\n");
+    feed(&mut e, ":1!cat\n");
+    assert_eq!(e.msg(), "Not an editor command: 1!cat");
+    // Suspend.
+    assert_eq!(e.take_host_request(), None);
+    for cmd in [":stop\n", ":st\n", ":sus\n", ":suspend!\n", "\x1a", "v\x1a"] {
+        feed(&mut e, cmd);
+        assert_eq!(e.take_host_request(), Some(HostRequest::Suspend), "{cmd:?}");
+        assert!(matches!(e.mode, Mode::Normal), "{cmd:?}");
+    }
+    // Insert and Replace mode type it as a character (checked against `nvim --headless`); no suspend.
+    feed(&mut e, "i\x1a\x1b");
+    assert_eq!((e.take_host_request(), e.buf.doc.text().to_string()), (None, "\x1aa\n".to_string()));
+    feed(&mut e, "lR\x1a\x1b");
+    assert_eq!((e.take_host_request(), e.buf.doc.text().to_string()), (None, "\x1a\x1a\n".to_string()));
+    feed(&mut e, "\x1b:\x1a");
+    assert_eq!(e.take_host_request(), None);
+    // `:stopinsert` and `:startinsert` are still themselves.
+    feed(&mut e, "\x1b:stopinsert\n");
+    assert_eq!(e.take_host_request(), None);
+    // A terminal window that gets and loses the focus changes nothing (no autocommands).
+    e.focus(true);
+    e.focus(false);
+    assert_eq!(e.take_host_request(), None);
 }

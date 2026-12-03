@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks `rim`'s terminal side in a real pty (what the unit tests cannot reach): mouse reporting
 on at start, `:set mouse=` turning it off and on, its suspension while the clipboard is read, a
-clipboard answer with mouse reports before it, and the reset at exit.
+clipboard answer with mouse reports before it, `:!cmd`, `Ctrl-Z` (stop, continue, set up again) and the reset at exit.
 
     cargo build -p rim && python3 -I tools/pty_check.py target/debug/rim [file]
 """
@@ -127,8 +127,79 @@ check("a directory says it is one", b"is a directory" in pump(0.6))
 # A control char is drawn as `^A`, as Neovim does.
 send(b":call setline(1, \"a\\x01b\")\r")
 check("a control char is drawn as ^A", b"a^Ab" in pump(0.6))
+# `:!cmd` shows what the command wrote; a focus report is taken (and does nothing).
+send(b"\x1b[I\x1b[O:!echo PTYBANG\r")
+check("`:!cmd` shows its output", b"PTYBANG" in pump(0.8))
+send(b"\r")
+pump(0.3)
 # `:q!` refuses while a hidden buffer has changes (`E162`), as Neovim does: `:qa!` leaves.
 send(b":qa!\r")
 check("reporting off at exit", off in pump(0.5))
+
+
+def suspend_check():
+    """`Ctrl-Z`: rim gives the terminal back, stops as a job, and sets it up again when it continues. A process group the kernel calls
+    orphaned never stops (as in Neovim), so rim runs in a group of its own, the foreground one of the pty, under a session leader."""
+    pid2, fd2 = pty.fork()
+    if pid2 == 0:
+        os.environ["XDG_CONFIG_HOME"] = "/nonexistent"
+        os.environ["HOME"] = home
+        kid = os.fork()
+        if kid == 0:
+            os.setpgid(0, 0)
+            os.execv(exe, [exe, path])
+        os.setpgid(kid, kid)
+        signal_ign = __import__("signal")
+        signal_ign.signal(signal_ign.SIGTTOU, signal_ign.SIG_IGN)
+        os.tcsetpgrp(0, kid)
+        _, status = os.waitpid(kid, os.WUNTRACED)
+        while os.WIFSTOPPED(status):
+            # Stay alive as the shell would, and continue it when the parent writes a byte.
+            os.read(0, 1) if False else time.sleep(0.2)
+            _, status = os.waitpid(kid, os.WUNTRACED | os.WCONTINUED)
+        os._exit(0)
+    fcntl.ioctl(fd2, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
+
+    def pump2(t):
+        out, end = b"", time.time() + t
+        while time.time() < end:
+            if select.select([fd2], [], [], 0.05)[0]:
+                try:
+                    out += os.read(fd2, 65536)
+                except OSError:
+                    break
+        return out
+
+    got = b""
+    for _ in range(8):
+        got += pump2(0.5)
+        if b"\x1b[?1002h" in got:
+            break
+    os.write(fd2, b"\x1a")
+    out = pump2(1.0)
+    check("Ctrl-Z gives the terminal back", b"\x1b[?1049l" in out and b"\x1b[?1004l" in out)
+    # rim is the child of the pty's session leader: stopped when its state starts with `T`.
+    def rim_proc():
+        for line in os.popen("ps -ax -o pid=,ppid=,stat=").read().splitlines():
+            f = line.split()
+            if len(f) == 3 and int(f[1]) == pid2:
+                return int(f[0]), f[2]
+        return None, ""
+
+    time.sleep(0.3)
+    kid, state = rim_proc()
+    check("Ctrl-Z stops rim as a job", state.startswith("T"))
+    if state.startswith("T"):
+        os.kill(kid, __import__("signal").SIGCONT)
+        out = pump2(1.0)
+        check("it sets the terminal up again when it continues", b"\x1b[?1049h" in out and b"\x1b[?1004h" in out)
+        os.write(fd2, b":echo 'AFTERCONT'\r")
+        # The pty echoes what is typed while rim is stopped, so an answer is not told from it by the text alone: the echo has the quote marks.
+        check("and keeps working", b"AFTERCONT" in pump2(0.8).replace(b"'AFTERCONT'", b""))
+    os.write(fd2, b":qa!\r")
+    pump2(0.5)
+
+
+suspend_check()
 shutil.rmtree(home, ignore_errors=True)
 sys.exit(1 if failures else 0)

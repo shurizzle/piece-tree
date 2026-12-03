@@ -161,7 +161,7 @@ pub(super) fn parse(cmd: &str) -> Result<ExCmd<'_>, String> {
     } else if s.starts_with(|c: char| c.is_ascii_alphabetic()) {
         s.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(s.len())
     } else {
-        usize::from(s.starts_with(['&', '<', '>', '=', '#', '~']))
+        usize::from(s.starts_with(['&', '<', '>', '=', '#', '~', '!']))
     };
     // `:dl` and `:delp` are `:delete`; docmd has read the flag already.
     let n = n - usize::from(script::delete_flag(&s[..n]).is_some());
@@ -1051,6 +1051,11 @@ impl Editor {
             _ if abbr(n, "g", "global") => self.global(r, bang, a),
             _ if abbr(n, "v", "vglobal") => self.global(r, true, a),
             _ if abbr(n, "r", "read") => self.read(r, bang, a),
+            "!" if r.is_none() => self.bang(c.arg),
+            _ if abbr(n, "st", "stop") || abbr(n, "sus", "suspend") => {
+                self.host_request = Some(super::HostRequest::Suspend);
+                Ok(())
+            }
             _ if abbr(n, "sav", "saveas") => self.save_as(bang, a),
             _ if abbr(n, "ret", "retab") => self.retab(r, bang, a),
             "stats" => {
@@ -2302,6 +2307,12 @@ impl Editor {
     /// `do_bang` for `:r !cmd`: a `!` in the command is the previous one (`\\!` is a `!`), which is kept for the next. Then `do_filter`: the
     /// lines the command writes (with its standard error) go below line `after`, the cursor to the last of them.
     fn read_command(&mut self, after: usize, arg: &str) -> Result<(), String> {
+        let cmd = self.bang_command(arg)?;
+        self.run_read_command(cmd, after)
+    }
+
+    /// The first half of `do_bang`: a `!` in the command is the previous one (`\\!` is a `!`).
+    fn bang_command(&mut self, arg: &str) -> Result<String, String> {
         let mut new: Vec<u8> = Vec::new();
         let mut trail: Vec<u8> = arg.trim_start_matches([' ', '\t']).bytes().collect();
         let mut ins_prev = false;
@@ -2333,7 +2344,36 @@ impl Editor {
                 None => break,
             }
         }
-        self.run_read_command(String::from_utf8_lossy(&new).into_owned(), after)
+        Ok(String::from_utf8_lossy(&new).into_owned())
+    }
+
+    /// `:!cmd` (`do_bang` without a range): runs the command in `'shell'` on a pipe, not a terminal, and shows what it wrote (standard
+    /// output and error) under the command, then `shell returned N` if it failed.
+    fn bang(&mut self, arg: &str) -> Result<(), String> {
+        let cmd = self.bang_command(arg)?;
+        if cmd.is_empty() {
+            return Ok(());
+        }
+        self.prevcmd = Some(cmd.clone());
+        let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
+        if argv.is_empty() {
+            argv.push("sh".into());
+        }
+        argv.extend(["-c".into(), cmd.clone()]);
+        let (status, out) = super::script::run_command(&argv, None);
+        self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
+        let mut text = format!(":!{cmd}\n");
+        if let Some(o) = out {
+            text.push_str(&String::from_utf8_lossy(&o));
+        }
+        text.push('\n');
+        if status != 0 && self.scripts.msg_silent == 0 && self.scripts.emsg_silent == 0 {
+            text.push_str(&format!("shell returned {status}"));
+        }
+        if self.scripts.msg_silent == 0 {
+            self.info(text.trim_end_matches('\n'));
+        }
+        Ok(())
     }
 
     fn run_read_command(&mut self, cmd: String, after: usize) -> Result<(), String> {

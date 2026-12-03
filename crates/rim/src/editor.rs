@@ -137,6 +137,13 @@ pub enum VKind {
     Block,
 }
 
+/// What only the terminal side can do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostRequest {
+    /// Stop the process as the shell's job control does and draw again when it continues.
+    Suspend,
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Mode {
     Normal,
@@ -541,6 +548,8 @@ pub struct Editor {
     noh_done: bool,
     /// `prevcmd`: the last shell command of `:r !cmd`, which a `!` in the next one stands for.
     prevcmd: Option<String>,
+    /// Something only the terminal side can do, asked by a command (`take_host_request`).
+    host_request: Option<HostRequest>,
     /// `:highlight` groups, for every buffer.
     hl_groups: highlight::Highlights,
     /// `:set background` was used: the colors of `Normal` do not change it (`option_was_set`).
@@ -678,7 +687,7 @@ pub struct Editor {
     /// A frame gave up its parse for lack of time (`syntax_lines`): the loop draws again at once, which resumes it.
     parse_pending: bool,
     /// What a frame may spend on an incremental parse (`syntax::PARSE_BUDGET`; tests set it).
-    parse_budget: std::time::Duration,
+    parse_budget: Option<std::time::Duration>,
     /// The global values of the options, which a new buffer starts from (`:set` and `:let &` change them with the buffer's
     /// own; a modeline only the buffer's, but for the options of global scope).
     global_opts: Options,
@@ -813,6 +822,7 @@ impl Editor {
             hl: false,
             noh_done: false,
             prevcmd: None,
+            host_request: None,
             hl_groups: highlight::Highlights::default(),
             bg_was_set: false,
             opt_last_set: Default::default(),
@@ -885,7 +895,8 @@ impl Editor {
             syntax_on: true,
             defer_parse: false,
             parse_pending: false,
-            parse_budget: syntax::PARSE_BUDGET,
+            // The tests run in a debug build where a parse can take longer than a frame: a budget would make their frames depend on the clock.
+            parse_budget: if cfg!(test) { None } else { Some(syntax::PARSE_BUDGET) },
             langs: HashMap::new(),
         };
         // The mappings Neovim starts with that are not Lua (`:help default-mappings`).
@@ -1588,6 +1599,11 @@ impl Editor {
         vars.insert("count1".into(), script::Value::Int(n.max(1)));
     }
 
+    /// What a command asked of the terminal side (`:stop`, `Ctrl-Z`), once.
+    pub fn take_host_request(&mut self) -> Option<HostRequest> {
+        self.host_request.take()
+    }
+
     /// Whether a command asked to quit.
     pub fn quitting(&self) -> bool {
         self.quit
@@ -2254,6 +2270,13 @@ impl Editor {
                 self.hl = false;
                 self.noh_done = true;
                 self.redraw_cmd();
+            }
+            // `nv_suspend`: Visual mode ends first.
+            '\x1a' => {
+                if matches!(self.mode, Mode::Visual(_)) {
+                    self.end_visual_mode();
+                }
+                self.host_request = Some(HostRequest::Suspend);
             }
             '\x17' => self.window_cmd(arg(), count),
             '\x1e' if !self.cmdwin_refuses() => self.alternate_buffer(count.unwrap_or(0)),
@@ -3291,6 +3314,12 @@ impl Editor {
             self.mode = Mode::Normal;
             return self.finish();
         }
+        // `nv_suspend`: Visual mode ends, then the process stops (the same key in Normal mode is in `normal_key`).
+        if self.pending.is_empty() && normal_char(key) == Some('\x1a') {
+            self.end_visual_mode();
+            self.host_request = Some(HostRequest::Suspend);
+            return self.finish();
+        }
         // `r<CR>` in Visual block mode splits the lines.
         let enter_after_r = key.code == KeyCode::Enter && kind == VKind::Block && self.pending.ends_with('r');
         let Some(c) = normal_char(key).or(enter_after_r.then_some('\r')) else { return };
@@ -3822,6 +3851,12 @@ impl Editor {
                 self.insert_repeat = (1, false);
                 self.insert_one = Some((self.win.line, self.win.col));
                 self.mode = Mode::Normal;
+            }
+            // `Ctrl+Z` is not an Insert mode key in Neovim: it is typed as the character it is.
+            KeyCode::Char('z') if ctrl => {
+                let off = self.offset();
+                self.insert_typed("\x1a");
+                self.set_dot(off);
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
                 // A run of typed chars is one change for Neovim (`'.` is where it began); Replace mode changes one by one.

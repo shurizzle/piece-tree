@@ -362,6 +362,11 @@ impl Editor {
         self.noh_done = false;
     }
 
+    /// The terminal window got or lost the focus (`FocusGained`, `FocusLost`): the autocommands of the event run, which are none.
+    pub fn focus(&mut self, gained: bool) {
+        let _ = self.doautocmd_cmd(if gained { "FocusGained" } else { "FocusLost" });
+    }
+
     /// `:doautocmd` and `:doautoall` (`do_doautocmd`, `check_nomodeline`, `arg_event_skip`, `arg_augroup_get`).
     // shortcut: rim has no autocommands and no augroups, so no event runs and a group name is an unknown event, when autocommands exist
     pub(super) fn doautocmd_cmd(&mut self, arg: &str) -> Res<()> {

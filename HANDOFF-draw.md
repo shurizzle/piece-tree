@@ -41,10 +41,10 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 Nothing here is blocking; the rendering engine is at the point where more work gives little. In order of value:
 
 1. **Small gaps in what was added**:
-   - focus reporting (`?1004h`): rim has no autocommands, so it would run nothing; left (in `limitations.md`);
+   - focus reporting is on (`?1004h`, `InEvent::Focus`, `Editor::focus`) but runs nothing: rim has no autocommands;
    - `'guicursor'`: `ve`, `sm`, `t` are not read (no `'selection'`, showmatch flash or terminal buffers), nor percentages, highlight groups and blink timings (blinking is on when `blinkon` is not 0);
    - no streamed paste phases (Replace mode paste now splices lines as `vim.paste`; `:let &t_Co`/`&term` do nothing in headless Neovim too, so rim is the same);
-   - suspend or an interactive `:!` do not exist; when they do they must call `invalidate_screen()` and re-enter with `Caps::enter_leave`.
+   - `Ctrl-Z`/`:stop`/`:suspend` and `:!cmd` (on a pipe, as Neovim) exist (2026-12-03, `TerminalGuard::suspend`, `Editor::take_host_request`, `tools/pty_check.py`); `:{range}!cmd` (a filter, `do_filter`) does not. Not tried by hand in a real terminal, tmux or screen.
 2. **Costs seen and left**: `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs), `fill` in `draw` (~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). A gutter that scrolls apart from the text with `'relativenumber'` was asked for once; Neovim writes the digits that changed instead, and rim copies the text cells of such rows (`Same::Text`).
 
 ## Not worth it (measured or checked)

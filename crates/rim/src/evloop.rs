@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 use calloop::generic::Generic;
 use calloop::{EventLoop, Interest, LoopHandle, Mode, PostAction, channel};
 
-use crate::editor::{Editor, KeyReader, Sleeper};
+use crate::editor::{Editor, HostRequest, KeyReader, Sleeper};
 use crate::input::{InEvent, Input};
 use crate::{IDLE, MAX_DEFER, set_mouse, tty};
 
@@ -249,10 +249,15 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
             editor.paste_text(&text);
             true
         }
+        InEvent::Focus(gained) => {
+            editor.focus(gained);
+            true
+        }
     }
 }
 
-pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool) -> io::Result<()> {
+/// `suspend` gives the terminal back, stops the process and sets the terminal up again when it continues.
+pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspend: &dyn Fn() -> io::Result<()>) -> io::Result<()> {
     let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
     let handle = el.borrow().handle();
     let tty = add_tty(&handle)?;
@@ -301,6 +306,11 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool) -> io
             idle = false;
             if !handle_event(&mut editor, ev) {
                 return Ok(());
+            }
+            if let Some(HostRequest::Suspend) = editor.take_host_request() {
+                // What was drawn is on the screen; the editor's own state is not touched while the process is stopped.
+                suspend()?;
+                editor.resumed();
             }
             // `:set mouse=` turns the terminal's mouse reporting on or off.
             set_mouse(&mut mouse_on, editor.mouse_enabled())?;

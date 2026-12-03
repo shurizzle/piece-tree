@@ -17,6 +17,8 @@ pub enum InEvent {
     Key(KeyEvent),
     Mouse(MouseEvent),
     Paste(String),
+    /// The terminal window got (true) or lost the focus (`?1004h`).
+    Focus(bool),
 }
 
 /// The parser, and what it has made that nobody has taken yet.
@@ -87,7 +89,9 @@ impl Input {
                     Some(InEvent::Mouse(m))
                 }
                 termina::Event::Paste(s) => Some(InEvent::Paste(s)),
-                // The replies of the terminal that the editor asks for are read by `main::query_terminal`, not here; focus is not used.
+                termina::Event::FocusIn => Some(InEvent::Focus(true)),
+                termina::Event::FocusOut => Some(InEvent::Focus(false)),
+                // The replies of the terminal that the editor asks for are read by `main::query_terminal`, not here.
                 _ => None,
             };
             self.out.extend(ev);
@@ -188,8 +192,9 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe logic")]
     #[test]
     fn what_the_editor_does_not_take_is_dropped() {
-        // Focus, the answer to a request of the mode `2026`, and a key release.
-        assert_eq!(events(&[b"\x1b[I", b"\x1b[?2026;2$y"], false), []);
+        // The answer to a request of the mode `2026`.
+        assert_eq!(events(&[b"\x1b[?2026;2$y"], false), []);
+        assert_eq!(events(&[b"\x1b[I", b"\x1b[O"], false), [InEvent::Focus(true), InEvent::Focus(false)]);
     }
 
     #[cfg_attr(miri, ignore = "safe logic")]

@@ -1235,6 +1235,11 @@ impl Editor {
         draw(&f, &mut self.shown, out)
     }
 
+    /// The process was stopped and continued: the terminal was used by something else, so the next frame is written whole.
+    pub fn resumed(&mut self) {
+        self.invalidate_screen();
+    }
+
     /// The terminal shows something else than what was drawn (`:redraw`): the next frame is written whole.
     pub(super) fn invalidate_screen(&mut self) {
         self.shown.reset((0, 0));

@@ -238,8 +238,9 @@ impl Caps {
         let (mut enter, mut leave) = (Vec::new(), Vec::new());
         self.format(Cap::EnterCaMode, &[], &mut enter);
         self.format(Cap::KeypadXmit, &[], &mut enter);
-        enter.extend_from_slice(b"\x1b[?2004h");
-        leave.extend_from_slice(b"\x1b[?2004l");
+        // Bracketed paste and focus reporting (`enable_bracketed_paste`, `enable_focus_reporting`), left in the reverse order.
+        enter.extend_from_slice(b"\x1b[?2004h\x1b[?1004h");
+        leave.extend_from_slice(b"\x1b[?1004l\x1b[?2004l");
         self.format(Cap::CursorNormal, &[], &mut leave);
         self.format(Cap::ResetCursorStyle, &[], &mut leave);
         self.format(Cap::KeypadLocal, &[], &mut leave);

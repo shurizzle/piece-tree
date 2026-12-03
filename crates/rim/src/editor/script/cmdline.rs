@@ -400,6 +400,9 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("s", "substitute", RANGE | EXTRA | WHOLEFOLD),
     c("&", "&", RANGE | EXTRA | WHOLEFOLD),
     c("&&", "&&", RANGE | EXTRA | WHOLEFOLD),
+    c("!", "!", RANGE | BANG | XFILE | EXTRA | WHOLEFOLD),
+    c("st", "stop", TRLBAR | BANG),
+    c("sus", "suspend", TRLBAR | BANG),
     c("~", "~", RANGE | EXTRA | WHOLEFOLD),
 ];
 

@@ -26,6 +26,7 @@ fn tty() -> io::Result<BorrowedFd<'static>> {
 /// The terminal is in raw mode (`cfmakeraw`: no echo, no line editing, no signals from keys, every byte as it is) while this lives.
 pub struct RawMode {
     saved: Termios,
+    raw: Termios,
 }
 
 impl RawMode {
@@ -38,7 +39,18 @@ impl RawMode {
         let mut raw = saved.clone();
         raw.make_raw();
         termios::tcsetattr(fd, OptionalActions::Now, &raw)?;
-        Ok(Self { saved })
+        Ok(Self { saved, raw })
+    }
+
+    /// The terminal as it was before, while the process is stopped or runs something that owns it.
+    pub fn suspend(&self) -> io::Result<()> {
+        self.leave_on(tty()?)
+    }
+
+    /// Raw mode again after `suspend`.
+    pub fn resume(&self) -> io::Result<()> {
+        termios::tcsetattr(tty()?, OptionalActions::Now, &self.raw)?;
+        Ok(())
     }
 
     fn leave_on(&self, fd: BorrowedFd<'_>) -> io::Result<()> {

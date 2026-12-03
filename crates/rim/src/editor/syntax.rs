@@ -608,7 +608,7 @@ impl Editor {
         self.ensure_syntax();
         if let Some(mut s) = self.buf.syntax.take() {
             let budget = self.parse_budget;
-            let done = s.sync_within(&self.buf.doc.text().clone(), &mut |n| self.lang(n), Some(budget));
+            let done = s.sync_within(&self.buf.doc.text().clone(), &mut |n| self.lang(n), budget);
             self.buf.syntax = Some(s);
             if !done {
                 // Out of time: draw from the edited tree and come back for the rest of the parse when nothing else waits (`poll_timeout`).

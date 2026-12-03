@@ -78,14 +78,14 @@ fn run() -> io::Result<()> {
     editor.finish_start();
     editor.set_clipboard_reader(read_clipboard);
     let caps = editor::Caps::load(&editor::TermEnv::from_process());
-    let _guard = TerminalGuard::enter(&caps)?;
+    let guard = TerminalGuard::enter(&caps)?;
     editor.set_terminal(caps);
     let (margins, sync) = probe_modes();
     editor.set_terminal_modes(margins, sync);
     let out = BufWriter::new(io::stdout());
     let mut mouse_on = false;
     set_mouse(&mut mouse_on, editor.mouse_enabled())?;
-    evloop::run(editor, out, mouse_on)
+    evloop::run(editor, out, mouse_on, &|| guard.suspend())
 }
 
 /// Mouse reporting by button events with SGR coordinates, as `tui_mouse_on` and `tui_mouse_off` of Neovim set them.
@@ -201,7 +201,8 @@ impl Drop for Restore {
 
 /// Restores the terminal on drop, including on panic.
 struct TerminalGuard {
-    /// What the terminal is given back with (`terminfo_stop`).
+    /// What the terminal is set up with (`terminfo_start`), and what it is given back with (`terminfo_stop`).
+    enter: Vec<u8>,
     leave: Vec<u8>,
     /// Given back last, when the guard is dropped (fields drop after `Drop::drop`).
     _raw: term::RawMode,
@@ -211,11 +212,34 @@ impl TerminalGuard {
     fn enter(caps: &editor::Caps) -> io::Result<Self> {
         let raw = term::RawMode::enter()?;
         let (enter, leave) = caps.enter_leave();
-        let guard = Self { leave, _raw: raw };
+        let guard = Self { enter: enter.clone(), leave, _raw: raw };
         let mut out = io::stdout();
         out.write_all(&enter)?;
         out.flush()?;
         Ok(guard)
+    }
+}
+
+impl TerminalGuard {
+    /// `:stop`, `Ctrl-Z` (`tui_suspend`): the terminal is given back, the process stops as a shell job (`SIGTSTP` to its group, as `kill(0, ..)`
+    /// in Neovim) and, when it continues, the terminal is set up again (the mouse as it was).
+    fn suspend(&self) -> io::Result<()> {
+        let mouse = MOUSE_ON.load(std::sync::atomic::Ordering::Relaxed);
+        if mouse {
+            mouse_out(false)?;
+        }
+        let mut out = io::stdout();
+        out.write_all(&self.leave)?;
+        out.flush()?;
+        self._raw.suspend()?;
+        let stopped = rustix::process::kill_current_process_group(rustix::process::Signal::TSTP);
+        self._raw.resume()?;
+        out.write_all(&self.enter)?;
+        out.flush()?;
+        if mouse {
+            mouse_out(true)?;
+        }
+        stopped.map_err(io::Error::from)
     }
 }
 

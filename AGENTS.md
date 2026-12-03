@@ -21,7 +21,7 @@ cargo bench -p piece-tree                      # benchmarks, min of 7 runs
 cargo build --release -p piece-tree --example profile && samply record target/release/examples/profile typing   # profile
 cargo run -p rim -- [file | -]...
 cargo build --release -p rim --no-default-features --features lang-rust,lang-markdown   # only those built-in grammars (tests need the default features)
-python3 -I tools/pty_check.py target/debug/rim      # terminal side in a real pty: mouse reporting, clipboard read
+python3 -I tools/pty_check.py target/debug/rim      # terminal side in a real pty: mouse reporting, clipboard read, `:!`, Ctrl-Z stop and continue
 python3 -I tools/feel_check.py target/release/rim [other/rim]   # latency of a flood of keys, a paste, `:%s` with resizes: this build against another
 python3 -I tools/input_check.py target/debug/rim    # input in a real pty: lone ESC, Alt, paste, resize, `rim -`, mapping timeout; also with RIM_INPUT_THREAD=1
 python3 -I tools/digraphs.py <neovim>/src/nvim/digraph.c > crates/rim/src/editor/digraphs/table.rs   # regenerate the digraph table
