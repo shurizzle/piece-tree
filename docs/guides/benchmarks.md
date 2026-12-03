@@ -1211,3 +1211,9 @@ Four allocations or repeated walks seen in the profile of an edit frame, each ~3
 - A closed-fold check and `fold_info` of the same line were two descents of the fold tree in `window_rows`; `fold_and_info` does both in one (`FoldState::has_folding` already returned both).
 
 Left: `rel_lnum` with folds (O(distance to the cursor), as `get_cursor_rel_lnum`) and the scan of all signs of a buffer per row (no index; a buffer with many signs would need one).
+
+## Chunks of the injected layers are kept
+
+`Syntax::highlight` ran `local_chunks` with an empty `ChunkCache` for each layer at each call, so every scroll and every frame after an edit queried the locals of all the layers again. They are kept now by grammar (`Syntax::layer_chunks`, same key as the main tree's: kind, length, xxh3 of the text), cleared past 4096 chunks of a grammar. Test: `injections_highlight_fenced_code_and_inline_text` (a second highlight adds no chunk). Measured (release, 200 Markdown sections each with a Rust fence, `highlight` of 3 KB windows at 200 places, the cache kept against emptied before each call, two rounds each): 645-662 µs against 844-861 µs a call, ~23% less. A Rust file has no layers: nothing changes for it.
+
+**Not done, and why:** a parse budget (`Parser::set_timeout_micros`): a parse that times out returns no tree, the editor would have to keep the old one as stale and resume later, and no input seen takes long enough to need it (the parse of 500 KB of Rust after an edit is ~500 µs). Colors per cluster instead of per byte (`captured` allocates `range.len()` styles): not in a profile above noise.

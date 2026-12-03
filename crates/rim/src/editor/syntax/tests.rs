@@ -311,6 +311,11 @@ fn injections_highlight_fenced_code_and_inline_text() {
     let at = |pat: &str| src.find(pat).unwrap();
     assert_eq!(h[at("fn a")], Some(176), "keyword of the injected Rust");
     assert_eq!(h[at("a()")], Some(75), "its function name");
+    // The chunks of the injected layers are kept by grammar, so a second call (a scroll) queries nothing again.
+    let kept = s.layer_chunks.borrow().get("rust").map(|c| c.len());
+    assert!(kept.is_some_and(|n| n > 0), "{kept:?}");
+    let _ = fgs(&s, &t, 0..src.len(), Background::Dark);
+    assert_eq!(s.layer_chunks.borrow().get("rust").map(|c| c.len()), kept);
     assert_eq!((h[at("Title")], h[at("emph")], h[at("code`")]), (Some(75), Some(176), Some(114)), "heading, emphasis and code span from the inline layer");
     // Editing the code reparses the layer.
     let mut doc = Document::new(src);

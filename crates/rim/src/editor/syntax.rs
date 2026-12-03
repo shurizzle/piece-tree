@@ -118,6 +118,8 @@ pub(super) struct Syntax {
     defs: RefCell<(usize, u64, Env, DefColors)>,
     /// Locals of the top-level nodes of the main tree already queried.
     chunks: RefCell<ChunkCache>,
+    /// The same for the injected layers, by grammar: a layer is made again after an edit, its chunks are keyed by their text and stay.
+    layer_chunks: RefCell<HashMap<String, ChunkCache>>,
     /// The colors last asked for per line, while nothing they depend on changes (most frames only move the cursor).
     frame: RefCell<Option<LineColors>>,
     /// The cache of the fold levels (`folds.rs`), once a window asks for them.
@@ -150,6 +152,8 @@ struct LineColors {
 }
 
 /// Lines whose styles are kept before the cache starts again.
+/// Chunks kept for the layers of one grammar.
+const MAX_LAYER_CHUNKS: usize = 4096;
 const MAX_LINES: usize = 4096;
 
 impl Syntax {
@@ -157,7 +161,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), layer_chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`. This is the edit the text diff gives, the one that
@@ -378,7 +382,14 @@ impl Syntax {
                 continue;
             }
             let at = r.start - range.start;
-            let refs = resolve(&local_chunks(&l.lang, &l.tree, text, &mut ChunkCache::new(), CHUNK_MAX, r.end), &r);
+            let mut caches = self.layer_chunks.borrow_mut();
+            let cache = caches.entry(l.lang.name.clone()).or_default();
+            // shortcut: no pruning of stale entries, the whole cache goes past a size, when layers of a huge file need a finer one
+            if cache.len() > MAX_LAYER_CHUNKS {
+                cache.clear();
+            }
+            let refs = resolve(&local_chunks(&l.lang, &l.tree, text, cache, CHUNK_MAX, r.end), &r);
+            drop(caches);
             for (k, c) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()).into_iter().enumerate() {
                 out[at + k] = c.or(out[at + k]);
             }
