@@ -25,6 +25,7 @@ pub(super) fn lang(name: &str) -> Option<Result<Lang, String>> {
             "lua" => include_str!("queries/textobjects/lua.scm").into(),
             "css" => include_str!("queries/textobjects/css.scm").into(),
             "bash" => include_str!("queries/textobjects/bash.scm").into(),
+            "vim" => include_str!("queries/textobjects/vim.scm").into(),
             _ => String::new(),
         }
     };

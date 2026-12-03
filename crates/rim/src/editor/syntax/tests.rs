@@ -801,6 +801,20 @@ fn text_objects_per_grammar() {
             ],
         ),
         (
+            "vim",
+            "function! F(a, b = 1) abort\n  return a\nendfunction\nfunction E()\nendfunction\nlet L = {x, y -> x + y}\n",
+            &[
+                ("function", true, "return a", Some("function! F(a, b = 1) abort\n  return a\nendfunction")),
+                ("function", false, "return a", Some("return a\n")),
+                ("function", true, "E()", Some("function E()\nendfunction")),
+                ("function", false, "E()", None),
+                ("function", true, "x + y", Some("{x, y -> x + y}")),
+                ("function", false, "x + y", None),
+                ("parameter", true, "a,", Some("a, ")),
+                ("parameter", true, "b = 1", Some(", b = 1")),
+            ],
+        ),
+        (
             "css",
             "a { color: red }\n@media print { b { margin: 0 } }\n@supports (display: grid) { c { x: y } }\n@font-face { src: url(x) }\n@keyframes k { from { a: b } to { a: c } }\n",
             &[
