@@ -107,10 +107,10 @@ Jumps (`G gg % n N * # H M L`, marks, `/`, `:<n>`) save the cursor as the `'` ma
 | `c` | delete, then Insert (`cc` keeps the first line's indent) |
 | `y` | yank into the register |
 | `>` `<` | move the indent by `shiftwidth` columns (0: `tabstop`, or the stops of `vartabstop`); a tab in the indent goes to the next stop; the indent is written again as spaces (`expandtab`) or tabs then spaces; always linewise; empty lines are not indented |
-| `gu` `gU` `g~` | lowercase / uppercase / toggle case |
+| `gu` `gU` `g~` `g?` | lowercase / uppercase / toggle case / rot13 (ASCII letters) |
 | `!` | filter lines through a command (`op_colon`, `do_bang`): opens the command line with `.!`, `.,.+N!` or `.,$!` (`'<,'>!` in Visual, block too); `!!` is `count` lines. The command goes in the redo buffer (`bangredo`, `%` and `#` escaped), so `.` repeats the filter on the lines from the cursor; an aborted line leaves the flag set, as in Neovim. `:{range}!cmd` does the work. Test `bang_operator_opens_the_command_line_with_the_range_and_dot_repeats_the_filter` |
 
-Doubled (`dd`, `cc`, `yy`, `>>`, `<<`, `!!`, `guu`/`gugu`, `gUU`/`gUgU`, `g~~`/`g~g~`) acts on `count` lines. Vim special cases: `cw` on a non-blank acts like `ce`; with an operator, `w` stops at the end of the line of the last word moved over (`dw` on a line's last word does not join lines).
+Doubled (`dd`, `cc`, `yy`, `>>`, `<<`, `!!`, `guu`/`gugu`, `gUU`/`gUgU`, `g~~`/`g~g~`, `g??`/`g?g?`) acts on `count` lines. Vim special cases: `cw` on a non-blank acts like `ce`; with an operator, `w` stops at the end of the line of the last word moved over (`dw` on a line's last word does not join lines).
 
 | Command | Action |
 |---|---|
@@ -464,7 +464,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `mousescroll` | | `ver:3,hor:6` | lines and columns the wheel scrolls |
 | `buftype` | `bt` | `` | `nofile`: never modified, not written (per buffer) |
 | `cmdwinheight` | `cwh` | 7 | rows of the command-line window (1–1000); global |
-| `filetype` | `ft` | by name | kind of file, buffer-local; set when a buffer opens from its name (`editor/filetype.rs`: extension or names like `Makefile`; empty when unknown), `:set ft=name` overrides (any value) |
+| `filetype` | `ft` | by name | kind of file, buffer-local; set when a buffer opens from its name (`editor/filetype.rs`: extension or names like `Makefile`, then the `#!` line; empty when unknown), `:set ft=name` overrides (any value) |
 | `verbosefile` | `vfile` | empty | messages are appended to this file instead of the screen (`E484`/`E474` when it cannot be opened) |
 | `verbose` | `vbs` | 0 | with `:verbose` (`:[count]verbose cmd` sets it for one command): `:hi` and `:set` say `Last set from FILE line N` for what a script set |
 | `runtimepath` | `rtp` | empty | directories (comma list) where `:colorscheme` looks for `colors/{name}.vim` before rim's runtime directory |

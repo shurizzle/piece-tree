@@ -80,7 +80,7 @@ pub use screen::parse_mode_reply;
 pub use tui::caps::{Caps, Env as TermEnv};
 use options::Options;
 use wordclass::class;
-use parse::{Cmd, MAX_COUNT, OP_FOLD, OP_LOWER, OP_TOGGLE, OP_UPPER, Parse, VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg};
+use parse::{Cmd, MAX_COUNT, OP_FOLD, OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER, Parse, VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg};
 use registers::{Reg, RegKind, Registers};
 use search::Search;
 use buffers::Buffer;
@@ -199,11 +199,23 @@ fn toggle_case(s: &str) -> String {
         .collect()
 }
 
+/// `g?`: ASCII letters only, as the `ROT13` macro of Neovim.
+fn rot13(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            'a'..='z' => (((c as u8 - b'a') + 13) % 26 + b'a') as char,
+            'A'..='Z' => (((c as u8 - b'A') + 13) % 26 + b'A') as char,
+            c => c,
+        })
+        .collect()
+}
+
 fn case_fn(op: char) -> Option<fn(&str) -> String> {
     match op {
         OP_LOWER => Some(str::to_lowercase),
         OP_UPPER => Some(str::to_uppercase),
         OP_TOGGLE => Some(toggle_case),
+        OP_ROT13 => Some(rot13),
         _ => None,
     }
 }
@@ -3141,6 +3153,7 @@ impl Editor {
             parse::OP_UPPER => 'U',
             parse::OP_LOWER => 'u',
             parse::OP_TOGGLE => '~',
+            parse::OP_ROT13 => '?',
             c @ ('d' | 'c' | 'y' | '<' | '>') => c,
             _ => return self.beep_flush(),
         };
@@ -3392,7 +3405,7 @@ impl Editor {
             self.pending.clear();
             self.cur_reg = reg;
             self.visual_put(kind, false, n, true);
-        } else if digits(rest.strip_suffix('g').unwrap_or("x")) && rest.ends_with('g') && matches!(c, 'u' | 'U' | '~' | 'J') {
+        } else if digits(rest.strip_suffix('g').unwrap_or("x")) && rest.ends_with('g') && matches!(c, 'u' | 'U' | '~' | '?' | 'J') {
             // `gu`, `gU`, `g~` and `gJ` are `u`, `U`, `~` and `J` (without the spaces) on the area (`nv_operator`, `nv_join`).
             let n = num(rest.strip_suffix('g').unwrap_or(""));
             self.pending.clear();
@@ -3609,13 +3622,14 @@ impl Editor {
             'p' | 'P' => self.visual_put(kind, c == 'P', n, false),
             _ => {
                 // The start of a linewise area is `VIsual` at column 0 (`oap->start`); the case operators leave the cursor there.
-                let (from, to, k) = if matches!(c, '~' | 'u' | 'U') { self.visual_range(kind, a_op, b_op) } else { self.visual_range(kind, a, b) };
+                let (from, to, k) = if matches!(c, '~' | 'u' | 'U' | '?') { self.visual_range(kind, a_op, b_op) } else { self.visual_range(kind, a, b) };
                 let op = match c {
                     'x' => 'd',
                     's' => 'c',
                     '~' => OP_TOGGLE,
                     'u' => OP_LOWER,
                     'U' => OP_UPPER,
+                    '?' => OP_ROT13,
                     op => op,
                 };
                 self.operate_pending(op, from, to, k);

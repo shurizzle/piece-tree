@@ -2666,7 +2666,7 @@ impl Editor {
                 return Err("E13: File exists (add ! to override)".into());
             }
             self.buf.path = Some(path);
-            self.buf.opts.filetype = self.buf.path.as_deref().map_or("", super::filetype::detect).into();
+            self.buf.opts.filetype = self.buf.path.as_deref().map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text())).into();
             self.save_other(false);
             return Ok(());
         }

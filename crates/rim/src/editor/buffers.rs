@@ -142,7 +142,7 @@ pub struct WinInfo {
 
 impl Buffer {
     pub fn new(id: usize, doc: Document, path: Option<PathBuf>, mut opts: Options) -> Self {
-        opts.filetype = path.as_deref().map_or("", filetype::detect).into();
+        opts.filetype = path.as_deref().map_or("", |p| filetype::detect_text(p, doc.text())).into();
         let modelines_pending = path.is_some();
         let read_marks = if path.is_some() && !doc.text().is_empty() { HashMap::from([('[', Mark { line: 0, col: 0 }), (']', Mark { line: doc.text().line_count() - 1, col: 0 })]) } else { HashMap::new() };
         let doc_empty = doc.text().is_empty();

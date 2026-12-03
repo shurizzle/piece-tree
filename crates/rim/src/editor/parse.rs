@@ -53,6 +53,8 @@ pub(super) fn is_motion(k: char) -> bool {
 pub(super) const OP_LOWER: char = '\u{E000}';
 pub(super) const OP_UPPER: char = '\u{E001}';
 pub(super) const OP_TOGGLE: char = '\u{E002}';
+/// Internal operator char for `g?` (rot13).
+pub(super) const OP_ROT13: char = '\u{E004}';
 /// Internal operator char for `zf` (create a fold).
 pub(super) const OP_FOLD: char = '\u{E003}';
 
@@ -95,7 +97,7 @@ pub(super) fn op_pending(s: &str) -> bool {
     if reg.is_none() && register(&mut it, &mut reg).is_err() {
         return false;
     }
-    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!'), _) | (Some('g'), Some('u' | 'U' | '~')) | (Some('z'), Some('f')))
+    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!'), _) | (Some('g'), Some('u' | 'U' | '~' | '?')) | (Some('z'), Some('f')))
 }
 
 pub(super) fn parse(s: &str) -> Parse {
@@ -118,6 +120,7 @@ pub(super) fn parse(s: &str) -> Parse {
             Some('u') => Some(OP_LOWER),
             Some('U') => Some(OP_UPPER),
             Some('~') => Some(OP_TOGGLE),
+            Some('?') => Some(OP_ROT13),
             Some(_) => None,
         },
         'z' => match it.peek() {
@@ -136,6 +139,7 @@ pub(super) fn parse(s: &str) -> Parse {
             OP_LOWER => Some('u'),
             OP_UPPER => Some('U'),
             OP_TOGGLE => Some('~'),
+            OP_ROT13 => Some('?'),
             _ => None,
         };
         let mut c2 = count(&mut it);
@@ -523,6 +527,9 @@ mod tests {
         assert_eq!(parse("guu"), cmd(None, Some(OP_LOWER), OP_LOWER, None));
         assert_eq!(parse("gugu"), cmd(None, Some(OP_LOWER), OP_LOWER, None));
         assert_eq!(parse("gUgU"), cmd(None, Some(OP_UPPER), OP_UPPER, None));
+        assert_eq!(parse("g??"), cmd(None, Some(OP_ROT13), OP_ROT13, None));
+        assert_eq!(parse("g?g?"), cmd(None, Some(OP_ROT13), OP_ROT13, None));
+        assert_eq!(parse("g?iw"), cmd(None, Some(OP_ROT13), 'i', Some('w')));
         assert_eq!(parse("gugg"), cmd(None, Some(OP_LOWER), 'g', None));
         assert_eq!(parse("gu3j"), cmd(Some(3), Some(OP_LOWER), 'j', None));
     }

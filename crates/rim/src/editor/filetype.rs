@@ -24,7 +24,7 @@ pub(super) fn grammar(ft: &str) -> &str {
 }
 
 /// Filetype of `path' by its name or extension, empty when unknown.
-// shortcut: name and extension only, no shebang or content sniffing, when a file type needs it
+// shortcut: name and extension only, no content sniffing past the shebang (`detect_text`), when a file type needs it
 pub(super) fn detect(path: &Path) -> &'static str {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
     match name {
@@ -72,6 +72,36 @@ pub(super) fn detect(path: &Path) -> &'static str {
     }
 }
 
+// shortcut: only the first chunk is read, so a `#!` line cut by a chunk boundary is not matched, when that shows up read the line with `Text::line`.
+/// `detect` of a named file, then the `#!` line of its text when the name says nothing (Neovim's `vim.filetype.match` with the first line).
+pub(super) fn detect_text(path: &Path, text: &piece_tree::Text) -> &'static str {
+    match detect(path) {
+        "" => text.chunks().next().map_or("", |c| shebang(c.lines().next().unwrap_or(""))),
+        ft => ft,
+    }
+}
+
+/// Filetype of a `#!` line: the interpreter after `env` (its options and `NAME=value` skipped), without a version suffix (`python3.11`).
+fn shebang(line: &str) -> &'static str {
+    let Some(rest) = line.strip_prefix("#!") else { return "" };
+    let mut words = rest.split_whitespace();
+    let mut prog = words.next().unwrap_or("").rsplit('/').next().unwrap_or("");
+    if prog == "env" {
+        prog = words.find(|w| !w.starts_with('-') && !w.contains('=')).unwrap_or("");
+    }
+    match prog.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.') {
+        "sh" | "bash" | "dash" | "ash" | "ksh" => "sh",
+        "zsh" => "zsh",
+        "fish" => "fish",
+        "python" => "python",
+        "ruby" => "ruby",
+        "node" | "nodejs" | "ts-node" => "javascript",
+        "lua" => "lua",
+        "php" => "php",
+        _ => "",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,5 +137,38 @@ mod tests {
             assert!(!detect(Path::new(&format!("f.{ext}"))).is_empty(), "{ext}");
         }
         assert_eq!(detect(Path::new("Dockerfile")), "dockerfile");
+    }
+
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn by_shebang() {
+        // Recorded from `nvim --headless --clean` (`filetype detect`).
+        for (line, ft) in [
+            ("#!/bin/bash", "sh"),
+            ("#!/bin/sh", "sh"),
+            ("#!/bin/dash", "sh"),
+            ("#!/usr/bin/env python3", "python"),
+            ("#!/usr/bin/python3.11", "python"),
+            ("#!/usr/bin/env node", "javascript"),
+            ("#!/usr/bin/nodejs", "javascript"),
+            ("#!/usr/bin/env ts-node", "javascript"),
+            ("#!/usr/bin/env zsh", "zsh"),
+            ("#!/usr/bin/env fish", "fish"),
+            ("#!/usr/bin/ruby", "ruby"),
+            ("#!/usr/bin/env lua", "lua"),
+            ("#!/usr/bin/php", "php"),
+            ("#!/usr/bin/env -S bash -e", "sh"),
+            ("#!/usr/bin/env FOO=1 python", "python"),
+            ("#!/usr/bin/env", ""),
+            ("#!", ""),
+            ("bash", ""),
+            ("", ""),
+        ] {
+            assert_eq!(shebang(line), ft, "{line}");
+        }
+        let t = piece_tree::Text::from("#!/bin/bash\nx\n");
+        assert_eq!(detect_text(Path::new("script"), &t), "sh");
+        assert_eq!(detect_text(Path::new("a.py"), &t), "python");
+        assert_eq!(detect_text(Path::new("script"), &piece_tree::Text::from("")), "");
     }
 }

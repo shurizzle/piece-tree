@@ -7,7 +7,7 @@
 use super::{
     Editor, Pos,
     graphemes::{self, Tabs},
-    parse::{OP_LOWER, OP_TOGGLE, OP_UPPER},
+    parse::{OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER},
     registers::RegKind,
     sorted,
 };
@@ -272,6 +272,7 @@ impl Editor {
             _ => self.block_tilde(match c {
                 '~' => OP_TOGGLE,
                 'u' => OP_LOWER,
+                '?' => OP_ROT13,
                 _ => OP_UPPER,
             }),
         }

@@ -1596,6 +1596,21 @@ fn case_operators() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn rot13_operator_matches_neovim() {
+    // Expected texts recorded from `nvim --headless --clean`.
+    let src = "Hello, Wörld z\nab";
+    assert_eq!(text(&run(src, "g?iw")), "Uryyb, Wörld z\nab");
+    assert_eq!(text(&run(src, "g??")), "Uryyb, Jöeyq m\nab");
+    assert_eq!(text(&run(src, "g?g?")), "Uryyb, Jöeyq m\nab");
+    assert_eq!(text(&run(src, "wg?iw")), "Hello, Wörld z\nab");
+    assert_eq!(text(&run(src, "g?iww.")), "Uryyb, Wörld z\nab");
+    assert_eq!(text(&run(src, "vlg?")), "Urllo, Wörld z\nab");
+    assert_eq!(text(&run(src, "Vg?")), "Uryyb, Jöeyq m\nab");
+    assert_eq!(text(&run("ab\ncd", "\x16jg?")), "nb\npd");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn increment_and_decrement() {
     let e = run("x 9 y", "\x01");
     assert_eq!((text(&e).as_str(), pos(&e)), ("x 10 y", (0, 3)));
@@ -7789,4 +7804,21 @@ fn bang_runs_a_command_and_stop_asks_the_host_to_suspend() {
     e.focus(true);
     e.focus(false);
     assert_eq!(e.take_host_request(), None);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn visual_put_with_an_empty_register_deletes_and_keeps_the_deleted_text() {
+    // Recorded from `nvim --headless --clean`: the register was never set (E353), or set to an empty string.
+    let src = "hello world\nzz";
+    for (keys, out, r) in [
+        ("vlp", "llo world\nzz", ("he", false)),
+        ("viwp", " world\nzz", ("hello", false)),
+        ("Vp", "zz", ("hello world\n", true)),
+        (":let @\"=''\rvlp", "llo world\nzz", ("he", false)),
+        (":let @\"=''\rVp", "\nzz", ("hello world\n", true)),
+    ] {
+        let e = run(src, keys);
+        assert_eq!((text(&e).as_str(), reg(&e)), (out, (r.0.to_string(), r.1)), "{keys}");
+    }
 }
