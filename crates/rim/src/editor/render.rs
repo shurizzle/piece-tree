@@ -767,6 +767,8 @@ impl Editor {
         let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
+        // Set again by `syntax_lines` if a window still waits for a parse: a frame that does not ask for it needs no more.
+        self.parse_pending = false;
         let w = w.max(1);
         self.set_term_rows(h);
         let area = Rect { x: 0, y: 0, w, h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };

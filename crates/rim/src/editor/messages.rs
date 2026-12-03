@@ -633,6 +633,7 @@ impl Editor {
     /// How long `main` waits for a key: `base` (save poll or idle period, if any) or the time left
     /// before a message goes away (`wait:N`), whichever is shorter; `None` waits forever.
     pub fn poll_timeout(&self, base: Option<Duration>) -> Option<Duration> {
+        let base = if self.parse_pending { Some(Duration::ZERO) } else { base };
         let base = match (base, self.map_wait()) {
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),

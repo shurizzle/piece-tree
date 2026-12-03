@@ -989,3 +989,20 @@ fn chunks_up_to_a_byte_resolve_the_references_before_it_as_all_of_them_do() {
     let half = local_chunks(&syn.lang, tree, text, &mut ChunkCache::new(), CHUNK_MAX, src.len() / 2);
     assert!(half.len() < all.len());
 }
+
+/// An ASCII line takes its styles byte by byte, a line with wider clusters per cluster; bytes missing at the end are no style.
+#[cfg_attr(miri, ignore = "safe logic")]
+#[test]
+fn line_styles_are_per_cluster_and_the_ascii_path_gives_the_same() {
+    let t = Text::from("ab\ne\u{301}x\nabcd");
+    let st = |n: u8| Some(hl::Style { fg: Some(hl::Color::Ansi(n)), ..Default::default() });
+    let bytes: Vec<_> = (0..t.len()).map(|i| st(i as u8)).collect();
+    assert_eq!(&*line_styles(&t, 0, 0, &bytes), &[st(0), st(1)]);
+    // `e` and its accent are one cluster, with the style of its first byte.
+    assert_eq!(&*line_styles(&t, 1, 0, &bytes), &[st(3), st(6)]);
+    // The bytes end inside the line: the rest has none.
+    assert_eq!(&*line_styles(&t, 2, 0, &bytes[..10]), &[st(8), st(9), None, None]);
+    // `start` is the offset of the first byte given.
+    assert_eq!(&*line_styles(&t, 0, 0, &bytes), &*line_styles(&t, 0, 0, &bytes[..]));
+    assert_eq!(&*line_styles(&t, 2, 3, &bytes[3..]), &[st(8), st(9), st(10), st(11)]);
+}

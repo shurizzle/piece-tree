@@ -40,15 +40,12 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 
 Nothing here is blocking; the rendering engine is at the point where more work gives little. In order of value:
 
-1. **Commit** the work of 2026-12-03 (small costs, Replace paste, docs): `cargo test -p rim` passed in full (657, 2 ignored) and clippy is clean; nothing is committed.
-2. **Small gaps in what was added**:
+1. **Small gaps in what was added**:
    - focus reporting (`?1004h`): rim has no autocommands, so it would run nothing; left (in `limitations.md`);
    - `'guicursor'`: `ve`, `sm`, `t` are not read (no `'selection'`, showmatch flash or terminal buffers), nor percentages, highlight groups and blink timings (blinking is on when `blinkon` is not 0);
    - no streamed paste phases (Replace mode paste now splices lines as `vim.paste`; `:let &t_Co`/`&term` do nothing in headless Neovim too, so rim is the same);
    - suspend or an interactive `:!` do not exist; when they do they must call `invalidate_screen()` and re-enter with `Caps::enter_leave`.
-3. **tree-sitter edit path**: done as far as it pays. `local_chunks(.., upto)` and the doubling and pruning rules were already in; injected layers now keep their chunks (`Syntax::layer_chunks`). Left, deliberately (see benchmarks.md "Chunks of the injected layers are kept"): a parse budget (`set_timeout_micros`, needs a stale-tree path) and colors per cluster instead of per byte.
-4. **Small costs, ~3% of an edit frame or less**: done without a new A/B (see benchmarks.md "Small costs of an edit frame"): `ensure_syntax` no `String`, `capture_styles` cached per generation and `Env`, `row_signs` no `Vec` without signs, `fold_and_info` one descent. Left: `rel_lnum` with folds (O(distance to the cursor), as Neovim) and `row_signs` scans all signs of the buffer per row.
-5. **Costs seen and left**: `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs), `fill` in `draw` (~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). A gutter that scrolls apart from the text with `'relativenumber'` was asked for once; Neovim writes the digits that changed instead, and rim copies the text cells of such rows (`Same::Text`).
+2. **Costs seen and left**: `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs), `fill` in `draw` (~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). A gutter that scrolls apart from the text with `'relativenumber'` was asked for once; Neovim writes the digits that changed instead, and rim copies the text cells of such rows (`Same::Text`).
 
 ## Not worth it (measured or checked)
 

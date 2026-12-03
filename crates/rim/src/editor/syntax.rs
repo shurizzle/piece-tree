@@ -24,10 +24,13 @@ use std::{
     slice,
     ops::Range,
     rc::Rc,
+    time::{Duration, Instant},
 };
 
 use piece_tree::{Edit, RegexCursor, Text, TextCursor};
-use tree_sitter::{InputEdit, Parser, Point, QueryCursor, StreamingIterator, Tree};
+use std::ops::ControlFlow;
+
+use tree_sitter::{InputEdit, ParseOptions, Parser, Point, QueryCursor, StreamingIterator, Tree};
 
 pub(super) use lang::{Lang, Queries};
 #[cfg(test)]
@@ -96,6 +99,19 @@ fn parse_with(parser: &mut Parser, mut reader: Reader, old: Option<&Tree>) -> Op
     parser.parse_with_options(&mut |byte, _| reader.read(byte), old, None)
 }
 
+/// [`parse`] that gives up at `deadline`: the second value is true when it did (no tree then; the parser resumes where it stopped at
+/// its next call over the same text, so an edit must `reset` it).
+fn parse_until(parser: &mut Parser, text: &Text, old: Option<&Tree>, deadline: Instant) -> (Option<Tree>, bool) {
+    let mut reader = Reader::with_newline(text);
+    let mut halted = false;
+    let mut stop = |_: &_| {
+        halted = Instant::now() >= deadline;
+        if halted { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+    };
+    let tree = parser.parse_with_options(&mut |byte, _| reader.read(byte), old, Some(ParseOptions::new().progress_callback(&mut stop)));
+    (tree, halted)
+}
+
 /// The syntax tree of one buffer, kept in step with its text.
 pub(super) struct Syntax {
     pub lang: Rc<Lang>,
@@ -104,6 +120,8 @@ pub(super) struct Syntax {
     /// The version `tree` describes (or will once reparsed).
     text: Text,
     stale: bool,
+    /// A parse gave up at its deadline (`sync_within`): the parser holds its state, to resume over the same text.
+    halted: bool,
     /// Regions parsed with other grammars, parents before the layers they contain.
     layers: Vec<Layer>,
     next_layer: usize,
@@ -152,6 +170,8 @@ struct LineColors {
 }
 
 /// Lines whose styles are kept before the cache starts again.
+/// Time an incremental parse may take in a frame before the frame is drawn from the edited tree.
+pub(super) const PARSE_BUDGET: Duration = Duration::from_millis(8);
 /// Chunks kept for the layers of one grammar.
 const MAX_LAYER_CHUNKS: usize = 4096;
 const MAX_LINES: usize = 4096;
@@ -161,7 +181,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), layer_chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, halted: false, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), layer_chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`. This is the edit the text diff gives, the one that
@@ -188,6 +208,9 @@ impl Syntax {
             old_end_position: point(before, old_end),
             new_end_position: point(after, new_end),
         };
+        if mem::take(&mut self.halted) {
+            self.parser.reset();
+        }
         if self.tree.is_none() || !self.text.ptr_eq(before) {
             return;
         }
@@ -251,16 +274,35 @@ impl Syntax {
     /// Parses `text` if the tree is not up to date: incrementally after `edit`, whole after any other change;
     /// the injected layers are brought up to date with grammars from `resolve`.
     pub fn sync(&mut self, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>) {
+        self.sync_within(text, resolve, None);
+    }
+
+    /// [`Syntax::sync`] that gives up an incremental parse after `budget`: false then, with the tree as the edits left it (draw from it
+    /// with `line_colors_stale`) and the parse to be resumed by the next call. A first parse, and one without a budget, always finish.
+    pub fn sync_within(&mut self, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>, budget: Option<Duration>) -> bool {
         if !self.text.ptr_eq(text) {
-            let old = mem::replace(&mut self.text, text.clone());
+            self.text = text.clone();
             (self.tree, self.stale, self.full) = (None, true, true);
-            let _ = old;
+            if mem::take(&mut self.halted) {
+                self.parser.reset();
+            }
         }
         if !self.stale && self.tree.is_some() {
-            return;
+            return true;
         }
+        let tree = match budget.filter(|_| self.tree.is_some()) {
+            Some(b) => {
+                let (tree, halted) = parse_until(&mut self.parser, text, self.tree.as_ref(), Instant::now() + b);
+                if halted {
+                    self.halted = true;
+                    return false;
+                }
+                tree
+            }
+            None => parse(&mut self.parser, text, self.tree.as_ref()),
+        };
+        self.halted = false;
         let old = self.tree.take();
-        let tree = parse(&mut self.parser, text, old.as_ref());
         // `on_changedtree`: what the parse changed against the tree of the last parse, edited as Neovim edits its own; the first parse
         // changes everything, and so does one whose old tree is not the text any more.
         if let (Some(info), Some(t)) = (self.fold.as_mut(), &tree) {
@@ -290,6 +332,7 @@ impl Syntax {
         }
         self.full = false;
         self.tree = tree;
+        true
     }
 
     /// Finds the injections of `tree` again and parses them all.
@@ -489,6 +532,10 @@ fn line_styles(text: &Text, k: usize, start: usize, bytes: &[Option<hl::Style>])
     }
     let line = text.line(k);
     let mut b = at - start;
+    // An ASCII line has a cluster in each byte (a line break is not part of the line): no need to find the clusters.
+    if line.is_ascii() {
+        return (b..b + line.len()).map(|i| bytes.get(i).copied().flatten()).collect();
+    }
     graphemes::iter(&line)
         .map(|g| {
             let color = bytes.get(b).copied().flatten();
@@ -558,7 +605,20 @@ impl Editor {
                 return syn.line_colors_stale(text, lines, &self.hl_groups, self.buf.opts.env());
             }
         }
-        self.sync_syntax();
+        self.ensure_syntax();
+        if let Some(mut s) = self.buf.syntax.take() {
+            let budget = self.parse_budget;
+            let done = s.sync_within(&self.buf.doc.text().clone(), &mut |n| self.lang(n), Some(budget));
+            self.buf.syntax = Some(s);
+            if !done {
+                // Out of time: draw from the edited tree and come back for the rest of the parse when nothing else waits (`poll_timeout`).
+                self.parse_pending = true;
+                let text = self.buf.doc.text();
+                if let Some(syn) = &self.buf.syntax {
+                    return syn.line_colors_stale(text, lines, &self.hl_groups, self.buf.opts.env());
+                }
+            }
+        }
         match &self.buf.syntax {
             Some(syn) => syn.line_colors(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),
             None => Rc::default(),

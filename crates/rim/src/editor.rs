@@ -675,6 +675,10 @@ pub struct Editor {
     syntax_on: bool,
     /// More keys wait to be read: the next frame draws from the syntax tree as the edits left it and does not parse (`set_defer_parse`).
     defer_parse: bool,
+    /// A frame gave up its parse for lack of time (`syntax_lines`): the loop draws again at once, which resumes it.
+    parse_pending: bool,
+    /// What a frame may spend on an incremental parse (`syntax::PARSE_BUDGET`; tests set it).
+    parse_budget: std::time::Duration,
     /// The global values of the options, which a new buffer starts from (`:set` and `:let &` change them with the buffer's
     /// own; a modeline only the buffer's, but for the options of global scope).
     global_opts: Options,
@@ -880,6 +884,8 @@ impl Editor {
             runtime: None,
             syntax_on: true,
             defer_parse: false,
+            parse_pending: false,
+            parse_budget: syntax::PARSE_BUDGET,
             langs: HashMap::new(),
         };
         // The mappings Neovim starts with that are not Lua (`:help default-mappings`).

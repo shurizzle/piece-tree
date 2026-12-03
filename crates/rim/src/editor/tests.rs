@@ -2985,6 +2985,43 @@ fn frame_with_input_waiting_does_not_parse() {
     assert!(colored(&e.frame(30, 8)).iter().any(|r| r.contains('<')), "no tree yet: parsed even with the flag");
 }
 
+/// A frame whose parse runs out of time (`parse_budget`) is drawn from the edited tree and says so (`poll_timeout` is zero); the next one
+/// resumes the parse and draws what a frame that never ran out of time draws.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_parse_out_of_time_is_resumed_by_the_next_frame() {
+    let src: String = (0..400).map(|i| format!("fn f{i}(a: u8) -> u8 {{ let b = a + {i}; b }}\n")).collect();
+    let run = |budget: Option<std::time::Duration>| {
+        let mut e = ed(&src);
+        e.buf.opts.filetype = "rust".into();
+        e.frame(60, 8);
+        if let Some(b) = budget {
+            e.parse_budget = b;
+        }
+        feed(&mut e, "ofn é() { 2 }\x1b");
+        let first = colored(&e.frame(60, 8));
+        (e, first)
+    };
+    let (mut slow, first) = run(Some(std::time::Duration::ZERO));
+    assert!(slow.parse_pending && slow.poll_timeout(None) == Some(std::time::Duration::ZERO));
+    assert!(slow.buf.syntax.as_ref().unwrap().deferrable(slow.buf.doc.text()), "nothing parsed it yet");
+    assert!(first.iter().any(|r| r.contains('<')), "still colored: {first:?}");
+    // An edit while it waits starts the parse again from the edited tree.
+    feed(&mut slow, "ox\x1b");
+    slow.parse_budget = std::time::Duration::from_secs(60);
+    let done = colored(&slow.frame(60, 8));
+    assert!(!slow.parse_pending && slow.poll_timeout(None).is_none());
+    let (mut fast, _) = run(None);
+    feed(&mut fast, "ox\x1b");
+    assert_eq!(done, colored(&fast.frame(60, 8)));
+    // Resumed without an edit in between.
+    let (mut slow, _) = run(Some(std::time::Duration::ZERO));
+    slow.parse_budget = std::time::Duration::from_secs(60);
+    let (mut fast, _) = run(None);
+    assert_eq!(colored(&slow.frame(60, 8)), colored(&fast.frame(60, 8)));
+    assert!(!slow.parse_pending);
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn syntax_off_and_on() {
