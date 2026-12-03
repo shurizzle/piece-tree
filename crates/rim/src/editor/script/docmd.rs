@@ -1208,6 +1208,27 @@ impl Editor {
                     self.do_mapclear(mode, false, bare, true);
                     Ok(())
                 }
+                n if !skip && super::super::menu::is_menu_cmd(n) => {
+                    let r = self.ex_menu(n, forceit, range.addr_count, range.line2, bare);
+                    self.menu_emsg(r);
+                    Ok(())
+                }
+                "emenu" if !skip => {
+                    let r = (range.addr_count > 0).then_some((range.line1, range.line2));
+                    let r = self.ex_emenu(bare, r);
+                    self.menu_emsg(r);
+                    Ok(())
+                }
+                "menutranslate" if !skip => {
+                    let r = self.ex_menutranslate(bare);
+                    self.menu_emsg(r);
+                    Ok(())
+                }
+                "popup" if !skip => {
+                    let r = self.ex_popup(forceit, bare);
+                    self.menu_emsg(r);
+                    Ok(())
+                }
                 "let" if skip => {
                     if let Some(h) = cmdline::heredoc_arg(bare) {
                         let cmdline = self.scripts.cmdlinep.clone();

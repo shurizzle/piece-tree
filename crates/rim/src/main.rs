@@ -105,6 +105,22 @@ fn set_mouse(on: &mut bool, want: bool) -> io::Result<()> {
     Ok(())
 }
 
+/// Mouse reporting of the pointer without a button too (`?1003`) while a menu is open: it follows the pointer (`mousemoveevent`). Turning it off
+/// leaves the reporting by button events that `set_mouse` asked for.
+fn set_motion(on: &mut bool, want: bool, mouse: bool) -> io::Result<()> {
+    if want != *on {
+        let mut out = io::stdout();
+        out.write_all(match (want, mouse) {
+            (true, _) => &b"\x1b[?1003h"[..],
+            (false, true) => b"\x1b[?1003l\x1b[?1002h",
+            (false, false) => b"\x1b[?1003l",
+        })?;
+        out.flush()?;
+        *on = want;
+    }
+    Ok(())
+}
+
 /// Asks the terminal for the clipboard (OSC 52 query) and reads its answer from stdin. It runs
 /// while a key is handled, when the loop is not reading, so the reply does not reach the key
 /// parser; keys typed meanwhile are dropped. None without an answer in `CLIPBOARD_WAIT` (a

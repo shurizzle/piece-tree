@@ -6,8 +6,12 @@ Each case is run in a fresh `nvim` in a pty (24x80, `TERM=xterm-256color`) that 
 tells the clicks apart by time, so they are sent at once); then `mode()`, `getpos('v')` and `getpos('.')` are read through a `<Cmd>` mapping
 on F5. The test `clicks_and_drags_select_as_neovim_does` replays the same events. Needs `nvim` 0.12.6.
 """
-import os, pty, sys, time, select, json, random, tempfile
+import os, re, pty, sys, time, select, json, random, tempfile
 TEXT = ["foo(bar, baz) + qux[1]", "  if (a && b) {", "  x = y->z + 12;", "end", "日本語 text ünï ok", ""]
+# A clipboard provider that keeps what is copied, so that `"+` works in a pty without one.
+CLIPBOARD = "let g:clipboard = {'name': 'oracle', 'copy': {'+': {l, t -> extend(g:, {'_cb': [l, t]})}, '*': {l, t -> extend(g:, {'_cb': [l, t]})}}, 'paste': {'+': {-> get(g:, '_cb', [[''], 'v'])}, '*': {-> get(g:, '_cb', [[''], 'v'])}}}"
+# F5 writes the state to a file; it works in Insert mode and on the command line too.
+DUMP = "%s <F5> <Cmd>call writefile([mode(), string(getpos('v')[1:2]), string(getpos('.')[1:2]), join(getline(1, '$'), '<Bar>'), @/], '%s')<CR>"
 
 
 def run(sel, model, events):
@@ -15,38 +19,57 @@ def run(sel, model, events):
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp("nvim", ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a nonumber norelativenumber laststatus=0 selection=%s mousemodel=%s" % (sel, model), "-c", "call setline(1, %s)" % json.dumps(TEXT), "-c", "let @\"='xyz'", "-c", "noremap <F5> <Cmd>call writefile([mode(), string(getpos('v')[1:2]), string(getpos('.')[1:2]), join(getline(1, '$'), '<Bar>'), @/], '%s')<CR>" % out])
+        os.execvp("nvim", ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a nonumber norelativenumber laststatus=0 selection=%s mousemodel=%s" % (sel, model), "-c", "call setline(1, %s)" % json.dumps(TEXT), "-c", "let @\"='xyz'", "-c", CLIPBOARD, "-c", DUMP % ("noremap", out), "-c", DUMP % ("noremap!", out)])
     import fcntl, signal, struct, termios
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 
     def drain(t=0.25):
-        end = time.time() + t
+        end, got = time.time() + t, b""
         while time.time() < end:
             r, _, _ = select.select([fd], [], [], 0.05)
             if r:
                 try:
-                    os.read(fd, 65536)
+                    got += os.read(fd, 65536)
                 except OSError:
-                    return
+                    break
+        return got
+
+    # Whether a pop-up menu is open: its rows are drawn when it opens and again when the selection changes, and the area is painted over
+    # without them when it closes; a redraw that changes nothing writes nothing.
+    state = {"open": False}
+    rows = re.compile(rb"Inspect|Paste|Select\s*All|How-to|Copy|Cut|Delete")
 
     def send(s):
         os.write(fd, s.encode())
-        drain(0.08)
+        out = re.sub(rb"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\(B", b"", drain(0.2))
+        if rows.search(out):
+            state["open"] = True
+        elif out and state["open"]:
+            state["open"] = False
 
     drain(1.0)
     for ev in events:
         kind = ev[0]
         if kind == "k":
-            send(ev[1])
+            # One key at a time: Esc written with the key before it is taken for the start of another sequence.
+            for ch in ev[1]:
+                send(ch)
             continue
         _, button, mods, r, c = ev
-        code = {"l": 0, "m": 1, "r": 2}[button] + mods
-        if kind == "p":
+        code = {"l": 0, "m": 1, "r": 2, "x": 0}[button] + mods
+        if kind == "n":
+            # The pointer moves with no button pressed.
+            send("\x1b[<35;%d;%dM" % (c + 1, r + 1))
+        elif kind == "p":
             send("\x1b[<%d;%d;%dM" % (code, c + 1, r + 1))
         elif kind == "r":
             send("\x1b[<%d;%d;%dm" % (code, c + 1, r + 1))
         else:
             send("\x1b[<%d;%d;%dM" % (code + 32, c + 1, r + 1))
+    # A pop-up menu that is still open (its text was drawn by the last event) takes keys of its own, and a mapping run inside it
+    # sees another state: Esc closes it first.
+    if state["open"]:
+        send("\x1b")
     send("\x1b[15~")
     drain(0.3)
     res = open(out).read().split("\n")[:5] if os.path.exists(out) else None
@@ -98,15 +121,43 @@ for _ in range(240):
         "dbl_right": lambda: click(a) * 2 + click(b, "r"),
     }[kind]()
     scen.append((model, pre + ev))
-jobs = [(sel, model, ev) for sel in ["inclusive", "exclusive", "old"] for model, ev in scen]
+# The pop-up menu: a right click, the pointer moving over its rows, then a click, a release, a key or Esc.
+for _ in range(380):
+    model = random.choice(["popup", "popup_setpos"])
+    a = random.choice([p for p in P if p[0] < 5])
+    pre = random.choice([[], [], [("k", "v")], [("k", "vjl")], [("k", "V")], [("k", "\x16jl")], [("k", "lvlj")], [("k", "i")], [("k", "Ahello")]])
+    k = random.choice([1, 2, 3, 4, 4, 6])
+    row, col = a[0] + 1 + k, a[1] + random.choice([0, 1, 2])
+    ev = click(a, "r")
+    # (The pointer moving with no button is left out: when Neovim takes it depends on the timing of the pty.)
+    end = random.choice(["lclick", "rrelease", "keys", "esc", "outside", "drag", "drag"])
+    if end == "lclick":
+        ev += [("p", "l", 0, row, col), ("r", "l", 0, row, col)]
+    elif end == "rrelease":
+        ev += [("d", "r", 0, row, col), ("r", "r", 0, row, col)]
+    elif end == "keys":
+        ev.append(("k", "j" * random.randint(1, 5) + random.choice(["\r", "\x1b", "k\r", "\x03"])))
+    elif end == "outside":
+        ev += [("p", "l", 0, 20, 60)]
+    elif end == "drag":
+        ev += [("d", "l", 0, row, col), ("r", "l", 0, row, col)]
+    scen.append((model, pre + ev))
+jobs = [(sel, model, ev) for sel in ["inclusive", "exclusive", "old"] for model, ev in scen if sel == "inclusive" or not any(e[0] == "n" or e[1] == "x" for e in ev)]
 
 
 def job(j):
     sel, model, ev = j
-    for _ in range(3):
+    # A pop-up menu makes the result depend on the timing of the pty at times: it is kept when two runs agree.
+    need = 2 if model != "extend" and any(e[0] != "k" and e[1] == "r" for e in ev) else 1
+    got = []
+    for _ in range(6):
         r = run(sel, model, ev)
         if r:
-            return (sel, model, ev, r)
+            got.append(r)
+            if len(got) >= need and all(g == got[0] for g in got):
+                return (sel, model, ev, r)
+            if len(got) > need:
+                break
     return (sel, model, ev, None)
 
 
@@ -116,6 +167,12 @@ if __name__ == "__main__":
     lines = []
     for sel, model, ev, r in res:
         if not r:
+            continue
+        # Not compared: a menu item that opens the help (`How-to disable mouse`), and what an Insert mode pop-up does with an item
+        # (the clipboard provider of the pty answers an empty paste differently) or with CTRL-C.
+        insert = any(e[0] == "k" and (e[1].startswith("i") or e[1].startswith("Ahello")) for e in ev[:1])
+        executes = any(e[0] == "k" and ("\r" in e[1] or "\x03" in e[1]) or e[1] in ("l", "r") and e[0] in ("p", "d") and e[3] > 0 for e in ev[1:])
+        if "vim_diff" in r[3] or (insert and model != "extend" and executes):
             continue
         evs = ",".join(("k:" + e[1]) if e[0] == "k" else "%s%s:%d:%d:%d" % (e[0], e[1], e[3], e[4], e[2]) for e in ev)
         lines.append("\t".join([sel, model, evs, r[0], r[1].strip("[]").replace(" ", ""), r[2].strip("[]").replace(" ", ""), r[3], r[4]]))

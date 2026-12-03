@@ -1029,6 +1029,12 @@ impl Editor {
         for (y, x, spans) in wild {
             overlay(&mut rows[y], x, spans);
         }
+        // The pop-up menu is over everything but the cursor.
+        let popup = self.popup_draw(rows.len());
+        quiet &= popup.is_empty();
+        for (y, x, spans) in popup {
+            overlay(&mut rows[y], x, spans);
+        }
         let (mut cursor, mut bar) = (cursor, bar);
         // A message of several rows (or one wider than the screen) covers the bottom of the screen
         // and waits for a key, like vim's hit-enter prompt.
@@ -1165,6 +1171,24 @@ impl Editor {
             ];
         }
         vec![Span { style, text: line.into() }]
+    }
+
+    /// The pop-up menu (`pum_redraw`), as `(row, column, spans)` to lay over the rows: a space before the text, the text cut with a `>` when it does
+    /// not fit and filled with spaces, the row of the selected item in `PmenuSel`.
+    fn popup_draw(&self, nrows: usize) -> Vec<(usize, usize, Vec<Span>)> {
+        let Some(p) = &self.popup else { return Vec::new() };
+        (0..p.height)
+            .filter(|i| p.row + i < nrows)
+            .map(|i| {
+                let text = &p.items[i];
+                let mut t = if str_width(text) > p.width { format!("{}>", fit(text, p.width.saturating_sub(1))) } else { fit(text, p.width) };
+                if p.col > 0 {
+                    t.insert(0, ' ');
+                }
+                let style = if p.sel == Some(i) { Style::PmenuSel } else { Style::Pmenu };
+                (p.row + i, p.left, vec![Span { style, text: t }])
+            })
+            .collect()
     }
 
     /// The completion menu or the list of matches, as `(row, column, spans)` to lay over the rows
@@ -1508,7 +1532,7 @@ enum Glyph<'a> {
 }
 
 /// Width of `s` as `fit` draws it (a tab as one cell, like a control char).
-fn str_width(s: &str) -> usize {
+pub(super) fn str_width(s: &str) -> usize {
     // ASCII, control chars and tabs included, is one cell per byte here.
     if s.bytes().all(|b| (0x20..0x7f).contains(&b)) { s.len() } else { graphemes::iter(s).map(|g| graphemes::width(g, 1)).sum() }
 }

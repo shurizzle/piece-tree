@@ -280,6 +280,7 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
             // Terminals send Ctrl+^ as 0x1e, which `termina` reports as Ctrl+6.
             '6' | '^' => '\x1e',
             ']' | '5' => '\x1d',
+            '\\' => '\x1c',
             _ => return None,
         },
         KeyCode::Char(c) => c,

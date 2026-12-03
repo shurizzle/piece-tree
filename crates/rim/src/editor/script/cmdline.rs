@@ -294,6 +294,41 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("", "cunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "lunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "tunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "menu", RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "noremenu", RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "amenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "anoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "aunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "nmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "nnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "nunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "vmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "vnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "vunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "xmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "xnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "xunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "smenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "snoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "sunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "omenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "onoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "ounmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "imenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "inoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "iunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "cmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "cnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "cunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "tlmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "tlnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "tlunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "tmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "tunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "unmenu", BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "emenu", NEEDARG | RANGE | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "menutranslate", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("", "popup", NEEDARG | EXTRA | BANG | TRLBAR | NOTRLCOM),
     c("", "mapclear", BANG | EXTRA | TRLBAR),
     c("", "nmapclear", EXTRA | TRLBAR),
     c("", "vmapclear", EXTRA | TRLBAR),
@@ -409,7 +444,7 @@ pub(super) const CMDS: &[CmdDef] = &[
 ];
 
 /// `find_ex_command`: the first command of Neovim's table the typed `name` is a prefix of.
-pub(super) fn find_command(name: &str) -> Option<&'static str> {
+pub(in crate::editor) fn find_command(name: &str) -> Option<&'static str> {
     if name.is_empty() || name == "def" {
         return None;
     }
@@ -470,6 +505,8 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
+        n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,
+        "emenu" => Other,
         "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
         _ => None,
     }

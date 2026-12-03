@@ -35,6 +35,8 @@ mod layout;
 mod literal;
 mod getchar;
 mod mapping;
+mod menu;
+mod popup;
 mod messages;
 mod modeline;
 mod motion;
@@ -418,6 +420,11 @@ pub struct Editor {
     abbr_min: Option<Pos>,
     /// The keys that wait to be given to a command: the start of a mapping, and what a mapping has put in front (`getchar.rs`).
     tb: std::collections::VecDeque<getchar::TKey>,
+    /// `ins_typebuf` put keys in front of it that nothing has run yet.
+    tb_pushed: bool,
+    /// The menus (`:menu`) and the pop-up that is open.
+    menus: menu::Menus,
+    popup: Option<popup::Popup>,
     /// Mappings made since a key was given to a command (`mapdepth`, against `'maxmapdepth'`).
     mapdepth: usize,
     /// When the keys that wait for the rest of a mapping are given up.
@@ -786,6 +793,9 @@ impl Editor {
             cmd_lang: false,
             abbr_min: None,
             tb: Default::default(),
+            tb_pushed: false,
+            menus: Default::default(),
+            popup: None,
             mapdepth: 0,
             map_deadline: None,
             input_remap: mapping::Remap::Yes,
@@ -949,6 +959,7 @@ impl Editor {
         };
         // The mappings Neovim starts with that are not Lua (`:help default-mappings`).
         e.install_default_maps();
+        e.install_default_menus();
         e.msgs.show_hint("i insert | Esc normal | :w save | :q quit");
         e
     }
@@ -1139,6 +1150,11 @@ impl Editor {
 
     fn is_dirty(&self) -> bool {
         self.buf.is_dirty()
+    }
+
+    /// `anyBufIsChanged` for the buffers that are not the current one.
+    fn other_buffers_modified(&self) -> bool {
+        self.buffers.iter().any(|b| b.modified)
     }
 
     fn line_count(&self) -> usize {
@@ -1733,6 +1749,10 @@ impl Editor {
     }
 
     fn key_inner(&mut self, key: KeyEvent) -> bool {
+        // An open pop-up menu takes the keys.
+        if self.popup.is_some() && self.popup_key(key) {
+            return !self.quit;
+        }
         // A `Ctrl+O` command in progress (not the `Ctrl+O` key itself).
         let one = self.insert_one.is_some();
         if self.paste_key(key) {
@@ -1801,8 +1821,20 @@ impl Editor {
             // `end_visual_mode` sets `b_visual_mode_eval` for `visualmode()`.
             self.buf.visual_mode_cleared &= !was_visual;
         }
-        if one
-            && self.mode == Mode::Normal
+        if one {
+            self.insert_one_done();
+        }
+        if self.quit {
+            self.wait_saves();
+        } else {
+            self.poll_saves();
+        }
+        !self.quit
+    }
+
+    /// Back to Insert mode after a `CTRL-O` command is done (`edit()` runs again, `restart_edit`).
+    pub(super) fn insert_one_done(&mut self) {
+        if self.mode == Mode::Normal
             && self.pending.is_empty()
             && let Some(before) = self.insert_one.take()
         {
@@ -1818,12 +1850,6 @@ impl Editor {
                 self.win.col += 1;
             }
         }
-        if self.quit {
-            self.wait_saves();
-        } else {
-            self.poll_saves();
-        }
-        !self.quit
     }
 
     fn finish(&mut self) {
@@ -1850,6 +1876,25 @@ impl Editor {
         }
     }
 
+    /// `nv_normal` for `CTRL-\`: the key after it, `CTRL-N` or `CTRL-G`, ends Visual mode and what is pending; any other one is a beep.
+    /// True when the key was part of it.
+    fn ctrl_bsl_key(&mut self, key: KeyEvent) -> bool {
+        if self.pending == "\x1c" {
+            self.pending.clear();
+            if matches!(normal_char(key), Some('\x0e' | '\x07')) {
+                self.mode = Mode::Normal;
+            } else {
+                self.beep_flush();
+            }
+            return true;
+        }
+        if self.pending.is_empty() && normal_char(key) == Some('\x1c') {
+            self.pending.push('\x1c');
+            return true;
+        }
+        false
+    }
+
     fn normal_key(&mut self, key: KeyEvent) {
         if key.code == KeyCode::Escape {
             // `nv_esc`: Esc with nothing to cancel beeps.
@@ -1857,6 +1902,22 @@ impl Editor {
                 self.vim_beep("esc");
             }
             self.pending.clear();
+            return;
+        }
+        if self.ctrl_bsl_key(key) {
+            return;
+        }
+        // `nv_esc` with `CTRL-C`: with nothing to cancel it says how to leave, then beeps like Esc does.
+        if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
+            let no_reason = self.pending.is_empty();
+            if no_reason && self.insert_one.is_none() && self.cmdwin.is_none() {
+                let changed = self.buf.modified || self.other_buffers_modified();
+                self.info(if changed { "Type  :qa!  and press <Enter> to abandon all changes and exit Nvim" } else { "Type  :qa  and press <Enter> to exit Nvim" });
+            }
+            self.pending.clear();
+            if no_reason {
+                self.vim_beep("esc");
+            }
             return;
         }
         // `r<CR>` replaces the chars by a line break.
@@ -3426,7 +3487,8 @@ impl Editor {
                 self.vis_want = self.cursor_want();
             }
         }
-        if key.code == KeyCode::Escape {
+        // `nv_esc` for `CTRL-C` in Visual mode ends it as Esc does.
+        if key.code == KeyCode::Escape || (key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL)) {
             // A command that waits for its argument (`i`, `a`, `"`) takes the Esc as it: it fails and Visual mode goes on.
             if self.pending.chars().any(|c| !c.is_ascii_digit()) {
                 self.pending.clear();
@@ -3435,6 +3497,9 @@ impl Editor {
             }
             self.pending.clear();
             self.mode = Mode::Normal;
+            return self.finish();
+        }
+        if self.ctrl_bsl_key(key) {
             return self.finish();
         }
         // `nv_suspend`: Visual mode ends, then the process stops (the same key in Normal mode is in `normal_key`).
@@ -4050,6 +4115,7 @@ impl Editor {
                     None => self.vim_beep("copy"),
                 }
             }
+            KeyCode::Char('\\' | '\x1c') if ctrl || key.code == KeyCode::Char('\x1c') => self.insert_pending = Some('\\'),
             KeyCode::Char(c @ ('r' | 'v' | 'k')) if ctrl => self.insert_pending = Some(c),
             // `ins_ctrl_hat`: with `:lmap` mappings, Ctrl+^ turns their use on and off.
             KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(false),
@@ -4185,6 +4251,23 @@ impl Editor {
     /// as a tab, Ctrl+<letter> as its control char, Esc as `\x1b`).
     fn insert_pending_key(&mut self, p: char, key: KeyEvent) {
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        // `CTRL-\ CTRL-N` and `CTRL-\ CTRL-G` leave Insert mode as Esc does, `CTRL-\ CTRL-O` is `CTRL-O`; any other key is typed after the `CTRL-\`.
+        if p == '\\' {
+            self.insert_keys.pop();
+            match normal_char(key) {
+                Some('\x0e' | '\x07') => return self.leave_insert(),
+                Some('\x0f') => {
+                    self.insert_repeat = (1, false);
+                    self.insert_one = Some((self.win.line, self.win.col));
+                    self.mode = Mode::Normal;
+                    return;
+                }
+                _ => {
+                    self.insert_typed("\x1c");
+                    return self.insert_key(key);
+                }
+            }
+        }
         if p == 'g' {
             self.insert_keys.pop();
             // Neither `Ctrl+G` nor its key is in what `.` replays.

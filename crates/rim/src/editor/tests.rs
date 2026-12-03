@@ -8011,12 +8011,14 @@ fn clicks_and_drags_select_as_neovim_does() {
     for line in include_str!("mouse.cases").lines() {
         let f: Vec<&str> = line.split('\t').collect();
         let mut e = ed(&text.join("\n"));
+        // (The clipboard provider of the oracle holds nothing until something is copied.)
+        e.set_clipboard_reader(|| Some(String::new()));
         feed(&mut e, &format!(":set nonu nornu laststatus=0 mouse=a selection={} mousemodel={}\n:let @\"='xyz'\n", f[0], f[1]));
         e.frame(80, 24);
         let base = Instant::now();
         for (i, ev) in f[2].split(',').enumerate() {
             if let Some(keys) = ev.strip_prefix("k:") {
-                feed(&mut e, keys);
+                feed(&mut e, &keys.replace('\r', "\n"));
                 e.frame(80, 24);
                 continue;
             }
@@ -8030,6 +8032,7 @@ fn clicks_and_drags_select_as_neovim_does() {
             let kind = match &head[..1] {
                 "p" => MouseEventKind::Down(button),
                 "d" => MouseEventKind::Drag(button),
+                "n" => MouseEventKind::Moved,
                 _ => MouseEventKind::Up(button),
             };
             let mut modifiers = KeyModifiers::NONE;
@@ -8041,15 +8044,21 @@ fn clicks_and_drags_select_as_neovim_does() {
             e.mouse(MouseEvent { kind, column: p[1] as u16, row: p[0] as u16, modifiers }, base + Duration::from_millis(10 * i as u64));
             e.frame(80, 24);
         }
+        // A menu that is still open does not take the key that shows the state: Esc closes it.
+        if e.popup.is_some() {
+            feed(&mut e, "\x1b");
+            e.frame(80, 24);
+        }
         let mode = match e.mode {
             Mode::Visual(VKind::Char) => "v",
             Mode::Visual(VKind::Line) => "V",
             Mode::Visual(VKind::Block) => "\x16",
+            Mode::Insert => "i",
             _ => "n",
         };
         let bytes = |p: (usize, usize)| format!("{},{}", p.0 + 1, e.line_byte(p.0, p.1) + 1);
         let cur = (e.win.line, e.win.col);
-        let anchor = if mode == "n" { cur } else { e.anchor };
+        let anchor = if matches!(mode, "n" | "i") { cur } else { e.anchor };
         let lines = (0..e.line_count()).map(|l| e.buf.doc.text().line(l).to_string()).collect::<Vec<_>>().join("|");
         // (The pattern of `*` as the user reads it: `\<word\>` in Neovim, `\bword\b` here, and its escapes.)
         let plain = |s: &str| s.replace("\\<", "").replace("\\>", "").replace("\\b", "").replace('\\', "");
@@ -8242,4 +8251,108 @@ fn ctrl_click_jumps_to_a_tag_and_ctrl_right_click_pops_one() {
     e.frame(20, 5);
     click(&mut e, MouseButton::Left, 1);
     assert_eq!(e.msg(), "E349: No identifier under cursor");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_right_click_opens_the_popup_menu_and_its_items_run() {
+    use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
+    let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
+    let now = std::time::Instant::now();
+    let mut e = ed("one two\nthree\nfour\n");
+    feed(&mut e, ":set mouse=a nonumber\n");
+    e.frame(40, 12);
+    e.mouse(ev(MouseEventKind::Down(MouseButton::Right), 4, 0), now);
+    e.mouse(ev(MouseEventKind::Up(MouseButton::Right), 4, 0), now);
+    // The menu of Normal mode: what the defaults of Neovim have for it that is not disabled, below the pointer.
+    let p = e.popup.clone().expect("a menu");
+    assert_eq!(p.items, ["Inspect", "", "Paste", "Select All", "", "How-to disable mouse"]);
+    // (The cursor went under the pointer, past the three columns of the gutter.)
+    assert_eq!((p.row, p.col, e.win.col), (1, 4, 1));
+    let f = e.frame(40, 12);
+    let text = |y: usize| f.rows[y].iter().map(|s| s.text.as_str()).collect::<String>();
+    assert!(text(1).contains("Inspect") && text(3).contains("Paste") && text(4).contains("Select All"), "{}", text(3));
+    // The pointer over a row selects it, a separator keeps the selection, outside the menu there is none.
+    e.mouse(ev(MouseEventKind::Moved, 5, 4), now);
+    assert_eq!(e.popup.as_ref().and_then(|p| p.sel), Some(3));
+    e.mouse(ev(MouseEventKind::Moved, 5, 5), now);
+    assert_eq!(e.popup.as_ref().and_then(|p| p.sel), Some(3));
+    e.mouse(ev(MouseEventKind::Moved, 30, 9), now);
+    assert_eq!(e.popup.as_ref().and_then(|p| p.sel), None);
+    // The keys: `j` and `k` skip the separators, Esc closes.
+    feed(&mut e, "jjj");
+    assert_eq!(e.popup.as_ref().and_then(|p| p.sel), Some(3));
+    feed(&mut e, "kk");
+    assert_eq!(e.popup.as_ref().and_then(|p| p.sel), Some(0));
+    feed(&mut e, "\x1b");
+    assert!(e.popup.is_none());
+    // A click on `Select All` runs it: the whole text in Visual mode.
+    e.mouse(ev(MouseEventKind::Down(MouseButton::Right), 4, 0), now);
+    e.mouse(ev(MouseEventKind::Down(MouseButton::Left), 5, 4), now);
+    assert!(e.popup.is_none());
+    assert!(matches!(e.mode, Mode::Visual(VKind::Line)) && (e.anchor.0, e.win.line) == (0, 3));
+    // Visual mode has its own menu, and a click outside closes it.
+    e.mouse(ev(MouseEventKind::Down(MouseButton::Right), 2, 1), now);
+    assert_eq!(e.popup.as_ref().map(|p| p.items.len()), Some(9));
+    e.mouse(ev(MouseEventKind::Down(MouseButton::Left), 30, 9), now);
+    assert!(e.popup.is_none());
+    // `mousemodel=extend` has none.
+    feed(&mut e, "\x1b:set mousemodel=extend\n");
+    e.mouse(ev(MouseEventKind::Down(MouseButton::Right), 2, 1), now);
+    assert!(e.popup.is_none());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn menus_are_defined_listed_run_and_removed_as_in_neovim() {
+    let mut e = ed("abc\ndef\n");
+    feed(&mut e, ":nnoremenu 10.20 Top.&File.&Open<Tab>^O :let g:x = 1<CR>\n:amenu Top.Go :let g:y = 2<CR>\n");
+    feed(&mut e, ":menu Top\n");
+    assert_eq!(e.msg(), "--- Menus ---\n10 Top\n  20 &File\n    500 &Open^I^O\n        n*   :let g:x = 1<CR>\n  500 Go\n      n    :let g:y = 2<CR>\n      v    <C-C>:let g:y = 2<CR><C-\\><C-G>\n      s    <C-C>:let g:y = 2<CR><C-\\><C-G>\n      o    <C-C>:let g:y = 2<CR><C-\\><C-G>");
+    // `:emenu` runs what the item does in the mode.
+    feed(&mut e, ":emenu Top.File.Open\n:emenu v Top.Go\n");
+    assert_eq!(e.msg(), "");
+    feed(&mut e, ":echo g:x g:y\n");
+    assert_eq!(e.msg(), "1 2");
+    feed(&mut e, ":emenu Top\n");
+    assert_eq!(e.msg(), "E333: Menu path must lead to a menu item");
+    feed(&mut e, ":emenu Nope\n");
+    assert_eq!(e.msg(), "E334: Menu not found: Nope");
+    feed(&mut e, ":emenu v Top.File.Open\n");
+    assert_eq!(e.msg(), "E335: Menu not defined for Visual mode");
+    // Disabled items are listed with a `-`, removed ones are gone.
+    feed(&mut e, ":menu disable Top.Go\n:nmenu Top.Go\n");
+    assert_eq!(e.msg(), "--- Menus ---\n500 Go\n    n  - :let g:y = 2<CR>");
+    feed(&mut e, ":aunmenu Top\n:menu Top\n");
+    assert_eq!(e.msg(), "E329: No menu \"Top\"");
+    // The menu of the right button starts with Neovim's items, and `menu_info()` tells about them.
+    feed(&mut e, ":echo menu_info('PopUp.Select All', 'v').rhs menu_info('PopUp.Paste', 'i').rhs\n");
+    assert_eq!(e.msg(), "gg0oG$ <C-\\><C-O>\"+gP");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn menu_names_complete_and_ctrl_backslash_leaves_the_modes() {
+    let mut e = ed("abc\n");
+    feed(&mut e, ":nmenu Foo.&Bar.One :echo 1<CR>\n:nmenu Foo.&Bar.Two :echo 2<CR>\n:nmenu Foo.Baz :echo 3<CR>\n");
+    let (at, items) = e.menu_complete("nmenu", false, "Foo.", false, false).expect("names");
+    assert_eq!((at, items), (4, vec!["Bar.".to_string(), "Baz".to_string()]));
+    assert_eq!(e.menu_complete("emenu", false, "Foo.Bar.T", false, false).map(|c| c.1), Some(vec!["Two".to_string()]));
+    assert_eq!(e.menu_complete("nmenu", false, "Foo.Baz.x", false, false), Some((8, Vec::new())));
+    assert_eq!(e.menu_complete("nmenu", false, "Nope.x", false, false), None);
+    // `CTRL-\ CTRL-O` in Insert mode is a command and back; `CTRL-\ CTRL-N` is Esc.
+    feed(&mut e, "A");
+    e.key(KeyEvent::new(KeyCode::Char('\\'), KeyModifiers::CONTROL));
+    e.key(KeyEvent::new(KeyCode::Char('o'), KeyModifiers::CONTROL));
+    assert_eq!(e.mode, Mode::Normal);
+    feed(&mut e, "0");
+    assert_eq!(e.mode, Mode::Insert);
+    e.key(KeyEvent::new(KeyCode::Char('\\'), KeyModifiers::CONTROL));
+    e.key(KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL));
+    assert_eq!(e.mode, Mode::Normal);
+    // Visual mode ends with it too.
+    feed(&mut e, "v");
+    e.key(KeyEvent::new(KeyCode::Char('\\'), KeyModifiers::CONTROL));
+    e.key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::CONTROL));
+    assert_eq!(e.mode, Mode::Normal);
 }

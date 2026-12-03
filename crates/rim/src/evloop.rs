@@ -20,7 +20,7 @@ use calloop::{EventLoop, Interest, LoopHandle, Mode, PostAction, channel};
 
 use crate::editor::{Editor, HostRequest, KeyReader, Sleeper};
 use crate::input::{InEvent, Input};
-use crate::{IDLE, MAX_DEFER, set_mouse, tty};
+use crate::{IDLE, MAX_DEFER, set_motion, set_mouse, tty};
 
 /// What the callbacks of the loop fill and the loop (and `getchar()`) reads: the editor is not in it, so a key can be waited for while the
 /// editor is at work.
@@ -258,6 +258,7 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
 
 /// `suspend` gives the terminal back, stops the process and sets the terminal up again when it continues.
 pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspend: &dyn Fn() -> io::Result<()>) -> io::Result<()> {
+    let mut motion_on = false;
     let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
     let handle = el.borrow().handle();
     let tty = add_tty(&handle)?;
@@ -314,6 +315,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             }
             // `:set mouse=` turns the terminal's mouse reporting on or off.
             set_mouse(&mut mouse_on, editor.mouse_enabled())?;
+            set_motion(&mut motion_on, editor.mouse_motion_wanted(), mouse_on)?;
             continue;
         }
         // The writes that ended while the loop was busy or asleep.

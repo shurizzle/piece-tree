@@ -18,6 +18,7 @@ pub(in crate::editor) mod funcs;
 mod heredoc;
 mod keycodes;
 mod mapfuncs;
+mod menufuncs;
 mod charfuncs;
 mod keytable;
 

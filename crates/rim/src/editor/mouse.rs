@@ -55,7 +55,7 @@ impl Editor {
         !self.buf.opts.mouse.is_empty()
     }
 
-    fn mouse_allows(&self, mode: char) -> bool {
+    pub(super) fn mouse_allows(&self, mode: char) -> bool {
         allows(&self.buf.opts.mouse, mode)
     }
 
@@ -67,7 +67,7 @@ impl Editor {
 
     /// The line and cluster at `x` cells from the left of the current window and `row` rows from
     /// its top.
-    fn pos_at(&self, x: usize, row: usize) -> Pos {
+    pub(super) fn pos_at(&self, x: usize, row: usize) -> Pos {
         let gutter = self.gutter();
         let cell = x.saturating_sub(gutter);
         let tabs = self.buf.opts.tabs();
@@ -87,6 +87,16 @@ impl Editor {
 
     /// A mouse event; `now` is when it came (for double clicks).
     pub fn mouse(&mut self, ev: MouseEvent, now: Instant) {
+        // An open pop-up menu takes the event (a right button press closes it and goes on to open it again).
+        if self.popup.is_some() && self.popup_mouse(ev) {
+            return self.tb_run_pushed();
+        }
+        self.mouse_event(ev, now);
+        // What a menu item put in the typeahead runs now that the command is done.
+        self.tb_run_pushed();
+    }
+
+    fn mouse_event(&mut self, ev: MouseEvent, now: Instant) {
         if self.msgs.hint {
             self.msgs.clear();
         }
@@ -120,7 +130,7 @@ impl Editor {
     }
 
     /// What is under the cell: a window's text, its status row, or the bar after it.
-    fn locate(&self, x: usize, y: usize) -> Option<(usize, Rect, Part)> {
+    pub(super) fn locate(&self, x: usize, y: usize) -> Option<(usize, Rect, Part)> {
         let rects = self.win_rects();
         let n = rects.len();
         for &(id, r) in &rects {
@@ -283,24 +293,19 @@ impl Editor {
         self.drag = Some(Drag::Select { id, rect: r, anchor: if count == 1 { pos } else { self.anchor }, clicks: count, orig: self.mouse_orig, cell: (x, y) });
     }
 
-    /// The right button (`do_mouse`): with `'mousemodel'` extend it extends the Visual area; the pop-up models have no menu here, and
-    /// `popup_setpos` only puts the cursor under the pointer when the area is not there.
+    /// The right button (`do_mouse`): with `'mousemodel'` extend it extends the Visual area; with the pop-up models a press opens the menu
+    /// (`do_popup`) and the other events do nothing.
     fn mouse_right(&mut self, x: usize, y: usize, click: bool, alt: bool) {
         if self.buf.opts.mousemodel == "extend" {
             return self.mouse_extend(x, y, click, alt);
         }
-        if click
-            && self.buf.opts.mousemodel == "popup_setpos"
-            && self.mode == Mode::Normal
-            && self.mouse_allows('n')
-            && let Some(p) = self.mouse_text_pos(x, y)
-        {
-            (self.win.line, self.win.col, self.win.want_set) = (p.0, p.1.min(self.line_chars(p.0).saturating_sub(1)), true);
+        if click && matches!(self.locate(x, y), Some((_, _, Part::Text))) {
+            self.do_popup(x, y);
         }
     }
 
     /// The virtual column (the cell) under the pointer, in the current window.
-    fn mouse_vcol(&self, x: usize, y: usize) -> usize {
+    pub(super) fn mouse_vcol(&self, x: usize, y: usize) -> usize {
         let Some((_, r, _)) = self.locate(x, y) else { return 0 };
         let cell = (x - r.x).saturating_sub(self.gutter());
         if !self.win.opts.wrap {
@@ -311,7 +316,7 @@ impl Editor {
     }
 
     /// The position under the pointer when it is in the text of the current window.
-    fn mouse_text_pos(&self, x: usize, y: usize) -> Option<Pos> {
+    pub(super) fn mouse_text_pos(&self, x: usize, y: usize) -> Option<Pos> {
         match self.locate(x, y) {
             Some((id, r, Part::Text)) if id == self.win.id => Some(self.pos_at(x - r.x, y - r.y)),
             _ => None,
@@ -369,6 +374,13 @@ impl Editor {
 
     /// The middle button: the unnamed register is put before the pointer (after it past the end of the line), the cursor after the text.
     fn mouse_middle(&mut self, x: usize, y: usize) {
+        if !self.mouse_allows(if matches!(self.mode, Mode::Visual(_)) { 'v' } else { 'n' }) {
+            return;
+        }
+        // In Visual mode the area is yanked, and the click goes on in Normal mode (`stuffcharReadbuff('y')`, then the click again).
+        if matches!(self.mode, Mode::Visual(_)) {
+            self.key_exec(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char('y')));
+        }
         if self.mode != Mode::Normal || !self.mouse_allows('n') {
             return;
         }
@@ -376,8 +388,11 @@ impl Editor {
         let len = self.line_chars(line);
         let past_eol = col >= len && len > 0;
         (self.win.line, self.win.col, self.win.want_set) = (line, col.min(len.saturating_sub(1)), true);
+        // The middle button puts the selection register (`*`), which the clipboard holds.
+        self.cur_reg = Some('*');
         self.put_cursend = true;
         self.paste(past_eol, 1);
+        self.cur_reg = None;
         self.put_cursend = false;
     }
 
@@ -610,7 +625,7 @@ impl Editor {
 
 /// The part of a window a cell belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Part {
+pub(super) enum Part {
     Text,
     Status,
     Bar,

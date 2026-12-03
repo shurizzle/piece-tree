@@ -317,7 +317,14 @@ impl Editor {
         let word = line.rfind(char::is_whitespace).map_or(0, |i| i + 1);
         let token = &line[word..];
         let done: Vec<&str> = rest[ws..][..rest[ws..].len() - token.len().min(rest[ws..].len())].split_whitespace().collect();
-        let cand = if ex::FILE_COMMANDS.iter().any(|(short, long)| ex::abbr(name, short, long)) {
+        let menu_cmd = super::script::cmdline::find_command(name.trim_end_matches('!')).filter(|l| super::menu::is_menu_cmd(l) || matches!(*l, "emenu" | "popup"));
+        let cand = if let Some(long) = menu_cmd {
+            // The word is the menu path: its blanks are escaped, so it is not what follows the last blank.
+            let at = line.len() - rest[ws..].trim_start_matches([' ', '\t']).len();
+            let arg = &line[at..];
+            let (off, items) = self.menu_complete(long, rest[..ws].ends_with('!'), arg, self.fuzzy(), self.buf.opts.ignorecase)?;
+            Cand { start: at + off, items }
+        } else if ex::FILE_COMMANDS.iter().any(|(short, long)| ex::abbr(name, short, long)) {
             self.file_candidates(token, word)
         } else if ex::abbr(name, "se", "set") {
             self.set_candidates(token, word)

@@ -83,6 +83,20 @@ send(b"\x1b[<0;5;2M\x1b[<0;5;2m" + b"\x1b]52;c;" + base64.b64encode(b"CLIP\n") +
 out = pump(1.0)
 check("mouse reports before the answer do not spoil it", b"CLIP" in out)
 check("reporting on again afterwards", on in out)
+# The pop-up menu: a right press opens it (the terminal is asked for the pointer without a button, `?1003h`), the pointer over a row
+# selects it, a click on it runs it, and `?1003l` with the button reporting again follows.
+send(b":call setline(1, ['one two', 'three', 'four'])\r")
+pump(0.4)
+send(b"\x1b[<2;5;1M\x1b[<2;5;1m")
+out = pump(0.6)
+check("a right click asks for the pointer and draws the menu", b"\x1b[?1003h" in out and b"Select All" in out and b"Paste" in out)
+send(b"\x1b[<35;6;5M")
+out = pump(0.4)
+send(b"\x1b[<0;6;5M\x1b[<0;6;5m")
+out = pump(0.6)
+check("a click on Select All runs it and ends the pointer reports", b"\x1b[?1003l\x1b[?1002h" in out and b"VISUAL LINE" in out.upper().replace(b"-- ", b""))
+send(b"\x1b")
+pump(0.3)
 # `:e ~/file`: the `~` is expanded (the file is read, not an empty buffer) and the name comes back
 # as `~/...` in the `Ctrl+G` message (`home_replace`).
 send(b":e ~/.rimpty\r")

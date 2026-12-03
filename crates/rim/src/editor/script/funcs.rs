@@ -156,6 +156,8 @@ const FUNCS: &[Func] = &[
     func("getcmdpos", 0, 0, super::charfuncs::f_getcmdpos),
     func("getcmdtype", 0, 0, super::charfuncs::f_getcmdtype),
     func("reg_recorded", 0, 0, super::charfuncs::f_reg_recorded),
+    func("menu_get", 1, 2, super::menufuncs::f_menu_get),
+    func("menu_info", 1, 2, super::menufuncs::f_menu_info),
     func("maparg", 1, 4, super::mapfuncs::f_maparg),
     func("mapcheck", 1, 3, super::mapfuncs::f_mapcheck),
     func("hasmapto", 1, 3, super::mapfuncs::f_hasmapto),

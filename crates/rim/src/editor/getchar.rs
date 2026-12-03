@@ -288,6 +288,9 @@ impl Editor {
         self.key_depth += 1;
         let go = self.key_in(key);
         self.key_depth -= 1;
+        if go && self.key_depth == 0 {
+            self.tb_run_pushed();
+        }
         if go && self.key_depth == 0 && !self.scripts.feedq.is_empty() && self.scripts.depth == 0 { self.run_feedq() } else { go }
     }
 
@@ -599,6 +602,44 @@ impl Editor {
         }
     }
 
+    /// `ins_typebuf` with `nottyped`: keys a menu item gives go in front of the typeahead, run when the command that is running is done.
+    pub(super) fn ins_typebuf(&mut self, keys: &[MKey], remap: Remap) {
+        for (i, &k) in keys.iter().enumerate() {
+            self.tb.insert(i, TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false });
+        }
+        self.tb_pushed = true;
+    }
+
+    /// Runs what `ins_typebuf` put in front of the typeahead when no key is being handled to do it (a mouse event ends the command).
+    pub(super) fn tb_run_pushed(&mut self) {
+        if mem::take(&mut self.tb_pushed) {
+            self.drain(false, false);
+        }
+    }
+
+    /// `exec_normal_cmd` of a menu item: the keys run now, as `:normal` runs them.
+    pub(super) fn run_mkeys(&mut self, keys: &[MKey], remap: Remap) {
+        self.macro_depth += 1;
+        self.ex_normal += 1;
+        self.exec_normal += 1;
+        if !matches!(self.mode, Mode::Visual(_)) {
+            self.mode = Mode::Normal;
+        }
+        let saved = self.tb_save(remap);
+        self.tb.extend(keys.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false }));
+        self.drain(true, true);
+        self.tb_flush();
+        if self.mode != Mode::Normal && !matches!(self.mode, Mode::Visual(_)) {
+            let cmdline = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_));
+            self.key_exec(if cmdline { KeyEvent::new(KeyCode::Char('c'), crate::keys::KeyModifiers::CONTROL) } else { KeyCode::Escape.into() });
+        }
+        self.tb_restore(saved, false);
+        self.pending.clear();
+        self.macro_depth -= 1;
+        self.ex_normal -= 1;
+        self.exec_normal -= 1;
+    }
+
     /// `flush_buffers(FLUSH_MINIMAL)`: what a mapping put in front goes, the keys that were typed stay.
     fn flush_mapped(&mut self) {
         while self.tb.front().is_some_and(|t| t.mapped) {
@@ -622,8 +663,13 @@ impl Editor {
                     }
                 }
                 let outer = mem::replace(&mut self.mapped_exec, true);
+                let one = self.insert_one.is_some();
                 let go = self.command(&text);
                 self.mapped_exec = outer;
+                // A command of `CTRL-O` that is a `<Cmd>` ends it too.
+                if one {
+                    self.insert_one_done();
+                }
                 return go && !self.quit;
             }
             // `<Ignore>` is nothing. A `<Plug>` or `<SNR>` that no mapping took is typed as its name where text is typed (a command line, Insert
