@@ -10,19 +10,40 @@ pub const R: usize = 3;
 pub const C: usize = 4;
 pub const CI: usize = 5;
 pub const CR: usize = 6;
+pub const SM: usize = 7;
 pub const O: usize = 8;
+pub const VE: usize = 9;
 
-/// What 'guicursor' says for each mode: the number `Ss` is given (block 1, underline 3, bar 5, plus 1 when it does not blink), none for
-/// an empty option, which leaves the terminal's cursor alone.
-pub type Shapes = [Option<u8>; 11];
+/// One row of `shape_table` as 'guicursor' sets it (`cursorentry_T`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Entry {
+    /// The `DECSCUSR` base: block 1, underline (`hor`) 3, bar (`ver`) 5.
+    pub shape: u8,
+    /// The `ver`/`hor` percentage of the cell: a terminal cannot ask for it, so it is kept for the option only.
+    pub percentage: i64,
+    pub blinkwait: i64,
+    pub blinkon: i64,
+    pub blinkoff: i64,
+    /// The highlight group of the cursor (`id`), the one of `'langmap'` after a slash (`id_lm`) is made but never drawn.
+    pub group: Option<String>,
+    pub group_lm: Option<String>,
+}
+
+impl Entry {
+    /// The number `Ss` is given: the shape, plus 1 when it does not blink (`blinkon` or `blinkoff` is 0), as `tui_set_mode`.
+    pub fn ss(&self) -> u8 {
+        self.shape + u8::from(self.blinkon == 0 || self.blinkoff == 0)
+    }
+}
+
+/// What 'guicursor' says for each mode, none for an empty option, which leaves the terminal's cursor alone.
+pub type Shapes = Option<[Entry; 11]>;
 
 pub const DEFAULT: &str = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor";
 
-#[derive(Clone, Copy)]
-struct Info {
-    /// 1 block, 3 horizontal, 5 vertical.
-    shape: u8,
-    blinkon: i64,
+/// `clear_shape_table`: block, no blinking, no group; what a mode keeps when 'guicursor' does not name it.
+fn cleared() -> Entry {
+    Entry { shape: 1, percentage: 0, blinkwait: 0, blinkon: 0, blinkoff: 0, group: None, group_lm: None }
 }
 
 fn digits(b: &[u8], p: &mut usize) -> Option<i64> {
@@ -33,10 +54,19 @@ fn digits(b: &[u8], p: &mut usize) -> Option<i64> {
     (*p > start).then(|| std::str::from_utf8(&b[start..*p]).ok()?.parse().ok()).flatten().or((*p > start).then_some(i64::from(i32::MAX)))
 }
 
+/// What a part of an option does to the entries of its modes.
+type Change = Box<dyn Fn(&mut Entry)>;
+
+/// `STRNICMP(p, word, word.len()) == 0`.
+fn starts(rest: &str, word: &str) -> bool {
+    rest.len() >= word.len() && rest.is_char_boundary(word.len()) && rest[..word.len()].eq_ignore_ascii_case(word)
+}
+
 /// Parses `value`; the error is the message of Neovim.
 pub fn parse(value: &str) -> Result<Shapes, &'static str> {
-    let mut table = [Info { shape: 1, blinkon: 0 }; 11];
+    let mut table: [Entry; 11] = std::array::from_fn(|_| cleared());
     let b = value.as_bytes();
+    let mut found_ve = false;
     let mut part = 0;
     while part < b.len() {
         let end = b[part..].iter().position(|&c| c == b',').map_or(b.len(), |i| part + i);
@@ -50,68 +80,152 @@ pub fn parse(value: &str) -> Result<Shapes, &'static str> {
             if len == 1 && name.eq_ignore_ascii_case("a") {
                 idxs.extend(0..MODES.len());
             } else {
+                found_ve |= name.eq_ignore_ascii_case("ve");
                 idxs.push(MODES.iter().position(|n| n.len() == len && n.eq_ignore_ascii_case(name)).or_else(|| (len == 1).then(|| MODES.iter().position(|n| n[..1].eq_ignore_ascii_case(name))).flatten()).ok_or("E546: Illegal mode")?);
             }
             m += len + 1;
         }
-        let (mut shape, mut blinkon) = (None, None);
+        let mut change: Vec<Change> = Vec::new();
         let mut p = colon + 1;
         while p < end {
             let rest = &value[p..end];
-            if let Some(n) = ["ver", "hor", "block"].iter().find(|n| rest.starts_with(**n)) {
-                p += n.len();
-                shape = Some(match *n { "ver" => 5, "hor" => 3, _ => 1 });
-                if *n != "block" {
-                    let pct = digits(b, &mut p).ok_or("E548: Digit expected")?;
-                    if pct <= 0 {
-                        return Err("E549: Illegal percentage");
-                    }
-                }
-            } else if let Some(n) = ["blinkwait", "blinkon", "blinkoff"].iter().find(|n| rest.starts_with(**n)) {
+            if let Some(n) = ["ver", "hor", "blinkwait", "blinkon", "blinkoff"].iter().find(|n| starts(rest, n)) {
                 p += n.len();
                 let v = digits(b, &mut p).ok_or("E548: Digit expected")?;
-                if *n == "blinkon" {
-                    blinkon = Some(v);
+                match *n {
+                    "ver" | "hor" => {
+                        if v == 0 {
+                            return Err("E549: Illegal percentage");
+                        }
+                        let shape = if *n == "ver" { 5 } else { 3 };
+                        change.push(Box::new(move |e| (e.shape, e.percentage) = (shape, v)));
+                    }
+                    "blinkwait" => change.push(Box::new(move |e| e.blinkwait = v)),
+                    "blinkon" => change.push(Box::new(move |e| e.blinkon = v)),
+                    _ => change.push(Box::new(move |e| e.blinkoff = v)),
                 }
+            } else if starts(rest, "block") {
+                p += 5;
+                change.push(Box::new(|e| e.shape = 1));
             } else {
-                // A highlight group, and maybe the one of 'langmap' after a slash.
-                while p < end && b[p] != b'-' {
-                    p += 1;
-                }
+                // A highlight group, and maybe the one of 'langmap' after a slash (`group/langmap_group`): the first is the one drawn.
+                let stop = rest.find('-').map_or(end, |i| p + i);
+                let name = &value[p..stop];
+                let (group, lm) = match name.split_once('/') {
+                    Some((g, l)) => (g, l),
+                    None => (name, name),
+                };
+                let (group, lm) = ((!group.is_empty()).then(|| group.to_string()), (!lm.is_empty()).then(|| lm.to_string()));
+                change.push(Box::new(move |e| (e.group, e.group_lm) = (group.clone(), lm.clone())));
+                p = stop;
             }
             if b.get(p) == Some(&b'-') {
                 p += 1;
             }
         }
         for i in idxs {
-            if let Some(s) = shape {
-                table[i].shape = s;
-            }
-            if let Some(n) = blinkon {
-                table[i].blinkon = n;
-            }
+            change.iter().for_each(|c| c(&mut table[i]));
         }
         part = end + 1;
     }
-    Ok(if value.is_empty() { [None; 11] } else { table.map(|i| Some(i.shape + u8::from(i.blinkon == 0))) })
+    if value.is_empty() {
+        return Ok(None);
+    }
+    // Without a `ve` part, Visual with 'selection' exclusive looks like Visual.
+    if !found_ve {
+        table[VE] = table[V].clone();
+    }
+    Ok(Some(table))
+}
+
+/// How the cursor is colored (`tui_set_mode`): by the group of the mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Color {
+    /// No group (or one with no settings): the terminal's own color.
+    Default,
+    /// A group, but the terminal is not given RGB colors (`'termguicolors'` off): the color is left as it is.
+    Keep,
+    /// `blend=100` hides the cursor, `reverse` gives the terminal's color back, else the `guibg` is the color.
+    Group { invisible: bool, inverse: bool, bg: Option<(u8, u8, u8)> },
+}
+
+/// What the terminal is told about the cursor in a mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Style {
+    pub ss: u8,
+    pub color: Color,
+}
+
+impl super::Editor {
+    /// The cursor style of the mode `idx` of `shape_table`, none when 'guicursor' is empty.
+    // shortcut: the groups of 'guicursor' are made at the first frame after `:set`, not by `:set`, so `:hi` lists them a frame later, when a script lists them at once.
+    pub(super) fn cursor_style(&mut self, idx: usize) -> Option<Style> {
+        let e = self.buf.opts.cursor_shapes.as_ref()?.get(idx)?.clone();
+        let env = self.buf.opts.env();
+        for g in [&e.group, &e.group_lm].into_iter().flatten() {
+            self.hl_groups.check_group(g);
+        }
+        let color = match &e.group {
+            None => Color::Default,
+            Some(_) if !env.gui => Color::Keep,
+            Some(g) => self.hl_groups.cursor_color(g),
+        };
+        Some(Style { ss: e.ss(), color })
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn ss(v: &str, i: usize) -> u8 {
+        parse(v).unwrap().unwrap()[i].ss()
+    }
+
     #[test]
     fn the_default_is_a_steady_block_and_bar() {
-        let s = parse(DEFAULT).unwrap();
-        assert_eq!((s[N], s[V], s[C], s[I], s[3], s[8]), (Some(2), Some(2), Some(2), Some(6), Some(4), Some(4)));
-        // `t` blinks.
-        assert_eq!(s[10], Some(1));
+        let s = parse(DEFAULT).unwrap().unwrap();
+        assert_eq!((s[N].ss(), s[V].ss(), s[C].ss(), s[I].ss(), s[R].ss(), s[O].ss()), (2, 2, 2, 6, 4, 4));
+        // `ve` has its own part, `sm` is a block, `t` blinks and has a group.
+        assert_eq!((s[VE].ss(), s[7].ss(), s[10].ss()), (6, 2, 1));
+        assert_eq!(s[10].group.as_deref(), Some("TermCursor"));
+        assert_eq!((s[R].shape, s[R].percentage, s[10].blinkon, s[10].blinkoff, s[10].blinkwait), (3, 20, 500, 500, 0));
     }
 
     #[test]
     fn what_is_given_overrides_and_the_rest_stays() {
-        let s = parse("a:hor10,i:ver50-blinkon300,n:block-blinkon1").unwrap();
-        assert_eq!((s[N], s[V], s[I]), (Some(1), Some(4), Some(5)));
+        let s = parse("a:hor10,i:ver50-blinkon300-blinkoff100,n:block-blinkon1").unwrap().unwrap();
+        // `n` has no `blinkoff`: steady.
+        assert_eq!((s[N].ss(), s[V].ss(), s[I].ss()), (2, 4, 5));
+        assert_eq!(s[I].percentage, 50);
+    }
+
+    #[test]
+    fn a_blink_needs_both_times() {
+        assert_eq!(ss("n:blinkon5", N), 2);
+        assert_eq!(ss("n:blinkoff5", N), 2);
+        assert_eq!(ss("n:blinkon5-blinkoff5", N), 1);
+        assert_eq!(ss("n:blinkon5-blinkoff0", N), 2);
+        assert_eq!(ss("n:ver10-blinkwait5-blinkon5-blinkoff5", N), 5);
+    }
+
+    #[test]
+    fn visual_with_selection_exclusive_is_visual_unless_ve_is_given() {
+        assert_eq!(ss("v:hor10", VE), 4);
+        assert_eq!(ss("v:hor10,ve:ver10", VE), 6);
+        assert_eq!(ss("a:ver10,v:block-blinkon1-blinkoff1", VE), 1);
+        assert_eq!(ss("ve:ver10-blinkon1-blinkoff1,v:hor10", VE), 5);
+    }
+
+    #[test]
+    fn groups_are_kept_with_the_one_of_langmap() {
+        let s = parse("n:block-Foo,i:ver10-Bar/Baz,v:Qux/").unwrap().unwrap();
+        assert_eq!((s[N].group.as_deref(), s[N].group_lm.as_deref()), (Some("Foo"), Some("Foo")));
+        assert_eq!((s[I].group.as_deref(), s[I].group_lm.as_deref()), (Some("Bar"), Some("Baz")));
+        assert_eq!((s[V].group.as_deref(), s[V].group_lm.as_deref()), (Some("Qux"), None));
+        // A group after another part, and a later part that overrides it.
+        assert_eq!(parse("n:Foo-block,n:Bar").unwrap().unwrap()[N].group.as_deref(), Some("Bar"));
+        assert_eq!(parse("n:Foo-block,n:ver1").unwrap().unwrap()[N].group.as_deref(), Some("Foo"));
     }
 
     #[test]
@@ -122,6 +236,6 @@ mod tests {
         for v in ["n:", "n:ver101", "n-i:block-blinkon1-Foo/Bar", "n:block,", "n:block-", "n:blinkwait5", "n:hor20-blinkon1x", "a:block", "o-r:ver10", "i:ver25-Foo-bar"] {
             assert!(parse(v).is_ok(), "{v}");
         }
-        assert_eq!(parse("").unwrap(), [None; 11]);
+        assert_eq!(parse("").unwrap(), None);
     }
 }

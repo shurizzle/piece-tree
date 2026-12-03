@@ -459,6 +459,11 @@ impl Editor {
                 }
                 return self.wild_apply();
             }
+            // `wim_longest` with no longer text and nothing to show in the next entry either: a beep.
+            let next = steps[(at + 1).min(steps.len() - 1)];
+            if !step.list && !(step.full && menu) && !(next.list || (menu && next.full)) {
+                self.vim_beep("wildmode");
+            }
             // No longer a text: the next entry of `wildmode`.
             if !step.full && at + 1 < steps.len() {
                 if let Some(w) = &mut self.wild {

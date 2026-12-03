@@ -719,6 +719,10 @@ impl Editor {
 
     /// What 'showcmd' shows: the keys of the command that waits, and the typed ones that wait for the rest of a mapping.
     pub(super) fn showcmd_text(&self) -> String {
+        // Visual mode with nothing typed or waiting: the size of the area.
+        if matches!(self.mode, Mode::Visual(_)) && self.pending.is_empty() && self.tb.iter().all(|t| t.mapped) && self.rest.is_empty() {
+            return self.visual_size();
+        }
         let mut s = self.pending.clone();
         for t in self.tb.iter().filter(|t| !t.mapped) {
             match t.key.code {

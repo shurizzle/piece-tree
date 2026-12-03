@@ -3,12 +3,14 @@
 use super::{Cmd, Editor, G_CARET, G_DOLLAR, G_DOWN, G_END, G_END_BACK, G_END_BACK_BIG, G_HOME, G_MID, G_MIDDLE, G_UNDER, G_UP, Kind, Pos, graphemes, search};
 
 /// First char of each cluster of a line, then its `\n` if it has one, from byte `b` on.
+#[cfg(test)]
 struct FwdChars<'a> {
     s: std::borrow::Cow<'a, str>,
     b: usize,
     nl: bool,
 }
 
+#[cfg(test)]
 impl Iterator for FwdChars<'_> {
     type Item = char;
 
@@ -58,6 +60,7 @@ impl Editor {
     /// Clusters from `p` forward, as their first chars; each line but the last ends with `\n`. Lazy: a
     /// line is read in place and only as far as the caller consumes it, and the start is found
     /// through the line's index, so a word motion in a huge line costs the word.
+    #[cfg(test)]
     pub(super) fn fwd(&self, p: Pos) -> impl Iterator<Item = (Pos, char)> + '_ {
         let text = self.buf.doc.text();
         let lines = text.line_count();
@@ -115,21 +118,6 @@ impl Editor {
             'F' => ((self.win.line, hit), Kind::Exclusive),
             _ => ((self.win.line, hit + 1), Kind::Exclusive),
         })
-    }
-
-    /// `%`: the bracket matching the first `()[]{}` at or after the cursor in its line.
-    fn match_bracket(&self) -> Option<Pos> {
-        let line = self.buf.doc.text().line(self.win.line);
-        let b = self.line_byte(self.win.line, self.win.col);
-        let hay = &line.as_bytes()[b..];
-        let k = [memchr::memchr3(b'(', b')', b'[', hay), memchr::memchr3(b']', b'{', b'}', hay)].into_iter().flatten().min()?;
-        let (i, ch) = (self.win.col + graphemes::col_of(&line[b..], k), hay[k] as char);
-        let (open, close) = match ch {
-            '(' | ')' => ('(', ')'),
-            '[' | ']' => ('[', ']'),
-            _ => ('{', '}'),
-        };
-        self.matching((self.win.line, i), open, close, ch == open)
     }
 
     /// `find_ident_at_pos` with `FIND_IDENT | FIND_STRING` (`*`, `#`, `Ctrl+R Ctrl+W`): the identifier under the cursor or the next
@@ -302,7 +290,7 @@ impl Editor {
         Some(match key {
             // `nv_right` and `nv_left` for the keys that can wrap to the next or the previous line ('whichwrap').
             ' ' | 'l' if key == ' ' || self.wraps(key) => {
-                let visual = matches!(self.mode, super::Mode::Visual(_));
+                let visual = self.visual_past();
                 let wrap = self.wraps(key);
                 let (mut l, mut c, mut inclusive) = (line, col, false);
                 for _ in 0..n {
@@ -519,10 +507,35 @@ impl Editor {
             }
             // `N%` goes to N percent of the lines, rounded up (vim).
             '(' | ')' | '{' | '}' => self.sentence_motion(key, n)?,
+            // `nv_brackets`: `[{`, `[(`, `]}`, `])`, `[#`, `]#`, `[*`, `[/`, `]*`, `]/`, `[m`, `]m`, `[M`, `]M`, and `[[`, `[]`, `]]`, `][`.
+            '[' | ']' => {
+                let a = arg?;
+                if matches!((key, a), ('[', '{' | '(' | '*' | '/' | '#' | 'm' | 'M') | (']', '}' | ')' | '*' | '/' | '#' | 'm' | 'M')) {
+                    let p = self.bracket_block(key == '[', a, n)?;
+                    self.set_jump();
+                    (p, Kind::Exclusive)
+                } else if matches!(a, '[' | ']') {
+                    // `[[` and `]]` go to a `{` in column 0, `[]` and `][` to a `}`; with an operator `]]` also stops at a `}`.
+                    let what = if a == key { b'{' } else { b'}' };
+                    let (p, inclusive) = self.findpar(key == ']', n, line, what, op.is_some() && key == ']' && what == b'{')?;
+                    // `both` can put the line after the last one: `check_cursor_lnum` keeps it in the buffer, on the end of the last line.
+                    let last = self.line_count() - 1;
+                    let pos = if p.l > last { (last, 0) } else { self.pos_of(self.buf.doc.text().line_to_offset(p.l) + p.c) };
+                    // Without an operator the cursor goes to the first non-blank (`beginline(BL_WHITE | BL_FIX)`).
+                    let pos = if op.is_none() { (pos.0, self.first_non_blank(pos.0).min(self.line_chars(pos.0).saturating_sub(1))) } else { pos };
+                    (pos, if inclusive { Kind::Inclusive } else { Kind::Exclusive })
+                } else {
+                    return None;
+                }
+            }
             // A search is typed on the command line (`search_op` for an operator): not a motion computed here.
             '/' | '?' => return None,
             '%' if count.is_some() => sol_v(self, ((n.min(100) * (last + 1)).div_ceil(100)).saturating_sub(1)),
-            '%' => (self.match_bracket()?, Kind::Inclusive),
+            '%' => {
+                // `findmatch(oap, NUL)`: a `#if` is a linewise motion.
+                let (p, linewise) = self.findmatch_cursor()?;
+                (p, if linewise { Kind::Linewise } else { Kind::Inclusive })
+            }
             // `nv_wordcmd`: `cw` is `ce` only with a char under the cursor (an empty line is the NUL, which is `dw`'s way) that is
             // no blank; a count of words of the same kind (`cpoptions` has `_`: `end_word(count, bigword, stop = true)`).
             'w' | 'W' if op == Some('c') && col < self.line_chars(line) && !matches!(self.char_at((line, col)), ' ' | '\t') => {
@@ -644,7 +657,7 @@ impl Editor {
 
     /// `adjust_cursor` of `nv_wordcmd`: a word end that landed on the NUL of its line (and moved) is the last char of it.
     fn adjust_word_end(&self, start: Pos, p: Pos) -> Pos {
-        if p > start && p.1 > 0 && p.1 >= self.line_chars(p.0) && !matches!(self.mode, super::Mode::Visual(_)) { (p.0, p.1 - 1) } else { p }
+        if p > start && p.1 > 0 && p.1 >= self.line_chars(p.0) && !self.visual_past() { (p.0, p.1 - 1) } else { p }
     }
 
     /// Moves the cursor to a motion's target in Normal or Visual mode; jumps set the `''` mark.
@@ -671,21 +684,23 @@ impl Editor {
         let col = to.1.min(self.line_chars(to.0).saturating_sub(1));
         match key {
             // `coladvance` already allows the position past the end where the mode does (Visual).
-            'j' | 'k' | G_DOWN | G_UP | '|' | 'g' | 'G' | 'H' | 'M' | 'L' => {
+            'j' | 'k' | G_DOWN | G_UP | '|' | 'g' | 'G' | 'H' | 'M' | 'L' | '%' => {
                 self.win.col = to.1.min(self.line_chars(to.0));
                 // `beginline` with 'startofline' sets `w_curswant`.
                 self.win.want_set |= self.global_opts.startofline && matches!(key, 'g' | 'G' | 'H' | 'M' | 'L');
+                // A plain `%` (a bracket) and `{count}%` both leave the column wanted to be worked out again.
+                self.win.want_set |= key == '%';
             }
             G_HOME | G_CARET | G_MID | G_MIDDLE | G_DOLLAR | G_END => self.win.col = to.1.min(self.line_chars(to.0)),
             '$' => {
                 // `coladvance(MAXCOL)`: in Visual mode the cursor goes on the position past the last char.
-                self.win.col = if matches!(self.mode, super::Mode::Visual(_)) { self.line_chars(to.0) } else { col };
+                self.win.col = if self.visual_past() { self.line_chars(to.0) } else { col };
                 (self.win.want_col, self.win.want_set) = (usize::MAX, false);
             }
             // `oneright`/`oneleft` set `w_set_curswant` only when they moved.
             'h' | 'l' | ' ' | '\x08' => {
                 // `nv_right`: in Visual mode `l` goes on to the position past the last char (`past_line`).
-                let col = if matches!(key, 'l' | ' ' | 'h' | '\x08') && matches!(self.mode, super::Mode::Visual(_)) { to.1.min(self.line_chars(to.0)) } else { col };
+                let col = if matches!(key, 'l' | ' ' | 'h' | '\x08') && self.visual_past() { to.1.min(self.line_chars(to.0)) } else { col };
                 let moved = from != (to.0, col);
                 self.win.col = col;
                 self.win.want_set |= moved;
@@ -695,7 +710,12 @@ impl Editor {
                 }
             }
             // `fwd_word` that fails on the last word leaves the cursor on the NUL, where Visual mode may stay (`check_cursor_col`).
-            'w' | 'W' | 'e' | 'E' if matches!(self.mode, super::Mode::Visual(_)) => {
+            // `findsent` and `findpar` may end on the NUL where Visual mode allows the cursor.
+            '(' | ')' | '{' | '}' if self.visual_past() => {
+                self.win.col = to.1.min(self.line_chars(to.0));
+                self.win.want_set = true;
+            }
+            'w' | 'W' | 'e' | 'E' if self.visual_past() => {
                 self.win.col = to.1.min(self.line_chars(to.0));
                 self.win.want_set = true;
             }

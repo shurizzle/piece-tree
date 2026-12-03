@@ -119,6 +119,8 @@ pub(super) struct Buffer {
     pub visual_mode_cleared: bool,
     /// Last Visual selection (`gv`): kind, anchor and cursor offsets, shifted by edits.
     pub last_visual: Option<(super::VKind, Mark, Mark)>,
+    /// `b_visual_mode_eval`: what `visualmode()` says when a command made the area linewise (`v_visop`) after `last_visual` was kept.
+    pub visual_eval: Option<super::VKind>,
     /// Syntax tree of the filetype's grammar (`Editor::sync_syntax`).
     pub syntax: Option<super::syntax::Syntax>,
     /// `b:` variables.
@@ -174,6 +176,7 @@ impl Buffer {
             u_line: None,
             visual_mode_cleared: false,
             last_visual: None,
+            visual_eval: None,
             syntax: None,
             vars: Default::default(),
             wininfo: Vec::new(),

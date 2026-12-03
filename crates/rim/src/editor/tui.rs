@@ -11,7 +11,12 @@ mod expand;
 use std::{
     io::{self, Write},
     ops::Range,
+    sync::atomic::{AtomicBool, Ordering},
 };
+
+/// A cursor color was set and the terminal has to be given its own back on the way out (`cursor_has_color` of `terminfo_stop`); read by
+/// `TerminalGuard`, which has no access to the `Tui`.
+pub static CURSOR_COLORED: AtomicBool = AtomicBool::new(false);
 
 use super::highlight::{self as hl, Attrs};
 use caps::{Cap, Caps};
@@ -117,7 +122,10 @@ pub struct Tui {
     buf: Vec<u8>,
     is_invisible: bool,
     /// Whether the cursor is a bar, once written.
-    cursor_shape: Option<Option<u8>>,
+    cursor_style: Option<Option<super::cursor::Style>>,
+    /// The cursor is hidden because the group of its mode is fully blended (`want_invisible`), and a color was set (`cursor_has_color`).
+    want_invisible: bool,
+    cursor_has_color: bool,
 }
 
 impl Tui {
@@ -146,7 +154,9 @@ impl Tui {
             col: 0,
             buf: Vec::new(),
             is_invisible: false,
-            cursor_shape: None,
+            cursor_style: None,
+            want_invisible: false,
+            cursor_has_color: false,
             caps,
         }
     }
@@ -614,16 +624,46 @@ impl Tui {
         }
     }
 
-    /// Sets the shape of the cursor (`'guicursor'`: the `Ss` number of the mode) if the terminal has not it already; none gives it back to
+    /// `tui_set_mode`: the shape of the cursor (`'guicursor'`: the `Ss` number of the mode) and its color (the group's `guibg`, `Cs`; the
+    /// terminal's own for `reverse`, `Cr`; none at all for `blend=100`) when the terminal has not them already; none gives the shape back to
     /// the terminal (`Se`).
-    pub fn set_cursor_shape(&mut self, shape: Option<u8>) {
-        if self.cursor_shape != Some(shape) {
-            match shape {
-                Some(n) => self.ti1(Cap::SetCursorStyle, i32::from(n)),
-                None => self.ti(Cap::ResetCursorStyle),
-            }
-            self.cursor_shape = Some(shape);
+    pub fn set_cursor_style(&mut self, style: Option<super::cursor::Style>) {
+        use super::cursor::Color;
+        if self.cursor_style == Some(style) {
+            return;
         }
+        self.cursor_style = Some(style);
+        let Some(style) = style else {
+            self.ti(Cap::ResetCursorStyle);
+            return;
+        };
+        match style.color {
+            Color::Group { invisible, inverse, bg } => {
+                self.want_invisible = invisible;
+                if !invisible && inverse {
+                    self.ti(Cap::ResetCursorColor);
+                } else if let (false, Some(bg)) = (invisible, bg) {
+                    let mut b = Vec::new();
+                    self.caps.set_cursor_color(bg, &mut b);
+                    self.buf.extend_from_slice(&b);
+                    self.cursor_has_color = true;
+                    CURSOR_COLORED.store(true, Ordering::Relaxed);
+                }
+            }
+            Color::Default if self.want_invisible || self.cursor_has_color => {
+                self.want_invisible = false;
+                self.cursor_has_color = false;
+                CURSOR_COLORED.store(false, Ordering::Relaxed);
+                self.ti(Cap::ResetCursorColor);
+            }
+            Color::Default | Color::Keep => {}
+        }
+        self.ti1(Cap::SetCursorStyle, i32::from(style.ss));
+    }
+
+    /// `tui_bell` and `tui_visual_bell`.
+    pub fn bell(&mut self, visual: bool) {
+        self.ti(if visual { Cap::FlashScreen } else { Cap::Bell });
     }
 
     /// `tui_flush`: draws what is invalid from the grid, puts the cursor where it has to be and writes all to `out`.
@@ -654,7 +694,7 @@ impl Tui {
 
     /// `flush_buf`: the buffer to the terminal, with the cursor out of the way (or all in one synchronized update).
     fn flush_buf(&mut self, out: &mut impl Write) -> io::Result<()> {
-        if self.buf.is_empty() {
+        if self.buf.is_empty() && self.is_invisible == self.want_invisible {
             return Ok(());
         }
         let mut pre = Vec::new();
@@ -668,9 +708,13 @@ impl Tui {
         if self.has_sync_mode {
             post.extend_from_slice(b"\x1b[?2026l");
         }
-        if self.is_invisible {
+        // `flush_buf_end`: the cursor is shown again unless the group of its mode hides it.
+        if self.is_invisible && !self.want_invisible {
             self.caps.format(Cap::CursorNormal, &[], &mut post);
             self.is_invisible = false;
+        } else if !self.is_invisible && self.want_invisible {
+            self.caps.format(Cap::CursorInvisible, &[], &mut post);
+            self.is_invisible = true;
         }
         out.write_all(&pre)?;
         out.write_all(&self.buf)?;

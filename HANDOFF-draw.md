@@ -41,7 +41,7 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 Nothing here is blocking; the rendering engine is at the point where more work gives little. In order of value:
 
 1. **Small gaps in what was added**:
-   - `'guicursor'`: `ve`, `sm`, `t` are not read (no `'selection'`, showmatch flash or terminal buffers), nor percentages, highlight groups and blink timings (blinking is on when `blinkon` is not 0);
+   - `'guicursor'` is complete (also the bell: `'belloff'`) but `t` (no terminal buffers); `sm` and `ve` are picked since `'showmatch'` and `'selection'` exist; the color of the cursor (`Cs`/`Cr`, `blend=100` hides it) is tested against the `Tui` only, **not tried by hand in a real terminal**;
    - a paste is kept for `.` and `q` as Neovim (`paste_store`/`paste_repeat`: `paste_text`, `paste_key` in `editor/paste.rs`, `F252`/`F253` marker keys, `TKey::paste` keeps mappings and abbreviations off it, `parse::macro_text` escapes the text in a register);
    - the paste is streamed as Neovim's TUI does (`Input` cuts the bytes into pieces, `paste_text(text, phase)` is `nvim_paste` + `vim.paste`); `:let &t_Co`/`&term` do nothing in headless Neovim too, so rim is the same;
    - `Ctrl-Z`/`:stop`/`:suspend` and `:!cmd` (on a pipe, as Neovim) exist (2026-12-03, `TerminalGuard::suspend`, `Editor::take_host_request`, `tools/pty_check.py`); `:{range}!cmd` (a filter, `do_filter`, corpus `filter`) exists since 2026-12-04, with the `!{motion}` operator (`!` in Visual too; `bangredo` for `.`); `:silent` hides neither the status nor the output of `:!`, `:r !` and the filter, `:silent!` hides the status (checked with the corpus `filter`). Not tried by hand in a real terminal, tmux or screen.

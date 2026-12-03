@@ -200,6 +200,8 @@ const FUNCS: &[Func] = &[
     func("virtcol", 1, 3, f_virtcol),
     func("changenr", 0, 0, f_changenr),
     func("getpos", 1, 1, f_getpos),
+    func("getregion", 2, 3, super::region::f_getregion),
+    func("getregionpos", 2, 3, super::region::f_getregionpos),
     func("setpos", 2, 2, f_setpos),
     func("win_getid", 0, 2, f_win_getid),
     func("win_gotoid", 1, 1, f_win_gotoid),
@@ -3794,7 +3796,7 @@ fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
 /// until Visual mode ends again.
 fn f_visualmode(e: &mut Editor, a: &[Value]) -> Value {
     use crate::editor::VKind;
-    let kind = if e.buf.visual_mode_cleared { None } else { e.buf.last_visual.map(|(k, ..)| k) };
+    let kind = if e.buf.visual_mode_cleared { None } else { e.buf.visual_eval.or_else(|| e.buf.last_visual.map(|(k, ..)| k)) };
     // `non_zero_arg`
     if let Some(v) = a.first() && matches!(v, Value::Int(n) if *n != 0) | matches!(v, Value::Bool(true)) | matches!(v, Value::Str(s) if !s.is_empty()) {
         e.buf.visual_mode_cleared = true;

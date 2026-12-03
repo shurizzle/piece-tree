@@ -202,17 +202,55 @@ fn a_flush_is_one_synchronized_update_or_has_the_cursor_hidden() {
     assert_eq!(String::from_utf8(out).unwrap(), "\x1b[?2026h\x1b[Cb\r\n\n\x1b[?2026l");
 }
 
+fn style(ss: u8, color: crate::editor::cursor::Color) -> Option<crate::editor::cursor::Style> {
+    Some(crate::editor::cursor::Style { ss, color })
+}
+
 #[test]
 fn the_shape_of_the_cursor_is_written_when_it_changes() {
+    use crate::editor::cursor::Color::Default;
     let mut tui = xterm();
-    tui.set_cursor_shape(Some(6));
+    tui.set_cursor_style(style(6, Default));
     assert_eq!(tui.take(), "\x1b[6 q");
-    tui.set_cursor_shape(Some(6));
+    tui.set_cursor_style(style(6, Default));
     assert_eq!(tui.take(), "");
-    tui.set_cursor_shape(Some(4));
+    tui.set_cursor_style(style(4, Default));
     assert_eq!(tui.take(), "\x1b[4 q");
-    tui.set_cursor_shape(None);
+    tui.set_cursor_style(None);
     assert_eq!(tui.take(), "\x1b[0 q");
+}
+
+#[test]
+fn the_color_of_the_cursor_is_set_reset_and_hides_it_as_tui_set_mode_does() {
+    use crate::editor::cursor::Color::{Default, Group, Keep};
+    let mut tui = xterm();
+    // `Cs` of xterm takes a string.
+    tui.set_cursor_style(style(2, Group { invisible: false, inverse: false, bg: Some((0xff, 0x80, 0)) }));
+    assert_eq!(tui.take(), "\x1b]12;#ff8000\x07\x1b[2 q");
+    assert!(crate::editor::CURSOR_COLORED.load(std::sync::atomic::Ordering::Relaxed));
+    // A group of no color, or without 'termguicolors', leaves it.
+    tui.set_cursor_style(style(2, Keep));
+    assert_eq!(tui.take(), "\x1b[2 q");
+    // `reverse` gives the terminal's color back, but the color stays marked as set, as in Neovim.
+    tui.set_cursor_style(style(2, Group { invisible: false, inverse: true, bg: Some((1, 2, 3)) }));
+    assert_eq!(tui.take(), "\x1b]112\x07\x1b[2 q");
+    // No group: reset once.
+    tui.set_cursor_style(style(2, Default));
+    assert_eq!(tui.take(), "\x1b]112\x07\x1b[2 q");
+    assert!(!crate::editor::CURSOR_COLORED.load(std::sync::atomic::Ordering::Relaxed));
+    tui.set_cursor_style(style(1, Default));
+    assert_eq!(tui.take(), "\x1b[1 q");
+    // `blend=100` hides the cursor at the end of the flush.
+    tui.set_cursor_style(style(2, Group { invisible: true, inverse: false, bg: Some((1, 2, 3)) }));
+    tui.take();
+    let mut out = Vec::new();
+    tui.flush(&mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "\x1b[?25l");
+    // Shown again, with the color reset, when the mode has none.
+    tui.set_cursor_style(style(2, Default));
+    let mut out = Vec::new();
+    tui.flush(&mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "\x1b]112\x07\x1b[2 q\x1b[?25h");
 }
 
 #[test]
@@ -231,4 +269,13 @@ fn the_screen_is_entered_and_left_by_the_entry() {
     assert_eq!(enter, b"\x1b[?1049h\x1b[?1h\x1b=\x1b[?2004h\x1b[?1004h");
     // The terminal's own shape, the cursor shown, the main screen.
     assert_eq!(String::from_utf8(leave).unwrap(), "\x1b[?1004l\x1b[?2004l\x1b[?12l\x1b[?25h\x1b[?1l\x1b>\x1b[?1049l");
+}
+
+#[test]
+fn the_bell_is_a_bell_or_a_flash() {
+    let mut tui = xterm();
+    tui.bell(false);
+    assert_eq!(tui.take(), "\x07");
+    tui.bell(true);
+    assert_eq!(tui.take(), "\x1b[?5h\x1b[?5l");
 }

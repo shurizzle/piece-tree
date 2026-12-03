@@ -61,7 +61,7 @@ impl Default for View {
 impl Editor {
     /// `get_sidescrolloff_value`.
     pub(super) fn siso_value(&self) -> isize {
-        self.win.opts.sidescrolloff.unwrap_or(self.global_opts.sidescrolloff) as isize
+        if self.showing_match { 0 } else { self.win.opts.sidescrolloff.unwrap_or(self.global_opts.sidescrolloff) as isize }
     }
 
     /// `scrolljump_value`: `'scrolljump'`, or a percentage of the window height when it is negative.
@@ -72,7 +72,7 @@ impl Editor {
 
     /// `get_scrolloff_value`: the local `'scrolloff'`, else the global one; not cut to half the window as `scrolloff()` does.
     pub(super) fn so_value(&self) -> isize {
-        self.win.opts.scrolloff.unwrap_or(self.global_opts.scrolloff) as isize
+        if self.showing_match { 0 } else { self.win.opts.scrolloff.unwrap_or(self.global_opts.scrolloff) as isize }
     }
 
     fn nlines(&self) -> isize {

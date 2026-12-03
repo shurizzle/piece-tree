@@ -207,7 +207,10 @@ impl Editor {
         };
         let ((mut start_vcol, mut end_vcol), (s, e)) = (vcols(a), vcols(b));
         start_vcol = start_vcol.min(s);
-        end_vcol = end_vcol.max(e);
+        if e > end_vcol {
+            // `initial` with 'selection' exclusive: the cell of the cursor is not in the block, when the block reaches its left edge.
+            end_vcol = if self.sel_exclusive() && !self.replaying && s > end_vcol { s - 1 } else { e };
+        }
         // A move that has not been looked at yet (`want_set`) ended `$`.
         let is_max = self.win.want_col == usize::MAX && !self.win.want_set;
         if is_max {
@@ -288,7 +291,7 @@ impl Editor {
         // `op_yank`: a message when more than 'report' lines were yanked.
         if lines > self.buf.opts.report && reg != Some('_') {
             let into = reg.map_or_else(String::new, |r| format!(" into \"{r}"));
-            self.info(format!("block of {lines} lines yanked{into}"));
+            self.info(format!("block of {lines} line{} yanked{into}", if lines == 1 { "" } else { "s" }));
         }
         let mut end = op.end;
         if self.block_excl {

@@ -589,6 +589,18 @@ impl Highlights {
         (id > 0).then(|| self.groups[self.final_id(id) - 1].style(env.gui))
     }
 
+    /// What the cursor of a 'guicursor' mode does with group `name` (`tui_set_mode`): the `guibg` as its color, `reverse` for the terminal's
+    /// own, `blend=100` for none at all. A group without settings is no group (its `syn_id2attr` is 0).
+    pub fn cursor_color(&self, name: &str) -> super::cursor::Color {
+        let id = self.name2id(name);
+        let g = &self.groups[self.final_id(id).max(1) - 1];
+        if id == 0 || !g.has_settings(false) {
+            return super::cursor::Color::Default;
+        }
+        let bg = (g.bg_idx != IDX_NONE && g.rgb_bg >= 0).then_some(((g.rgb_bg >> 16) as u8, (g.rgb_bg >> 8) as u8, g.rgb_bg as u8));
+        super::cursor::Color::Group { invisible: g.blend == 100, inverse: g.gui & HL_INVERSE != 0, bg }
+    }
+
     /// What a capture is drawn with: group `@name`, else the one of the longest prefix that has one
     /// (`@function` for `@function.method`); `None` leaves the text as it is.
     pub fn capture(&self, name: &str, env: Env) -> Option<Style> {

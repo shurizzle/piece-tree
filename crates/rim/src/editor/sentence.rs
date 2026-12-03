@@ -177,6 +177,10 @@ impl Editor {
             }
             // Avoid getting stuck with `is` on a single space before a sentence.
             if start_pos != cursor {
+                if self.sel_exclusive() {
+                    // `check_cursor` keeps it in the line.
+                    cursor.c = (cursor.c + 1).min(self.text_line(cursor.l).len());
+                }
                 return (start_pos, cursor, true);
             }
         }
@@ -236,6 +240,9 @@ impl Editor {
                 count *= 2;
             }
             self.findsent_forward(&mut cursor, count, at_start_sent);
+            if self.sel_exclusive() {
+                cursor.c = (cursor.c + 1).min(self.text_line(cursor.l).len());
+            }
         }
         (v, cursor, false)
     }
@@ -435,7 +442,7 @@ impl Editor {
             '(' | ')' => {
                 let p = self.findsent(key == ')', n, from)?;
                 // `adjust_cursor`: not on the NUL past the end of a line, and then the motion includes the last char.
-                if p.c > 0 && self.gchar(p) == 0 {
+                if p.c > 0 && self.gchar(p) == 0 && !self.visual_past() {
                     let line = self.text_line(p.l);
                     (P { l: p.l, c: line.floor_char_boundary(p.c - 1) }, true)
                 } else {

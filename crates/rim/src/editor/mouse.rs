@@ -7,7 +7,6 @@ use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
 
 use super::{
     Editor, Mode, Pos, VKind, graphemes,
-    objects::Obj,
 
     windows::Rect,
 };
@@ -19,7 +18,7 @@ const MULTI_CLICK: Duration = Duration::from_millis(500);
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Drag {
     /// Selecting in a window: its text area and where the press was.
-    Select { id: usize, rect: Rect, anchor: Pos },
+    Select { id: usize, rect: Rect, anchor: Pos, clicks: usize, orig: Pos, cell: (usize, usize) },
     /// Moving the status row of a window (its height), or the bar to the right of it (its width).
     Height(usize),
     Width(usize),
@@ -92,10 +91,29 @@ impl Editor {
             self.msgs.clear();
         }
         let (x, y) = (usize::from(ev.column), usize::from(ev.row));
+        // `jump_to_mouse` ignores an event at the cell of the one before (`prev_row`, `prev_col`).
+        (self.mouse_prev, self.mouse_cell) = (self.mouse_cell, (x, y));
+        let mods = ev.modifiers;
+        let (shift, alt) = (mods.contains(crate::keys::KeyModifiers::SHIFT), mods.contains(crate::keys::KeyModifiers::ALT));
+        // With a pop-up 'mousemodel' a Shift or Alt left button is the right one (`do_mouse`): it extends the area.
+        let popup = self.buf.opts.mousemodel != "extend";
         match ev.kind {
+            MouseEventKind::Down(MouseButton::Left) if popup && (shift || alt) => self.mouse_extend(x, y, true, alt),
+            MouseEventKind::Drag(MouseButton::Left) if popup && (shift || alt) => self.mouse_extend(x, y, false, alt),
+            // Shift-click searches for the word under the pointer (`*`).
+            // Ctrl-click jumps to the tag under the pointer (`Ctrl+]`), Ctrl-right-click pops the tag stack (`Ctrl+T`); with Ctrl nothing
+            // else works (a drag, a release, another button).
+            MouseEventKind::Down(MouseButton::Left) if mods.contains(crate::keys::KeyModifiers::CONTROL) => self.mouse_star(x, y, '\x1d'),
+            MouseEventKind::Down(MouseButton::Right) if mods.contains(crate::keys::KeyModifiers::CONTROL) => self.mouse_star(x, y, '\x14'),
+            _ if mods.contains(crate::keys::KeyModifiers::CONTROL) && !matches!(ev.kind, MouseEventKind::ScrollUp | MouseEventKind::ScrollDown | MouseEventKind::ScrollLeft | MouseEventKind::ScrollRight) => {}
+            MouseEventKind::Down(MouseButton::Left) if shift => self.mouse_star(x, y, '*'),
+            MouseEventKind::Down(MouseButton::Right) if shift => self.mouse_star(x, y, '#'),
             MouseEventKind::Down(MouseButton::Left) => self.mouse_down(x, y, now),
             MouseEventKind::Drag(MouseButton::Left) => self.mouse_drag(x, y),
             MouseEventKind::Up(MouseButton::Left) => self.drag = None,
+            MouseEventKind::Down(MouseButton::Right) => self.mouse_right(x, y, true, alt),
+            MouseEventKind::Drag(MouseButton::Right) => self.mouse_right(x, y, false, alt),
+            MouseEventKind::Down(MouseButton::Middle) => self.mouse_middle(x, y),
             MouseEventKind::ScrollUp | MouseEventKind::ScrollDown | MouseEventKind::ScrollLeft | MouseEventKind::ScrollRight => self.mouse_scroll(ev.kind, ev.modifiers.intersects(crate::keys::KeyModifiers::SHIFT | crate::keys::KeyModifiers::CONTROL), x, y),
             _ => {}
         }
@@ -211,7 +229,7 @@ impl Editor {
 
     fn click_text(&mut self, id: usize, r: Rect, x: usize, y: usize, now: Instant) {
         let count = match self.click {
-            Some((t, cx, cy, n)) if (cx, cy) == (x, y) && now.duration_since(t) < MULTI_CLICK => n % 3 + 1,
+            Some((t, cx, cy, n)) if (cx, cy) == (x, y) && now.duration_since(t) < MULTI_CLICK => n % 4 + 1,
             _ => 1,
         };
         self.click = Some((now, x, y, count));
@@ -259,27 +277,241 @@ impl Editor {
             self.clamp_normal();
         }
         let pos = (self.win.line, self.win.col);
-        match count {
-            2 if self.mode != Mode::Insert => {
-                if let Some(Obj::Chars(range)) = self.text_object(false, 'w', 1) {
-                    self.anchor = self.pos_of(range.start);
-                    (self.win.line, self.win.col) = self.pos_of(range.end.saturating_sub(1).max(range.start));
-                    self.win.want_set = true;
-                    self.mode = Mode::Visual(VKind::Char);
-                }
-            }
-            3 if self.mode != Mode::Insert => {
-                self.anchor = (pos.0, 0);
-                self.mode = Mode::Visual(VKind::Line);
-            }
-            _ => {}
+        if count > 1 && self.mode != Mode::Insert {
+            self.multi_click(count);
         }
-        self.drag = Some(Drag::Select { id, rect: r, anchor: if count == 1 { pos } else { self.anchor } });
+        self.drag = Some(Drag::Select { id, rect: r, anchor: if count == 1 { pos } else { self.anchor }, clicks: count, orig: self.mouse_orig, cell: (x, y) });
+    }
+
+    /// The right button (`do_mouse`): with `'mousemodel'` extend it extends the Visual area; the pop-up models have no menu here, and
+    /// `popup_setpos` only puts the cursor under the pointer when the area is not there.
+    fn mouse_right(&mut self, x: usize, y: usize, click: bool, alt: bool) {
+        if self.buf.opts.mousemodel == "extend" {
+            return self.mouse_extend(x, y, click, alt);
+        }
+        if click
+            && self.buf.opts.mousemodel == "popup_setpos"
+            && self.mode == Mode::Normal
+            && self.mouse_allows('n')
+            && let Some(p) = self.mouse_text_pos(x, y)
+        {
+            (self.win.line, self.win.col, self.win.want_set) = (p.0, p.1.min(self.line_chars(p.0).saturating_sub(1)), true);
+        }
+    }
+
+    /// The virtual column (the cell) under the pointer, in the current window.
+    fn mouse_vcol(&self, x: usize, y: usize) -> usize {
+        let Some((_, r, _)) = self.locate(x, y) else { return 0 };
+        let cell = (x - r.x).saturating_sub(self.gutter());
+        if !self.win.opts.wrap {
+            return cell + self.win.left;
+        }
+        let (_, k) = self.step_rows(self.win.top, self.skip_rows(), true, y - r.y);
+        self.wrap_w().row_start(k) + cell
+    }
+
+    /// The position under the pointer when it is in the text of the current window.
+    fn mouse_text_pos(&self, x: usize, y: usize) -> Option<Pos> {
+        match self.locate(x, y) {
+            Some((id, r, Part::Text)) if id == self.win.id => Some(self.pos_at(x - r.x, y - r.y)),
+            _ => None,
+        }
+    }
+
+    /// Extending the Visual area to the pointer (`do_mouse` with the right button, `jump_to_mouse` with `MOUSE_MAY_VIS`): Visual mode
+    /// starts at the old cursor; a click in an area changes the closest side (or the closest corner of a block).
+    fn mouse_extend(&mut self, x: usize, y: usize, click: bool, alt: bool) {
+        let flag = if matches!(self.mode, Mode::Visual(_)) { 'v' } else { 'n' };
+        if !matches!(self.mode, Mode::Normal | Mode::Visual(_)) || !self.mouse_allows(flag) {
+            return;
+        }
+        let Some((line, col)) = self.mouse_text_pos(x, y) else { return };
+        let old = (self.win.line, self.win.col);
+        let area = (click && matches!(self.mode, Mode::Visual(_))).then(|| super::sorted(self.anchor, old));
+        // The cursor goes to the pointer; past the end of the line on the last char unless Visual mode may be there.
+        let len = self.line_chars(line);
+        let past = self.buf.opts.selection != super::options::Selection::Old;
+        (self.win.line, self.win.col, self.win.want_set) = (line, col.min(if past { len } else { len.saturating_sub(1) }), true);
+        let cursor = (self.win.line, self.win.col);
+        if self.mode == Mode::Normal && (cursor != old || (x, y) != self.mouse_prev) {
+            // (With Alt the area is a block: `do_mouse` at the end.)
+            (self.anchor, self.mode) = (old, Mode::Visual(if alt { VKind::Block } else { VKind::Char }));
+        }
+        let Some((start, end)) = area else { return };
+        if alt {
+            self.mode = Mode::Visual(VKind::Block);
+        }
+        if self.mode == Mode::Visual(VKind::Block) {
+            // In block mode the area is divided in four: the corner in the quarter of the pointer is the one that moves.
+            let (left, right) = self.getvcols(start, end);
+            // `w_curswant` is the column of the pointer (a cell of a wide char, not the start of the char).
+            let vcol = self.mouse_vcol(x, y);
+            let want_col = if vcol > (left + right) / 2 { left } else { right };
+            let want_line = if cursor.0 >= (start.0 + end.0) / 2 { start.0 } else { end.0 };
+            self.anchor = (want_line, self.coladvance(want_line, want_col));
+        } else if cursor < start {
+            // Before the area: the start moves; after it: the end; inside it: the closest side.
+            self.anchor = end;
+        } else if end < cursor {
+            self.anchor = start;
+        } else if end.0 == start.0 {
+            self.anchor = if cursor.1 - start.1 > end.1 - cursor.1 { start } else { end };
+        } else {
+            let diff = (cursor.0 as isize - start.0 as isize) - (end.0 as isize - cursor.0 as isize);
+            self.anchor = match diff.cmp(&0) {
+                std::cmp::Ordering::Greater => start,
+                std::cmp::Ordering::Less => end,
+                std::cmp::Ordering::Equal if cursor.1 < (start.1 + end.1) / 2 => end,
+                std::cmp::Ordering::Equal => start,
+            };
+        }
+    }
+
+    /// The middle button: the unnamed register is put before the pointer (after it past the end of the line), the cursor after the text.
+    fn mouse_middle(&mut self, x: usize, y: usize) {
+        if self.mode != Mode::Normal || !self.mouse_allows('n') {
+            return;
+        }
+        let Some((line, col)) = self.mouse_text_pos(x, y) else { return };
+        let len = self.line_chars(line);
+        let past_eol = col >= len && len > 0;
+        (self.win.line, self.win.col, self.win.want_set) = (line, col.min(len.saturating_sub(1)), true);
+        self.put_cursend = true;
+        self.paste(past_eol, 1);
+        self.put_cursend = false;
+    }
+
+    /// Shift-click: the word under the pointer is searched for (`*`, `#`).
+    fn mouse_star(&mut self, x: usize, y: usize, key: char) {
+        let flag = match self.mode {
+            Mode::Visual(_) => 'v',
+            Mode::Insert => 'i',
+            _ => 'n',
+        };
+        if !matches!(self.mode, Mode::Normal | Mode::Visual(_) | Mode::Insert) || !self.mouse_allows(flag) {
+            return;
+        }
+        let Some((line, col)) = self.mouse_text_pos(x, y) else { return };
+        let len = self.line_chars(line);
+        let insert = self.mode == Mode::Insert;
+        (self.win.line, self.win.col, self.win.want_set) = (line, col.min(if self.visual_past() || insert { len } else { len.saturating_sub(1) }), true);
+        // In Insert mode the command is one `Ctrl+O` away (`stuffcharReadbuff(Ctrl_O)`).
+        if insert {
+            self.key_exec(crate::keys::KeyEvent::new(crate::keys::KeyCode::Char('o'), crate::keys::KeyModifiers::CONTROL));
+        }
+        self.key_exec(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char(key)));
+    }
+
+    /// `get_mouse_class` of the char at `p`: 0 blank, 1 the punctuation that goes together (`->`, `+=`...), 2 a word char, more for the
+    /// multibyte ones, else the code of the char.
+    fn mouse_class(&self, p: Pos) -> u32 {
+        if p.1 >= self.line_chars(p.0) {
+            return 0;
+        }
+        let c = self.char_at(p);
+        match c {
+            _ if !c.is_ascii() => super::wordclass::class(c),
+            ' ' | '\t' => 0,
+            c if c.is_ascii_alphanumeric() || c == '_' => 2,
+            '-' | '+' | '*' | '/' | '%' | '<' | '>' | '&' | '|' | '^' | '!' | '=' => 1,
+            c => c as u32,
+        }
+    }
+
+    /// `find_start_of_word`: back to the start of the word `p` is in.
+    fn find_start_of_word(&self, p: &mut Pos) {
+        let class = self.mouse_class(*p);
+        while p.1 > 0 && self.mouse_class((p.0, p.1 - 1)) == class {
+            p.1 -= 1;
+        }
+    }
+
+    /// `find_end_of_word`: forward to the end of the word `p` is in; with 'selection' exclusive just after it.
+    fn find_end_of_word(&self, p: &mut Pos) {
+        if self.sel_exclusive() && p.1 > 0 {
+            p.1 -= 1;
+        }
+        let class = self.mouse_class(*p);
+        while p.1 < self.line_chars(p.0) {
+            let next = (p.0, p.1 + 1);
+            if self.mouse_class(next) != class {
+                if self.sel_exclusive() {
+                    p.1 = next.1;
+                }
+                break;
+            }
+            p.1 = next.1;
+        }
+    }
+
+    /// The word part of a double click or of a drag after one (`do_mouse`): the area goes from the start of the word at the start to
+    /// the end of the word at the cursor.
+    fn mouse_extend_word(&mut self, orig: Pos) {
+        let mut cur = (self.win.line, self.win.col);
+        let mut vis = self.anchor;
+        if cur < orig {
+            self.find_start_of_word(&mut cur);
+            self.find_end_of_word(&mut vis);
+        } else {
+            self.find_start_of_word(&mut vis);
+            if self.sel_exclusive() && cur.1 < self.line_chars(cur.0) {
+                cur.1 += 1;
+            }
+            self.find_end_of_word(&mut cur);
+        }
+        self.anchor = vis;
+        (self.win.line, self.win.col) = cur;
+        self.win.want_set = true;
+    }
+
+    /// A double, triple or quadruple click: Visual mode by word (or by the match of a bracket), by line, by block (`do_mouse`).
+    fn multi_click(&mut self, count: usize) {
+        if !matches!(self.mode, Mode::Visual(_)) {
+            self.anchor = (self.win.line, self.win.col);
+        }
+        self.mouse_orig = self.anchor;
+        self.mode = Mode::Visual(match count {
+            2 => VKind::Char,
+            3 => VKind::Line,
+            _ => VKind::Block,
+        });
+        if count == 2 {
+            // If the character under the cursor (skipping white space) is not a word character, try finding a match and select a
+            // (), {}, [], #if/#endif, etc. block.
+            let mut end = (self.win.line, self.win.col);
+            while matches!(self.gch_at(end), ' ' | '\t') && self.inc_cur(&mut end) >= 0 {}
+            let cursor = (self.win.line, self.win.col);
+            // (`vim_iswordc`: a word char of 'iskeyword'.)
+            let wordc = end.1 < self.line_chars(end.0) && super::wordclass::class(self.char_at(end)) >= 2;
+            let found = if !wordc && cursor == self.anchor { self.findmatch_cursor() } else { None };
+            match found {
+                Some((p, linewise)) => {
+                    (self.win.line, self.win.col) = p;
+                    if linewise {
+                        self.mode = Mode::Visual(VKind::Line);
+                    } else if self.sel_exclusive() {
+                        if p < self.anchor {
+                            self.anchor.1 += 1;
+                        } else {
+                            self.win.col += 1;
+                        }
+                    }
+                }
+                // Not found, or a word: extend to include the word.
+                None => self.mouse_extend_word(self.mouse_orig),
+            }
+        }
+        self.win.want_set = true;
+    }
+
+    /// The char at `p`, NUL at the end of its line.
+    fn gch_at(&self, p: Pos) -> char {
+        if p.1 < self.line_chars(p.0) { self.char_at(p) } else { '\0' }
     }
 
     fn mouse_drag(&mut self, x: usize, y: usize) {
         match self.drag {
-            Some(Drag::Select { id, rect, anchor }) if self.win.id == id => {
+            Some(Drag::Select { id, rect, anchor, clicks, orig, cell }) if self.win.id == id => {
                 let text = self.text_rows(rect, self.window_ids().len());
                 let (cx, cy) = (x.clamp(rect.x, rect.x + rect.w - 1), y.clamp(rect.y, rect.y + text - 1));
                 let (mut line, col) = self.pos_at(cx - rect.x, cy - rect.y);
@@ -289,12 +521,19 @@ impl Editor {
                 } else if y >= rect.y + text {
                     line = (line + 1).min(self.line_count() - 1);
                 }
-                let col = col.min(self.line_chars(line));
-                if self.mode == Mode::Normal && (line, col) != anchor && self.mouse_allows('n') {
+                // With 'selection' old the cursor is not past the last char (`jump_to_mouse`).
+                let past = usize::from(self.buf.opts.selection != super::options::Selection::Old);
+                let col = col.min((self.line_chars(line) + past).saturating_sub(1));
+                // (A drag to another cell starts Visual mode even when the cursor stays, past the end of the line.)
+                if self.mode == Mode::Normal && ((line, col) != anchor || (x, y) != cell) && self.mouse_allows('n') {
                     (self.anchor, self.mode) = (anchor, Mode::Visual(VKind::Char));
                 }
                 if matches!(self.mode, Mode::Visual(_)) {
                     (self.win.line, self.win.col, self.win.want_set) = (line, col, true);
+                    // After a double click a drag goes on by words.
+                    if clicks == 2 {
+                        self.mouse_extend_word(orig);
+                    }
                 }
             }
             Some(Drag::Height(id)) => {

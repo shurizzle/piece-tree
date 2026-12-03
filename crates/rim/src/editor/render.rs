@@ -104,8 +104,10 @@ pub struct Span {
 pub struct Frame {
     pub rows: Vec<Vec<Span>>,
     pub cursor: (usize, usize),
-    /// The `DECSCUSR` number of the cursor's shape in the mode (`'guicursor'`), none when the option is empty.
-    pub shape: Option<u8>,
+    /// The cursor's shape and color in the mode (`'guicursor'`), none when the option is empty.
+    pub cursor_style: Option<super::cursor::Style>,
+    /// A beep to give the terminal (`vim_beep`): `Some(true)` is the visual bell.
+    pub bell: Option<bool>,
     /// Rows drawn on the cursor line background (`cursorline`); padded to the full width so the
     /// background spans them.
     pub cursor_line: Option<Range<usize>>,
@@ -184,10 +186,30 @@ impl Editor {
             VKind::Block => 0..0,
             VKind::Char => {
                 let start = if line == a.0 { a.1 } else { 0 };
-                let end = if line == b.0 { b.1 + 1 } else { len + 1 };
+                let mut end = if line == b.0 { b.1 + 1 } else { len + 1 };
+                // `drawline.c`: a start on the NUL highlights that cell; with 'selection' exclusive the last cell is not part of the
+                // area, and nothing is highlighted in a last line where the area ends in column 0.
+                if line == a.0 && a.1 >= len {
+                    end = if line == b.0 && self.sel_exclusive() { start } else { start + 1 };
+                }
+                if line == b.0 && self.sel_exclusive() && !(line == a.0 && a.1 >= len) {
+                    end = b.1;
+                }
                 start..end
             }
         }
+    }
+
+    /// `cursor_is_block_during_visual`: the cursor of Visual mode is a steady block, so the char under it is not highlighted: the cursor
+    /// shows it (`noinvcur` of `drawline.c`). The cluster of the cursor line that has no highlight.
+    fn selection_hole(&self, line: usize) -> Option<usize> {
+        let Mode::Visual(kind) = self.mode else { return None };
+        if kind == VKind::Block || line != self.win.line {
+            return None;
+        }
+        let idx = if self.sel_exclusive() { super::cursor::VE } else { super::cursor::V };
+        let block = self.buf.opts.cursor_shapes.as_ref().is_none_or(|t| t[idx].shape == 1 && t[idx].blinkon == 0);
+        block.then_some(self.win.col)
     }
 
     /// Pattern to highlight: the one being typed (incsearch), else the last search (hlsearch).
@@ -390,7 +412,7 @@ impl Editor {
         let on_tab = line[graphemes::byte_of(&line, col)..].starts_with('\t');
         let late = match self.mode {
             Mode::Normal => true,
-            Mode::Visual(_) => (l, col) > self.anchor,
+            Mode::Visual(_) => (l, col) > self.anchor && !self.sel_exclusive(),
             _ => false,
         };
         (a, e, if on_tab && late && !self.win.opts.list { e - 1 } else { a })
@@ -594,12 +616,13 @@ impl Editor {
             let skip = if n == self.win.top { self.skip_rows() } else { 0 };
             let want = self.win.rows - rows.len();
             let sel = if active { self.selection(n) } else { 0..0 };
+            let hole = if active { self.selection_hole(n) } else { None };
             let matches = matches.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
             let styles_rc = syntax.get(n - self.win.top);
             let syntax = styles_rc.map_or(&[][..], |s| &s[..]);
             let cells = block.as_ref().filter(|(lines, _)| lines.contains(&n)).map(|(_, c)| c.clone());
             let style_at = |i: usize, x0: usize, x1: usize| {
-                if sel.contains(&i) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start) {
+                if (sel.contains(&i) && hole != Some(i)) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start) {
                     Style::Reverse
                 } else if matches.get(matches.partition_point(|r| r.end <= i)).is_some_and(|r| r.start <= i) {
                     Style::Match
@@ -664,7 +687,7 @@ impl Editor {
                     let (lo, wr) = if wrap { (ww.row_start(k), ww) } else { (self.win.left, graphemes::Wrap::NONE) };
                     let gut = spans.len();
                     let by_runs = |i: usize| {
-                        let (style, end) = style_run(start + i, &sel, matches, syntax);
+                        let (style, end) = style_run(start + i, &sel, hole, matches, syntax);
                         (style, end.saturating_sub(start))
                     };
                     // A row of the text that is only the text, the colors and the matches of its line is drawn again as it was.
@@ -971,8 +994,10 @@ impl Editor {
         let grid_rows = rows.len();
         // `cursor_get_mode_idx`: Replace, Insert, the command line (at its end, overstriking, inserting), an operator waiting, Visual, Normal.
         let in_mode = match &self.mode {
+            _ if self.showing_match => super::cursor::SM,
             Mode::Insert if self.replacing.is_some() => super::cursor::R,
             Mode::Insert => super::cursor::I,
+            Mode::Visual(_) if self.sel_exclusive() => super::cursor::VE,
             Mode::Visual(_) => super::cursor::V,
             _ if super::parse::op_pending(&self.pending) => super::cursor::O,
             _ => super::cursor::N,
@@ -1064,7 +1089,8 @@ impl Editor {
             base_seq,
             rows,
             cursor,
-            shape: self.buf.opts.cursor_shapes[bar],
+            cursor_style: self.cursor_style(bar),
+            bell: self.bell.take(),
             cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
             cursor_cols,
             ui: hl::Ui::new(&self.hl_groups, self.buf.opts.env()),
@@ -1305,12 +1331,16 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
 
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
-pub(super) fn style_run(i: usize, sel: &Range<usize>, matches: &[Range<usize>], syntax: &[Option<hl::Style>]) -> (Style, usize) {
-    if sel.contains(&i) {
-        return (Style::Reverse, sel.end);
+pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[Range<usize>], syntax: &[Option<hl::Style>]) -> (Style, usize) {
+    // The cluster of the cursor (`hole`) is not in the selection.
+    if sel.contains(&i) && hole != Some(i) {
+        return (Style::Reverse, hole.filter(|h| *h > i && sel.contains(h)).unwrap_or(sel.end));
     }
     // The selection starts ahead.
     let mut end = if i < sel.start && sel.start < sel.end { sel.start } else { usize::MAX };
+    if hole == Some(i) {
+        end = i + 1;
+    }
     let at = matches.partition_point(|r| r.end <= i);
     match matches.get(at) {
         Some(r) if r.start <= i => (Style::Match, end.min(r.end)),

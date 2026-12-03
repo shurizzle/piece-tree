@@ -12,7 +12,7 @@ pub(super) const MAX_COUNT: usize = 1_000_000;
 pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} +-_\r\x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
 /// Ctrl+R redo, Ctrl+V block, Ctrl+A/X numbers, Ctrl+G file info, Ctrl+W windows, Ctrl+^ alternate
 /// buffer, Ctrl+O/Ctrl+I jumps, Ctrl+E/Ctrl+Y lines and Ctrl+F/Ctrl+B pages of scroll.
-pub(super) const COMMANDS: &str = "iaIAoOxXsDCJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07\x0c\x1a&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15][";
+pub(super) const COMMANDS: &str = "iaIAoOxXsDCYJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07\x0c\x1a&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15\x1d\x14][";
 /// Keys followed by a char argument.
 pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17][";
 /// Keys acting on the selection in Visual mode; any other key is parsed as a motion.
@@ -29,7 +29,7 @@ pub(super) const CTRL_END_KEY: char = '\u{E0F4}';
 /// The same keys as register text.
 const CTRL_HOME_CHAR: char = '\u{E320}';
 const CTRL_END_CHAR: char = '\u{E321}';
-pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,";
+pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<";
 
 /// Internal key for `g<c>`: a private-use char, so it never collides with a typed key.
 pub(super) const fn g_key(c: char) -> char {
@@ -45,6 +45,12 @@ fn g_of(k: char) -> Option<char> {
 }
 
 /// Whether `k` (a parsed key) is a motion.
+/// `[` and `]` with an argument that makes them a motion: `[{`, `[(`, `]}`, `])`, `[#`, `]#`, `[*`, `[/`, `]*`, `]/`, `[m`, `]m`, `[M`, `]M`, `[[`,
+/// `[]`, `]]`, `][` (`nv_brackets`); `[z`, `]p` and the rest are commands.
+pub(super) fn is_bracket_motion(key: char, arg: Option<char>) -> bool {
+    matches!((key, arg), ('[', Some('{' | '(' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']')) | (']', Some('}' | ')' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']')))
+}
+
 pub(super) fn is_motion(k: char) -> bool {
     MOTIONS.contains(k) || g_of(k).is_some_and(|c| G_MOTIONS.contains(c))
 }
@@ -180,7 +186,7 @@ pub(super) fn parse(s: &str) -> Parse {
                 }
                 Some(_) => 'g',
             }
-        } else if MOTIONS.contains(m) || matches!(m, 'i' | 'a') || (op == 'd' && matches!(m, 'p' | 'o')) {
+        } else if MOTIONS.contains(m) || matches!(m, 'i' | 'a' | '[' | ']') || (op == 'd' && matches!(m, 'p' | 'o')) {
             // `dp` and `do` are `:diffput` and `:diffget`.
             m
         } else {
@@ -273,6 +279,7 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
             'a'..='z' => char::from(c as u8 - b'a' + 1),
             // Terminals send Ctrl+^ as 0x1e, which `termina` reports as Ctrl+6.
             '6' | '^' => '\x1e',
+            ']' | '5' => '\x1d',
             _ => return None,
         },
         KeyCode::Char(c) => c,

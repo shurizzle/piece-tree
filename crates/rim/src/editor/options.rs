@@ -119,6 +119,20 @@ pub(super) struct Options {
     pub laststatus: i64,
     /// The message row shows the mode (`-- INSERT --`) and the pending keys.
     pub showmode: bool,
+    /// 'showmatch' and 'matchtime' (tenths of a second): a typed closing bracket briefly shows its match (`showmatch()`).
+    pub showmatch: bool,
+    /// 'belloff' (which beeps stay quiet) and 'visualbell'.
+    pub belloff: String,
+    /// 'backspace': what Backspace may delete in Insert mode (`indent`, `eol`, `start`, `nostop`).
+    pub backspace: String,
+    /// 'mousemodel': what the right button does (`extend`, `popup`, `popup_setpos`).
+    pub mousemodel: String,
+    pub visualbell: bool,
+    /// 'selection' (global): how far a Visual selection reaches.
+    pub selection: Selection,
+    pub matchtime: i64,
+    /// 'matchpairs' (local to the buffer): `x:y` pairs, comma separated.
+    pub matchpairs: String,
     pub showcmd: bool,
     /// 'ruler' and 'rulerformat' (`ru_wid` is the width a leading `%99(` of the format gives, 0 without), 'showcmdloc': where the
     /// pending keys are shown (`last`, `statusline`, `tabline`).
@@ -294,6 +308,14 @@ impl Default for Options {
             quoteescape: "\\".into(),
             laststatus: 2,
             showmode: true,
+            showmatch: false,
+            belloff: "all".into(),
+            backspace: "indent,eol,start".into(),
+            mousemodel: "popup_setpos".into(),
+            visualbell: false,
+            selection: Selection::Inclusive,
+            matchtime: 5,
+            matchpairs: "(:),{:},[:]".into(),
             showcmd: true,
             ruler: true,
             rulerformat: String::new(),
@@ -310,7 +332,7 @@ impl Default for Options {
             buftype: String::new(),
             mopt: "hit-enter,history:500,progress:c".into(),
             guicursor: super::cursor::DEFAULT.into(),
-            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT).unwrap_or([None; 11]),
+            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT).unwrap_or(None),
             modifiable: true,
             readonly: false,
             bufhidden: String::new(),
@@ -466,6 +488,14 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("quoteescape", Some("qe"), false),
     ("laststatus", Some("ls"), false),
     ("showmode", Some("smd"), true),
+    ("showmatch", Some("sm"), true),
+    ("belloff", Some("bo"), false),
+    ("backspace", Some("bs"), false),
+    ("mousemodel", Some("mousem"), false),
+    ("visualbell", Some("vb"), true),
+    ("selection", Some("sel"), false),
+    ("matchtime", Some("mat"), false),
+    ("matchpairs", Some("mps"), false),
     ("showcmd", Some("sc"), true),
     ("ruler", Some("ru"), true),
     ("rulerformat", Some("ruf"), false),
@@ -526,6 +556,11 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
 }
 
 impl Options {
+    /// `can_bs`: Backspace may delete over `what` (`indent`, `eol`, `start`, `nostop`).
+    pub fn can_bs(&self, what: &str) -> bool {
+        self.backspace.split(',').any(|w| w == what)
+    }
+
     /// Whether `args` of `:set` name `scrolloff`.
     pub fn names_scrolloff(args: &str) -> bool {
         Self::names(args, "scrolloff")
@@ -544,10 +579,12 @@ impl Options {
         (to.background, to.termguicolors, to.report, to.modelines, to.verbose) = (self.background, self.termguicolors, self.report, self.modelines, self.verbose);
         (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
+        (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
+        (to.belloff, to.visualbell, to.mousemodel, to.backspace) = (self.belloff.clone(), self.visualbell, self.mousemodel.clone(), self.backspace.clone());
         (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (self.ruler, self.rulerformat.clone(), self.ru_wid, self.showcmdloc.clone());
         (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
         to.mopt = self.mopt.clone();
-        (to.guicursor, to.cursor_shapes) = (self.guicursor.clone(), self.cursor_shapes);
+        (to.guicursor, to.cursor_shapes) = (self.guicursor.clone(), self.cursor_shapes.clone());
         to.shortmess = self.shortmess.clone();
         to.cpoptions = self.cpoptions.clone();
         to.smarttab = self.smarttab;
@@ -872,6 +909,8 @@ impl Options {
             "incsearch" => Some(&mut self.incsearch),
             "termguicolors" => Some(&mut self.termguicolors),
             "showmode" => Some(&mut self.showmode),
+            "showmatch" => Some(&mut self.showmatch),
+            "visualbell" => Some(&mut self.visualbell),
             "showcmd" => Some(&mut self.showcmd),
             "ruler" => Some(&mut self.ruler),
             "more" => Some(&mut self.more),
@@ -936,6 +975,8 @@ impl Options {
             "incsearch" => on(self.incsearch, name),
             "termguicolors" => on(self.termguicolors, name),
             "showmode" => on(self.showmode, name),
+            "showmatch" => on(self.showmatch, name),
+            "visualbell" => on(self.visualbell, name),
             "showcmd" => on(self.showcmd, name),
             "ruler" => on(self.ruler, name),
             "rulerformat" => format!("rulerformat={}", self.rulerformat),
@@ -1003,6 +1044,12 @@ impl Options {
             "window" => format!("window={}", self.window),
             "scroll" => format!("scroll={}", self.scroll),
             "report" => format!("report={}", self.report),
+            "matchtime" => format!("matchtime={}", self.matchtime),
+            "belloff" => format!("belloff={}", self.belloff),
+            "backspace" => format!("backspace={}", self.backspace),
+            "mousemodel" => format!("mousemodel={}", self.mousemodel),
+            "selection" => format!("selection={}", self.selection.name()),
+            "matchpairs" => format!("matchpairs={}", self.matchpairs),
             "verbose" => format!("verbose={}", self.verbose),
             "background" => format!("background={}", if self.background == Background::Dark { "dark" } else { "light" }),
             "compactat" => format!("compactat={}", self.compactat),
@@ -1112,6 +1159,44 @@ impl Options {
             }
             "scroll" => self.scroll = value.parse().map_err(|_| invalid())?,
             "report" => self.report = value.parse().map_err(|_| invalid())?,
+            "matchtime" => self.matchtime = value.parse().map_err(|_| invalid())?,
+            // `did_set_backspace`: `indent`, `eol`, `start` and `nostop`.
+            "backspace" => {
+                if !value.split(',').filter(|v| !v.is_empty()).all(|v| ["indent", "eol", "start", "nostop"].contains(&v)) {
+                    return Err(invalid());
+                }
+                self.backspace = value.to_string();
+            }
+            // `did_set_mousemodel`: one of the values of `opt_mousem_values`.
+            "mousemodel" => {
+                if !["extend", "popup", "popup_setpos"].contains(&value) {
+                    return Err(invalid());
+                }
+                self.mousemodel = value.to_string();
+            }
+            // `did_set_belloff`: the values of `opt_bo_values`.
+            "belloff" => {
+                const VALUES: [&str; 18] = ["all", "backspace", "cursor", "complete", "copy", "ctrlg", "error", "esc", "hangul", "insertmode", "lang", "mess", "showmatch", "operator", "register", "shell", "spell", "wildmode"];
+                if !value.split(',').filter(|v| !v.is_empty()).all(|v| VALUES.contains(&v)) {
+                    return Err(invalid());
+                }
+                self.belloff = value.to_string();
+            }
+            "selection" => self.selection = Selection::parse(value).ok_or_else(invalid)?,
+            // `did_set_matchpairs`: `x:y` pairs (each a char, a colon, a char) separated by commas.
+            "matchpairs" => {
+                let mut chars = value.chars().peekable();
+                while chars.peek().is_some() {
+                    let (a, colon, b, sep) = (chars.next(), chars.next(), chars.next(), chars.next());
+                    if a.is_none() || colon != Some(':') || b.is_none() || !matches!(sep, None | Some(',')) {
+                        return Err(invalid());
+                    }
+                    if sep.is_none() {
+                        break;
+                    }
+                }
+                self.matchpairs = value.to_string();
+            }
             "verbose" => self.verbose = value.parse().map_err(|_| invalid())?,
             "messagesopt" => self.set_messagesopt(value).ok_or_else(invalid)?,
             "guicursor" => {
@@ -1605,7 +1690,7 @@ fn has_local_value(name: &str) -> bool {
     matches!(
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "buftype"
+            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch"
     )
 }
@@ -1719,6 +1804,34 @@ fn key_is_printable(n: i64) -> bool {
     }
 }
 
+/// 'selection': `p_sel` is `i`, `e` or `o`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Selection {
+    #[default]
+    Inclusive,
+    Exclusive,
+    Old,
+}
+
+impl Selection {
+    fn parse(v: &str) -> Option<Selection> {
+        match v {
+            "inclusive" => Some(Selection::Inclusive),
+            "exclusive" => Some(Selection::Exclusive),
+            "old" => Some(Selection::Old),
+            _ => None,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Selection::Inclusive => "inclusive",
+            Selection::Exclusive => "exclusive",
+            Selection::Old => "old",
+        }
+    }
+}
+
 /// What `options.lua` says about the value of a string option, for `stropt_get_newval`.
 #[derive(Clone, Copy, Default)]
 struct Meta {
@@ -1757,6 +1870,9 @@ fn meta(name: &str) -> Meta {
         "whichwrap" => Meta { comma: true, flaglist: true, ..m },
         "comments" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "formatoptions" => Meta { flaglist: true, ..m },
+        "matchpairs" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "belloff" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "backspace" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         _ => m,
     }
 }

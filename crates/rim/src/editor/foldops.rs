@@ -1090,7 +1090,8 @@ impl Editor {
         }
         if let Some((_, last)) = self.has_folding(end.0 as i64 + 1) {
             let l = last as usize - 1;
-            end = (l, self.line_chars(l));
+            // `foldAdjustVisual`: with 'selection' old the end is on the last char, not past it.
+            end = (l, if self.buf.opts.selection == super::options::Selection::Old { self.line_chars(l).saturating_sub(1) } else { self.line_chars(l) });
         }
         if cursor_first {
             (self.win.line, self.win.col) = start;

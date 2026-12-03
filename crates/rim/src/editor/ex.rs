@@ -2399,6 +2399,12 @@ impl Editor {
         if status != 0 && self.scripts.emsg_silent == 0 {
             text.push_str(&format!("shell returned {status}"));
         }
+        // `msg_puts_display`: a BEL char of the output is a beep, not text.
+        let bells = text.matches('\x07').count();
+        let text = text.replace('\x07', "");
+        for _ in 0..bells {
+            self.vim_beep("shell");
+        }
         self.info(text.trim_end_matches('\n'));
         Ok(())
     }

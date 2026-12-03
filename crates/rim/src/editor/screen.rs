@@ -362,7 +362,10 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
     (shown.chunk, shown.attrs) = (chunk, attrs);
     shown.tui.row = f.cursor.1 as i32;
     shown.tui.col = f.cursor.0 as i32;
-    shown.tui.set_cursor_shape(f.shape);
+    shown.tui.set_cursor_style(f.cursor_style);
+    if let Some(visual) = f.bell {
+        shown.tui.bell(visual);
+    }
     // What is on the terminal now is what was drawn.
     mem::swap(&mut shown.shown, &mut next);
     shown.next = next;

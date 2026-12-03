@@ -204,6 +204,8 @@ struct TerminalGuard {
     /// What the terminal is set up with (`terminfo_start`), and what it is given back with (`terminfo_stop`).
     enter: Vec<u8>,
     leave: Vec<u8>,
+    /// Given back when a cursor color was set (`CURSOR_COLORED`).
+    reset_color: Vec<u8>,
     /// Given back last, when the guard is dropped (fields drop after `Drop::drop`).
     _raw: term::RawMode,
 }
@@ -212,7 +214,7 @@ impl TerminalGuard {
     fn enter(caps: &editor::Caps) -> io::Result<Self> {
         let raw = term::RawMode::enter()?;
         let (enter, leave) = caps.enter_leave();
-        let guard = Self { enter: enter.clone(), leave, _raw: raw };
+        let guard = Self { enter: enter.clone(), leave, reset_color: caps.reset_cursor_color(), _raw: raw };
         let mut out = io::stdout();
         out.write_all(&enter)?;
         out.flush()?;
@@ -221,6 +223,15 @@ impl TerminalGuard {
 }
 
 impl TerminalGuard {
+    /// `terminfo_stop`: the way out, with the color of the cursor given back if it was changed.
+    fn give_back(&self, out: &mut impl Write) -> io::Result<()> {
+        out.write_all(&self.leave)?;
+        if editor::CURSOR_COLORED.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            out.write_all(&self.reset_color)?;
+        }
+        out.flush()
+    }
+
     /// `:stop`, `Ctrl-Z` (`tui_suspend`): the terminal is given back, the process stops as a shell job (`SIGTSTP` to its group, as `kill(0, ..)`
     /// in Neovim) and, when it continues, the terminal is set up again (the mouse as it was).
     fn suspend(&self) -> io::Result<()> {
@@ -229,8 +240,7 @@ impl TerminalGuard {
             mouse_out(false)?;
         }
         let mut out = io::stdout();
-        out.write_all(&self.leave)?;
-        out.flush()?;
+        self.give_back(&mut out)?;
         self._raw.suspend()?;
         let stopped = rustix::process::kill_current_process_group(rustix::process::Signal::TSTP);
         self._raw.resume()?;
@@ -247,6 +257,6 @@ impl Drop for TerminalGuard {
     fn drop(&mut self) {
         let _ = mouse_out(false);
         let mut out = io::stdout();
-        let _ = out.write_all(&self.leave).and_then(|()| out.flush());
+        let _ = self.give_back(&mut out);
     }
 }

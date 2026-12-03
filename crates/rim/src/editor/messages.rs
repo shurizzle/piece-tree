@@ -22,6 +22,8 @@ pub enum Level {
 pub(super) struct Messages {
     cur: Option<(Level, String)>,
     history: VecDeque<(Level, String)>,
+    /// The last message of more than one row, for `g<` (`last_msgchunk`).
+    pub last_rows: Option<(Level, String)>,
     /// Messages shown so far: a command tells whether it reported something by comparing it.
     pub seq: u64,
     /// The message with this `seq` is a `:highlight` listing: its `xxx` is drawn with the group.
@@ -204,6 +206,9 @@ impl Messages {
         self.deadline = None;
         self.pager = None;
         self.hit_enter = text.contains('\n');
+        if self.hit_enter {
+            self.last_rows = Some((own, text.clone()));
+        }
         self.scrolled |= joined || self.hit_enter;
         if let Some(h) = history.filter(|h| !h.is_empty()) {
             self.history.push_back((own, h));

@@ -584,7 +584,7 @@ fn screen(f: &Frame) -> Vec<String> {
 fn snapshot(s: &str, keys: &str, w: usize, h: usize) -> (Vec<String>, (usize, usize), bool) {
     let mut e = run(s, keys);
     let f = e.frame(w, h);
-    (screen(&f), f.cursor, f.shape == Some(6))
+    (screen(&f), f.cursor, f.cursor_style.map(|s| s.ss) == Some(6))
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -617,9 +617,9 @@ fn frame_scrolls_vertically() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn frame_highlights_the_visual_selection() {
-    assert_eq!(snapshot("abcd", "lvl", 20, 2).0[0], "1 a[bc]d");
-    assert_eq!(snapshot("ab\ncd", "lvj", 20, 3).0[..2], ["1 a[b ]", "2 [cd]"]);
-    assert_eq!(snapshot("a\n\nb", "jV", 20, 4).0[..3], ["1 a", "2 [ ]", "1 b"]);
+    assert_eq!(snapshot("abcd", "lvl", 20, 2).0[0], "1 a[b]cd");
+    assert_eq!(snapshot("ab\ncd", "lvj", 20, 3).0[..2], ["1 a[b ]", "2 [c]d"]);
+    assert_eq!(snapshot("a\n\nb", "jV", 20, 4).0[..3], ["1 a", "2", "1 b"]);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -686,7 +686,7 @@ fn grapheme_clusters_are_one_column() {
     assert_eq!((rows[0].as_str(), cursor), ("1  \u{301}x", (3, 0)));
     // Search highlights and Visual cover whole clusters.
     assert_eq!(snapshot(&line, "/\u{301}\n", 20, 2).0[0], format!("1 a{{{acute}}}{family}{flag}b"));
-    assert_eq!(snapshot(&line, "lvl", 20, 2).0[0], format!("1 a[{acute}{family}]{flag}b"));
+    assert_eq!(snapshot(&line, "lvl", 20, 2).0[0], format!("1 a[{acute}]{family}{flag}b"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -694,7 +694,7 @@ fn grapheme_clusters_are_one_column() {
 fn options_list_case_hlsearch_and_scrolloff() {
     // list: a tab is `>` then spaces, the line end `$`; a selected line end shows `$` reversed.
     assert_eq!(snapshot("a\tb\nc", ":set list nonu nornu\n", 20, 3).0[..2], ["a>  b$", "c$"]);
-    assert_eq!(snapshot("ab\nc", ":set list nonu nornu\nV", 20, 3).0[0], "[ab$]");
+    assert_eq!(snapshot("ab\nc", ":set list nonu nornu\nV", 20, 3).0[0], "a[b$]");
     // ignorecase, smartcase: `/`, `n`, `:s`, `:g`, `*`.
     assert_eq!(pos(&run("x Ab ab", ":set ic\n/ab\n")), (0, 2));
     assert_eq!(pos(&run("x ab Ab", ":set ic scs\n/Ab\n")), (0, 5));
@@ -812,7 +812,7 @@ fn replace_mode() {
     // The cursor is the underline of `r` in 'guicursor' (`hor20`, steady), not the bar of Insert.
     let mut e = run("abc", "R");
     let f = e.frame(40, 2);
-    assert!(screen(&f)[1].contains("REPLACE") && f.shape == Some(4));
+    assert!(screen(&f)[1].contains("REPLACE") && f.cursor_style.map(|s| s.ss) == Some(4));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -973,7 +973,7 @@ fn frame_wraps_long_lines() {
     let (rows, cursor, _) = snapshot("abc日本", "", 6, 3);
     assert_eq!((rows[..2].to_vec(), cursor), (["1 abc>", "  日本"].map(String::from).to_vec(), (2, 0)));
     // Selected line break stays on the last row; an empty line is one row; the cursor line pads one row.
-    assert_eq!(snapshot("abcde\nf", "V", 6, 4).0[..3], ["1 [abcd]", "  [e ]", "1 f"]);
+    assert_eq!(snapshot("abcde\nf", "V", 6, 4).0[..3], ["1 a[bcd]", "  [e ]", "1 f"]);
     assert_eq!(snapshot("\nf", "", 6, 3).0[..2], ["1", "1 f"]);
     // Scrolls by screen rows: the cursor line must fit.
     let (rows, cursor, _) = snapshot("a\nbcdefgh\nk", "G", 6, 4);
@@ -1126,7 +1126,7 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
     // gj extends a Visual selection by rows, drawn on every row it covers.
     let mut e = w("abcdefghij", "vgj");
     assert_eq!(pos(&e), (0, 4));
-    assert_eq!(screen(&e.frame(6, 8))[..3], ["1 [abcd]", "  [e]fgh", "  ij"]);
+    assert_eq!(screen(&e.frame(6, 8))[..3], ["1 [abcd]", "  efgh", "  ij"]);
     // Operators with gj: exclusive, so `ygjP` pastes the rows' chars before the cursor row's column.
     assert_eq!(text(&w("abcdefghij", "ygjP")), "abcdabcdefghij");
     assert_eq!(text(&w("日本語日本語", "lcgjX")), "日X日本語");
@@ -1372,7 +1372,7 @@ fn hlsearch_and_incsearch() {
     let e = run(s, "w/b\x7f\x7f");
     assert_eq!((pos(&e), &e.mode), ((0, 4), &Mode::Normal));
     // The selection draws over matches; whole-word matches for `*`.
-    assert_eq!(screen(&run("ab ab", "/b\nv").frame(20, 2))[0], "1 a[b] a{b}");
+    assert_eq!(screen(&run("ab ab", "/b\nv").frame(20, 2))[0], "1 a{b} a{b}");
     assert_eq!(screen(&run("ab abc ab", "*").frame(20, 2))[0], "1 {ab} abc {ab}");
 }
 
@@ -4506,7 +4506,7 @@ fn mouse_clicks_drags_wheel_and_windows() {
     click(&mut e, 2 + 7, 0, 2100);
     assert_eq!((&e.mode, e.anchor, pos(&e)), (&Mode::Visual(VKind::Char), (0, 6), (0, 10)));
     e.mouse(ev(K::Down(B::Left), 9, 0), t0 + Duration::from_millis(2200));
-    assert_eq!((&e.mode, e.anchor.1, pos(&e).0), (&Mode::Visual(VKind::Line), 0, 0));
+    assert_eq!((&e.mode, e.anchor.1, pos(&e).0), (&Mode::Visual(VKind::Line), 7, 0));
     feed(&mut e, "\x1b");
     // Drag: selects characters; a plain click leaves Visual again.
     e.mouse(ev(K::Down(B::Left), 3, 0), t0 + Duration::from_millis(5000));
@@ -7241,7 +7241,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
                 syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
             }
         };
-        let runs = |i: usize| style_run(i, &sel, &matches, &syntax);
+        let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax);
         let by_clusters = row_spans(&line, vcol0, style_at, None, left, width, tabs, graphemes::Wrap::NONE, last, false);
         let by_runs = row_spans(&line, vcol0, style_at, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, false);
         assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");
@@ -7275,7 +7275,7 @@ fn rows_drawn_again_from_the_last_frame_are_the_rows_made_from_scratch() {
                 b.windows.iter_mut().for_each(|w| w.drawn = None);
                 let (fa, fb) = (a.frame(70, 24), b.frame(70, 24));
                 assert_eq!(fa.rows, fb.rows, "setup {setup:?} round {round} after {k:?}");
-                assert_eq!((fa.cursor, fa.shape, fa.cursor_line), (fb.cursor, fb.shape, fb.cursor_line), "setup {setup:?} round {round} after {k:?}");
+                assert_eq!((fa.cursor, fa.cursor_style, fa.cursor_line), (fb.cursor, fb.cursor_style, fb.cursor_line), "setup {setup:?} round {round} after {k:?}");
             }
         }
     }
@@ -7463,7 +7463,7 @@ fn a_number_column_of_another_width_does_not_leave_the_text_of_the_rows_before()
 #[test]
 fn the_cursor_shape_is_the_one_guicursor_gives_the_mode() {
     let mut e = ed("abc\ndef\n");
-    let shape = |e: &mut Editor| e.frame(20, 5).shape;
+    let shape = |e: &mut Editor| e.frame(20, 5).cursor_style.map(|s| s.ss);
     assert_eq!(shape(&mut e), Some(2));
     feed(&mut e, "i");
     assert_eq!(shape(&mut e), Some(6));
@@ -7472,7 +7472,11 @@ fn the_cursor_shape_is_the_one_guicursor_gives_the_mode() {
     feed(&mut e, "\x1b:");
     assert_eq!(shape(&mut e), Some(2));
     feed(&mut e, "\x1b:set gcr=n:hor20-blinkon1,i-c:ver30,v:block\n");
+    // A blink needs `blinkon` and `blinkoff` both (`tui_set_mode`).
+    assert_eq!(shape(&mut e), Some(4));
+    feed(&mut e, ":set gcr=n:hor20-blinkon1-blinkoff1\n");
     assert_eq!(shape(&mut e), Some(3));
+    feed(&mut e, ":set gcr=n:hor20-blinkon1,i-c:ver30,v:block\n");
     feed(&mut e, "i");
     assert_eq!(shape(&mut e), Some(6));
     feed(&mut e, "\x1b:");
@@ -7701,9 +7705,116 @@ fn ctrl_l_stops_the_highlight_and_draws_the_screen_again() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn the_cursor_color_is_the_guibg_of_the_group_of_the_mode() {
+    use cursor::Color::{Default, Group, Keep};
+    let mut e = ed("abc\n");
+    let color = |e: &mut Editor| e.frame(20, 5).cursor_style.map(|s| s.color);
+    assert_eq!(color(&mut e), Some(Default));
+    feed(&mut e, ":set tgc\n:hi Cur guibg=#ff8000\n:set gcr=n:block-Cur,i:ver25\n");
+    assert_eq!(color(&mut e), Some(Group { invisible: false, inverse: false, bg: Some((0xff, 0x80, 0)) }));
+    // Another mode has no group; a link is followed; `reverse` and `blend=100` are what the terminal understands.
+    feed(&mut e, "i");
+    assert_eq!(color(&mut e), Some(Default));
+    feed(&mut e, "\x1b:hi Cur gui=reverse\n");
+    assert_eq!(color(&mut e), Some(Group { invisible: false, inverse: true, bg: Some((0xff, 0x80, 0)) }));
+    feed(&mut e, ":hi Cur gui=NONE blend=100\n");
+    assert_eq!(color(&mut e), Some(Group { invisible: true, inverse: false, bg: Some((0xff, 0x80, 0)) }));
+    feed(&mut e, ":hi clear Cur\n:hi link Cur Visual\n");
+    assert!(matches!(color(&mut e), Some(Group { invisible: false, bg: Some(_), .. })), "a link to Visual");
+    // A group with no settings is no group, and without 'termguicolors' the color is left alone.
+    feed(&mut e, ":hi clear Cur\n:hi Cur NONE\n:hi link Cur NONE\n:hi clear Cur\n");
+    assert_eq!(color(&mut e), Some(Default));
+    feed(&mut e, ":hi Cur guibg=#010203\n:set notgc\n");
+    assert_eq!(color(&mut e), Some(Keep));
+    // The groups are made, as `parse_shape_opt` does.
+    feed(&mut e, ":set gcr=n:block-Made/Lm\n");
+    e.frame(20, 5);
+    assert!(e.hl_groups.name2id_pub("Made") > 0 && e.hl_groups.name2id_pub("Lm") > 0);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_closing_bracket_shows_its_match_when_showmatch_is_set() {
+    use std::{cell::RefCell, rc::Rc};
+    let mut e = ed("");
+    type Seen = Vec<(u128, (usize, usize), Option<u8>)>;
+    let seen: Rc<RefCell<Seen>> = Rc::default();
+    let log = Rc::clone(&seen);
+    e.set_sleeper(Box::new(move |e, d| {
+        let f = e.frame(20, 5);
+        log.borrow_mut().push((d.as_millis(), f.cursor, f.cursor_style.map(|s| s.ss)));
+    }));
+    // Off by default.
+    feed(&mut e, "i(a)\x1b");
+    assert!(seen.borrow().is_empty());
+    // `sm`: the cursor is on the `(` for 'matchtime' (5 tenths) plus 9 ms, with the shape of `sm` (a steady block), and is back after.
+    feed(&mut e, ":set nonu nornu sm\nS(ab)");
+    assert_eq!(*seen.borrow(), vec![(509, (0, 0), Some(2))]);
+    assert_eq!(e.frame(20, 5).cursor_style.map(|s| s.ss), Some(6));
+    assert_eq!((e.win.line, e.win.col), (0, 4));
+    // Only closing chars of 'matchpairs' count; `]` and `}` too, nested ones match their own.
+    feed(&mut e, "\x1bS[{(x)}]");
+    assert_eq!(seen.borrow().iter().map(|s| (s.0, s.1 .0)).collect::<Vec<_>>(), vec![(509, 0), (509, 2), (509, 1), (509, 0)]);
+    // No match: nothing shown; a char that is not a closer: nothing; 'matchtime' and 'matchpairs' are the user's.
+    seen.borrow_mut().clear();
+    feed(&mut e, "\x1bS)a(");
+    assert!(seen.borrow().is_empty());
+    feed(&mut e, "\x1b:set mat=2 mps+=<:>\nS<a>");
+    assert_eq!(*seen.borrow(), vec![(209, (0, 0), Some(2))]);
+    // `m` in 'cpoptions': always the pause, also with keys waiting.
+    seen.borrow_mut().clear();
+    feed(&mut e, "\x1b:set cpo+=m\n:normal S(a)\n");
+    assert_eq!(*seen.borrow(), vec![(208, (0, 0), Some(2))]);
+    // A bracket in quotes does not count: `"(" )` is matched with the first `(`.
+    seen.borrow_mut().clear();
+    feed(&mut e, "\x1b:set cpo-=m\nS(a \"(\" )");
+    assert_eq!(seen.borrow().iter().map(|s| s.1 .0).collect::<Vec<_>>(), vec![0]);
+    // Replace mode shows it too; a match above the window is not shown.
+    seen.borrow_mut().clear();
+    feed(&mut e, "\x1b:set cpo-=m\nS(a)x\x1bhhR)");
+    // One for the `)` of `S(a)`, one for the `)` typed over the `a`.
+    assert_eq!(seen.borrow().len(), 2);
+    // Errors of 'matchpairs'.
+    for v in ["a", "a:", "a:b;", "a:bc", "a:b,c:"] {
+        feed(&mut e, &format!("\x1b:set mps={v}\n"));
+        assert!(e.msgs.text().contains("E474"), "{v}: {}", e.msgs.text());
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn selection_is_inclusive_exclusive_or_old_and_exclusive_has_its_own_cursor() {
+    let mut e = ed("abc def\nxyz\n");
+    feed(&mut e, ":set selection?\n");
+    assert!(e.msgs.text().contains("selection=inclusive"), "{}", e.msgs.text());
+    feed(&mut e, ":set sel=nothing\n");
+    assert!(e.msgs.text().contains("E474"), "{}", e.msgs.text());
+    let ss = |e: &mut Editor| e.frame(20, 5).cursor_style.map(|s| s.ss);
+    // Inclusive: Visual is a block (`v`), the area has the char under the cursor.
+    feed(&mut e, "vl");
+    assert_eq!(ss(&mut e), Some(2));
+    feed(&mut e, "d");
+    assert_eq!(e.buf.doc.text().to_string(), "c def\nxyz\n");
+    // Exclusive: Visual takes the shape of `ve` (a bar), and the area leaves the char under the cursor out.
+    feed(&mut e, ":set selection=exclusive\nvl");
+    assert_eq!(ss(&mut e), Some(6));
+    feed(&mut e, "d");
+    assert_eq!(e.buf.doc.text().to_string(), " def\nxyz\n");
+    // `e` is inclusive: the cursor goes one on (`adjust_for_sel`) so that the word is in the area; `;` goes back for its search.
+    feed(&mut e, "ve");
+    assert_eq!((e.win.line, e.win.col), (0, 4));
+    feed(&mut e, "d");
+    assert_eq!(e.buf.doc.text().to_string(), "\nxyz\n");
+    // `old`: the cursor cannot be on the end of the line.
+    feed(&mut e, ":set selection=old\njv$");
+    assert_eq!((e.win.line, e.win.col), (1, 2));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn the_cursor_shape_follows_replace_operator_pending_and_the_command_line_cursor() {
     let mut e = ed("abc\ndef\n");
-    let shape = |e: &mut Editor| e.frame(20, 5).shape;
+    let shape = |e: &mut Editor| e.frame(20, 5).cursor_style.map(|s| s.ss);
     // Defaults: `r-cr-o` are an underline (hor20: `Ss` 4), `i-ci-ve` a bar (6), the rest a block (2).
     feed(&mut e, "R");
     assert_eq!(shape(&mut e), Some(4));
@@ -7821,4 +7932,314 @@ fn visual_put_with_an_empty_register_deletes_and_keeps_the_deleted_text() {
         let e = run(src, keys);
         assert_eq!((text(&e).as_str(), reg(&e)), (out, (r.0.to_string(), r.1)), "{keys}");
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_failed_command_gives_a_bell_unless_belloff_says_not() {
+    let mut e = ed("abc\n");
+    // 'belloff' is `all` by default.
+    feed(&mut e, "0h");
+    assert_eq!(e.frame(20, 5).bell, None);
+    feed(&mut e, ":set belloff=\n0h");
+    assert_eq!(e.frame(20, 5).bell, Some(false));
+    assert_eq!(e.frame(20, 5).bell, None);
+    // The values of the option; `visualbell` flashes the screen; at most three beeps in half a second.
+    feed(&mut e, ":set bo=error\n0h");
+    assert_eq!(e.frame(20, 5).bell, None);
+    feed(&mut e, ":set bo=showmatch,operator vb\n0h");
+    assert_eq!(e.frame(20, 5).bell, Some(true));
+    feed(&mut e, ":set bo=nonsense\n");
+    assert!(e.msgs.text().contains("E474"), "{}", e.msgs.text());
+    feed(&mut e, ":set bo=\n0h0h0h0h");
+    assert_eq!(e.frame(20, 5).bell, Some(true));
+    // `showmatch` beeps when there is no match.
+    e.beeps = (None, 0);
+    feed(&mut e, ":set sm bo=error\ncc)\x1b");
+    assert_eq!(e.frame(20, 5).bell, Some(true));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_char_under_a_block_cursor_is_not_highlighted_in_visual_mode() {
+    let styled = |e: &mut Editor| -> String {
+        let f = e.frame(20, 5);
+        f.rows[0].iter().map(|s| format!("{}{:?}", s.text.trim_end(), s.style)).collect::<Vec<_>>().join("|")
+    };
+    let mut e = ed("abcdef\n");
+    feed(&mut e, ":set nonu nornu\nvll");
+    // `ab` is selected, `c` is the cursor (a steady block in Visual mode).
+    assert!(styled(&mut e).starts_with("abReverse|cdefPlain"), "{}", styled(&mut e));
+    // The cursor is a bar (a blinking or another shape is not a steady block): the char is highlighted.
+    feed(&mut e, "\x1b:set gcr=a:ver25\nvll");
+    assert!(styled(&mut e).starts_with("abPlain|cdeReverse"), "{}", styled(&mut e));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn showcmd_shows_the_size_of_the_visual_area() {
+    let mut e = ed("abcdef\nxéz\nlast\n");
+    feed(&mut e, ":set nonu nornu\nvll");
+    assert_eq!(e.showcmd_text(), "3");
+    feed(&mut e, "\x1bj0v");
+    assert_eq!(e.showcmd_text(), "1");
+    // Chars and bytes when they differ; lines for a linewise area or one over lines; a block says lines x columns.
+    feed(&mut e, "l");
+    assert_eq!(e.showcmd_text(), "2-3");
+    feed(&mut e, "j");
+    assert_eq!(e.showcmd_text(), "2");
+    feed(&mut e, "\x1bgg\x16jl");
+    assert_eq!(e.showcmd_text(), "2x2");
+    feed(&mut e, "\x1bVj");
+    assert_eq!(e.showcmd_text(), "2");
+    // With 'selection' exclusive the cursor char is not in the area; with a command pending the keys are shown.
+    feed(&mut e, "\x1b:set selection=exclusive\ngg0vll");
+    assert_eq!(e.showcmd_text(), "2");
+    feed(&mut e, "2");
+    assert_eq!(e.showcmd_text(), "2");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn clicks_and_drags_select_as_neovim_does() {
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use std::time::{Duration, Instant};
+    // `mouse.cases`: what Neovim 0.12.6 has in a pty (`mode()`, `getpos('v')`, `getpos('.')`, the lines, `@/`) after the events, for each
+    // 'selection' and 'mousemodel'; the unnamed register holds `xyz`.
+    let text = ["foo(bar, baz) + qux[1]", "  if (a && b) {", "  x = y->z + 12;", "end", "日本語 text ünï ok", ""];
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("mouse.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let mut e = ed(&text.join("\n"));
+        feed(&mut e, &format!(":set nonu nornu laststatus=0 mouse=a selection={} mousemodel={}\n:let @\"='xyz'\n", f[0], f[1]));
+        e.frame(80, 24);
+        let base = Instant::now();
+        for (i, ev) in f[2].split(',').enumerate() {
+            if let Some(keys) = ev.strip_prefix("k:") {
+                feed(&mut e, keys);
+                e.frame(80, 24);
+                continue;
+            }
+            let (head, rest) = ev.split_once(':').expect("an event");
+            let p: Vec<usize> = rest.split(':').map(|x| x.parse().expect("a number")).collect();
+            let button = match &head[1..] {
+                "m" => MouseButton::Middle,
+                "r" => MouseButton::Right,
+                _ => MouseButton::Left,
+            };
+            let kind = match &head[..1] {
+                "p" => MouseEventKind::Down(button),
+                "d" => MouseEventKind::Drag(button),
+                _ => MouseEventKind::Up(button),
+            };
+            let mut modifiers = KeyModifiers::NONE;
+            for (bit, m) in [(4, KeyModifiers::SHIFT), (8, KeyModifiers::ALT), (16, KeyModifiers::CONTROL)] {
+                if p[2] & bit != 0 {
+                    modifiers |= m;
+                }
+            }
+            e.mouse(MouseEvent { kind, column: p[1] as u16, row: p[0] as u16, modifiers }, base + Duration::from_millis(10 * i as u64));
+            e.frame(80, 24);
+        }
+        let mode = match e.mode {
+            Mode::Visual(VKind::Char) => "v",
+            Mode::Visual(VKind::Line) => "V",
+            Mode::Visual(VKind::Block) => "\x16",
+            _ => "n",
+        };
+        let bytes = |p: (usize, usize)| format!("{},{}", p.0 + 1, e.line_byte(p.0, p.1) + 1);
+        let cur = (e.win.line, e.win.col);
+        let anchor = if mode == "n" { cur } else { e.anchor };
+        let lines = (0..e.line_count()).map(|l| e.buf.doc.text().line(l).to_string()).collect::<Vec<_>>().join("|");
+        // (The pattern of `*` as the user reads it: `\<word\>` in Neovim, `\bword\b` here, and its escapes.)
+        let plain = |s: &str| s.replace("\\<", "").replace("\\>", "").replace("\\b", "").replace('\\', "");
+        let pat = plain(&e.last_search.as_ref().map_or(String::new(), |s| s.pat.clone()));
+        n += 1;
+        let want = (f[3], f[4].to_string(), f[5].to_string(), f[6].to_string(), plain(f.get(7).copied().unwrap_or("")));
+        if (mode, bytes(anchor), bytes(cur), lines.clone(), pat.clone()) != want {
+            bad.push(format!("{} {} {}: neovim {} {} {} {} {}, rim {mode:?} {} {} {lines} {pat}", f[0], f[1], f[2], f[3].escape_default(), f[4], f[5], f[6], f.get(7).copied().unwrap_or(""), bytes(anchor), bytes(cur)));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(25).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_other_beeps_have_their_flags() {
+    let mut e = ed("ab\n");
+    e.beeps = (None, 0);
+    feed(&mut e, ":set belloff=\n");
+    let bell = |e: &mut Editor| e.frame(20, 5).bell;
+    // (At most three beeps in half a second: the count starts again before each command.)
+    // Esc with nothing to cancel (`esc`), in Insert mode a Backspace at the start of the buffer (`backspace`), a cursor key that cannot
+    // move (`cursor`), a register that is not there (`register`).
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b");
+    assert_eq!(bell(&mut e), Some(false));
+    e.beeps = (None, 0);
+    feed(&mut e, ":set bo=esc\n\x1b");
+    assert_eq!(bell(&mut e), None);
+    e.beeps = (None, 0);
+    feed(&mut e, ":set bo=\ni\x7f");
+    assert_eq!(bell(&mut e), Some(false));
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b:set bo=backspace\ni\x7f");
+    assert_eq!(bell(&mut e), None);
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b:set bo=\ni");
+    e.beeps = (None, 0);
+    press(&mut e, KeyCode::Left);
+    assert_eq!(bell(&mut e), Some(false));
+    e.beeps = (None, 0);
+    press(&mut e, KeyCode::Up);
+    assert_eq!(bell(&mut e), Some(false));
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b:set bo=cursor\ni");
+    e.beeps = (None, 0);
+    press(&mut e, KeyCode::Left);
+    assert_eq!(bell(&mut e), None);
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b:set bo=\ni\x12!");
+    assert_eq!(bell(&mut e), Some(false));
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b:set bo=register\ni\x12!");
+    assert_eq!(bell(&mut e), None);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn an_operator_on_an_empty_region_is_an_error_with_e_in_cpoptions() {
+    let mut e = ed("abc\n\n");
+    feed(&mut e, ":set belloff= cpo+=E\n");
+    // `dl` on the empty line and `y0` at the start of a line: empty regions.
+    feed(&mut e, "jdl");
+    assert_eq!(e.frame(20, 5).bell, Some(false));
+    assert_eq!(e.buf.doc.text().to_string(), "abc\n\n");
+    e.beeps = (None, 0);
+    feed(&mut e, "ggy0");
+    assert_eq!(e.frame(20, 5).bell, Some(false));
+    assert_eq!(e.reg('"').map(|r| r.text), None);
+    // The flag off: nothing is wrong with it.
+    e.beeps = (None, 0);
+    feed(&mut e, ":set cpo-=E\ny0");
+    assert_eq!(e.frame(20, 5).bell, None);
+    feed(&mut e, ":set bo=operator cpo+=E\ny0");
+    assert_eq!(e.frame(20, 5).bell, None);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn backspace_goes_where_the_option_allows() {
+    let run = |bs: &str, keys: &str| {
+        let mut e = ed("abc\ndef\n");
+        feed(&mut e, &format!(":set belloff= backspace={bs}\n{keys}\x1b"));
+        e.buf.doc.text().to_string()
+    };
+    // `start`: over what was there before the Insert started.
+    assert_eq!(run("indent,eol,start", "Ax\x7f\x7f"), "ab\ndef\n");
+    assert_eq!(run("indent,eol", "Ax\x7f\x7f"), "abc\ndef\n");
+    // `eol`: over a line break.
+    assert_eq!(run("indent,eol,start", "jI\x7f"), "abcdef\n");
+    assert_eq!(run("indent,start", "jI\x7f"), "abc\ndef\n");
+    assert_eq!(run("", "Ax\x7f"), "abc\ndef\n");
+    feed_check_error();
+}
+
+fn feed_check_error() {
+    let mut e = ed("a\n");
+    feed(&mut e, ":set bs=nonsense\n");
+    assert!(e.msgs.text().contains("E474"), "{}", e.msgs.text());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn ctrl_e_and_ctrl_y_copy_the_char_of_the_next_and_the_previous_line() {
+    let mut e = ed("abc\nx\nlonger\n");
+    feed(&mut e, ":set belloff= nonu nornu\nj$a\x05\x05\x19\x19\x1b");
+    // After the `x`: the cell 1 of the line below is `o`, then cell 2 `n`; the line above has nothing at cell 3: a beep.
+    assert_eq!(e.buf.doc.text().line(1), "xon".to_string());
+    let mut e = ed("abc\n");
+    feed(&mut e, ":set belloff=\nA\x05");
+    assert_eq!(e.frame(20, 5).bell, Some(false));
+    assert_eq!(e.buf.doc.text().line(0), "abc".to_string());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn shift_arrows_move_a_word_in_insert_mode_and_beep_at_the_ends() {
+    use crate::keys::{KeyEvent, KeyModifiers};
+    let mut e = ed("foo bar baz\nqux\n");
+    feed(&mut e, ":set belloff=\n0i");
+    let shift = |e: &mut Editor, code| {
+        e.key(KeyEvent::new(code, KeyModifiers::SHIFT));
+    };
+    shift(&mut e, KeyCode::Right);
+    shift(&mut e, KeyCode::Right);
+    feed(&mut e, "X");
+    shift(&mut e, KeyCode::Left);
+    feed(&mut e, "Y\x1b");
+    assert_eq!(e.buf.doc.text().line(0), "foo bar YXbaz".to_string());
+    // At the start of the buffer there is no word to go back over.
+    feed(&mut e, "gg0i");
+    e.beeps = (None, 0);
+    shift(&mut e, KeyCode::Left);
+    assert_eq!(e.frame(20, 5).bell, Some(false));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn g_less_shows_the_last_long_message_or_beeps_and_the_shell_bell_beeps() {
+    let mut e = ed("a\n");
+    feed(&mut e, ":set belloff=\ng<");
+    assert_eq!(e.frame(20, 24).bell, Some(false));
+    e.beeps = (None, 0);
+    feed(&mut e, ":echo \"x\\ny\"\n");
+    e.frame(20, 24);
+    feed(&mut e, "\x1b");
+    e.frame(20, 24);
+    e.beeps = (None, 0);
+    for c in ['g', '<'] {
+        e.key(KeyCode::Char(c).into());
+    }
+    assert!(e.msg().contains('y'), "{:?} {:?} {}", e.msg(), e.msgs.last_rows, e.msgs.hit_enter);
+    assert_eq!(e.frame(20, 24).bell, None);
+    e.frame(20, 24);
+    e.beeps = (None, 0);
+    feed(&mut e, "\x1b:!printf '\\007'\n");
+    assert_eq!(e.frame(20, 24).bell, Some(false));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn wildmode_longest_beeps_when_it_cannot_go_on() {
+    let mut e = ed("a\n");
+    feed(&mut e, ":set belloff= wildmode=longest\n:set numb\t");
+    e.frame(20, 24);
+    e.beeps = (None, 0);
+    feed(&mut e, "\t");
+    assert_eq!(e.frame(20, 24).bell, Some(false));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn ctrl_click_jumps_to_a_tag_and_ctrl_right_click_pops_one() {
+    use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
+    let mut e = ed("foo bar\n");
+    feed(&mut e, ":set mouse=a\n");
+    e.frame(20, 5);
+    let click = |e: &mut Editor, b, x| e.mouse(MouseEvent { kind: MouseEventKind::Down(b), column: x, row: 0, modifiers: KeyModifiers::CONTROL }, std::time::Instant::now());
+    click(&mut e, MouseButton::Left, 5);
+    assert_eq!((e.win.col, e.msg()), (3, "E433: No tags file"));
+    click(&mut e, MouseButton::Right, 0);
+    assert_eq!(e.msg(), "E73: Tag stack empty");
+    // Another button with Ctrl does nothing.
+    e.msgs.clear();
+    click(&mut e, MouseButton::Middle, 0);
+    assert_eq!(e.msg(), "");
+    // No identifier under the cursor.
+    let mut e = ed("   \n");
+    feed(&mut e, ":set mouse=a\n");
+    e.frame(20, 5);
+    click(&mut e, MouseButton::Left, 1);
+    assert_eq!(e.msg(), "E349: No identifier under cursor");
 }

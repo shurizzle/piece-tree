@@ -52,10 +52,14 @@ pub enum Cap {
     CursorNormal,
     SetCursorStyle,
     ResetCursorStyle,
+    SetCursorColor,
+    ResetCursorColor,
     EnterCaMode,
     ExitCaMode,
     KeypadXmit,
     KeypadLocal,
+    Bell,
+    FlashScreen,
     /// How many there are.
     Count,
 }
@@ -64,7 +68,7 @@ pub enum Cap {
 const NAMES: [&str; Cap::Count as usize] = [
     "cup", "home", "cr", "cub1", "cuf1", "cud1", "cuu1", "cub", "cuf", "cud", "cuu", "clear", "ed", "el", "ech", "csr", "smglr", "dl1", "dl", "il1",
     "il", "sgr0", "sgr", "bold", "smul", "smso", "rev", "dim", "blink", "sitm", "smxx", "invis", "setaf", "setab", "setrgbf", "setrgbb", "Smulx",
-    "civis", "cnorm", "Ss", "Se", "smcup", "rmcup", "smkx", "rmkx",
+    "civis", "cnorm", "Ss", "Se", "Cs", "Cr", "smcup", "rmcup", "smkx", "rmkx", "bel", "flash",
 ];
 
 /// What does not come from terminfo.
@@ -215,6 +219,8 @@ impl Caps {
             (Cap::EnterSecureMode, "\x1b[8m"),
             (Cap::CursorInvisible, "\x1b[?25l"),
             (Cap::CursorNormal, "\x1b[?12l\x1b[?25h"),
+            (Cap::Bell, "\x07"),
+            (Cap::FlashScreen, "\x1b[?5h\x1b[?5l"),
         ] {
             caps.set(cap, v);
         }
@@ -326,6 +332,18 @@ impl Caps {
         let iterm = ["iterm", "iterm2", "iTerm.app", "iTerm2.app"].iter().any(|f| env.is(f));
         let iterm_env = env.term_program.as_deref().is_some_and(|p| p.contains("iTerm.app"));
         let true_xterm = xterm && env.xterm_version;
+        // The cursor color: `Cs` takes a string (`#rrggbb`) where its format has `%s`, else a number.
+        let (alacritty, st) = (env.is("alacritty"), env.is("st"));
+        if self.get(Cap::SetCursorColor).is_none() {
+            if iterm || (xterm && iterm_env) {
+                self.set(Cap::SetCursorColor, if tmux { "\x1bPtmux;\x1b\x1b]Pl%p1%06x\x1b\x1b\\\x1b\\" } else { "\x1b]Pl%p1%06x\x1b\\" });
+            } else if (xterm || hterm || rxvt || tmux || alacritty || st) && (env.vte_version == 0 || env.vte_version >= 3900) {
+                self.set(Cap::SetCursorColor, "\x1b]12;%p1%s\x07");
+            }
+        }
+        if self.get(Cap::SetCursorColor).is_some() {
+            self.set_if_empty(Cap::ResetCursorColor, "\x1b]112\x07");
+        }
         if putty || xterm || hterm || rxvt {
             self.ext.reset_scroll_region = Some("\x1b[r");
         }
@@ -342,6 +360,24 @@ impl Caps {
     }
 
     /// `terminfo_print`: the capability with its parameters filled in (empty when the terminal has none).
+    /// `kTerm_reset_cursor_color`.
+    pub fn reset_cursor_color(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        self.format(Cap::ResetCursorColor, &[], &mut out);
+        out
+    }
+
+    /// `kTerm_set_cursor_color`: the color as `#rrggbb` when the string takes one (`%s`), else as the number `0xrrggbb`.
+    pub fn set_cursor_color(&self, (r, g, b): (u8, u8, u8), out: &mut Vec<u8>) {
+        let Some(def) = self.get(Cap::SetCursorColor) else { return };
+        if def.windows(2).any(|w| w == b"%s") {
+            let hex = format!("#{r:02x}{g:02x}{b:02x}");
+            let _ = def.expand(&mut *out, &[Parameter::String(hex.into_bytes())], &mut Context::default());
+        } else {
+            self.format(Cap::SetCursorColor, &[i32::from(r) << 16 | i32::from(g) << 8 | i32::from(b)], out);
+        }
+    }
+
     pub fn format(&self, cap: Cap, params: &[i32], out: &mut Vec<u8>) {
         if let Some(p) = &self.progs[cap as usize] {
             p.run(params, out);

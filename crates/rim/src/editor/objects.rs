@@ -56,6 +56,9 @@ fn find_prev_quote(line: &str, mut col: usize, q: u8, escape: Option<&str>) -> u
     col
 }
 
+/// The 'matchpairs' `nv_object` sets while it looks for a block.
+const OBJECT_MPS: &str = "(:),{:},[:],<:>";
+
 /// What `current_quote` decides, in byte columns of the cursor line.
 struct Quote {
     /// Start of the area for an operator.
@@ -67,41 +70,10 @@ struct Quote {
     inclusive: bool,
 }
 
-/// Tag pairs `(open, close)` as byte ranges of the tags, found by one scan with a stack.
-fn tag_pairs(s: &str) -> Vec<(Range<usize>, Range<usize>)> {
-    let name = |t: &str| -> String { t.chars().take_while(|c| c.is_alphanumeric() || "-_:.".contains(*c)).collect() };
-    let (mut stack, mut pairs): (Vec<(String, Range<usize>)>, _) = (Vec::new(), Vec::new());
-    let mut i = 0;
-    while let Some(k) = memchr::memchr(b'<', &s.as_bytes()[i..]) {
-        let start = i + k;
-        let Some(len) = memchr::memchr(b'>', &s.as_bytes()[start..]) else { break };
-        let end = start + len + 1;
-        let inner = &s[start + 1..end - 1];
-        i = end;
-        if inner.starts_with(['!', '?']) || inner.ends_with('/') {
-            continue;
-        }
-        if let Some(close) = inner.strip_prefix('/') {
-            let n = name(close);
-            // Unclosed tags inside a closed one are dropped (HTML void elements like `<br>`).
-            if let Some(at) = stack.iter().rposition(|(o, _)| *o == n) {
-                stack.truncate(at + 1);
-                let (_, open) = stack.pop().expect("rposition found it");
-                pairs.push((open, start..end));
-            }
-        } else {
-            let n = name(inner);
-            if !n.is_empty() {
-                stack.push((n, start..end));
-            }
-        }
-    }
-    pairs
-}
-
 impl Editor {
     pub(super) fn text_object(&self, around: bool, obj: char, n: usize) -> Option<Obj> {
         self.obj_inclusive.set(None);
+        self.obj_no_adj.set(false);
         let (open, close) = match obj {
             'w' | 'W' => {
                 let cur = (self.win.line, self.win.col);
@@ -159,7 +131,7 @@ impl Editor {
     }
 
     /// `incl`: `inc`, once more when it ended on the NUL (so on the first char of the next line); -1 at the end of the text.
-    fn incl(&self, p: &mut Pos) -> super::words::Step {
+    pub(super) fn incl(&self, p: &mut Pos) -> super::words::Step {
         let mut r = self.inc_cur(p);
         if r >= 1 && p.1 > 0 {
             r = self.inc_cur(p);
@@ -168,7 +140,7 @@ impl Editor {
     }
 
     /// `decl`: `dec`, once more when it went to the NUL of the line before (so on its last char).
-    fn decl(&self, p: &mut Pos) -> super::words::Step {
+    pub(super) fn decl(&self, p: &mut Pos) -> super::words::Step {
         let mut r = self.dec_cur(p);
         if r == 1 && p.1 > 0 {
             r = self.dec_cur(p);
@@ -195,6 +167,10 @@ impl Editor {
         let (mut cursor, mut anchor) = (cur, vis);
         let (mut start_pos, mut inclusive, mut include_white) = (cur, true, false);
         let mut op_start = cur;
+        // 'selection' exclusive: the cursor is one char after the end of the area, so the object starts from the char before it.
+        if self.sel_exclusive() && vis.is_some_and(|v| v < cursor) {
+            self.dec_cur(&mut cursor);
+        }
         // When Visual mode is not active, or when the area is only one character, the word and/or white space under the cursor is
         // selected.
         if vis.is_none() || vis == Some(cursor) {
@@ -291,7 +267,11 @@ impl Editor {
                 }
             }
         }
-        Ok((if vis.is_some() { anchor.unwrap_or(op_start) } else { op_start }, cursor, inclusive))
+        let start = if vis.is_some() { anchor.unwrap_or(op_start) } else { op_start };
+        if vis.is_some() && self.sel_exclusive() && inclusive && start <= cursor {
+            self.inc_cur(&mut cursor);
+        }
+        Ok((start, cursor, inclusive))
     }
 
     /// `current_quote` (`i"`, `a"`, `i'`, ...): `vis` is the Visual anchor when Visual mode is active. Columns are bytes, as in C.
@@ -430,7 +410,10 @@ impl Editor {
         if vis.is_some() {
             let dec = |c: usize| line[..c].char_indices().next_back().map_or(0, |(i, _)| i);
             if vis_empty || vis_bef_curs {
-                out.cursor = dec(out.cursor);
+                // Decrement the cursor when 'selection' is not exclusive.
+                if !self.sel_exclusive() {
+                    out.cursor = dec(out.cursor);
+                }
             } else {
                 // The cursor is at the start of the Visual area: set its end when it was just inside quotes or did not end at a quote.
                 if inside_quotes || (!selected_quote && at(vcol) != q && (at(vcol) == 0 || at(next(vcol)) != q)) {
@@ -452,25 +435,17 @@ impl Editor {
         Some(Obj::Chars(off + r.start..off + r.cursor))
     }
 
-    /// `findmatch(NULL, findc)` with `'cpo'` `%`: the unmatched `findc` before (`backwards`) or after `p`, `initc` nesting.
-    fn find_unmatched(&self, p: Pos, findc: char, initc: char, backwards: bool) -> Option<Pos> {
-        let mut count = 0;
-        let scan = |(q, ch): (Pos, char)| {
-            if ch == initc {
-                count += 1;
-            } else if ch == findc {
-                if count == 0 {
-                    return Some(q);
-                }
-                count -= 1;
-            }
-            None
-        };
-        if backwards { self.bwd(p).skip(1).find_map(scan) } else { self.fwd(p).skip(1).find_map(scan) }
+    /// `findmatch(NULL, c)` (`backwards`: with `FM_BACKWARD`, else `FM_FORWARD`) for the objects: 'matchpairs' is `(:),{:},[:],<:>` there
+    /// (`nv_object`); the first searches of `current_block` run with `'cpoptions'` `%` (quotes are not skipped), `M` stays.
+    fn find_unmatched(&self, p: Pos, c: char, backwards: bool, no_quotes: bool) -> Option<Pos> {
+        let cpo = &self.buf.opts.cpoptions;
+        let flags = (no_quotes || cpo.contains('%'), cpo.contains('M'));
+        let (l, col, _) = self.findmatchlimit(p.0, self.line_byte(p.0, p.1), c, if backwards { -1 } else { 1 }, flags, OBJECT_MPS)?;
+        Some((l, self.line_col(l, col)))
     }
 
     /// `inindent(extra)` at `p`: the char is in the indent of its line.
-    fn in_indent_at(&self, p: Pos, extra: usize) -> bool {
+    pub(super) fn in_indent_at(&self, p: Pos, extra: usize) -> bool {
         let indent = self.buf.doc.text().line(p.0).chars().take_while(|c| matches!(c, ' ' | '\t')).count();
         indent >= p.1 + extra
     }
@@ -505,12 +480,12 @@ impl Editor {
             }
         }
         // Search backwards for the unclosed '(', '{', etc.
-        let mut found = self.find_unmatched(cursor, what, other, true);
+        let mut found = self.find_unmatched(cursor, what, true, true);
         let mut start_pos = cur;
         if found.is_some() {
             while count > 0 {
                 count -= 1;
-                let Some(p) = self.find_unmatched(cursor, what, other, true) else {
+                let Some(p) = self.find_unmatched(cursor, what, true, true) else {
                     found = None;
                     break;
                 };
@@ -521,7 +496,7 @@ impl Editor {
         } else {
             while count > 0 {
                 count -= 1;
-                let Some(p) = self.find_unmatched(cursor, what, other, false) else {
+                let Some(p) = self.find_unmatched(cursor, what, false, true) else {
                     found = None;
                     break;
                 };
@@ -532,7 +507,7 @@ impl Editor {
         }
         // Search for the matching ')', '}', etc.
         let Some(_) = found else { return Err(()) };
-        let Some(mut end_pos) = self.find_unmatched(cursor, other, what, false) else { return Err(()) };
+        let Some(mut end_pos) = self.find_unmatched(cursor, other, false, false) else { return Err(()) };
         cursor = end_pos;
         // Try to exclude the '(', '{', ')', '}', etc. when "include" is false. If the ending '}', ')' or ']' is only preceded by indent,
         // skip that indent. But only if the resulting area is not smaller than what we started with.
@@ -559,10 +534,10 @@ impl Editor {
             if start_pos >= old_start && cursor <= old_end && start_pos != cursor && vis.is_some() {
                 cursor = old_start;
                 self.decl(&mut cursor);
-                let Some(p) = self.find_unmatched(cursor, what, other, true) else { return Err(()) };
+                let Some(p) = self.find_unmatched(cursor, what, true, false) else { return Err(()) };
                 start_pos = p;
                 cursor = p;
-                let Some(e) = self.find_unmatched(cursor, other, what, false) else { return Err(()) };
+                let Some(e) = self.find_unmatched(cursor, other, false, false) else { return Err(()) };
                 end_pos = e;
                 cursor = e;
             } else {
@@ -570,6 +545,9 @@ impl Editor {
             }
         }
         if vis.is_some() {
+            if self.sel_exclusive() {
+                self.inc_cur(&mut cursor);
+            }
             if sol && gchar(self, cursor).is_some() {
                 // Include the line break.
                 self.inc_cur(&mut cursor);
@@ -589,24 +567,6 @@ impl Editor {
             inclusive = false;
         }
         Ok((start_pos, cursor, inclusive))
-    }
-
-    /// The bracket matching the one at `p`, scanning forward from an `open` or backward from a `close`.
-    pub(super) fn matching(&self, p: Pos, open: char, close: char, forward: bool) -> Option<Pos> {
-        let (inc, dec) = if forward { (open, close) } else { (close, open) };
-        let mut depth = 0;
-        let scan = |(q, ch): (Pos, char)| {
-            if ch == inc {
-                depth += 1;
-            } else if ch == dec {
-                if depth == 0 {
-                    return Some(q);
-                }
-                depth -= 1;
-            }
-            None
-        };
-        if forward { self.fwd(p).skip(1).find_map(scan) } else { self.bwd(p).skip(1).find_map(scan) }
     }
 
     /// A position of the sentence code: line and byte column.
@@ -720,14 +680,14 @@ impl Editor {
 
     /// `it`: between the tags of the `n`-th element enclosing the cursor; `at` includes the tags.
     fn tag_object(&self, around: bool, n: usize) -> Option<Obj> {
-        let text = self.buf.doc.text();
-        // shortcut: scans the whole text (O(n)) for tags on every use; scan only around the cursor if large files need it.
-        let all = text.slice(0..text.len());
-        let cur = self.offset();
-        let mut enclosing: Vec<_> = tag_pairs(&all).into_iter().filter(|(o, c)| o.start <= cur && cur < c.end).collect();
-        enclosing.sort_by_key(|(o, _)| std::cmp::Reverse(o.start));
-        let (open, close) = enclosing.into_iter().nth(n - 1)?;
-        Some(Obj::Chars(if around { open.start..close.end } else { open.end..close.start }))
+        let cur = (self.win.line, self.win.col);
+        self.obj_no_adj.set(true);
+        let t = self.current_tagblock(cur, None, n, around).ok()?;
+        let (start, end) = if t.end < t.start { (t.end, t.start) } else { (t.start, t.end) };
+        let to = if t.inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+        self.obj_inclusive.set(Some(t.inclusive));
+        self.obj_end_nul.set((t.inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+        Some(Obj::Chars(self.offset_of(start)..to))
     }
 
     /// Makes a text object the Visual selection; a line object switches to linewise.
@@ -752,6 +712,15 @@ impl Editor {
     /// Visual `i<obj>`/`a<obj>`: a nested object (brackets, tags) that would not grow the current
     /// selection is retried one level further out.
     pub(super) fn visual_object(&mut self, around: bool, obj: char, n: usize) {
+        self.visual_object_inner(around, obj, n);
+        // `nv_object` ends with `adjust_cursor_col` (not on the NUL, but in Visual mode with 'selection' other than "old") and `w_set_curswant`.
+        if self.win.col > 0 && !self.visual_past() && self.win.col >= self.line_chars(self.win.line) {
+            self.win.col -= 1;
+        }
+        self.win.want_set = true;
+    }
+
+    fn visual_object_inner(&mut self, around: bool, obj: char, n: usize) {
         if let Some((what, other)) = match obj {
             '(' | ')' | 'b' => Some(('(', ')')),
             '[' | ']' => Some(('[', ']')),
@@ -772,9 +741,30 @@ impl Editor {
             return;
         }
         if matches!(obj, '"' | '\'' | '`') {
-            match self.current_quote(Some(self.anchor), n, around, obj as u8) {
+            // 'selection' exclusive: the cursor is moved to where it would be with "inclusive", so the logic is the same; it goes
+            // forward again after the area is found (or when it is not).
+            let line = self.win.line;
+            let (mut did_adj, mut restore) = (false, false);
+            let (mut anchor, mut col) = (self.anchor, self.win.col);
+            if self.sel_exclusive() && anchor.0 == line {
+                if anchor.1 < col {
+                    col -= 1;
+                    did_adj = true;
+                } else if anchor.1 > col {
+                    anchor.1 -= 1;
+                    did_adj = true;
+                }
+                if anchor.1 > col {
+                    std::mem::swap(&mut anchor.1, &mut col);
+                    restore = true;
+                }
+            }
+            let saved_col = self.win.col;
+            self.win.col = col;
+            let found = self.current_quote(Some(anchor), n, around, obj as u8);
+            match found {
                 Ok(r) => {
-                    let line = self.win.line;
+                    self.anchor = anchor;
                     if let Some(v) = r.vis {
                         self.anchor = (line, self.line_col(line, v));
                     }
@@ -785,7 +775,22 @@ impl Editor {
                         self.mode = super::Mode::Visual(super::VKind::Char);
                     }
                 }
-                Err(()) => self.beep_flush(),
+                Err(()) => {
+                    // `abort_search`.
+                    if self.sel_exclusive() && anchor.0 == line {
+                        if did_adj {
+                            col += 1;
+                        }
+                        if restore {
+                            std::mem::swap(&mut anchor.1, &mut col);
+                        }
+                        self.anchor = anchor;
+                        self.win.col = col;
+                    } else {
+                        self.win.col = saved_col;
+                    }
+                    self.beep_flush();
+                }
             }
             return;
         }
@@ -825,6 +830,18 @@ impl Editor {
             }
             return;
         }
+        if obj == 't' {
+            match self.current_tagblock((self.win.line, self.win.col), Some(self.anchor), n, around) {
+                Ok(t) => {
+                    self.anchor = t.start;
+                    (self.win.line, self.win.col) = t.end;
+                    self.win.want_set = true;
+                    self.mode = super::Mode::Visual(super::VKind::Char);
+                }
+                Err(()) => self.beep_flush(),
+            }
+            return;
+        }
         if matches!(obj, 'w' | 'W') {
             let cur = (self.win.line, self.win.col);
             let (anchor, cursor) = match self.current_word(cur, Some(self.anchor), n, around, obj == 'W') {
@@ -846,6 +863,15 @@ impl Editor {
             }
             return;
         }
+        // 'selection' exclusive: the cursor is one char past the area, the object is looked for from the last char of it
+        // (`current_tagblock`: `decl(&old_end)`), and ends one char after it (`inc_cursor`).
+        let cursor = (self.win.line, self.win.col);
+        let excl = self.sel_exclusive() && self.anchor < cursor;
+        if excl {
+            let mut p = cursor;
+            self.dec_cur(&mut p);
+            (self.win.line, self.win.col) = p;
+        }
         let (a, b) = super::sorted(self.anchor, (self.win.line, self.win.col));
         let sel = self.range(a, b, super::Kind::Inclusive);
         let grows = NESTED.contains(obj) && a != b;
@@ -855,7 +881,10 @@ impl Editor {
         }
         loop {
             // `nv_object`: no such object is `clearopbeep`.
-            let Some(o) = self.text_object(around, obj, n) else { return self.beep_flush() };
+            let Some(o) = self.text_object(around, obj, n) else {
+                (self.win.line, self.win.col) = cursor;
+                return self.beep_flush();
+            };
             if let Obj::Chars(r) = &o
                 && grows
                 && sel.start <= r.start
@@ -865,7 +894,14 @@ impl Editor {
                 n += 1;
                 continue;
             }
-            return self.select_object(o);
+            let chars = matches!(&o, Obj::Chars(r) if !r.is_empty());
+            self.select_object(o);
+            if self.sel_exclusive() && chars {
+                let mut p = (self.win.line, self.win.col);
+                self.inc_cur(&mut p);
+                (self.win.line, self.win.col) = p;
+            }
+            return;
         }
     }
 }
@@ -889,17 +925,5 @@ mod tests {
         // Multibyte chars before the quote.
         assert_eq!(find_prev_quote("日\"é", 5, b'"', None), 3);
         assert_eq!(find_next_quote("日é\"", 0, b'"', None), Some(5));
-    }
-
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
-    #[test]
-    fn pairs_tags() {
-        let s = "<a><b x=\"1\">t<br></b><!-- c --><img/></a></z>";
-        let pairs = tag_pairs(s);
-        let text = |r: &Range<usize>| &s[r.clone()];
-        let got: Vec<_> = pairs.iter().map(|(o, c)| (text(o), text(c))).collect();
-        assert_eq!(got, [("<b x=\"1\">", "</b>"), ("<a>", "</a>")]);
-        assert_eq!(tag_pairs("a < b > c"), []);
-        assert_eq!(tag_pairs("<a"), []);
     }
 }
