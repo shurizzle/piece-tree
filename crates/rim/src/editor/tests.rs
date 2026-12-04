@@ -945,7 +945,7 @@ fn init_file_sets_options() {
     e.msgs.redir = Some(String::new());
     e.load_init(&path);
     assert!(e.syntax_on);
-    assert_eq!(e.msgs.redir.take().unwrap(), format!("\nError in {}:\nline    2:\nInvalid argument: maybe\nline    3:\nE492: Not an editor command: frob x y", path.display()));
+    assert_eq!(e.msgs.redir.take().unwrap(), format!("\nError in {}:\nline    2:\nE410: Invalid :syntax subcommand: maybe\nline    3:\nE492: Not an editor command: frob x y", path.display()));
     // Errors name their lines; the other lines still apply.
     fs::write(&path, "set nu\nfrob x y\nset foo\nset rnu!").unwrap();
     let mut e = ed("a");
@@ -1401,7 +1401,9 @@ fn backward_search_and_offsets() {
     // `n` reapplies the offset.
     feed(&mut e, "n");
     assert_eq!(pos(&e), (0, 4));
-    assert_eq!(run(s, "/cd/x\n").msg(), "Invalid search offset: x");
+    // What follows the offset is ignored (`do_search`).
+    let e = run(s, "/cd/x\n");
+    assert_eq!((pos(&e), e.msg()), (pos(&run(s, "/cd\n")), ""));
     // An escaped delimiter belongs to the pattern.
     assert_eq!(pos(&run("a/b\nc", "/a\\/b\n")), (0, 0));
     assert_eq!(pos(&run("a/b\nc/b", "j/\\/b\n")), (1, 1));
@@ -3079,7 +3081,7 @@ fn syntax_off_and_on() {
     feed(&mut e, "dif");
     assert_eq!(text(&e), "fn a() \nfn b() {}\n");
     feed(&mut e, ":syntax maybe\n");
-    assert_eq!(e.msg(), "Invalid argument: maybe");
+    assert_eq!(e.msg(), "E410: Invalid :syntax subcommand: maybe");
     assert!(e.syntax_on);
 }
 
@@ -3224,7 +3226,7 @@ fn multi_row_messages_wait_for_a_key() {
     assert_eq!((e.msg(), &e.mode), ("", &Mode::Command(String::new())));
     feed(&mut e, "\x1b:messages clear\n:messages\n");
     assert_eq!(e.msg(), "No messages");
-    assert!(e.command("messages x") && e.msg() == "Invalid argument: x");
+    assert!(e.command("messages x") && e.msg() == "E474: Invalid argument");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -3883,8 +3885,10 @@ fn windows_resize_with_keys_and_commands() {
     assert_eq!(sizes(&mut e, 30), [(30, 10), (30, 10)]);
     feed(&mut e, "7\x17_");
     assert_eq!(sizes(&mut e, 30), [(30, 8), (30, 12)]);
+    // `atol`: no digits is 0, the fewest rows there can be.
     feed(&mut e, ":res x\n");
-    assert_eq!(e.msg(), "Invalid argument: x");
+    assert_eq!(e.msg(), "");
+    assert_eq!(sizes(&mut e, 30), [(30, 0), (30, 0)]);
     // A split or a close evens the sizes out again.
     feed(&mut e, ":sp\n");
     assert_eq!(sizes(&mut e, 30).iter().map(|s| s.1).collect::<Vec<_>>(), [7, 7, 6]);

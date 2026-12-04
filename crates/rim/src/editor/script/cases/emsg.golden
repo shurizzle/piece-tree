@@ -1,0 +1,139 @@
+NVIM v0.12.7
+
+Error in {file}:
+line    1:
+E488: Trailing characters: abc: go abc
+1 1
+"---
+
+Error in {file}:
+line    2:
+E488: Trailing characters: x: go 3x
+1 1
+"---
+
+1
+"---
+
+22
+"---
+
+80
+"---
+
+Error in {file}:
+line    1:
+E492: Not an editor command: vertical foo
+1
+"---
+
+1
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+"---
+
+Error in {file}:
+line    1:
+E410: Invalid :syntax subcommand: x
+"---
+
+Error in {file}:
+line    1:
+E410: Invalid :syntax subcommand: onx
+"---
+
+Error in {file}:
+line    1:
+E35: No previous regular expression
+1
+"---
+
+Error in {file}:
+line    2:
+E35: No previous regular expression
+['a', 'b']
+"---
+
+Error in {file}:
+line    2:
+E35: No previous regular expression
+"---
+
+3 1
+"---
+
+3 2
+"---
+
+3 2
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 5fold
+-1
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 1,9fold
+-1
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: .+5fold
+"---
+
+Error in {file}:
+line    2:
+E20: Mark not set: 'zfold
+"---
+
+Error in {file}:
+line    2:
+E490: No fold found
+line    3:
+E16: Invalid range: 2,9foldclose
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 1,9folddoopen echo 1
+"---
+
+Error in {file}:
+line    1:
+E492: Not an editor command: foobar
+"---
+
+Error in {file}:
+line    2:
+E493: Backwards range given: 2,1fold
+-1
+"---
+
+2 1
+"---
+
+2 2
+"---
+
+3 3
+"---
+
+3
+"---
+
+8
+"---
+
+22

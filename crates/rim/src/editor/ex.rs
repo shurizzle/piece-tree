@@ -107,7 +107,7 @@ fn addr(s: &mut &str) -> Result<Option<Addr>, String> {
         Some(Base::Last)
     } else if let Some(rest) = s.strip_prefix('\'') {
         let mut it = rest.chars();
-        let m = it.next().ok_or("Invalid range")?;
+        let m = it.next().ok_or("E16: Invalid range")?;
         *s = it.as_str();
         Some(Base::Mark(m))
     } else if let Some(d) = s.chars().next().filter(|c| matches!(c, '/' | '?')) {
@@ -118,7 +118,7 @@ fn addr(s: &mut &str) -> Result<Option<Addr>, String> {
         *s = &s[2..];
         Some(Base::Again { back: c == '?', sub: c == '&' })
     } else if s.starts_with(|c: char| c.is_ascii_digit()) {
-        Some(Base::Line(number(s).ok_or("Invalid range")?))
+        Some(Base::Line(number(s).ok_or("E16: Invalid range")?))
     } else {
         None
     };
@@ -149,7 +149,7 @@ pub(super) fn parse(cmd: &str) -> Result<ExCmd<'_>, String> {
             Some(first) => match s.chars().next().filter(|c| matches!(c, ',' | ';')) {
                 Some(sep) => {
                     s = &s[1..];
-                    let last = addr(&mut s)?.ok_or("Invalid range")?;
+                    let last = addr(&mut s)?.ok_or("E16: Invalid range")?;
                     Some(LineRange { first, last: Some(last), semi: sep == ';' })
                 }
                 None => Some(LineRange { first, last: None, semi: false }),
@@ -1075,7 +1075,7 @@ impl Editor {
                 self.info(format!("{before} pieces -> {after}"));
                 Ok(())
             }
-            _ => Err(format!("Not an editor command: {}", line.trim())),
+            _ => Err(format!("E492: Not an editor command: {}", line.trim())),
         };
         // An empty message: the error was reported already (a search that found nothing).
         if let Err(e) = res
@@ -1098,8 +1098,8 @@ impl Editor {
             Base::Search { pat, back } => self.address_search(pat, *back, cur)?,
             Base::Again { back, sub } => self.address_again(*back, *sub, cur)?,
         };
-        let l = base.checked_add_signed(a.offset).ok_or("Invalid range")?;
-        if l <= count { Ok(l) } else if clamp { Ok(count) } else { Err("Invalid range".into()) }
+        let l = base.checked_add_signed(a.offset).ok_or("E16: Invalid range")?;
+        if l <= count { Ok(l) } else if clamp { Ok(count) } else { Err("E16: Invalid range".into()) }
     }
 
     /// A pattern of an ex command: `^`/`$` match at line breaks (vim), an empty one is the last
@@ -1216,7 +1216,7 @@ impl Editor {
                 self.set_jump();
                 (self.win.line, self.win.col) = (0, 0);
             }
-            Err(_) => return Err(format!("Invalid argument: {n}")),
+            Err(_) => return Err(format!("E488: Trailing characters: {n}")),
         }
         Ok(())
     }
@@ -1251,12 +1251,15 @@ impl Editor {
 
     /// `:res[ize] [+-]N`: rows of the current window; none: as many as possible.
     fn resize_cmd(&mut self, width: bool, arg: &str) -> Result<(), String> {
-        let num = |s: &str| s.trim().parse::<usize>().map_err(|_| format!("Invalid argument: {arg}"));
-        let how = match arg {
-            "" => Resize::Max,
-            _ if let Some(n) = arg.strip_prefix('+') => Resize::By(num(n)? as isize),
-            _ if let Some(n) = arg.strip_prefix('-') => Resize::By(-(num(n)? as isize)),
-            _ => Resize::To(num(arg)?),
+        // `ex_resize` reads the size with `atol`: a sign, the digits after it, the rest ignored (`:res x` is 0).
+        let s = arg.trim_start();
+        let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
+        let n = digits.bytes().take_while(u8::is_ascii_digit).fold(0isize, |n, d| n.saturating_mul(10).saturating_add(isize::from(d - b'0')));
+        let how = match s.as_bytes().first() {
+            None => Resize::Max,
+            Some(b'+') => Resize::By(n),
+            Some(b'-') => Resize::By(-n),
+            _ => Resize::To(n as usize),
         };
         self.resize_window(width, how);
         Ok(())
@@ -1282,7 +1285,7 @@ impl Editor {
                 }
                 self.enew(false, true, true)
             }
-            _ => Err(format!("Not an editor command: vertical {arg}")),
+            _ => Err(format!("E492: Not an editor command: vertical {arg}")),
         }
     }
 
@@ -2862,7 +2865,7 @@ mod tests {
         assert_eq!(range(r"\/;\&p"), Ok(Some(LineRange { first: at(Base::Again { back: false, sub: false }, 0), last: Some(at(Base::Again { back: false, sub: true }, 0)), semi: true })));
         assert_eq!(range(r"\?"), Ok(Some(LineRange { first: at(Base::Again { back: true, sub: false }, 0), last: None, semi: false })));
         for bad in ["2,d", "'", "99999999999999999999999d", "1,'"] {
-            assert_eq!(range(bad), Err("Invalid range".into()), "{bad}");
+            assert_eq!(range(bad), Err("E16: Invalid range".into()), "{bad}");
         }
     }
 

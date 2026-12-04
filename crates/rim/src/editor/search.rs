@@ -20,23 +20,34 @@ pub(super) enum Offset {
 }
 
 impl Offset {
-    /// Parses the part after the closing delimiter (`e`, `s-1`, `+2`, empty).
-    pub fn parse(s: &str) -> Result<Offset, String> {
-        let invalid = || format!("Invalid search offset: {s}");
-        let num = |n: &str| -> Result<isize, String> {
-            match n {
-                "" => Ok(0),
-                "+" => Ok(1),
-                "-" => Ok(-1),
-                n => n.strip_prefix('+').unwrap_or(n).parse().map_err(|_| invalid()),
-            }
+    /// Parses the part after the closing delimiter (`e`, `s-1`, `+2`, empty) as `do_search` does:
+    /// what follows the offset is ignored (`/a/x` has none, `/a/e+x` is `e+1`).
+    // shortcut: a `;` after the offset does not start another search, add it with `;` chaining.
+    pub fn parse(s: &str) -> Offset {
+        let b = s.as_bytes();
+        let (kind, mut i): (fn(isize) -> Offset, usize) = match b.first() {
+            Some(b'+' | b'-' | b'0'..=b'9') => (Offset::Lines, 0),
+            Some(b'e') => (Offset::End, 1),
+            Some(b's' | b'b') => (Offset::Start, 1),
+            _ => return Offset::None,
         };
-        Ok(match s.chars().next() {
-            None => Offset::None,
-            Some('e') => Offset::End(num(&s[1..])?),
-            Some('s' | 'b') => Offset::Start(num(&s[1..])?),
-            Some(_) => Offset::Lines(num(s)?),
-        })
+        let n = match b.get(i) {
+            Some(&c @ (b'+' | b'-' | b'0'..=b'9')) => {
+                let neg = c == b'-';
+                if c != b'+' && c != b'-' || b.get(i + 1).is_some_and(u8::is_ascii_digit) {
+                    // `atol`: the digits after the sign, saturating.
+                    i += usize::from(!c.is_ascii_digit());
+                    let n = b[i..].iter().take_while(|c| c.is_ascii_digit()).fold(0isize, |n, &d| n.saturating_mul(10).saturating_add(isize::from(d - b'0')));
+                    if neg { -n } else { n }
+                } else if neg {
+                    -1
+                } else {
+                    1
+                }
+            }
+            _ => 0,
+        };
+        kind(n)
     }
 }
 
@@ -191,17 +202,28 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn offsets_and_typed_splits() {
-        assert_eq!(Offset::parse(""), Ok(Offset::None));
-        assert_eq!(Offset::parse("e"), Ok(Offset::End(0)));
-        assert_eq!(Offset::parse("e-1"), Ok(Offset::End(-1)));
-        assert_eq!(Offset::parse("s+2"), Ok(Offset::Start(2)));
-        assert_eq!(Offset::parse("b-"), Ok(Offset::Start(-1)));
-        assert_eq!(Offset::parse("+"), Ok(Offset::Lines(1)));
-        assert_eq!(Offset::parse("-3"), Ok(Offset::Lines(-3)));
-        assert_eq!(Offset::parse("2"), Ok(Offset::Lines(2)));
-        assert_eq!(Offset::parse("0"), Ok(Offset::Lines(0)));
-        for bad in ["x", "e+x", "+-"] {
-            assert_eq!(Offset::parse(bad), Err(format!("Invalid search offset: {bad}")), "{bad}");
+        let cases = [
+            ("", Offset::None),
+            ("e", Offset::End(0)),
+            ("e-1", Offset::End(-1)),
+            ("s+2", Offset::Start(2)),
+            ("b-", Offset::Start(-1)),
+            ("+", Offset::Lines(1)),
+            ("-3", Offset::Lines(-3)),
+            ("2", Offset::Lines(2)),
+            ("0", Offset::Lines(0)),
+            // What follows the offset is ignored, as `do_search` does.
+            ("x", Offset::None),
+            ("e+x", Offset::End(1)),
+            ("b-x", Offset::Start(-1)),
+            ("e2x", Offset::End(2)),
+            ("+-", Offset::Lines(1)),
+            ("sx", Offset::Start(0)),
+            ("99999999999999999999999", Offset::Lines(isize::MAX)),
+            ("-99999999999999999999999", Offset::Lines(-isize::MAX)),
+        ];
+        for (s, want) in cases {
+            assert_eq!(Offset::parse(s), want, "{s}");
         }
         assert_eq!(split_typed("a/b/e", '/'), ("a", "b/e"));
         assert_eq!(split_typed(r"a\/b/e", '/'), (r"a\/b", "e"));

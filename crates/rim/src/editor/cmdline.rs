@@ -470,13 +470,7 @@ impl Editor {
         (self.win.line, self.win.col) = self.search_origin;
         self.inc_search = None;
         let (pat, off) = search::split_typed(typed, if self.search_back { '?' } else { '/' });
-        let offset = match search::Offset::parse(off) {
-            Ok(o) => o,
-            Err(e) => {
-                self.error(e);
-                return self.clamp_normal();
-            }
-        };
+        let offset = search::Offset::parse(off);
         if !pat.is_empty() {
             match self.new_search(pat) {
                 Ok(s) => self.set_last_search(Some(s)),
@@ -503,12 +497,12 @@ impl Editor {
                 self.operate_pending(op, from, to, kind);
                 self.end_command();
             } else if self.last_search.is_none() {
-                self.error("No previous search pattern");
+                self.error("E35: No previous regular expression");
             }
         } else if let Some((to, _)) = self.search_motion(!self.search_back, 1, None) {
             self.move_to('n', to);
         } else if self.last_search.is_none() {
-            self.error("No previous search pattern");
+            self.error("E35: No previous regular expression");
         }
         self.clamp_normal();
     }

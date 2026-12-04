@@ -886,7 +886,8 @@ impl Editor {
                 self.buf.syntax = None;
                 self.buffers.iter_mut().for_each(|b| b.syntax = None);
             }
-            other => return Err(format!("Invalid argument: {other}")),
+            // `ex_syntax` names the subcommand: the first word.
+            other => return Err(format!("E410: Invalid :syntax subcommand: {}", other.split_whitespace().next().unwrap_or(other))),
         }
         Ok(())
     }

@@ -269,7 +269,7 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | `Ctrl+W > <` | same for the width |
 | `Ctrl+W _` `Ctrl+W \|` | height / width `N`, as big as possible without a count (a height leaves out the status row) |
 | `Ctrl+W =` | every window its equal share again (a split or a close does it too while `equalalways` is on) |
-| `:res[ize] [+-]N` `:vert[ical] res[ize] [+-]N` | the same by command; without `N` as big as possible; `:vertical split` / `new` too |
+| `:res[ize] [+-]N` `:vert[ical] res[ize] [+-]N` | the same by command; without `N` as big as possible; `N` is read as `atol` reads it (`ex_resize`: no digits is 0, what follows them is ignored); `:vertical split` / `new` too |
 | `:e` | reload the file from disk; refuses with unsaved changes |
 | `:e!` | reload, discarding changes; undo history starts over, the line ending is detected again |
 | `:<n>` `:/pat/` `:'m` … | go to the line of the (last) address; past the end: the last line |
@@ -377,7 +377,7 @@ Every `:` command line is `[range] name[!] [arg]` (`ex::parse`); names take vim'
 
 Each typed command line is one undo step (`:g` and `:normal` included; a sourced script is one step) and `.` does not repeat it.
 
-**Search**: patterns are Rust `regex` syntax (piece-tree's `Regex`): `\d+`, `(?i)foo`, `^`/`$` per line, `\b`. With `ignorecase` a pattern ignores case (`/`, `?`, `:s`, `:g`, `:sort`, address patterns), unless `smartcase` and it holds an uppercase letter; `*`/`#` follow `ignorecase` only, as in vim. While typing (incsearch, with `incsearch`) the cursor previews the first match from where `/` started and the typed pattern is highlighted; a pattern that does not compile yet (`(`) previews nothing; Esc goes back. **Search offset** after the closing delimiter: `/pat/e` cursor on the last char of the match, `e+1`/`e-1` chars from there, `s+N`/`b+N` from the start, `+N`/`-N` linewise N lines down/up. `//e` reuses the last pattern with a new offset; `n` reapplies the offset. `\/` in the pattern is a literal delimiter. Matches can span lines and are highlighted across them. On Enter an invalid pattern shows `Invalid pattern: <cause>` and keeps the last search. After Enter every non-empty match on screen is highlighted (`hlsearch`, yellow) until `:noh`.
+**Search**: patterns are Rust `regex` syntax (piece-tree's `Regex`): `\d+`, `(?i)foo`, `^`/`$` per line, `\b`. With `ignorecase` a pattern ignores case (`/`, `?`, `:s`, `:g`, `:sort`, address patterns), unless `smartcase` and it holds an uppercase letter; `*`/`#` follow `ignorecase` only, as in vim. While typing (incsearch, with `incsearch`) the cursor previews the first match from where `/` started and the typed pattern is highlighted; a pattern that does not compile yet (`(`) previews nothing; Esc goes back. **Search offset** after the closing delimiter: `/pat/e` cursor on the last char of the match, `e+1`/`e-1` chars from there, `s+N`/`b+N` from the start, `+N`/`-N` linewise N lines down/up; read as `do_search` reads it: what follows the offset is ignored (`/pat/x` has none, `/pat/e+x` is `e+1`), a `;` there does not start another search. `//e` reuses the last pattern with a new offset; `n` reapplies the offset. `\/` in the pattern is a literal delimiter. Matches can span lines and are highlighted across them. On Enter an invalid pattern shows `Invalid pattern: <cause>` and keeps the last search. After Enter every non-empty match on screen is highlighted (`hlsearch`, yellow) until `:noh`.
 
 ### Substitute (`:s`)
 

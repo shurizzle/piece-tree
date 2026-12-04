@@ -737,7 +737,7 @@ impl Editor {
                 self.msgs.clear_history();
                 Ok(())
             }
-            _ => Err(format!("Invalid argument: {arg}")),
+            _ => Err("E474: Invalid argument".into()),
         }
     }
 }
