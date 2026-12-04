@@ -315,6 +315,8 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             } else {
                 skipped = false;
                 hold.give(&mut editor, false);
+                // A frame forced by `MAX_SKIP` does not search for a pattern while keys wait either.
+                editor.set_input_waiting(waiting);
                 editor.render(&mut *out.borrow_mut())?;
                 size = crate::term::size()?;
                 last_frame = Instant::now();
@@ -337,7 +339,10 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 continue;
             }
             hold.give(&mut editor, false);
-            if !handle_event(&mut editor, ev) {
+            editor.set_input_waiting(input_waiting(&shared.borrow(), &tty, &queued));
+            let go = handle_event(&mut editor, ev);
+            editor.set_input_waiting(false);
+            if !go {
                 return Ok(());
             }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {

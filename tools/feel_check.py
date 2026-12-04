@@ -181,6 +181,19 @@ def scroll_flood(r):
     r.send(b"\x05" * 2000 + DONE)
 
 
+def cmdline_flood(r):
+    r.send(b':let g:a = "' + b"x" * 3000 + b'"\r' + DONE)
+
+
+def incsearch_flood(r):
+    # The Esc goes alone (with `:` after it it is Alt).
+    r.send(b"/" + b"line 1" * 300)
+    r.pump(0.3)
+    r.send(b"\x1b")
+    r.pump(0.15)
+    r.send(DONE)
+
+
 def search_end(r):
     r.send(b"/line 199999\r" + DONE)
 
@@ -249,6 +262,8 @@ CASES = [
     ("type 3000 chars", None, type_flood, rb"Q"),
     ("paste 1 MiB", enter_insert, paste_one, rb"QQQQ"),
     ("%s + resize", None, resize_during, rb"DONE"),
+    ("type 3000 on the command line", None, cmdline_flood, rb"DONE"),
+    ("incsearch typed x1800", None, incsearch_flood, rb"DONE"),
 ]
 
 

@@ -729,6 +729,10 @@ pub struct Editor {
     syntax_on: bool,
     /// More keys wait to be read: the next frame draws from the syntax tree as the edits left it and does not parse (`set_defer_parse`).
     defer_parse: bool,
+    /// More input waits behind the key being run (`set_input_waiting`): Neovim's `char_avail()` for the loop.
+    input_waiting: bool,
+    /// The incsearch preview of the typed pattern was left for the key that comes last (`incsearch_postponed`).
+    incsearch_postponed: bool,
     /// A frame gave up its parse for lack of time (`syntax_lines`): the loop draws again at once, which resumes it.
     parse_pending: bool,
     /// What a frame may spend on an incremental parse (`syntax::PARSE_BUDGET`; tests set it).
@@ -953,6 +957,8 @@ impl Editor {
             runtime: None,
             syntax_on: true,
             defer_parse: false,
+            input_waiting: false,
+            incsearch_postponed: false,
             parse_pending: false,
             // The tests run in a debug build where a parse can take longer than a frame: a budget would make their frames depend on the clock.
             parse_budget: if cfg!(test) { None } else { Some(syntax::PARSE_BUDGET) },
@@ -1109,6 +1115,17 @@ impl Editor {
     /// file (43 ms at 200 000 lines, benchmarks.md), and the keys that wait would each pay it for a frame nobody sees.
     pub fn set_defer_parse(&mut self, on: bool) {
         self.defer_parse = on;
+    }
+
+    /// Tells the editor whether input waits behind the key it is about to get: the incsearch of a typed pattern is left for the last
+    /// one (`char_avail()` in `may_do_incsearch_highlighting`), where one search per key of a flood took seconds on a big file.
+    pub fn set_input_waiting(&mut self, on: bool) {
+        self.input_waiting = on;
+    }
+
+    /// `char_avail()`: a key waits in the loop or in the typeahead.
+    pub(super) fn char_avail(&self) -> bool {
+        self.input_waiting || !self.tb.is_empty()
     }
 
     pub fn set_background(&mut self, bg: Background) {

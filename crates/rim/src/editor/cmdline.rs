@@ -519,6 +519,13 @@ impl Editor {
         if !searching {
             return;
         }
+        // `may_do_incsearch_highlighting`: a key waits, so the search and the preview wait for the last one. Not when the search line is
+        // left (Esc, Enter): the cursor goes back at once.
+        if self.buf.opts.incsearch && matches!(self.mode, Mode::Search(_)) && self.char_avail() {
+            self.incsearch_postponed = true;
+            return;
+        }
+        self.incsearch_postponed = false;
         // incsearch: the cursor previews the first match from where `/` started; Esc goes back.
         // A pattern that does not compile yet (`(`) shows nothing.
         (self.win.line, self.win.col) = self.search_origin;

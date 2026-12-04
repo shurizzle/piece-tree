@@ -8,7 +8,8 @@ use piece_tree::Document;
 use super::{
     Editor, Mode,
     graphemes,
-    windows::{Split, Window},
+    script::cmdline::WSP_BOT,
+    windows::{Rect, Split, Window},
 };
 
 pub(super) const E11: &str = "E11: Invalid in command-line window; <CR> executes, CTRL-C quits";
@@ -22,8 +23,11 @@ pub(super) struct CmdWin {
     pub prev_win: usize,
     pub win: usize,
     pub buf: usize,
-    /// The layout without the window.
+    /// The layout without the window, the screen it was made for and the windows in it (`win_size_save`): it comes back only when
+    /// the screen and the windows are still those.
     pub split: Split,
+    pub screen: Rect,
+    pub ids: Vec<usize>,
 }
 
 impl Editor {
@@ -61,12 +65,23 @@ impl Editor {
             (o.winfixheight, o.winfixwidth) = (false, false);
         }
         self.windows.push(w);
-        let split = self.split.clone();
-        self.split = Split::col(vec![split.clone(), Split::Win(win)]);
-        self.cmdwin = Some(CmdWin { kind, prev_win, win, buf, split });
-        // `win_split(p_cwh, WSP_BOT)`: 'cmdwinheight' rows at the bottom of the screen.
-        self.win_set_size(win, false, self.buf.opts.cmdwinheight);
+        let (split, screen, ids) = (self.split.clone(), self.screen, self.window_ids());
+        self.cmdwin = Some(CmdWin { kind, prev_win, win, buf, split, screen, ids });
+        // `win_split(p_cwh, WSP_BOT)`: 'cmdwinheight' rows at the bottom of the screen, on the whole width. 'winheight' is the size
+        // while the window is entered, so it does not grow it.
+        let cwh = self.buf.opts.cmdwinheight;
+        if !self.split_toplevel(false, WSP_BOT, Some(win), None, cwh) {
+            // E36: no room; the window and its buffer go again.
+            self.windows.retain(|w| w.id != win);
+            self.free_window(win);
+            self.buffers.retain(|b| b.id != buf);
+            self.cmdwin = None;
+            return;
+        }
+        let wh = self.buf.opts.winheight;
+        self.set_winheight(cwh);
         self.win_enter(win);
+        self.set_winheight(wh);
         let col = graphemes::col_of(typed, pos.min(typed.len()));
         (self.win.line, self.win.col) = (self.line_count() - 1, col);
         self.win.want_set = true;
@@ -79,10 +94,18 @@ impl Editor {
         if self.win.id == c.win {
             self.park_and_take(c.prev_win);
         }
-        self.split = c.split;
-        self.windows.retain(|w| w.id != c.win);
-        self.free_window(c.win);
+        let _ = self.win_close(c.win, false);
         self.buffers.retain(|b| b.id != c.buf);
+        // `win_size_restore`: the sizes from before, when nothing else changed in between.
+        if self.screen == c.screen && self.window_ids() == c.ids {
+            self.split = c.split;
+        }
+    }
+
+    fn set_winheight(&mut self, rows: usize) {
+        self.buf.opts.winheight = rows;
+        self.on_global(|g| g.winheight = rows);
+        self.share_global();
     }
 
     /// E11 when a command that leaves the window was asked for in the command-line window.

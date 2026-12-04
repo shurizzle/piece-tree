@@ -850,9 +850,10 @@ impl Editor {
     }
 
     /// Whether `settle` is enough after a command: what a frame decides on its own (a message of several rows and its prompt, the bell,
-    /// the clipboard, a pop-up, the command line, the width a `'statuscolumn'` takes) is not there to decide.
+    /// the clipboard, a pop-up, the wildmenu or list of matches of the command line, the width a `'statuscolumn'` takes) is not there to decide.
     pub fn can_settle(&self, w: usize) -> bool {
-        matches!(self.mode, Mode::Normal | Mode::Insert | Mode::Visual(_))
+        // `wild_draw` keeps where the menu items are (`menu_hit`) for the mouse: a frame left out would leave a click on the old places.
+        !self.wild.as_ref().is_some_and(|wi| wi.menu || wi.list)
             && self.popup.is_none()
             && self.keep_msg.is_none()
             && self.bell.is_none()
@@ -868,6 +869,10 @@ impl Editor {
     }
 
     pub fn frame(&mut self, w: usize, h: usize) -> Frame {
+        // A frame is drawn when the keys stop (or after `MAX_SKIP`): the preview that was left for the last key is made if none waits.
+        if self.incsearch_postponed && matches!(self.mode, Mode::Search(_)) && !self.char_avail() {
+            self.line_changed(true);
+        }
         let base_seq = self.frame_seq;
         self.frame_seq += 1;
         let seq = self.frame_seq;

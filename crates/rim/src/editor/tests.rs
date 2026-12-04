@@ -3685,6 +3685,80 @@ fn command_line_window_opens_with_the_history_and_the_typed_line() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn command_line_window_is_at_the_bottom_whatever_the_layout_and_gives_it_back() {
+    // `win_split(p_cwh, WSP_BOT)`: the window takes the whole width and 'cmdwinheight' rows, the windows above make room. Sizes as
+    // `nvim --clean` (70x24) has them at `CmdwinEnter`: (height, width, first row) of each window.
+    type Dims = (usize, usize, usize);
+    let cases: [(&str, &[Dims]); 6] = [
+        ("", &[(14, 70, 1), (7, 70, 16)]),
+        (":split\n", &[(11, 70, 1), (2, 70, 13), (7, 70, 16)]),
+        (":vsplit\n:split\n", &[(11, 35, 1), (2, 35, 13), (14, 34, 1), (7, 70, 16)]),
+        (":vsplit\n", &[(14, 35, 1), (14, 34, 1), (7, 70, 16)]),
+        (":split\n:split\n", &[(5, 70, 1), (5, 70, 7), (2, 70, 13), (7, 70, 16)]),
+        (":split\n:split\n:split\n", &[(4, 70, 1), (3, 70, 6), (3, 70, 10), (1, 70, 14), (7, 70, 16)]),
+    ];
+    let dims = |e: &mut Editor| {
+        e.frame(70, 24);
+        e.win_rects().iter().map(|(_, r)| (r.h - 1, r.w, r.y + 1)).collect::<Vec<_>>()
+    };
+    for (setup, want) in cases {
+        let mut e = ed(&lines(100));
+        e.set_size(70, 24);
+        feed(&mut e, setup);
+        let before = dims(&mut e);
+        feed(&mut e, "q:");
+        assert_eq!(dims(&mut e), want, "{setup:?}");
+        feed(&mut e, "\x03");
+        assert_eq!((e.cmdwin.is_none(), dims(&mut e)), (true, before), "{setup:?} closed");
+        // The terminal gets smaller while it is open: every window is on the screen after it.
+        feed(&mut e, "q:");
+        e.frame(70, 14);
+        feed(&mut e, "\x03");
+        e.frame(70, 14);
+        // A single window has no status row of its own: it covers the row of the command line too.
+        let end = if e.window_ids().len() == 1 { 14 } else { 13 };
+        assert!(e.win_rects().iter().all(|(_, r)| r.y + r.h <= end), "{setup:?} resized {:?}", e.win_rects());
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn incsearch_of_a_pattern_typed_in_a_row_is_made_for_the_last_key() {
+    // `may_do_incsearch_highlighting`: while a key waits the preview is left for the last one, and a frame makes it when none waits.
+    let text: String = (0..2000).map(|i| format!("line {i}\n")).collect();
+    let view = |e: &Editor| (e.win.line, e.win.col, e.inc_search.as_ref().map(|s| s.pat.clone()), e.win.top);
+    let mut each = ed(&text);
+    feed(&mut each, "/line 19");
+    let want = view(&each);
+    assert_eq!(want.0, 19);
+    // All the keys but the last wait for another: nothing was searched, the cursor is where `/` began.
+    let mut e = ed(&text);
+    e.set_input_waiting(true);
+    feed(&mut e, "/line 19");
+    assert_eq!((e.win.line, e.inc_search.is_none(), e.incsearch_postponed), (0, true, true));
+    e.set_input_waiting(false);
+    feed(&mut e, "5");
+    assert_eq!((e.win.line, e.incsearch_postponed), (195, false));
+    // Keys that stop with the search left: a frame makes it.
+    let mut e = ed(&text);
+    e.set_input_waiting(true);
+    feed(&mut e, "/line 19");
+    e.set_input_waiting(false);
+    e.frame(70, 24);
+    assert_eq!(view(&e), want);
+    // Esc while keys wait goes back at once, with no preview left.
+    let mut e = ed(&text);
+    e.set_input_waiting(true);
+    feed(&mut e, "/line 19\x1b");
+    assert_eq!((e.win.line, e.inc_search.is_none(), &e.mode), (0, true, &Mode::Normal));
+    // The typeahead is input waiting too: a whole string fed as one gives the same view as the keys one by one.
+    let mut e = ed(&text);
+    e.feed_keys(&parse::text_keys("/line 19"), true, false);
+    assert_eq!(view(&e), want);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn command_line_window_runs_the_edited_line_and_keeps_the_history() {
     let mut e = ed("aaa");
     feed(&mut e, ":s/a/b/\n:\x06");
@@ -7377,6 +7451,7 @@ fn frame_inputs() -> (String, Vec<&'static str>, Vec<&'static str>) {
     let setups = ["", ":set nonu nornu\n", ":set nowrap\n", ":set list\n", ":vsplit\n", ":vsplit\n:split\n", ":set cursorline\n:set hlsearch\n/let\n", ":syntax on\n:set ft=rust\n", ":vsplit\n:set cursorline\n:syntax on\n:set ft=rust\n", ":set laststatus=3\n:vsplit\n"];
     let keys = [
         "j", "j", "5j", "k", "\x05", "\x05", "\x19", "\x04", "\x15", "G", "gg", "20G", "dd", "u", "\x12", "ix\x1b", "o\x1b", "3Oab\x1b", "u", "vjj\x1b", "Vjj\x1b", "\x16jjl\x1b", "zfj", "zo", "zc", "zR", "/w\n", "n", "N", ":set ts=8\n", ":set nu\n", ":set rnu\n", ":set list\n", ":set nolist\n", ":set wrap\n", ":set nowrap\n", "3dd", "p", "u", "\x17w", "\x05", "\x17w", ":s/a/ab/\n", "u", "J", "~", ">>", "x", "A\x1b", "\x17c", ":set cursorline\n", ":set nocursorline\n", ":hi Normal ctermbg=17\n", ":hi clear\n", ":echo 'a'\n", ":echo \"a\\nb\\nc\"\n", "\n", ":ls\n", "\n", ":", "ab", "\x1b", "w", "b", "$", "0", "10j", "10k", ":redraw!\n", ":set laststatus=2\n", ":set laststatus=1\n",
+        "/", "f", "1", "5", "\x7f", "\x1b", "?", "l", "e", "\n", ":", "s", "/", "a", "/b/c", "\n", ":%s/a/b/c\n", "y", "n", "q:", "\x03", "q/", "\x03", ":set ", "\t", "\t", "\t", "\t", "\t", "\t", "\t", "\t", "\t", "\t", "\t", "\t", "\x10", "\x10", "\x10", "\x10", "\x10", "\x10", "\t", "\x1b", "i", "\x12", "=", "1", "\n", "\x1b",
     ];
     (text, setups.to_vec(), keys.to_vec())
 }
@@ -7679,9 +7754,13 @@ fn a_frame_is_needed_where_it_decides_what_the_screen_shows() {
     feed(&mut e, "\x1bv");
     assert!(e.can_settle(70), "Visual");
     feed(&mut e, "\x1b:");
-    assert!(!e.can_settle(70), "command line");
+    assert!(e.can_settle(70), "command line");
     feed(&mut e, "\x1b/");
-    assert!(!e.can_settle(70), "search line");
+    assert!(e.can_settle(70), "search line");
+    feed(&mut e, "\x1b:set \t");
+    assert!(!e.can_settle(70), "wildmenu");
+    feed(&mut e, "\x1b");
+    assert!(e.can_settle(70), "after the wildmenu");
     feed(&mut e, "\x1b:echo \"a\\nb\\nc\"\n");
     assert!(!e.can_settle(70), "message of three rows");
     e.frame(70, 24);

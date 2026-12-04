@@ -58,6 +58,10 @@ class Rim:
 
     def ask(self, expr, wait=0.5):
         """The value of a Vimscript expression, through `:echo`."""
+        # The typed line is not drawn while its keys come in a row, and `draw` writes only the cells that changed: with the last answer on
+        # the row only the digits that differ would come, so the row is emptied first.
+        self.send(b':echo ""\r')
+        self.pump(0.1)
         self.send(b':echo "<<".(' + expr.encode() + b').">>"\r')
         out = self.pump(wait)
         s = out.decode("utf8", "replace")

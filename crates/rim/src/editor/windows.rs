@@ -257,6 +257,7 @@ impl Split {
         Split::Row(nodes.into_iter().map(Child::from).collect())
     }
 
+    #[cfg(test)]
     pub fn col(nodes: Vec<Split>) -> Split {
         Split::Col(nodes.into_iter().map(Child::from).collect())
     }
@@ -1325,7 +1326,7 @@ impl Editor {
     pub(super) fn split_window(&mut self, row: bool) -> bool {
         let flags = self.scripts.cmod_split;
         if flags & (WSP_TOP | WSP_BOT) != 0 {
-            return self.split_toplevel(row, flags, None, None);
+            return self.split_toplevel(row, flags, None, None, 0);
         }
         let (fits, available, min) = self.split_has_room(row);
         if !fits {
@@ -1429,8 +1430,9 @@ impl Editor {
 
     /// `win_split_ins` with `WSP_TOP` or `WSP_BOT`: a window on the far side of the whole layout, full width (`vertical` false) or
     /// full height. `moving` is a window that has been taken out of the layout (`win_splitmove`) and is put back; `dir` the direction
-    /// its removal gave room in (`'v'` or `'h'`), which makes the sizes equal.
-    fn split_toplevel(&mut self, vertical: bool, flags: u8, moving: Option<usize>, dir: Option<char>) -> bool {
+    /// its removal gave room in (`'v'` or `'h'`), which makes the sizes equal. `size` is what the new window gets, 0 for half
+    /// (`win_split(size, flags)`: the command-line window asks for 'cmdwinheight' rows).
+    pub(super) fn split_toplevel(&mut self, vertical: bool, flags: u8, moving: Option<usize>, dir: Option<char>, size: usize) -> bool {
         let top = flags & WSP_TOP != 0;
         let ids = self.window_ids();
         let old = if top { ids[0] } else { *ids.last().expect("a window") };
@@ -1456,7 +1458,7 @@ impl Editor {
             let (fix_h, fix_w) = (self.fixed_size(old).0.is_some(), self.fixed_size(old).1.is_some());
             if vertical {
                 let wmw1 = wmw.max(1);
-                new_size = (ro.w as isize / 2).min(available - min - 1).max(wmw1);
+                new_size = (if size > 0 { size as isize } else { ro.w as isize / 2 }).min(available - min - 1).max(wmw1);
                 no_fit = ro.w as isize - new_size - 1 < wmw;
                 if fix_w {
                     self.win_set_size(old, true, (ro.w as isize + new_size + 1) as usize);
@@ -1464,7 +1466,7 @@ impl Editor {
             } else {
                 let wmh1 = wmh.max(1);
                 let oh = ro.h as isize - 1 - need_status;
-                new_size = (oh / 2).min(available - min - 1).max(wmh1);
+                new_size = (if size > 0 { size as isize } else { oh / 2 }).min(available - min - 1).max(wmh1);
                 no_fit = oh - new_size - 1 < wmh;
                 if fix_h {
                     self.with_window(old, |e| e.set_fraction(e.win.rows));
@@ -1480,7 +1482,7 @@ impl Editor {
             before = rects;
             before_status = true;
         }
-        let do_equal = drawn && (no_fit || dir.is_some() || self.split_needs_equal_for(old, &before, vertical, new_size as i64, need_status as i64));
+        let do_equal = drawn && (no_fit || dir.is_some() || size == 0 && self.split_needs_equal_for(old, &before, vertical, new_size as i64, need_status as i64));
         // The window: a new one made like the current one, or the one that moves.
         let (id, window) = match moving {
             Some(id) => (id, None),
@@ -1577,7 +1579,7 @@ impl Editor {
         let _ = self.run_frames(|fr, _| wrapped = !fr.row && fr.path_to(id).is_some_and(|p| p.len() == 1) && fr.kids.len() == 2);
         self.frame_remove(id);
         self.unflat_root = wrapped;
-        let ok = self.split_toplevel(vertical, flags, Some(id), Some(dir));
+        let ok = self.split_toplevel(vertical, flags, Some(id), Some(dir), 0);
         self.unflat_root = false;
         if !ok {
             self.split = saved;

@@ -336,8 +336,9 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         let (top, bottom, cols) = (p.y + top, (p.y + bottom).min(h - 1), p.x..(p.x + p.w).min(w));
         if bottom < top + n || bottom != p.y + p.scroll.map_or(0, |s| s.1) {
             // Not done as the window worked its rows out: none of them is known.
-            ok[p.y..(p.y + p.h).min(h)].fill(false);
-            full[p.y..(p.y + p.h).min(h)].fill(false);
+            // A pane past the screen is a layout bug that must not take the editor down: nothing of it is known.
+            ok[p.y.min(h)..(p.y + p.h).min(h)].fill(false);
+            full[p.y.min(h)..(p.y + p.h).min(h)].fill(false);
             if bottom < top + n {
                 continue;
             }
