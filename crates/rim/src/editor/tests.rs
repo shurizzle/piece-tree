@@ -8771,3 +8771,37 @@ fn rows_of_a_long_line_counted_on_its_head_are_those_of_the_whole_line() {
         }
     }
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_gutter_scrolled_alone_leaves_the_screen_the_frame_says() {
+    // Some lines wrap, so rows are not lines.
+    let text: String = (0..300).map(|i| format!("line {i} {}\n", if i % 9 == 0 { "long words go on and on ".repeat(5) } else { String::new() })).collect();
+    for margins in [false, true] {
+        for setup in [":set nu rnu\n", ":set nonu rnu\n", ":set nu rnu cursorline\n", ":set nu rnu nowrap\n", ":set nu rnu\n:vsplit\n", ":set nu rnu\n:split\n", ":set nu nornu\n", ":set nu rnu signcolumn=yes foldcolumn=2\n"] {
+            let mut e = ed(&text);
+            e.set_terminal_modes(margins, false);
+            feed(&mut e, setup);
+            let (mut term, mut shown) = (Term::new(60, 20), Shown::default());
+            term.sticky = true;
+            shown.set_margins(margins);
+            screen::GUTTERS.with(|c| c.set(0));
+            let keys = ["j", "j", "j", "k", "k", "5j", "3k", "G", "gg", "10j", "k", "\x05", "j", "j", "\x19", "k", "ix\x1b", "j", "3dd", "j", "j", "u", "\x17wj", "\x17wj", "\x17pk", "zfjj", "zo", "j"];
+            for k in keys.iter().cycle().take(keys.len() * 6) {
+                feed(&mut e, k);
+                let f = e.frame(60, 20);
+                let mut out = Vec::new();
+                draw(&f, &mut shown, &mut out).unwrap();
+                term.write(&String::from_utf8(out).unwrap());
+                assert_eq!(term.rows(), frame_rows(&f), "margins {margins}, setup {setup:?} after {k:?}");
+            }
+            let n = screen::GUTTERS.with(|c| c.get());
+            // Only relative numbers move with the cursor, and only a terminal with margins scrolls columns.
+            if !margins {
+                assert_eq!(n, 0, "setup {setup:?}");
+            } else if setup.contains(" rnu") {
+                assert!(n > 10, "setup {setup:?}: {n} gutters scrolled");
+            }
+        }
+    }
+}

@@ -1319,3 +1319,18 @@ Left: `rel_lnum` with folds (O(distance to the cursor), as `get_cursor_rel_lnum`
 ## `Drawn::index` as a sorted vector (2026-12-04)
 
 - **Rejected:** `Drawn::index` (one entry per screen row, SipHash `HashMap<RowKey, usize>`, next in the `sample` of `j`/`k`) as a `Vec<((line, sub), row)>` sorted by key (stable sort, `dedup_by_key` keeps the first row, `binary_search_by_key` to look up). Same text and screen as above (`tree.rs` ×22, Rust syntax, 100×50, release, `rnu`), `frame` alone, min of 9 rounds of 1600 keys, 3 runs of each side alternated against a worktree of `HEAD`: `jjjjkkkk` 32.3-32.5 µs against 32.8-33.1, `^E`/`^Y` 32.4-32.9 against 32.3-32.6, `:vsplit` `jjjjkkkk` 60.6-61.3 against 60.8-61.5, `:vsplit` `^E`/`^Y` 62.3-62.8 against 62.8-64.0. At most 0.7 µs (~1-2%), inside the noise between runs: not kept. All 709 tests passed with it.
+
+## The gutter scrolled alone with `'relativenumber'` (2026-12-04)
+
+- **Kept:** with a terminal that has left and right margins (`DECSLRM`), a window whose cursor moved `d` rows without the text scrolling has its gutter columns scrolled by `d` (`redraw::gutter_shift` votes the shift from the gutter hashes and the cursor row of the last frame; `PaneRect::gutter_shift`; `draw` calls `grid_scroll` on the gutter columns and `rotate`s them). `same_rows` takes the shift: a row is `Same::All` when its gutter is the one that was `d` rows above, `Same::Text` when only the text is. Without margins nothing changes (flags and `draw` agree through `Tui::scrolls_columns`; `draw` clears the flags of a pane it cannot scroll). Neovim does not do this.
+- Same text and screen as above (`tree.rs` ×22, Rust syntax, 100×50, release, `rnu`, `jjjjkkkk`, min of 9 rounds of 1600 keys, 3 runs of each side alternated against a worktree of `HEAD`):
+
+| `j`/`k` with `rnu` | `draw` µs | bytes/frame | `frame` µs |
+|---|---|---|---|
+| one window, margins | 14.3-14.5 → 11.8-11.9 | 1 036 → 853 | no change |
+| `:vsplit nowrap`, margins | 14.9 → 8.2-8.6 | 776 → 439 | no change |
+| one window, no margins | 14.4-14.5 → 14.4-14.6 | 1 036 → 1 036 | no change |
+| `:vsplit` (wrapped lines), margins | 15.8-16.1 → 15.9-16.1 | 1 054 → 1 054 | no change |
+
+- The last row: in a window of 50 columns lines wrap, a `j` moves the cursor by 2 rows over a wrapped line and the continuation rows have no number, so the shift does not hold (`moved` does not beat `stayed`) and nothing is scrolled: as before.
+- Checked by hand to fail `a_gutter_scrolled_alone_leaves_the_screen_the_frame_says`: the flags made without the shift, and the terminal scrolled one row too many. `a_gutter_that_moved_with_the_cursor_is_found_and_its_rows_are_the_same_after_it` holds the unit logic.

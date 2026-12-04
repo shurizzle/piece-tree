@@ -4,7 +4,7 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 
 ## State
 
-- Run `git status` first. `cargo clippy --workspace --all-targets` is clean. The last commit is "perf(rim): keep a big paste as a reference" (the paste kept for `.` and `q` as a reference to its text, `Input::feed` without copies), on top of `b4b773e` (skip frames while input waits) and `3767787` (menus and the pop-up); nothing was pushed.
+- Run `git status` first. `cargo clippy --workspace --all-targets` is clean. The last commit is "perf(rim): scroll the gutter alone with relativenumber" (`gutter_shift`, tried by hand by the user in WezTerm on 2026-12-04: `rnu` with `j`/`k`/`5j`/`nowrap` + `:vsplit` work), on top of `5d7714d` (rejected drawn index sort) and `1c343e0` (huge line rows counted on their head); nothing was pushed.
 - `tools/pty_check.py` passes (its mouse check now looks for `?1002h/l`, its status check for `1,1`). The whole engine was tried by hand in **WezTerm** after the margins fix (`:vsplit`, `^E`, `j`/`k` with `rnu`); the later changes (editor-driven scrolls, caches, status line cache, skipped rows, partial skips with `rnu`, `smkx`/bracketed paste/mouse written by rim, `'guicursor'` shapes, `Se` on exit) were tried by the user by hand on 2026-12-03 and work: start, cursor shape per mode (bar in Insert, block in Visual and `:`), arrows, paste in Normal/Insert/Visual/`:` (no extra indent), mouse on and off, clean exit. Also tried by hand by the user in real terminals, tmux/screen (the `Ss`/`Se` and `smkx` of their entries), Apple Terminal and Linux included. With `mouse=` the wheel still moves the cursor: it is the terminal's alternate scroll (arrows), as in Neovim.
 - Two tests compared a frame with one made a moment later and failed at times on the clock (`N seconds ago` of the undo message); they normalize it now (`age_free`, and the last row in `rows_drawn_again_…`). Do the same for any new differential test that shows an undo message.
 - The user wants rim's rendering to **copy Neovim** (its TUI, its redraw triggers); where Neovim does not do better, do not invent. Staleness of untracked state in a status line (`%{g:x}`) was decided **as Neovim** (shows at the next marked redraw or `:redrawstatus`).
@@ -38,7 +38,7 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 | `frame`, 1 window, `^E`/`j`/`k` | 350 (with colors, per scroll) | 26-30 µs |
 | `frame`, 2-3 windows | ~1 500 | 57-65 µs |
 | `frame` after an edit, 500 KB of Rust | 979-1 589 | 529-846 µs (the parse is ~500 µs) |
-| `draw`, `^E` / Visual / `j`k` with `rnu` | 46-69 / 14 / 45 | 6 / 5 / 15 µs |
+| `draw`, `^E` / Visual / `j`k` with `rnu` | 46-69 / 14 / 45 | 6 / 5 / 15 µs (12 with margins) |
 | 3000 typed keys, 4000 `j` held, 2000 `^E` (pty, 200 000 lines) | 137 / 189 / 76 ms | 35 / 18 / 14 ms |
 
 ## Left to do
@@ -46,7 +46,7 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 Nothing here is blocking; the rendering engine is at the point where more work gives little. The one gap of `'guicursor'` (`t`, no terminal buffers) is in `docs/reference/limitations.md`.
 
 
-**Costs seen and left** (measured 2026-12-03, `benchmarks.md` "Copied columns are not compared"): `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs: it puts the next window where it is, so it stays), `fill` in `draw` (3 µs for `rnu`, ~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). The `HashMap` of `Drawn::index` is the next thing in the profile of `j`/`k`, but a sorted vector in its place gained nothing (rejected, 2026-12-04, benchmarks.md). A gutter that scrolls apart from the text with `'relativenumber'` was asked for once; Neovim writes the digits that changed instead, and rim copies the text cells of such rows (`Same::Text`).
+**Costs seen and left** (measured 2026-12-03, `benchmarks.md` "Copied columns are not compared"): `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs: it puts the next window where it is, so it stays), `fill` in `draw` (3 µs for `rnu`, ~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). The `HashMap` of `Drawn::index` is the next thing in the profile of `j`/`k`, but a sorted vector in its place gained nothing (rejected, 2026-12-04, benchmarks.md). The gutter scrolls apart from the text with `'relativenumber'` when the terminal has margins (2026-12-04, `gutter_shift`; `draw` 14.4 → 11.8 µs, bytes 1 036 → 853; not for wrapped lines); without margins rim copies the text cells (`Same::Text`) and writes the digits, as Neovim.
 
 ## Not worth it (measured or checked)
 

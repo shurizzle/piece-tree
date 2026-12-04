@@ -15,7 +15,7 @@ use super::{
     highlight as hl,
     layout::{LONG_LINE, Rows},
     messages::Level,
-    redraw::{Drawn, FOLD, RowHashes, RowKey, Same, TextRow, TextSig, row_hash, same_rows},
+    redraw::{Drawn, FOLD, RowHashes, RowKey, Same, TextRow, TextSig, gutter_shift, row_hash, same_rows},
     syntax::LineStyles,
     screen::{PaneRect, SkipRun},
     search, sorted,
@@ -866,10 +866,12 @@ impl Editor {
 
     /// `same_rows` for this window, and the hashes of its rows kept for the next frame.
     #[allow(clippy::too_many_arguments)]
-    fn row_flags(&mut self, rect: (usize, usize, usize, usize), gutter_w: usize, base_seq: u64, seq: u64, gutter: Vec<u64>, text: Vec<u64>, scroll: Option<(usize, usize, usize, bool)>, cursor_rows: Range<usize>) -> Vec<Same> {
-        let flags = same_rows(self.win.row_hashes.as_ref(), rect, gutter_w, base_seq, &gutter, &text, scroll, &cursor_rows);
-        self.win.row_hashes = Some(RowHashes { rect, seq, gutter_w, gutter, text, cursor_rows });
-        flags
+    fn row_flags(&mut self, rect: (usize, usize, usize, usize), gutter_w: usize, base_seq: u64, seq: u64, gutter: Vec<u64>, text: Vec<u64>, scroll: Option<(usize, usize, usize, bool)>, cursor_rows: Range<usize>, cursor_y: usize, gcols: bool) -> (Vec<Same>, isize) {
+        // The gutter scrolls alone (with relative numbers, when the terminal can scroll columns) only where the text did not scroll.
+        let gshift = if gcols && scroll.is_none() { gutter_shift(self.win.row_hashes.as_ref(), rect, gutter_w, base_seq, &gutter, cursor_y) } else { 0 };
+        let flags = same_rows(self.win.row_hashes.as_ref(), rect, gutter_w, base_seq, &gutter, &text, scroll, gshift, &cursor_rows);
+        self.win.row_hashes = Some(RowHashes { rect, seq, gutter_w, gutter, text, cursor_y, cursor_rows });
+        (flags, gshift)
     }
 
     /// Lays out a `w`×`h` screen: the windows, then the status or command row.
@@ -946,6 +948,8 @@ impl Editor {
         let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols) = ((0, 0), 0..0, 0..w);
         let mut panes = Vec::new();
+        // Whether the gutter of a window can scroll alone: the terminal scrolls a range of columns (`DECSLRM`).
+        let gcols = self.shown.tui.scrolls_columns();
         // For each row, whether every window on it has it as the terminal has it (`same_rows`); not with one status line for all windows.
         let mut same_acc: Vec<Option<bool>> = vec![None; area.h];
         let skippable = !global;
@@ -971,7 +975,7 @@ impl Editor {
                 cursor_cols = r.x..r.x + r.w;
             }
             let cursor_rows_in_pane = pane.cursor_rows.clone();
-            panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter, scroll: pane.scroll });
+            panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter, scroll: pane.scroll, gutter_shift: 0 });
             let (mut gutter_hashes, mut text_hashes) = (Vec::with_capacity(pane.rows.len()), Vec::with_capacity(pane.rows.len()));
             for (i, mut spans) in pane.rows.into_iter().enumerate() {
                 // One window needs no padding: rows are cleared to their end.
@@ -993,7 +997,12 @@ impl Editor {
                 let rect = (r.x, r.y, r.w, text_h);
                 // The cursor line has the background of `CursorLine` on the spans `draw` makes of it, whatever the spans say.
                 let cursor_rows = if active && self.win.opts.cursorline { cursor_rows_in_pane.clone() } else { 0..0 };
-                row_same = if active { self.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows) } else { self.with_window(id, |e| e.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows)) };
+                let cursor_y = cursor_rows_in_pane.start;
+                let (same, gshift) = if active { self.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows, cursor_y, gcols) } else { self.with_window(id, |e| e.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows, cursor_y, gcols)) };
+                row_same = same;
+                if let Some(p) = panes.last_mut() {
+                    p.gutter_shift = gshift;
+                }
                 let end = if single { w } else { r.x + r.w };
                 for (i, same) in row_same.iter().enumerate() {
                     if let Some(a) = same_acc.get_mut(r.y + i) {

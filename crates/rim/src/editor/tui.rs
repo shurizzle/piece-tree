@@ -551,6 +551,11 @@ impl Tui {
         self.print_attr_id = -1;
     }
 
+    /// A range of columns of the screen scrolls alone (`grid_scroll` without `invalidate`): the terminal has left and right margins.
+    pub fn scrolls_columns(&self) -> bool {
+        self.can_scroll && self.can_change_scroll_region && self.has_left_and_right_margin_mode && self.can_set_lr_margin
+    }
+
     /// `tui_grid_scroll`: the rows `startrow..endrow` of the columns `startcol..endcol` move up by `rows` (down when negative).
     pub fn grid_scroll(&mut self, startrow: i32, endrow: i32, startcol: i32, endcol: i32, rows: i32) {
         let (top, bot, left, right) = (startrow, endrow - 1, startcol, endcol - 1);

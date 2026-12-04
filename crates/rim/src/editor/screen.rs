@@ -26,6 +26,8 @@ thread_local! {
     pub(super) static PARTIAL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Columns `runs` did not compare because `fill` copied them from the screen, counted by the tests.
     pub(super) static UNCOMPARED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// Gutters `draw` scrolled alone, counted by the tests.
+    pub(super) static GUTTERS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Equal cells between two changed ones that are written too: a move of the cursor costs about as much.
@@ -49,6 +51,9 @@ pub struct PaneRect {
     pub gutter: usize,
     /// The rows that moved since the last frame (first and last row of the region, how many rows, up or down), as the editor says.
     pub scroll: Option<(usize, usize, usize, bool)>,
+    /// How many rows the gutter columns moved alone (down when positive, 0 none): the terminal scrolls them, and the rows the frame calls
+    /// the same are those that have the gutter they had that many rows above.
+    pub gutter_shift: isize,
 }
 
 /// A cell: what the TUI has as `UCell` (a char, 0 for the right half of a wide char, or a cluster; the id of its attributes).
@@ -345,6 +350,22 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         }
         shown.tui.grid_scroll(top as i32, bottom as i32 + 1, cols.start as i32, cols.end as i32, if up { n as i32 } else { -(n as i32) });
         rotate(&mut shown.shown, cols, top, bottom, n, up);
+    }
+    // The gutter columns of a window that moved with the cursor (relative numbers), alone: the rows the frame calls the same hold the
+    // gutter they had that many rows above, so where it cannot be done they are not known.
+    for p in f.panes.iter().filter(|p| p.gutter_shift != 0) {
+        let rows = p.y.min(h)..(p.y + p.h).min(h);
+        let n = p.gutter_shift.unsigned_abs();
+        if !known || !shown.tui.scrolls_columns() || p.gutter == 0 || p.x + p.gutter > w || rows.len() <= n {
+            ok[rows.clone()].fill(false);
+            full[rows].fill(false);
+            continue;
+        }
+        let (top, bottom, up) = (rows.start, rows.end - 1, p.gutter_shift < 0);
+        #[cfg(test)]
+        GUTTERS.with(|c| c.set(c.get() + 1));
+        shown.tui.grid_scroll(top as i32, bottom as i32 + 1, p.x as i32, (p.x + p.gutter) as i32, if up { n as i32 } else { -(n as i32) });
+        rotate(&mut shown.shown, p.x..p.x + p.gutter, top, bottom, n, up);
     }
     let mut next = mem::take(&mut shown.next);
     next.resize(w, h, BLANK);

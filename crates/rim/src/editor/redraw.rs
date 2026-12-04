@@ -116,6 +116,8 @@ pub(super) struct RowHashes {
     pub gutter_w: usize,
     pub gutter: Vec<u64>,
     pub text: Vec<u64>,
+    /// The row of the pane the cursor was on: with `'relativenumber'` the gutter moves with it.
+    pub cursor_y: usize,
     /// Rows with the background of the cursor line, which `draw` gives to the spans of those rows (they are not the same as the hash says).
     pub cursor_rows: Range<usize>,
 }
@@ -176,7 +178,7 @@ pub(super) fn row_hash(spans: &[Span]) -> u64 {
 /// terminal is told: first and last row, how many rows, up) has moved them: the window was where it is now in the frame before the last one
 /// drawn (`base`) with a gutter as wide, and its rows with the cursor line's background (`cursor_rows`, now and before) are never the same.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn same_rows(old: Option<&RowHashes>, rect: (usize, usize, usize, usize), gutter_w: usize, base: u64, gutter: &[u64], text: &[u64], scroll: Option<(usize, usize, usize, bool)>, cursor_rows: &Range<usize>) -> Vec<Same> {
+pub(super) fn same_rows(old: Option<&RowHashes>, rect: (usize, usize, usize, usize), gutter_w: usize, base: u64, gutter: &[u64], text: &[u64], scroll: Option<(usize, usize, usize, bool)>, gshift: isize, cursor_rows: &Range<usize>) -> Vec<Same> {
     let Some(old) = old.filter(|o| o.rect == rect && o.gutter_w == gutter_w && o.seq == base) else { return vec![Same::No; text.len()] };
     (0..text.len())
         .map(|y| {
@@ -189,12 +191,31 @@ pub(super) fn same_rows(old: Option<&RowHashes>, rect: (usize, usize, usize, usi
             };
             match from {
                 Some(o) if old.text.get(o) == Some(&text[y]) && !cursor_rows.contains(&y) && !old.cursor_rows.contains(&o) => {
-                    if old.gutter.get(o) == Some(&gutter[y]) { Same::All } else { Same::Text }
+                    // With the gutter scrolled alone (`gutter_shift`) the terminal has at `y` the gutter that was `gshift` rows above.
+                    let g = if gshift == 0 { Some(o) } else { y.checked_add_signed(-gshift) };
+                    if g.and_then(|g| old.gutter.get(g)) == Some(&gutter[y]) { Same::All } else { Same::Text }
                 }
                 _ => Same::No,
             }
         })
         .collect()
+}
+
+/// How many rows the gutter of a window moved since the last frame drawn (down when positive), when it is worth scrolling its columns
+/// alone: with `'relativenumber'` a move of the cursor by `d` rows changes every number, and the number at `y` is the one that was at
+/// `y - d`. 0 when the rows that hold the gutter they had `d` rows above are not more than those that hold it where it was.
+pub(super) fn gutter_shift(old: Option<&RowHashes>, rect: (usize, usize, usize, usize), gutter_w: usize, base: u64, gutter: &[u64], cursor_y: usize) -> isize {
+    let Some(old) = old.filter(|o| o.rect == rect && o.gutter_w == gutter_w && o.seq == base && gutter_w > 0) else { return 0 };
+    let d = cursor_y as isize - old.cursor_y as isize;
+    if d == 0 {
+        return 0;
+    }
+    let (mut moved, mut stayed) = (0, 0);
+    for (y, g) in gutter.iter().enumerate() {
+        stayed += usize::from(old.gutter.get(y) == Some(g));
+        moved += usize::from(y.checked_add_signed(-d).and_then(|o| old.gutter.get(o)) == Some(g));
+    }
+    if moved >= MIN_MOVED && moved > stayed { d } else { 0 }
 }
 
 /// What a window drew last: for the buffer, the text and the place in its log, in this geometry, the key of each row (none: a blank
@@ -392,23 +413,49 @@ mod tests {
     #[test]
     fn rows_are_the_same_where_the_terminal_has_them_after_the_scroll() {
         use Same::{All, No, Text};
-        let old = RowHashes { rect: (0, 0, 10, 6), seq: 4, gutter_w: 3, gutter: vec![0, 1, 2, 3, 4, 5], text: vec![10, 11, 12, 13, 14, 15], cursor_rows: 2..3 };
+        let old = RowHashes { rect: (0, 0, 10, 6), seq: 4, gutter_w: 3, gutter: vec![0, 1, 2, 3, 4, 5], text: vec![10, 11, 12, 13, 14, 15], cursor_y: 2, cursor_rows: 2..3 };
         let r = (0, 0, 10, 6);
         let g = [0, 1, 2, 3, 4, 5];
         // Nothing moved: the rows that hash the same are the same, but the cursor line's.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &g, &[10, 11, 99, 13, 14, 98], None, &(0..0)), [All, All, No, All, All, No]);
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &g, &[10, 11, 12, 13, 14, 15], None, &(4..5)), [All, All, No, All, No, All]);
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &g, &[10, 11, 99, 13, 14, 98], None, 0, &(0..0)), [All, All, No, All, All, No]);
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &g, &[10, 11, 12, 13, 14, 15], None, 0, &(4..5)), [All, All, No, All, No, All]);
         // The number column changed (relative numbers), the text did not: the text is the same.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &[9, 8, 7, 6, 5, 4], &[10, 11, 12, 13, 14, 99], None, &(0..0)), [Text, Text, No, Text, Text, No]);
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &[9, 8, 7, 6, 5, 4], &[10, 11, 12, 13, 14, 99], None, 0, &(0..0)), [Text, Text, No, Text, Text, No]);
         // Two rows up: the row now at `y` was at `y + 2`; the last two are new.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &[2, 3, 4, 5, 8, 9], &[12, 13, 14, 15, 70, 71], Some((0, 5, 2, true)), &(0..0)), [No, All, All, All, No, No]);
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &[2, 3, 4, 5, 8, 9], &[12, 13, 14, 15, 70, 71], Some((0, 5, 2, true)), 0, &(0..0)), [No, All, All, All, No, No]);
         // One row down inside the rows 1 to 4: the row at 2 came from 1; the ones outside stay (the row that was the cursor line is not).
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &[0, 9, 1, 2, 3, 5], &[10, 99, 11, 12, 13, 15], Some((1, 4, 1, false)), &(0..0)), [All, No, All, No, All, All]);
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &[0, 9, 1, 2, 3, 5], &[10, 99, 11, 12, 13, 15], Some((1, 4, 1, false)), 0, &(0..0)), [All, No, All, No, All, All]);
         // Another window place or gutter width, another frame than the last drawn, or none before: nothing is known.
-        assert_eq!(same_rows(Some(&old), (0, 0, 9, 6), 3, 4, &g, &[10; 6], None, &(0..0)), [No; 6]);
-        assert_eq!(same_rows(Some(&old), r, 4, 4, &g, &[10; 6], None, &(0..0)), [No; 6]);
-        assert_eq!(same_rows(Some(&old), r, 3, 5, &g, &[10; 6], None, &(0..0)), [No; 6]);
-        assert_eq!(same_rows(None, r, 3, 4, &g, &[10; 6], None, &(0..0)), [No; 6]);
+        assert_eq!(same_rows(Some(&old), (0, 0, 9, 6), 3, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
+        assert_eq!(same_rows(Some(&old), r, 4, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
+        assert_eq!(same_rows(Some(&old), r, 3, 5, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
+        assert_eq!(same_rows(None, r, 3, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
+    }
+
+    #[test]
+    fn a_gutter_that_moved_with_the_cursor_is_found_and_its_rows_are_the_same_after_it() {
+        use Same::{All, Text};
+        // Relative numbers: the distance to the cursor line (10 + distance), 100 for the cursor line itself.
+        let old = RowHashes { rect: (0, 0, 10, 6), seq: 4, gutter_w: 3, gutter: vec![12, 11, 100, 11, 12, 13], text: vec![10, 11, 12, 13, 14, 15], cursor_y: 2, cursor_rows: 0..0 };
+        let r = (0, 0, 10, 6);
+        let (down, up) = ([13, 12, 11, 100, 11, 12], [11, 100, 11, 12, 13, 14]);
+        assert_eq!(gutter_shift(Some(&old), r, 3, 4, &down, 3), 1);
+        assert_eq!(gutter_shift(Some(&old), r, 3, 4, &up, 1), -1);
+        // The number at `y` is the one that was at `y - gshift`: the row that came in is not known, the others are all the same.
+        let text = [10, 11, 12, 13, 14, 15];
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &down, &text, None, 1, &(0..0)), [Text, All, All, All, All, All]);
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &up, &text, None, -1, &(0..0)), [All, All, All, All, All, Text]);
+        // Without it the gutter in place is another one.
+        assert_eq!(same_rows(Some(&old), r, 3, 4, &down, &text, None, 0, &(0..0)), [Text; 6]);
+        // The cursor did not move, the gutter did not either, nothing moves together, or it is not what the last frame left.
+        assert_eq!(gutter_shift(Some(&old), r, 3, 4, &down, 2), 0);
+        assert_eq!(gutter_shift(Some(&old), r, 3, 4, &old.gutter, 3), 0);
+        assert_eq!(gutter_shift(Some(&old), r, 3, 4, &[1, 2, 3, 4, 5, 6], 3), 0);
+        assert_eq!(gutter_shift(Some(&old), (0, 0, 9, 6), 3, 4, &down, 3), 0);
+        assert_eq!(gutter_shift(Some(&old), r, 4, 4, &down, 3), 0);
+        assert_eq!(gutter_shift(Some(&old), r, 3, 5, &down, 3), 0);
+        assert_eq!(gutter_shift(Some(&old), r, 0, 4, &down, 3), 0);
+        assert_eq!(gutter_shift(None, r, 3, 4, &down, 3), 0);
     }
 
     #[test]
