@@ -24,6 +24,8 @@ thread_local! {
     pub(super) static SKIPPED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Spans of rows copied after a gutter that was made again, counted by the tests.
     pub(super) static PARTIAL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// Columns `runs` did not compare because `fill` copied them from the screen, counted by the tests.
+    pub(super) static UNCOMPARED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Equal cells between two changed ones that are written too: a move of the cursor costs about as much.
@@ -236,10 +238,20 @@ pub fn parse_mode_reply(reply: &[u8]) -> Option<(bool, bool)> {
 
 /// The runs of cells of `n` that differ from `s`, in order: each is `(start, end)`, equal cells between two changed ones that are less than
 /// `GAP` apart are in the run, and a wide char is whole. `f` returns whether to stop (the rest of the row is blank and cleared).
-fn runs<E>(n: &[Cell], s: &[Cell], mut f: impl FnMut(usize, usize) -> Result<bool, E>) -> Result<(), E> {
+/// The columns of `skip` (in order) are not compared: `fill` copied those cells from `s`, so they are the same.
+fn runs<E>(n: &[Cell], s: &[Cell], skip: &[SkipRun], mut f: impl FnMut(usize, usize) -> Result<bool, E>) -> Result<(), E> {
     let w = n.len();
-    let mut x = 0;
+    let (mut x, mut k) = (0, 0);
     while x < w {
+        while k < skip.len() && skip[k].cols.end <= x {
+            k += 1;
+        }
+        if let Some(r) = skip.get(k).filter(|r| r.cols.start <= x) {
+            #[cfg(test)]
+            UNCOMPARED.with(|c| c.set(c.get() + r.cols.end - x));
+            x = r.cols.end;
+            continue;
+        }
         if n[x] == s[x] {
             x += 1;
             continue;
@@ -349,7 +361,9 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         }
         // Cells after the last one that is not blank are cleared, not printed.
         let tail = tail_of(n, BLANK);
-        runs(n, s, |start, end| {
+        // The same spans `fill` copied (`ok`), whose columns are the terminal's own.
+        let copied: &[SkipRun] = if ok[y] { f.skips.get(y).map_or(&[], Vec::as_slice) } else { &[] };
+        runs(n, s, copied, |start, end| {
             let (e, clear) = if start >= tail { (start, w) } else { (end.min(tail), if end > tail { w } else { end.min(tail) }) };
             chunk.clear();
             attrs.clear();
@@ -371,4 +385,41 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
     shown.next = next;
     shown.drawn_seq = f.seq;
     shown.tui.flush(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cells(s: &str) -> Vec<Cell> {
+        s.chars().map(|c| Cell { data: c as u32, attr: 0 }).collect()
+    }
+
+    fn found(n: &str, s: &str, skip: &[SkipRun]) -> Vec<(usize, usize)> {
+        let mut got = Vec::new();
+        runs(&cells(n), &cells(s), skip, |a, b| {
+            got.push((a, b));
+            Ok::<_, ()>(false)
+        })
+        .unwrap();
+        got
+    }
+
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn runs_do_not_compare_the_columns_that_were_copied_but_the_ones_next_to_them() {
+        let copied = [SkipRun { spans: 1..2, cols: 4..12 }];
+        // The cells next to the copied columns are compared, the ones inside are not (they are equal by construction).
+        assert_eq!(found("abcdXXXXXXXXefgh", "abcdXXXXXXXXefgh", &copied), vec![]);
+        assert_eq!(found("abcZXXXXXXXXefgh", "abcdXXXXXXXXefgh", &copied), vec![(3, 4)]);
+        assert_eq!(found("abcdXXXXXXXXZfgh", "abcdXXXXXXXXefgh", &copied), vec![(12, 13)]);
+        assert_eq!(found("abcdXXXXXXXXefgh", "abcdXXXXXXXXefgh", &[]), vec![]);
+        // Without the copied range a difference inside it is found; with it, it is not looked for.
+        assert_eq!(found("abcdXXXZXXXXefgh", "abcdXXXXXXXXefgh", &[]), vec![(7, 8)]);
+        assert_eq!(found("abcdXXXZXXXXefgh", "abcdXXXXXXXXefgh", &copied), vec![]);
+        // Several runs, and the end of the row.
+        let two = [SkipRun { spans: 0..1, cols: 0..3 }, SkipRun { spans: 1..2, cols: 5..8 }];
+        assert_eq!(found("XXXdYXXX", "XXXdZXXX", &two), vec![(4, 5)]);
+        assert_eq!(found("XXXdeXXX", "XXXdeXXX", &two), vec![]);
+    }
 }

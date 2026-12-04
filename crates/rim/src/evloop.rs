@@ -18,9 +18,9 @@ use std::time::{Duration, Instant};
 use calloop::generic::Generic;
 use calloop::{EventLoop, Interest, LoopHandle, Mode, PostAction, channel};
 
-use crate::editor::{Editor, HostRequest, KeyReader, Sleeper};
+use crate::editor::{Editor, HostRequest, KeyReader, PasteHold, Sleeper};
 use crate::input::{InEvent, Input};
-use crate::{IDLE, MAX_DEFER, set_motion, set_mouse, tty};
+use crate::{IDLE, MAX_DEFER, MAX_SKIP, set_motion, set_mouse, tty};
 
 /// What the callbacks of the loop fill and the loop (and `getchar()`) reads: the editor is not in it, so a key can be waited for while the
 /// editor is at work.
@@ -84,7 +84,9 @@ fn add_tty(handle: &LoopHandle<'static, Shared>) -> io::Result<Tty> {
                 let mut buf = [0u8; 4096];
                 match rustix::io::read(&*fd, &mut buf) {
                     Ok(0) => st.quit = true,
-                    Ok(n) => st.feed(&buf[..n]),
+                    Ok(n) => {
+                        st.feed(&buf[..n]);
+                    }
                     Err(rustix::io::Errno::INTR | rustix::io::Errno::AGAIN) => {}
                     Err(e) => st.err = Some(e.into()),
                 }
@@ -279,6 +281,14 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     let mut quiet = false;
     // Frames drawn while input waits skip the syntax parse, but never for longer than `MAX_DEFER`: a flood of keys must not freeze the screen.
     let mut last_parsed = Instant::now();
+    // Input that waits is handled without a frame (`Editor::settle`), for no more than `MAX_SKIP`: Neovim writes to the terminal when it
+    // is about to wait for input, not after each key of a flood.
+    let mut last_frame = Instant::now();
+    let mut hold = PasteHold::default();
+    // A frame was left out and none was drawn since: the loop must not wait for input longer than `MAX_SKIP` (a paste may stop half way).
+    let mut skipped = false;
+    // The size of the terminal as the last frame had it: a resize shows at the next frame, at most `MAX_SKIP` later.
+    let mut size = crate::term::size()?;
     loop {
         {
             let mut sh = shared.borrow_mut();
@@ -291,11 +301,26 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
         }
         // Bytes that made no event (the middle of a paste, the start of a sequence) change nothing on the screen: no frame for them.
         if !mem::take(&mut quiet) {
-            let defer = last_parsed.elapsed() < MAX_DEFER && input_waiting(&shared.borrow(), &tty, &queued);
+            // The rest of a paste is on its way, though the tty has nothing now: the reads are 1 KiB each and come slower than the loop.
+            let pasting = shared.borrow().input.pasting();
+            let waiting = pasting || input_waiting(&shared.borrow(), &tty, &queued);
+            let defer = last_parsed.elapsed() < MAX_DEFER && waiting;
             editor.set_defer_parse(defer);
-            editor.render(&mut *out.borrow_mut())?;
-            if !defer {
-                last_parsed = Instant::now();
+            if waiting && last_frame.elapsed() < MAX_SKIP && hold.holds() {
+                // Text of a paste waits to be given: the editor is as the last frame left it, and the next frame will show it.
+                skipped = true;
+            } else if waiting && last_frame.elapsed() < MAX_SKIP && editor.can_settle(size.0.into()) {
+                editor.settle(size.0.into(), size.1.into());
+                skipped = true;
+            } else {
+                skipped = false;
+                hold.give(&mut editor, false);
+                editor.render(&mut *out.borrow_mut())?;
+                size = crate::term::size()?;
+                last_frame = Instant::now();
+                if !defer {
+                    last_parsed = last_frame;
+                }
             }
             // The callbacks Neovim schedules run while it waits for a key; their changes are drawn at once.
             if editor.run_scheduled() {
@@ -305,6 +330,13 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
         let event = shared.borrow_mut().input.pop();
         if let Some(ev) = event {
             idle = false;
+            if let InEvent::Paste(text, phase) = ev {
+                let last = phase == 3 || phase == -1;
+                hold.push(&mut editor, &text, last);
+                // Nothing else changes with a piece of text: not the mouse, not the screen.
+                continue;
+            }
+            hold.give(&mut editor, false);
             if !handle_event(&mut editor, ev) {
                 return Ok(());
             }
@@ -326,6 +358,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         };
+        let timeout = if skipped { Some(timeout.map_or(MAX_SKIP, |t| t.min(MAX_SKIP)).min(MAX_SKIP.saturating_sub(last_frame.elapsed())).max(Duration::from_millis(1))) } else { timeout };
         {
             let mut sh = shared.borrow_mut();
             (sh.fed, sh.woke) = (false, false);

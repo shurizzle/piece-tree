@@ -47,6 +47,29 @@ Build settings: `[profile.release]` and `[profile.bench]` use `lto = "fat"`, `co
 
 Kept: all four are inside the noise (+-8%). **Found and fixed on the way:** the loop drew a frame for every read (4 KiB) that made no event, which a paste does 256 times: the paste took 510 ms against 440 (alternating, 7 runs each); a read that makes no event (`Input::has_events`) now skips the frame, 470 against 445. **Rejected:** none tried. What is not measured: a held key with `'ttimeoutlen'` pending, and the tty thread (`RIM_INPUT_THREAD=1`), which only runs for `rim -` on macOS.
 
+## `rim` against Neovim, end to end in a pty (2026-12-04)
+
+`python3 -I tools/feel_check.py rim=target/release/rim "nvim=nvim --clean -n"`: the same cases as above plus four more, each binary in its own pty (40 x 120, `TERM=xterm-256color`, no user config), reading the same file of 200 000 lines (12 MB); the time from the first byte sent to the frame that shows the end of the case (a marker command `:echo "DO"."NE"` for the others, the last typed or pasted character for typing and paste), min of 5 runs, `--release`, macOS (Apple M1 Pro), Neovim 0.12.7 (Homebrew), rim at `3767787` plus the working tree. "Before" is rim with one frame and one `write` per event; "after" is rim with `Editor::settle` while input waits and the paste held (`rim.md`, "Frames while input waits").
+
+| Case | rim before | rim after | Neovim |
+|---|---|---|---|
+| `j` x 4000 held | 189 ms | 18 ms | 461 ms |
+| `Ctrl-E` x 2000 | 76 ms | 9 ms | 229 ms |
+| `/line 199999` (a match at the end of the file) | 4 ms | 4 ms | 45 ms |
+| `G` `gg` x 50 | 26 ms | 1 ms | 36 ms |
+| `i` and 3000 chars typed (to the frame with the last one) | 137 ms | 35 ms | 75 ms |
+| paste of 1 MiB (one write, to the frame with its last character) | 110 ms | 82 ms | 77 ms |
+| `:%s/line/LINE/g` with three resizes | 164 ms | 152 ms | 229 ms |
+
+- **Before**: rim was faster than Neovim where the work is moving and drawing and slower in typing (137 against 81 ms) and paste. Typing made one frame and one `write` for every key: 3000 keys came in 5 reads and rim made 3006 writes (535 KB, 178 bytes each); in-process the 3000 keys cost 104 ms (`Editor::key` 26, `frame` 59, `draw` 19: 35 µs a key), more than the 81 ms Neovim takes in all, which writes to the terminal when it is about to wait for input.
+- **Kept, typing and movement**: while input waits, and for no more than 30 ms, the loop calls `Editor::settle` (the layout of the screen and, for the current window, `window_layout`: its size, `update_topline`, `validate_cursor`, `comp_botline`) instead of `frame` and `draw`. Typing is 4 times faster (35 ms, 2 times faster than Neovim; 4 writes), a held key 10 times, a scroll flood 5 times, `G gg` 26 times. The state is the same: after `j` x 4000 the line is 4001, after `Ctrl-E` x 2000 the top line is 2001, after the typing `col('$')` is 3064 (checked in the pty).
+- **Paste, what was wrong with the measure.** The case started its clock before `i` and a 200 ms pause: every paste number above 200 ms in this section's earlier versions (517, 376, 333, 314 ms) had 200 ms of harness in it; the paste itself took ~110 ms for rim. `enter_insert` is the setup now. **The floor** is a C reader in the same pty that only reads and discards 1 MiB: **72 ms (min), 77-84 (median)**, whatever the buffer (4096 or 64 KiB), the wake-up (blocking `read`, `kqueue`, `select`, `poll`) or the writes (4096 bytes or one): the pty gives a reader **at most ~1 KiB a read** (1026 reads for 1 MiB, all between 512 and 1023 bytes), so a larger buffer or a `readv` ring cannot reduce the reads. Neovim takes 72-80 ms (min), 81-94 (median): at the floor. No editor can be much faster than that here.
+- **Paste, what rim did over the floor (in order, each step measured against the one before).** (1) `input_waiting` called `poll` with no wait after every event, 435 of ~600 non-idle samples in a `sample` of 8 pastes; `FIONREAD` instead: 110 → 102 ms (median 124 → 108). (2) A frame after every 1 KiB read, because the loop is faster than the writer: no frame while a paste is in progress (`Input::pasting`, up to `MAX_SKIP` 30 ms, and the loop never waits longer than that for input after leaving a frame out: a paste that stops half way is drawn): 108 → 103. (3) `paste_text` for every 1 KiB piece (10 µs each, 1024 pieces): the pieces are held and given in 64 KiB (`PasteHold`): 103 → 90, and the `settle`, `set_mouse` and `set_motion` of each piece are not made: 90 → 89. Rim is **at Neovim's time (77-82 ms against 77-80) and ~8 ms from the floor (68-73)**; the last run of the table puts rim 5 ms behind Neovim, inside the noise between runs of this harness (±8 ms). CPU, from `wait4` of a killed process (paste minus an idle session): rim 16 ms of user time and 18 of system, Neovim 1 and 17: the system time is the same (the reads), the user time is what the editor does with the text.
+- **Rejected / not worth it**: reading more per turn (a drain loop of `FIONREAD` + `read` after the first read) and joining the pieces that wait in the queue: no change (102 against 102 ms), the queue is empty at each turn because rim is faster than the writer; a bigger read buffer or `readv`: the kernel gives ~1 KiB. The wall time cannot go lower than the floor; what is left to take out is ~10 ms of user CPU (frames at the end, `Input::feed`, the loop turn per read).
+- Test: `settling_after_each_key_leaves_the_view_that_a_frame_after_each_key_leaves`, `a_frame_is_needed_where_it_decides_what_the_screen_shows` (`can_settle`), `a_paste_given_in_big_pieces_is_the_paste_given_in_the_pieces_it_came_in` (text, cursor, undo, redo and `.` equal for `i`, `A`, `O`, Visual and `:`; a middle piece sent as a first one fails it).
+- Not measured: a held key at 30 Hz (nothing waits, so a frame each, as before), and the time to the first frame of a flood (at most one frame later than before). Not compared: start-up (rim waits up to 1 s for the answer to its OSC 11 query, which this pty never gives), memory, and the editing of a file with long lines.
+- **Found on the way:** `nvim` has to run with `-n` (a killed run leaves a swap file and the next one waits for an answer to `E325`).
+
 ## Regex search (`search.rs`)
 
 Load average ~2, minimum of 7 runs. "regex+copy" is `regex::Regex` on `Text::to_string()`, copy included: what a caller would do without the cursor.
@@ -1184,6 +1207,24 @@ The first version of the skipped rows lost ~3 µs for `j`/`k` with `'relativenum
 - Checked by hand to fail the tests: the gutter taken as the same when only the text is; the width of the gutter not compared (a new test: `a_number_column_of_another_width_does_not_leave_the_text_of_the_rows_before`).
 
 
+
+### Copied columns are not compared, one `Drawn::index` (2026-12-03)
+
+With `relativenumber` a `j`/`k` changes the gutter of every row and `fill` copies the text cells from the screen (`Same::Text`), but `draw` then compared those cells again with the screen, column by column (`runs`), though they are equal by construction. `runs` takes the `SkipRun` columns of the row (`Frame::skips`, the ones `fill` copied) and goes past them. `window_rows_once` also built `Drawn::index` (a `HashMap` of one entry per screen row) twice per window and frame, once for the rows used again and once for the scroll; it is built once now. Same text and screen as above (`tree.rs` ×22, Rust syntax, 100×50, release, `frame` and `draw` timed apart, min of 9 rounds of 1600 keys, the three runs of each side alternated against a worktree of `HEAD`):
+
+| Scenario | `draw` before → after | `frame` before → after |
+|---|---|---|
+| `j`/`k` with `rnu` | 23.1 → 14.9 | 34.0 → 32.8 |
+| `j`/`k`, no numbers | 8.9 → 8.8 | 30.3 → 29.4 |
+| `^E`/`^Y` | 6.3 → 6.2 | 33.1 → 32.4 |
+| `:vsplit`, `j`/`k` | 22.4 → 16.5 | 74.5 → 69.4 |
+| `:vsplit` and `:split`, `j`/`k` | 17.1 → 14.1 | 75.7 → 70.9 |
+| `x` (the parse dominates) | 4.9 → 4.8 | 483 → 497 (noise) |
+
+- Kept: `j`/`k` with `rnu` is 33 + 15 = **48 µs** (56 before), `:vsplit` 86 µs (97). Where the rows are skipped or none is copied nothing moves.
+- Where the 23 µs went (`Instant`s around the phases, then removed): `fill` 3.4, the comparison with the screen ~6, `raw_line` ~5, the rest (scrolls, `flush`) ~6. The `fill` of ~17 µs the handoff had is for frames whose rows are not skipped, not for `rnu`.
+- Tests: `rows_the_frame_says_are_the_same_are_the_same_cells` counts the columns not compared (`screen::UNCOMPARED`, over 100 000) and `runs_do_not_compare_the_columns_that_were_copied_but_the_ones_next_to_them` puts a difference in the cell next to each end of a copied range. Checked by hand to fail: skipping every column of a row with a copied run (the differential test), a range that ends one column late or starts one early (the unit test); the differential test alone does not see the last two, because the cell next to a copied range is the same in all its scenarios.
+- **Rejected:** removing the padding of a window beside another (`" ".repeat` and `str_width` of every span in `frame()`): the next window's segment starts where the spans of this one end, so the padding is what puts it there, and `str_width` already has an ASCII path; it is 4-5 µs and would need a span that says "n blank cells" (`Style` change in every consumer). `cursor_goto` sending `CR` and then `cup` stays as Neovim's. Not touched: the status line and `window_rows` outside the rows (~10 µs each; no hot spot in the `sample` of `j`/`k`: `draw` 17%, `memmove`, `malloc`/`free`, SipHash of the `Drawn::index` map next).
 
 ### Locals queried only up to the window (2026-12-04)
 

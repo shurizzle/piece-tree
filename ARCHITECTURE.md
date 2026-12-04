@@ -32,7 +32,7 @@ crates/
     examples/profile.rs    long single-scenario loops for samply
   rim/                 minimal vim-like terminal editor (termina (the parser of the terminal's input), calloop (the event loop), rustix (termios, select, poll), dumpster (cycle-collecting `Gc` for Vimscript Lists and Dictionaries), stacker (grows the stack for nested `:source`/`:execute`), tree-sitter + libloading + the grammar crates of the common languages (cargo features `lang-*`), unicode-width, unicode-segmentation, memchr, str_indices, base64, terminal-colorsaurus, rustix on unix, mimalloc as global allocator)
     src/main.rs            CLI, theme detection, terminal guard, OSC 52 and mode queries
-    src/evloop.rs          the event loop (calloop: the tty, SIGWINCH, a ping when a write ends, the deadlines of the editor and of a lone `ESC`; `Editor::idle` after 1 s without events; `key_reader`: the nested wait of `getchar()`)
+    src/evloop.rs          the event loop (calloop: the tty, SIGWINCH, a ping when a write ends, the deadlines of the editor and of a lone `ESC`; `Editor::idle` after 1 s without events; `key_reader`: the nested wait of `getchar()`; while input waits it calls `Editor::settle` instead of drawing a frame, for at most `MAX_SKIP`)
     src/input.rs           the bytes of the terminal parsed by `termina` into key and mouse events, and cut into the pieces of a bracketed paste (`tui/input.c`: phases 1, 2, 3 or -1); `Input::flush` after `'ttimeoutlen'`
     src/keys.rs            the key and mouse types (termina's) under the names the editor uses
     src/term.rs            the tty, raw mode, the size of the window (termios)

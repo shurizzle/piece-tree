@@ -41,6 +41,8 @@ const CLIPBOARD_TICK: Duration = Duration::from_millis(5);
 
 /// Longest a run of frames drawn without parsing the syntax tree (input waiting) may last before one parses.
 const MAX_DEFER: Duration = Duration::from_millis(100);
+/// Longest a run of events handled without drawing (input waiting: `Editor::settle`, not a frame) may last before one is drawn.
+const MAX_SKIP: Duration = Duration::from_millis(30);
 
 
 fn main() -> ExitCode {

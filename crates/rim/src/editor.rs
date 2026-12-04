@@ -81,6 +81,7 @@ use piece_tree::{Document, LineEnding, Text};
 use objects::Obj;
 pub use getchar::{KeyReader, Sleeper};
 pub use options::Background;
+pub use paste::PasteHold;
 pub use registers::parse_osc52_reply;
 pub use screen::parse_mode_reply;
 pub use tui::{CURSOR_COLORED, caps::{Caps, Env as TermEnv}};

@@ -7369,11 +7369,8 @@ fn the_other_end_of_the_selection_is_part_of_what_a_status_line_is_made_from() {
     assert!(status(&mut e).starts_with('3'));
 }
 
-#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
-#[test]
-fn rows_the_frame_says_are_the_same_are_the_same_cells() {
-    // The same frames go to two screens, one that builds and compares every row and one that skips those the frame says are the terminal's
-    // own; they must be the same cells after each, and the second must be what the frame says.
+/// The text, the setups and the keys of the tests that compare frames: windows, folds, wrap, numbers, messages, edits and scrolls.
+fn frame_inputs() -> (String, Vec<&'static str>, Vec<&'static str>) {
     let text: String = (0..160)
         .map(|i| format!("{}fn f{i}(a: u8) -> u8 {{ let b = a + {i}; /* {} */ b }}\t// 日本語 x{}\n", if i % 9 == 0 { "    " } else { "" }, "w".repeat(i % 40), "y".repeat(i % 13)))
         .collect();
@@ -7381,8 +7378,18 @@ fn rows_the_frame_says_are_the_same_are_the_same_cells() {
     let keys = [
         "j", "j", "5j", "k", "\x05", "\x05", "\x19", "\x04", "\x15", "G", "gg", "20G", "dd", "u", "\x12", "ix\x1b", "o\x1b", "3Oab\x1b", "u", "vjj\x1b", "Vjj\x1b", "\x16jjl\x1b", "zfj", "zo", "zc", "zR", "/w\n", "n", "N", ":set ts=8\n", ":set nu\n", ":set rnu\n", ":set list\n", ":set nolist\n", ":set wrap\n", ":set nowrap\n", "3dd", "p", "u", "\x17w", "\x05", "\x17w", ":s/a/ab/\n", "u", "J", "~", ">>", "x", "A\x1b", "\x17c", ":set cursorline\n", ":set nocursorline\n", ":hi Normal ctermbg=17\n", ":hi clear\n", ":echo 'a'\n", ":echo \"a\\nb\\nc\"\n", "\n", ":ls\n", "\n", ":", "ab", "\x1b", "w", "b", "$", "0", "10j", "10k", ":redraw!\n", ":set laststatus=2\n", ":set laststatus=1\n",
     ];
+    (text, setups.to_vec(), keys.to_vec())
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn rows_the_frame_says_are_the_same_are_the_same_cells() {
+    // The same frames go to two screens, one that builds and compares every row and one that skips those the frame says are the terminal's
+    // own; they must be the same cells after each, and the second must be what the frame says.
+    let (text, setups, keys) = frame_inputs();
     screen::SKIPPED.with(|c| c.set(0));
     screen::PARTIAL.with(|c| c.set(0));
+    screen::UNCOMPARED.with(|c| c.set(0));
     for setup in setups {
         let mut e = ed(&text);
         feed(&mut e, setup);
@@ -7390,7 +7397,7 @@ fn rows_the_frame_says_are_the_same_are_the_same_cells() {
         b.no_skip = true;
         let mut term = Term::new(70, 24);
         for round in 0..2 {
-            for k in keys {
+            for &k in &keys {
                 feed(&mut e, k);
                 let f = e.frame(70, 24);
                 let (mut oa, mut ob) = (Vec::new(), Vec::new());
@@ -7405,8 +7412,158 @@ fn rows_the_frame_says_are_the_same_are_the_same_cells() {
     assert!(screen::SKIPPED.with(|c| c.get()) > 2_000, "{} rows skipped", screen::SKIPPED.with(|c| c.get()));
     // The rows of which only the number column changed (relative numbers) were copied after it.
     assert!(screen::PARTIAL.with(|c| c.get()) > 2_000, "{} texts copied", screen::PARTIAL.with(|c| c.get()));
+    // The columns that were copied were not compared again.
+    assert!(screen::UNCOMPARED.with(|c| c.get()) > 100_000, "{} columns not compared", screen::UNCOMPARED.with(|c| c.get()));
 }
 
+
+/// Rows with the age of an undo message (`1 second ago`) taken out: two editors read the clock at different moments.
+fn age_free(rows: Vec<String>) -> Vec<String> {
+    let re = regex::Regex::new(r"\d+ seconds? ago").unwrap();
+    rows.into_iter().map(|r| re.replace_all(&r, "N ago").into_owned()).collect()
+}
+
+/// What a command can leave in a window for the next one: the top line, the cursor and the flags `move.c` keeps.
+fn view_of(e: &Editor) -> [i64; 14] {
+    let (w, v) = (&e.win, &e.win.view);
+    [w.top as i64, w.top_sub as i64, w.left as i64, w.line as i64, w.col as i64, w.rows as i64, w.text_w as i64, w.topfill, i64::from(v.valid), v.botline as i64, v.empty_rows as i64, v.cline_row as i64, v.cline_height as i64, v.virtcol as i64]
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn settling_after_each_key_leaves_the_view_that_a_frame_after_each_key_leaves() {
+    // The loop does not draw while input waits and calls `settle` (the part of a frame the next command needs): the editor that does it
+    // must be where the one that draws every frame is, after every key, and show the same screen when it does draw.
+    let (text, setups, keys) = frame_inputs();
+    let mut settled = 0;
+    for setup in setups {
+        for every in [3usize, usize::MAX] {
+            let (mut a, mut b) = (ed(&text), ed(&text));
+            feed(&mut a, setup);
+            feed(&mut b, setup);
+            let (mut sa, mut sb) = (Shown::default(), Shown::default());
+            let (mut ta, mut tb) = (Term::new(70, 24), Term::new(70, 24));
+            let mut since = 0;
+            for round in 0..2 {
+                for k in &keys {
+                    feed(&mut a, k);
+                    feed(&mut b, k);
+                    let fa = a.frame(70, 24);
+                    let mut oa = Vec::new();
+                    draw(&fa, &mut sa, &mut oa).unwrap();
+                    ta.write(&String::from_utf8(oa).unwrap());
+                    since += 1;
+                    if b.can_settle(70) && since < every {
+                        b.settle(70, 24);
+                        settled += 1;
+                        assert_eq!(view_of(&a), view_of(&b), "setup {setup:?} every {every} round {round} after {k:?}");
+                    } else {
+                        since = 0;
+                        let fb = b.frame(70, 24);
+                        let mut ob = Vec::new();
+                        draw(&fb, &mut sb, &mut ob).unwrap();
+                        tb.write(&String::from_utf8(ob).unwrap());
+                        assert_eq!(view_of(&a), view_of(&b), "setup {setup:?} every {every} round {round} after {k:?}");
+                        assert_eq!(age_free(frame_rows(&fa)), age_free(frame_rows(&fb)), "setup {setup:?} every {every} round {round} after {k:?}");
+                        assert_eq!(age_free(ta.rows()), age_free(tb.rows()), "setup {setup:?} every {every} round {round} after {k:?}");
+                        assert_eq!(tb.rows(), frame_rows(&fb), "setup {setup:?} every {every} round {round} after {k:?}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(settled > 1_500, "{settled} keys settled");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_paste_given_in_big_pieces_is_the_paste_given_in_the_pieces_it_came_in() {
+    // A pty gives a paste 1 KiB at a time; the loop holds the pieces (`PasteHold`) and gives them 64 KiB at a time. The text, the cursor, the
+    // undo and `.` must be what the small pieces give.
+    let paste: String = (0..9000).map(|i| format!("pasted line {i} é日\n")).collect();
+    let mut pieces = Vec::new();
+    let mut at = 0;
+    while at < paste.len() {
+        let mut end = (at + 1000).min(paste.len());
+        while !paste.is_char_boundary(end) {
+            end -= 1;
+        }
+        pieces.push(&paste[at..end]);
+        at = end;
+    }
+    for start in ["", "one\ntwo\n", "x"] {
+        for keys in ["i", "A", "O", "vl", ":"] {
+            let (mut a, mut b) = (ed(start), ed(start));
+            for e in [&mut a, &mut b] {
+                feed(e, keys);
+            }
+            let n = pieces.len();
+            for (i, p) in pieces.iter().enumerate() {
+                a.paste_text(p, if i == 0 { 1 } else if i + 1 == n { 3 } else { 2 });
+            }
+            let mut hold = PasteHold::default();
+            for (i, p) in pieces.iter().enumerate() {
+                hold.push(&mut b, p, i + 1 == n);
+            }
+            assert!(!hold.holds());
+            assert_eq!(text(&a), text(&b), "start {start:?} keys {keys:?}");
+            assert_eq!((a.win.line, a.win.col), (b.win.line, b.win.col), "start {start:?} keys {keys:?}");
+            for e in [&mut a, &mut b] {
+                feed(e, "\x1bu");
+            }
+            assert_eq!(text(&a), text(&b), "after undo, start {start:?} keys {keys:?}");
+            for e in [&mut a, &mut b] {
+                feed(e, "\x12.");
+            }
+            assert_eq!(text(&a), text(&b), "after redo and repeat, start {start:?} keys {keys:?}");
+        }
+    }
+    // Held text is not lost when another event comes first.
+    let mut e = ed("");
+    feed(&mut e, "i");
+    let mut hold = PasteHold::default();
+    hold.push(&mut e, "abc", false);
+    assert!(hold.holds() && text(&e).is_empty());
+    hold.give(&mut e, false);
+    assert!(!hold.holds());
+    assert_eq!(text(&e), "abc");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_frame_is_needed_where_it_decides_what_the_screen_shows() {
+    // `settle` does not do what a frame decides by itself: the command line, a message of several rows and its prompt, the bell, text for
+    // the clipboard, the width a 'statuscolumn' takes. `can_settle` says no for each, and yes for plain editing.
+    let text = "one\ntwo\nthree\n";
+    let mut e = ed(text);
+    e.frame(70, 24);
+    assert!(e.can_settle(70));
+    feed(&mut e, "ix");
+    assert!(e.can_settle(70), "Insert");
+    feed(&mut e, "\x1bv");
+    assert!(e.can_settle(70), "Visual");
+    feed(&mut e, "\x1b:");
+    assert!(!e.can_settle(70), "command line");
+    feed(&mut e, "\x1b/");
+    assert!(!e.can_settle(70), "search line");
+    feed(&mut e, "\x1b:echo \"a\\nb\\nc\"\n");
+    assert!(!e.can_settle(70), "message of three rows");
+    e.frame(70, 24);
+    feed(&mut e, "\n");
+    assert!(e.can_settle(70), "after the prompt");
+    feed(&mut e, ":set belloff=\n");
+    e.beep_flush();
+    assert!(!e.can_settle(70), "bell");
+    e.frame(70, 24);
+    assert!(e.can_settle(70));
+    feed(&mut e, ":set statuscolumn=%l\n");
+    e.frame(70, 24);
+    assert!(!e.can_settle(70), "statuscolumn");
+    feed(&mut e, ":set statuscolumn=\n");
+    e.frame(70, 24);
+    feed(&mut e, "\"+yy");
+    assert!(!e.can_settle(70), "clipboard text waits for a frame");
+}
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]

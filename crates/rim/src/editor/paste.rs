@@ -8,6 +8,49 @@ use crate::keys::{KeyCode, KeyEvent};
 use std::mem;
 use std::time::{Duration, Instant};
 
+/// The text of a paste that came and was not given to the editor yet. A pty gives a paste in reads of about 1 KiB, so the pieces are
+/// gathered up to `PASTE_HOLD` and given in one `paste_text` (the phases are as Neovim's: first, middle, last, or the whole paste); what
+/// the editor does with them is the same, and a frame is drawn at most every `MAX_SKIP` while the paste goes on.
+#[derive(Default)]
+pub struct PasteHold {
+    text: String,
+    /// The editor has the first piece.
+    started: bool,
+}
+
+impl PasteHold {
+    /// The most held before it is given: the pieces come 1 KiB at a time, and each `paste_text` costs ~10 µs.
+    const MAX: usize = 64 * 1024;
+
+    /// A piece of a paste (`last`: the end of the paste is in it).
+    pub fn push(&mut self, editor: &mut Editor, text: &str, last: bool) {
+        self.text.push_str(text);
+        if last || self.text.len() >= Self::MAX {
+            self.give(editor, last);
+        }
+    }
+
+    /// Whether text of a paste waits to be given.
+    pub fn holds(&self) -> bool {
+        !self.text.is_empty()
+    }
+
+    /// What is held goes to the editor (`last`: the end of the paste is in it).
+    pub fn give(&mut self, editor: &mut Editor, last: bool) {
+        if self.text.is_empty() && !last {
+            return;
+        }
+        let phase = match (self.started, last) {
+            (false, true) => -1,
+            (false, false) => 1,
+            (true, false) => 2,
+            (true, true) => 3,
+        };
+        editor.paste_text(&mem::take(&mut self.text), phase);
+        self.started = !last;
+    }
+}
+
 /// What `vim.paste` and `nvim_paste` keep between the pieces of a paste.
 #[derive(Default)]
 pub(super) struct PasteState {

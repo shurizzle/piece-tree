@@ -131,11 +131,10 @@ fn run(shared: &Shared, tty: &OwnedFd, wake: &OwnedFd, tx: &Sender<Vec<u8>>, que
     }
 }
 
-/// Whether input waits on `fd`: a tty that is stdin answers `poll` with no wait (`input_waiting`).
+/// Whether input waits on `fd`: a tty that is stdin answers `FIONREAD` with the bytes it has (`input_waiting`). `poll` with no wait took
+/// ~50 µs a call on a tty on macOS and the loop asks after every event: 1000 times for a paste of 1 MiB.
 pub fn readable_now(fd: impl AsFd) -> bool {
-    use rustix::event::{PollFd, PollFlags, Timespec, poll};
-    let none = Timespec { tv_sec: 0, tv_nsec: 0 };
-    poll(&mut [PollFd::new(&fd, PollFlags::IN)], Some(&none)).is_ok_and(|n| n > 0)
+    rustix::io::ioctl_fionread(fd).is_ok_and(|n| n > 0)
 }
 
 #[cfg(test)]

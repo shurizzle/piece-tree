@@ -131,6 +131,22 @@ pub struct Frame {
     pub base_seq: u64,
 }
 
+/// What `window_layout` worked out for a window: the text it shows, how wide its columns before the text and the text are.
+struct WinLayout {
+    w: usize,
+    vts: Vec<usize>,
+    text: piece_tree::Text,
+    wrap: bool,
+    nu: bool,
+    rnu: bool,
+    fdc: usize,
+    sc: usize,
+    gutter: usize,
+    num_w: usize,
+    stc: bool,
+    text_w: usize,
+}
+
 /// Rows of one window, its cursor cell and the rows of its cursor line.
 pub(super) struct Pane {
     rows: Vec<Vec<Span>>,
@@ -470,7 +486,10 @@ impl Editor {
         self.window_rows_once(w, h, active)
     }
 
-    fn window_rows_once(&mut self, w: usize, h: usize, active: bool) -> Pane {
+    /// What a window needs before its rows are made, and what a command needs whether they are made or not (`normal_redraw`): the size of
+    /// its text, the width of its columns before the text, and for the current window the top line, the cursor cell and `w_botline`.
+    /// `settle` runs only this; the rows are made by `window_rows_once` after it.
+    fn window_layout(&mut self, w: usize, h: usize, active: bool) -> WinLayout {
         let w = w.max(1);
         let before = (self.win.rows, self.win.text_w);
         self.win.rows = h.max(1);
@@ -478,7 +497,6 @@ impl Editor {
             self.comp_scroll();
         }
         let vts = self.buf.opts.vts_array.clone();
-        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts };
 
         let text = self.buf.doc.text().clone();
         let wrap = self.win.opts.wrap;
@@ -508,7 +526,12 @@ impl Editor {
             // `win_update`: a window that is not the current one shows from the top line it has (`mark_adjust` moves it).
             self.win.top = self.win.top.min(text.line_count().saturating_sub(1));
         }
+        WinLayout { w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w }
+    }
 
+    fn window_rows_once(&mut self, w: usize, h: usize, active: bool) -> Pane {
+        let WinLayout { w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w } = self.window_layout(w, h, active);
+        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts };
         let (kc, cx) = self.cursor_row();
         let ww = self.wrap_w();
         // With 'cpoptions' `n` the rows after the first start under the number column.
@@ -529,8 +552,8 @@ impl Editor {
         let text_sig = TextSig { ts: self.buf.opts.tabstop, vts: vts.to_vec(), cpo_n: self.buf.opts.cpoptions.contains('n') };
         // The text of a row is drawn again only with `'list'` off (its end depends on the row being the last one).
         let old_drawn = self.win.drawn.take();
-        let old = old_drawn.as_ref().filter(|d| d.text_sig == text_sig && !self.win.opts.list).and_then(|d| d.index(geometry, self.buf.id, &text, &self.buf.redraw_log).map(|ix| (d, ix)));
         let index_for_scroll = old_drawn.as_ref().and_then(|d| d.index(geometry, self.buf.id, &text, &self.buf.redraw_log));
+        let old = old_drawn.as_ref().zip(index_for_scroll.as_ref()).filter(|(d, _)| d.text_sig == text_sig && !self.win.opts.list);
         let mut cursor = (0, 0);
         let mut cursor_rows = 0..0;
         let mut n = self.win.top;
@@ -744,7 +767,7 @@ impl Editor {
 
         // What scrolled since the window was drawn: the rows that show what they showed, moved.
         debug_assert_eq!((keys.len(), text_rows.len(), gutter_spans.len()), (rows.len(), rows.len(), rows.len()));
-        let scroll = index_for_scroll.and_then(|ix| Drawn::scroll_from(&ix, &keys));
+        let scroll = index_for_scroll.as_ref().and_then(|ix| Drawn::scroll_from(ix, &keys));
         self.win.drawn = Some(Drawn { buf: self.buf.id, text: text.clone(), log_pos: self.buf.redraw_log.pos(), geometry, text_sig, keys, text_rows });
         Pane { rows, cursor, cursor_rows, gutter, scroll, gutter_spans }
     }
@@ -784,6 +807,46 @@ impl Editor {
     }
 
     /// Lays out a `w`×`h` screen: the windows, then the status or command row.
+    /// The size of the screen and of the windows on it for a frame of `w` by `h`.
+    fn lay_out_screen(&mut self, w: usize, h: usize) -> (usize, Rect, Vec<(usize, Rect)>) {
+        let w = w.max(1);
+        self.set_term_rows(h);
+        let area = Rect { x: 0, y: 0, w, h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
+        self.screen_changed(area);
+        self.cols = w;
+        self.screen_drawn = true;
+        let rects = self.win_rects();
+        (w, area, rects)
+    }
+
+    /// What a frame leaves for the next command, without making the rows: the size of the current window and its top line, cursor cell
+    /// and `w_botline` (`normal_redraw` does this after every command, drawn or not). A loop that has input waiting calls this instead
+    /// of `frame` and `draw`; the rows are made by the next frame, which the windows do not need to have had in between.
+    pub fn settle(&mut self, w: usize, h: usize) {
+        let (_, _, rects) = self.lay_out_screen(w, h);
+        if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
+            self.window_layout(r.w, r.h.saturating_sub(1).max(1), true);
+        }
+    }
+
+    /// Whether `settle` is enough after a command: what a frame decides on its own (a message of several rows and its prompt, the bell,
+    /// the clipboard, a pop-up, the command line, the width a `'statuscolumn'` takes) is not there to decide.
+    pub fn can_settle(&self, w: usize) -> bool {
+        matches!(self.mode, Mode::Normal | Mode::Insert | Mode::Visual(_))
+            && self.popup.is_none()
+            && self.keep_msg.is_none()
+            && self.bell.is_none()
+            && self.regs.clipboard.is_none()
+            && self.host_request.is_none()
+            && !self.showing_match
+            && self.msgs.pager.is_none()
+            && !self.msgs.hit_enter
+            && !self.msgs.text().contains('\n')
+            && self.msgs.text().len() < w
+            && self.win.opts.fold.statuscolumn.is_empty()
+            && self.screen_drawn
+    }
+
     pub fn frame(&mut self, w: usize, h: usize) -> Frame {
         let base_seq = self.frame_seq;
         self.frame_seq += 1;
@@ -792,13 +855,7 @@ impl Editor {
         self.keep_msg = None;
         // Set again by `syntax_lines` if a window still waits for a parse: a frame that does not ask for it needs no more.
         self.parse_pending = false;
-        let w = w.max(1);
-        self.set_term_rows(h);
-        let area = Rect { x: 0, y: 0, w, h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
-        self.screen_changed(area);
-        self.cols = w;
-        self.screen_drawn = true;
-        let rects = self.win_rects();
+        let (w, area, rects) = self.lay_out_screen(w, h);
         let single = rects.len() == 1;
         // `laststatus`: a status row per window, never, only with several windows, or always.
         let has_status = true;

@@ -157,6 +157,11 @@ impl Input {
         self.since
     }
 
+    /// Whether a bracketed paste has begun and its end has not come: more bytes follow, whatever the tty has now.
+    pub fn pasting(&self) -> bool {
+        self.paste != 0
+    }
+
     /// Whether events are made and not yet taken.
     pub fn has_events(&self) -> bool {
         !self.out.is_empty()

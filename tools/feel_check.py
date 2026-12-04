@@ -4,6 +4,14 @@ one to compare the others with). Min of `RUNS` runs (default 5).
 
     cargo build --release -p rim && python3 -I tools/feel_check.py target/release/rim [other/rim ...]
 
+A binary may be given as `label=command with arguments` (`-n` for Neovim: a killed run leaves a swap file that blocks the next one), to compare rim with Neovim on the same cases (both read `big.txt` in the same
+pty, the same size and `TERM`):
+
+    python3 -I tools/feel_check.py rim=target/release/rim "nvim=nvim --clean -n"
+
+The typing and paste cases end at the frame that shows their last character (`Q`, `QQQQ`), not at a marker command after an `ESC`: that
+needs a pause of 150 ms (a lone `ESC` must not be read as `Alt` with the next key) which would be in every number.
+
 The cases: a key held (`j` x 4000) and text typed (`i` + 3000 chars) in a file of 200 000 lines, a paste of 1 MiB in one write and in
 4 KiB writes, and a `:%s` over the file with the window resized meanwhile.
 """
@@ -12,6 +20,8 @@ import os
 import pty
 import re
 import select
+import shlex
+import shutil
 import signal
 import struct
 import sys
@@ -36,7 +46,8 @@ class Rim:
             os.environ["XDG_CONFIG_HOME"] = "/nonexistent"
             os.environ["HOME"] = home
             os.environ["TERM"] = "xterm-256color"
-            os.execv(exe, [exe, path])
+            argv = exe if isinstance(exe, list) else [exe]
+            os.execv(argv[0], argv + [path])
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
         # Never block on a write: rim may be blocked on writing its frames, and then nobody reads them.
         os.set_blocking(self.fd, False)
@@ -121,11 +132,11 @@ def key_flood(r):
 
 
 def type_flood(r):
-    r.send(b"i" + b"x" * 3000)
-    leave_insert(r)
+    # The last key is a `Q`, which nothing else on the screen has: the time ends at the frame that draws it, with no pause after it.
+    r.send(b"i" + b"x" * 2999 + b"Q")
 
 
-paste = b"\x1b[200~" + b"".join(f"pasted line {i}\n".encode() for i in range(70_000))[: 1 << 20] + b"\x1b[201~"
+paste = b"\x1b[200~" + b"".join(f"pasted line {i}\n".encode() for i in range(70_000))[: 1 << 20] + b"QQQQ\x1b[201~"
 
 
 def leave_insert(r):
@@ -135,13 +146,12 @@ def leave_insert(r):
     r.send(DONE)
 
 
-def paste_one(r):
+def enter_insert(r):
     r.send(b"i")
-    r.pump(0.2)
-    r.mark()
-    t0 = time.time()
+
+
+def paste_one(r):
     r.send(paste)
-    leave_insert(r)
 
 
 def resize_during(r):
@@ -153,19 +163,46 @@ def resize_during(r):
     r.send(b':echo "DO"."NE"\r')
 
 
+def scroll_flood(r):
+    r.send(b"\x05" * 2000 + DONE)
+
+
+def search_end(r):
+    r.send(b"/line 199999\r" + DONE)
+
+
+def jump_around(r):
+    r.send(b"Ggg" * 50 + DONE)
+
+
 CASES = [
     ("hold j x4000", None, key_flood, rb"DONE"),
-    ("type 3000 chars", None, type_flood, rb"DONE"),
-    ("paste 1 MiB", None, paste_one, rb"DONE"),
+    ("scroll ^E x2000", None, scroll_flood, rb"DONE"),
+    ("/line 199999", None, search_end, rb"DONE"),
+    ("G gg x50", None, jump_around, rb"DONE"),
+    ("type 3000 chars", None, type_flood, rb"Q"),
+    ("paste 1 MiB", enter_insert, paste_one, rb"QQQQ"),
     ("%s + resize", None, resize_during, rb"DONE"),
 ]
 
 
-def main(exes):
-    print(f"{'case':<20}" + "".join(f"{os.path.basename(os.path.dirname(os.path.dirname(e))):>18}" for e in exes))
+def parse(arg):
+    """`(label, argv)` of an argument: a path, or `label=command with arguments` (the command is looked up in `PATH`)."""
+    if "=" in arg and not os.path.exists(arg):
+        label, cmd = arg.split("=", 1)
+        argv = shlex.split(cmd)
+        argv[0] = shutil.which(argv[0]) or os.path.abspath(argv[0])
+        return label, argv
+    exe = os.path.abspath(arg)
+    return os.path.basename(os.path.dirname(os.path.dirname(exe))), [exe]
+
+
+def main(args):
+    exes = [parse(a) for a in args]
+    print(f"{'case':<20}" + "".join(f"{label:>18}" for label, _ in exes))
     for name, setup, run, pat in CASES:
         row = []
-        for exe in exes:
+        for _, exe in exes:
             ts = [timed(exe, setup or (lambda r: None), run, pat) for _ in range(RUNS)]
             ts = [t for t in ts if t is not None]
             row.append(f"{min(ts) * 1000:.0f} ms" if ts else "never")
@@ -173,4 +210,4 @@ def main(exes):
 
 
 if __name__ == "__main__":
-    main([os.path.abspath(a) for a in sys.argv[1:]] or ["target/release/rim"])
+    main(sys.argv[1:] or ["target/release/rim"])
