@@ -46,13 +46,14 @@ Where the redraw/render rewrite is, how to measure it, and what is left. The num
 Nothing here is blocking; the rendering engine is at the point where more work gives little. The one gap of `'guicursor'` (`t`, no terminal buffers) is in `docs/reference/limitations.md`.
 
 
-**Costs seen and left** (measured 2026-12-03, `benchmarks.md` "Copied columns are not compared"): `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs: it puts the next window where it is, so it stays), `fill` in `draw` (3 µs for `rnu`, ~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). The `HashMap` of `Drawn::index` (SipHash, one entry per row) is the next thing in the profile of `j`/`k`. A gutter that scrolls apart from the text with `'relativenumber'` was asked for once; Neovim writes the digits that changed instead, and rim copies the text cells of such rows (`Same::Text`).
+**Costs seen and left** (measured 2026-12-03, `benchmarks.md` "Copied columns are not compared"): `window_rows` outside the rows ~10 µs (`update_topline`, the scroll state), the status line of the current window ~10 µs (made again when the cursor moves, as in Neovim), the padding of the rows of a window beside another (4-5 µs: it puts the next window where it is, so it stays), `fill` in `draw` (3 µs for `rnu`, ~17 µs when rows are not skipped: ~5 000 cells), `cursor_goto` sends `CR` and then `cup` to column 0 on the same row (copied from Neovim). The `HashMap` of `Drawn::index` is the next thing in the profile of `j`/`k`, but a sorted vector in its place gained nothing (rejected, 2026-12-04, benchmarks.md). A gutter that scrolls apart from the text with `'relativenumber'` was asked for once; Neovim writes the digits that changed instead, and rim copies the text cells of such rows (`Same::Text`).
 
 ## Not worth it (measured or checked)
 
 - Keeping line colors across edits (`captured` is ~12% of an edit frame, all in `ts_query_cursor_next_capture`): a wrong color is a visible bug for at most ~220 µs; rejected, see benchmarks.md "Locals queried only up to the window".
 - Grapheme splitting (`graphemes.rs`: SIMD-friendly runs, ASCII/CJK fast paths, lazy `Rows`): not in any profile.
 - A cache of whole rows of Neovim's kind (`UPD_*`, `w_lines`, a `ScreenGrid` per window): the rows are 12 µs of a 36 µs frame, so it saves at most the gutter and the layout (~10 µs) for the price of tracking every input of a row; the text of the row and the skipped rows took the part that pays.
+- `Drawn::index` as a sorted vector instead of the `HashMap` (0.7 µs at most, inside the noise).
 - `HashMap` for `Tui::attr_id` (SipHash on tens of entries is slower than the search; an ultimo-usato memo is what stayed).
 - foldhash over `Text::slice` for the chunk hash (copies a node across pieces: 2 ms a frame once the text is fragmented).
 - Padding the resolved range of the locals more than 2x: no difference.
