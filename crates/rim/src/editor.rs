@@ -1354,7 +1354,9 @@ impl Editor {
             // `changed_common`: the windows keep what an edit does not touch.
             let first = self.buf.doc.last_edits()[0];
             let lnum = before.offset_to_line(first.start);
-            let col = graphemes::col_of(&before.line(lnum), first.start - before.line_to_offset(lnum));
+            // The column of the edit: only the start of its line is read (a line of megabytes is not copied and scanned for each key typed in it);
+            // one more char past the edit shows where the cluster before it ends.
+            let col = render::edit_col(&before, lnum, first.start);
             let xtra = self.buf.doc.text().line_count() as isize - before.line_count() as isize;
             let after = self.buf.doc.text().clone();
             // The first line below the lines the edit changed (`lnume` of `changed_lines`): a range that ends at the start of a line does not
@@ -1365,7 +1367,7 @@ impl Editor {
             // Lines removed from the middle of a line (join, charwise delete) and not as whole lines.
             let joined = first.start != before.line_to_offset(lnum) || first.start + first.old_len != (if lnume < before.line_count() { before.line_to_offset(lnume) } else { before.len() });
             // `del_bytes` with `fixpos`: the cursor is already left of the deleted text when the change is reported.
-            let at_end = first.new_len == 0 && xtra == 0 && first.start + first.old_len == before.line_to_offset(lnum) + before.line(lnum).len();
+            let at_end = first.new_len == 0 && xtra == 0 && first.start + first.old_len == before.line_end(lnum);
             let bump = self.del_fixpos && at_end && self.win.col > 0 && self.win.line == lnum;
             self.win.col -= usize::from(bump);
             self.changed_common(lnum, lnume, col, xtra, joined, &after);
@@ -1387,7 +1389,7 @@ impl Editor {
             // Lines taken away (`deleted_lines_mark`): the text edit is `\nX` from the end of a line, Neovim's call is for the lines X on
             // their own, one row below, and `foldUpdate` gets the line after them.
             let removed = before.slice(first.start..first.start + first.old_len);
-            let at_line_end = |off: usize| off >= before.len() || { let r = before.offset_to_line(off); off == before.line_to_offset(r) + before.line(r).len() };
+            let at_line_end = |off: usize| off >= before.len() || { let r = before.offset_to_line(off); off == before.line_end(r) };
             let range = if let Some(row) = line_add.filter(|_| first.old_len == 0 && n > 0 && !matches!(self.mode, Mode::Insert)) {
                 Some((row as i64 + 1, row as i64 + n))
             } else if let Some((row, _)) = line_del.filter(|_| first.new_len == 0 && first.old_len > 0 && !matches!(self.mode, Mode::Insert)) {
@@ -1396,7 +1398,7 @@ impl Editor {
                 Some((lnum as i64 + 2, lnum as i64 + 1))
             } else if first.old_len > 0 || n == 0 || matches!(self.mode, Mode::Insert) {
                 None
-            } else if ins.starts_with('\n') && first.start == line_start + before.line(lnum).len() {
+            } else if ins.starts_with('\n') && first.start == before.line_end(lnum) {
                 Some((lnum as i64 + 2, lnum as i64 + 1 + n))
             } else if ins.ends_with('\n') && first.start == line_start {
                 Some((lnum as i64 + 1, lnum as i64 + n))

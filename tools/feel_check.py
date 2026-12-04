@@ -12,6 +12,8 @@ pty, the same size and `TERM`):
 The typing and paste cases end at the frame that shows their last character (`Q`, `QQQQ`), not at a marker command after an `ESC`: that
 needs a pause of 150 ms (a lone `ESC` must not be read as `Alt` with the next key) which would be in every number.
 
+`ONLY=long` runs only the cases of long lines with `:set wrap` (3 lines of 2 MB, 200 of 50 KB), `LONG=0` leaves them out.
+
 The cases: a key held (`j` x 4000) and text typed (`i` + 3000 chars) in a file of 200 000 lines, a paste of 1 MiB in one write and in
 4 KiB writes, and a `:%s` over the file with the window resized meanwhile.
 """
@@ -37,6 +39,18 @@ big = os.path.join(home, "big.txt")
 with open(big, "w") as f:
     for i in range(LINES):
         f.write(f"line {i} of the file with some text to read and to scroll through\n")
+
+
+# Files of long lines, for the cases with `:set wrap`: a few lines of 2 MB, and many of 50 KB (the text has spaces and no `Q`).
+_para = ("lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor " * 64)[:4096]
+huge = os.path.join(home, "huge.txt")
+with open(huge, "w") as f:
+    for i in range(3):
+        f.write((_para * 512)[: 2 << 20] + "\n")
+wide = os.path.join(home, "wide.txt")
+with open(wide, "w") as f:
+    for i in range(200):
+        f.write((_para * 13)[: 50_000] + "\n")
 
 
 class Rim:
@@ -107,9 +121,9 @@ class Rim:
         os.waitpid(self.pid, 0)
 
 
-def timed(exe, setup, run, end_pattern, limit=25):
+def timed(exe, setup, run, end_pattern, limit=25, path=None):
     """Seconds from the start of `run` (after `setup`) to the frame that matches `end_pattern`; None when it never does."""
-    r = Rim(exe, big)
+    r = Rim(exe, path or big)
     try:
         setup(r)
         r.pump(0.3)
@@ -175,6 +189,58 @@ def jump_around(r):
     r.send(b"Ggg" * 50 + DONE)
 
 
+def wrap_setup(keys=b""):
+    """`:set wrap` (the default, said anyway), then `keys`."""
+    return lambda r: r.send(b":set wrap\r" + keys)
+
+
+def type_at_start(r):
+    r.send(b"i" + b"x" * 299 + b"Q")
+
+
+def x_at_line_start(r):
+    r.send(b"0xj" * 100 + DONE)
+
+
+def j_through(r):
+    r.send(b"j" * 150 + DONE)
+
+
+def scroll_through(r):
+    r.send(b"\x05" * 300 + DONE)
+
+
+def one_by_one(keys, end=b"Q"):
+    """`keys` one at a time, each after the screen answered the one before (what typing is): Neovim draws between them, where it does not
+    for a flood that is already in the queue."""
+
+    def run(r):
+        for k in keys:
+            r.mark()
+            r.send(k)
+            r.wait(rb"[\x00-\xff]", 10)
+        r.mark()
+        r.send(end)
+
+    return run
+
+
+def end_and_back(r):
+    r.send(b"$0" * 40 + DONE)
+
+
+# (name, setup, run, end of the case, file): long lines with `wrap`, where a line is laid out again from its start after a change and a
+# screen row is a part of a line. `LONG=0` leaves them out.
+LONG_CASES = [
+    ("wrap 2MB line: type 300 at start", wrap_setup(b"gg0"), type_at_start, rb"Q", huge),
+    ("wrap 2MB line: type 40, one at a time", wrap_setup(b"gg0i"), one_by_one([b"x"] * 40), rb"Q", huge),
+    ("wrap 2MB line: x at start, 40 one by one", wrap_setup(b"gg0"), one_by_one([b"x"] * 40, DONE), rb"DONE", huge),
+    ("wrap 2MB line: $ 0 x40", wrap_setup(b"gg"), end_and_back, rb"DONE", huge),
+    ("wrap 50KB x200: x at start x100", wrap_setup(b"gg"), x_at_line_start, rb"DONE", wide),
+    ("wrap 50KB x200: j x150", wrap_setup(b"gg"), j_through, rb"DONE", wide),
+    ("wrap 50KB x200: ^E x300", wrap_setup(b"gg"), scroll_through, rb"DONE", wide),
+]
+
 CASES = [
     ("hold j x4000", None, key_flood, rb"DONE"),
     ("scroll ^E x2000", None, scroll_flood, rb"DONE"),
@@ -199,14 +265,19 @@ def parse(arg):
 
 def main(args):
     exes = [parse(a) for a in args]
-    print(f"{'case':<20}" + "".join(f"{label:>18}" for label, _ in exes))
-    for name, setup, run, pat in CASES:
+    print(f"{'case':<34}" + "".join(f"{label:>18}" for label, _ in exes))
+    cases = [(n, s, r, p, None) for n, s, r, p in CASES]
+    if os.environ.get("LONG", "1") != "0":
+        cases += LONG_CASES
+    if os.environ.get("ONLY") == "long":
+        cases = LONG_CASES
+    for name, setup, run, pat, path in cases:
         row = []
         for _, exe in exes:
-            ts = [timed(exe, setup or (lambda r: None), run, pat) for _ in range(RUNS)]
+            ts = [timed(exe, setup or (lambda r: None), run, pat, limit=90 if path else 25, path=path) for _ in range(RUNS)]
             ts = [t for t in ts if t is not None]
             row.append(f"{min(ts) * 1000:.0f} ms" if ts else "never")
-        print(f"{name:<20}" + "".join(f"{c:>18}" for c in row), flush=True)
+        print(f"{name:<34}" + "".join(f"{c:>18}" for c in row), flush=True)
 
 
 if __name__ == "__main__":

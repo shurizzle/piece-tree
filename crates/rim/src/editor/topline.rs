@@ -1709,9 +1709,12 @@ impl Editor {
         let last = lnume as isize + xtra - 1;
         // The width of a line does not depend on the window but on the buffer's tabs, so the current window's measure serves all.
         let len_of = |e: &Self, top: usize| if top < e.line_count() { e.linetabsize(top) as isize } else { 0 };
-        let tops: Vec<usize> = self.windows.iter().filter(|w| w.buf == id).map(|w| w.top).collect();
-        let lens: Vec<isize> = tops.iter().map(|&t| len_of(self, t)).collect();
-        let cur_len = len_of(self, self.win.top);
+        // The length is read only where `reset` needs it (a top line that is cut by `w_skipcol` and was edited): measuring a line takes the
+        // whole of it, and typing in a line of megabytes must not do that at every key.
+        let needs_len = |top: usize, sub: isize| sub > 0 && top >= lnum && top < lnume && last >= top as isize;
+        let tops: Vec<(usize, isize)> = self.windows.iter().filter(|w| w.buf == id).map(|w| (w.top, w.top_sub)).collect();
+        let lens: Vec<isize> = tops.iter().map(|&(t, sub)| if needs_len(t, sub) { len_of(self, t) } else { 0 }).collect();
+        let cur_len = if needs_len(self.win.top, self.win.top_sub) { len_of(self, self.win.top) } else { 0 };
         let reset = |top: usize, len: isize, sub: isize, skip: isize| {
             sub > 0 && (last < top as isize || (top >= lnum && top < lnume && len <= skip))
         };

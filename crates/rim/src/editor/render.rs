@@ -421,9 +421,29 @@ impl Editor {
         self.vcols_at((self.win.line, self.win.col))
     }
 
+    /// The start of line `l` that holds cluster `col` and a few clusters more (the whole line when it is short): what `cell_range` and `byte_of`
+    /// need, without copying and scanning a line of megabytes at each key of an insert near its start.
+    // shortcut: the first guess is 4 bytes a cluster, a prefix with too few clusters is doubled until it has them
+    pub(super) fn line_head(&self, l: usize, col: usize) -> std::borrow::Cow<'_, str> {
+        let text = self.buf.doc.text();
+        let (start, end) = (text.line_to_offset(l), text.line_end(l));
+        let mut want = (col + 8) * 4 + 256;
+        loop {
+            if end - start <= want {
+                return text.line(l);
+            }
+            let head = text.slice(start..text.floor_char_boundary(start + want));
+            // The last cluster of the prefix may be cut: the ones before it are as in the whole line.
+            if graphemes::count(&head) >= col + 4 {
+                return head;
+            }
+            want *= 2;
+        }
+    }
+
     /// `cursor_vcols` for the cursor at `(line, col)`.
     pub(super) fn vcols_at(&self, (l, col): (usize, usize)) -> (usize, usize, usize) {
-        let line = self.buf.doc.text().line(l);
+        let line = self.line_head(l, col);
         let (a, e) = graphemes::cell_range(&line, col, self.buf.opts.tabs(), self.wrap_w());
         let on_tab = line[graphemes::byte_of(&line, col)..].starts_with('\t');
         let late = match self.mode {
@@ -1371,6 +1391,14 @@ impl Editor {
         self.shown.set_margins(margins);
         self.shown.set_sync(sync);
     }
+}
+
+/// The column (cluster index) of byte offset `start` in line `lnum` of `text`, as `col_of` of the whole line gives it, reading only the start
+/// of the line: a line of megabytes is not copied and scanned for each key typed in it. A few chars past `start` are read, because a cluster
+/// that ends at `start` goes on when the next char combines with it.
+pub(super) fn edit_col(text: &piece_tree::Text, lnum: usize, start: usize) -> usize {
+    let (ls, le) = (text.line_to_offset(lnum), text.line_end(lnum));
+    graphemes::col_of(&text.slice(ls..text.floor_char_boundary((start + 16).min(le))), start - ls)
 }
 
 /// `win_col_off` for the number column: `number_width` (the digits of the last line, or of the window height for `'relativenumber'`

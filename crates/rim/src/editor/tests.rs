@@ -7605,6 +7605,68 @@ fn a_big_paste_is_repeated_and_recorded_as_a_small_one_is() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn the_cursor_cells_of_a_long_line_are_those_of_its_whole_text() {
+    // `vcols_at` reads only the start of the line (`line_head`): for any column of a line with tabs, wide chars, combining marks and
+    // emoji it must give what the whole line gives, and the head must be the whole line when it is short.
+    let unit = "ab\tc日本e\u{301}x🙂y z\u{200d}👩\u{200d}👩 \u{7f}\u{1}q";
+    for repeat in [1usize, 3, 40, 400] {
+        let line = unit.repeat(repeat);
+        let mut e = ed(&format!("{line}\nnext\n"));
+        feed(&mut e, ":set wrap\n");
+        e.frame(80, 24);
+        let total = graphemes::count(&line);
+        let tabs = e.buf.opts.tabs();
+        for col in (0..total + 3).step_by(1 + total / 150) {
+            let whole = {
+                let (a, en) = graphemes::cell_range(&line, col, tabs, e.wrap_w());
+                let on_tab = line[graphemes::byte_of(&line, col)..].starts_with('\t');
+                (a, en, on_tab)
+            };
+            let got = e.vcols_at((0, col));
+            assert_eq!((got.0, got.1), (whole.0, whole.1), "repeat {repeat} col {col}");
+            let head = e.line_head(0, col);
+            assert!(line.starts_with(&*head), "the head is a prefix: repeat {repeat} col {col}");
+            if line.len() <= (col + 8) * 4 + 256 {
+                assert_eq!(&*head, line.as_str(), "a short line is whole: repeat {repeat} col {col}");
+            }
+        }
+    }
+    // A line of very long clusters (a base and 30 combining marks): the head is doubled until it has the clusters the column needs.
+    let zalgo = format!("a{}", "\u{301}".repeat(30)).repeat(300);
+    let mut e = ed(&format!("{zalgo}\n"));
+    feed(&mut e, ":set wrap\n");
+    e.frame(80, 24);
+    for col in [0usize, 1, 5, 50, 150, 299, 300, 301] {
+        let whole = graphemes::cell_range(&zalgo, col, e.buf.opts.tabs(), e.wrap_w());
+        let got = e.vcols_at((0, col));
+        assert_eq!((got.0, got.1), whole, "zalgo col {col}");
+    }
+    // The column of an edit is the whole line's, also where the next char combines with the cluster before the edit.
+    for line in ["abc\u{301}def", "x日\u{301}\u{200d}👩y", &zalgo, &"é".repeat(5000)] {
+        let t = Text::from(format!("{line}\nz\n"));
+        for start in (0..=line.len()).filter(|&b| line.is_char_boundary(b)).step_by(1 + line.len() / 40) {
+            assert_eq!(edit_col(&t, 0, start), graphemes::col_of(line, start), "{line:.20?} at {start}");
+        }
+    }
+    // Editing near the start of a long line: the column the edit reports is the one the whole line gives.
+    let long = "lorem ipsum é日 ".repeat(4000);
+    let mut e = ed(&format!("{long}\n"));
+    feed(&mut e, ":set wrap\n");
+    e.frame(80, 24);
+    for keys in ["i", "3l", "5l", "$", "0"] {
+        feed(&mut e, keys);
+        feed(&mut e, "Z");
+        feed(&mut e, "\x1b");
+        e.frame(80, 24);
+        let (l, c) = (e.win.line, e.win.col);
+        assert_eq!(l, 0);
+        let (a, _) = graphemes::cell_range(&e.buf.doc.text().line(0), c, e.buf.opts.tabs(), e.wrap_w());
+        assert_eq!(e.vcols_at((0, c)).0, a, "after {keys:?}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn a_frame_is_needed_where_it_decides_what_the_screen_shows() {
     // `settle` does not do what a frame decides by itself: the command line, a message of several rows and its prompt, the bell, text for
     // the clipboard, the width a 'statuscolumn' takes. `can_settle` says no for each, and yes for plain editing.

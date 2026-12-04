@@ -72,6 +72,25 @@ Kept: all four are inside the noise (+-8%). **Found and fixed on the way:** the 
 - Not measured: a held key at 30 Hz (nothing waits, so a frame each, as before), and the time to the first frame of a flood (at most one frame later than before). Not compared: start-up (rim waits up to 1 s for the answer to its OSC 11 query, which this pty never gives), memory, and the editing of a file with long lines.
 - **Found on the way:** `nvim` has to run with `-n` (a killed run leaves a swap file and the next one waits for an answer to `E325`).
 
+## `rim` against Neovim on long lines with `wrap` (2026-12-04)
+
+`ONLY=long python3 -I tools/feel_check.py rim=target/release/rim "nvim=nvim --clean -n"`: `:set wrap`, two files in the same pty as above (40 x 120): `huge.txt`, 3 lines of 2 MB (6 MB), and `wide.txt`, 200 lines of 50 KB (10 MB); min of 5 runs, release, M1 Pro, Neovim 0.12.7. "One at a time" sends a key, waits for the screen to answer it and sends the next (what typing is); the other cases send all the keys in one write.
+
+| Case | rim before | rim after | Neovim |
+|---|---|---|---|
+| type 300 chars at the start of a 2 MB line (one write) | 2323 ms | 56 ms | 39 ms |
+| type 40 chars at the start of a 2 MB line, **one at a time** | | 16 ms | 142 ms |
+| `x` at the start of a 2 MB line, 40 times, **one at a time** | | 12 ms | 510 ms |
+| `$` `0` x 40 on a 2 MB line | 60 ms | 26 ms | 1236 ms |
+| `x` at the start of a 50 KB line + `j`, 100 times (200 lines) | 24 ms | 4 ms | 250 ms |
+| `j` x 150 through 50 KB lines | 6 ms | 4 ms | 125 ms |
+| `Ctrl-E` x 300 through 50 KB lines | 10 ms | 6 ms | 119 ms |
+
+- **Where Neovim is slow, and where it is not.** A flood of typed keys is not slow in Neovim: it does not draw while keys wait, so 300 keys at the start of the line are one redraw (39 ms, 1 KB written); the first version of this case, which looked like a rim win, measured nothing. What is slow is each key drawn on its own: **3.5 ms a key to type, 13 ms a key for `x`**, and moving along the line (`$`, `0`: 31 ms a key). rim does those in 0.4, 0.3 and 0.7 ms, 9 to 40 times faster.
+- **Before this change rim was 60 times slower than Neovim in the flood** (2323 against 39 ms: 7.7 ms a key). A `sample` and an in-process loop (`Editor::key` 343 µs, `settle` 150 µs a key) found four scans of the whole line at every key, none needed: `changed_common` measured the length of the top line (`linetabsize`) whatever `top_sub` was, though `reset` uses it only when the top line is cut (`needs_len`); `Editor::edit` copied the line to find the column of the edit (`col_of` over 2 MB) and again for each `before.line(l).len()` (`line_end` is O(log n)); `vcols_at` copied it for the cursor cell and `spans` found the end of its ASCII run. Now the start of the line is read (`render::edit_col`, `Editor::line_head`: the clusters that hold the column and four more, doubled when a cluster is long). `Editor::key` 343 → 10 µs; one flood 2323 → 56 ms.
+- **What is left over Neovim in the flood (56 against 39 ms)**: `settle` still costs ~175 µs a key, a copy of the line in `Layout::sync` / `Text::line` (a line that spans pieces is copied whole: limitations.md, "Long lines are read with `slice`"). Neovim does none of it while keys wait.
+- Tests: `the_cursor_cells_of_a_long_line_are_those_of_its_whole_text` (`vcols_at` and `line_head` against the whole line for tabs, wide chars, combining marks, emoji, lines of clusters of 61 bytes; `edit_col` against `col_of`), checked by hand to fail with a head without its margin and an edit column without the char after it.
+
 ## Regex search (`search.rs`)
 
 Load average ~2, minimum of 7 runs. "regex+copy" is `regex::Regex` on `Text::to_string()`, copy included: what a caller would do without the cursor.
