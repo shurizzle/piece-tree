@@ -1,6 +1,6 @@
 //! The command line (`:`, `/`, `?`): editing at a cursor, history, completion, `Ctrl+R`.
 
-use std::mem;
+use std::{mem, time::Instant};
 
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -536,8 +536,10 @@ impl Editor {
             }
             _ => None,
         };
+        // `may_do_incsearch_highlighting` searches for at most 500 ms (`sa_tm`): past it, nothing found.
+        let deadline = Instant::now() + self.incsearch_limit;
         if let Some(s) = self.inc_search.clone()
-            && let Some((m, _)) = self.find_match(&s.re, !self.search_back, self.offset())
+            && let Ok(Some((m, _))) = self.find_match_until(&s.re, !self.search_back, self.offset(), Some(deadline))
         {
             (self.win.line, self.win.col) = self.pos_of(m.start);
         }

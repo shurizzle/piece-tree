@@ -733,6 +733,8 @@ pub struct Editor {
     input_waiting: bool,
     /// The incsearch preview of the typed pattern was left for the key that comes last (`incsearch_postponed`).
     incsearch_postponed: bool,
+    /// How long the incsearch preview searches before it shows nothing: Neovim's 500 ms (`sa_tm`); tests shorten it.
+    incsearch_limit: std::time::Duration,
     /// A frame gave up its parse for lack of time (`syntax_lines`): the loop draws again at once, which resumes it.
     parse_pending: bool,
     /// What a frame may spend on an incremental parse (`syntax::PARSE_BUDGET`; tests set it).
@@ -959,6 +961,7 @@ impl Editor {
             defer_parse: false,
             input_waiting: false,
             incsearch_postponed: false,
+            incsearch_limit: std::time::Duration::from_millis(500),
             parse_pending: false,
             // The tests run in a debug build where a parse can take longer than a frame: a budget would make their frames depend on the clock.
             parse_budget: if cfg!(test) { None } else { Some(syntax::PARSE_BUDGET) },

@@ -37,7 +37,7 @@ Immutable. Edits return a new `Text`; `self` is unchanged. `Send + Sync`; `Clone
 | `memory_bytes()` | approximate heap bytes kept alive: chunks at capacity plus tree nodes | — | O(pieces); versions share both, so a sum over versions overcounts |
 | `compact(max)` | `Text` | — | runs of consecutive pieces copied into new owned chunks of at most `max` bytes (longer pieces stay shared, balanced rebuild); same content, `self` and other versions untouched; returns `self` (same version) when no run has two pieces; O(pieces + bytes copied) |
 | `Display` / `to_string()` | full text | — | |
-| `find_iter`, `find_from`, `find_iter_in`, `rfind_before`, `replacement_at`, `replace_all`, `replace_matching`, `cursor`, `cursor_at` | — | `out of bounds` (`find_from`/`rfind_before`/`replacement_at`/`cursor_at`), `invalid range` (`find_iter_in`) | regex search; see [search.md](search.md) |
+| `find_iter`, `find_from`, `find_from_until`, `find_iter_in`, `rfind_before`, `rfind_before_until`, `replacement_at`, `replace_all`, `replace_matching`, `cursor`, `cursor_at` | — | `out of bounds` (`find_from`/`find_from_until`/`rfind_before`/`rfind_before_until`/`replacement_at`/`cursor_at`), `invalid range` (`find_iter_in`) | regex search; the `_until` ones take a deadline and give `Err(TimedOut)` past it; see [search.md](search.md) |
 
 ## `Document`
 

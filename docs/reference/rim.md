@@ -419,7 +419,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `ignorecase` | `ic` | off | searches ignore case |
 | `smartcase` | `scs` | off | with `ignorecase`, a pattern holding an uppercase letter keeps case |
 | `hlsearch` | `hls` | on | highlight the last search's matches |
-| `incsearch` | `is` | on | preview and highlight the pattern being typed; while a key waits (`Editor::char_avail`: the loop, `set_input_waiting`, or the typeahead) the search is left for the last one, as `may_do_incsearch_highlighting` does, and a frame makes it when none waits |
+| `incsearch` | `is` | on | preview and highlight the pattern being typed; while a key waits (`Editor::char_avail`: the loop, `set_input_waiting`, or the typeahead) the search is left for the last one, as `may_do_incsearch_highlighting` does, and a frame makes it when none waits; the preview searches for at most 500 ms (`sa_tm`, `Editor::incsearch_limit`, `Text::find_from_until`): past it the cursor stays where `/` began, and Enter searches without a limit |
 | `numberwidth` | `nuw` | 4 | least columns of the line number (a window option): the digits of the last line count (of the window height for `relativenumber` alone), one less than this at least, and a space follows |
 | `scrolloff` | `so` | 0 | lines kept above and below the cursor (at most half the screen) |
 | `sidescroll` `sidescrolloff` | `ss` `siso` | 1, 0 | `'nowrap'`: columns scrolled when the cursor leaves the window (0: the cursor goes in the middle), columns kept left and right of it (`sidescrolloff` is global-local) |

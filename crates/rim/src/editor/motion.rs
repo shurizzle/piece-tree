@@ -788,9 +788,20 @@ impl Editor {
 
     /// The match of `re` after byte `cur` (or the last before it), and whether it wrapped.
     pub(super) fn find_match(&self, re: &piece_tree::Regex, forward: bool, cur: usize) -> Option<(std::ops::Range<usize>, bool)> {
+        self.find_match_until(re, forward, cur, None).expect("no deadline")
+    }
+
+    /// [`Editor::find_match`] that gives up at `deadline` (`searchit` with `sa_tm`).
+    pub(super) fn find_match_until(
+        &self,
+        re: &piece_tree::Regex,
+        forward: bool,
+        cur: usize,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Option<(std::ops::Range<usize>, bool)>, piece_tree::TimedOut> {
         let text = self.buf.doc.text();
         if !forward {
-            return search::find_backward(text, re, cur);
+            return search::find_backward_until(text, re, cur, deadline);
         }
         // Past the char at `cur`; on a line end that is the next line's start.
         let (line, col) = self.pos_of(cur);
@@ -799,7 +810,7 @@ impl Editor {
         } else {
             (cur + 1).min(text.len())
         };
-        search::find_forward(text, re, cur, next)
+        search::find_forward_until(text, re, cur, next, deadline)
     }
 }
 

@@ -1,6 +1,6 @@
 //! Regex search over a [`Text`] without copying it, through `regex-cursor`.
 
-use std::{ops::Range, ptr};
+use std::{ops::Range, ptr, time::Instant};
 
 use regex_cursor::{Cursor, Input, engines::meta, regex_automata::util::interpolate};
 use triomphe::Arc;
@@ -160,6 +160,117 @@ impl Cursor for TextCursor<'_> {
     }
 }
 
+/// A search given a deadline ran past it before it knew its answer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TimedOut;
+
+impl std::fmt::Display for TimedOut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("search timed out")
+    }
+}
+
+impl std::error::Error for TimedOut {}
+
+/// Bytes a search reads between two looks at the clock: about 0.1-0.3 ms of a regex scan.
+const WINDOW: usize = 256 * 1024;
+
+/// A [`TextCursor`] that gives its pieces in windows of at most `window` bytes and ends the text
+/// early once `deadline` has passed, so a search stops on time even inside one huge piece (a
+/// loaded file is one). Window `k` of a piece is `bound(k)..bound(k + 1)`, cut on char boundaries.
+struct Until<'a> {
+    inner: TextCursor<'a>,
+    window: usize,
+    k: usize,
+    /// Window `k`: `bound(k)..bound(k + 1)` of the current piece.
+    lo: usize,
+    hi: usize,
+    deadline: Instant,
+    timed_out: bool,
+}
+
+impl<'a> Until<'a> {
+    fn at(text: &'a Text, off: usize, window: usize, deadline: Instant) -> Self {
+        // Four bytes hold any char, so no window is empty.
+        debug_assert!(window >= 4, "window {window} below a char");
+        let inner = TextCursor::at(text, off);
+        let (rel, len) = (off - inner.offset, inner.chunk.len());
+        let mut c = Until { inner, window, k: 0, lo: 0, hi: 0, deadline, timed_out: false };
+        let mut k = if rel == len { len.saturating_sub(1) / window } else { rel / window };
+        // `rel` is a boundary below `(k + 1) * window`, so at most the first char of the next window.
+        if rel < len && c.bound(k + 1) == rel {
+            k += 1;
+        }
+        c.set(k);
+        c
+    }
+
+    fn set(&mut self, k: usize) {
+        (self.k, self.lo, self.hi) = (k, self.bound(k), self.bound(k + 1));
+    }
+
+    /// Start of window `k` of the current piece: the char boundary at or below `k * window`.
+    fn bound(&self, k: usize) -> usize {
+        let chunk = self.inner.chunk;
+        let mut i = (k * self.window).min(chunk.len());
+        // Continuation bytes are 0b10xx_xxxx; a piece never ends inside a char.
+        while i < chunk.len() && (chunk[i] as i8) < -64 {
+            i -= 1;
+        }
+        i
+    }
+
+    fn expired(&mut self) -> bool {
+        self.timed_out = Instant::now() >= self.deadline;
+        self.timed_out
+    }
+}
+
+impl Cursor for Until<'_> {
+    fn chunk(&self) -> &[u8] {
+        &self.inner.chunk[self.lo..self.hi]
+    }
+
+    fn advance(&mut self) -> bool {
+        if self.expired() {
+            return false;
+        }
+        if self.hi < self.inner.chunk.len() {
+            self.set(self.k + 1);
+            return true;
+        }
+        let moved = self.inner.advance();
+        if moved {
+            self.set(0);
+        }
+        moved
+    }
+
+    fn backtrack(&mut self) -> bool {
+        if self.k > 0 {
+            self.set(self.k - 1);
+            return true;
+        }
+        let moved = self.inner.backtrack();
+        if moved {
+            self.set(self.inner.chunk.len().saturating_sub(1) / self.window);
+        }
+        moved
+    }
+
+    fn total_bytes(&self) -> Option<usize> {
+        self.inner.total_bytes()
+    }
+
+    fn offset(&self) -> usize {
+        self.inner.offset + self.lo
+    }
+
+    fn utf8_aware(&self) -> bool {
+        true
+    }
+}
+
 impl Text {
     /// Cursor on the first piece.
     pub fn cursor(&self) -> TextCursor<'_> {
@@ -217,6 +328,47 @@ impl Text {
             (hi, w) = (lo, w * 2);
         }
         None
+    }
+
+    /// [`Text::find_from`] that gives up once `deadline` has passed, as vim's incsearch does
+    /// (`sa_tm`). The clock is read every 256 KiB of text scanned, so it stops that much late at most;
+    /// a match found before the deadline is returned even when the deadline has passed since.
+    pub fn find_from_until(&self, re: &Regex, off: usize, deadline: Instant) -> Result<Option<Range<usize>>, TimedOut> {
+        self.find_from_in_windows(re, off, deadline, WINDOW)
+    }
+
+    /// [`Text::rfind_before`] that gives up once `deadline` has passed (see [`Text::find_from_until`]).
+    pub fn rfind_before_until(&self, re: &Regex, off: usize, deadline: Instant) -> Result<Option<Range<usize>>, TimedOut> {
+        self.rfind_with(off, |p| self.find_from_until(re, p, deadline))
+    }
+
+    fn find_from_in_windows(&self, re: &Regex, off: usize, deadline: Instant, window: usize) -> Result<Option<Range<usize>>, TimedOut> {
+        assert!(off <= self.len(), "offset {off} out of bounds");
+        let mut cursor = Until::at(self, off, window, deadline);
+        let m = re.0.find(Input::new(&mut cursor).range(off..)).map(|m| m.range());
+        // A text cut short can fake a match at its end (`$`): only a whole search answers.
+        if cursor.timed_out { Err(TimedOut) } else { Ok(m) }
+    }
+
+    /// The loop of [`Text::rfind_before`] over a forward search that can time out. A copy, not shared with
+    /// `rfind_before`, so the hot path keeps its code (and its numbers in the comparison tables).
+    fn rfind_with(&self, off: usize, mut find: impl FnMut(usize) -> Result<Option<Range<usize>>, TimedOut>) -> Result<Option<Range<usize>>, TimedOut> {
+        assert!(off <= self.len(), "offset {off} out of bounds");
+        let (mut hi, mut w) = (off, 4096);
+        while hi > 0 {
+            let lo = self.floor_char_boundary(hi.saturating_sub(w));
+            let (mut best, mut p) = (None, lo);
+            while let Some(m) = find(p)?.filter(|m| m.start < hi) {
+                // `m.start < hi <= len`, so a boundary follows it.
+                p = self.ceil_char_boundary(m.start + 1);
+                best = Some(m);
+            }
+            if best.is_some() {
+                return Ok(best);
+            }
+            (hi, w) = (lo, w * 2);
+        }
+        Ok(None)
     }
 
     /// The first match at or after `off` and its replacement `rep` expanded as in

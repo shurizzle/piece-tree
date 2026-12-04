@@ -25,7 +25,7 @@ crates/
       eol.rs               LineEnding, detection, normalization (+ tests)
       document.rs          Document: undo tree of Text versions, groups, edit log, output EOL
       document/tests.rs
-      search.rs            Regex, TextCursor, find_iter/find_from/find_iter_in/rfind_before/replacement_at/replace_all/replace_matching
+      search.rs            Regex, TextCursor, find_iter/find_from(_until)/find_iter_in/rfind_before(_until)/replacement_at/replace_all/replace_matching
       search/tests.rs
       test_util.rs         deterministic LCG and random text (cfg(test))
     benches/bench.rs       benchmarks (harness = false)

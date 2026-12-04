@@ -3723,6 +3723,22 @@ fn command_line_window_is_at_the_bottom_whatever_the_layout_and_gives_it_back() 
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn incsearch_past_its_time_limit_previews_nothing_and_enter_still_finds_the_match() {
+    // `sa_tm` of `may_do_incsearch_highlighting`: a search that ran out of time is "not found"; Enter searches without a limit.
+    let text = format!("{}zzz\n", "-\n".repeat(300_000));
+    let mut e = ed(&text);
+    e.incsearch_limit = std::time::Duration::ZERO;
+    feed(&mut e, "/zzz");
+    assert_eq!((e.win.line, e.inc_search.is_some()), (0, true));
+    feed(&mut e, "\n");
+    assert_eq!(e.win.line, 300_000);
+    let mut e = ed(&text);
+    feed(&mut e, "/zzz");
+    assert_eq!(e.win.line, 300_000, "within the default limit the preview finds it");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn incsearch_of_a_pattern_typed_in_a_row_is_made_for_the_last_key() {
     // `may_do_incsearch_highlighting`: while a key waits the preview is left for the last one, and a frame makes it when none waits.
     let text: String = (0..2000).map(|i| format!("line {i}\n")).collect();

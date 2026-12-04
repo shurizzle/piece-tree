@@ -364,3 +364,83 @@ fn replacement_at_expands_one_match() {
     }
     assert!(std::panic::catch_unwind(|| Text::new().replacement_at(&re, 1, "")).is_err());
 }
+
+/// Windows small enough to cut chars and pieces of the test texts in every way.
+const SMALL_WINDOWS: &[usize] = &[4, 5, 7, 13];
+
+fn far() -> Instant {
+    Instant::now() + std::time::Duration::from_secs(3600)
+}
+
+#[test]
+fn until_cursor_walks_the_text_in_windows_both_ways() {
+    let mut rng = Rng(34);
+    let mut texts = texts(&mut rng);
+    let big = "é🦀ab".repeat(9);
+    texts.push((Text::from(big.as_str()), big));
+    for (t, s) in &texts {
+        for &w in SMALL_WINDOWS {
+            let mut c = Until::at(t, 0, w, far());
+            assert!(c.utf8_aware());
+            let mut seen = vec![(c.offset(), c.chunk().to_vec())];
+            while c.advance() {
+                seen.push((c.offset(), c.chunk().to_vec()));
+            }
+            let mut off = 0;
+            for (o, chunk) in &seen {
+                assert_eq!(*o, off, "w {w} on {s:?}");
+                // Both ends go down to a char start: up to 3 bytes more than `w`, never empty.
+                assert!(chunk.len() < w + 4 && (!chunk.is_empty() || s.is_empty()), "w {w} on {s:?}");
+                off += chunk.len();
+            }
+            assert_eq!(seen.iter().flat_map(|(_, c)| c.clone()).collect::<Vec<_>>(), s.as_bytes());
+            let mut back = vec![(c.offset(), c.chunk().to_vec())];
+            while c.backtrack() {
+                back.push((c.offset(), c.chunk().to_vec()));
+            }
+            back.reverse();
+            assert_eq!(back, seen, "w {w} on {s:?}");
+            // Started anywhere, the cursor is on the window that holds the offset (the last one at the end).
+            for off in boundaries(s) {
+                let c = Until::at(t, off, w, far());
+                let end = c.offset() + c.chunk().len();
+                assert!(c.offset() <= off && (off < end || off == s.len() && end == s.len()), "{off} w {w} on {s:?}");
+            }
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore = "regex engine logic, no unsafe: TextCursor reads are covered by cursor_* and literal_alternation_across_piece_boundaries")]
+fn searches_with_a_far_deadline_match_the_ones_without() {
+    let mut rng = Rng(35);
+    let texts = texts(&mut rng);
+    for p in patterns() {
+        let re = Regex::new(p).unwrap();
+        for (t, s) in &texts {
+            for off in boundaries(s) {
+                for &w in SMALL_WINDOWS {
+                    assert_eq!(t.find_from_in_windows(&re, off, far(), w), Ok(t.find_from(&re, off)), "{p:?} from {off} w {w} in {s:?}");
+                }
+                assert_eq!(t.find_from_until(&re, off, far()), Ok(t.find_from(&re, off)), "{p:?} from {off} in {s:?}");
+                assert_eq!(t.rfind_before_until(&re, off, far()), Ok(t.rfind_before(&re, off)), "{p:?} before {off} in {s:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_search_past_its_deadline_times_out_unless_it_had_its_answer() {
+    let s = format!("x{}", "-".repeat(WINDOWS_TEXT));
+    let t = Text::from(s.as_str());
+    let (x, z, past) = (Regex::new("x").unwrap(), Regex::new("z").unwrap(), Instant::now());
+    assert_eq!(t.find_from_in_windows(&z, 0, past, 64), Err(TimedOut));
+    assert_eq!(t.find_from_in_windows(&x, 0, past, 64), Ok(Some(0..1)));
+    assert_eq!(t.rfind_with(t.len(), |p| t.find_from_in_windows(&x, p, past, 64)), Err(TimedOut));
+    assert_eq!(t.rfind_before_until(&z, 0, past), Ok(None));
+    // One window of the public size: nothing to time out.
+    assert_eq!(t.rfind_before_until(&x, t.len(), past), Ok(Some(0..1)));
+    assert_eq!(TimedOut.to_string(), "search timed out");
+    let e = std::panic::catch_unwind(|| Text::new().find_from_until(&x, 1, past)).unwrap_err();
+    assert!(e.downcast_ref::<String>().unwrap().contains("out of bounds"));
+}

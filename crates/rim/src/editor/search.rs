@@ -1,8 +1,8 @@
 //! Regex search through piece-tree's `Regex` (Rust `regex` syntax).
 
-use std::{ops::Range, rc::Rc};
+use std::{ops::Range, rc::Rc, time::Instant};
 
-use piece_tree::{Regex, Text};
+use piece_tree::{Regex, Text, TimedOut};
 
 use super::graphemes;
 
@@ -80,23 +80,48 @@ pub(super) fn split_typed(typed: &str, delim: char) -> (&str, &str) {
 /// First match starting at or after byte `next` (just past the cursor), or the first match of
 /// the text when there is none; the flag says it wrapped (started at or before `cur`).
 pub(super) fn find_forward(text: &Text, re: &Regex, cur: usize, next: usize) -> Option<(Range<usize>, bool)> {
-    if let Some(m) = text.find_from(re, next) {
-        return Some((m, false));
+    find_forward_until(text, re, cur, next, None).expect("no deadline")
+}
+
+/// [`find_forward`] that gives up at `deadline` (`TimedOut`), as `searchit` with `sa_tm`; the
+/// try and the wrap share it.
+pub(super) fn find_forward_until(
+    text: &Text,
+    re: &Regex,
+    cur: usize,
+    next: usize,
+    deadline: Option<Instant>,
+) -> Result<Option<(Range<usize>, bool)>, TimedOut> {
+    let from = |p| deadline.map_or_else(|| Ok(text.find_from(re, p)), |d| text.find_from_until(re, p, d));
+    if let Some(m) = from(next)? {
+        return Ok(Some((m, false)));
     }
-    text.find_from(re, 0).map(|m| {
+    Ok(from(0)?.map(|m| {
         let wrapped = m.start <= cur;
         (m, wrapped)
-    })
+    }))
 }
 
 /// Last match starting before byte `cur` (`Text::rfind_before`), or the last of the text.
 pub(super) fn find_backward(text: &Text, re: &Regex, cur: usize) -> Option<(Range<usize>, bool)> {
-    if let Some(m) = text.rfind_before(re, cur) {
-        return Some((m, false));
+    find_backward_until(text, re, cur, None).expect("no deadline")
+}
+
+/// [`find_backward`] that gives up at `deadline` (see [`find_forward_until`]).
+pub(super) fn find_backward_until(text: &Text, re: &Regex, cur: usize, deadline: Option<Instant>) -> Result<Option<(Range<usize>, bool)>, TimedOut> {
+    let before = |p| deadline.map_or_else(|| Ok(text.rfind_before(re, p)), |d| text.rfind_before_until(re, p, d));
+    if let Some(m) = before(cur)? {
+        return Ok(Some((m, false)));
     }
     // Nothing before: wrap to the last match, which then starts at or after `cur`.
-    let last = text.rfind_before(re, text.len()).or_else(|| text.find_from(re, text.len()))?;
-    Some((last, true))
+    let last = match before(text.len())? {
+        Some(m) => m,
+        None => match deadline.map_or_else(|| Ok(text.find_from(re, text.len())), |d| text.find_from_until(re, text.len(), d))? {
+            Some(m) => m,
+            None => return Ok(None),
+        },
+    };
+    Ok(Some((last, true)))
 }
 
 /// Non-empty matches starting in lines `lines` (from `Text::find_iter_in` over their bytes),
