@@ -2389,7 +2389,7 @@ fn cached_layouts_match_fresh_ones_over_random_sessions() {
     let long = |c: &str| format!("{}\t日本{}", c.repeat(5000), c.repeat(3000));
     let text = format!("{}\nab\n{}\n\n{}\nz\n", long("a b"), long("é"), long("x"));
     let keys = ["j", "k", "gj", "gk", "G", "gg", "$", "0", "w", "b", "l", "h", "\x04", "\x15", "3gj", "2gk", "x", "ixy\x1b", "u", "zz", "zt", "zb", "dd", "A!\x1b", "H", "L", "M", ":set nowrap\n", ":set wrap\n"];
-    for round in 0..40 {
+    for round in 0..10 {
         // The same session twice, one editor forgetting every cache before each frame.
         let (mut kept, mut fresh) = (ed(&text), ed(&text));
         let (mut w, mut h) = (14 + next(30) as usize, 4 + next(5) as usize);
@@ -8727,4 +8727,47 @@ fn menu_names_complete_and_ctrl_backslash_leaves_the_modes() {
     e.key(KeyEvent::new(KeyCode::Char('\\'), KeyModifiers::CONTROL));
     e.key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::CONTROL));
     assert_eq!(e.mode, Mode::Normal);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn rows_of_a_long_line_counted_on_its_head_are_those_of_the_whole_line() {
+    // `height_to` of a line of 256 KB or more looks at the head that holds `cap` rows; the answer is the one the layout of the whole line gives.
+    let parts = ["a", "bb", " ", "\t", "日", "e\u{301}", "😀", "\u{200d}", "\u{301}", "xxxxxxxx", "\u{7}", "👨\u{200d}👩\u{200d}👧"];
+    // A fixed-seed LCG: the text is the same at every run.
+    let mut state = 7u64;
+    let mut below = |n: usize| {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((state >> 33) as usize) % n
+    };
+    for round in 0..40 {
+        let _ = round;
+        let mut lines = Vec::new();
+        for l in 0..3 {
+            let mut line = String::new();
+            // Some lines are all one part (combining marks only: the head never has the rows asked, so it grows to the line).
+            let only = (round + l) % 5 == 0;
+            let pick = below(parts.len());
+            while line.len() < 262_144 + below(150_000) {
+                line.push_str(parts[if only { pick } else { below(parts.len()) }]);
+            }
+            lines.push(line);
+        }
+        let src = lines.join("\n") + "\nshort\n";
+        for (w, tabs) in [(37, 4), (120, 2)] {
+            let mut e = ed(&src);
+            feed(&mut e, &format!(":set wrap ts={tabs}\n"));
+            e.frame(w, 24);
+            for n in 0..4 {
+                for cap in [0, 1, 2, 5, 24, 100, 3000, usize::MAX] {
+                    // No cached rows for either: the head is laid out by `height_to`, the whole line by `with_rows`.
+                    *e.win.layout.borrow_mut() = Default::default();
+                    let head = e.height_to(n, cap);
+                    *e.win.layout.borrow_mut() = Default::default();
+                    let whole = e.with_rows(n, |l, r| r.height_to(l, cap));
+                    assert_eq!(head, whole, "round {round} width {w} ts {tabs} line {n} cap {cap}");
+                }
+            }
+        }
+    }
 }

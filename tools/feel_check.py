@@ -186,12 +186,28 @@ def cmdline_flood(r):
 
 
 def incsearch_flood(r):
-    # The Esc goes alone (with `:` after it it is Alt).
-    r.send(b"/" + b"line 1" * 300)
-    r.pump(0.3)
-    r.send(b"\x1b")
-    r.pump(0.15)
-    r.send(DONE)
+    # A pattern that matches nothing, typed in one write: the time ends at the frame that shows its last char (`Q`), after the search.
+    r.send(b"/" + b"zzzz" * 450 + b"Q")
+
+
+def incsearch_late(r):
+    r.send(b"/line 19999" + b"Q")
+
+
+def sub_all(r):
+    r.send(b":%s/of the/OF THE/g\r" + DONE)
+
+
+def global_delete(r):
+    r.send(b":g/9$/d\r" + DONE)
+
+
+def norm_all(r):
+    r.send(b":%norm Ax\r" + DONE)
+
+
+def undo_flood(r):
+    r.send(b"x" * 2000 + b"u" * 2000 + b"\x12" * 2000 + DONE)
 
 
 def search_end(r):
@@ -263,7 +279,12 @@ CASES = [
     ("paste 1 MiB", enter_insert, paste_one, rb"QQQQ"),
     ("%s + resize", None, resize_during, rb"DONE"),
     ("type 3000 on the command line", None, cmdline_flood, rb"DONE"),
-    ("incsearch typed x1800", None, incsearch_flood, rb"DONE"),
+    ("incsearch, no match, x1800", None, incsearch_flood, rb"Q"),
+    ("incsearch, /line 19999", None, incsearch_late, rb"Q"),
+    (":%s/of the/OF THE/g", None, sub_all, rb"DONE"),
+    (":g/9$/d", None, global_delete, rb"DONE"),
+    (":%norm Ax", None, norm_all, rb"DONE"),
+    ("x2000 u2000 ^R2000", None, undo_flood, rb"DONE"),
 ]
 
 

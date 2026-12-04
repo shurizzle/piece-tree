@@ -170,6 +170,9 @@ struct SegSkip {
     end: usize,
 }
 
+/// The length of a line from which its rows are counted on its head (`Editor::height_to`).
+const HEAD_LINE: usize = 256 * 1024;
+
 impl Editor {
     /// Cells of a line inside a Visual block (`oap->start_vcol..=end_vcol`, to the end of the line after `$`), when the
     /// window shows one. A Tab is drawn cell by cell, any other char whole when one of its cells is inside.
@@ -393,25 +396,68 @@ impl Editor {
     pub(super) fn with_rows<R>(&self, n: usize, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
         let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
         let text = self.buf.doc.text();
-        if !w.is_none() {
-            let mut layouts = self.win.layout.borrow_mut();
-            if let Some((line, rows)) = layouts.cached(text, n, w, tabs) {
-                return f(line, rows);
-            }
-            let line = text.line(n);
-            if n == self.win.line || line.len() >= LONG_LINE {
-                let (line, rows) = layouts.sync(&line, text, n, w, tabs);
-                return f(line, rows);
-            }
-            drop(layouts);
-            return f(&line, &mut Rows::new(w, tabs));
+        if !w.is_none()
+            && let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs)
+        {
+            return f(line, rows);
         }
-        f(&text.line(n), &mut Rows::new(w, tabs))
+        self.rows_of(n, text.line(n), f)
+    }
+
+    /// `with_rows` for a line that is read already and has no cached rows.
+    fn rows_of<R>(&self, n: usize, line: std::borrow::Cow<'_, str>, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
+        let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
+        if !w.is_none() && (n == self.win.line || line.len() >= LONG_LINE) {
+            let mut layouts = self.win.layout.borrow_mut();
+            let (line, rows) = layouts.sync(&line, self.buf.doc.text(), n, w, tabs);
+            return f(line, rows);
+        }
+        f(&line, &mut Rows::new(w, tabs))
     }
 
     /// Screen rows of line `n` at the last frame's width, counted up to `cap` (at least 1).
+    // shortcut: from 256 KB a line is counted on its head; below it the copy of the line costs less (5 µs at 50 KB) than the head laid out
+    // again by each of the calls of a frame, which the cached layout answers once, tune it when a profile of such lines asks
     pub(super) fn height_to(&self, n: usize, cap: usize) -> usize {
-        if self.wrap_w().is_none() { 1 } else { self.with_rows(n, |l, r| r.height_to(l, cap)) }
+        let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
+        if w.is_none() {
+            return 1;
+        }
+        let text = self.buf.doc.text();
+        // The rows of this version of the line are kept already (the cursor line when it did not change): nothing is read.
+        if let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs) {
+            return rows.height_to(line, cap);
+        }
+        // A line of 256 KB or more: the rows are counted on its head, as many bytes as `cap` rows hold (4 a cell) and one row more, so the
+        // cluster the head may cut cannot make the last row. Making the cached layout of the whole line again after every edit costs a copy
+        // and two scans of it, 180 µs at 2 MB (`feel_check`, "wrap 2MB line: type 300 at start"). The cursor line and the top line are
+        // measured without reading them (an edited line spans pieces, and reading it copies it); the others are read, which is free
+        // when they are in one piece, and measuring every line of a frame by two descents of the text cost `:%norm Ax` 15%.
+        // shortcut: a head with too few rows is doubled until it has them, a line of combining marks makes it the whole line
+        let mut want = cap.saturating_add(1).saturating_mul(w.first.max(w.rest)).saturating_mul(4).saturating_add(256);
+        let head_rows = |head: &str| Rows::new(w, tabs).height_to(head, cap.saturating_add(1)) > cap;
+        if n == self.win.line || n == self.win.top {
+            let (start, end) = (text.line_to_offset(n), text.line_end(n));
+            if end - start >= HEAD_LINE {
+                while end - start > want {
+                    if head_rows(&text.slice(start..text.floor_char_boundary(start + want))) {
+                        return cap;
+                    }
+                    want = want.saturating_mul(2);
+                }
+            }
+            return self.rows_of(n, text.line(n), |l, r| r.height_to(l, cap));
+        }
+        let line = text.line(n);
+        if line.len() >= HEAD_LINE {
+            while line.len() > want {
+                if head_rows(&line[..line.floor_char_boundary(want)]) {
+                    return cap;
+                }
+                want = want.saturating_mul(2);
+            }
+        }
+        self.rows_of(n, line, |l, r| r.height_to(l, cap))
     }
 
     /// `getvcol` of the cursor: the first virtual column of its cluster, the one after the last, and the one the
