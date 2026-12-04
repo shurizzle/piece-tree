@@ -54,19 +54,26 @@ fn find_marker(data: &[u8], marker: &[u8]) -> Option<(usize, bool)> {
 
 impl Input {
     /// Parses what one read returned. The parser always waits for more: only `flush` gives up a sequence.
-    pub fn feed(&mut self, bytes: &[u8], now: Instant) {
+    pub fn feed(&mut self, bytes: &[u8], now: impl FnOnce() -> Instant) {
         if bytes.is_empty() {
             return;
         }
-        // A sequence can only be waiting if an `ESC` has come; plain typing never starts the clock.
+        // A sequence can only be waiting if an `ESC` has come; plain typing never starts the clock (and a read of a paste does not read it).
         if bytes.contains(&0x1b) || self.since.is_some() {
-            self.since = Some(now);
+            self.since = Some(now());
         }
         // `handle_raw_buffer`: the bracketed paste is cut out of the bytes before the parser sees them, so a paste is made of the pieces
         // the reads of the terminal give (`termina` would wait for its end).
-        let mut data = mem::take(&mut self.held);
-        data.extend_from_slice(bytes);
-        let mut rest = &data[..];
+        // What a read left over (the start of a marker) is put before the new bytes; the usual read has nothing before it and is not copied.
+        let held = mem::take(&mut self.held);
+        let joined;
+        let data: &[u8] = if held.is_empty() {
+            bytes
+        } else {
+            joined = [&held[..], bytes].concat();
+            &joined
+        };
+        let mut rest = data;
         while !rest.is_empty() {
             let marker = if self.paste == 0 { START_PASTE } else { END_PASTE };
             let (at, whole) = find_marker(rest, marker).unwrap_or((rest.len(), false));
@@ -130,16 +137,11 @@ impl Input {
     /// `tinput_flush` of a paste: a piece with the phase it has. A piece ends at a char: the start of one that is not whole stays for the
     /// next (Neovim sends bytes), unless the paste is over.
     fn send(&mut self, last: bool) {
-        let end = if last {
-            self.pbuf.len()
-        } else {
-            match std::str::from_utf8(&self.pbuf) {
-                Ok(_) => self.pbuf.len(),
-                Err(e) if e.error_len().is_none() => e.valid_up_to(),
-                Err(_) => self.pbuf.len(),
-            }
+        let (end, text) = match std::str::from_utf8(&self.pbuf) {
+            Ok(s) => (s.len(), s.to_owned()),
+            Err(e) if !last && e.error_len().is_none() => (e.valid_up_to(), String::from_utf8_lossy(&self.pbuf[..e.valid_up_to()]).into_owned()),
+            Err(_) => (self.pbuf.len(), String::from_utf8_lossy(&self.pbuf).into_owned()),
         };
-        let text = String::from_utf8_lossy(&self.pbuf[..end]).into_owned();
         self.pbuf.drain(..end);
         // A piece in the middle with nothing in it (the start of a char is all that came) is not worth an event.
         if text.is_empty() && !last && self.paste == 2 {
@@ -213,7 +215,7 @@ mod tests {
         let mut i = Input::default();
         let now = Instant::now();
         for c in chunks {
-            i.feed(c, now);
+            i.feed(c, || now);
         }
         if flush {
             i.flush();
@@ -259,18 +261,18 @@ mod tests {
     fn a_lone_esc_waits_for_the_flush_and_a_split_sequence_does_not_break() {
         let mut i = Input::default();
         let t = Instant::now();
-        i.feed(b"\x1b", t);
+        i.feed(b"\x1b", || t);
         assert_eq!((i.pop(), i.wait_since()), (None, Some(t)));
         i.flush();
         assert_eq!((i.pop(), i.wait_since()), (Some(k(KeyCode::Escape, NONE)), None));
         // `ESC [` and then `A`: one key, however long between, and a flush of what waits gives it up only if it cannot go on.
-        i.feed(b"\x1b[", t);
+        i.feed(b"\x1b[", || t);
         i.flush();
         assert_eq!(i.pop(), None);
-        i.feed(b"A", t);
+        i.feed(b"A", || t);
         assert_eq!(i.pop(), Some(k(KeyCode::Up, NONE)));
         // Plain typing never starts the clock.
-        i.feed(b"abc", t);
+        i.feed(b"abc", || t);
         assert_eq!(i.wait_since(), None);
         assert_eq!(std::iter::from_fn(|| i.pop()).count(), 3);
     }
@@ -334,11 +336,11 @@ mod tests {
         // What may be a marker and is not goes on when `'ttimeoutlen'` passes: outside a paste to the parser, inside to the text.
         let mut i = Input::default();
         let t = Instant::now();
-        i.feed(b"\x1b[2", t);
+        i.feed(b"\x1b[2", || t);
         assert_eq!(i.pop(), None);
         i.flush();
         assert_eq!(i.pop(), None);
-        i.feed(b"\x1b[200~ab\x1b[2", t);
+        i.feed(b"\x1b[200~ab\x1b[2", || t);
         assert_eq!(i.pop(), Some(p("ab", 1)));
         i.flush();
         assert_eq!(i.pop(), Some(p("\x1b[2", 2)));
@@ -348,7 +350,7 @@ mod tests {
     #[test]
     fn ctrl_c_is_taken_and_the_rest_stays() {
         let mut i = Input::default();
-        i.feed(b"ab\x03c", Instant::now());
+        i.feed(b"ab\x03c", Instant::now);
         assert!(i.take_ctrl_c());
         assert!(!i.take_ctrl_c());
         let keys: Vec<_> = std::iter::from_fn(|| i.pop()).collect();

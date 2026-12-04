@@ -7531,6 +7531,80 @@ fn a_paste_given_in_big_pieces_is_the_paste_given_in_the_pieces_it_came_in() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn a_big_paste_is_repeated_and_recorded_as_a_small_one_is() {
+    // A paste of 1 KiB or more is kept for `.` and `q` as a reference to its text, a small one as one key per char: the same paste kept as
+    // keys (`ref_min` out of reach) must give the same text after `.`, `u` and `@a`, and the same register.
+    let big: String = (0..300).map(|i| format!("line {i} é日\r\n")).collect();
+    assert!(big.len() >= 1024);
+    let run = |as_keys: bool, start: &str, keys: &str, again: &str| {
+        let mut e = ed(start);
+        if as_keys {
+            e.paste_state.ref_min = usize::MAX;
+        }
+        feed(&mut e, keys);
+        e.paste_text(&big, -1);
+        feed(&mut e, "\x1b");
+        let one = text(&e);
+        feed(&mut e, again);
+        let two = text(&e);
+        feed(&mut e, "u");
+        (one, two, text(&e), (e.win.line, e.win.col), e.paste_state.refs.iter().flatten().count())
+    };
+    for start in ["", "one\ntwo\nthree\n"] {
+        for (keys, again) in [("i", "."), ("A", "j."), ("O", "."), ("", "."), ("3", "."), ("v", "."), ("V", "."), ("ia", "2."), ("cw", ".")] {
+            let (a, b) = (run(false, start, keys, again), run(true, start, keys, again));
+            assert_eq!((&a.0, &a.1, &a.2, a.3), (&b.0, &b.1, &b.2, b.3), "start {start:?} keys {keys:?} again {again:?}");
+            assert_ne!(a.0, a.1, "`.` did nothing: start {start:?} keys {keys:?}");
+            assert_eq!((a.4, b.4), (1, 0), "the text is in the table only for the reference: start {start:?} keys {keys:?}");
+        }
+    }
+    // A recording: the register holds the text between the markers, and `@a` puts it again.
+    let record = |as_keys: bool| {
+        let mut e = ed("x\n");
+        if as_keys {
+            e.paste_state.ref_min = usize::MAX;
+        }
+        feed(&mut e, "qaO");
+        e.paste_text(&big, -1);
+        feed(&mut e, "\x1bq");
+        let reg = e.regs.get('a').map(|r| r.text.clone()).unwrap_or_default();
+        feed(&mut e, "@a");
+        (reg, text(&e))
+    };
+    let (a, b) = (record(false), record(true));
+    assert_eq!(a, b);
+    // Two big pastes in one recording: the table keeps the first when the second is made.
+    let second: String = (0..200).map(|i| format!("second {i}\n")).collect();
+    let record2 = |as_keys: bool| {
+        let mut e = ed("x\n");
+        if as_keys {
+            e.paste_state.ref_min = usize::MAX;
+        }
+        feed(&mut e, "qaO");
+        e.paste_text(&big, -1);
+        feed(&mut e, "\x1bo");
+        e.paste_text(&second, -1);
+        feed(&mut e, "\x1bq");
+        let reg = e.regs.get('a').map(|r| r.text.clone()).unwrap_or_default();
+        feed(&mut e, "@a");
+        (reg, text(&e))
+    };
+    let (a, b) = (record2(false), record2(true));
+    assert_eq!(a, b);
+    assert!(a.0.contains("second 199") && a.0.contains("line 299"), "both texts are in the register");
+    assert!(a.0.contains(&big.replace("\r\n", "\n")) || a.0.contains(&big), "the register has the text");
+    // The table does not keep a text nothing refers to: five big pastes leave the last change's and, until the next paste, the one before it.
+    let mut e = ed("");
+    for i in 0..5 {
+        feed(&mut e, "i");
+        e.paste_text(&format!("{i}{}", "x".repeat(2000)), -1);
+        feed(&mut e, "\x1b");
+    }
+    assert!(e.paste_state.refs.iter().flatten().count() <= 2, "{} texts kept", e.paste_state.refs.iter().flatten().count());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn a_frame_is_needed_where_it_decides_what_the_screen_shows() {
     // `settle` does not do what a frame decides by itself: the command line, a message of several rows and its prompt, the bell, text for
     // the clipboard, the width a 'statuscolumn' takes. `can_settle` says no for each, and yes for plain editing.

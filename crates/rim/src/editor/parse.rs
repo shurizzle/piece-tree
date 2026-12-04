@@ -310,6 +310,12 @@ const SPECIAL: [KeyCode; 9] =
 /// `K_PASTE_START` and `K_PASTE_END`: the keys that fence the text of a paste in a redo or a recording, as `paste_store` does.
 pub(super) const PASTE_START_KEY: u8 = 252;
 pub(super) const PASTE_END_KEY: u8 = 253;
+/// A big paste is kept in a redo or a recording as `[START, REF, Char(id), END]`, the text in a table (`PasteState::refs`) and not as one key
+/// per char (12 bytes each: a megabyte of text is 12 MB of keys). `Editor::expand_pastes` makes the keys again when they are used.
+pub(super) const PASTE_REF_KEY: u8 = 254;
+const PASTE_REF_BASE: u32 = 0xF0000;
+/// The number of pastes the table can hold: the ids are chars of a private-use plane.
+pub(super) const PASTE_REF_MAX: usize = 4096;
 const PASTE_START_CHAR: char = '\u{E3F0}';
 const PASTE_END_CHAR: char = '\u{E3F1}';
 const PASTE_ESC_CHAR: char = '\u{E3F2}';
@@ -439,9 +445,22 @@ pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
     out
 }
 
+/// The keys of a big paste: the markers around a reference to its text (`id` below `PASTE_REF_MAX`).
+pub(super) fn paste_ref_keys(id: usize) -> Vec<KeyEvent> {
+    let id = char::from_u32(PASTE_REF_BASE + id as u32).expect("private-use char");
+    vec![KeyCode::Function(PASTE_START_KEY).into(), KeyCode::Function(PASTE_REF_KEY).into(), KeyCode::Char(id).into(), KeyCode::Function(PASTE_END_KEY).into()]
+}
+
+/// The id a reference key `Char(c)` has.
+pub(super) fn paste_ref_id(c: char) -> Option<usize> {
+    (c as u32).checked_sub(PASTE_REF_BASE).map(|n| n as usize).filter(|&n| n < PASTE_REF_MAX)
+}
+
 /// The keys of a paste for a redo or a recording: the markers around one plain key per char.
 pub(super) fn paste_keys(text: &str) -> Vec<KeyEvent> {
-    let mut keys = vec![KeyCode::Function(PASTE_START_KEY).into()];
+    // A char is at least a byte: the keys are made in one allocation (a paste of 1 MiB is 12 MB of keys, and doubling copied it ~20 times).
+    let mut keys = Vec::with_capacity(text.len() + 2);
+    keys.push(KeyCode::Function(PASTE_START_KEY).into());
     keys.extend(text.chars().map(|c| KeyEvent::from(KeyCode::Char(c))));
     keys.push(KeyCode::Function(PASTE_END_KEY).into());
     keys

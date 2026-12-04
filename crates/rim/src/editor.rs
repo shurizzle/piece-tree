@@ -1762,7 +1762,8 @@ impl Editor {
         if let Some(r) = self.recording {
             // `q` ends the recording wherever it comes from (a `:normal`, a macro, a mapping: `nv_record` is a command); what is recorded is what was typed.
             if !self.replaying && self.mode == Mode::Normal && self.pending.is_empty() && key == KeyCode::Char('q').into() {
-                let text = parse::macro_text(mem::take(&mut self.macro_keys));
+                let keys = mem::take(&mut self.macro_keys);
+                let text = parse::macro_text(self.expand_pastes(keys));
                 self.regs.set_macro(r, text);
                 self.last_recorded = Some(r);
                 self.recording = None;
@@ -2512,7 +2513,7 @@ impl Editor {
                 VKind::Line => 'V',
                 VKind::Block => '\x16',
             };
-            let keys: Vec<KeyEvent> = ['1', sel].into_iter().map(char_key).chain(lc.tail).collect();
+            let keys: Vec<KeyEvent> = ['1', sel].into_iter().map(char_key).chain(self.expand_pastes(lc.tail)).collect();
             self.resel_visual = lc.vis;
             // `normal_cmd` takes `old_col` before `do_pending_operator` sets the column of the redone area.
             self.redo_old_col = Some(self.win.want_col);
@@ -2532,7 +2533,7 @@ impl Editor {
             return;
         }
         let digits = count.or(lc.count).map(|n| n.to_string()).unwrap_or_default();
-        let keys: Vec<KeyEvent> = digits.chars().chain(lc.cmd.chars()).map(char_key).chain(lc.tail).collect();
+        let keys: Vec<KeyEvent> = digits.chars().chain(lc.cmd.chars()).map(char_key).chain(self.expand_pastes(lc.tail)).collect();
         self.replaying = true;
         let saved = self.tb_save(mapping::Remap::None);
         for (i, &k) in keys.iter().enumerate() {

@@ -36,7 +36,7 @@ struct Shared {
 
 impl Shared {
     fn feed(&mut self, bytes: &[u8]) {
-        self.input.feed(bytes, Instant::now());
+        self.input.feed(bytes, Instant::now);
         self.fed = true;
     }
 

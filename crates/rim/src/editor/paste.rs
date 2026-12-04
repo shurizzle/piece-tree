@@ -70,7 +70,14 @@ pub(super) struct PasteState {
     /// `paste_store`: how the text is kept for `.` and `q` (None: not at all), and the text so far.
     store: Option<Store>,
     stored: String,
+    /// The text of the big pastes that a redo, a recording or a macro being made refers to (`parse::paste_ref_keys`), by id.
+    pub(super) refs: Vec<Option<String>>,
+    /// The size from which a paste is kept as a reference (`REF_MIN`; the tests set it to compare with the keys).
+    pub(super) ref_min: usize,
 }
+
+/// The size from which the text of a paste is kept as a reference for a redo or a recording (`paste_ref`), not one key per char.
+const REF_MIN: usize = 1024;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Store {
@@ -100,7 +107,7 @@ impl Editor {
             return;
         }
         // `readfile()`-style lines: `\r\n` and `\r` end one too; the text of a final newline makes a last empty line.
-        let text = text.replace("\r\n", "\n").replace('\r', "\n");
+        let text = if text.contains('\r') { std::borrow::Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n")) } else { std::borrow::Cow::Borrowed(text) };
         let started = phase < 2 && self.paste_state.store.is_some();
         if !self.vim_paste(&text, phase) {
             self.paste_state.cancelled = true;
@@ -122,7 +129,10 @@ impl Editor {
     /// recording keep the text between two marker keys, and `paste_repeat` puts it again.
     fn paste_store_end(&mut self) {
         let Some(kind) = self.paste_state.store.take() else { return };
-        let keys = parse::paste_keys(&mem::take(&mut self.paste_state.stored));
+        // The text is kept with its capacity for the next paste (a megabyte is not grown by doubling every time).
+        let ref_min = if self.paste_state.ref_min == 0 { REF_MIN } else { self.paste_state.ref_min };
+        let keys = if self.paste_state.stored.len() >= ref_min { self.paste_ref() } else { parse::paste_keys(&self.paste_state.stored) };
+        self.paste_state.stored.clear();
         if self.recording.is_some() {
             self.macro_keys.extend(keys.iter().copied());
         }
@@ -130,6 +140,60 @@ impl Editor {
             Store::Insert => self.rec.extend(keys),
             Store::Change => self.last_change = Some(LastChange { vis: None, count: None, cmd: String::new(), tail: keys }),
         }
+    }
+
+    /// A big paste is kept as a reference to its text: the table gets the text, and the entries nothing refers to any more are dropped.
+    fn paste_ref(&mut self) -> Vec<KeyEvent> {
+        let used: std::collections::HashSet<usize> = self
+            .rec
+            .iter()
+            .chain(self.macro_keys.iter())
+            .chain(self.last_change.iter().flat_map(|lc| lc.tail.iter()))
+            .filter_map(|k| if let KeyCode::Char(c) = k.code { parse::paste_ref_id(c) } else { None })
+            .collect();
+        let refs = &mut self.paste_state.refs;
+        for (id, slot) in refs.iter_mut().enumerate() {
+            if !used.contains(&id) {
+                *slot = None;
+            }
+        }
+        let text = self.paste_state.stored.clone();
+        let id = match refs.iter().position(Option::is_none) {
+            Some(id) => id,
+            None if refs.len() < parse::PASTE_REF_MAX => {
+                refs.push(None);
+                refs.len() - 1
+            }
+            // Every id is taken by a recording that holds thousands of big pastes: the text is kept as keys.
+            None => return parse::paste_keys(&text),
+        };
+        refs[id] = Some(text);
+        parse::paste_ref_keys(id)
+    }
+
+    /// The keys with the references to big pastes (`paste_ref`) replaced by the keys of their text: for a redo and a recording that is
+    /// kept as text (`macro_text`). A reference whose text is gone is dropped.
+    pub(super) fn expand_pastes(&self, keys: Vec<KeyEvent>) -> Vec<KeyEvent> {
+        let reference = KeyCode::Function(parse::PASTE_REF_KEY);
+        if !keys.iter().any(|k| k.code == reference) {
+            return keys;
+        }
+        let mut out = Vec::with_capacity(keys.len());
+        let mut at = 0;
+        while at < keys.len() {
+            if keys[at].code == reference {
+                if let Some(KeyCode::Char(c)) = keys.get(at + 1).map(|k| k.code)
+                    && let Some(Some(text)) = parse::paste_ref_id(c).and_then(|id| self.paste_state.refs.get(id))
+                {
+                    out.extend(text.chars().map(|c| KeyEvent::from(KeyCode::Char(c))));
+                }
+                at += 2;
+                continue;
+            }
+            out.push(keys[at]);
+            at += 1;
+        }
+        out
     }
 
     /// `vim.paste`: puts one piece in the mode the editor is in; false when the paste cannot go on.
