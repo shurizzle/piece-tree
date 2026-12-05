@@ -12,10 +12,10 @@ use super::docmd::{Frame, ReaderBase};
 use crate::editor::Editor;
 
 /// `AUGROUP_DEFAULT`, `AUGROUP_ERROR`, `AUGROUP_ALL`, `AUGROUP_DELETED`.
-const AUGROUP_DEFAULT: i32 = -1;
-const AUGROUP_ERROR: i32 = -2;
-const AUGROUP_ALL: i32 = -3;
-const AUGROUP_DELETED: i32 = -4;
+pub(in crate::editor) const AUGROUP_DEFAULT: i32 = -1;
+pub(in crate::editor) const AUGROUP_ERROR: i32 = -2;
+pub(in crate::editor) const AUGROUP_ALL: i32 = -3;
+pub(in crate::editor) const AUGROUP_DELETED: i32 = -4;
 
 /// `NUM_EVENTS`: what `event_name2nr` gives for a name that is no event.
 pub(in crate::editor) const NUM_EVENTS: usize = EVENT_NAMES.len();
@@ -38,12 +38,40 @@ pub(in crate::editor) struct AutoPat {
 /// `AutoCmd`: a command of an event; `pat` is None once it is deleted (it goes at `au_cleanup`).
 struct AutoCmd {
     pat: Option<Rc<AutoPat>>,
+    /// `handler_cmd`; empty when `callback` is the handler.
     cmd: String,
+    /// `handler_fn`: the name of the Vim function `nvim_create_autocmd()` was given.
+    callback: Option<String>,
+    /// The number `nvim_create_autocmd()` gave (0 for `:autocmd`), and its `desc`.
+    id: i64,
+    desc: Option<String>,
     once: bool,
     nested: bool,
     /// `script_ctx`: the script and the line it was defined at.
     sid: usize,
     lnum: usize,
+}
+
+impl AutoCmd {
+    /// `aucmd_handler_to_string`: the command, or `callback_to_string` of the function.
+    fn handler_str(&self) -> String {
+        match &self.callback {
+            Some(f) => format!("<vim function: {f}>"),
+            None => self.cmd.clone(),
+        }
+    }
+}
+
+/// What `nvim_get_autocmds()` tells of an autocommand.
+pub(in crate::editor) struct AuInfo<'a> {
+    pub(in crate::editor) group: i32,
+    pub(in crate::editor) pat: &'a str,
+    pub(in crate::editor) buflocal_nr: usize,
+    pub(in crate::editor) id: i64,
+    pub(in crate::editor) desc: Option<&'a str>,
+    pub(in crate::editor) cmd: &'a str,
+    pub(in crate::editor) callback: Option<&'a str>,
+    pub(in crate::editor) once: bool,
 }
 
 /// `AutoPatCmd`: the autocommands of an event being run.
@@ -88,6 +116,8 @@ pub(in crate::editor) struct Autocmds {
     apcs: Vec<Apc>,
     /// `ft_recursive` of `do_filetype_autocmd`.
     ft_recursive: u32,
+    /// `next_autocmd_id` of `api/autocmd.c`.
+    pub(in crate::editor) next_autocmd_id: i64,
     /// The buffer that left its last window and whose `BufWinLeave` waits for `close_buffer`.
     pub(in crate::editor) left: Option<usize>,
     /// The buffer just entered was read from its file: `BufReadPre`/`BufReadPost` wait for `enter_events`.
@@ -113,6 +143,7 @@ impl Default for Autocmds {
             amatch: None,
             apcs: Vec::new(),
             ft_recursive: 0,
+            next_autocmd_id: 1,
             left: None,
             read: false,
         };
@@ -218,7 +249,7 @@ pub(in crate::editor) fn check_ei(mut ei: &str, win: bool) -> bool {
 
 /// `aucmd_span_pattern`: the next pattern of a comma-separated list (a comma in braces or after a backslash is part of it):
 /// where it starts and how long it is.
-fn aucmd_span_pattern(pat: &str) -> (usize, usize) {
+pub(in crate::editor) fn aucmd_span_pattern(pat: &str) -> (usize, usize) {
     let b = pat.as_bytes();
     let mut start = 0;
     while start < b.len() && b[start] == b',' {
@@ -238,7 +269,7 @@ fn aucmd_span_pattern(pat: &str) -> (usize, usize) {
 }
 
 /// `aupat_is_buflocal`.
-fn is_buflocal(pat: &str) -> bool {
+pub(in crate::editor) fn is_buflocal(pat: &str) -> bool {
     pat.len() >= 8 && pat.starts_with("<buffer") && pat.ends_with('>')
 }
 
@@ -254,7 +285,7 @@ fn transstr(s: &str) -> String {
 
 impl Autocmds {
     /// `augroup_find`.
-    fn augroup_find(&self, name: &str) -> i32 {
+    pub(in crate::editor) fn augroup_find(&self, name: &str) -> i32 {
         match self.groups.iter().find(|g| g.0 == name).map(|g| g.1) {
             Some(AUGROUP_DELETED) => AUGROUP_DELETED,
             Some(id) if id > 0 => id,
@@ -275,7 +306,7 @@ impl Autocmds {
     }
 
     /// `augroup_add`.
-    fn augroup_add(&mut self, name: &str) -> i32 {
+    pub(in crate::editor) fn augroup_add(&mut self, name: &str) -> i32 {
         let existing = self.augroup_find(name);
         if existing > 0 {
             return existing;
@@ -296,7 +327,7 @@ impl Autocmds {
     }
 
     /// `augroup_name`.
-    fn augroup_name(&self, mut group: i32) -> Option<&str> {
+    pub(in crate::editor) fn augroup_name(&self, mut group: i32) -> Option<&str> {
         if group == AUGROUP_DELETED {
             return Some("--Deleted--");
         }
@@ -313,13 +344,13 @@ impl Autocmds {
     }
 
     /// `aucmd_del`.
-    fn aucmd_del(&mut self, event: usize, i: usize) {
+    pub(in crate::editor) fn aucmd_del(&mut self, event: usize, i: usize) {
         self.events[event][i].pat = None;
         self.need_clean = true;
     }
 
     /// `au_cleanup`: the deleted autocommands go, unless some are running.
-    fn au_cleanup(&mut self) {
+    pub(in crate::editor) fn au_cleanup(&mut self) {
         if self.busy || !self.need_clean {
             return;
         }
@@ -330,7 +361,7 @@ impl Autocmds {
     }
 
     /// `aucmd_del_for_event_and_group`.
-    fn del_for_event_and_group(&mut self, event: usize, group: i32) {
+    pub(in crate::editor) fn del_for_event_and_group(&mut self, event: usize, group: i32) {
         for i in 0..self.events[event].len() {
             if self.events[event][i].pat.as_ref().is_some_and(|p| p.group == group) {
                 self.aucmd_del(event, i);
@@ -350,6 +381,29 @@ impl Autocmds {
             AUGROUP_ERROR => (AUGROUP_ALL, arg),
             g => (g, skipwhite(&arg[end..])),
         }
+    }
+
+    /// The autocommands of `event` that are not deleted, as `nvim_get_autocmds()` shows them.
+    pub(in crate::editor) fn autocmds_of(&self, event: usize) -> impl Iterator<Item = AuInfo<'_>> {
+        self.events[event].iter().filter_map(|ac| {
+            let ap = ac.pat.as_ref()?;
+            Some(AuInfo { group: ap.group, pat: &ap.pat, buflocal_nr: ap.buflocal_nr, id: ac.id, desc: ac.desc.as_deref(), cmd: &ac.cmd, callback: ac.callback.as_deref(), once: ac.once })
+        })
+    }
+
+    /// `autocmd_delete_id`: every autocommand `nvim_create_autocmd()` made with `id` goes. False when there is none.
+    pub(in crate::editor) fn delete_id(&mut self, id: i64) -> bool {
+        let mut found = false;
+        for event in 0..NUM_EVENTS {
+            for i in 0..self.events[event].len() {
+                if self.events[event][i].id == id {
+                    self.aucmd_del(event, i);
+                    found = true;
+                }
+            }
+        }
+        self.au_cleanup();
+        found
     }
 
     /// `has_event`.
@@ -409,7 +463,7 @@ impl Editor {
     }
 
     /// `aupat_normalize_buflocal_pat`.
-    fn normalize_buflocal(&self, pat: &str) -> (String, usize) {
+    pub(in crate::editor) fn normalize_buflocal(&self, pat: &str) -> (String, usize) {
         let nr = self.buflocal_nr(pat);
         (format!("<buffer={}>", if nr == 0 { self.buf.id } else { nr }), nr)
     }
@@ -447,25 +501,43 @@ impl Editor {
 
     /// `augroup_del` in its legacy mode (`:augroup!`): a group that still has autocommands becomes "--Deleted--".
     fn augroup_del(&mut self, name: &str) {
-        let group = self.au.augroup_find(name);
+        if let Err(m) = self.augroup_del_mode(Some(name), true) {
+            self.error(m);
+        }
+    }
+
+    /// `augroup_del`: `legacy` keeps the autocommands of a group still in use (the group becomes "--Deleted--"), else they
+    /// go with it. `Err` is the error message.
+    pub(in crate::editor) fn augroup_del_mode(&mut self, name: Option<&str>, legacy: bool) -> Result<(), String> {
+        let group = name.map_or(AUGROUP_ERROR, |n| self.au.augroup_find(n));
         if group == AUGROUP_ERROR {
-            self.error(format!("E367: No such group: \"{name}\""));
-            return;
+            return Err(format!("E367: No such group: \"{}\"", name.unwrap_or("[NULL]")));
         }
+        let name = name.unwrap_or_default();
         if group == self.au.current {
-            self.error("E936: Cannot delete the current group");
-            return;
+            return Err("E936: Cannot delete the current group".into());
         }
-        if self.au.events.iter().flatten().any(|ac| ac.pat.as_ref().is_some_and(|p| p.group == group)) {
-            self.warn("W19: Deleting augroup that is still in use");
-            if let Some(g) = self.au.groups.iter_mut().find(|g| g.0 == name) {
-                g.1 = AUGROUP_DELETED;
+        if legacy {
+            if self.au.events.iter().flatten().any(|ac| ac.pat.as_ref().is_some_and(|p| p.group == group)) {
+                self.warn("W19: Deleting augroup that is still in use");
+                if let Some(g) = self.au.groups.iter_mut().find(|g| g.0 == name) {
+                    g.1 = AUGROUP_DELETED;
+                }
+                self.au.augroup_map_del(group, None);
+                return Ok(());
             }
-            self.au.augroup_map_del(group, None);
-            return;
+        } else {
+            for event in 0..NUM_EVENTS {
+                for i in 0..self.au.events[event].len() {
+                    if self.au.events[event][i].pat.as_ref().is_some_and(|p| p.group == group) {
+                        self.au.aucmd_del(event, i);
+                    }
+                }
+            }
         }
         self.au.augroup_map_del(group, Some(name));
         self.au.au_cleanup();
+        Ok(())
     }
 
     /// `do_autocmd`: defines, deletes or lists autocommands.
@@ -642,7 +714,24 @@ impl Editor {
                     col = 0;
                 }
                 rows.push_str(&" ".repeat(14 - col));
-                rows.push_str(&transstr(&ac.cmd));
+                // shortcut: the name of a callback is not in `SpecialKey` (`HLF_8`): the listing is one plain text, until rows
+                // carry highlights.
+                let handler = ac.handler_str();
+                match &ac.desc {
+                    // `snprintf` into 100 bytes.
+                    Some(d) => {
+                        let mut m = if ac.callback.is_some() { format!(" [{d}]") } else { format!("{handler} [{d}]") };
+                        if m.len() > 99 {
+                            m.truncate(m.floor_char_boundary(99));
+                        }
+                        if ac.callback.is_some() {
+                            rows.push_str(&handler);
+                        }
+                        rows.push_str(&transstr(&m));
+                    }
+                    None if ac.callback.is_some() => rows.push_str(&handler),
+                    None => rows.push_str(&transstr(&handler)),
+                }
                 if verbose && ac.sid != 0 {
                     let file = names.get(&ac.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", ac.sid));
                     rows.push_str(&format!("\n\tLast set from {file}{}", if ac.lnum > 0 { format!(" line {}", ac.lnum) } else { String::new() }));
@@ -653,7 +742,7 @@ impl Editor {
 
     /// `do_autocmd_event`: for one event, deletes (`del`) and adds (`cmd` not empty) autocommands. False on failure.
     #[allow(clippy::too_many_arguments)]
-    fn do_autocmd_event(&mut self, event: usize, pat: &str, once: bool, nested: bool, cmd: &str, del: bool, group: i32) -> bool {
+    pub(in crate::editor) fn do_autocmd_event(&mut self, event: usize, pat: &str, once: bool, nested: bool, cmd: &str, del: bool, group: i32) -> bool {
         let findgroup = if group == AUGROUP_ALL { self.au.current } else { group };
         if pat.is_empty() && del {
             self.au.del_for_event_and_group(event, findgroup);
@@ -685,6 +774,12 @@ impl Editor {
 
     /// `autocmd_register`: adds `cmd` for `event` and the pattern `pat`.
     fn autocmd_register(&mut self, event: usize, pat: &str, group: i32, once: bool, nested: bool, cmd: &str) -> bool {
+        self.autocmd_register_id(0, event, pat, group, once, nested, None, cmd, None)
+    }
+
+    /// `autocmd_register` with the `id`, `desc` and `callback` of `nvim_create_autocmd()`.
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::editor) fn autocmd_register_id(&mut self, id: i64, event: usize, pat: &str, group: i32, once: bool, nested: bool, desc: Option<&str>, cmd: &str, callback: Option<&str>) -> bool {
         let findgroup = if group == AUGROUP_ALL { self.au.current } else { group };
         let buflocal = is_buflocal(pat);
         let (pat, buflocal_nr) = if buflocal { self.normalize_buflocal(pat) } else { (pat.to_string(), 0) };
@@ -717,7 +812,17 @@ impl Editor {
             }
         };
         let (sid, lnum) = self.current_sctx();
-        self.au.events[event].push(AutoCmd { pat: Some(ap), cmd: cmd.to_string(), once, nested, sid, lnum });
+        self.au.events[event].push(AutoCmd {
+            pat: Some(ap),
+            cmd: cmd.to_string(),
+            callback: callback.map(String::from),
+            id,
+            desc: desc.map(String::from),
+            once,
+            nested,
+            sid,
+            lnum,
+        });
         true
     }
 
@@ -816,7 +921,7 @@ impl Editor {
     /// `apply_autocmds_group`: runs the autocommands of `event` that match `fname` (the name of `buf` when None or empty).
     /// `eap`: the `v:cmdarg` and `v:cmdbang` of the command. True when some ran.
     #[allow(clippy::too_many_arguments)]
-    fn apply_autocmds_group(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, group: i32, buf: Option<usize>, eap: Option<(String, bool)>) -> bool {
+    pub(in crate::editor) fn apply_autocmds_group(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, group: i32, buf: Option<usize>, eap: Option<(String, bool)>) -> bool {
         let retval = self.apply_inner(event, fname, fname_io, force, group, buf, eap);
         // `BYPASS_AU`: a buffer that is wiped out takes its buffer-local autocommands along.
         if event == EVENT_BUFWIPEOUT
@@ -1037,13 +1142,26 @@ impl Editor {
         self.au.apcs[apc_i].lastpat.as_ref()?;
         let (event, i) = (self.au.apcs[apc_i].event, self.au.apcs[apc_i].auidx);
         let ac = &self.au.events[event][i];
-        let (cmd, once, nested, sid, lnum) = (ac.cmd.clone(), ac.once, ac.nested, ac.sid, ac.lnum);
+        let (mut cmd, once, nested, sid, lnum, callback) = (ac.cmd.clone(), ac.once, ac.nested, ac.sid, ac.lnum, ac.callback.clone());
         if self.buf.opts.verbose >= 9 {
-            self.verbose_msg(format!("autocommand {cmd}\n"));
+            let h = ac.handler_str();
+            self.verbose_msg(format!("autocommand {h}\n"));
         }
         self.au.nested = nested;
         self.scripts.cur = sid;
         (self.au.apcs[apc_i].sid, self.au.apcs[apc_i].lnum) = (sid, lnum);
+        if let Some(f) = callback {
+            // `au_callback`: a Vim function gets no argument and what it returns is not looked at. A "once" one is marked
+            // removed while it runs, so that a `:doautocmd` in it does not run it again.
+            let pat = if once { self.au.events[event][i].pat.take() } else { None };
+            if let Err(m) = self.call(&f, Vec::new()) {
+                self.error(m);
+            }
+            if once {
+                self.au.events[event][i].pat = pat;
+            }
+            cmd = String::new();
+        }
         if once {
             self.au.aucmd_del(event, i);
         }

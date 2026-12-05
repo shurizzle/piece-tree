@@ -702,7 +702,7 @@ fn outtrans_special(rep: &str, maxlen: i64) -> String {
 use super::value::{DictMap, Value};
 
 /// `api_typename` of a value, as `Invalid 'key': expected X, got Y` names it.
-fn api_type(v: &Value) -> &'static str {
+pub(super) fn api_type(v: &Value) -> &'static str {
     match v {
         Value::Int(_) => "Integer",
         Value::Float(_) => "Float",
@@ -716,13 +716,13 @@ fn api_type(v: &Value) -> &'static str {
 }
 
 /// An error of an API function called from Vimscript (`E5555`); the function returns nothing.
-fn api_err(e: &mut Editor, m: impl std::fmt::Display) -> Value {
+pub(super) fn api_err(e: &mut Editor, m: impl std::fmt::Display) -> Value {
     e.error(format!("E5555: API call: {m}"));
     Value::None
 }
 
 /// The keys of a `Dict(...)` argument (`api_dict_to_keydict`): an unknown key is an error.
-fn keydict(d: &Value, keys: &[&str]) -> Result<Vec<(String, Value)>, String> {
+pub(super) fn keydict(d: &Value, keys: &[&str]) -> Result<Vec<(String, Value)>, String> {
     let Value::Dict(d) = d else { return Err(String::new()) };
     let items: Vec<(String, Value)> = d.borrow().iter().map(|(k, v)| (k.to_string(), v.clone())).collect();
     if let Some((k, _)) = items.iter().find(|(k, _)| !keys.contains(&k.as_str())) {
@@ -732,7 +732,7 @@ fn keydict(d: &Value, keys: &[&str]) -> Result<Vec<(String, Value)>, String> {
 }
 
 /// A `Boolean` key of a keydict: a Boolean, or a Number taken as true when not zero.
-fn api_bool(k: &str, v: &Value) -> Result<bool, String> {
+pub(super) fn api_bool(k: &str, v: &Value) -> Result<bool, String> {
     match v {
         Value::Bool(b) => Ok(*b),
         Value::Int(n) => Ok(*n != 0),
@@ -750,13 +750,13 @@ fn api_handle(v: &Value, fname: &str) -> Result<i64, String> {
 }
 
 /// `find_buffer_by_handle`: 0 is the current buffer.
-fn find_buffer(e: &Editor, n: i64) -> Result<usize, String> {
+pub(super) fn find_buffer(e: &Editor, n: i64) -> Result<usize, String> {
     let id = if n == 0 { e.buf.id } else { usize::try_from(n).unwrap_or(0) };
     e.buffer(id).map(|b| b.id).ok_or_else(|| format!("Invalid buffer id: {n}"))
 }
 
 /// `VALIDATE_S`: the name, and the text after it when there is one.
-fn invalid(what: &str, s: &str) -> String {
+pub(super) fn invalid(what: &str, s: &str) -> String {
     if s.is_empty() { format!("Invalid {what}") } else { format!("Invalid {what}: '{s}'") }
 }
 

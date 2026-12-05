@@ -2,8 +2,8 @@
 
 `:autocmd`, `:augroup`, `:doautocmd`, `:doautoall` and the events are Neovim's `autocmd.c` in
 `crates/rim/src/editor/script/autocmd.rs`; the table of events (names, numbers, window-local ones) is
-`script/auevents.rs`, generated from Neovim's `auevents.lua` by `tools/auevents.py`. The corpora `autocmd` to `autocmd7` compare them
-with Neovim (`cases/autocmd*.vim`).
+`script/auevents.rs`, generated from Neovim's `auevents.lua` by `tools/auevents.py`; the API functions are `api/autocmd.c` in
+`script/autocmdapi.rs`. The corpora `autocmd` to `autocmd7` and `autocmdapi` compare them with Neovim (`cases/autocmd*.vim`).
 
 ## Commands
 
@@ -17,6 +17,17 @@ with Neovim (`cases/autocmd*.vim`).
   every event off (`au_event_disable`). `'eventignore'` and `'eventignorewin'` (`E474` for a name that is not an event) are honoured.
 - `exists('#Event')`, `exists('#Group#Event#pat')`, `exists('##Event')` (`au_exists`, `autocmd_supported`).
 - `<afile>`, `<abuf>`, `<amatch>` in file names and `expand()`; `v:cmdarg`/`v:cmdbang` for the events of reading and writing.
+
+## API functions
+
+`nvim_create_autocmd({event}, {opts})` (`buf`/`buffer`, `callback`, `command`, `desc`, `group`, `nested`, `once`, `pattern`; it returns the
+number of the autocommands it made), `nvim_get_autocmds({opts})` (`event`, `group`, `pattern`, `buf`/`buffer`, `id`), `nvim_del_autocmd({id})`,
+`nvim_clear_autocmds({opts})`, `nvim_create_augroup({name}, {opts})` (`clear`), `nvim_del_augroup_by_id({id})`,
+`nvim_del_augroup_by_name({name})` (both delete the autocommands of the group too) and `nvim_exec_autocmds({event}, {opts})` (`group`,
+`pattern`, `buf`/`buffer`, `modeline`, `data`), with Neovim's checks and messages (`E5555: API call: ...`). A callback is the name of a Vim
+function: it is called without arguments and what it returns does not matter (a Funcref is nil to the API: `Invalid 'callback'`). `:autocmd`
+lists it as `<vim function: Name>`, a `desc` follows in brackets. Neovim has no `autocmd_add()`, `autocmd_get()` and `autocmd_delete()` (they
+are Vim's).
 
 While an autocommand runs, the call stack (`<stack>`, `expand('<sfile>')`, error messages: `Error detected while processing BufEnter
 Autocommands for "*"..`) has its frame, the function calls of the caller are put aside (`save_funccal`), the last search pattern is kept,
@@ -53,7 +64,8 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
   of Vim's life (`VimEnter`, `VimLeave`, `QuitPre`, `ExitPre`, `VimResized`, `VimSuspend`), `DirChanged`, `ShellCmdPost`,
   `Filter*`, `StdinRead*`, `CursorHold`, `SafeState`, `MarkSet`, `WinScrolled`, `WinResized`, `Tab*`, `FileChanged*` and
   `DiffUpdated` are known names but never fire yet.
-- No `autocmd_add()`, `autocmd_get()`, `autocmd_delete()`, `nvim_create_autocmd()` and its relatives, and no Lua callbacks (no Lua).
+- No Lua callbacks (no Lua), so `data` of `nvim_exec_autocmds()` reaches no one. The name of a callback in a listing is not in `SpecialKey`.
+- The numbers `nvim_create_autocmd()` gives start at 1: Neovim's default autocommands (Lua) took the first ones there.
 - The file is read before `BufReadPre`/`FileReadPre` run, so they cannot make it or see an empty buffer (`shortcut:` in `autocmd.rs` and
   `ex.rs`).
 - `BufWinLeave`/`BufHidden` of a buffer a window leaves run once the window shows the new buffer; Neovim runs them before

@@ -5,6 +5,7 @@
 mod append;
 pub(in crate::editor) mod auevents;
 pub(in crate::editor) mod autocmd;
+mod autocmdapi;
 pub(in crate::editor) mod cmdexpand;
 mod bufinfo;
 mod setreg;

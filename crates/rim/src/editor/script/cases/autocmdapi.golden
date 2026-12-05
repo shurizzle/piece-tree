@@ -1,0 +1,135 @@
+NVIM v0.12.7
+
+0
+1
+2
+--- Autocommands ---
+User
+    Base      echo "base"
+    X         <vim function: Foo>
+G  User
+    X         <vim function: Bar> [dd]
+    Y         <vim function: Bar> [dd]
+User
+    *         echo "cmd" expand("<amatch>")
+G  User
+    P1        echo "desc" [some desc]
+    P2        echo "desc" [some desc]
+    P3        echo "desc" [some desc]
+--- Autocommands ---
+G  BufEnter
+    X         <vim function: Bar> [dd]
+    Y         <vim function: Bar> [dd]
+G  User
+    X         <vim function: Bar> [dd]
+    Y         <vim function: Bar> [dd]
+    P1        echo "desc" [some desc]
+    P2        echo "desc" [some desc]
+    P3        echo "desc" [some desc]
+[['buflocal', v:false], ['command', 'echo "base"'], ['event', 'User'], ['once', v:false], ['pattern', 'Base']]
+[['buflocal', v:false], ['callback', '<vim function: Foo>'], ['command', ''], ['event', 'User'], ['once', v:false], ['pattern', 'X']]
+[['buflocal', v:false], ['callback', '<vim function: Bar>'], ['command', ''], ['desc', 'dd'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'X']]
+[['buflocal', v:false], ['callback', '<vim function: Bar>'], ['command', ''], ['desc', 'dd'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'Y']]
+[['buflocal', v:false], ['command', 'echo "cmd" expand("<amatch>")'], ['event', 'User'], ['once', v:true], ['pattern', '*']]
+[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'P1']]
+[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'P2']]
+[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'P3']]
+Foo [] X 1
+Bar
+cmd X
+Foo [] X 1
+Bar
+desc
+BufEnter X 2 dd <vim function: Bar>  G
+BufEnter Y 2 dd <vim function: Bar>  G
+User X 2 dd <vim function: Bar>  G
+User Y 2 dd <vim function: Bar>  G
+User P1 4 some desc - echo "desc" G
+User P2 4 some desc - echo "desc" G
+User P3 4 some desc - echo "desc" G
+BufEnter X
+BufEnter Y
+User P3
+BufEnter Y
+User Y
+User P1
+User P1
+User P2
+User P3
+Vim(call):E5555: API call: Invalid 'event': 'Nope'
+Vim(call):E5555: API call: Required: 'command' or 'callback'
+Vim(call):E5555: API call: Conflict: 'callback' not allowed with 'command'
+Vim(call):E5555: API call: Invalid 'group': 'none'
+Vim(call):E5555: API call: Invalid 'group': 99
+Vim(call):E5555: API call: Invalid 'group': expected String or Integer, got Float
+Vim(call):E5555: API call: Invalid 'callback': expected Lua function or Vim function name, got Integer
+Vim(call):E5555: API call: Invalid 'callback': expected Lua function or Vim function name, got nil
+Vim(call):E5555: API call: Required: 'event'
+Vim(call):E5555: API call: Invalid 'event': expected Array or String, got Integer
+Vim(call):E5555: API call: Invalid 'event' item: expected String, got Integer
+Vim(call):E5555: API call: Invalid key: 'bad'
+Vim(call):E5555: API call: Conflict: 'pattern' not allowed with 'buf'
+Vim(call):E5555: API call: Conflict: 'buf' not allowed with 'buffer'
+Vim(call):E5555: API call: Invalid buffer id: 99
+Vim(call):E5555: API call: Invalid 'pattern': expected String or Table, got Integer
+Vim(call):E5555: API call: Wrong type for argument 2 when calling nvim_create_autocmd, expecting Dict(create_autocmd) *
+Vim(call):E5555: API call: Failed to delete autocmd
+Vim(call):E5555: API call: Invalid autocmd id: 0
+Vim(call):E5555: API call: Invalid 'group': 'none'
+Vim(call):E5555: API call: Invalid 'group': 99
+Vim(call):E5555: API call: Invalid 'event': 'Nope'
+Vim(call):E5555: API call: Invalid 'event': expected String or Array
+Vim(call):E5555: API call: Conflict: 'pattern' not allowed with 'buf'
+Vim(call):E5555: API call: Invalid 'pattern': expected String or Array, got Integer
+Vim(call):E5555: API call: Invalid key: 'x'
+BufEnter <buffer=1> v:true 1 1
+BufEnter <buffer=1>
+--- Autocommands ---
+G  BufEnter
+    X         <vim function: Bar> [dd]
+    Y         <vim function: Bar> [dd]
+BufEnter
+    <buffer=1>
+              echo "local"
+User P1
+User P2
+User P3
+1
+User P1
+User P2
+User P3
+1
+[]
+Vim(call):E5555: API call: Vim:E367: No such group: "H"
+Vim(call):E5555: API call: Vim:E367: No such group: "[NULL]"
+Vim(call):E5555: API call: Invalid key: 'bad'
+0
+E E E
+E E E
+Foo [] X 1
+M
+Vim(call):E5555: API call: Invalid 'event': 'Nope'
+Vim(call):E5555: API call: Invalid 'group': 'none'
+Vim(call):E5555: API call: Conflict: 'pattern' not allowed with 'buf'
+Vim(call):E5555: API call: Invalid buffer id: 99
+local
+--- Autocommands ---
+M  User
+    E         echo "M"
+--- Autocommands ---
+--- Autocommands ---
+--- Autocommands ---
+Vim(call):E5555: API call: Invalid 'event': 'Nope'
+Vim(call):E5555: API call: Conflict: 'pattern' not allowed with 'buf'
+Vim(call):E5555: API call: Invalid 'group': 'none'
+User lc
+Vim(call):E5555: API call: Invalid 'desc': expected String, got Integer
+Vim(call):E5555: API call: Invalid 'once': expected boolean
+Vim(call):E5555: API call: Invalid 'pattern' item: expected String, got Integer
+Error in {file}[109]..User Autocommands for "NF":
+E117: Unknown function: NoSuchFunc
+--- Autocommands ---
+User
+    L         echo "a very long command that goes on and on and on and on and on and on and on and on" [and a des
+Vim(call):E5555: API call: Wrong type for argument 1 when calling nvim_create_augroup, expecting String
+Vim(call):E5555: API call: Wrong type for argument 1 when calling nvim_del_autocmd, expecting Integer
