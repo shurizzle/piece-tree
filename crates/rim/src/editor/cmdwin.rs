@@ -7,6 +7,7 @@ use piece_tree::Document;
 
 use super::{
     Editor, Mode,
+    script::auevents::{EVENT_CMDWINENTER, EVENT_CMDWINLEAVE},
     graphemes,
     script::cmdline::WSP_BOT,
     windows::{Rect, Split, Window},
@@ -86,6 +87,26 @@ impl Editor {
         (self.win.line, self.win.col) = (self.line_count() - 1, col);
         self.win.want_set = true;
         self.clamp_normal();
+        let t = kind.to_string();
+        let id = self.buf.id;
+        self.apply_autocmds(EVENT_CMDWINENTER, Some(&t), Some(&t), false, Some(id));
+    }
+
+    /// `CmdwinLeave`, in the window, with its type as pattern.
+    fn cmdwin_leave_au(&mut self, c: &CmdWin) {
+        let t = c.kind.to_string();
+        let id = self.buf.id;
+        self.apply_autocmds(EVENT_CMDWINLEAVE, Some(&t), Some(&t), false, Some(id));
+    }
+
+    /// `:q` or `:close` in the window (`cmdwin_result = Ctrl_C`): `CmdwinLeave`, the window closes and the command line it was
+    /// opened from ends without running anything.
+    pub(super) fn quit_cmdwin(&mut self) {
+        let Some(c) = self.cmdwin.clone() else { return };
+        self.cmdwin_leave_au(&c);
+        self.close_cmdwin();
+        self.resume_line(if c.kind == ':' { Mode::Command(String::new()) } else { Mode::Search(String::new()) });
+        self.line_leave("\x03", true);
     }
 
     /// Closes the window without running anything; the layout and the window before come back.
@@ -129,29 +150,33 @@ impl Editor {
             self.key_inner(KeyCode::Escape.into());
         }
         let line = self.buf.doc.text().line(self.win.line).into_owned();
+        self.cmdwin_leave_au(&c);
         self.close_cmdwin();
         self.mode = Mode::Normal;
         if c.kind != ':' {
             (self.search_back, self.search_origin) = (c.kind == '?', (self.win.line, self.win.col));
         }
-        match (enter, c.kind) {
-            (true, ':') => self.run_command(&line),
-            (true, _) => self.run_search(&line),
-            // Back to the command line with the line, to go on typing.
-            (false, ':') => self.enter_line(Mode::Command(line)),
-            (false, _) => {
-                self.enter_line(Mode::Search(line));
-                self.line_changed(true);
-            }
+        // The command line the window was opened from goes on with the line: Enter ends it, `Ctrl+C` types on.
+        self.resume_line(if c.kind == ':' { Mode::Command(line) } else { Mode::Search(line) });
+        if enter {
+            self.line_enter("\r");
+        } else if c.kind != ':' {
+            self.line_changed(true);
         }
         true
     }
 
-    /// `q:`, `q/` and `q?` in Normal mode.
+    /// `q:`, `q/` and `q?` in Normal mode: `nv_record` types the `:`, `/` or `?` and `K_CMDWIN`, so a command line starts first.
     pub(super) fn open_cmdwin_from_normal(&mut self, kind: char) {
+        // `nv_record` refuses before it types anything.
+        if self.cmdwin.is_some() {
+            return self.error(E11);
+        }
         if kind != ':' {
             self.search_origin = (self.win.line, self.win.col);
+            self.search_back = kind == '?';
         }
+        self.enter_line(if kind == ':' { Mode::Command(String::new()) } else { Mode::Search(String::new()) });
         self.open_cmdwin(kind, "", 0);
     }
 }

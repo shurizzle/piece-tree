@@ -755,18 +755,24 @@ impl Editor {
             _ => self.offset(),
         };
         let mut found = None;
+        let mut any_wrapped = false;
         for _ in 0..n {
             let Some((m, wrapped)) = self.find_match(&s.re, forward, cur) else {
                 self.error(format!("E486: Pattern not found: {}", s.pat));
                 return None;
             };
             if wrapped {
+                any_wrapped = true;
                 self.warn(if forward { "search hit BOTTOM, continuing at TOP" } else { "search hit TOP, continuing at BOTTOM" });
             }
             cur = m.start;
             found = Some(m);
         }
         let m = found?;
+        // `do_search`: the pattern was found after the search wrapped.
+        if any_wrapped {
+            self.apply_autocmds(super::script::auevents::EVENT_SEARCHWRAPPED, None, None, false, None);
+        }
         let text = self.buf.doc.text();
         let at_char = |c: isize| self.pos_of(text.char_to_offset(c.clamp(0, text.char_count() as isize) as usize));
         let target = match s.offset {

@@ -133,33 +133,133 @@ pub(in crate::editor) fn vim_regex_ic(pat: &str, ic: bool) -> Option<Regex> {
             '$' if i + 1 == c.len() => out.push('$'),
             '.' => out.push('.'),
             '*' => out.push('*'),
-            '[' => {
-                // A collection ends at the first `]` after its first char (`[]a]`, `[^]a]`).
-                let from = i + 1 + usize::from(c.get(i + 1) == Some(&'^'));
-                match c.iter().skip(from + 1).position(|&x| x == ']').map(|p| p + from + 1) {
-                    Some(end) => {
-                        out.push('[');
-                        if c[i + 1] == '^' {
-                            out.push('^');
-                        }
-                        for &x in &c[from..end] {
-                            if matches!(x, '[' | '\\' | '&' | '~') {
-                                out.push('\\');
-                            }
-                            out.push(x);
-                        }
-                        out.push(']');
-                        i = end;
-                    }
-                    None => out.push_str("\\["),
+            '[' => match collection(&c, i) {
+                Some((class, end)) => {
+                    out.push_str(&class);
+                    i = end;
                 }
-            }
+                None => out.push_str("\\["),
+            },
             x => out.push_str(&regex::escape(&x.to_string())),
         }
         i += 1;
     }
     // `rm_ic = p_fic`: 'fileignorecase' is on where file names ignore case (macOS and Windows), off elsewhere.
     regex::RegexBuilder::new(&out).case_insensitive(ic).build().ok()
+}
+
+/// The number after `\\d`, `\\o`, `\\x`, `\\u`, `\\U` in a collection (`coll_get_char`): the value and the chars it took, None
+/// when there is no digit (the backslash is then itself).
+fn coll_number(kind: char, rest: &[char]) -> Option<(u32, usize)> {
+    let (radix, max) = match kind {
+        'd' => (10, usize::MAX),
+        'o' => (8, 3),
+        'x' => (16, 2),
+        'u' => (16, 4),
+        _ => (16, 8),
+    };
+    let mut nr: u64 = 0;
+    let mut n = 0;
+    while n < max && let Some(d) = rest.get(n).and_then(|c| c.to_digit(radix)) {
+        // `getoctchrs`: no more than 0377.
+        if kind == 'o' && nr * 8 + u64::from(d) > 0o377 {
+            break;
+        }
+        nr = (nr * u64::from(radix) + u64::from(d)).min(u64::from(i32::MAX as u32));
+        n += 1;
+    }
+    (n > 0).then_some((nr as u32, n))
+}
+
+/// A collection `[...]` at `c[i]` (`regatom`'s `[` and `skip_anyof`): the Rust class and where its `]` is, None when it has no
+/// end (the `[` is then itself). In it `\\]`, `\\^`, `\\-`, `\\\\` are the char, `\\n` a line break, `\\e \\t \\r \\b` and the numbers
+/// of `\\d \\o \\x \\u \\U` are chars, any other backslash is itself; `[:alpha:]` and the like are classes.
+// shortcut: the equivalence classes `[=a=]` and the collating elements `[.a.]` are taken literally, when needed port them.
+fn collection(c: &[char], i: usize) -> Option<(String, usize)> {
+    let mut p = i + 1;
+    let mut out = String::from("[");
+    if c.get(p) == Some(&'^') {
+        out.push('^');
+        p += 1;
+    }
+    let lit = |out: &mut String, ch: char| {
+        if ch.is_alphanumeric() || ch == '-' {
+            out.push(ch);
+        } else {
+            out.push_str(&format!("\\x{{{:x}}}", ch as u32));
+        }
+    };
+    // A `]` or `-` first is the char.
+    if matches!(c.get(p), Some(']' | '-')) {
+        lit(&mut out, c[p]);
+        p += 1;
+    }
+    while p < c.len() && c[p] != ']' {
+        match c[p] {
+            '\\' if p + 1 < c.len() => {
+                let n = c[p + 1];
+                match n {
+                    ']' | '^' | '\\' => {
+                        lit(&mut out, n);
+                        p += 2;
+                    }
+                    '-' => {
+                        out.push_str("\\-");
+                        p += 2;
+                    }
+                    'n' => {
+                        out.push('\n');
+                        p += 2;
+                    }
+                    'e' | 't' | 'r' | 'b' => {
+                        lit(&mut out, match n { 'e' => '\x1b', 't' => '\t', 'r' => '\r', _ => '\x08' });
+                        p += 2;
+                    }
+                    'd' | 'o' | 'x' | 'u' | 'U' => match coll_number(n, &c[p + 2..]) {
+                        Some((nr, len)) => {
+                            match char::from_u32(nr) {
+                                Some(ch) => lit(&mut out, ch),
+                                None => out.push_str("\\x{fffd}"),
+                            }
+                            p += 2 + len;
+                        }
+                        None => {
+                            lit(&mut out, '\\');
+                            p += 1;
+                        }
+                    },
+                    _ => {
+                        lit(&mut out, '\\');
+                        p += 1;
+                    }
+                }
+            }
+            '[' if c[p + 1..].starts_with(&[':']) => {
+                let end = c[p + 2..].windows(2).position(|w| w == [':', ']']).map(|e| p + 2 + e);
+                let name: String = end.map_or(String::new(), |e| c[p + 2..e].iter().collect());
+                const CLASSES: [&str; 12] = ["alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print", "punct", "space", "upper", "xdigit"];
+                match end {
+                    Some(e) if CLASSES.contains(&name.as_str()) => {
+                        out.push_str(&format!("[:{name}:]"));
+                        p = e + 2;
+                    }
+                    _ => {
+                        lit(&mut out, '[');
+                        p += 1;
+                    }
+                }
+            }
+            ch => {
+                lit(&mut out, ch);
+                p += 1;
+            }
+        }
+    }
+    if p >= c.len() {
+        return None;
+    }
+    out.push(']');
+    Some((out, p))
 }
 
 impl Editor {

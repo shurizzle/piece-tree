@@ -525,8 +525,10 @@ impl Editor {
         let rhs: Vec<TKey> = if mp.expr {
             self.vim_vars.borrow_mut().insert("char".into(), Value::Str(match ev.code { KeyCode::Char(c) => c.to_string(), _ => String::new() }.as_str().into()));
             self.scripts.textlock += 1;
+            self.scripts.expr_map_lock += 1;
             let res = self.eval(&keys_text(&mp.rhs)).and_then(|v| self.str_chk(&v).ok_or_else(String::new));
             self.scripts.textlock -= 1;
+            self.scripts.expr_map_lock -= 1;
             match res {
                 Ok(s) => text_mkeys(&s),
                 Err(e) => {
@@ -575,6 +577,7 @@ impl Editor {
         let keys: Vec<TKey> = if mp.expr {
             // The text and the windows may not change while the expression runs (`textlock`), and the cursor stays.
             self.scripts.textlock += 1;
+            self.scripts.expr_map_lock += 1;
             let cursor = (self.win.line, self.win.col);
             let res = self.eval(&keys_text(&mp.rhs)).and_then(|v| match v {
                 // A List or Dictionary is the text `string()` gives; a Funcref or a Blob is an error.
@@ -583,6 +586,7 @@ impl Editor {
             });
             (self.win.line, self.win.col) = cursor;
             self.scripts.textlock -= 1;
+            self.scripts.expr_map_lock -= 1;
             match res {
                 Ok(s) => text_mkeys(&s),
                 Err(e) => {

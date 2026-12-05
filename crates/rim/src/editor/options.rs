@@ -194,6 +194,8 @@ pub(super) struct Options {
     pub ttimeoutlen: i64,
     /// `'maxmapdepth'`: how many mappings a key makes before `E223`.
     pub maxmapdepth: i64,
+    /// `'updatetime'`: how many ms without a key before `CursorHold` and `CursorHoldI`.
+    pub updatetime: i64,
     /// `'iminsert'`, `'imsearch'`: whether `:lmap` mappings are used in Insert mode and on the command line (1; 0 not; -1 for search: as 'iminsert').
     pub iminsert: i64,
     pub imsearch: i64,
@@ -355,6 +357,7 @@ impl Default for Options {
             timeoutlen: 1000,
             ttimeoutlen: 50,
             maxmapdepth: 1000,
+            updatetime: 4000,
             iminsert: 0,
             imsearch: -1,
             wildchar: 9,
@@ -528,6 +531,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("timeoutlen", Some("tm"), false),
     ("ttimeoutlen", Some("ttm"), false),
     ("maxmapdepth", Some("mmd"), false),
+    ("updatetime", Some("ut"), false),
     ("iminsert", Some("imi"), false),
     ("imsearch", Some("ims"), false),
     ("wildchar", Some("wc"), false),
@@ -608,6 +612,7 @@ impl Options {
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         to.eventignore = self.eventignore.clone();
         (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
+        to.updatetime = self.updatetime;
         (to.iminsert, to.imsearch) = (self.iminsert, self.imsearch);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
         (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
@@ -1007,6 +1012,7 @@ impl Options {
             "timeoutlen" => format!("timeoutlen={}", self.timeoutlen),
             "ttimeoutlen" => format!("ttimeoutlen={}", self.ttimeoutlen),
             "maxmapdepth" => format!("maxmapdepth={}", self.maxmapdepth),
+            "updatetime" => format!("updatetime={}", self.updatetime),
             "iminsert" => format!("iminsert={}", self.iminsert),
             "imsearch" => format!("imsearch={}", self.imsearch),
             "modeline" => on(self.modeline, name),
@@ -1371,6 +1377,7 @@ impl Options {
             "timeoutlen" => self.timeoutlen = value.parse().map_err(|_| invalid())?,
             "ttimeoutlen" => self.ttimeoutlen = value.parse().map_err(|_| invalid())?,
             "maxmapdepth" => self.maxmapdepth = value.parse().map_err(|_| invalid())?,
+            "updatetime" => self.updatetime = value.parse().map_err(|_| invalid())?,
             "iminsert" => self.iminsert = value.parse().ok().filter(|n| (0..=1).contains(n)).ok_or_else(invalid)?,
             "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
@@ -1453,7 +1460,7 @@ impl Options {
         let (min_h, min_w) = (self.winminheight as i64, self.winminwidth as i64);
         match name {
             "report" | "shiftwidth" | "scrolloff" | "sidescroll" if n < 0 => Err(POSITIVE),
-            "sidescrolloff" if n < 0 => Err(POSITIVE),
+            "sidescrolloff" | "updatetime" if n < 0 => Err(POSITIVE),
             "scrolljump" if n < -100 || n >= self.term_rows as i64 => Err(E_SCROLL),
             "scroll" if n == 0 => Ok((self.win_height as i64 / 2).max(1)),
             "scroll" if n < 0 || (n > self.win_height as i64 && self.win_height > 0) => Err(E_SCROLL),

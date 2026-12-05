@@ -176,7 +176,9 @@ const FUNCS: &[Func] = &[
     func("getcmdline", 0, 0, super::charfuncs::f_getcmdline),
     func("getcmdpos", 0, 0, super::charfuncs::f_getcmdpos),
     func("getcmdtype", 0, 0, super::charfuncs::f_getcmdtype),
+    func("getcmdwintype", 0, 0, super::charfuncs::f_getcmdwintype),
     func("reg_recorded", 0, 0, super::charfuncs::f_reg_recorded),
+    func("reg_recording", 0, 0, super::charfuncs::f_reg_recording),
     func("menu_get", 1, 2, super::menufuncs::f_menu_get),
     func("menu_info", 1, 2, super::menufuncs::f_menu_info),
     func("maparg", 1, 4, super::mapfuncs::f_maparg),
@@ -3507,7 +3509,6 @@ fn f_winline(e: &mut Editor, _: &[Value]) -> Value {
 
 /// `mode()`: the mode the editor is in; with a non-zero argument the full name (`niI` for the one command of `Ctrl+O`).
 fn f_mode(e: &mut Editor, a: &[Value]) -> Value {
-    use crate::editor::{Mode, VKind};
     // `non_zero_arg`: a non-zero Number, `v:true` or a non-empty String; nothing else is an error.
     let full = a.first().is_some_and(|v| match v {
         Value::Int(n) => *n != 0,
@@ -3515,18 +3516,11 @@ fn f_mode(e: &mut Editor, a: &[Value]) -> Value {
         Value::Str(s) => !s.is_empty(),
         _ => false,
     });
-    let s = match &e.mode {
-        Mode::Normal if e.insert_one.is_some() => if full { "niI" } else { "n" },
-        Mode::Normal => "n",
-        Mode::Insert if e.replacing.is_some() => "R",
-        Mode::Insert => "i",
-        Mode::Visual(VKind::Char) => "v",
-        Mode::Visual(VKind::Line) => "V",
-        Mode::Visual(VKind::Block) => "\x16",
-        Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => "c",
-        Mode::Confirm => if full { "r?" } else { "r" },
-    };
-    Value::Str(s.into())
+    let mut m = e.get_mode();
+    if !full {
+        m.truncate(1);
+    }
+    Value::Str(m.as_str().into())
 }
 
 fn f_line(e: &mut Editor, a: &[Value]) -> Value {

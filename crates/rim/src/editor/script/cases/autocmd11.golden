@@ -1,0 +1,33 @@
+NVIM v0.12.7
+
+WinNewPre 1 '' ''
+QuitPre 1 2 quit
+WinNewPre 1 '' ''
+QuitPre 2 2 quit
+QuitPre 1 1 quit
+ExitPre 1 quit
+Error in {file}:
+line   10:
+E37: No write since last change
+E162: No write since last change for buffer "[No Name]"
+WinNewPre 1 '' ''
+QuitPre 2 2 quit
+1 ''
+QuitPre 2 1 quit
+ExitPre 2 quit
+line   15:
+E37: No write since last change
+E162: No write since last change for buffer "[No Name]"
+''
+"---
+
+Wrapped 4 '' ''
+Wrapped 4 '' ''
+Wrapped 2 '' ''
+"---
+
+3 lines filtered
+ShellFilterPost ['1', '2', '3']
+ShellFilterPost ['1', 'hi', '2', '3']
+ShellFilterPost ['hi', '1', '2', '3']
+['hi', '1', '2', '3']

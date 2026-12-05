@@ -4413,10 +4413,15 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
     e.regs.set_macro('b', ":s\x18".into());
     feed(&mut e, "@b");
     assert_eq!(line(&e).0, "saveas", "wildcharm completes in a macro");
-    feed(&mut e, "\x1b:set wc=<C-Z> wcm=\n");
+    feed(&mut e, "\x1b:set wc=<C-O> wcm=\n");
+    e.regs.set_macro('c', ":s\x0f".into());
+    feed(&mut e, "@c");
+    assert_eq!(line(&e).0, "s\x0f", "wildchar does not in a macro: it is typed as it is");
+    // `Ctrl_Z` completes anywhere, as 'wildcharm' (Neovim 0.12.7 gives `sNext` with the default 'wildmode').
+    feed(&mut e, "\x1b");
     e.regs.set_macro('c', ":s\x1a".into());
     feed(&mut e, "@c");
-    assert_eq!(line(&e).0, "s", "wildchar does not in a macro");
+    assert_eq!(line(&e).0, "saveas", "Ctrl-Z completes in a macro");
     feed(&mut e, "\x1b:set wc=bad\n");
     assert_eq!(e.msg(), "E521: Number required after =: wc=bad");
     feed(&mut e, ":set wim=a,b,c,d,e\n");
@@ -8909,4 +8914,178 @@ fn optionset_autocommands_see_the_old_and_new_values() {
     // `FileType` comes first.
     let out = run(&mut e, &["autocmd! OptionSet", "autocmd OptionSet * echo 'all' expand('<amatch>')", "autocmd FileType * echo 'ft first'", "set ft=c"]);
     assert_eq!(out, "\nft first\nall filetype");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn recording_and_shell_commands_fire_their_autocommands() {
+    let mut e = ed("one\ntwo\nthree");
+    script(&mut e, &[
+        "let g:log = []",
+        "autocmd RecordingEnter * call add(g:log, ['Enter', reg_recording(), reg_recorded()])",
+        "autocmd RecordingLeave * call add(g:log, ['Leave', reg_recording(), copy(v:event), getreg('q')])",
+        "let @q = 'old'",
+    ]);
+    // `do_record`: `RecordingLeave` sees the keys typed and the register as it was; a kept `v:event` is emptied after.
+    assert!(feed(&mut e, "qqjjq"));
+    assert_eq!(script(&mut e, &["echo g:log @q reg_recorded()"]), "[['Enter', 'q', ''], ['Leave', 'q', {'regcontents': 'jj', 'regname': 'q'}, 'old']] jj q");
+    // `do_shell`: `ShellCmdPost` after `:!`.
+    script(&mut e, &["let g:n = 0", "autocmd ShellCmdPost * let g:n += 1", "silent !true"]);
+    assert_eq!(script(&mut e, &["echo g:n"]), "1");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn main_loop_fires_cursor_and_text_events() {
+    // What Neovim 0.12.7 gives for the same keys, each sent on its own to a waiting `nvim --listen`.
+    let mut e = ed("");
+    script(&mut e, &[
+        "call setline(1, ['abc', 'def', 'ghi'])",
+        "let g:l = []",
+        "au CursorMoved * call add(g:l, 'CM'.line('.').col('.'))",
+        "au TextChanged * call add(g:l, 'TC')",
+        "au BufModifiedSet * call add(g:l, 'BM'.&mod)",
+    ]);
+    let mut step = |keys: &str| {
+        assert!(feed(&mut e, keys));
+        e.main_loop_check(false);
+    };
+    for k in ["j", "x", "u", "\x12", "kx", "u", "ix\x1b", "~"] {
+        step(k);
+    }
+    assert_eq!(
+        script(&mut e, &["echo g:l"]),
+        "['TC', 'BM1', 'CM21', 'CM21', 'TC', 'CM21', 'TC', 'CM21', 'TC', 'CM11', 'CM11', 'TC', 'CM11', 'TC', 'CM11', 'TC', 'CM12', 'TC']"
+    );
+    // `:set modified` does not fire `BufModifiedSet` (`did_set_modified` leaves `b_changed_invalid` alone).
+    script(&mut e, &["let g:l = []", "set nomodified", "set modified"]);
+    e.main_loop_check(false);
+    assert_eq!(script(&mut e, &["echo g:l"]), "[]");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn insert_mode_and_cursorhold_events_follow_neovim() {
+    // Neovim 0.12.7 with `'updatetime'` 100, a pause after each key (`nvim --listen`).
+    let mut e = ed("abc\ndef");
+    script(&mut e, &[
+        "let g:l = []",
+        "au CursorMovedI * call add(g:l, 'CMI'.line('.').col('.'))",
+        "au TextChangedI * call add(g:l, 'TCI')",
+        "au CursorHold * call add(g:l, 'CH')",
+        "au CursorHoldI * call add(g:l, 'CHI')",
+        "set ut=100",
+    ]);
+    let step = |e: &mut Editor, k: KeyEvent, hold: bool| {
+        e.key(k);
+        e.main_loop_check(false);
+        if hold {
+            assert_eq!(e.cursorhold_wait(std::time::Duration::from_millis(40)), Some(std::time::Duration::from_millis(60)));
+            e.cursorhold();
+            assert_eq!(e.cursorhold_wait(std::time::Duration::ZERO), None);
+        }
+    };
+    step(&mut e, KeyCode::Char('i').into(), true);
+    step(&mut e, KeyCode::Char('x').into(), true);
+    step(&mut e, KeyCode::Right.into(), true);
+    step(&mut e, KeyCode::Escape.into(), true);
+    // An operator waits for its motion: no `CursorHold`.
+    step(&mut e, KeyCode::Char('d').into(), false);
+    assert_eq!(e.cursorhold_wait(std::time::Duration::ZERO), None);
+    step(&mut e, KeyCode::Escape.into(), true);
+    assert_eq!(script(&mut e, &["echo g:l"]), "['CHI', 'CMI12', 'TCI', 'CHI', 'CMI13', 'CHI', 'CH', 'CH']");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn win_scrolled_and_resized_follow_neovim() {
+    // Neovim 0.12.7 in 80x24, a pause after each command (`nvim --listen`).
+    let mut e = ed(&(1..=100).map(|n| n.to_string()).collect::<Vec<_>>().join("\n"));
+    script(&mut e, &[
+        "let g:l = []",
+        "set laststatus=2",
+        "au WinScrolled * call add(g:l, ['S', expand('<amatch>'), deepcopy(v:event)])",
+        "au WinResized * call add(g:l, ['R', expand('<amatch>'), deepcopy(v:event)])",
+    ]);
+    e.frame(80, 24);
+    e.may_make_initial_scroll_size_snapshot();
+    let mut log = Vec::new();
+    for keys in ["\x05", "50G", ":split\n", ":vsplit\n", ":only\n"] {
+        script(&mut e, &["let g:l = []"]);
+        assert!(feed(&mut e, keys));
+        e.main_loop_check(false);
+        e.frame(80, 24);
+        log.push(script(&mut e, &["echo g:l"]));
+        log.push(script(&mut e, &["echo win_getid() map(getwininfo(), 'v:val.topline')"]));
+    }
+    let d = |w: i64, h: i64, t: i64| format!("{{'height': {h}, 'leftcol': 0, 'skipcol': 0, 'topfill': 0, 'topline': {t}, 'width': {w}}}");
+    assert_eq!(
+        log,
+        [
+            format!("[['S', '1000', {{'1000': {}, 'all': {}}}]]", d(0, 0, 1), d(0, 0, 1)),
+            "1000 [2]".into(),
+            format!("[['S', '1000', {{'1000': {}, 'all': {}}}]]", d(0, 0, 38), d(0, 0, 38)),
+            "1000 [40]".into(),
+            // `win_split_ins`: the new window keeps the cursor where it was in the old one (`set_fraction` after the redraw).
+            format!("[['R', '1001', {{'windows': [1001, 1000]}}], ['S', '1001', {{'1000': {}, '1001': {}, 'all': {}}}]]", d(0, -12, 6), d(80, 11, 45), d(80, 23, 51)),
+            "1001 [45, 46]".into(),
+            format!("[['R', '1002', {{'windows': [1002, 1001]}}], ['S', '1002', {{'1001': {}, '1002': {}, 'all': {}}}]]", d(-41, 0, 0), d(40, 11, 45), d(81, 11, 45)),
+            "1002 [45, 45, 46]".into(),
+            format!("[['R', '1002', {{'windows': [1002]}}], ['S', '1002', {{'1002': {}, 'all': {}}}]]", d(40, 11, -5), d(40, 11, 5)),
+            "1002 [40]".into(),
+        ]
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn leaving_fires_its_events_once() {
+    // Neovim 0.12.7 in a terminal, `:split` then `:qa!`.
+    let mut e = ed("a");
+    script(&mut e, &[
+        "let g:l = []",
+        "au BufWinLeave * call add(g:l, 'BufWinLeave ' .. expand('<abuf>'))",
+        "au BufUnload * call add(g:l, 'BufUnload ' .. expand('<abuf>'))",
+        "au VimLeavePre * call add(g:l, 'VimLeavePre ' .. v:exiting .. v:dying)",
+        "au VimLeave * call add(g:l, 'VimLeave ' .. v:exiting)",
+        "au UILeave * call add(g:l, 'UILeave ' .. string(v:event))",
+        // A second autocommand of the event runs too, though the editor is quitting.
+        "au VimLeave * call add(g:l, 'again')",
+        "split",
+    ]);
+    assert!(!feed(&mut e, ":qa!\n"));
+    e.getout();
+    e.getout();
+    assert_eq!(script(&mut e, &["echo g:l"]), "['BufWinLeave 1', 'BufUnload 1', 'VimLeavePre 00', 'VimLeave 0', 'again', 'UILeave {''chan'': 1}']");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn nested_command_lines_fire_their_events() {
+    // What Neovim 0.12.7 gives (`feedkeys()` with `x`); the golden corpora cannot have it: Neovim leaves the outer line on the
+    // screen there.
+    let mut e = ed("");
+    script(&mut e, &[
+        "let g:l = []",
+        "au CmdlineEnter * call add(g:l, ['E', expand('<amatch>'), v:event.cmdlevel])",
+        "au CmdlineLeave * call add(g:l, ['L', expand('<amatch>'), copy(v:event), char2nr(v:char)])",
+        "au CmdlineChanged * if getcmdline() =~ '2' | call add(g:l, ['C', expand('<amatch>'), v:event.cmdlevel, getcmdline()]) | endif",
+        "au CmdwinEnter * call add(g:l, 'WE')",
+        "au CmdwinLeave * call add(g:l, 'WL')",
+    ]);
+    // The `=` line of `Ctrl+R` is nested in the `:` line, which changes when it ends.
+    assert!(feed(&mut e, ":let g:r = \x12=1+1\r\r"));
+    assert_eq!(
+        script(&mut e, &["echo g:l g:r"]),
+        "[['E', ':', 1], ['E', '=', 2], ['L', '=', {'abort': v:false, 'cmdlevel': 2, 'cmdtype': '='}, 13], ['C', ':', 1, 'let g:r = 2'], \
+         ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13]] 2"
+    );
+    script(&mut e, &["let g:l = []"]);
+    // `:q` in the command-line window is a line of its own, nested; the line the window was opened from ends with `Ctrl_C`.
+    assert!(feed(&mut e, "q::q\r"));
+    assert_eq!(
+        script(&mut e, &["echo g:l winnr('$')"]),
+        "[['E', ':', 1], 'WE', ['E', ':', 2], ['L', ':', {'abort': v:false, 'cmdlevel': 2, 'cmdtype': ':'}, 13], 'WL', \
+         ['L', ':', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3]] 1"
+    );
 }

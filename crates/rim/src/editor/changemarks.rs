@@ -112,6 +112,16 @@ impl Editor {
     /// context mark, `A`-`Z` and `0`-`9` belong to the session (to one buffer at a time).
     pub(super) fn set_mark(&mut self, c: char, off: usize) -> bool {
         let mk = self.mark_at(off);
+        let ok = self.set_mark_inner(c, mk);
+        // The previous context mark has no `MarkSet`.
+        if ok && !matches!(c, '`' | '\'') {
+            let id = self.buf.id;
+            self.markset_au(c, mk.line + 1, mk.col, id);
+        }
+        ok
+    }
+
+    fn set_mark_inner(&mut self, c: char, mk: Mark) -> bool {
         match c {
             'a'..='z' | '[' | ']' | '<' | '>' | '"' | '\'' => {
                 self.buf.marks.insert(c, mk);
@@ -152,6 +162,10 @@ impl Editor {
             self.buf.marks.remove(&key);
         } else {
             self.buf.marks.insert(key, mk);
+        }
+        if key != '\'' {
+            let id = self.buf.id;
+            self.markset_au(c, if unset { 0 } else { mk.line + 1 }, mk.col, id);
         }
         true
     }

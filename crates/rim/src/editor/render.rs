@@ -852,6 +852,8 @@ impl Editor {
     /// The size of the terminal, known before the first frame: the init file and the commands of the command line then run in
     /// windows of their real size (`scroll_cursor_halfway` and the like need it), as they do in Neovim.
     pub fn set_size(&mut self, w: usize, h: usize) {
+        // The size `VimResized` compares with.
+        self.au.term_size.get_or_insert((w, h));
         self.set_term_rows(h);
         let area = Rect { x: 0, y: 0, w: w.max(1), h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
         self.screen_changed(area);
@@ -1419,6 +1421,10 @@ impl Editor {
             self.shown.reset((w, h));
         }
         let f = self.frame(w.into(), h.into());
+        // `normal_check`: `WinScrolled` and `WinResized` start from the first screen.
+        if matches!(self.mode, super::Mode::Normal | super::Mode::Visual(_)) {
+            self.may_make_initial_scroll_size_snapshot();
+        }
         draw(&f, &mut self.shown, out)
     }
 

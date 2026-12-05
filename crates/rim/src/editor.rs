@@ -451,6 +451,16 @@ pub struct Editor {
     cur_reg: Option<char>,
     /// `oap->use_reg_one` of the operator that runs.
     reg_one: bool,
+    /// The operator runs on a Visual area (`oap->is_VIsual`).
+    op_visual: bool,
+    /// `finish_op`: the key being run ends an operator (`no` of `mode(1)`).
+    finish_op: bool,
+    /// `cmdchar` `r` of `edit()` (`r<CR>`, `r<Tab>`): no `InsertEnter`, `InsertLeavePre` or `InsertLeave`.
+    ins_quiet: bool,
+    /// Insert mode is left by `Ctrl-C`: no `InsertLeave`.
+    ins_leave_ctrl_c: bool,
+    /// The char comes from the `v:char` of `InsertCharPre`: no new event for it.
+    char_pre_done: bool,
     /// A command set `'.` itself.
     dot_set: bool,
     /// An operator ran (not `y`): `prep_redo` made it the command `.` repeats, whether or not it changed the text.
@@ -698,6 +708,8 @@ pub struct Editor {
     /// Cursor of the command line (byte offset in its text), and overstrike (`Insert`).
     line_pos: usize,
     line_over: bool,
+    /// `prompt_id`: a new one for every command line, so `CmdlineChanged` compares a line only with itself.
+    line_id: u64,
     /// The code after a `Ctrl+V`, and the first character of a `Ctrl+K` digraph, being typed.
     lit: Option<literal::Lit>,
     dig_first: Option<char>,
@@ -730,6 +742,8 @@ pub struct Editor {
     clipboard_reader: Option<Box<dyn FnMut() -> Option<String>>>,
     /// Directory holding `grammars/` and `queries/` (`main`: `<config dir>/rim`), and the grammars loaded from it by name.
     runtime: Option<PathBuf>,
+    /// The buffers read from standard input whose events wait for the init file (`open_rest`).
+    stdin_bufs: Vec<usize>,
     langs: HashMap<String, Option<Rc<syntax::Lang>>>,
     /// `:syntax on|off`: while off nothing is parsed or colored and the `f`/`c`/`a` objects do nothing.
     syntax_on: bool,
@@ -822,6 +836,11 @@ impl Editor {
             regs: Registers::default(),
             cur_reg: None,
             reg_one: false,
+            op_visual: false,
+            finish_op: false,
+            ins_quiet: false,
+            ins_leave_ctrl_c: false,
+            char_pre_done: false,
             dot_set: false,
             redo_force: false,
             bangredo: false,
@@ -949,6 +968,7 @@ impl Editor {
             line_pending: None,
             line_pos: 0,
             line_over: false,
+            line_id: 0,
             lit: None,
             dig_first: None,
             user_digraphs: Vec::new(),
@@ -966,6 +986,7 @@ impl Editor {
             frame_seq: 0,
             clipboard_reader: None,
             runtime: None,
+            stdin_bufs: Vec::new(),
             syntax_on: true,
             defer_parse: false,
             input_waiting: false,
@@ -1008,7 +1029,11 @@ impl Editor {
     pub fn start(args: &mut impl Iterator<Item = PathBuf>, stdin: &mut impl FnMut() -> io::Result<String>) -> io::Result<Self> {
         Ok(match args.next() {
             None => Self::with_path(Document::new(""), None),
-            Some(p) if p.as_os_str() == "-" => Self::from_text(&stdin()?),
+            Some(p) if p.as_os_str() == "-" => {
+                let mut e = Self::from_text(&stdin()?);
+                e.stdin_bufs.push(e.buf.id);
+                e
+            }
             Some(p) => Self::open(p)?,
         })
     }
@@ -1016,9 +1041,14 @@ impl Editor {
     /// The other files of the command line, loaded as hidden buffers (after the init file, so they
     /// copy its options).
     pub fn open_rest(&mut self, args: impl Iterator<Item = PathBuf>, stdin: &mut impl FnMut() -> io::Result<String>) -> io::Result<()> {
+        // `read_stdin`, after the init file.
+        for id in mem::take(&mut self.stdin_bufs) {
+            self.read_stdin_events(id);
+        }
         for p in args {
             if p.as_os_str() == "-" {
-                self.add_text(&stdin()?);
+                let id = self.add_text(&stdin()?);
+                self.read_stdin_events(id);
             } else {
                 self.open_more(p)?;
             }
@@ -1029,7 +1059,7 @@ impl Editor {
     /// An editor on `text` without a file, modified.
     pub fn from_text(text: &str) -> Self {
         let mut e = Self::with_path(Document::from_string(text.to_string()), None);
-        e.buf.modified = true;
+        e.buf.set_modified(true);
         e
     }
 
@@ -1110,6 +1140,7 @@ impl Editor {
         self.scripts.started = true;
         // After the init file, which may set `nomodeline`.
         self.check_modelines();
+        self.vim_enter();
     }
 
     /// Where grammars and queries live; none without it (the text stays plain).
@@ -1133,6 +1164,38 @@ impl Editor {
     /// one (`char_avail()` in `may_do_incsearch_highlighting`), where one search per key of a flood took seconds on a big file.
     pub fn set_input_waiting(&mut self, on: bool) {
         self.input_waiting = on;
+    }
+
+    /// The main loop is about to wait for a key, or to take the next one (`waiting`): the events Neovim fires there (`normal_check`,
+    /// `ins_redraw`, `command_line_check`).
+    pub fn main_loop_check(&mut self, waiting: bool) {
+        let before = mem::replace(&mut self.input_waiting, waiting);
+        match self.mode {
+            Mode::Normal | Mode::Visual(_) => {
+                // `normal_check`: `w_topline` and the cursor cell (`w_wrow`, which `w_fraction` is taken from when a split changes the
+                // height) are up to date before `WinScrolled` looks at them.
+                if self.exec_normal == 0 && self.pending.is_empty() {
+                    self.update_topline();
+                    self.validate_cursor();
+                }
+                self.normal_check_au(!waiting)
+            }
+            Mode::Insert => self.ins_redraw_au(),
+            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => self.may_trigger_safestate(self.wild.is_none()),
+            Mode::Confirm => {}
+        }
+        self.input_waiting = before;
+    }
+
+    /// `'updatetime'` left before `CursorHold` or `CursorHoldI` fires, None when it will not.
+    pub fn cursorhold_wait(&self, since_key: std::time::Duration) -> Option<std::time::Duration> {
+        self.cursorhold_event()?;
+        Some(std::time::Duration::from_millis(self.buf.opts.updatetime.max(0) as u64).saturating_sub(since_key))
+    }
+
+    /// `'updatetime'` passed without a key: `CursorHold` or `CursorHoldI`.
+    pub fn cursorhold(&mut self) {
+        self.cursorhold_au();
     }
 
     /// `char_avail()`: a key waits in the loop or in the typeahead.
@@ -1373,7 +1436,7 @@ impl Editor {
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
-        self.buf.modified = true;
+        self.buf.set_modified(true);
         self.buf.changedtick += u64::from(!mem::take(&mut self.tick_skip));
         if !self.buf.doc.text().is_empty() {
             self.buf.undo.empty = false;
@@ -1400,6 +1463,7 @@ impl Editor {
             let bump = self.del_fixpos && at_end && self.win.col > 0 && self.win.line == lnum;
             self.win.col -= usize::from(bump);
             self.changed_common(lnum, lnume, col, xtra, joined, &after);
+            self.cursormoved_changed(lnum, lnume, xtra);
             self.win.col += usize::from(bump);
             self.line_del_now = line_del;
             self.line_add_now = line_add;
@@ -1680,9 +1744,14 @@ impl Editor {
         self.win.jump_idx = jumps.len();
     }
 
-    fn store_reg(&mut self, text: String, kind: RegKind, yank: bool) {
+    /// The registers of operator `op` (`y`, `d`, `c`), then `TextYankPost`. `inclusive` is `oap->inclusive`: a Visual area is
+    /// inclusive, also a linewise one, unless it ends past the end of a line (`v$`).
+    fn store_reg(&mut self, text: String, kind: RegKind, op: char, inclusive: bool) {
         let name = self.cur_reg.take();
-        self.regs.store(name, Reg { text, kind }, yank, self.reg_one);
+        if let Some(r) = self.regs.store(name, Reg { text, kind }, op == 'y', self.reg_one) {
+            let visual = self.op_visual;
+            self.textyankpost(op, name, r, inclusive, visual);
+        }
     }
 
     /// Returns false to quit.
@@ -1785,6 +1854,8 @@ impl Editor {
         if self.popup.is_some() && self.popup_key(key) {
             return !self.quit;
         }
+        // `normal_check` before the first key of a Normal mode command (`CursorMoved`, `TextChanged`...).
+        self.normal_check_au(false);
         // A `Ctrl+O` command in progress (not the `Ctrl+O` key itself).
         let one = self.insert_one.is_some();
         if self.paste_key(key) {
@@ -1795,6 +1866,14 @@ impl Editor {
             if !self.replaying && self.mode == Mode::Normal && self.pending.is_empty() && key == KeyCode::Char('q').into() {
                 let keys = mem::take(&mut self.macro_keys);
                 let text = parse::macro_text(self.expand_pastes(keys));
+                // `do_record`: `RecordingLeave` while `reg_recording()` still names the register, before it is set.
+                if self.au.has_event(script::auevents::EVENT_RECORDINGLEAVE) {
+                    let items = vec![("regcontents", script::Value::Str(text.as_str().into())), ("regname", script::Value::Str(r.to_string().as_str().into()))];
+                    self.with_v_event(items, |e| {
+                        let id = e.buf.id;
+                        e.apply_autocmds(script::auevents::EVENT_RECORDINGLEAVE, None, None, false, Some(id));
+                    });
+                }
                 self.regs.set_macro(r, text);
                 self.last_recorded = Some(r);
                 self.recording = None;
@@ -1829,6 +1908,15 @@ impl Editor {
             }
         }
         let was_visual = matches!(self.mode, Mode::Visual(_));
+        // `normal_cmd`: `finish_op` when an operator waits for this key; `nv_optrans` makes `x`, `X`, `D`, `C`, `s` and `S` an
+        // operator and a motion.
+        if self.mode == Mode::Normal {
+            let optrans = self.pending.chars().all(|c| c.is_ascii_digit() || c == '"') && !self.pending.ends_with('"')
+                && matches!(key.code, KeyCode::Char('x' | 'X' | 'D' | 'C' | 's' | 'S'))
+                && key.modifiers.is_empty();
+            self.finish_op = optrans || parse::op_pending(&self.pending);
+            self.may_trigger_modechanged();
+        }
         match self.mode {
             Mode::Normal => self.normal_key(key),
             Mode::Insert => self.insert_key(key),
@@ -1854,9 +1942,16 @@ impl Editor {
             // `end_visual_mode` sets `b_visual_mode_eval` for `visualmode()`.
             self.buf.visual_mode_cleared &= !was_visual;
         }
+        // `normal_end`: the command is done.
+        if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty() {
+            self.finish_op = false;
+            self.may_trigger_modechanged();
+        }
         if one {
             self.insert_one_done();
         }
+        // `normal_cmd` and `insert_handle_key_post`: a key typed may give `CursorHold` again, a command that reads more keys not.
+        self.au.did_cursorhold = !self.pending.is_empty();
         if self.quit {
             self.wait_saves();
         } else {
@@ -1873,7 +1968,9 @@ impl Editor {
         {
             // Back to Insert after `Ctrl+O` (`edit`, restart_edit): the cursor goes past the end of its line when the
             // command started there and ends on the last char of it, or when the column wanted is beyond the cursor.
+            self.insert_enter_au();
             self.mode = Mode::Insert;
+            self.may_trigger_modechanged();
             // `edit()` runs again: the next change saves its line.
             self.ins_need_undo = true;
             self.update_curswant();
@@ -2413,16 +2510,21 @@ impl Editor {
                     self.u_save_cursor();
                     let range = self.range((self.win.line, self.win.col), (self.win.line, self.win.col + n), Kind::Exclusive);
                     self.edit_delete(range);
+                    // `edit()` with `cmdchar` `r`: no Insert events.
+                    self.ins_quiet = true;
                     self.enter_insert();
                     self.newline();
                     self.leave_insert();
+                    self.ins_quiet = false;
                 } else if self.win.col + n <= len && arg() == '\t' && (self.buf.opts.expandtab || self.buf.opts.smarttab) {
                     // `nv_replace`: with 'expandtab' or 'smarttab' the Tab is typed in Replace mode (`R<Tab><Esc>`, the count in front).
                     self.replacing = Some(Vec::new());
+                    self.ins_quiet = true;
                     self.enter_insert();
                     self.insert_repeat = (n, false);
                     self.insert_key(KeyCode::Tab.into());
                     self.leave_insert();
+                    self.ins_quiet = false;
                 } else if self.win.col + n <= len {
                     // `nv_replace`.
                     self.u_save_cursor();
@@ -2500,6 +2602,8 @@ impl Editor {
                 r @ ('a'..='z' | 'A'..='Z') => {
                     self.recording = Some(r);
                     self.macro_keys.clear();
+                    let id = self.buf.id;
+                    self.apply_autocmds(script::auevents::EVENT_RECORDINGENTER, None, None, false, Some(id));
                 }
                 _ => self.error("Invalid register name"),
             },
@@ -2640,7 +2744,11 @@ impl Editor {
             self.error("E21: Cannot make changes, 'modifiable' is off");
             return;
         }
+        self.insert_enter_au();
         self.mode = Mode::Insert;
+        // The operator that started Insert mode (`c`) is done.
+        self.finish_op = false;
+        self.may_trigger_modechanged();
         self.ins_need_undo = true;
         self.ins_batch = false;
         self.inserted_space = false;
@@ -2655,6 +2763,45 @@ impl Editor {
         }
         let pos = (self.win.line, self.win.col);
         self.ins_start.get_or_insert(pos);
+    }
+
+    /// `do_insert_char_pre`: `InsertCharPre` with `v:char`; what it was changed to, None when it was not (or no autocommand ran).
+    fn do_insert_char_pre(&mut self, c: char) -> Option<String> {
+        if !self.au.has_event(script::auevents::EVENT_INSERTCHARPRE) {
+            return None;
+        }
+        let ch = c.to_string();
+        self.scripts.textlock += 1;
+        self.vim_vars.borrow_mut().insert("char".into(), script::Value::Str(ch.as_str().into()));
+        let mut res = None;
+        if self.ins_apply_autocmds(script::auevents::EVENT_INSERTCHARPRE)
+            && let Some(script::Value::Str(v)) = self.vim_vars.borrow().get("char")
+            && v.as_ref() != ch
+        {
+            res = Some(v.to_string());
+        }
+        self.vim_vars.borrow_mut().insert("char".into(), script::Value::Str("".into()));
+        self.scripts.textlock -= 1;
+        res
+    }
+
+    /// `insert_enter`: `InsertEnter` with `v:insertmode`; the cursor goes back where it was when an autocommand moved it, unless
+    /// it set `v:char`.
+    fn insert_enter_au(&mut self) {
+        if self.ins_quiet || !self.au.has_event(script::auevents::EVENT_INSERTENTER) {
+            return;
+        }
+        let save = (self.win.line, self.win.col);
+        let mode = if self.replacing.is_some() { "r" } else { "i" };
+        self.vim_vars.borrow_mut().insert("insertmode".into(), script::Value::Str(mode.into()));
+        self.vim_vars.borrow_mut().insert("char".into(), script::Value::Str("".into()));
+        self.ins_apply_autocmds(script::auevents::EVENT_INSERTENTER);
+        let vchar_empty = matches!(self.vim_vars.borrow().get("char"), Some(script::Value::Str(c)) if c.is_empty());
+        if (self.win.line, self.win.col) != save && vchar_empty && save.0 < self.line_count() {
+            self.win.line = save.0;
+            // `check_cursor_col` in Insert mode: the column may be past the last char.
+            self.win.col = save.1.min(self.line_chars(save.0));
+        }
     }
 
     /// `o`/`O`: a new line below/above with the current line's indent (autoindent).
@@ -2890,7 +3037,7 @@ impl Editor {
         // `op_delete` has nothing to do in a buffer with no lines (`ML_EMPTY`), also for `c`: no register is set.
         let ml_empty_change = op == 'c' && kind == Kind::Linewise && self.buf.doc.text().is_empty() && self.buf.undo.empty;
         if !empty_change && !ml_empty_change {
-            self.store_reg(yanked, if kind == Kind::Linewise { RegKind::Line } else { RegKind::Char }, op == 'y');
+            self.store_reg(yanked, if kind == Kind::Linewise { RegKind::Line } else { RegKind::Char }, op, kind == Kind::Inclusive || (self.op_visual && kind == Kind::Linewise));
         }
         let tick0 = self.buf.changedtick;
         match (op, kind) {
@@ -3695,6 +3842,13 @@ impl Editor {
     }
 
     fn visual_op(&mut self, c: char, kind: VKind, n: usize) {
+        // `oap->is_VIsual` for `TextYankPost`.
+        let was = std::mem::replace(&mut self.op_visual, true);
+        self.visual_op_inner(c, kind, n);
+        self.op_visual = was;
+    }
+
+    fn visual_op_inner(&mut self, c: char, kind: VKind, n: usize) {
         let orig_kind = kind;
         // `S`, `R` and `C` change, `X` and `D` delete, `Y` yanks whole lines (`v_visop` makes the area linewise; a block keeps its columns for `Y`).
         let (c, kind) = match (c, kind) {
@@ -4127,6 +4281,7 @@ impl Editor {
             // `Ctrl+C` ends Insert mode like Esc; typed, it also interrupts (`got_int`).
             KeyCode::Char('c') if ctrl => {
                 self.left_by_ctrl_c = true;
+                self.ins_leave_ctrl_c = true;
                 // Typed: not replayed by `:normal`, a macro or `.`.
                 if self.macro_depth == 0 {
                     self.interrupted = true;
@@ -4164,14 +4319,39 @@ impl Editor {
             KeyCode::Char('o') if ctrl => {
                 // One Normal command; a count no longer repeats the insert (vim).
                 self.insert_repeat = (1, false);
+                // `ins_esc` with `restart_edit`: Insert mode is left, with its events.
+                self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVEPRE);
                 self.insert_one = Some((self.win.line, self.win.col));
                 self.mode = Mode::Normal;
+                self.may_trigger_modechanged();
+                self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
             }
             // `Ctrl+Z` is not an Insert mode key in Neovim: it is typed as the character it is.
             KeyCode::Char('z') if ctrl => {
                 let off = self.offset();
                 self.insert_typed("\x1a");
                 self.set_dot(off);
+            }
+            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) && !mem::take(&mut self.char_pre_done) && let Some(res) = self.do_insert_char_pre(c) => {
+                // The new value of `v:char` is inserted literally, in place of the key (also for the redo).
+                self.insert_keys.pop();
+                for ch in res.chars() {
+                    if matches!(ch, '\r' | '\n') {
+                        self.insert_keys.push(KeyCode::Enter.into());
+                        self.newline();
+                    } else {
+                        self.char_pre_done = true;
+                        self.insert_key_inner(KeyCode::Char(ch).into());
+                    }
+                }
+            }
+            KeyCode::Insert => {
+                // `ins_insert`: `InsertChange` with the mode it goes to, then Insert and Replace swap.
+                let to = if self.replacing.is_some() { "i" } else { "r" };
+                self.vim_vars.borrow_mut().insert("insertmode".into(), script::Value::Str(to.into()));
+                self.ins_apply_autocmds(script::auevents::EVENT_INSERTCHANGE);
+                self.replacing = if self.replacing.is_some() { None } else { Some(Vec::new()) };
+                self.may_trigger_modechanged();
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
                 // A run of typed chars is one change for Neovim (`'.` is where it began); Replace mode changes one by one.
@@ -4599,6 +4779,10 @@ impl Editor {
             self.win.want_col = temp_vcol;
             self.win.want_set = false;
         }
+        let quiet = self.ins_quiet;
+        if !quiet {
+            self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVEPRE);
+        }
         self.replacing = None;
         // `stop_insert`: `'[` is where the insert started, `']` where it ended.
         let end = self.offset();
@@ -4640,7 +4824,13 @@ impl Editor {
             None => {}
         }
         self.clamp_normal();
+        self.may_trigger_modechanged();
         self.fold_update_after_insert();
+        // `insert_execute`: not after `Ctrl-C`.
+        if !quiet && !mem::take(&mut self.ins_leave_ctrl_c) {
+            self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
+        }
+        self.ins_leave_ctrl_c = false;
     }
 
     /// A search for typed `pat`, with `ignorecase`/`smartcase` applied (`pat` is kept as typed).
@@ -5222,8 +5412,21 @@ impl Editor {
         let was_unloaded = self.buf.unloaded;
         self.buf.unloaded = false;
         let Some(path) = self.buf.path.clone() else { return self.error("E32: No file name") };
+        // `buf_freeall`: `BufUnload` for the text that goes; autocommands that leave the buffer or abort end the `:e!`.
+        let id = self.buf.id;
+        if !was_unloaded {
+            self.au_bufname(script::auevents::EVENT_BUFUNLOAD, id);
+            if self.buf.id != id || self.aborting() {
+                return;
+            }
+        }
+        // `readfile`: `BufReadCmd` reads instead, once the buffer is empty; else `BufReadPre`.
+        let read_cmd = self.buf.path_name().is_some_and(|f| self.bufreadcmd_wanted(&f, Some(id)));
+        if !read_cmd {
+            self.read_pre();
+        }
         // `READ_NOFILE`: a buffer that is not a file does not read its name.
-        match if self.buf.opts.bt_nofileread() { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
+        match if read_cmd || self.buf.opts.bt_nofileread() { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
             Ok((doc, endofline, had_bytes)) => {
                 self.buf.opts.endofline = endofline;
                 // `buf_freeall` and the read: the folds of every window that shows the buffer are made again.
@@ -5256,17 +5459,27 @@ impl Editor {
                 }
                 // `u_unchanged()` and `unchanged()` after the file is read (`ex_cmds.c`): undoing the reload modifies the buffer.
                 self.buf.undo.unchanged();
-                self.buf.modified = false;
+                self.buf.set_modified(false);
                 self.buf.save_file_ff();
                 (self.buf.loaded, self.buf.empty_at_open) = (self.buf.doc.text().clone(), !had_bytes);
                 self.changed = false;
                 self.buf.changedtick = tick + if was_unloaded { 0 } else { 2 };
+                self.buf.read_ticks();
                 self.clamp();
+                if read_cmd {
+                    self.buf.read_cmd = true;
+                    self.read_pre();
+                }
                 self.do_modelines();
                 // `:e`/`:e!` give the file info unless `'shortmess'` has `F`, as opening does.
-                if !self.buf.opts.shortmess('F') {
+                if !read_cmd && !self.buf.opts.shortmess('F') {
                     self.info(self.file_info());
                 }
+                if !read_cmd {
+                    self.read_post();
+                }
+                // `open_buffer`.
+                self.enter_after_read();
             }
             Err(e) => self.error(format!("Reload failed: {e}")),
         }

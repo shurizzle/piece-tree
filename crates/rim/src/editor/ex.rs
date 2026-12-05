@@ -861,7 +861,10 @@ impl Editor {
                 let wnr = self.window_arg(r);
                 self.ex_close(bang, wnr)
             }
-            _ if abbr(n, "cd", "cd") || abbr(n, "chd", "chdir") || abbr(n, "lc", "lcd") || abbr(n, "lch", "lchdir") || abbr(n, "tcd", "tcd") || abbr(n, "tch", "tchdir") => self.cd_cmd(a),
+            _ if abbr(n, "cd", "cd") || abbr(n, "chd", "chdir") || abbr(n, "lc", "lcd") || abbr(n, "lch", "lchdir") || abbr(n, "tcd", "tcd") || abbr(n, "tch", "tchdir") => {
+                let scope = if n.starts_with('l') { "window" } else if n.starts_with('t') { "tabpage" } else { "global" };
+                self.cd_cmd(a, scope)
+            }
             _ if abbr(n, "pw", "pwd") => {
                 match std::env::current_dir() {
                     Ok(cwd) => {
@@ -2322,10 +2325,24 @@ impl Editor {
         // `ex_read` saves the line the text goes below before it looks at the file.
         self.u_save(after, after + 1);
         let path = if file.is_empty() { self.buf.path.clone().ok_or("E32: No file name")? } else { super::fname(file) };
-        let content = fs::read_to_string(&path).map_err(|_e| format!("E484: Can't open file {}", path.display()))?;
-        use super::script::auevents::{EVENT_FILEREADPOST, EVENT_FILEREADPRE};
+        // `ex_read`: with 'cpoptions' `a` the file read becomes the alternate one.
+        if !file.is_empty() && self.buf.opts.cpoptions.contains('a') {
+            self.setaltfname(&path, file);
+        }
+        use super::script::auevents::{EVENT_FILEREADCMD, EVENT_FILEREADPOST, EVENT_FILEREADPRE};
         let sfname = if file.is_empty() { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
         let eap = (String::new(), bang);
+        // `readfile`: `FileReadCmd` reads instead, with `'[` on the line the text goes below (line 1 when it is 0); the file is not opened.
+        let orig_start = self.buf.marks.get(&'[').copied();
+        self.buf.marks.insert('[', super::buffers::Mark { line: after.saturating_sub(1), col: 0 });
+        if self.apply_autocmds_exarg(EVENT_FILEREADCMD, Some(&sfname), Some(&sfname), false, None, eap.clone()) {
+            return Ok(());
+        }
+        match orig_start {
+            Some(m) => self.buf.marks.insert('[', m),
+            None => self.buf.marks.remove(&'['),
+        };
+        let content = fs::read_to_string(&path).map_err(|_e| format!("E484: Can't open file {}", path.display()))?;
         self.apply_autocmds_exarg(EVENT_FILEREADPRE, Some(&sfname), Some(&sfname), false, None, eap.clone());
         if self.aborting() {
             return Ok(());
@@ -2355,6 +2372,22 @@ impl Editor {
         self.info(format!("\"{name}\"{} {lines}L, {bytes}B", if noeol { " [noeol]" } else { "" }));
         self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
         Ok(())
+    }
+
+    /// `setaltfname(.., 1)`: the file `path` (typed as `file`) becomes the alternate one, in a buffer made for it (line 1 in its window
+    /// info) when it has none.
+    fn setaltfname(&mut self, path: &std::path::Path, file: &str) {
+        let found = self.buffers.iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, path))).map(|b| b.id);
+        let id = found.unwrap_or_else(|| {
+            let id = self.buflist_add_path(path.to_path_buf());
+            self.set_sfname(id, file);
+            self.au_buf_new(id, false);
+            if let Some(w) = self.buffers.iter_mut().find(|b| b.id == id).and_then(|b| b.wininfo.first_mut()) {
+                w.lnum = 1;
+            }
+            id
+        });
+        self.win.alt = Some(id);
     }
 
     /// `do_bang` for `:r !cmd`: a `!` in the command is the previous one (`\\!` is a `!`), which is kept for the next. Then `do_filter`: the
@@ -2451,6 +2484,9 @@ impl Editor {
             self.vim_beep("shell");
         }
         self.info(text.trim_end_matches('\n'));
+        // `do_shell`.
+        let id = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_SHELLCMDPOST, None, None, false, Some(id));
         Ok(())
     }
 
@@ -2518,10 +2554,24 @@ impl Editor {
         if n > self.buf.opts.report {
             self.info(format!("{n} lines filtered"));
         }
+        self.filter_au(super::script::auevents::EVENT_SHELLFILTERPOST);
         Ok(())
     }
 
+    /// `ShellFilterPost` of `do_bang`, after a filter or `:r !`. (`FilterReadPre` and the like only fire with 'shelltemp', which
+    /// rim does not have: it is off by default in Neovim, and rim filters through pipes.)
+    fn filter_au(&mut self, event: usize) {
+        let id = self.buf.id;
+        self.apply_autocmds(event, None, None, false, Some(id));
+    }
+
     fn run_read_command(&mut self, cmd: String, after: usize) -> Result<(), String> {
+        let r = self.run_read_command_inner(cmd, after);
+        self.filter_au(super::script::auevents::EVENT_SHELLFILTERPOST);
+        r
+    }
+
+    fn run_read_command_inner(&mut self, cmd: String, after: usize) -> Result<(), String> {
         // Only a command to run is kept (`prevcmd`); and with none there is nothing to do (`do_filter`).
         if cmd.is_empty() {
             return Ok(());
@@ -2542,7 +2592,7 @@ impl Editor {
             self.set_op_marks_bytes((after, 0), (after.saturating_sub(1), 0));
             self.first_line(after.saturating_sub(1));
             // `appended_lines_mark` changes the buffer even when no line was added.
-            self.buf.modified = true;
+            self.buf.set_modified(true);
             self.buf.changedtick += 1;
             return Ok(());
         };
@@ -2572,7 +2622,10 @@ impl Editor {
 
     /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir` (`ex_cd`, `do_chdir`): `-` is the directory before, none is the home.
     // shortcut: 'cdpath' is not used and the directory is the process's, not the window's or the tab page's, when the scopes exist
-    fn cd_cmd(&mut self, arg: &str) -> Result<(), String> {
+    /// `changedir_func` and `post_chdir`: `scope` is what `DirChangedPre` and `DirChanged` tell.
+    // shortcut: rim has only the global directory, `:lcd` and `:tcd` change it too (their events say `window` and `tabpage`, as
+    // Neovim's do); when windows and tab pages get their own, keep them.
+    fn cd_cmd(&mut self, arg: &str, scope: &str) -> Result<(), String> {
         let old = super::buffers::cwd().unwrap_or_default();
         let target = if arg.is_empty() {
             std::env::var("HOME").unwrap_or_default()
@@ -2587,6 +2640,11 @@ impl Editor {
         } else {
             arg.to_string()
         };
+        // `pathcmp` of the names as they are: `:cd .` is a change for the events.
+        let differs = old != target;
+        if differs {
+            self.do_autocmd_dirchanged(&target, scope, true);
+        }
         if !std::path::Path::new(&target).is_dir() {
             // `find_directory_in_path` says so, then `changedir_func` fails.
             self.error(format!("E344: Can't find directory \"{target}\" in cdpath"));
@@ -2602,9 +2660,8 @@ impl Editor {
             self.error("E472: Command failed");
             return Ok(());
         }
-        if super::buffers::cwd().unwrap_or_default() != old {
-            self.prev_dir = Some(old);
-        }
+        // `changedir_func`: the directory before is remembered also when it did not change.
+        self.prev_dir = Some(old);
         // `shorten_fnames(true)`: every name is the full one under the new directory from now on.
         self.buf.sfname = None;
         for b in &mut self.buffers {
@@ -2614,6 +2671,10 @@ impl Editor {
         if self.key_typed || self.buf.opts.verbose >= 5 {
             let cwd = super::buffers::cwd().unwrap_or_default();
             self.pwd_msg(cwd);
+        }
+        if differs {
+            let cwd = super::buffers::cwd().unwrap_or_default();
+            self.do_autocmd_dirchanged(&cwd, scope, false);
         }
         Ok(())
     }
@@ -2632,9 +2693,44 @@ impl Editor {
     fn quit(&mut self, bang: bool, all: bool, wnr: Option<usize>) -> bool {
         // In the command-line window `:q` only closes it.
         if self.cmdwin.is_some() {
-            self.close_cmdwin();
+            self.quit_cmdwin();
             return true;
         }
+        let wp = if all { self.win.id } else { self.window_by_number(wnr) };
+        let stay = self.before_quit_autocmds(wp, all) || self.quit_inner(bang, all, wnr);
+        // `not_exiting`.
+        if stay {
+            self.vim_vars.borrow_mut().insert("exitreason".into(), super::script::Value::Str("".into()));
+        }
+        stay
+    }
+
+    /// `before_quit_autocmds`: `QuitPre` with the buffer of the window, then `ExitPre` when Vim is going to exit. True when the
+    /// autocommands closed the window: no quitting.
+    // shortcut: `check_more` (more files in the argument list) is not asked before `ExitPre`, and `curbuf_locked` is not
+    // checked; when rim checks them for `:q`, add them here.
+    fn before_quit_autocmds(&mut self, wp: usize, all: bool) -> bool {
+        use super::script::auevents::{EVENT_EXITPRE, EVENT_QUITPRE};
+        let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, super::script::Value::Str(s) if s.is_empty()));
+        if empty {
+            self.vim_vars.borrow_mut().insert("exitreason".into(), super::script::Value::Str("quit".into()));
+        }
+        let buf = if wp == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == wp).map_or(self.buf.id, |w| w.buf) };
+        self.apply_autocmds(EVENT_QUITPRE, None, None, false, Some(buf));
+        if !self.window_ids().contains(&wp) {
+            return true;
+        }
+        if all || self.window_ids().len() == 1 {
+            let id = self.buf.id;
+            self.apply_autocmds(EVENT_EXITPRE, None, None, false, Some(id));
+            if !self.window_ids().contains(&wp) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn quit_inner(&mut self, bang: bool, all: bool, wnr: Option<usize>) -> bool {
         if !all && self.window_ids().len() > 1 {
             // `ex_quit`: a changed buffer that is not hidden and in no other window refuses (`check_changed`); `!` unloads it.
             let id = self.window_by_number(wnr);
@@ -2725,18 +2821,7 @@ impl Editor {
         let own = self.buf.path.as_ref() == Some(&path);
         // `do_write`: another name becomes the alternate file (`setaltfname`) before anything can fail.
         if !own && !file.is_empty() {
-            let found = self.buffers.iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id);
-            let id = found.unwrap_or_else(|| {
-                // `setaltfname(.., 1)`: a buffer made here has line 1 in its window info.
-                let id = self.buflist_add_path(path.clone());
-                self.set_sfname(id, file);
-                self.au_buf_new(id, false);
-                if let Some(w) = self.buffers.iter_mut().find(|b| b.id == id).and_then(|b| b.wininfo.first_mut()) {
-                    w.lnum = 1;
-                }
-                id
-            });
-            self.win.alt = Some(id);
+            self.setaltfname(&path, file);
         }
         // `check_readonly`: the file of a 'readonly' buffer is not written without `!`.
         if own && self.buf.opts.readonly && !bang {

@@ -4,7 +4,14 @@ use std::{mem, time::Instant};
 
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{Editor, LIST_MAX, Mode, class, digraphs, graphemes, literal, search};
+use super::{
+    Editor, LIST_MAX, Mode, class, digraphs, graphemes, literal,
+    script::{
+        Value,
+        auevents::{EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVE, EVENT_CMDLINELEAVEPRE, EVENT_CURSORMOVEDC},
+    },
+    search,
+};
 
 /// Where the result of the expression typed on the `=` line goes.
 pub(super) enum ExprFrom {
@@ -59,8 +66,16 @@ fn big_after(s: &str, pos: usize) -> usize {
 }
 
 impl Editor {
-    /// Starts typing a command or search line: the cursor is at the end of `mode`'s text.
+    /// Starts typing a command or search line: the cursor is at the end of `mode`'s text. `CmdlineEnter` follows.
     pub(super) fn enter_line(&mut self, mode: Mode) {
+        self.resume_line(mode);
+        self.line_id += 1;
+        self.cmdline_au(EVENT_CMDLINEENTER, true);
+        self.may_trigger_modechanged();
+    }
+
+    /// The line `mode` is typed on again (back from the command-line window): the same command line, no event.
+    pub(super) fn resume_line(&mut self, mode: Mode) {
         // The command line starts with `msg_start`, which forgets `keep_msg`.
         self.keep_msg = None;
         self.line_pos = match &mode {
@@ -89,8 +104,84 @@ impl Editor {
         }
     }
 
-    /// Leaves the line without running it.
-    fn line_leave(&mut self) {
+    /// `get_cmdline_type`: the first character of the line being typed, `-` for the lines of `:append` and of a here document
+    /// (`getcmdline(NUL)`); none outside a command line.
+    pub(super) fn cmdline_type(&self) -> Option<char> {
+        match &self.mode {
+            Mode::Command(_) if self.scripts.pending_here.is_some() || self.scripts.pending_append.is_some() => Some('-'),
+            Mode::Command(_) => Some(':'),
+            Mode::Search(_) => Some(if self.search_back { '?' } else { '/' }),
+            Mode::Expr(_) => Some('='),
+            _ => None,
+        }
+    }
+
+    /// `ccline.level`: a command line typed in the command-line window, or the `=` line of `Ctrl+R` on a command line, is nested
+    /// in the one that is still open.
+    fn cmdline_level(&self) -> i64 {
+        1 + i64::from(self.cmdwin.is_some()) + i64::from(matches!(self.mode, Mode::Expr(_)) && matches!(self.expr_from, Some(ExprFrom::Line { .. })))
+    }
+
+    /// `trigger_cmd_autocmd`: `event` with the type of the line as pattern, and with `with_event` the `v:event` of
+    /// `CmdlineEnter` and `CmdlineChanged` (`cmdtype`, `cmdlevel`).
+    fn cmdline_au(&mut self, event: usize, with_event: bool) {
+        let Some(t) = self.cmdline_type().filter(|_| self.au.has_event(event)) else { return };
+        let t = t.to_string();
+        let run = |e: &mut Self| {
+            let id = e.buf.id;
+            e.apply_autocmds(event, Some(&t), Some(&t), false, Some(id));
+        };
+        if with_event {
+            let items = vec![("cmdlevel", Value::Int(self.cmdline_level())), ("cmdtype", Value::Str(t.as_str().into()))];
+            self.with_v_event(items, run);
+        } else {
+            run(self);
+        }
+    }
+
+    /// The end of `getcmdline`: `CmdlineLeavePre`, then `CmdlineLeave` with `v:event.abort` (`abort`: Esc, `Ctrl+C`), which an
+    /// autocommand may set; `v:char` is the key `c` that ended the line. True when the line is not run.
+    fn cmdline_leave_au(&mut self, c: &str, abort: bool) -> bool {
+        if self.cmdline_type().is_none() || !(self.au.has_event(EVENT_CMDLINELEAVEPRE) || self.au.has_event(EVENT_CMDLINELEAVE)) {
+            return abort;
+        }
+        self.vim_vars.borrow_mut().insert("char".into(), Value::Str(c.into()));
+        self.cmdline_au(EVENT_CMDLINELEAVEPRE, false);
+        let Some(t) = self.cmdline_type().filter(|_| self.au.has_event(EVENT_CMDLINELEAVE)) else { return abort };
+        let t = t.to_string();
+        let items = vec![("cmdlevel", Value::Int(self.cmdline_level())), ("cmdtype", Value::Str(t.as_str().into()))];
+        self.with_v_event(items, |e| {
+            use super::script::value::{DictItem, Lock};
+            let Some(Value::Dict(d)) = e.vim_vars.borrow().get("event").cloned() else { return abort };
+            // Not read-only: the autocommand may set it.
+            d.borrow_mut().map.insert("abort".into(), DictItem { tv: Value::Bool(abort), lock: Lock::Unlocked, flags: 0 });
+            let id = e.buf.id;
+            e.apply_autocmds(EVENT_CMDLINELEAVE, Some(&t), Some(&t), false, Some(id));
+            let v = d.borrow().map.get("abort").map(|i| i.tv.clone());
+            let set = v.is_some_and(|v| e.to_int(&v).unwrap_or(0) != 0);
+            abort || set
+        })
+    }
+
+    /// `command_line_changed`: `CmdlineChanged` when the text or the cursor of the line differ from `before` (text, cursor) and
+    /// the text did, then `CursorMovedC` when the cursor moved.
+    fn cmdline_changed_au(&mut self, before: (&str, usize)) {
+        let pos = self.line_pos;
+        if self.line_buf() != before.0 {
+            self.cmdline_au(EVENT_CMDLINECHANGED, true);
+        }
+        if pos != before.1 {
+            self.cmdline_au(EVENT_CURSORMOVEDC, false);
+        }
+    }
+
+    /// Leaves the line without running it; `abort` is `v:event.abort` (`gotesc`: not for Backspace on an empty line).
+    pub(super) fn line_leave(&mut self, c: &str, abort: bool) {
+        self.cmdline_leave_au(c, abort);
+        self.line_leave_now();
+    }
+
+    fn line_leave_now(&mut self) {
         if self.scripts.pending_here.is_some() && matches!(self.mode, Mode::Command(_)) {
             // Esc in the lines of a here document: the end marker is missing.
             self.mode = Mode::Normal;
@@ -140,9 +231,14 @@ impl Editor {
             Some(ExprFrom::Line { mode, pos }) => {
                 self.mode = mode;
                 self.line_pos = pos;
+                let before = self.line_buf().clone();
                 if let Some(t) = result {
                     self.line_insert(&t.replace('\n', "\r"));
                 }
+                // The `Ctrl+R` of the line it came back to ends: its line changed. The key that ended the `=` line does not
+                // compare it again.
+                self.cmdline_changed_au((&before, pos));
+                self.line_id += 1;
                 self.line_changed(matches!(self.mode, Mode::Search(_)));
             }
             Some(ExprFrom::Insert { keys }) => {
@@ -314,6 +410,19 @@ impl Editor {
     /// Command line (`:`) and search (`/`) input.
     // shortcut: no `Ctrl+K` digraphs, `Ctrl+R =` or codes after `Ctrl+V`, when someone needs them
     pub(super) fn line_key(&mut self, key: KeyEvent) {
+        let watch = self.au.has_event(EVENT_CMDLINECHANGED) || self.au.has_event(EVENT_CURSORMOVEDC);
+        let before = watch.then(|| (self.line_id, self.line_buf().clone(), self.line_pos));
+        self.line_key_inner(key);
+        // Only the same line: one that ended, or the `=` line that started or ended, is not compared.
+        if let Some((id, text, pos)) = before
+            && id == self.line_id
+            && self.cmdline_type().is_some()
+        {
+            self.cmdline_changed_au((&text, pos));
+        }
+    }
+
+    fn line_key_inner(&mut self, key: KeyEvent) {
         let searching = matches!(self.mode, Mode::Search(_));
         let (ctrl, shift) = (key.modifiers.contains(KeyModifiers::CONTROL), key.modifiers.contains(KeyModifiers::SHIFT));
         let nav = ctrl && matches!(key.code, KeyCode::Char('n' | 'p'));
@@ -357,7 +466,9 @@ impl Editor {
             KeyCode::Char('e') if ctrl => self.line_pos = len,
             KeyCode::Insert => self.line_over = !self.line_over,
             // On an empty line Backspace, `Ctrl+H` and Delete leave the command line.
-            _ if len == 0 && (back || key.code == KeyCode::Delete) => self.line_leave(),
+            // `v:char` of `K_BS` and `K_DEL`: the low byte of their negative number, as `utf_char2bytes` writes it.
+            // shortcut: the byte 0x95 is not UTF-8, `v:char` holds U+0095; when strings hold bytes, give it the byte.
+            _ if len == 0 && (back || key.code == KeyCode::Delete) => self.line_leave(if key.code == KeyCode::Char('h') { "\x08" } else { "\u{95}" }, false),
             _ if back && pos > 0 => {
                 let from = graphemes::prev(self.line_buf(), pos);
                 self.line_cut(from..pos);
@@ -377,17 +488,24 @@ impl Editor {
             }
             KeyCode::Char('u') if ctrl => self.line_cut(0..pos),
             // `c_<Esc>`: typed, it leaves the line; in a macro, a mapping or `:normal` (or with 'x' in 'cpoptions') it runs it.
-            KeyCode::Escape if !self.key_typed || self.buf.opts.cpoptions.contains('x') => self.line_enter(),
-            KeyCode::Escape => self.line_leave(),
-            KeyCode::Char('c') if ctrl => self.line_leave(),
+            KeyCode::Escape if !self.key_typed || self.buf.opts.cpoptions.contains('x') => self.line_enter("\x1b"),
+            KeyCode::Escape => self.line_leave("\x1b", true),
+            KeyCode::Char('c') if ctrl => self.line_leave("\x03", true),
             KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(searching),
-            _ if !matches!(self.mode, Mode::Expr(_)) && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
+            // `ex_normal_busy`: under `:normal` and `feedkeys()` with `x` it is typed as any other key.
+            _ if !matches!(self.mode, Mode::Expr(_)) && self.exec_normal == 0 && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
                 let (text, pos) = (self.line_buf().clone(), self.line_pos);
                 self.open_cmdwin(if searching { if self.search_back { '?' } else { '/' } } else { ':' }, &text, pos);
             }
-            KeyCode::Enter => self.line_enter(),
-            KeyCode::Char('m' | 'j') if ctrl => self.line_enter(),
+            KeyCode::Enter => self.line_enter("\r"),
+            KeyCode::Char('m') if ctrl => self.line_enter("\r"),
+            KeyCode::Char('j') if ctrl => self.line_enter("\n"),
             KeyCode::Char(c) if !ctrl && !key.modifiers.contains(KeyModifiers::ALT) => self.line_insert(c.encode_utf8(&mut [0; 4])),
+            // Any other control character is put in the line as it is (`Ctrl+G` and `Ctrl+T` move the match of 'incsearch' in Neovim).
+            // shortcut: rim has no `Ctrl+G`/`Ctrl+T` of 'incsearch', they do nothing; when it gets them, they go before this.
+            KeyCode::Char(c) if ctrl && c.is_ascii_lowercase() && !matches!(c, 'g' | 't') && !key.modifiers.contains(KeyModifiers::ALT) => {
+                self.line_insert(char::from(c as u8 & 0x1f).encode_utf8(&mut [0; 4]))
+            }
             _ => {}
         }
         // The command-line window took over (`Ctrl+F`): its cursor is not the search preview's.
@@ -397,8 +515,11 @@ impl Editor {
         }
     }
 
-    /// Enter: runs the command or the search.
-    fn line_enter(&mut self) {
+    /// Enter (the key `c`): runs the command or the search, unless a `CmdlineLeave` autocommand set `v:event.abort`.
+    pub(super) fn line_enter(&mut self, c: &str) {
+        if self.cmdline_leave_au(c, false) {
+            return self.line_leave_now();
+        }
         match mem::replace(&mut self.mode, Mode::Normal) {
             Mode::Command(cmd) => self.run_command(&cmd),
             Mode::Search(typed) => self.run_search(&typed),
@@ -412,8 +533,7 @@ impl Editor {
         if (self.scripts.pending_here.is_some() || self.scripts.pending_func.is_some() || self.scripts.pending_append.is_some()) && self.mode == Mode::Normal {
             // The lines of `:append` start with the autoindent.
             let indent = self.append_prompt();
-            self.line_pos = indent.len();
-            self.mode = Mode::Command(indent);
+            self.enter_line(Mode::Command(indent));
         }
     }
 

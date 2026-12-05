@@ -9,6 +9,7 @@ use regex::Regex;
 use super::auevents::{EVENT_NAMES, *};
 use super::cmdline::skipwhite;
 use super::docmd::{Frame, ReaderBase};
+use super::value::Value;
 use crate::editor::Editor;
 
 /// `AUGROUP_DEFAULT`, `AUGROUP_ERROR`, `AUGROUP_ALL`, `AUGROUP_DELETED`.
@@ -116,6 +117,29 @@ pub(in crate::editor) struct Autocmds {
     apcs: Vec<Apc>,
     /// `ft_recursive` of `do_filetype_autocmd`.
     ft_recursive: u32,
+    /// `last_mode` of `state.c`: the mode `ModeChanged` last told of.
+    pub(in crate::editor) last_mode: String,
+    /// `last_cursormoved_win` and `last_cursormoved`: the window and the cursor `CursorMoved` and `CursorMovedI` last saw; a line
+    /// of `usize::MAX` (`lnum = 0`) when an edit touched the cursor line.
+    pub(in crate::editor) last_cursormoved: Option<(usize, usize, usize)>,
+    /// `getout` ran: the events of leaving are given once.
+    did_getout: bool,
+    /// `pending_vimresume`: `VimSuspend` fired, `VimResume` is next.
+    pending_vimresume: bool,
+    /// `deferred_events`: the events `aucmd_defer` queued (`MarkSet`), with their buffer and `v:event`.
+    deferred: Vec<Deferred>,
+    /// The size of the terminal `VimResized` last saw (`Rows`, `Columns`).
+    pub(in crate::editor) term_size: Option<(usize, usize)>,
+    /// `did_initial_scroll_size_snapshot`.
+    did_scroll_snapshot: bool,
+    /// `recursive` of `may_trigger_win_scrolled_resized`.
+    scrolled_recursive: bool,
+    /// `did_cursorhold`: `CursorHold` fired, or the key read is not the first of a command; a key typed clears it.
+    pub(in crate::editor) did_cursorhold: bool,
+    /// `recursive` of `do_autocmd_dirchanged`.
+    dir_recursive: bool,
+    /// `recursive` of `do_autocmd_textyankpost`.
+    yank_recursive: bool,
     /// `next_autocmd_id` of `api/autocmd.c`.
     pub(in crate::editor) next_autocmd_id: i64,
     /// The buffer that left its last window and whose `BufWinLeave` waits for `close_buffer`.
@@ -123,6 +147,9 @@ pub(in crate::editor) struct Autocmds {
     /// The buffer just entered was read from its file: `BufReadPre`/`BufReadPost` wait for `enter_events`.
     pub(in crate::editor) read: bool,
 }
+
+/// A deferred event: its number, its pattern, its buffer and its `v:event`.
+type Deferred = (usize, String, usize, Vec<(&'static str, Value)>);
 
 impl Default for Autocmds {
     fn default() -> Self {
@@ -143,6 +170,17 @@ impl Default for Autocmds {
             amatch: None,
             apcs: Vec::new(),
             ft_recursive: 0,
+            last_mode: "n".into(),
+            last_cursormoved: None,
+            did_cursorhold: false,
+            did_scroll_snapshot: false,
+            did_getout: false,
+            pending_vimresume: false,
+            deferred: Vec::new(),
+            term_size: None,
+            scrolled_recursive: false,
+            dir_recursive: false,
+            yank_recursive: false,
             next_autocmd_id: 1,
             left: None,
             read: false,
@@ -808,6 +846,16 @@ impl Editor {
                         },
                     }
                 };
+                // The state `ModeChanged`, `CursorMoved` and `CursorMovedI` compare with starts with the first autocommand.
+                if event == EVENT_MODECHANGED && !self.au.has_event(EVENT_MODECHANGED) {
+                    self.au.last_mode = self.get_mode();
+                }
+                if matches!(event, EVENT_CURSORMOVED | EVENT_CURSORMOVEDI) && !self.au.has_event(event) {
+                    self.au.last_cursormoved = Some(self.cursor_au());
+                }
+                if matches!(event, EVENT_WINSCROLLED | EVENT_WINRESIZED) && !self.au.has_event(EVENT_WINSCROLLED) && !self.au.has_event(EVENT_WINRESIZED) {
+                    self.snapshot_windows_scroll_size();
+                }
                 Rc::new(AutoPat { group: findgroup, pat, buflocal_nr, allow_dirs, re })
             }
         };
@@ -824,6 +872,442 @@ impl Editor {
             lnum,
         });
         true
+    }
+
+    /// `get_v_event` + `restore_v_event` around `run`: `v:event` (the same Dictionary) holds `items`, read-only, while it runs,
+    /// then its old items again; a reference kept to it sees them go.
+    pub(in crate::editor) fn with_v_event<R>(&mut self, items: Vec<(&str, Value)>, run: impl FnOnce(&mut Self) -> R) -> R {
+        use super::value::{DI_FIX, DI_RO, DictItem, Lock};
+        let d = match self.vim_vars.borrow().get("event") {
+            Some(Value::Dict(d)) => d.clone(),
+            _ => {
+                let Value::Dict(d) = Value::dict(Default::default()) else { unreachable!() };
+                d
+            }
+        };
+        self.vim_vars.borrow_mut().insert("event".into(), Value::Dict(d.clone()));
+        let saved = std::mem::take(&mut d.borrow_mut().map);
+        for (k, v) in items {
+            d.borrow_mut().map.insert(k.into(), DictItem { tv: v, lock: Lock::Unlocked, flags: DI_RO | DI_FIX });
+        }
+        let r = run(self);
+        d.borrow_mut().map = saved;
+        r
+    }
+
+    /// `do_autocmd_dirchanged` of a command (`kCdCauseManual`): `DirChangedPre` (`pre`, `v:event.directory`) or `DirChanged`
+    /// (`v:event.cwd`), the pattern is the scope, `<afile>` the directory.
+    pub(in crate::editor) fn do_autocmd_dirchanged(&mut self, dir: &str, scope: &str, pre: bool) {
+        let event = if pre { EVENT_DIRCHANGEDPRE } else { EVENT_DIRCHANGED };
+        if self.au.dir_recursive || !self.au.has_event(event) {
+            return;
+        }
+        self.au.dir_recursive = true;
+        let items = vec![
+            (if pre { "directory" } else { "cwd" }, Value::Str(dir.into())),
+            ("scope", Value::Str(scope.into())),
+            ("changed_window", Value::Bool(false)),
+        ];
+        self.with_v_event(items, |e| {
+            let id = e.buf.id;
+            e.apply_autocmds(event, Some(scope), Some(dir), false, Some(id));
+        });
+        self.au.dir_recursive = false;
+    }
+
+    /// `get_mode` of `state.c`: what `mode(1)` gives and `ModeChanged` compares.
+    // shortcut: no Select mode, Ex mode, completion (`ic`, `ix`), hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`,
+    // `niV`) in rim, so their letters are never given; when rim gets them, add them here.
+    pub(in crate::editor) fn get_mode(&self) -> String {
+        use crate::editor::{Mode, VKind};
+        match &self.mode {
+            Mode::Confirm => "r?".into(),
+            Mode::Insert if self.replacing.is_some() => "R".into(),
+            Mode::Insert => "i".into(),
+            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => if self.line_over { "cr" } else { "c" }.into(),
+            Mode::Visual(VKind::Char) => "v".into(),
+            Mode::Visual(VKind::Line) => "V".into(),
+            Mode::Visual(VKind::Block) => "\x16".into(),
+            Mode::Normal => {
+                let mut m = String::from("n");
+                if self.finish_op {
+                    m.push('o');
+                    // `motion_force`: `v`, `V` or `Ctrl-V` typed after the operator.
+                    if let Some(c @ ('v' | 'V' | '\x16')) = self.pending.chars().last()
+                        && self.pending.len() > 1
+                    {
+                        m.push(c);
+                    }
+                } else if self.insert_one.is_some() {
+                    m.push('i');
+                    m.push(if self.replacing.is_some() { 'R' } else { 'I' });
+                }
+                m
+            }
+        }
+    }
+
+    /// `may_trigger_modechanged`: `ModeChanged` when the mode is not the one it last told of; the pattern is `old:new`.
+    pub(in crate::editor) fn may_trigger_modechanged(&mut self) {
+        if !self.au.has_event(EVENT_MODECHANGED) || self.interrupted {
+            return;
+        }
+        let cur = self.get_mode();
+        if cur == self.au.last_mode {
+            return;
+        }
+        let last = self.au.last_mode.clone();
+        let pat = format!("{last}:{cur}");
+        let items = vec![("new_mode", Value::Str(cur.as_str().into())), ("old_mode", Value::Str(last.as_str().into()))];
+        self.with_v_event(items, |e| {
+            let id = e.buf.id;
+            e.apply_autocmds(EVENT_MODECHANGED, Some(&pat), None, false, Some(id));
+        });
+        self.au.last_mode = cur;
+    }
+
+    /// `ins_apply_autocmds`: an autocommand that changed the text leaves Insert mode ready for the next change (`u_save`).
+    pub(in crate::editor) fn ins_apply_autocmds(&mut self, event: usize) -> bool {
+        let (id, tick) = (self.buf.id, self.buf.changedtick);
+        let r = self.apply_autocmds(event, None, None, false, Some(id));
+        if tick != self.buf.changedtick {
+            self.u_save(self.win.line + 1, self.win.line + 2);
+        }
+        r
+    }
+
+    /// `changed_common`: an edit of the lines `lnum` to `lnume` (excluded, from 0) that adds `xtra` lines always gives `CursorMoved`
+    /// when it touches the cursor line.
+    pub(in crate::editor) fn cursormoved_changed(&mut self, lnum: usize, lnume: usize, xtra: isize) {
+        let line = self.win.line;
+        if let Some(last) = &mut self.au.last_cursormoved
+            && last.0 == self.win.id
+            && lnum <= line
+            && lnume as isize + xtra.abs() > line as isize
+        {
+            last.1 = usize::MAX;
+        }
+    }
+
+    fn cursor_au(&self) -> (usize, usize, usize) {
+        (self.win.id, self.win.line, self.win.col)
+    }
+
+    /// `normal_check`: the events Normal and Visual mode fire before they read the first key of a command; not inside `:normal`, a
+    /// `.` (the stuff buffer) or a command. `waiting`: the loop is about to wait for a key (`SafeState`).
+    pub(in crate::editor) fn normal_check_au(&mut self, waiting: bool) {
+        use crate::editor::Mode;
+        if self.exec_normal > 0 || self.replaying || !self.pending.is_empty() || !matches!(self.mode, Mode::Normal | Mode::Visual(_)) {
+            return;
+        }
+        let id = self.buf.id;
+        if !self.finish_op && self.au.has_event(EVENT_CURSORMOVED) && self.au.last_cursormoved != Some(self.cursor_au()) {
+            self.apply_autocmds(EVENT_CURSORMOVED, None, None, false, Some(id));
+            self.au.last_cursormoved = Some(self.cursor_au());
+        }
+        if !self.finish_op && self.au.has_event(EVENT_TEXTCHANGED) && self.buf.last_changedtick != self.buf.changedtick {
+            self.apply_autocmds(EVENT_TEXTCHANGED, None, None, false, Some(id));
+            self.buf.last_changedtick = self.buf.changedtick;
+        }
+        self.may_trigger_win_scrolled_resized();
+        self.bufmodifiedset_au(!self.finish_op);
+        if waiting {
+            self.may_trigger_safestate(!self.finish_op && self.insert_one.is_none());
+        }
+    }
+
+    /// `ins_redraw(true)`: the events Insert mode fires before it waits for a key (none while keys wait: `char_avail()`).
+    pub(in crate::editor) fn ins_redraw_au(&mut self) {
+        if self.char_avail() || self.mode != crate::editor::Mode::Insert {
+            return;
+        }
+        if self.au.has_event(EVENT_CURSORMOVEDI) && self.au.last_cursormoved != Some(self.cursor_au()) {
+            // An autocommand may call `getcurpos()`.
+            self.update_curswant();
+            self.ins_apply_autocmds(EVENT_CURSORMOVEDI);
+            self.au.last_cursormoved = Some(self.cursor_au());
+        }
+        if self.au.has_event(EVENT_TEXTCHANGEDI) && self.buf.last_changedtick_i != self.buf.changedtick {
+            let (id, tick) = (self.buf.id, self.buf.changedtick);
+            self.apply_autocmds(EVENT_TEXTCHANGEDI, None, None, false, Some(id));
+            self.buf.last_changedtick_i = self.buf.changedtick;
+            if tick != self.buf.changedtick {
+                self.u_save(self.win.line + 1, self.win.line + 2);
+            }
+        }
+        self.may_trigger_win_scrolled_resized();
+        self.bufmodifiedset_au(true);
+        self.may_trigger_safestate(true);
+    }
+
+    /// What `WinScrolled` and `WinResized` look at in each window, in layout order: its id, 'eventignorewin', and its width, height,
+    /// top line, `w_topfill`, `w_leftcol` and `w_skipcol` (as `winsaveview()` gives them).
+    fn scroll_sizes(&self) -> Vec<(usize, String, [i64; 6])> {
+        let rects = self.win_rects();
+        rects
+            .iter()
+            .map(|&(id, r)| {
+                let w = if id == self.win.id { &self.win } else { self.windows.iter().find(|w| w.id == id).expect("a window of the layout") };
+                let skipcol = if w.opts.wrap { w.top_sub as i64 } else { 0 };
+                (id, w.opts.fold.eventignorewin.clone(), [r.w as i64, r.h.saturating_sub(1) as i64, w.top as i64 + 1, w.topfill, w.left as i64, skipcol])
+            })
+            .collect()
+    }
+
+    fn set_last_scroll(&mut self, id: usize, v: [i64; 6]) {
+        if id == self.win.id {
+            self.win.last_scroll = v;
+        } else if let Some(w) = self.windows.iter_mut().find(|w| w.id == id) {
+            w.last_scroll = v;
+        }
+    }
+
+    fn last_scroll(&self, id: usize) -> [i64; 6] {
+        if id == self.win.id { self.win.last_scroll } else { self.windows.iter().find(|w| w.id == id).map_or([0; 6], |w| w.last_scroll) }
+    }
+
+    /// `snapshot_windows_scroll_size`.
+    pub(in crate::editor) fn snapshot_windows_scroll_size(&mut self) {
+        for (id, _, v) in self.scroll_sizes() {
+            self.set_last_scroll(id, v);
+        }
+    }
+
+    /// `may_make_initial_scroll_size_snapshot`: after the first screen; `WinScrolled` waits for it.
+    pub(in crate::editor) fn may_make_initial_scroll_size_snapshot(&mut self) {
+        if !self.au.did_scroll_snapshot {
+            self.au.did_scroll_snapshot = true;
+            self.snapshot_windows_scroll_size();
+        }
+    }
+
+    /// `may_trigger_win_scrolled_resized`: `WinResized` with the windows whose size changed, then `WinScrolled` with what changed in
+    /// each window and in all of them, once for all the windows; the pattern is the first window that changed.
+    pub(in crate::editor) fn may_trigger_win_scrolled_resized(&mut self) {
+        let (do_resize, do_scroll) = (self.au.has_event(EVENT_WINRESIZED), self.au.has_event(EVENT_WINSCROLLED));
+        if self.au.scrolled_recursive || !(do_scroll || do_resize) || !self.au.did_scroll_snapshot {
+            return;
+        }
+        let (mut sized, mut first_scroll, mut first_size) = (Vec::new(), None, None);
+        let mut scroll_dict: Vec<(String, Value)> = Vec::new();
+        let mut tot = [0i64; 6];
+        let info = |v: [i64; 6]| {
+            let keys = ["width", "height", "topline", "topfill", "leftcol", "skipcol"];
+            Value::dict(keys.iter().zip(v).map(|(k, n)| ((*k).into(), Value::Int(n))).collect())
+        };
+        for (id, eiw, now) in self.scroll_sizes() {
+            let last = self.last_scroll(id);
+            let ignore_scroll = event_ignored(EVENT_WINSCROLLED, &eiw, false);
+            let size_changed = !event_ignored(EVENT_WINRESIZED, &eiw, false) && last[..2] != now[..2];
+            if size_changed {
+                sized.push(id);
+                first_size.get_or_insert(id);
+                // For `WinScrolled` the first window with a size change is used even when it did not scroll.
+                if !ignore_scroll {
+                    first_scroll.get_or_insert(id);
+                }
+            }
+            let scroll_changed = !ignore_scroll && last[2..] != now[2..];
+            if scroll_changed {
+                first_scroll.get_or_insert(id);
+            }
+            if size_changed || scroll_changed {
+                let d: [i64; 6] = std::array::from_fn(|i| now[i] - last[i]);
+                for (t, x) in tot.iter_mut().zip(d) {
+                    *t += x.abs();
+                }
+                scroll_dict.push((id.to_string(), info(d)));
+            }
+        }
+        let trigger_resize = do_resize && !sized.is_empty();
+        let trigger_scroll = do_scroll && first_scroll.is_some();
+        if !trigger_resize && !trigger_scroll {
+            return;
+        }
+        scroll_dict.push(("all".into(), info(tot)));
+        // A scroll or a resize the autocommands make is told of later.
+        self.snapshot_windows_scroll_size();
+        self.au.scrolled_recursive = true;
+        let buf_of = |e: &Self, id: usize| if id == e.win.id { Some(e.win.buf) } else { e.windows.iter().find(|w| w.id == id).map(|w| w.buf) };
+        if trigger_resize && let Some(id) = first_size {
+            let pat = id.to_string();
+            let buf = buf_of(self, id).filter(|&b| self.buffer(b).is_some()).unwrap_or(self.buf.id);
+            let windows = Value::list(sized.iter().map(|&w| Value::Int(w as i64)).collect());
+            self.with_v_event(vec![("windows", windows)], |e| {
+                e.apply_autocmds(EVENT_WINRESIZED, Some(&pat), Some(&pat), false, Some(buf));
+            });
+        }
+        if trigger_scroll && let Some(id) = first_scroll {
+            let pat = id.to_string();
+            let buf = buf_of(self, id).filter(|&b| self.buffer(b).is_some()).unwrap_or(self.buf.id);
+            let items: Vec<(&str, Value)> = scroll_dict.iter().map(|(k, v)| (k.as_str(), v.clone())).collect();
+            self.with_v_event(items, |e| {
+                e.apply_autocmds(EVENT_WINSCROLLED, Some(&pat), Some(&pat), false, Some(buf));
+            });
+        }
+        self.au.scrolled_recursive = false;
+    }
+
+    /// `main`: `v:vim_did_enter`, then `VimEnter`, once the files of the command line are open and their commands ran.
+    pub fn vim_enter(&mut self) {
+        self.set_vim_var_nr("vim_did_enter", 1);
+        let id = self.buf.id;
+        self.apply_autocmds(EVENT_VIMENTER, None, None, false, Some(id));
+    }
+
+    /// `do_autocmd_uienter`: the terminal is attached (`UIEnter`) or let go (`UILeave`), `v:event.chan` 1 as for Neovim's own TUI.
+    pub fn ui_enter(&mut self, attached: bool) {
+        let id = self.buf.id;
+        self.with_v_event(vec![("chan", Value::Int(1))], |e| {
+            e.apply_autocmds(if attached { EVENT_UIENTER } else { EVENT_UILEAVE }, None, None, false, Some(id));
+        });
+    }
+
+    /// `getout`, once: `v:exiting`, `v:exitreason`, `BufWinLeave` once for each buffer shown, `BufUnload` for the loaded buffers,
+    /// `VimLeavePre` and `VimLeave`; then the terminal goes (`UILeave`).
+    // shortcut: the functions of `:defer` still pending are not called (`invoke_all_defer`), and the exit value is always 0, when rim
+    // has `:cquit`.
+    pub fn getout(&mut self) {
+        if std::mem::replace(&mut self.au.did_getout, true) {
+            return;
+        }
+        // The commands of the autocommands run to their end: the quit that got here is not one of theirs.
+        let quit = (std::mem::take(&mut self.quit), std::mem::take(&mut self.scripts.quitting));
+        self.set_vim_var_nr("exiting", 0);
+        let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, Value::Str(s) if s.is_empty()));
+        if empty {
+            self.vim_vars.borrow_mut().insert("exitreason".into(), Value::Str("quit".into()));
+        }
+        let mut done = Vec::new();
+        for w in self.window_ids() {
+            let b = if w == self.win.id { Some(self.win.buf) } else { self.windows.iter().find(|x| x.id == w).map(|x| x.buf) };
+            if let Some(b) = b.filter(|b| !done.contains(b) && self.buffer(*b).is_some()) {
+                done.push(b);
+                self.au_bufname(EVENT_BUFWINLEAVE, b);
+            }
+        }
+        let mut ids: Vec<usize> = self.all_buffers().iter().filter(|b| !b.unloaded).map(|b| b.id).collect();
+        ids.sort_unstable();
+        for b in ids {
+            if self.buffer(b).is_none_or(|x| x.unloaded) {
+                continue;
+            }
+            self.au_bufname(EVENT_BUFUNLOAD, b);
+            // An autocommand deleted the buffer.
+            if self.buffer(b).is_none() {
+                break;
+            }
+        }
+        let id = self.buf.id;
+        self.apply_autocmds(EVENT_VIMLEAVEPRE, None, None, false, Some(id));
+        let id = self.buf.id;
+        self.apply_autocmds(EVENT_VIMLEAVE, None, None, false, Some(id));
+        self.ui_enter(false);
+        self.quit |= quit.0;
+        self.scripts.quitting |= quit.1;
+    }
+
+    /// `screen_resize`: the terminal has a new size; `VimResized` once the windows fit it.
+    pub fn check_resized(&mut self, w: usize, h: usize) {
+        match self.au.term_size.replace((w, h)) {
+            Some(old) if old != (w, h) => {
+                self.set_size(w, h);
+                let id = self.buf.id;
+                self.apply_autocmds(EVENT_VIMRESIZED, None, None, false, Some(id));
+            }
+            _ => {}
+        }
+    }
+
+    /// `may_trigger_vim_suspend_resume`: `VimSuspend` before the process stops (`suspend`), `VimResume` with the first input after.
+    pub fn vim_suspend_resume(&mut self, suspend: bool) {
+        if suspend != self.au.pending_vimresume {
+            self.au.pending_vimresume = suspend;
+            self.apply_autocmds(if suspend { EVENT_VIMSUSPEND } else { EVENT_VIMRESUME }, None, None, false, None);
+        }
+    }
+
+    /// `BufModifiedSet` once `changed()` or `unchanged()` turned the flag.
+    fn bufmodifiedset_au(&mut self, ready: bool) {
+        if ready && self.au.has_event(EVENT_BUFMODIFIEDSET) && self.buf.changed_invalid {
+            let id = self.buf.id;
+            self.apply_autocmds(EVENT_BUFMODIFIEDSET, None, None, false, Some(id));
+            self.buf.changed_invalid = false;
+        }
+    }
+
+    /// `may_trigger_safestate`: `SafeState` when nothing is pending and no key waits (`is_safe_now`).
+    pub(in crate::editor) fn may_trigger_safestate(&mut self, safe: bool) {
+        if safe && !self.char_avail() && !self.replaying && self.exec_normal == 0 && !self.scripts.global_busy {
+            let id = self.buf.id;
+            self.apply_autocmds(EVENT_SAFESTATE, None, None, false, Some(id));
+        }
+    }
+
+    /// `trigger_cursorhold`: `CursorHold` in Normal mode at the start of a command, `CursorHoldI` in Insert mode, once until a key
+    /// is typed; not while a register is recorded or keys wait.
+    pub(in crate::editor) fn cursorhold_event(&self) -> Option<usize> {
+        use crate::editor::Mode;
+        if self.au.did_cursorhold || self.recording.is_some() || self.char_avail() || self.exec_normal > 0 {
+            return None;
+        }
+        let ev = match self.mode {
+            Mode::Normal if self.pending.is_empty() => EVENT_CURSORHOLD,
+            Mode::Insert => EVENT_CURSORHOLDI,
+            _ => return None,
+        };
+        self.au.has_event(ev).then_some(ev)
+    }
+
+    /// `nv_cursorhold` and the `K_CURSORHOLD` of `insert_handle_key`: the event, after `'updatetime'` without a key.
+    pub(in crate::editor) fn cursorhold_au(&mut self) {
+        let Some(ev) = self.cursorhold_event() else { return };
+        self.au.did_cursorhold = true;
+        let id = self.buf.id;
+        if ev == EVENT_CURSORHOLDI {
+            self.ins_apply_autocmds(ev);
+        } else {
+            self.apply_autocmds(ev, None, None, false, Some(id));
+        }
+    }
+
+    /// `do_autocmd_textyankpost`: `op` is the operator (`y`, `d`, `c`), `regname` the register asked for, `reg` the one written.
+    pub(in crate::editor) fn textyankpost(&mut self, op: char, regname: Option<char>, reg: char, inclusive: bool, visual: bool) {
+        if self.au.yank_recursive || !self.au.has_event(EVENT_TEXTYANKPOST) {
+            return;
+        }
+        let Some(r) = self.regs.get_key(reg).cloned() else { return };
+        self.au.yank_recursive = true;
+        use crate::editor::registers::RegKind;
+        let mut lines: Vec<&str> = r.text.split('\n').collect();
+        if r.kind == RegKind::Line && lines.last() == Some(&"") {
+            lines.pop();
+        }
+        let list = Value::list(lines.into_iter().map(|l| Value::Str(l.into())).collect());
+        if let Value::List(l) = &list {
+            l.borrow_mut().lock = super::value::Lock::Fixed;
+        }
+        let regtype = match r.kind {
+            RegKind::Line => "V".to_string(),
+            RegKind::Char => "v".to_string(),
+            RegKind::Block(w) => format!("\x16{}", w.wrapping_add(1)),
+        };
+        let s = |t: &str| Value::Str(t.into());
+        let items = vec![
+            ("regcontents", list),
+            ("regtype", s(&regtype)),
+            ("regname", s(&regname.map(String::from).unwrap_or_default())),
+            ("inclusive", Value::Bool(inclusive)),
+            ("operator", s(&op.to_string())),
+            ("visual", Value::Bool(visual)),
+        ];
+        self.with_v_event(items, |e| {
+            e.scripts.textlock += 1;
+            let id = e.buf.id;
+            e.apply_autocmds(EVENT_TEXTYANKPOST, None, None, false, Some(id));
+            e.scripts.textlock -= 1;
+        });
+        self.au.yank_recursive = false;
     }
 
     /// `ex_doautocmd`.
@@ -910,6 +1394,42 @@ impl Editor {
     }
 
     /// The buffer names `buffer_names` gives (`b_sfname`, `b_ffname`).
+    /// `do_markset_autocmd`: `MarkSet` of mark `c` set at `(line, col)` (from 1 and 0; line 0 when deleted) in buffer `buf`, for
+    /// when the main loop runs again (`aucmd_defer`).
+    pub(in crate::editor) fn markset_au(&mut self, c: char, line: usize, col: usize, buf: usize) {
+        if !self.au.has_event(EVENT_MARKSET) {
+            return;
+        }
+        let name = c.to_string();
+        // In the order Neovim's hash table lists them.
+        let data = vec![("col", Value::Int(col as i64)), ("name", Value::Str(name.as_str().into())), ("line", Value::Int(line as i64))];
+        self.au.deferred.push((EVENT_MARKSET, name, buf, data));
+    }
+
+    /// `deferred_event`: the queued events run, each with its buffer current and its `v:event`. True when one ran.
+    pub(in crate::editor) fn run_deferred_au(&mut self) -> bool {
+        let queued = std::mem::take(&mut self.au.deferred);
+        let ran = !queued.is_empty();
+        for (event, name, buf, data) in queued {
+            if self.buffer(buf).is_none() {
+                continue;
+            }
+            self.with_v_event(data, |e| {
+                e.with_buffer(buf, |e| {
+                    e.apply_autocmds(event, Some(&name), None, false, Some(buf));
+                })
+            });
+        }
+        ran
+    }
+
+    /// `on_signal` of `os/signal.c`: `Signal` with the name of the signal as pattern and the name of the buffer as `<afile>`.
+    pub fn signal_au(&mut self, name: &str) {
+        let id = self.buf.id;
+        let fname = self.buf_names(id).0;
+        self.apply_autocmds(EVENT_SIGNAL, Some(name), fname.as_deref(), true, Some(id));
+    }
+
     fn buf_names(&self, id: usize) -> (Option<String>, Option<String>) {
         let Some(b) = self.buffer(id) else { return (None, None) };
         match &b.path {
@@ -1261,19 +1781,38 @@ impl Editor {
         }
     }
 
-    /// The start of `readfile` for the current buffer, just loaded from its file: `BufReadPre`, or `BufNewFile` for a file
-    /// that is not there.
+    /// `readfile` gives the read to `BufReadCmd` when one matches the file `sfname` (or is local to `buf`): the reader leaves the text
+    /// out and sets `read_cmd`.
+    // shortcut: an autocommand that matches but does not run (`aborting()`, a `<nomodeline>`...) leaves the buffer empty instead of
+    // read, when it matters.
+    pub(in crate::editor) fn bufreadcmd_wanted(&self, sfname: &str, buf: Option<usize>) -> bool {
+        !event_ignored(EVENT_BUFREADCMD, &self.buf.opts.eventignore, true) && !(self.au.busy && !self.au.nested) && self.has_autocmd(EVENT_BUFREADCMD, sfname, buf)
+    }
+
+    /// The start of `readfile` for the current buffer: `BufReadCmd` instead of the read (true: the caller reads nothing and gives no
+    /// `BufReadPost`), else `BufNewFile` for a file that does not exist or `BufReadPre`.
     // shortcut: the file is read before `BufReadPre` (it does not see an empty buffer, and cannot make the file first),
     // when reading moves into the events.
-    pub(in crate::editor) fn read_pre(&mut self) {
-        let Some(sfname) = self.buf.path_name() else { return };
+    pub(in crate::editor) fn read_pre(&mut self) -> bool {
+        let Some(sfname) = self.buf.path_name() else { return false };
         let id = self.buf.id;
         self.buf.au_did_filetype = false;
+        if std::mem::take(&mut self.buf.read_cmd) {
+            // `'[` is line 1 while it runs; `:write` then writes the file again (`BF_NOTEDITED` goes).
+            self.buf.marks.insert('[', crate::editor::buffers::Mark { line: 0, col: 0 });
+            self.buf.new_file = false;
+            self.apply_autocmds(EVENT_BUFREADCMD, None, Some(&sfname), false, Some(id));
+            if let Some(b) = self.buffer_mut(id) {
+                b.notedited = false;
+            }
+            return true;
+        }
         if self.buf.new_file {
             self.apply_autocmds(EVENT_BUFNEWFILE, Some(&sfname), Some(&sfname), false, Some(id));
         } else {
             self.apply_autocmds(EVENT_BUFREADPRE, None, Some(&sfname), false, Some(id));
         }
+        false
     }
 
     /// The end of `readfile`: `BufReadPost`, then `FileType` when no autocommand set the filetype the buffer has.
@@ -1373,8 +1912,7 @@ impl Editor {
         if let Some(l) = self.au.left {
             self.au_win_leave(l, false);
         }
-        if std::mem::take(&mut self.au.read) {
-            self.read_pre();
+        if std::mem::take(&mut self.au.read) && !self.read_pre() {
             self.read_post();
         }
         self.enter_after_read();

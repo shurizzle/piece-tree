@@ -312,7 +312,7 @@ A buffer has no file when `rim` starts without arguments or on `-`, and after `:
 
 ### Command-line window
 
-`Ctrl+F` on the `:`, `/` or `?` line, and `q:`, `q/`, `q?` in Normal mode, open the history in a window at the bottom of the screen on the whole width (`win_split(p_cwh, WSP_BOT)`: `Editor::split_toplevel` with a size; the windows above give it room, as in Neovim, in any layout), `cmdwinheight` (`cwh`, default 7) rows and its status row (`[Command Line]`): one entry per line, the typed line last, the cursor on it (on an empty last line after `q:`). It is a buffer without a file, `buftype=nofile` and not listed, so every Normal, Insert and `:` command works in it and the entries themselves never change.
+`Ctrl+F` on the `:`, `/` or `?` line, and `q:`, `q/`, `q?` in Normal mode, open the history in a window at the bottom of the screen on the whole width (`win_split(p_cwh, WSP_BOT)`: `Editor::split_toplevel` with a size; the windows above give it room, as in Neovim, in any layout), `cmdwinheight` (`cwh`, default 7) rows and its status row (`[Command Line]`): one entry per line, the typed line last, the cursor on it (on an empty last line after `q:`). It is a buffer without a file, `buftype=nofile` and not listed, so every Normal, Insert and `:` command works in it and the entries themselves never change. As in Neovim the window belongs to a command line: `q:` starts one first (`CmdlineEnter`), Enter in the window ends it and runs the line, `Ctrl+C` types on in it, `:q` or `:close` there ends it without running anything; under `:normal` and `feedkeys()` with `x` the `cedit` key is typed as any other (`ex_normal_busy`). A control character the command line has no use for is put in it as it is (`^F` there).
 
 - Enter, in Normal or Insert mode, runs the line under the cursor (as a command or a search from where the cursor was, forwards for `/`, backwards for `?`), remembers it in the history and closes the window.
 - `Ctrl+C`: closes it and goes back to the command line with the line under the cursor, to go on typing.
@@ -444,6 +444,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `wildignorecase` | `wic` | off | file completion ignores case |
 | `timeout` `ttimeout` | `to` | on | a mapping that is only started waits `timeoutlen` ms for its other keys (off: for the next key); `ttimeout`: a lone `ESC` waits `ttimeoutlen` ms to see if it starts a key (see [mappings.md](mappings.md), Input) |
 | `timeoutlen` `ttimeoutlen` | `tm` `ttm` | 1000, 50 | milliseconds a started mapping waits; how long a lone `ESC` waits (negative: `timeoutlen`) |
+| `updatetime` | `ut` | 4000 | milliseconds without a key before `CursorHold`/`CursorHoldI` (negative: `E487`) |
 | `maxmapdepth` | `mmd` | 1000 | mappings a key may make before `E223` |
 | `iminsert` `imsearch` | `imi` `ims` | 0, -1 | `:lmap` mappings are used in Insert mode / in a search (1; `imsearch` -1: as `iminsert`); buffer-local; `Ctrl+^` toggles |
 | `modeline` `modelines` | `ml` `mls` | on, 5 | a file's first and last `modelines` lines with `vim: set ts=2 sw=2 et:` (buffer-local, but the options of global scope are shared by every buffer as in Neovim; `scrolloff` set by a modeline stays in its buffer) (or `vi:`, `ex:`, `vim>800:` …, `Vim:` needs `set`) set options, buffer-local; read once when the file is first shown (after the init file) and again by `:e!`; port of `do_modelines`/`chk_modeline` (`editor/modeline.rs`), verified by `modelines_match_neovim` against recorded Neovim output; every option of rim may be set (none is `secure` in Neovim); an error shows `Error in modelines: line N:` and ends the scan |
@@ -451,7 +452,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `fixendofline` | `fixeol` | on | a write ends the file with a line break even when `endofline` is off (Neovim's `'fixendofline'`; `bufwrite.c`); `:set nofixeol` leaves it to `endofline` |
 | `binary` | `bin` | off | no last line break unless `endofline` is on, and `expandtab`/`modeline` off until it is reset (`set_options_bin`; rim has no `textwidth`/`wrapmargin`, and the text is normalized on load, so `\r` is not kept) |
 | `wildchar` | `wc` | `<Tab>` | key that completes (`<Tab>`, `<S-Tab>`, `<C-x>`, `<Esc>`, `<CR>`, `<Space>` or a number) |
-| `wildcharm` | `wcm` | | a key that completes also in macros |
+| `wildcharm` | `wcm` | | a key that completes also in macros (`Ctrl-Z` always does, as in Neovim) |
 | `pumheight` | `ph` | 0 | rows of the popup menu at most (0: as many as fit) |
 | `pumwidth` | `pw` | 15 | least width of the popup menu |
 | `winfixheight` `winfixwidth` | `wfh` `wfw` | off | window-local: the window keeps the height / width it has now when others are laid out |

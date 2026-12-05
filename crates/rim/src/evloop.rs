@@ -30,6 +30,8 @@ struct Shared {
     fed: bool,
     /// The window changed size: draw again.
     woke: bool,
+    /// `SIGUSR1` came: the `Signal` autocommands run.
+    usr1: bool,
     quit: bool,
     err: Option<io::Error>,
 }
@@ -116,18 +118,20 @@ fn poller_takes(fd: &OwnedFd) -> bool {
     probe.handle().insert_source(Generic::new(dup, Interest::READ, Mode::Level), |_, _, ()| Ok(PostAction::Continue)).is_ok()
 }
 
-/// SIGWINCH wakes the loop through a pipe, so the next frame has the new size.
-fn add_winch(handle: &LoopHandle<'static, Shared>) -> io::Result<()> {
+/// SIGWINCH wakes the loop through a pipe, so the next frame has the new size; SIGUSR1 too, for its `Signal` autocommands (it
+/// would end the process otherwise).
+fn add_signal(handle: &LoopHandle<'static, Shared>, signal: i32, on: fn(&mut Shared)) -> io::Result<()> {
     let (rd, wr) = UnixStream::pair()?;
     rd.set_nonblocking(true)?;
     wr.set_nonblocking(true)?;
-    signal_hook::low_level::pipe::register(signal_hook::consts::SIGWINCH, wr)?;
+    signal_hook::low_level::pipe::register(signal, wr)?;
     handle
-        .insert_source(Generic::new(rd, Interest::READ, Mode::Level), |_, s, st: &mut Shared| {
+        .insert_source(Generic::new(rd, Interest::READ, Mode::Level), move |_, s, st: &mut Shared| {
             let mut sink = [0u8; 64];
             let mut r: &UnixStream = s;
             while r.read(&mut sink).is_ok_and(|n| n > 0) {}
             st.woke = true;
+            on(st);
             Ok(PostAction::Continue)
         })
         .map_err(|e| io::Error::other(e.to_string()))?;
@@ -241,6 +245,8 @@ fn sleeper(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdo
 
 /// Gives an event to the editor; false when it asks to quit.
 fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
+    // `nvim_input`, `nvim_paste`, `nvim_ui_set_focus`: the first input after the process went on gives `VimResume`.
+    editor.vim_suspend_resume(false);
     match ev {
         InEvent::Key(k) => editor.key(k),
         InEvent::Mouse(m) => {
@@ -264,7 +270,8 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
     let handle = el.borrow().handle();
     let tty = add_tty(&handle)?;
-    add_winch(&handle)?;
+    add_signal(&handle, signal_hook::consts::SIGWINCH, |_| ())?;
+    add_signal(&handle, signal_hook::consts::SIGUSR1, |st| st.usr1 = true)?;
     // A write that ends wakes the loop, which takes its outcome (`Editor::poll_saves`): nothing polls for it.
     let (ping, ping_source) = calloop::ping::make_ping().map_err(io::Error::other)?;
     handle.insert_source(ping_source, |(), _, st: &mut Shared| st.woke = true).map_err(|e| io::Error::other(e.to_string()))?;
@@ -273,7 +280,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     if let Tty::Thread(t) = &tty {
         THREAD.with(|slot| *slot.borrow_mut() = Some(Rc::clone(t)));
     }
-    let shared = Rc::new(RefCell::new(Shared { input: Input::default(), fed: false, woke: false, quit: false, err: None }));
+    let shared = Rc::new(RefCell::new(Shared { input: Input::default(), fed: false, woke: false, usr1: false, quit: false, err: None }));
     let out = Rc::new(RefCell::new(out));
     editor.set_key_reader(key_reader(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
     editor.set_sleeper(sleeper(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
@@ -289,6 +296,8 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     let mut skipped = false;
     // The size of the terminal as the last frame had it: a resize shows at the next frame, at most `MAX_SKIP` later.
     let mut size = crate::term::size()?;
+    // When the last key came: `CursorHold` fires `'updatetime'` after it.
+    let mut last_key = Instant::now();
     loop {
         {
             let mut sh = shared.borrow_mut();
@@ -296,6 +305,9 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 return Err(e);
             }
             if sh.quit {
+                // The autocommands of leaving may read keys: the loop's state is let go first.
+                drop(sh);
+                editor.getout();
                 return Ok(());
             }
         }
@@ -304,6 +316,12 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             // The rest of a paste is on its way, though the tty has nothing now: the reads are 1 KiB each and come slower than the loop.
             let pasting = shared.borrow().input.pasting();
             let waiting = pasting || input_waiting(&shared.borrow(), &tty, &queued);
+            // `screen_resize` (`VimResized`), then `normal_check`, `ins_redraw`: `CursorMoved`, `TextChanged`, `SafeState`... before the
+            // screen is drawn.
+            if let Ok((w, h)) = crate::term::size() {
+                editor.check_resized(w.into(), h.into());
+            }
+            editor.main_loop_check(waiting);
             let defer = last_parsed.elapsed() < MAX_DEFER && waiting;
             editor.set_defer_parse(defer);
             if waiting && last_frame.elapsed() < MAX_SKIP && hold.holds() {
@@ -332,6 +350,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
         let event = shared.borrow_mut().input.pop();
         if let Some(ev) = event {
             idle = false;
+            last_key = Instant::now();
             if let InEvent::Paste(text, phase) = ev {
                 let last = phase == 3 || phase == -1;
                 hold.push(&mut editor, &text, last);
@@ -343,9 +362,11 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             let go = handle_event(&mut editor, ev);
             editor.set_input_waiting(false);
             if !go {
+                editor.getout();
                 return Ok(());
             }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {
+                editor.vim_suspend_resume(true);
                 // What was drawn is on the screen; the editor's own state is not touched while the process is stopped.
                 suspend()?;
                 editor.resumed();
@@ -363,13 +384,26 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         };
+        let hold_left = editor.cursorhold_wait(last_key.elapsed());
+        let timeout = match (timeout, hold_left) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
         let timeout = if skipped { Some(timeout.map_or(MAX_SKIP, |t| t.min(MAX_SKIP)).min(MAX_SKIP.saturating_sub(last_frame.elapsed())).max(Duration::from_millis(1))) } else { timeout };
         {
             let mut sh = shared.borrow_mut();
             (sh.fed, sh.woke) = (false, false);
             el.borrow_mut().dispatch(timeout, &mut sh).map_err(|e| io::Error::other(e.to_string()))?;
             if sh.quit {
+                // The autocommands of leaving may read keys: the loop's state is let go first.
+                drop(sh);
+                editor.getout();
                 return Ok(());
+            }
+            if std::mem::take(&mut sh.usr1) {
+                drop(sh);
+                editor.signal_au("SIGUSR1");
+                continue;
             }
             if sh.fed {
                 idle = false;
@@ -385,8 +419,14 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 continue;
             }
         }
+        // `'updatetime'` without a key (`K_CURSORHOLD`).
+        if editor.cursorhold_wait(last_key.elapsed()) == Some(Duration::ZERO) {
+            editor.cursorhold();
+            continue;
+        }
         idle |= editor.timed_out();
         if editor.quitting() {
+            editor.getout();
             return Ok(());
         }
     }

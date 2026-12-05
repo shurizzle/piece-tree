@@ -1,0 +1,18 @@
+NVIM v0.12.7
+
+['BufUnload f.txt f.txt', 'BufReadPre f.txt f.txt', 'BufReadPost f.txt f.txt', 'BufEnter f.txt f.txt', 'BufWinEnter f.txt f.txt'] ['a', 'b']
+
+"r.txt" 
+"r.txt" 2L, 6B
+['BufNew r.txt r.txt', 'FileReadPre r.txt r.txt', 'FileReadPost r.txt r.txt'] ['a', 'r1', 'r2', 'b']
+"---
+
+['BufReadCmd f.txt f.txt 1', 'BufEnter f.txt f.txt 1'] [''] 0
+['BufReadCmd f.txt f.txt 1', 'BufEnter f.txt f.txt 1'] ['']
+['BufReadCmd nofile.txt nofile.txt 1', 'BufEnter nofile.txt nofile.txt 1'] ['']
+['FileReadCmd r.txt r.txt 1'] ['']
+['FileReadCmd r.txt r.txt 1', 'FileReadCmd missing.txt missing.txt 1'] ['']
+"---
+
+['Cmd f.txt'] ['from', 'cmd'] 0
+['Cmd f.txt', 'Post'] ['a', 'b']

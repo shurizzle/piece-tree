@@ -3,7 +3,7 @@
 `:autocmd`, `:augroup`, `:doautocmd`, `:doautoall` and the events are Neovim's `autocmd.c` in
 `crates/rim/src/editor/script/autocmd.rs`; the table of events (names, numbers, window-local ones) is
 `script/auevents.rs`, generated from Neovim's `auevents.lua` by `tools/auevents.py`; the API functions are `api/autocmd.c` in
-`script/autocmdapi.rs`. The corpora `autocmd` to `autocmd7` and `autocmdapi` compare them with Neovim (`cases/autocmd*.vim`).
+`script/autocmdapi.rs`. The corpora `autocmd` to `autocmd15` and `autocmdapi` compare them with Neovim (`cases/autocmd*.vim`); the events of the main loop, of the exit, of the terminal and of nested command lines, which `feedkeys()` cannot reach, have unit tests in `editor/tests.rs` (their values recorded from a running Neovim).
 
 ## Commands
 
@@ -54,16 +54,37 @@ and nesting stops at 10 (`E218`).
 | `BufWriteCmd`/`Pre`/`Post`, `FileWriteCmd`/`Pre`/`Post`, `FileAppendCmd`/`Pre`/`Post` | `:w` of the whole buffer, of a range, `:w >>`, `:wq`, `:x`, `:wall`; a `Cmd` autocommand writes instead of rim (an `acwrite` buffer needs one: `E676`), `E203` when the `Pre` ones delete the buffer |
 | `BufFilePre`, `BufFilePost` | `:file {name}`, `:0file` |
 | `WinNew`, `WinEnter`, `WinLeave`, `WinClosed` | `:split` and its family, `Ctrl-W` moves, `win_gotoid()`, `:close`, `:only`, `:quit` of a window |
+| `WinNewPre` | before a window is split off |
+| `InsertEnter`, `InsertChange`, `InsertCharPre`, `InsertLeavePre`, `InsertLeave`, `ModeChanged`, `TextYankPost`, `RecordingEnter`, `RecordingLeave`, `SearchWrapped` | the keys that change the mode, a yank, `q`, a search that wraps |
+| `CursorMoved`, `CursorMovedI`, `TextChanged`, `TextChangedI`, `BufModifiedSet`, `SafeState`, `WinScrolled`, `WinResized` | the main loop before it waits for a key (`Editor::main_loop_check`: `normal_check`, `ins_redraw`); an edit on the cursor line counts as a move |
+| `CursorHold`, `CursorHoldI` | `'updatetime'` ms without a key (`Editor::cursorhold`), once until the next key, not while an operator or a count waits |
+| `CmdlineEnter`, `CmdlineChanged`, `CursorMovedC`, `CmdlineLeavePre`, `CmdlineLeave` | the `:`, `/`, `?`, `=` lines and the `-` lines of `:append` and of here documents; `v:event` has `cmdtype` and `cmdlevel` (the `=` line of `Ctrl+R` and a line typed in the command-line window are nested), `CmdlineLeave` an `abort` the autocommand may set; `v:char` is the key that ended the line |
+| `CmdwinEnter`, `CmdwinLeave` | the command-line window, which belongs to a command line (`q:` starts one) |
+| `VimEnter`, `UIEnter`, `QuitPre`, `ExitPre`, `VimLeavePre`, `VimLeave`, `UILeave` | the end of the start (after the init file and the files); `:q`, `:qa`, `:wq`, `:x` and their family (`getout`, once) |
+| `VimResized`, `VimSuspend`, `VimResume`, `Signal` | a new terminal size; `Ctrl-Z` and `:suspend` (`VimResume` with the first input after); `SIGUSR1` |
+| `StdinReadPre`, `StdinReadPost` | `rim -` |
+| `BufReadCmd`, `FileReadCmd` | a buffer read, `:r file`: the autocommand reads instead of rim |
+| `FileChangedRO` | the first change of a 'readonly' buffer, before `W10` (another buffer may not be edited meanwhile: `E788`) |
+| `ShellCmdPost`, `ShellFilterPost` | `:!`; a filter and `:r !` |
+| `MarkSet` | `m`, `:mark`, `:k`, `setpos()`; deferred as Neovim's (`aucmd_defer`): it runs when the main loop waits or at `:sleep`, with the buffer of the mark current and `v:event` `name`, `line`, `col` |
+| `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd` |
 
 A write on a thread (`:w` of the buffer's own file) is waited for when a `BufWritePost` autocommand matches, so the event comes after the
 file is written. A redirection gets the line `"name" ` of `filemess` that a write (and `:read`) begins with, as Neovim's does.
 
 ## Not the same as Neovim
 
-- The events of the modes (`InsertEnter`, `ModeChanged`, `CursorMoved`, `TextChanged`, `TextYankPost`, `Cmdline*`, `CmdwinEnter`...),
-  of Vim's life (`VimEnter`, `VimLeave`, `QuitPre`, `ExitPre`, `VimResized`, `VimSuspend`), `DirChanged`, `ShellCmdPost`,
-  `Filter*`, `StdinRead*`, `CursorHold`, `SafeState`, `MarkSet`, `WinScrolled`, `WinResized`, `Tab*`, `FileChanged*` and
-  `DiffUpdated` are known names but never fire yet.
+- Events of what rim does not have never fire: `Tab*` (no tab pages), `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
+  terminal, no jobs), `Complete*`, `TextChangedP` (no Insert completion), `QuickFixCmd*`, `SpellFileMissing`, `SwapExists` (no swap
+  file), `DiffUpdated`, `SessionLoad*` (no `:mksession`), `FileChangedShell*` (no check of the file times, `:checktime`), `Progress`
+  (no `nvim_echo()`), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
+  queries come before the init file. `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,
+  `GUIFailed`, `EncodingChanged`, `FileEncoding`, `RemoteReply` never fire in Neovim either.
+- `WinNewPre` does not lock the layout; while `FileChangedRO` runs only the commands are refused (`E788`), not `CTRL-^` and the window
+  keys; `v:char` of a Backspace or Delete that ends the command line is U+0095 (Neovim gives the lone byte 0x95); `ExitPre` does
+  not ask about more files of the argument list first; the `:defer` functions still pending are not called at the exit; the text of
+  `rim -` is read before the init file, so `StdinReadPre` sees it (`shortcut:` in `autocmd.rs`, `cmdline.rs`, `windows.rs`,
+  `docmd.rs`, `buffers.rs`).
 - No Lua callbacks (no Lua), so `data` of `nvim_exec_autocmds()` reaches no one. The name of a callback in a listing is not in `SpecialKey`.
 - The numbers `nvim_create_autocmd()` gives start at 1: Neovim's default autocommands (Lua) took the first ones there.
 - The file is read before `BufReadPre`/`FileReadPre` run, so they cannot make it or see an empty buffer (`shortcut:` in `autocmd.rs` and

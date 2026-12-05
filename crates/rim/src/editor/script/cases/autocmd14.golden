@@ -1,0 +1,29 @@
+NVIM v0.12.7
+
+[['E', ':', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':', '', 'c'], ['LP', ':', 13, 'let g:x = 1'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13, 'let g:x = 1', 'c']] 1
+"---
+
+[['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['LP', 13], ['L', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['LP', 27], ['L', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 27], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['LP', 3], ['L', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['LP', 149], ['L', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 149], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['LP', 149], ['L', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 149], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['LP', 149], ['L', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 149], ['E', '/', {'cmdlevel': 1, 'cmdtype': '/'}], ['LP', 13], ['L', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': '/'}, 13], ['E', '?', {'cmdlevel': 1, 'cmdtype': '?'}], ['LP', 27], ['L', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': '?'}, 27]]
+"---
+
+[['C', ':', {'cmdlevel': 1, 'cmdtype': ':'}, 'a', 2], ['M', ':', 'a', 2], ['C', ':', {'cmdlevel': 1, 'cmdtype': ':'}, 'ab', 3], ['M', ':', 'ab', 3], ['M', ':', 'ab', 2], ['M', ':', 'ab', 1], ['M', ':', 'ab', 2], ['C', ':', {'cmdlevel': 1, 'cmdtype': ':'}, 'axb', 3], ['M', ':', 'axb', 3], ['C', ':', {'cmdlevel': 1, 'cmdtype': ':'}, 'ab', 2], ['M', ':', 'ab', 2], ['M', ':', 'ab', 1], ['M', ':', 'ab', 3], ['C', ':', {'cmdlevel': 1, 'cmdtype': ':'}, '', 1], ['M', ':', '', 1]]
+"---
+
+[['C', 'e', 2], ['M', 'e', 2], ['C', 'ec', 3], ['M', 'ec', 3], ['C', 'ech', 4], ['M', 'ech', 4], ['C', 'echo', 5], ['M', 'echo', 5], ['C', '', 1], ['M', '', 1], ['C', 'l', 2], ['M', 'l', 2], ['C', 'le', 3], ['M', 'le', 3], ['C', 'let', 4], ['M', 'let', 4], ['C', 'let ', 5], ['M', 'let ', 5], ['C', 'let x', 6], ['M', 'let x', 6], ['C', 'let x ', 7], ['M', 'let x ', 7], ['C', 'let x =', 8], ['M', 'let x =', 8], ['C', 'let x = ', 9], ['M', 'let x = ', 9], ['C', 'let x = 1', 10], ['M', 'let x = 1', 10], ['C', 'let x = 1', 10], ['M', 'let x = 1', 10]]
+"---
+
+[['E', '=', {'cmdlevel': 1, 'cmdtype': '='}], ['C', '=', {'cmdlevel': 1, 'cmdtype': '='}, '3'], ['L', '=', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': '='}]] 3
+"---
+
+none
+none [{'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}]
+"---
+
+[['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['WE', ':', ':', 2, 'nofile', 'n'], ['WL', ':', 2, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['E', '/', {'cmdlevel': 1, 'cmdtype': '/'}], ['WE', '/', '/', 2, 'nofile', 'n'], ['WL', '/', 2, '/'], ['L', '/', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': '/'}, 27], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['WE', ':', ':', 2, 'nofile', 'n'], ['WL', ':', 2, ':'], ['L', ':', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3]] 4
+"---
+
+
+[['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}], ['E', '-', {'cmdlevel': 1, 'cmdtype': '-'}, '-'], ['L', '-', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': '-'}], ['E', '-', {'cmdlevel': 1, 'cmdtype': '-'}, '-'], ['L', '-', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': '-'}], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}], ['E', '-', {'cmdlevel': 1, 'cmdtype': '-'}, '-'], ['L', '-', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': '-'}], ['E', '-', {'cmdlevel': 1, 'cmdtype': '-'}, '-'], ['L', '-', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': '-'}], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}]] ['a'] ['b'] 1
+"---
+
+['E', 'c', 'n:c', 'L', 'c:n', 'E', 'c', 'n:c', 'L', 'c:n']

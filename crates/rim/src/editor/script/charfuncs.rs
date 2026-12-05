@@ -1,4 +1,4 @@
-//! `getchar()`, `getcharstr()`, `getcharmod()`, `getcmdline()`, `getcmdpos()`, `getcmdtype()` and `reg_recorded()`: what a script asks of
+//! `getchar()`, `getcharstr()`, `getcharmod()`, `getcmdline()`, `getcmdpos()`, `getcmdtype()`, `reg_recording()` and `reg_recorded()`: what a script asks of
 //! the keys and of the command line being typed (`eval/funcs.c`, `getchar.c`, `ex_getln.c`).
 
 use std::time::Duration;
@@ -104,15 +104,19 @@ pub(super) fn f_getcmdpos(e: &mut Editor, _: &[Value]) -> Value {
     }
 }
 
-/// `getcmdtype()`: `:`, `/`, `?` or `=`, empty when no command line is edited.
+/// `getcmdtype()`: `:`, `/`, `?`, `=` or `-`, empty when no command line is edited.
 pub(super) fn f_getcmdtype(e: &mut Editor, _: &[Value]) -> Value {
-    string(match &e.mode {
-        Mode::Command(_) => ":",
-        Mode::Search(_) if e.search_back => "?",
-        Mode::Search(_) => "/",
-        Mode::Expr(_) => "=",
-        _ => "",
-    })
+    string(e.cmdline_type().map(String::from).unwrap_or_default())
+}
+
+/// `getcmdwintype()`: the type of the command-line window, empty when none is open.
+pub(super) fn f_getcmdwintype(e: &mut Editor, _: &[Value]) -> Value {
+    string(e.cmdwin.as_ref().map(|c| c.kind.to_string()).unwrap_or_default())
+}
+
+/// `reg_recording()`: the register being recorded, empty when no recording is going on.
+pub(super) fn f_reg_recording(e: &mut Editor, _: &[Value]) -> Value {
+    Value::Str(e.recording.map(String::from).unwrap_or_default().as_str().into())
 }
 
 /// `reg_recorded()`: the register that was recorded last, empty when none was.

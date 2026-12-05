@@ -287,6 +287,8 @@ pub(in crate::editor) struct State {
     pub emsg_skip: u32,
     /// `textlock`: while an `<expr>` mapping is evaluated the text and the windows may not change.
     pub textlock: u32,
+    /// `expr_map_lock`: an `<expr>` mapping or abbreviation is evaluated, `:normal` is refused.
+    pub expr_map_lock: u32,
     /// `tv_equal_recurse_limit`.
     pub equal_limit: usize,
     /// `global_busy`: a `:global` runs its commands; their reports come once at the end.
@@ -974,7 +976,7 @@ impl Editor {
                 errormsg = Some("E48: Not allowed in sandbox".into());
                 break 'doend;
             }
-            // `text_locked`: a command that changes the text or the windows is refused (`E565`), one that starts `:normal` too (`E523`).
+            // `text_locked`: a command that changes the text or the windows is refused (`E565`).
             if self.scripts.textlock > 0 && !skip {
                 const NAMED: &[&str] = &[
                     "update", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
@@ -988,10 +990,21 @@ impl Editor {
                     self.error("E565: Not allowed to change text or change window");
                     break 'doend;
                 }
-                if long == "normal" {
-                    self.error("E523: Not allowed here");
+            }
+            // `curbuf_locked`: while `FileChangedRO` runs, a command that may edit another buffer is refused, and `:edit` or `:file`
+            // with a name (`do_exedit`, `ex_file`).
+            // shortcut: only the commands are refused, not the window commands, `CTRL-^` and the like that check it too, when it matters.
+            if !skip && user.is_none() && self.buf.ro_locked > 0 {
+                let named = matches!(long, "edit" | "file") && !argtxt.trim_start_matches('!').split('|').next().unwrap_or("").trim().is_empty();
+                if named || (!matches!(long, "checktime" | "edit" | "file") && cmdline::NO_CMDWIN.binary_search(&long).is_ok()) {
+                    self.error("E788: Not allowed to edit another buffer now");
                     break 'doend;
                 }
+            }
+            // `ex_normal`: `expr_map_locked` (an `<expr>` mapping is evaluated), not `textlock`.
+            if long == "normal" && self.scripts.expr_map_lock > 0 && !skip {
+                self.error("E523: Not allowed here");
+                break 'doend;
             }
             let argt = def.map_or_else(|| user.as_ref().map_or(0, |u| u.argt), |d| d.argt);
             // 3. `!`, and what the command allows.

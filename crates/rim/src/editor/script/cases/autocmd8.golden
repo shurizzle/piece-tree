@@ -1,0 +1,58 @@
+NVIM v0.12.7
+
+y  v v:false v:false ['one ']
+y a v v:true v:false ['one']
+y A V v:false v:false ['one', 'one two three']
+y  V v:false v:false ['one two three']
+y  V v:false v:false ['one two three', 'four five']
+d  v v:false v:false ['one ']
+d  V v:false v:false ['three']
+c  v v:true v:false ['four']
+y  v v:true v:false ['X five']
+y  v v:true v:false ['X five']
+y  v v:true v:true ['X five', 's']
+y  V v:true v:true ['X five']
+y  v v:false v:true ['X five', '']
+y  ^V2 v:true v:true ['X ', 'si']
+d  ^V2 v:true v:true ['X ', 'si']
+y  v v:false v:false ['o']
+d  v v:false v:false ['o']
+y + V v:false v:false ['ne two three']
+y - V v:false v:false ['ne two three']
+y  V v:false v:false ['ne two three']
+d b V v:false v:false ['four five', 'six']
+d  V v:false v:false ['one two three']
+y  V v:false v:false ['one two three']
+y 3 V v:false v:false ['one two three']
+"---
+
+['inclusive', 'operator', 'regcontents', 'regname', 'regtype', 'visual']
+{}
+"---
+
+Vim(let):E46: Cannot change read-only variable "v:event.operator"
+"---
+
+Error in {file}[3]..{file}[3]..TextYankPost Autocommands for "*":
+E742: Cannot change value of add() argument
+"---
+
+Error in {file}[3]..{file}[3]..TextYankPost Autocommands for "*":
+E742: Cannot change value of remove() argument
+"---
+
+Error in {file}[3]..{file}[3]..TextYankPost Autocommands for "*":
+E565: Not allowed to change text or change window
+"---
+
+once y
+one 
+"---
+
+v:true ['o']
+v:true ['one two']
+v:true ['o', 't']
+"---
+
+v:false ['one two', 'three']
+v:false ['one two']

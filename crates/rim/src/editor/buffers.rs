@@ -95,6 +95,15 @@ pub(super) struct Buffer {
     pub modified: bool,
     /// `b_modified_was_set`: `:set modified` was the last word on the flag (a `prompt` buffer counts as changed only then).
     pub modified_was_set: bool,
+    /// `b_changed_invalid`: `changed()` or `unchanged()` turned the flag since `BufModifiedSet` last fired.
+    pub changed_invalid: bool,
+    /// The text was not read: `BufReadCmd` reads it (`read_pre`).
+    pub read_cmd: bool,
+    /// `b_ro_locked`: `FileChangedRO` runs, another buffer may not be edited (`E788`).
+    pub ro_locked: u32,
+    /// `b_last_changedtick` and `b_last_changedtick_i`: the tick `TextChanged` and `TextChangedI` last saw.
+    pub last_changedtick: u64,
+    pub last_changedtick_i: u64,
     /// `b_start_ffc` (`save_file_ff`): the line ending when the file was read or written; a different one is a change too
     /// (`file_ff_differs`).
     pub start_eol: LineEnding,
@@ -163,6 +172,11 @@ impl Buffer {
             ucmds: Vec::new(),
             modified: false,
             modified_was_set: false,
+            changed_invalid: false,
+            read_cmd: false,
+            ro_locked: 0,
+            last_changedtick: 2,
+            last_changedtick_i: 2,
             start_eol: doc.eol(),
             start_endofline: opts.endofline,
             loaded: doc.text().clone(),
@@ -252,6 +266,12 @@ impl Buffer {
         self.marks.insert(']', Mark { line: last, col: 0 });
         // A buffer that was never loaded counts the read once, one that was loaded before twice (`ml_open` and `unchanged()`).
         self.changedtick += if std::mem::take(&mut self.never_loaded) { 1 } else { 2 };
+        self.read_ticks();
+    }
+
+    /// `readfile`: a buffer just read has no `TextChanged` or `TextChangedI` to give.
+    pub fn read_ticks(&mut self) {
+        (self.last_changedtick, self.last_changedtick_i) = (self.changedtick, self.changedtick);
     }
 
     /// `ML_EMPTY`: a write gives nothing for this buffer. A file read into the buffer is not empty even
@@ -277,6 +297,12 @@ impl Buffer {
     pub fn ff_differs(&self) -> bool {
         // `file_ff_differs`: a buffer that was never loaded has no file format to differ from.
         !self.unloaded && (self.doc.eol() != self.start_eol || ((self.opts.binary || !self.opts.fixendofline) && self.opts.endofline != self.start_endofline))
+    }
+
+    /// `changed_internal()` and `unchanged()`: the flag, and `b_changed_invalid` when it turns (`BufModifiedSet`).
+    pub fn set_modified(&mut self, on: bool) {
+        self.changed_invalid |= self.modified != on;
+        self.modified = on;
     }
 
     /// `bufIsChanged`: a `nofile` or `nowrite` buffer is never changed, a `prompt` one only when it was said so.
@@ -414,11 +440,25 @@ impl Editor {
     }
 
     /// Loads `text` into a new modified buffer without a file, not shown (`rim - -`).
-    pub fn add_text(&mut self, text: &str) {
+    pub fn add_text(&mut self, text: &str) -> usize {
         let id = self.new_scratch();
         let b = self.buffers.iter_mut().find(|b| b.id == id).expect("just added");
         b.doc = Document::from_string(text.to_string());
-        b.modified = true;
+        b.set_modified(true);
+        id
+    }
+
+    /// The events of `readfile` for standard input, read into buffer `id` before the init file: `StdinReadPre`, `StdinReadPost`, with
+    /// the buffer current while they run.
+    // shortcut: the text is read before the init file, so `StdinReadPre` sees it already and the options of the init file do not
+    // change how it is read, when reading moves after it.
+    pub(super) fn read_stdin_events(&mut self, id: usize) {
+        use super::script::auevents::{EVENT_STDINREADPOST, EVENT_STDINREADPRE};
+        self.with_buffer(id, |e| {
+            e.apply_autocmds_exarg(EVENT_STDINREADPRE, None, None, false, Some(id), (String::new(), false));
+            (e.win.line, e.win.col) = (0, 0);
+            e.apply_autocmds(EVENT_STDINREADPOST, None, None, false, Some(id));
+        });
     }
 
     /// `buf_hide`: a buffer that leaves its last window stays loaded ('hidden', or `:hide cmd`).
@@ -606,6 +646,13 @@ impl Editor {
             return;
         }
         let nofileread = self.buf.opts.bt_nofileread();
+        // `readfile`: `BufReadCmd` reads the file instead (`read_pre`).
+        let read_cmd = self.buf.path_name().is_some_and(|f| self.bufreadcmd_wanted(&f, Some(self.buf.id)));
+        if read_cmd {
+            self.buf.load(Document::new(""), true, false);
+            self.buf.read_cmd = true;
+            return;
+        }
         match self.buf.path.clone().map(|p| if nofileread { Ok((Document::new(""), true, false)) } else { read_doc(&p) }) {
             Some(Ok((doc, endofline, had_bytes))) => {
                 self.buf.load(doc, endofline, had_bytes);
@@ -645,6 +692,7 @@ impl Editor {
         self.buf = Buffer::new(self.buf.id, doc, path, self.global_opts.clone()).for_window(self.win.id);
         // `buf_freeall` and `readfile` of the reused buffer count twice.
         self.buf.changedtick = tick + 2;
+        self.buf.read_ticks();
         // The buffer stays in its window: `do_ecmd` does not read the window options again (`get_winopts` is for a buffer that was
         // not the current one).
         self.win.reset_view();
@@ -865,7 +913,9 @@ impl Editor {
             }
             return Ok(());
         }
-        let (doc, endofline, had_bytes, denied) = match read_doc(&path) {
+        // `readfile`: `BufReadCmd` reads the file instead.
+        let read_cmd = self.bufreadcmd_wanted(file, None);
+        let (doc, endofline, had_bytes, denied) = match if read_cmd { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
             Ok((d, e, h)) => (d, e, h, false),
             Err(_) => (Document::new(""), true, false, true),
         };
@@ -896,10 +946,14 @@ impl Editor {
             self.buf.read_error = true;
         }
         self.buf.new_file = !denied && !path_exists;
+        self.buf.read_cmd = read_cmd;
         if let Some(l) = self.au.left {
             self.au_win_leave(l, false);
         }
-        self.read_pre();
+        if self.read_pre() {
+            self.enter_after_read();
+            return Ok(());
+        }
         self.dir_message();
         self.check_modelines();
         // `readfile` gives the file info unless `'shortmess'` has `F` (Neovim's default has it).
@@ -1204,9 +1258,13 @@ impl Editor {
             b.undo.update_save_nr();
             // `unchanged()` counts when it clears the flag.
             b.changedtick += u64::from(b.is_dirty());
+            // `buf_write`: the count of `unchanged()` is no `TextChanged`.
+            if b.last_changedtick + 1 == b.changedtick {
+                b.last_changedtick = b.changedtick;
+            }
             // `BF_WRITE_MASK` goes with a write of the whole buffer.
             (b.notedited, b.new_file, b.read_error) = (false, false, false);
-            b.modified = false;
+            b.set_modified(false);
             b.save_file_ff();
             b.undo.unchanged();
         }
@@ -1259,7 +1317,7 @@ impl Editor {
                 Err(e) => {
                     self.error(format!("Save failed: {e}"));
                     if let Some(b) = self.buffer_mut(s.buf) {
-                        b.modified = true;
+                        b.set_modified(true);
                     }
                     ok = false;
                 }

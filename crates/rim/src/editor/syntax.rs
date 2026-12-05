@@ -641,6 +641,12 @@ impl Editor {
     /// while it waits for a key and in `:sleep`. Returns whether a fold may have changed (the screen is drawn again).
     // shortcut: only the current buffer's levels are brought up to date, the others when they are current, when that matters
     pub fn run_scheduled(&mut self) -> bool {
+        // `deferred_events` is a queue of the main loop too.
+        let au = self.run_deferred_au();
+        self.run_scheduled_folds() || au
+    }
+
+    fn run_scheduled_folds(&mut self) -> bool {
         let Some(info) = self.buf.syntax.as_ref().and_then(|s| s.fold.as_ref()) else { return false };
         let (init, bytes) = (info.init_pending, info.on_bytes_range);
         if !init && bytes.is_none() {

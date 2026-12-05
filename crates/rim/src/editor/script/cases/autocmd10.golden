@@ -1,0 +1,21 @@
+NVIM v0.12.7
+
+Pre global sub global sub v:false TOP
+Changed global sub global sub v:false sub
+Pre global deeper global deeper v:false sub
+Changed global deeper global deeper v:false deeper
+Pre global .. global .. v:false deeper
+Changed global sub global sub v:false sub
+Pre global . global . v:false sub
+Changed global sub global sub v:false sub
+Pre global nosuchdir global nosuchdir v:false sub
+Vim(cd):E344: Can't find directory "nosuchdir" in cdpath
+Pre global TOP global TOP v:false sub
+Changed global TOP global TOP v:false TOP
+global only
+global only
+Error in {file}[24]..DirChanged Autocommands for "*":
+E344: Can't find directory "sub" in cdpath
+E472: Command failed
+deeper
+nested sub

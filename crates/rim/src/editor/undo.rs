@@ -634,8 +634,16 @@ impl Editor {
         if self.check_secure() {
             return false;
         }
-        // `change_warning`: the first change of a 'readonly' buffer warns once.
-        if !self.buf.did_warn && !self.buf.is_dirty() && self.buf.opts.readonly {
+        // `change_warning`: the first change of a 'readonly' buffer warns once, after `FileChangedRO` (which may reset 'readonly').
+        if !self.buf.did_warn && !self.buf.is_dirty() && !self.au.busy && self.buf.opts.readonly && {
+            let id = self.buf.id;
+            self.buf.ro_locked += 1;
+            self.apply_autocmds(super::script::auevents::EVENT_FILECHANGEDRO, None, None, false, Some(id));
+            if let Some(b) = self.buffer_mut(id) {
+                b.ro_locked -= 1;
+            }
+            self.buf.opts.readonly
+        } {
             // `msg_source` writes where the script is, and the warning follows on the same line, at column 20.
             let mut head = self.scripts.error_header();
             let text = "W10: Warning: Changing a readonly file";
@@ -701,6 +709,7 @@ impl Editor {
             }
             // `changed_lines(top + 1, 0, ..)` sets `'.`.
             if old > 0 || new > 0 {
+                self.cursormoved_changed(top, top + old, new as isize - old as isize);
                 self.buf.marks.insert('.', Mark { line: top, col: 0 });
                 self.add_change();
             }
@@ -971,7 +980,8 @@ impl Editor {
         self.buf.doc.goto(target);
         let moved = self.buf.undo.swap(id, before.clone(), self.win.line, self.buf.doc.text().is_empty());
         // `u_undoredo` ends with `changed()` or `unchanged()` by the old flags, and keeps the current ones in the header.
-        self.buf.modified = mem::replace(&mut self.buf.undo.headers[id].changed, self.buf.modified);
+        let old = mem::replace(&mut self.buf.undo.headers[id].changed, self.buf.modified);
+        self.buf.set_modified(old);
         debug_assert!(moved.text.to_string() == self.buf.doc.text().to_string(), "the entries do not make the text `Document` moved to");
         self.undoing = true;
         self.map_marks(&before);

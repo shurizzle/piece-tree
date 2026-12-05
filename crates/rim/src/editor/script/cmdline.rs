@@ -53,6 +53,30 @@ pub(super) const DFLALL: u32 = 1 << 18;
 /// A user command runs in the script that calls it (`EX_KEEPSCRIPT`: `-keepscript`).
 pub(super) const KEEPSCRIPT: u32 = 1 << 19;
 
+/// The commands of Neovim's `ex_cmds.lua` without `EX_CMDWIN` (the command modifiers left out), sorted: they may edit another buffer
+/// or window, so `curbuf_locked` refuses them.
+pub(super) const NO_CMDWIN: &[&str] = &[
+    "Next", "all", "argadd", "argdedupe", "argdelete", "argdo", "argedit", "argglobal", "arglocal", "args", "argument", "bNext", "ball",
+    "bdelete", "bfirst", "blast", "bmodified", "bnext", "bprevious", "brewind", "bufdo", "buffer", "bunload", "bwipeout", "cNext", "cNfile",
+    "cabove", "caddbuffer", "caddexpr", "caddfile", "cafter", "cbefore", "cbelow", "cbottom", "cbuffer", "cc", "cclose", "cdo", "cexpr",
+    "cfdo", "cfile", "cfirst", "cgetbuffer", "cgetexpr", "cgetfile", "checkhealth", "checktime", "chistory", "clast", "cnewer", "cnext",
+    "cnfile", "colder", "connect", "copen", "cpfile", "cprevious", "cquit", "crewind", "cwindow", "detach", "diffget", "diffoff",
+    "diffpatch", "diffput", "diffsplit", "diffthis", "diffupdate", "djump", "drop", "dsplit", "edit", "enew", "ex", "exusage", "fclose",
+    "file", "find", "first", "folddoclosed", "folddoopen", "grep", "grepadd", "help", "helpclose", "helpgrep", "hide", "ijump", "isplit",
+    "lNext", "lNfile", "labove", "laddbuffer", "laddexpr", "laddfile", "lafter", "last", "lbefore", "lbelow", "lbottom", "lbuffer",
+    "lclose", "ldo", "lexpr", "lfdo", "lfile", "lfirst", "lgetbuffer", "lgetexpr", "lgetfile", "lgrep", "lgrepadd", "lhelpgrep", "lhistory",
+    "ll", "llast", "lmake", "lnewer", "lnext", "lnfile", "loadview", "lolder", "lopen", "lpfile", "lprevious", "lrewind", "lsp", "ltag",
+    "lvimgrep", "lvimgrepadd", "lwindow", "make", "mksession", "mkspell", "mkview", "new", "next", "only", "options", "pbuffer", "pclose",
+    "pedit", "pop", "ppop", "preserve", "previous", "psearch", "ptNext", "ptag", "ptfirst", "ptjump", "ptlast", "ptnext", "ptprevious",
+    "ptrewind", "ptselect", "quitall", "recover", "restart", "rewind", "rundo", "sNext", "sall", "sargument", "sbNext", "sball", "sbfirst",
+    "sblast", "sbmodified", "sbnext", "sbprevious", "sbrewind", "sbuffer", "sfind", "sfirst", "slast", "snext", "sort", "spelldump",
+    "spellgood", "spellinfo", "spellrare", "spellrepall", "spellundo", "spellwrong", "split", "sprevious", "srewind", "stag", "stjump",
+    "stselect", "sunhide", "sview", "syncbind", "tNext", "tabNext", "tabdo", "tabedit", "tabfind", "tabfirst", "tablast", "tabmove",
+    "tabnew", "tabnext", "tabprevious", "tabrewind", "tag", "tfirst", "tjump", "tlast", "tnext", "tprevious", "trewind", "trust", "tselect",
+    "unhide", "uniq", "update", "view", "vimgrep", "vimgrepadd", "visual", "viusage", "vnew", "vsplit", "wNext", "windo", "winsize",
+    "wnext", "wprevious", "wq", "wqall", "wundo", "xall",
+];
+
 /// A command of rim: its shortest abbreviation, its name, and its flags.
 pub(super) struct CmdDef {
     pub long: &'static str,

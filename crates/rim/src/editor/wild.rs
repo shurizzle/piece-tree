@@ -657,7 +657,11 @@ impl Editor {
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         let typed = !self.replaying && self.macro_depth == 0;
         let o = &self.buf.opts;
-        let press = (typed && key_is_num(o.wildchar, key)) || (o.wildcharm != 0 && key_is_num(o.wildcharm, key)) || key.code == KeyCode::BackTab;
+        // `Ctrl_Z` completes as 'wildcharm' does, whatever the options say.
+        let press = (typed && key_is_num(o.wildchar, key))
+            || (o.wildcharm != 0 && key_is_num(o.wildcharm, key))
+            || key.code == KeyCode::BackTab
+            || (ctrl && key.code == KeyCode::Char('z'));
         if press {
             self.wild_press(key.code == KeyCode::BackTab);
             return true;

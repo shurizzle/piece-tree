@@ -1,0 +1,100 @@
+NVIM v0.12.7
+
+InsertEnter i '' 1 1 n
+ModeChanged n:i n i
+InsertCharPre 'a' i
+InsertCharPre 'b' i
+InsertLeavePre i abone two
+ModeChanged i:n i n
+InsertLeave n abone two 2
+abone two
+InsertEnter i '' 1 10 n
+ModeChanged n:i n i
+InsertCharPre 'x' i
+InsertLeavePre i abone twox
+ModeChanged i:n i n
+InsertLeave n abone twox 10
+InsertEnter r '' 1 10 n
+ModeChanged n:R n R
+InsertCharPre 'z' R
+InsertCharPre 'z' R
+InsertLeavePre R abone twozz
+ModeChanged R:n R n
+InsertLeave n abone twozz 11
+InsertEnter i '' 1 11 n
+ModeChanged n:i n i
+InsertCharPre 'a' i
+InsertChange r i
+ModeChanged i:R i R
+InsertCharPre 'b' R
+InsertChange i R
+ModeChanged R:i R i
+InsertCharPre 'c' i
+InsertLeavePre i abone twozabc
+ModeChanged i:n i n
+InsertLeave n abone twozabc 13
+InsertEnter i '' 2 1 n
+ModeChanged n:i n i
+InsertCharPre 'l' i
+InsertCharPre 'i' i
+InsertCharPre 'n' i
+InsertCharPre 'e' i
+InsertLeavePre i line
+ModeChanged i:n i n
+InsertLeave n line 4
+ModeChanged n:v n v
+ModeChanged v:n v n
+ModeChanged n:V n V
+ModeChanged V:^V V ^V
+ModeChanged ^V:n ^V n
+ModeChanged n:no n no
+InsertEnter i '' 3 4 n
+ModeChanged no:i no i
+InsertCharPre 'n' i
+InsertCharPre 'e' i
+InsertCharPre 'w' i
+InsertLeavePre i thrnew
+ModeChanged i:n i n
+InsertLeave n thrnew 6
+InsertEnter i '' 3 6 n
+ModeChanged n:i n i
+InsertCharPre 'a' i
+InsertCharPre 'a' i
+InsertCharPre 'a' i
+InsertLeavePre i thrneaaaw
+ModeChanged i:n i n
+InsertLeave n thrneaaaw 8
+InsertEnter i '' 3 8 n
+ModeChanged n:i n i
+InsertLeavePre i thrneaaaw
+ModeChanged i:niI i niI
+InsertLeave n thrneaaaw 8
+ModeChanged niI:no niI no
+ModeChanged no:niI no niI
+InsertEnter i '' 3 8 n
+ModeChanged niI:i niI i
+InsertLeavePre i thrneaaw
+ModeChanged i:n i n
+InsertLeave n thrneaaw 7
+InsertEnter i '' 3 8 n
+ModeChanged n:i n i
+InsertLeavePre i thrneaaw
+ModeChanged i:n i n
+"---
+
+pre A
+pre b
+pre c
+Abcone two
+"---
+
+['xone two', 'three'] 1
+"---
+
+['one two', 'tyhree'] 2
+"---
+
+to insert n
+from insert n
+from visual v
+from visual ^V

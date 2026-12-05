@@ -287,7 +287,7 @@ impl Editor {
         let (text, width) = self.block_text(&op);
         let reg = self.cur_reg;
         let lines = op.end.0 - op.start.0 + 1;
-        self.store_reg(text, RegKind::Block(width), true);
+        self.store_reg(text, RegKind::Block(width), 'y', true);
         // `op_yank`: a message when more than 'report' lines were yanked.
         if lines > self.buf.opts.report && reg != Some('_') {
             let into = reg.map_or_else(String::new, |r| format!(" into \"{r}"));
@@ -315,7 +315,7 @@ impl Editor {
         // One `changed_lines` for the whole block.
         let tick0 = self.buf.changedtick;
         let (text, width) = self.block_text(&op);
-        self.store_reg(text, RegKind::Block(width), false);
+        self.store_reg(text, RegKind::Block(width), if for_change { 'c' } else { 'd' }, true);
         let start_b = self.line_byte(op.start.0, op.start.1);
         let mut cursor_b = None;
         let snap = self.buf.doc.text().clone();

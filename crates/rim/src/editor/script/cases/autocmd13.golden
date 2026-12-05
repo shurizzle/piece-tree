@@ -1,0 +1,32 @@
+NVIM v0.12.7
+
+
+Error in {file}:
+line    5:          W10: Warning: Changing a readonly file
+[['RO', 1, 0, '1']]  1
+[['RO', 1, 0, '1']]
+"---
+
+['RO']  0
+"---
+
+Error in {file}[5]..FileChangedRO Autocommands for "*":
+E788: Not allowed to edit another buffer now
+
+Error in {file}:
+line    5:          W10: Warning: Changing a readonly file
+['RO'] 1 
+"---
+
+Error in {file}[4]..{file}[4]..FileChangedRO Autocommands for "*":
+E788: Not allowed to edit another buffer now
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
+"---
+
+RO
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
+['', 'changed']

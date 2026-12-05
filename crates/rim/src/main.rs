@@ -82,6 +82,8 @@ fn run() -> io::Result<()> {
     let caps = editor::Caps::load(&editor::TermEnv::from_process());
     let guard = TerminalGuard::enter(&caps)?;
     editor.set_terminal(caps);
+    // `do_autocmd_uienter_all`, after `VimEnter`.
+    editor.ui_enter(true);
     let (margins, sync) = probe_modes();
     editor.set_terminal_modes(margins, sync);
     let out = BufWriter::new(io::stdout());

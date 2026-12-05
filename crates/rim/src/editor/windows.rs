@@ -85,6 +85,9 @@ pub(super) struct Window {
     pub(super) view: super::topline::View,
     /// `w_topfill` (no diff mode, so only what `winrestview()` set and `update_topline` takes away again).
     pub(super) topfill: i64,
+    /// `w_last_width`, `w_last_height`, `w_last_topline`, `w_last_topfill`, `w_last_leftcol`, `w_last_skipcol`: the last snapshot
+    /// `WinScrolled` and `WinResized` compare with.
+    pub(super) last_scroll: [i64; 6],
     /// `w_cursor.coladd` that `winrestview()` set, and the cursor (line, column) it belongs to: a cursor that moved has none.
     pub(super) coladd: (i64, usize, usize),
     /// `w_folds`, `w_fold_manual`, `w_foldinvalid`.
@@ -136,6 +139,7 @@ impl Window {
             prev_fraction_row: None,
             view: Default::default(),
             topfill: 0,
+            last_scroll: [0; 6],
             coladd: (0, 0, 0),
             fold: Default::default(),
         }
@@ -1348,6 +1352,9 @@ impl Editor {
 
     /// `:sp`/`:vs`: a new window on the current buffer and cursor, before the current one.
     pub(super) fn split_window(&mut self, row: bool) -> bool {
+        // `win_split_ins`: `WinNewPre` before anything is looked at.
+        // shortcut: the layout is not locked while it runs (`window_layout_lock`), until an autocommand that splits there matters.
+        self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
         let flags = self.scripts.cmod_split;
         if flags & (WSP_TOP | WSP_BOT) != 0 {
             return self.split_toplevel(row, flags, None, None, 0);
@@ -1378,7 +1385,7 @@ impl Editor {
         (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
         // `win_split_ins` does not like to take the room of the new window from a window with a fixed size: the windows next to it give
         // that room first.
-        let (mut new_size0, mut no_fit) = (1, false);
+        let (mut new_size0, mut no_fit, mut did_set_fraction) = (1, false, false);
         // A single window gets a status row when it is split with 'laststatus' 1.
         let need_status = i64::from(self.window_ids().len() == 1 && self.buf.opts.laststatus == 1);
         if self.screen_drawn {
@@ -1398,6 +1405,7 @@ impl Editor {
                 } else if !row && fixed_h {
                     let text = r.h - st;
                     self.set_fraction(self.win.rows);
+                    did_set_fraction = true;
                     // `w_status_height` is already 1 when a single window gets its status row (`need_status`).
                     self.win_set_size(self.win.id, false, text + new_size0 + 1 + need_status as usize);
                 }
@@ -1410,6 +1418,10 @@ impl Editor {
         // `win_setheight_win` above counted it already): a row of the screen stays unused.
         let old_text = (!row && need_status == 1 && self.fixed_size(self.win.id).0.is_some())
             .then(|| before_frames.iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| r.h).unwrap_or(0).saturating_sub(2).saturating_sub(new_size0 + 1));
+        // `win_split_ins`: the cursor keeps its place in the old window, by its old height, and the new window takes that place.
+        if !did_set_fraction {
+            self.set_fraction(self.win.rows);
+        }
         // `win_init`: the new window starts as the old one was.
         (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         let after = if flags & WSP_BELOW != 0 {
@@ -1701,7 +1713,7 @@ impl Editor {
         let was_cur = self.win.id;
         let buf = if gone == self.win.id {
             if self.cmdwin.as_ref().is_some_and(|c| c.win == gone) {
-                self.close_cmdwin();
+                self.quit_cmdwin();
                 return Ok(());
             }
             use super::script::auevents::{EVENT_BUFLEAVE, EVENT_WINLEAVE};
@@ -1814,7 +1826,7 @@ impl Editor {
     /// refused (`E37`) unless it is hidden or `forceit`.
     pub(super) fn ex_close(&mut self, forceit: bool, wnr: Option<usize>) -> Result<(), String> {
         if self.cmdwin.is_some() {
-            self.close_cmdwin();
+            self.quit_cmdwin();
             return Ok(());
         }
         let id = self.window_by_number(wnr);

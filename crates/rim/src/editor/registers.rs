@@ -193,6 +193,11 @@ impl Registers {
         self.map.insert('=', Reg { text, kind: RegKind::Char });
     }
 
+    /// The register stored under `k` (what `store` returns), the clipboard ones included.
+    pub fn get_key(&self, k: char) -> Option<&Reg> {
+        self.map.get(&k)
+    }
+
     /// `get_yank_register` for reading: the unnamed register is `y_previous`, or register 0 before anything was written.
     pub fn get(&self, name: char) -> Option<&Reg> {
         match name {
@@ -205,9 +210,9 @@ impl Registers {
 
     /// `op_yank` into `name` (none or `"`: register 0). Uppercase appends; `_` is the black hole. The register
     /// becomes the unnamed one.
-    fn yank_into(&mut self, name: Option<char>, reg: Reg) {
+    fn yank_into(&mut self, name: Option<char>, reg: Reg) -> Option<char> {
         let target = match name {
-            Some('_') => return,
+            Some('_') => return None,
             Some(c @ 'A'..='Z') => {
                 self.append(c, reg);
                 key(c)
@@ -229,22 +234,24 @@ impl Registers {
             }
         };
         self.prev = Some(target);
+        Some(target)
     }
 
     /// `op_yank` and `op_delete`'s registers: a yank, or a delete (`yank` false) that goes to `name` and, over a line
     /// break, to the numbered history; a delete inside a line with no register goes to `-`.
     /// `reg_one` is `oap->use_reg_one`: the motion was `n`, `N`, `%`, `(`, `)`, `{` or `}`.
-    pub fn store(&mut self, name: Option<char>, reg: Reg, yank: bool, reg_one: bool) {
+    /// The register written last (the one `TextYankPost` tells of), None for the black hole.
+    pub fn store(&mut self, name: Option<char>, reg: Reg, yank: bool, reg_one: bool) -> Option<char> {
         if yank {
-            self.yank_into(name, reg);
-            return;
+            return self.yank_into(name, reg);
         }
         if name == Some('_') {
-            return;
+            return None;
         }
         let multi = reg_one || reg.kind == RegKind::Line || reg.text.contains('\n');
+        let mut last = None;
         if name.is_some() {
-            self.yank_into(name, reg.clone());
+            last = self.yank_into(name, reg.clone());
         }
         if multi {
             // `shift_delete_registers`: "1 to "2 ... "8 to "9; the unnamed register follows "1 unless the named one appended.
@@ -259,12 +266,15 @@ impl Registers {
                 self.prev = Some('1');
             }
             self.map.insert('1', reg.clone());
+            last = Some('1');
         }
         // The small delete register takes a delete inside a line even when the motion sent it to `"1`.
         if name.is_none() && reg.kind != RegKind::Line && !reg.text.contains('\n') {
             self.map.insert('-', reg);
             self.prev = Some('-');
+            last = Some('-');
         }
+        last
     }
 }
 
