@@ -80,6 +80,12 @@ pub(super) struct Buffer {
     pub last_used: i64,
     /// `b_ml.ml_mfp == NULL`: the text is not in memory; it is read again when the buffer is entered.
     pub unloaded: bool,
+    /// `b_did_filetype`: a `FileType` autocommand set the filetype, `:setfiletype` does nothing.
+    pub did_filetype: bool,
+    /// `b_au_did_filetype`: `FileType` autocommands ran while the file was read.
+    pub au_did_filetype: bool,
+    /// `b_locked`: the buffer is being closed (its autocommands run); it may not be deleted.
+    pub locked: u32,
     /// Name shown instead of `[No Name]` (the command-line window's buffer).
     pub title: Option<&'static str>,
     /// Shown by `:ls` and reached by `:bn`/`:bp`; the command-line window's buffer is not.
@@ -193,6 +199,9 @@ impl Buffer {
             read_error: false,
             sfname: None,
             unloaded: false,
+            did_filetype: false,
+            au_did_filetype: false,
+            locked: 0,
             modelines_pending,
             undo: UndoTree::new(doc_empty),
         }
@@ -444,6 +453,7 @@ impl Editor {
             Some("unload") => Some(super::bufdel::BufAction::Unload),
             _ => unload.then_some(super::bufdel::BufAction::Unload),
         };
+        self.au_win_leave(id, action.is_some());
         if let Some(a) = action {
             self.close_buffer_action(id, a);
         }
@@ -468,7 +478,15 @@ impl Editor {
             return Err("E474: Invalid argument".into());
         }
         if !arg.is_empty() || addr_count == 1 {
+            use super::script::auevents::{EVENT_BUFFILEPOST, EVENT_BUFFILEPRE};
+            let id = self.buf.id;
+            self.au_buf(EVENT_BUFFILEPRE, id);
+            // Autocommands went to another buffer: the name is not changed now.
+            if self.buf.id != id || self.aborting() {
+                return Ok(());
+            }
             self.rename_buffer(arg)?;
+            self.au_buf(EVENT_BUFFILEPOST, self.buf.id);
             // `setfname`: `check_arg_idx(curwin)`.
             self.check_arg_idx();
         }
@@ -515,6 +533,7 @@ impl Editor {
             let id = found.unwrap_or_else(|| {
                 let id = self.buflist_add_path(old);
                 self.set_sfname(id, &old_name);
+                self.au_buf_new(id, false);
                 id
             });
             let win = self.win.id;
@@ -542,13 +561,20 @@ impl Editor {
         });
         let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id);
         let id = match found {
-            Some(id) => id,
+            Some(id) => {
+                self.list_buffer(id);
+                id
+            }
             None => {
                 let id = self.buflist_add_path(path);
                 self.set_sfname(id, file);
                 if let Some(w) = self.buffers.iter_mut().find(|b| b.id == id).and_then(|b| b.wininfo.first_mut()) {
                     w.win = None;
                 }
+                if let Some(b) = self.buffer_mut(id) {
+                    b.listed = true;
+                }
+                self.au_buf_new(id, true);
                 id
             }
         };
@@ -641,8 +667,10 @@ impl Editor {
         }
         let prev = self.buf.id;
         let id = self.new_scratch();
+        self.au_buf_new(id, true);
         self.switch_buffer_as(id, !split);
         self.unload_if_unused(prev, !hide);
+        self.enter_events();
         Ok(())
     }
 
@@ -657,6 +685,15 @@ impl Editor {
         if id == self.buf.id {
             return;
         }
+        let prev = self.buf.id;
+        self.au_buf(super::script::auevents::EVENT_BUFLEAVE, prev);
+        // Autocommands may have gone to the buffer, or wiped it.
+        if id == self.buf.id || self.buffer(id).is_none() {
+            return;
+        }
+        if self.buf_nwindows() == 1 {
+            self.au.left = Some(prev);
+        }
         let i = self.buffers.iter().position(|b| b.id == id).expect("switch to a known buffer");
         self.buf.last = self.offset();
         self.clock += 1;
@@ -664,6 +701,8 @@ impl Editor {
         mem::swap(&mut self.buf, &mut self.buffers[i]);
         // `enter_buffer`.
         self.buf.last_used = super::undo::now();
+        self.buf.did_filetype = false;
+        self.au.read = self.buf.unloaded && self.buf.path.is_some();
         self.load_current();
         self.win.alt = Some(self.buffers[i].id);
         self.win.buf = id;
@@ -709,7 +748,7 @@ impl Editor {
     }
 
     /// The window `id`, wherever it is parked.
-    fn window_by_id(&self, id: usize) -> Option<&super::windows::Window> {
+    pub(super) fn window_by_id(&self, id: usize) -> Option<&super::windows::Window> {
         if self.win.id == id { Some(&self.win) } else { self.windows.iter().find(|w| w.id == id) }
     }
 
@@ -793,6 +832,7 @@ impl Editor {
             let alt = found.unwrap_or_else(|| {
                 let id = self.buflist_add_path(path);
                 self.set_sfname(id, file);
+                self.au_buf_new(id, false);
                 id
             });
             self.win.alt = Some(alt);
@@ -814,12 +854,11 @@ impl Editor {
                 return Ok(());
             }
             // `buflist_new(.., BLN_LISTED)` of a buffer that exists lists it.
-            if let Some(b) = self.buffer_mut(id) {
-                b.listed = true;
-            }
+            self.list_buffer(id);
             let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
             self.switch_buffer_as(id, leave);
             self.unload_if_unused(prev, !hide);
+            self.enter_events();
             // `do_ecmd` of a buffer that is loaded already: `msg_start()` before the file info (`'shortmess'` `F` has it off).
             if loaded {
                 self.oldbuf_message();
@@ -832,14 +871,22 @@ impl Editor {
         };
         let path_exists = path.exists();
         if self.curbuf_reusable() {
+            // `buflist_new(.., BLN_CURBUF)`: the buffer is freed and made again, with its number.
+            let id = self.buf.id;
+            self.free_events(id, true, true);
             self.reuse_curbuf(doc, Some(path));
             self.buf.sfname = Some(file.to_string());
+            self.au_buf_new(id, true);
         } else {
             self.next_buf += 1;
             let mut b = Buffer::new(self.next_buf, doc, Some(path), self.global_opts.clone()).for_window(self.win.id);
             b.sfname = Some(file.to_string());
             self.buffers.push(b);
-            self.switch_buffer_as(self.next_buf, leave);
+            let id = self.next_buf;
+            self.au_buf_new(id, true);
+            if self.buffer(id).is_some() {
+                self.switch_buffer_as(id, leave);
+            }
             self.unload_if_unused(prev, !hide);
         }
         (self.buf.opts.endofline, self.buf.empty_at_open) = (endofline, !had_bytes);
@@ -849,12 +896,18 @@ impl Editor {
             self.buf.read_error = true;
         }
         self.buf.new_file = !denied && !path_exists;
+        if let Some(l) = self.au.left {
+            self.au_win_leave(l, false);
+        }
+        self.read_pre();
         self.dir_message();
         self.check_modelines();
         // `readfile` gives the file info unless `'shortmess'` has `F` (Neovim's default has it).
         if !self.buf.opts.shortmess('F') {
             self.info(self.file_info());
         }
+        self.read_post();
+        self.enter_after_read();
         Ok(())
     }
 
@@ -956,6 +1009,7 @@ impl Editor {
         let (prev, unload) = (self.buf.id, !split && !self.buf_hide() && !self.buf.is_dirty());
         self.switch_buffer(buf);
         self.unload_if_unused(prev, unload);
+        self.enter_events();
         true
     }
 
@@ -1029,6 +1083,7 @@ impl Editor {
     pub(super) fn enter_buffer_msg(&mut self, id: usize) {
         let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
         self.switch_buffer(id);
+        self.enter_events();
         if loaded {
             self.oldbuf_message();
         }
@@ -1093,26 +1148,31 @@ impl Editor {
     /// Starts writing buffer `id` on a thread, after any running write of the same file; with
     /// `wait`, also waits for it. Returns false when a write that was waited for failed.
     pub(super) fn save_buffer(&mut self, id: usize, wait: bool) -> bool {
-        self.save_buffer_in(id, wait, true)
+        self.save_buffer_in(id, wait, true, false)
     }
 
     /// `save_buffer`; `check_bt` is false when the buffer is written under another name (`do_write` with `other`), which a
-    /// `nofile`, `nowrite` or `prompt` buffer may do.
-    pub(super) fn save_buffer_in(&mut self, id: usize, wait: bool, check_bt: bool) -> bool {
+    /// `nofile`, `nowrite` or `prompt` buffer may do. `bang`: `v:cmdbang` of the autocommands.
+    pub(super) fn save_buffer_in(&mut self, id: usize, wait: bool, check_bt: bool, bang: bool) -> bool {
         let b = self.buffer(id).expect("save a known buffer");
         if check_bt && b.opts.bt_dontwrite() {
             self.error(super::ex::BT_DONTWRITE);
             return false;
         }
-        if check_bt && b.opts.bt_nofilename() && b.path.is_some() {
-            let m = format!("E676: No matching autocommands for buftype={} buffer", b.opts.buftype);
-            self.error(m);
-            return false;
-        }
-        let Some(path) = b.path.clone() else {
+        let Some(sfname) = b.path_name() else {
             self.error("E32: No file name");
             return false;
         };
+        match self.write_pre(id, &sfname, false, true, check_bt, bang) {
+            super::script::autocmd::WriteAu::Write => {}
+            super::script::autocmd::WriteAu::Done => return true,
+            super::script::autocmd::WriteAu::Fail => return false,
+        }
+        // `BufWritePost` comes after the file is written: the thread is waited for.
+        let post = self.has_write_post(&sfname, false, true);
+        let wait = wait || post;
+        let Some(b) = self.buffer(id) else { return false };
+        let Some(path) = b.path.clone() else { return false };
         let (text, eol) = (b.doc.text().clone(), b.doc.eol());
         let name = b.path_name().unwrap_or_default();
         // The last line gets its line break unless `'binary'`/`'nofixendofline'` leave it to `'endofline'`.
@@ -1134,7 +1194,7 @@ impl Editor {
             })
         };
         // A write is a command of its own in Neovim (`msg_scroll`): its message is never cut.
-        self.info_whole(writing_msg(&path));
+        self.filemess_busy(&sfname, writing_msg(&path));
         let seq = self.msgs.seq;
         self.saves.push(Saving { buf: id, path, name, eol, silent: self.scripts.msg_silent > 0, new, noeol, lines, handle, done, seq });
         // `u_update_save_nr`: the change this text ends with is the one of this write (`:earlier 1f`).
@@ -1152,6 +1212,9 @@ impl Editor {
         }
         if wait {
             ok &= self.wait_saves_where(|s| s.buf == id);
+        }
+        if post && ok {
+            self.write_post(id, &sfname, false, true, bang);
         }
         ok
     }

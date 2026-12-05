@@ -1214,13 +1214,37 @@ impl Editor {
 
     /// `win_enter(id)`: window `id` becomes the current one; the one left is `prevwin` (`Ctrl+W p`, `winnr('#')`).
     pub(super) fn win_enter(&mut self, id: usize) {
-        if id != self.win.id {
-            // `win_enter_ext`: the old window is scrolled before it is left ('splitkeep' is `cursor`).
-            self.update_topline();
-            self.prevwin = Some(self.win.id);
-            self.park_and_take(id);
-            // The end of `win_enter_ext`: the window gets at least 'winheight' rows and 'winwidth' columns.
-            self.enforce_win_size();
+        self.win_enter_ext(id, false);
+    }
+
+    /// `win_enter_ext` with `WEE_TRIGGER_LEAVE_AUTOCMDS` and `WEE_TRIGGER_ENTER_AUTOCMDS`, and `WEE_TRIGGER_NEW_AUTOCMDS` when
+    /// `new` (a window just split off).
+    pub(super) fn win_enter_ext(&mut self, id: usize, new: bool) {
+        use super::script::auevents::{EVENT_BUFENTER, EVENT_BUFLEAVE, EVENT_WINENTER, EVENT_WINLEAVE, EVENT_WINNEW};
+        if id == self.win.id {
+            return;
+        }
+        let other = self.window_by_id(id).is_some_and(|w| w.buf != self.buf.id);
+        if other {
+            self.au_buf(EVENT_BUFLEAVE, self.buf.id);
+        }
+        self.au_buf(EVENT_WINLEAVE, self.buf.id);
+        // Autocommands may have gone to the window, or closed it.
+        if id == self.win.id || self.window_by_id(id).is_none() {
+            return;
+        }
+        // `win_enter_ext`: the old window is scrolled before it is left ('splitkeep' is `cursor`).
+        self.update_topline();
+        self.prevwin = Some(self.win.id);
+        self.park_and_take(id);
+        // The end of `win_enter_ext`: the window gets at least 'winheight' rows and 'winwidth' columns.
+        self.enforce_win_size();
+        if new {
+            self.au_buf(EVENT_WINNEW, self.buf.id);
+        }
+        self.au_buf(EVENT_WINENTER, self.buf.id);
+        if other {
+            self.au_buf(EVENT_BUFENTER, self.buf.id);
         }
     }
 
@@ -1424,7 +1448,7 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
-        self.win_enter(self.next_win);
+        self.win_enter_ext(self.next_win, true);
         true
     }
 
@@ -1537,7 +1561,7 @@ impl Editor {
             self.layout_cur = None;
         }
         if moving.is_none() {
-            self.win_enter(id);
+            self.win_enter_ext(id, true);
         }
         true
     }
@@ -1680,15 +1704,40 @@ impl Editor {
                 self.close_cmdwin();
                 return Ok(());
             }
+            use super::script::auevents::{EVENT_BUFLEAVE, EVENT_WINLEAVE};
             let next = self.removal_target(gone).expect("another window gets the room").0;
             let buf = self.buf.id;
+            if self.window_by_id(next).is_some_and(|w| w.buf != buf) {
+                self.au_buf(EVENT_BUFLEAVE, buf);
+                if self.win.id != gone || self.window_ids().len() == 1 {
+                    return Ok(());
+                }
+            }
+            self.au_buf(EVENT_WINLEAVE, self.buf.id);
+            if self.win.id != gone || self.window_ids().len() == 1 {
+                return Ok(());
+            }
+            if !self.trigger_winclosed(gone) {
+                return Ok(());
+            }
+            let next = self.removal_target(gone).expect("another window gets the room").0;
+            let buf = self.buf.id;
+            if self.buf_nwindows() == 1 {
+                self.au.left = Some(buf);
+            }
             // `close_buffer`: the options of the window are kept for the buffer it showed, and a cursor in line 1 is not a position.
             let lnum = if self.win.line == 0 { 0 } else { self.win.line + 1 };
             self.save_winopts(buf, gone, self.win.opts.clone(), (lnum, self.win.col));
             self.park_and_take(next);
             buf
         } else {
+            if !self.trigger_winclosed(gone) {
+                return Ok(());
+            }
             let Some(w) = self.windows.iter().find(|w| w.id == gone) else { return Ok(()) };
+            if !self.shown_in_a_window_but(w.buf, gone) {
+                self.au.left = Some(w.buf);
+            }
             let (buf, opts, lnum, col) = (w.buf, w.opts.clone(), if w.line == 0 { 0 } else { w.line + 1 }, w.col);
             self.save_winopts(buf, gone, opts, (lnum, col));
             buf
@@ -1731,7 +1780,34 @@ impl Editor {
             self.prevwin = None;
         }
         self.unload_if_unused(buf, free_buf);
+        if gone == was_cur {
+            self.enter_window_events(buf);
+        }
         Ok(())
+    }
+
+    /// `trigger_winclosed`: `WinClosed` of window `id`, with its number as the pattern; false when autocommands closed it, or
+    /// left it the only one.
+    fn trigger_winclosed(&mut self, id: usize) -> bool {
+        let buf = self.window_by_id(id).map_or(self.buf.id, |w| w.buf);
+        let winid = id.to_string();
+        self.apply_autocmds(super::script::auevents::EVENT_WINCLOSED, Some(&winid), Some(&winid), false, Some(buf));
+        self.window_by_id(id).is_some() && self.window_ids().len() > 1
+    }
+
+    /// The end of `win_enter_ext` for the window that took the place of a closed one: `WinEnter`, and `BufEnter` when it shows
+    /// another buffer than `left` did.
+    fn enter_window_events(&mut self, left: usize) {
+        use super::script::auevents::{EVENT_BUFENTER, EVENT_WINENTER};
+        self.au_buf(EVENT_WINENTER, self.buf.id);
+        if self.buf.id != left {
+            self.au_buf(EVENT_BUFENTER, self.buf.id);
+        }
+    }
+
+    /// Whether a window other than `win` shows buffer `buf`.
+    fn shown_in_a_window_but(&self, buf: usize, win: usize) -> bool {
+        (self.win.id != win && self.win.buf == buf) || self.windows.iter().any(|w| w.id != win && w.buf == buf)
     }
 
     /// `ex_close` and `ex_win_close`: close the window `wnr` names (the current one without it). A buffer that would be lost is

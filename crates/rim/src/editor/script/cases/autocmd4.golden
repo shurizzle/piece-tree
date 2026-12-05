@@ -1,0 +1,22 @@
+NVIM v0.12.7
+
+pre a.vim a.vim
+in a
+post a.vim
+cmd a.vim
+post a.vim
+pre b.vim b.vim
+made b
+pre nosuch.vim nosuch.vim
+Error in {file}:
+line   10:
+E484: Can't open file nosuch.vim
+"---
+
+pre default 
+cs default default
+pre nosuch 
+Error in {file}:
+line    4:
+E185: Cannot find color scheme 'nosuch'
+swp 

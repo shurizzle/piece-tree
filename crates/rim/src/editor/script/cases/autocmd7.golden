@@ -1,0 +1,61 @@
+NVIM v0.12.7
+
+BufWritePre 1 f1.x f1.x 0
+
+"f1.x" 
+"f1.x" 2L, 4B written
+BufWritePost 1 f1.x f1.x 0
+BufWritePre 1 f1.x f1.x 1
+
+"f1.x" 
+"f1.x" 2L, 4B written
+BufWritePost 1 f1.x f1.x 1
+BufNew 2 part.x part.x 0
+FileWritePre 1 part.x part.x 1
+
+"part.x" 
+"part.x" [New] 1L, 2B written
+FileWritePost 1 part.x part.x 1
+FileAppendPre 1 part.x part.x 0
+
+"part.x" 
+"part.x" 2L, 4B appended
+FileAppendPost 1 part.x part.x 0
+BufNew 3 other.x other.x 0
+BufWritePre 1 other.x other.x 1
+
+"other.x" 
+"other.x" [New] 2L, 4B written
+BufWritePost 1 other.x other.x 1
+FileReadPre  part.x part.x 0
+
+"part.x" 
+"part.x" 3L, 6B
+FileReadPost  part.x part.x 0
+BufFilePre 1 f1.x f1.x 0
+BufNew 4 f1.x f1.x 0
+BufFilePost 1 renamed.x renamed.x 0
+BufFilePre 1 renamed.x renamed.x 0
+BufNew 5 renamed.x renamed.x 0
+BufFilePost 1   0
+"[No Name]" [Modified][Not edited] 5 lines --40%--
+"---
+
+cmd f1.x
+0 ['x']
+fcmd p.x
+0
+"---
+
+Error in {file}:
+line    4:
+E676: No matching autocommands for buftype=acwrite buffer
+wrote acwrite
+still
+1
+"---
+
+Error in {file}:
+line    4:
+E203: Autocommands deleted or unloaded buffer to be written
+zz.x

@@ -212,6 +212,8 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("sig", "sign", NEEDARG | RANGE | EXTRA),
     c("mkvie", "mkview", BANG | XFILE | NOSPC | TRLBAR),
     c("lo", "loadview", XFILE | NOSPC | TRLBAR),
+    c("au", "autocmd", BANG | EXTRA | NOTRLCOM | CTRLV),
+    c("aug", "augroup", BANG | EXTRA | NOSPC | TRLBAR),
     c("do", "doautocmd", EXTRA | TRLBAR),
     c("doautoa", "doautoall", EXTRA | TRLBAR),
 
@@ -234,6 +236,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("se", "set", BANG | TRLBAR | EXTRA),
 
     c("setl", "setlocal", BANG | TRLBAR | EXTRA),
+    c("setf", "setfiletype", TRLBAR | EXTRA | NEEDARG),
 
     c("setg", "setglobal", BANG | TRLBAR | EXTRA),
 

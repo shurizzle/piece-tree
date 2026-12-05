@@ -161,9 +161,7 @@ impl Editor {
     fn buflist_add_listed(&mut self, fname: &str) -> usize {
         let path = std::path::PathBuf::from(full_name(fname, false));
         if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id) {
-            if let Some(b) = self.buffer_mut(id) {
-                b.listed = true;
-            }
+            self.list_buffer(id);
             return id;
         }
         let id = self.buflist_add(&path.display().to_string());
@@ -171,6 +169,7 @@ impl Editor {
         if let Some(b) = self.buffer_mut(id) {
             b.listed = true;
         }
+        self.au_buf_new(id, true);
         id
     }
 

@@ -1,0 +1,148 @@
+NVIM v0.12.7
+
+messages  ['clear']
+messages c ['clear']
+messages C ['clear']
+messages a* []
+messages ? ['clear']
+messages x []
+messages s\l []
+messages - []
+history  ['/', ':', '=', '>', '?', '@', 'all', 'cmd', 'debug', 'expr', 'input', 'search']
+history c ['cmd']
+history C ['cmd']
+history a* ['all']
+history ? ['/', ':', '=', '>', '?', '@', 'all', 'cmd', 'debug', 'expr', 'input', 'search']
+history x []
+history s\l []
+history - []
+mapclear  ['<buffer>']
+mapclear c []
+mapclear C []
+mapclear a* []
+mapclear ? ['<buffer>']
+mapclear x []
+mapclear s\l []
+mapclear - []
+filetypecmd  ['indent', 'off', 'on', 'plugin']
+filetypecmd c []
+filetypecmd C []
+filetypecmd a* []
+filetypecmd ? ['indent', 'off', 'on', 'plugin']
+filetypecmd x []
+filetypecmd s\l []
+filetypecmd - []
+retab  ['-indentonly']
+retab c []
+retab C []
+retab a* []
+retab ? ['-indentonly']
+retab x []
+retab s\l []
+retab - ['-indentonly']
+syntime  ['clear', 'off', 'on', 'report']
+syntime c ['clear']
+syntime C ['clear']
+syntime a* []
+syntime ? ['clear', 'off', 'on', 'report']
+syntime x []
+syntime s\l []
+syntime - []
+breakpoint  ['expr', 'file', 'func', 'here']
+breakpoint c []
+breakpoint C []
+breakpoint a* []
+breakpoint ? ['expr', 'file', 'func', 'here']
+breakpoint x []
+breakpoint s\l []
+breakpoint - []
+sign  ['define', 'jump', 'list', 'place', 'undefine', 'unplace']
+sign c []
+sign C []
+sign a* []
+sign ? ['define', 'jump', 'list', 'place', 'undefine', 'unplace']
+sign x []
+sign s\l []
+sign - []
+"---
+
+['END', 'Foo', 'bar', 'nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal']
+['Foo']
+['bar']
+['nvim.cmdwin']
+['--Deleted--', 'END', 'Foo', 'nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal']
+"---
+
+['BufAdd', 'BufCreate', 'BufDelete', 'BufEnter', 'BufFilePost', 'BufFilePre', 'BufHidden', 'BufLeave', 'BufModifiedSet', 'BufNew', 'BufNewFile', 'BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre', 'BufUnload', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
+['BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
+['BufFilePre', 'BufReadPre', 'BufWritePre', 'CmdlineLeavePre', 'ColorSchemePre', 'CompleteDonePre']
+145
+['FileAppendCmd', 'FileAppendPost', 'FileAppendPre', 'FileChangedRO', 'FileChangedShell', 'FileChangedShellPost', 'FileEncoding', 'FileReadCmd', 'FileReadPost', 'FileReadPre', 'FileType', 'FileWriteCmd', 'FileWritePost', 'FileWritePre', 'FilterReadPost', 'FilterReadPre', 'FilterWritePost', 'FilterWritePre', 'FocusGained', 'FocusLost', 'FuncUndefined']
+"---
+
+['Hello', 'Help2']
+['echo', 'echoerr', 'echohl', 'echomsg', 'echon']
+['Help2']
+['earlier', 'echo', 'echoerr', 'echohl', 'echomsg', 'echon', 'edit']
+['sbNext', 'sball', 'sbfirst', 'sblast', 'sbmodified', 'sbnext', 'sbprevious', 'sbrewind', 'sbuffer']
+"---
+
+['my_other', 'myvar']
+['g:my_other', 'g:myvar']
+['b:changedtick', 'b:mybuf']
+['w:mywin']
+['t:mytab']
+['v:version', 'v:versionlong']
+['v:count', 'v:count1']
+"---
+
+['MyArgs(', 'MyFunc()', 'MyVar(']
+['g:MyArgs(', 'g:MyFunc()', 'g:MyVar(']
+['MyArgs(', 'MyFunc()', 'MyVar(']
+['abs(']
+['argidx()']
+"---
+
+['a.txt', 'b.txt', 'c.x']
+['b.txt']
+['a.txt', 'b.txt', 'c.x']
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: nosuch
+0
+line    2:
+E475: Invalid argument: custom
+0
+line    3:
+E475: Invalid argument: customlist
+0
+[]
+line    5:
+E474: Invalid argument
+0
+line    6:
+E1174: String required for argument 2
+0
+"---
+
+['alpha', 'beta', 'Alpine', '', 'ab\c']
+['alpha']
+['ab\c']
+['zeta', 'alpha', 'x', 'x', '0']
+Error in {file}:
+line   11:
+E117: Unknown function: Nosuch
+[]
+"---
+
+[]
+['ex', 'execute', 'exit', 'exusage']
+[]
+['ex', 'execute', 'exit', 'exusage']
+"---
+
+[]
+['report']
+['nvim.swapfile']

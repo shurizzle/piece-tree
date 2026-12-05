@@ -415,6 +415,8 @@ pub struct Editor {
     abbrs: mapping::MapTable,
     /// The user commands (`ucmds`), sorted by name; the ones of a buffer are in `Buffer::ucmds`.
     ucmds: Vec<script::usercmd::Ucmd>,
+    /// The autocommands and their groups (`autocmd.c`).
+    au: script::autocmd::Autocmds,
     /// How many of the next keys are not abbreviated: the ones an abbreviation put there (`tb_no_abbr_cnt`).
     no_abbr: usize,
     /// `:lmap` mappings are in use on the `:` line that is typed.
@@ -592,6 +594,8 @@ pub struct Editor {
     opt_last_set: std::collections::HashMap<(String, bool), (usize, usize)>,
     /// The scope of the `:set` that runs.
     set_scope: options::Scope,
+    /// The options a `:setglobal` set, with their old values: their `OptionSet` waits for the local values to be back.
+    optset_pending: Option<(Vec<script::autocmd::OptOld>, Vec<&'static str>)>,
     /// The argument of the `:set` being run, for the `E474` of an option that is given up after it was set (`did_set_verbosefile`).
     set_arg: String,
     /// A color scheme is being sourced (`load_colors` is not recursive).
@@ -799,6 +803,7 @@ impl Editor {
             maps: Default::default(),
             abbrs: mapping::MapTable::flat(),
             ucmds: Vec::new(),
+            au: script::autocmd::Autocmds::default(),
             no_abbr: 0,
             cmd_lang: false,
             abbr_min: None,
@@ -888,6 +893,7 @@ impl Editor {
             bg_was_set: false,
             opt_last_set: Default::default(),
             set_scope: options::Scope::Both,
+            optset_pending: None,
             set_arg: String::new(),
             loading_colors: false,
             search_origin: (0, 0),
@@ -5322,13 +5328,13 @@ impl Editor {
     }
 
     /// Writes the current buffer on a thread; with `wait`, waits and returns false on failure.
-    fn save(&mut self, wait: bool) -> bool {
-        self.save_buffer(self.buf.id, wait)
+    fn save(&mut self, wait: bool, bang: bool) -> bool {
+        self.save_buffer_in(self.buf.id, wait, true, bang)
     }
 
     /// `save` of a buffer that is written under a name that is not its own yet.
-    fn save_other(&mut self, wait: bool) -> bool {
-        self.save_buffer_in(self.buf.id, wait, false)
+    fn save_other(&mut self, wait: bool, bang: bool) -> bool {
+        self.save_buffer_in(self.buf.id, wait, false, bang)
     }
 }
 

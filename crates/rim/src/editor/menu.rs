@@ -915,7 +915,7 @@ impl Editor {
         }
     }
 
-    /// `apply_autocmds(EVENT_MENUPOPUP)`: the one of Neovim's defaults (rim has no autocommands).
+    /// The `MenuPopup` autocommand of Neovim's defaults (group `nvim.popupmenu`), written in Rust.
     pub(super) fn menu_popup_event(&mut self) {
         for path in POPUP_DISABLED {
             let _ = self.ex_menu("amenu", false, 0, 0, &format!("disable {path}"));

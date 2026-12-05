@@ -435,7 +435,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `showmode` | `smd` | on | `-- INSERT --` and the other mode texts in the message row; `recording @r` shows without it, as in Neovim |
 | `showcmd` | `sc` | on | pending keys in the message row |
 | `messagesopt` | `mopt` | `hit-enter,history:500,progress:c` | see Messages |
-| `shortmess` | `shm` | `ltToOCF` | flags (`E539` for an unknown one, `+=`/`-=`/`^=` keep each flag once): `T` cuts the middle of a message (`...`) that does not fit the row and was shown by a Normal mode command (a command line scrolls instead), `t` cuts the start (`<`) of the `Ctrl+G` file message, `F` hides the file info of `:e`/`:r`, `a` is `rmlw`; the width is counted in grapheme clusters and the showcmd (and ruler) columns are left free, as `comp_col` does; the other flags are accepted and do nothing |
+| `shortmess` | `shm` | `ltToOCF` | flags (`E539` for an unknown one, `+=`/`-=`/`^=` keep each flag once): `T` cuts the middle of a message (`...`) that does not fit the row and was shown by a Normal mode command (a command line scrolls instead), `t` cuts the start (`<`) of the `Ctrl+G` file message, `F` hides the file info of `:e` (`:r` always gives its own, `"name" NL, NB`), `a` is `rmlw`; the width is counted in grapheme clusters and the showcmd (and ruler) columns are left free, as `comp_col` does; the other flags are accepted and do nothing |
 | `more` | | on | pager for output taller than the screen |
 | `wildmenu` | `wmnu` | on | the menu while completing (Completion) |
 | `wildmode` | `wim` | `full` | what each press of `wildchar` does |

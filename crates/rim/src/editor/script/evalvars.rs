@@ -568,6 +568,12 @@ impl Editor {
                         return if sid > 0 { self.scripts.ids.iter().find(|(_, v)| **v == sid).map(|(k, _)| k.to_string_lossy().into_owned()) } else { None };
                     }
                     FrameKind::Script => return Some(f.name.to_string()),
+                    // The script the autocommand was defined in.
+                    FrameKind::Aucmd => {
+                        let i = st.iter().position(|g| std::ptr::eq(g, f)).unwrap_or(0);
+                        let sid = self.aucmd_sctx(i).map_or(0, |s| s.0);
+                        return if sid > 0 { self.scripts.ids.iter().find(|(_, v)| **v == sid).map(|(k, _)| k.to_string_lossy().into_owned()) } else { None };
+                    }
                     FrameKind::Except | FrameKind::Modeline => {}
                 }
             }
@@ -655,9 +661,19 @@ impl Editor {
                 Ok(n) => result = n,
                 Err(m) => return Vars::Emsg(m),
             },
-            10 => return Vars::Fail("E495: No autocommand file name to substitute for \"<afile>\"".into()),
-            11 => return Vars::Fail("E496: No autocommand buffer number to substitute for \"<abuf>\"".into()),
-            12 => return Vars::Fail("E497: No autocommand match name to substitute for \"<amatch>\"".into()),
+            10 => match self.autocmd_fname() {
+                // `path_try_shorten_fname`.
+                Some(f) => result = crate::editor::buffers::shorten_fname(std::path::Path::new(&f)),
+                None => return Vars::Fail("E495: No autocommand file name to substitute for \"<afile>\"".into()),
+            },
+            11 => match self.autocmd_bufnr() {
+                0 => return Vars::Fail("E496: No autocommand buffer number to substitute for \"<abuf>\"".into()),
+                n => result = n.to_string(),
+            },
+            12 => match self.autocmd_match() {
+                Some(m) => result = m,
+                None => return Vars::Fail("E497: No autocommand match name to substitute for \"<amatch>\"".into()),
+            },
             6 | 8 | 9 => {
                 let which = match idx {
                     8 => 0,

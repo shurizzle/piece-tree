@@ -185,6 +185,8 @@ pub(super) struct Options {
     pub viewoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
+    /// `'eventignore'`: the events whose autocommands do not run (`check_ei`).
+    pub eventignore: String,
     /// `'timeout'`, `'ttimeout'`: a mapping that is only started waits for the rest of its keys for `timeoutlen` ms (`ttimeoutlen` is how long a lone `ESC` waits to be the start of a key).
     pub timeout: bool,
     pub ttimeout: bool,
@@ -347,6 +349,7 @@ impl Default for Options {
             viewoptions: "folds,cursor,curdir".into(),
             wildignore: String::new(),
             wildignorecase: false,
+            eventignore: String::new(),
             timeout: true,
             ttimeout: true,
             timeoutlen: 1000,
@@ -518,6 +521,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("viewoptions", Some("vop"), false),
     ("wildignore", Some("wig"), false),
     ("wildignorecase", Some("wic"), true),
+    ("eventignore", Some("ei"), false),
+    ("eventignorewin", Some("eiw"), false),
     ("timeout", Some("to"), true),
     ("ttimeout", None, true),
     ("timeoutlen", Some("tm"), false),
@@ -601,6 +606,7 @@ impl Options {
         to.jumpoptions = self.jumpoptions.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
+        to.eventignore = self.eventignore.clone();
         (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
         (to.iminsert, to.imsearch) = (self.iminsert, self.imsearch);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
@@ -951,6 +957,7 @@ impl Options {
             "foldcolumn" => format!("foldcolumn={}", self.fold.column),
             "signcolumn" => format!("signcolumn={}", self.fold.signcolumn),
             "statuscolumn" => format!("statuscolumn={}", self.fold.statuscolumn),
+            "eventignorewin" => format!("eventignorewin={}", self.fold.eventignorewin),
             "foldopen" => format!("foldopen={}", self.foldopen),
             "fillchars" => format!("fillchars={}", self.fillchars),
             "foldclose" => format!("foldclose={}", self.foldclose),
@@ -1023,6 +1030,7 @@ impl Options {
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
+            "eventignore" => format!("eventignore={}", self.eventignore),
             "wildchar" => format!("wildchar={}", key_name(self.wildchar)),
             "wildcharm" => format!("wildcharm={}", key_name(self.wildcharm)),
             "pumheight" => format!("pumheight={}", self.pumheight),
@@ -1230,6 +1238,9 @@ impl Options {
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildignore" => self.wildignore = value.to_string(),
+            // `did_set_eventignore`: `check_ei`.
+            "eventignore" => self.eventignore = super::script::autocmd::check_ei(value, false).then(|| value.to_string()).ok_or_else(invalid)?,
+            "eventignorewin" => self.fold.eventignorewin = super::script::autocmd::check_ei(value, true).then(|| value.to_string()).ok_or_else(invalid)?,
             // `did_set_wildchar`: keys that would not work as a completion key.
             "wildchar" | "wildcharm" => {
                 let n: i64 = value.parse().map_err(|_| invalid())?;
@@ -1712,7 +1723,7 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch"
     )
@@ -1885,7 +1896,7 @@ fn meta(name: &str) -> Meta {
         "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "viewdir" => Meta { expand: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
@@ -2256,6 +2267,7 @@ impl WinOpts {
             ("foldcolumn", &|a, b| a.column = b.column.clone()),
             ("signcolumn", &|a, b| a.signcolumn = b.signcolumn.clone()),
             ("statuscolumn", &|a, b| a.statuscolumn = b.statuscolumn.clone()),
+            ("eventignorewin", &|a, b| a.eventignorewin = b.eventignorewin.clone()),
         ] {
             if has(n) {
                 copy(&mut self.fold, &from.fold);

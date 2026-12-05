@@ -1116,7 +1116,11 @@ impl Editor {
         if builtin_function(&rfname) {
             return None;
         }
-        let Some(fp) = self.find_func(&rfname) else {
+        // `FuncUndefined` autocommands may define the function: it is looked for again.
+        let found = self.find_func(&rfname).or_else(|| {
+            (self.apply_autocmds(super::auevents::EVENT_FUNCUNDEFINED, Some(&rfname), Some(&rfname), true, None) && !self.aborting()).then(|| self.find_func(&rfname)).flatten()
+        });
+        let Some(fp) = found else {
             return Some(Err(format!("E117: Unknown function: {name}")));
         };
         // `check_user_func_argcount`

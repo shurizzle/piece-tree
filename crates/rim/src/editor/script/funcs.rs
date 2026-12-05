@@ -30,6 +30,11 @@ const fn func(name: &'static str, min: usize, max: usize, run: F) -> Func {
     Func { name, min, max, run }
 }
 
+/// The builtin functions with the most arguments they take (`functions[]` of `get_function_name`).
+pub(super) fn builtin_names() -> impl Iterator<Item = (&'static str, usize)> {
+    FUNCS.iter().map(|f| (f.name, f.max))
+}
+
 const FUNCS: &[Func] = &[
     func("abs", 1, 1, f_abs),
     func("and", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x & y)),
@@ -157,6 +162,7 @@ const FUNCS: &[Func] = &[
     func("readblob", 1, 3, f_readblob),
     func("map", 2, 2, |e, a| filter_map(e, a, FilterMap::Map)),
     func("getchar", 0, 2, super::charfuncs::f_getchar),
+    func("getcompletion", 2, 3, super::cmdexpand::f_getcompletion),
     func("getcharstr", 0, 2, super::charfuncs::f_getcharstr),
     func("getcharmod", 0, 0, super::charfuncs::f_getcharmod),
     func("getcmdline", 0, 0, super::charfuncs::f_getcmdline),

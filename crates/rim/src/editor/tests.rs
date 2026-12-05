@@ -5333,12 +5333,13 @@ fn file_info_is_given_unless_shortmess_has_f() {
     fs::write(&a, "one\ntwo\n").unwrap();
     fs::write(&b, "one\ntwo\n").unwrap();
     let mut e = ed("");
-    // `readfile`'s `silent` is `'shortmess'` `F`, which Neovim's default has: reading says nothing.
+    // `readfile`'s `silent` is `'shortmess'` `F` for `:e`, which Neovim's default has: editing says nothing. `ex_read` passes
+    // `silent` false: `:r` always gives its message.
     script(&mut e, &[&format!("e {}", a.display())]);
     assert_eq!(e.msg(), "");
     script(&mut e, &[&format!("r {}", a.display())]);
-    assert_eq!(e.msg(), "");
-    // Without it the file info comes back (rim's own text for `:e`, Neovim's for `:r`).
+    assert!(e.msg().ends_with("a.txt\" 2L, 8B"), "{}", e.msg());
+    // Without it the file info of `:e` comes back (rim's own text).
     e.command("set shortmess-=F");
     script(&mut e, &[&format!("e {}", b.display())]);
     // rim's own text for `:e`; the count is the buffer's now, like Neovim's `2L`.
@@ -8311,7 +8312,7 @@ fn bang_runs_a_command_and_stop_asks_the_host_to_suspend() {
     // `:stopinsert` and `:startinsert` are still themselves.
     feed(&mut e, "\x1b:stopinsert\n");
     assert_eq!(e.take_host_request(), None);
-    // A terminal window that gets and loses the focus changes nothing (no autocommands).
+    // A terminal window that gets and loses the focus changes nothing (no autocommands are defined).
     e.focus(true);
     e.focus(false);
     assert_eq!(e.take_host_request(), None);
@@ -8863,7 +8864,12 @@ fn user_commands_complete_names_attributes_and_arguments() {
     // A user command's argument, by its `-complete`.
     assert_eq!(cand(&e, "Opt shiftw").map(|c| c.1), Some(vec!["shiftwidth".into()]));
     assert_eq!(cand(&e, "Run undol"), Some((4, vec!["undolist".into()])));
-    assert_eq!(cand(&e, "Ev x"), None);
+    assert_eq!(cand(&e, "Ev x"), Some((3, vec![])));
+    assert_eq!(cand(&e, "Ev bufwritep"), Some((3, vec!["BufWritePost".into(), "BufWritePre".into()])));
+    e.command("command -nargs=1 -complete=history Hi echo");
+    assert_eq!(cand(&e, "Hi s"), Some((3, vec!["search".into()])));
+    e.command("command -nargs=1 -complete=menu Me echo");
+    assert_eq!(cand(&e, "Me Po").map(|c| c.1), Some(vec!["PopUp.".into()]));
     assert_eq!(cand(&e, "Nope x"), None);
     assert_eq!(e.ucmd_custom_candidates("Cu al").map(|c| (c.start, c.items)), Some((3, vec!["alpha".into(), "also".into()])));
     assert_eq!(e.ucmd_custom_candidates("Cl q").map(|c| (c.start, c.items)), Some((3, vec!["x4".into(), "q".into(), "Cl q".into()])));
@@ -8872,4 +8878,35 @@ fn user_commands_complete_names_attributes_and_arguments() {
     // Tab puts the only match of a custom completion on the line.
     feed(&mut e, ":Cu b\t");
     assert_eq!(e.line_buf().as_str(), "Cu beta");
+}
+
+/// `OptionSet` runs only once the start is over (`starting`), so the corpora (run by `-c`) never see it: Neovim's output,
+/// recorded from a timer after the start, is written here.
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn optionset_autocommands_see_the_old_and_new_values() {
+    let mut e = ed("");
+    let defaults = super::options::Options::default();
+    let win = super::options::WinOpts::load(&defaults, None, None);
+    (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
+    e.scripts.started = true;
+    let run = |e: &mut Editor, lines: &[&str]| {
+        e.msgs.redir = Some(String::new());
+        for l in lines {
+            e.command(l);
+        }
+        e.msgs.redir.take().unwrap()
+    };
+    let out = run(&mut e, &[
+        "autocmd OptionSet * echo 'os' expand('<amatch>') v:option_old v:option_new v:option_oldlocal v:option_oldglobal v:option_command v:option_type",
+        "set ts=4", "setlocal sw=3", "setglobal sts=5", "set nonumber", "set ts=99999", "set scrolloff=3", "setlocal scrolloff=4",
+        "let &ts = 6", "let &l:sw = 7", "let &g:sts = 8", "echo v:option_new v:option_type",
+    ]);
+    assert_eq!(out, "\nos tabstop 8 4 8 8 set global\nos shiftwidth 8 3 8  setlocal local\nos softtabstop 0 5  0 setglobal global\nos number v:false v:false v:false v:false set global\nE474: Invalid argument: ts=99999\nos scrolloff 0 3 0 0 set global\nos scrolloff 3 4 3  setlocal local\nos tabstop 4 6 4 4 set global\nos shiftwidth 3 7 3  setlocal local\nos softtabstop 5 8  5 setglobal global\n ");
+    // An option set by an `OptionSet` autocommand runs none (`v:option_type` is not empty).
+    let out = run(&mut e, &["autocmd! OptionSet", "autocmd OptionSet tabstop echo 'ts' v:option_new | set shiftwidth=9", "autocmd OptionSet shiftwidth echo 'sw' v:option_new", "set ts=3", "echo &sw"]);
+    assert_eq!(out, "\nts 3\n9");
+    // `FileType` comes first.
+    let out = run(&mut e, &["autocmd! OptionSet", "autocmd OptionSet * echo 'all' expand('<amatch>')", "autocmd FileType * echo 'ft first'", "set ft=c"]);
+    assert_eq!(out, "\nft first\nall filetype");
 }

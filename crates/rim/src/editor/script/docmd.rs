@@ -45,6 +45,11 @@ impl Frame {
         Frame { kind: FrameKind::Modeline, name: "modelines".into(), lnum, cookie: SourceCookie::new("") }
     }
 
+    /// Autocommands that start to run (`estack_push(ETYPE_AUCMD, NULL, 0)`).
+    pub(super) fn aucmd() -> Self {
+        Frame { kind: FrameKind::Aucmd, name: "".into(), lnum: 0, cookie: SourceCookie::new("") }
+    }
+
     /// A call of the function `name` (`estack_push_ufunc` with line 1).
     pub(super) fn new_func(name: RcStr) -> Self {
         Frame { kind: FrameKind::Func, name, lnum: 1, cookie: SourceCookie::new("") }
@@ -150,6 +155,8 @@ pub(super) enum ReaderBase {
     Source,
     /// The reader of the `do_cmdline` that called this one (`:execute` passes its `ea_getline`).
     Outer,
+    /// The autocommands being run, number `i` of `Autocmds::apcs` (`getnextac`).
+    Aucmd(usize),
 }
 
 /// One entry of the execution stack (`estack_T`): a script being sourced.
@@ -162,6 +169,8 @@ pub(in crate::editor) enum FrameKind {
     Except,
     /// The modeline being applied (`ETYPE_MODELINE`).
     Modeline,
+    /// Autocommands being run (`ETYPE_AUCMD`): named by the event and the pattern, nameless between patterns.
+    Aucmd,
 }
 
 pub(in crate::editor) struct Frame {
@@ -339,12 +348,16 @@ impl State {
         let mut last = FrameKind::Script;
         let mut out = Vec::new();
         for (i, f) in self.stack.iter().enumerate() {
+            // An entry without a name (`es_name` NULL) is left out.
+            if f.kind == FrameKind::Aucmd && f.name.is_empty() {
+                continue;
+            }
             let mut t = String::new();
             if f.kind != last {
                 t = match f.kind {
                     FrameKind::Script => "script ",
                     FrameKind::Func => "function ",
-                    FrameKind::Except | FrameKind::Modeline => "",
+                    FrameKind::Except | FrameKind::Modeline | FrameKind::Aucmd => "",
                 }
                 .to_string();
                 last = f.kind;
@@ -533,6 +546,7 @@ impl Editor {
             ReaderBase::Source => self.getsourceline(do_concat),
             ReaderBase::Func(c) => self.get_func_line(c),
             ReaderBase::List(c) => self.get_list_line(c),
+            ReaderBase::Aucmd(a) => self.getnextac(a),
             ReaderBase::Outer => {
                 let parent = i.checked_sub(1)?;
                 let g = if self.scripts.readers[parent].loop_getline { Getter::Loop } else { Getter::Base };
@@ -786,6 +800,7 @@ impl Editor {
         let mut saved_hide = self.scripts.cmod_hide;
         let mut saved_filter = None;
         let mut did_sandbox = false;
+        let mut saved_ei: Option<String> = None;
         let mut saved_verbose: Option<i64> = None;
         let saved_split = self.scripts.cmod_split;
         'doend: {
@@ -830,6 +845,10 @@ impl Editor {
             if mods.sandbox {
                 self.scripts.sandbox += 1;
                 did_sandbox = true;
+            }
+            // `apply_cmdmod`: `:noautocmd` makes 'eventignore' "all".
+            if mods.noautocmd {
+                saved_ei = Some(self.au_event_disable_all());
             }
             // `vim_regcomp` gives its error, the command is then `:filter` itself.
             if let Some(pat) = mods.filter_err.take() {
@@ -916,6 +935,14 @@ impl Editor {
             }
             // `find_ex_command`: a name is letters, or one of `@!=><&~#`.
             // A user command takes the part of the name it matched: digits after a full name are its count.
+            // An undefined user command: the `CmdUndefined` autocommands may define it, then it is looked for again.
+            let mut ufound = ufound;
+            if !skip && found.is_none() && matches!(ufound, super::usercmd::Found::None) && after_range.starts_with(|c: char| c.is_ascii_uppercase()) && self.au.has_event(super::auevents::EVENT_CMDUNDEFINED) {
+                let cmdname = &after_range[..after_range.bytes().take_while(u8::is_ascii_alphanumeric).count()];
+                if self.apply_autocmds(super::auevents::EVENT_CMDUNDEFINED, Some(cmdname), Some(cmdname), true, None) && !self.aborting() {
+                    ufound = self.find_ucmd(cmdname);
+                }
+            }
             let ambiguous = matches!(ufound, super::usercmd::Found::Ambiguous);
             let (user, n_full) = match ufound {
                 super::usercmd::Found::Cmd(uc, len) => (Some(uc), len),
@@ -1336,6 +1363,13 @@ impl Editor {
                     self.ex_comclear();
                     Ok(())
                 }
+                "autocmd" | "augroup" if !skip => {
+                    self.ex_autocmd(long == "augroup", bare, forceit);
+                    if let Some(n) = self.scripts.nextcmd.take() {
+                        next = Some(n);
+                    }
+                    Ok(())
+                }
                 _ if !skip && let Some(uc) = &user => {
                     let (mut line1, mut line2, mut addr_count) = (range.line1, range.line2, range.addr_count);
                     // `ADDR_OTHER`: the default is 1, not the cursor line.
@@ -1435,6 +1469,9 @@ impl Editor {
         if did_sandbox {
             self.scripts.sandbox -= 1;
         }
+        if let Some(ei) = saved_ei {
+            self.au_event_restore(ei);
+        }
         // `undo_cmdmod`
         if let Some(v) = saved_verbose {
             self.buf.opts.verbose = v;
@@ -1477,6 +1514,18 @@ impl Editor {
     pub(in crate::editor) fn source_name(&mut self, name: &str) -> Res<bool> {
         let name = name.to_string();
         let full = PathBuf::from(fix_fname(&name));
+        let fname_exp = full.display().to_string();
+        let buf = self.buf.id;
+        // `SourceCmd` autocommands source the file themselves.
+        if self.has_autocmd(super::auevents::EVENT_SOURCECMD, &fname_exp, None) && self.apply_autocmds(super::auevents::EVENT_SOURCECMD, Some(&fname_exp), Some(&fname_exp), false, Some(buf)) {
+            if !self.aborting() {
+                let buf = self.buf.id;
+                self.apply_autocmds(super::auevents::EVENT_SOURCEPOST, Some(&fname_exp), Some(&fname_exp), false, Some(buf));
+            }
+            return Ok(true);
+        }
+        // `SourcePre` autocommands may make the file.
+        self.apply_autocmds(super::auevents::EVENT_SOURCEPRE, Some(&fname_exp), Some(&fname_exp), false, Some(buf));
         if full.is_dir() {
             self.info(format!("Cannot source a directory: \"{name}\""));
             return Err(format!("E484: Can't open file {name}"));
@@ -1489,7 +1538,10 @@ impl Editor {
             }
             return Err(format!("E484: Can't open file {name}"));
         };
-        Ok(self.source_verbose(&name, full.display().to_string(), SourceCookie::new(&String::from_utf8_lossy(&bytes))))
+        let r = self.source_verbose(&name, fname_exp.clone(), SourceCookie::new(&String::from_utf8_lossy(&bytes)));
+        let buf = self.buf.id;
+        self.apply_autocmds(super::auevents::EVENT_SOURCEPOST, Some(&fname_exp), Some(&fname_exp), false, Some(buf));
+        Ok(r)
     }
 
     /// The text of a verbose message of `:source`: it says the line of the command when a script runs it.
@@ -1562,6 +1614,8 @@ impl Editor {
         // In a function the script is the one it was defined in, and the line of its `:function` comes first.
         match self.scripts.calls.last() {
             Some(c) if top.kind == FrameKind::Func => (c.func.sid, c.func.sc_lnum + top.lnum),
+            // `current_sctx` is the one of the autocommand, and `SOURCING_LNUM` is 0.
+            _ if top.kind == FrameKind::Aucmd => self.aucmd_sctx(self.scripts.stack.len() - 1).unwrap_or((sid, 0)),
             _ => (sid, top.lnum),
         }
     }
@@ -1590,9 +1644,7 @@ impl Editor {
 
     /// `do_source` for the init file: runs `path` if it exists.
     pub(in crate::editor) fn source_file(&mut self, path: &std::path::Path) -> Res<bool> {
-        let full = PathBuf::from(fix_fname(&path.display().to_string()));
-        let bytes = fs::read(&full).map_err(|_| format!("E484: Can't open file {}", path.display()))?;
-        Ok(self.source_verbose(&path.display().to_string(), full.display().to_string(), SourceCookie::new(&String::from_utf8_lossy(&bytes))))
+        self.source_name(&path.display().to_string())
     }
 }
 

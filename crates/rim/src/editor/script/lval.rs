@@ -904,11 +904,23 @@ impl Editor {
                     return None;
                 }
                 let name = &s[from..q];
+                let oscope = match scope {
+                    'g' => crate::editor::options::Scope::Global,
+                    'l' => crate::editor::options::Scope::Local,
+                    _ => crate::editor::options::Scope::Both,
+                };
+                let mut global = self.global_opts.clone();
+                self.win.all_opts.store(&mut global, &self.global_opts);
+                let olds = self.options_before(name, &global, oscope);
                 let r = match scope {
                     'g' => self.with_global_scope(|e| e.let_option(name, opc, tv)),
                     'l' => self.with_local_scope(|e| e.let_option(name, opc, tv)),
                     _ => self.let_option(name, opc, tv),
                 };
+                // `set_option_value`: `FileType` and `OptionSet` once the option is set.
+                if let (Ok(None), Some(long)) = (&r, crate::editor::options::long(name)) {
+                    self.options_after(olds, &[long], oscope, false);
+                }
                 match r {
                     Err(m) => {
                         // An empty message was given already (`tv_to_optval`).

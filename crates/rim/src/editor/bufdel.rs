@@ -120,6 +120,18 @@ impl Editor {
     /// forgets what it knew (windows, marks, variables), with `Wipe` it leaves the list. A buffer without a file is deleted.
     pub(super) fn close_buffer_action(&mut self, id: usize, action: BufAction) {
         let del = action != BufAction::Unload || self.buffer(id).is_some_and(|b| b.path.is_none() && b.title.is_none());
+        self.au_win_leave(id, true);
+        // `can_unload_buffer`: a buffer whose autocommands run is not freed again.
+        if self.buffer(id).is_none_or(|b| b.locked > 0) {
+            return;
+        }
+        if let Some(b) = self.buffer_mut(id) {
+            b.locked += 1;
+        }
+        self.free_events(id, del, action == BufAction::Wipe);
+        if let Some(b) = self.buffer_mut(id) {
+            b.locked -= 1;
+        }
         let global = self.global_opts.clone();
         let Some(b) = self.buffers.iter_mut().find(|b| b.id == id) else { return };
         b.unload();
@@ -304,6 +316,7 @@ impl Editor {
         self.close_windows(cur, false);
         self.switch_buffer(newbuf);
         self.close_buffer_action(cur, action);
+        self.enter_events();
         true
     }
 

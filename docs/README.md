@@ -18,6 +18,7 @@ One topic per file. Fetch only what the task needs.
 | [reference/menus.md](reference/menus.md) | You touch `:menu` and its relatives, `:emenu`, `:popup`, `menu_get()`, `menu_info()`, the pop-up menu of the right button, the default `PopUp` items, or `CTRL-\ CTRL-N/G/O` |
 | [reference/signs.md](reference/signs.md) | You touch `:sign`, the `sign_*()` functions or the sign column: how signs follow the text, 'signcolumn', what is not the same as Neovim |
 | [reference/statusline.md](reference/statusline.md) | You touch 'statusline', 'ruler', 'rulerformat', 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, status line, ruler, width rules, clicks |
+| [reference/autocmd.md](reference/autocmd.md) | You touch `:autocmd`, `:augroup`, `:doautocmd`, the events and where they fire (`script/autocmd.rs`, `auevents.rs`), `'eventignore'`, `<afile>`/`<abuf>`/`<amatch>` |
 | [reference/syntax.md](reference/syntax.md) | You touch tree-sitter highlighting or the `f`/`c`/`a` text objects: built-in grammars, runtime layout, `tools/grammars.sh`, capture colors, locals, injections, edit sync |
 | [reference/limitations.md](reference/limitations.md) | Known shortcuts, risks and the roadmap |
 | [guides/testing.md](guides/testing.md) | You add or change tests, check coverage, or run Miri |

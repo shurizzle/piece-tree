@@ -204,9 +204,19 @@ fn expand_dir(dir: &str) -> String {
     d
 }
 
+/// `fuzzymatches_to_strmatches`: the fuzzy matches of `token`, best first.
+pub(super) fn fuzzy_filter(items: Vec<String>, token: &str) -> Vec<String> {
+    filter(items, token, true, false, false)
+}
+
 impl Editor {
     fn fuzzy(&self) -> bool {
         self.buf.opts.wildoptions.split(',').any(|o| o == "fuzzy")
+    }
+
+    /// `cmdline_fuzzy_complete`: 'wildoptions' has `fuzzy`.
+    pub(super) fn wild_fuzzy(&self) -> bool {
+        self.fuzzy()
     }
 
     fn file_candidates(&self, token: &str, word: usize) -> Cand {
@@ -306,7 +316,7 @@ impl Editor {
 
     /// What the word before the cursor (the end of `line`) can become, or none when no command
     /// takes anything there.
-    pub(super) fn candidates(&self, line: &str) -> Option<Cand> {
+    pub(in crate::editor) fn candidates(&self, line: &str) -> Option<Cand> {
         let start = line.find(|c: char| c.is_ascii_alphabetic())?;
         let rest = &line[start..];
         let Some(ws) = rest.find(char::is_whitespace) else {
@@ -401,17 +411,31 @@ impl Editor {
         if len != name.len() {
             return None;
         }
+        let kind = uc.compl?;
+        if kind == "command" {
+            let c = self.candidates(&line[arg_at..])?;
+            return Some(Cand { start: arg_at + c.start, items: c.items });
+        }
+        if let Some(items) = self.expand_generic(kind, token) {
+            return Some(Cand { start: word, items });
+        }
+        self.ucmd_kind_candidates(kind, line, token, word)
+    }
+
+    /// The kinds of `-complete` that are not lists of names (`ExpandFromContext`): files, buffers, options, color schemes, menus.
+    pub(in crate::editor) fn ucmd_kind_candidates(&self, kind: &str, line: &str, token: &str, word: usize) -> Option<Cand> {
         let fuzzy = self.fuzzy();
-        Some(match uc.compl? {
-            "file" | "dir" | "file_in_path" | "shellcmdline" => self.file_candidates(token, word),
-            "buffer" => self.buffer_candidates(token, word),
+        Some(match kind {
+            "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmdline" | "shellcmd" => self.file_candidates(token, word),
+            "buffer" | "diff_buffer" => self.buffer_candidates(token, word),
             "option" => self.set_candidates(token, word),
-            "highlight" => Cand { start: word, items: filter(self.hl_groups.group_names(), token, fuzzy, false, false) },
             "color" => Cand { start: word, items: filter(self.color_scheme_names(), token, fuzzy, false, false) },
-            "command" => {
-                let c = self.candidates(&line[arg_at..])?;
-                Cand { start: arg_at + c.start, items: c.items }
+            "menu" => {
+                let at = line.len() - token.len();
+                let (off, items) = self.menu_complete("menu", false, token, fuzzy, self.buf.opts.ignorecase)?;
+                Cand { start: at + off, items }
             }
+            "command" => self.candidates(token)?,
             _ => return None,
         })
     }
@@ -420,7 +444,6 @@ impl Editor {
     /// line and the cursor position; `custom` returns lines, kept when they start with the word, `customlist` a List
     /// taken as it is (`ExpandUserDefined`, `ExpandUserList`).
     pub(super) fn ucmd_custom_candidates(&mut self, line: &str) -> Option<Cand> {
-        use super::script::value::Value;
         let start = line.find(|c: char| c.is_ascii_alphabetic())?;
         let rest = &line[start..];
         let ws = rest.find(char::is_whitespace)?;
@@ -434,13 +457,8 @@ impl Editor {
             return None;
         }
         let word = line.rfind(char::is_whitespace).map_or(0, |i| i + 1);
-        let lead = &line[word..];
-        let args = vec![Value::Str(lead.into()), Value::Str(line.into()), Value::Int(line.len() as i64)];
-        let items: Vec<String> = match self.call(&func, args).ok()? {
-            Value::Str(s) if kind == "custom" => s.split('\n').filter(|i| !i.is_empty() && i.starts_with(lead)).map(String::from).collect(),
-            Value::List(l) if kind == "customlist" => l.borrow().to_vec().iter().filter_map(|v| self.to_string(v).ok()).collect(),
-            _ => Vec::new(),
-        };
+        let lead = line[word..].to_string();
+        let items = self.expand_user(kind == "customlist", &func, &lead, line, line.len()).unwrap_or_default();
         Some(Cand { start: word, items })
     }
 }

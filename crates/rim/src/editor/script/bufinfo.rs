@@ -157,6 +157,7 @@ pub(super) fn f_bufadd(e: &mut Editor, a: &[Value]) -> Value {
     int(found.unwrap_or_else(|| {
         let id = e.buflist_add(&path.display().to_string());
         e.set_sfname(id, &name);
+        e.au_buf_new(id, false);
         id
     }) as i64)
 }

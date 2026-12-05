@@ -74,6 +74,8 @@ pub struct FoldOpts {
     pub signcolumn: String,
     /// 'statuscolumn' (window-local): kept here with the other options of the columns before the text.
     pub statuscolumn: String,
+    /// 'eventignorewin' (window-local): travels with the window options here.
+    pub eventignorewin: String,
 }
 
 impl Default for FoldOpts {
@@ -91,6 +93,7 @@ impl Default for FoldOpts {
             column: "0".into(),
             signcolumn: "auto".into(),
             statuscolumn: String::new(),
+            eventignorewin: String::new(),
         }
     }
 }

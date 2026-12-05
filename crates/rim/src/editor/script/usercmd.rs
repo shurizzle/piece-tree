@@ -11,7 +11,8 @@ use crate::editor::Editor;
 use crate::editor::mapping::{K_SNR, MKey, Repl};
 
 /// `command_complete`: the values of `-complete`, in Neovim's order (`EXPAND_*`).
-// shortcut: Tab completes the arguments of the kinds rim completes elsewhere (file, dir, buffer, option, highlight, color, command, custom, customlist); the others are accepted and complete nothing, until rim has what they list
+// shortcut: Tab completes the arguments of every kind through `cmdexpand.rs`, except those rim has nothing to list for (`help`, `tag`,
+// `lua`, `checkhealth`, `locale`, `syntax`, `mapping`, the runtime directories; see its `generic`), until rim has them
 pub(in crate::editor) const COMPLETE: &[&str] = &[
     "arglist", "augroup", "buffer", "checkhealth", "color", "command", "compiler", "custom", "customlist", "diff_buffer", "dir", "environment", "event", "expression", "file", "file_in_path", "filetype",
     "filetypecmd", "function", "help", "highlight", "history", "keymap", "locale", "lua", "mapclear", "mapping", "menu", "messages", "syntax", "syntime", "option", "packadd", "retab", "runtime", "shellcmd",

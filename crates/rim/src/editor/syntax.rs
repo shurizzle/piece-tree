@@ -793,7 +793,7 @@ impl Editor {
 
     /// `load_colors`: sources `colors/{name}.vim` of the runtime directory; false when there is none. A color scheme that sets
     /// 'background' loads the colors again: that call is answered at once.
-    // shortcut: no `.lua` color schemes (no Lua), no 'runtimepath' beyond the one directory, no `ColorSchemePre`/`ColorScheme` (no autocommands), when they exist
+    // shortcut: no `.lua` color schemes (no Lua), no 'runtimepath' beyond the one directory, when they exist
     pub(super) fn load_colors(&mut self, name: &str) -> bool {
         if self.loading_colors {
             return true;
@@ -802,6 +802,10 @@ impl Editor {
         let dirs: Vec<std::path::PathBuf> = self.buf.opts.runtimepath.split(',').filter(|d| !d.is_empty()).map(std::path::PathBuf::from).chain(self.runtime.clone()).collect();
         let found = dirs.iter().map(|d| d.join("colors").join(format!("{name}.vim"))).find(|p| p.is_file());
         // The `default` scheme is what Neovim's runtime has in `colors/default.vim`.
+        // `load_colors`: `ColorSchemePre` before the search, `ColorScheme` when a scheme was sourced.
+        let fname = self.buf.path_name();
+        let buf = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_COLORSCHEMEPRE, Some(name), fname.as_deref(), false, Some(buf));
         if found.is_none() && name != "default" {
             return false;
         }
@@ -815,6 +819,8 @@ impl Editor {
             }
         }
         self.loading_colors = false;
+        let buf = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_COLORSCHEME, Some(name), fname.as_deref(), false, Some(buf));
         true
     }
 

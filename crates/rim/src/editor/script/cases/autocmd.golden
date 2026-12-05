@@ -1,0 +1,227 @@
+NVIM v0.12.7
+
+--- Autocommands ---
+User
+    Foo       echo 'foo'
+              echo 'foobar'
+--- Autocommands ---
+User
+    Foo       echo 'foo'
+              echo 'foobar'
+    Bar       echo 'foobar'
+foo
+foobar
+foobar
+--- Autocommands ---
+User
+    Bar       echo 'foobar'
+--- Autocommands ---
+"---
+
+a
+b
+a
+b
+c
+Error in {file}[4]..User Autocommands for "A":
+E114: Missing quote: " not a comment
+--- Autocommands ---
+User
+    A         echo 'a' | echo 'b'
+              echo "c" " not a comment
+next
+"---
+
+Error in {file}:
+line    1:
+E216: No such group or event: Nope x echo 1
+line    2:
+E215: Illegal character after *: *x
+line    3:
+E1155: Cannot define autocommands for ALL events
+line    4:
+E216: No such group or event: Nope x echo 1
+line    5:
+E217: Can't execute autocommands for ALL events
+line    6:
+E216: No such group or event: Nope
+line    7:
+E216: No such group or event: Nope
+line   10:
+E216: No such event: Nope x echo 1
+line   13:
+E983: Duplicate argument: nested
+--- Autocommands ---
+User
+    ++once    echo 1
+    nested    echo 1
+"---
+
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  
+--- Autocommands ---
+G1  User
+    X         echo 'g1'
+G2  User
+    X         echo 'g2'
+User
+    X         echo 'default'
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G1  G2  
+--- Autocommands ---
+G1  User
+    X         echo 'g1'
+g2
+g1
+g2
+default
+--- Autocommands ---
+G2  User
+    X         echo 'g2'
+User
+    X         echo 'default'
+W19: Deleting augroup that is still in use
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G1  --Deleted--  
+--- Autocommands ---
+--Deleted--  User
+    X         echo 'g2'
+User
+    X         echo 'default'
+g2
+default
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G1  G2  
+--- Autocommands ---
+--Deleted--  User
+    X         echo 'g2'
+User
+    X         echo 'default'
+Error in {file}:
+line   23:
+E367: No such group: "Nope"
+line   25:
+E936: Cannot delete the current group
+line   27:
+E471: Argument required
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G2  G3  
+"---
+
+once
+always
+always
+--- Autocommands ---
+User
+    X         echo 'always'
+"---
+
+X X 1
+star anything
+
+
+
+"---
+
+one
+Error in {file}[3]..User Autocommands for "X":
+E117: Unknown function: Nosuch
+two
+one
+E117: Unknown function: Nosuch
+two
+"---
+
+Error in {file}[2]..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R"..User Autocommands for "R":
+E218: Autocommand nesting too deep
+"---
+
+n1
+m
+"---
+
+1 0 1 1
+0 0
+1 1 0
+1 1 1 0 0
+1 0
+1 1
+"---
+
+Error in {file}:
+line    3:
+E680: <buffer=99>: invalid buffer number 
+--- Autocommands ---
+User
+    <buffer=1>
+              echo 'buf'
+              echo 'buf1'
+buf
+buf1
+--- Autocommands ---
+User
+    <buffer=1>
+              echo 'buf'
+              echo 'buf1'
+--- Autocommands ---
+"---
+
+x
+
+all
+Error in {file}:
+line   12:
+E474: Invalid argument: eventignore=Nope
+User,
+line   15:
+E474: Invalid argument: eventignorewin=User
+BufEnter,WinEnter
+"---
+
+script
+0
+"---
+
+1
+1
+"---
+
+c
+ch
+q
+c
+ch
+dir
+ch
+Error in {file}:
+line    9:
+E220: Missing }.
+line   10:
+E219: Missing {.
+--- Autocommands ---
+User
+    *.c       echo 'c'
+    *.{c,h}   echo 'ch'
+    a?c       echo 'q'
+    x/*.c     echo 'dir'
+"---
+
+--- Autocommands ---
+User
+    X         echo 'x'
+	Last set from {file} line 1
+    Y         echo 'y'
+	Last set from {file} line 2
+"---
+
+--- Autocommands ---
+User
+    LongPatternName
+              echo 'long'
+    1234567890
+              echo 'ten'
+    123456789 echo 'nine'
+"---
+
+{file}
+oops
+"---
+
+x
+x
+x

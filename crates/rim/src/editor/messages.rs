@@ -405,6 +405,20 @@ impl Editor {
         self.scripts.cmod_filter = filter;
     }
 
+    /// `filemess(buf, name, "")` as a write begins: a redirection gets the line the screen overwrites (after a break), the screen
+    /// shows `screen`.
+    pub(super) fn filemess_busy(&mut self, name: &str, screen: String) {
+        if self.scripts.msg_silent != 0 {
+            return;
+        }
+        // `msg_start`, then `msg_putchar('\r')` when a message left the line.
+        let cr = if self.msgs.redir_col != 0 { "\r" } else { "" };
+        self.capture_msg(cr, false);
+        self.capture_msg(&format!("\"{name}\" "), false);
+        let keep = self.buf.opts.msg_history;
+        self.msgs.show(Level::Info, screen, keep);
+    }
+
     /// `info` without `msg_strtrunc`: a message the user asked for whole (`g Ctrl+G` empties `'shortmess'` for it).
     pub(super) fn info_whole(&mut self, text: String) {
         // `msg_attr_keep`: a message `:filter` does not match is dropped.

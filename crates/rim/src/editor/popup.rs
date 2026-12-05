@@ -78,9 +78,11 @@ impl Editor {
     /// `show_popupmenu`: opens the `PopUp` menu of the mode at the cell `(x, y)` of the screen.
     pub(super) fn show_popupmenu(&mut self, x: usize, y: usize) -> Result<(), String> {
         let Some(mode_idx) = self.menu_mode() else { return Ok(()) };
-        // `apply_autocmds(EVENT_MENUPOPUP)`.
-        self.menu_popup_event();
         let chars = ["n", "v", "s", "o", "i", "c", "tl", "t"][mode_idx];
+        // `apply_autocmds(EVENT_MENUPOPUP, mode, ..)`: Neovim's default autocommand, then the user's.
+        self.menu_popup_event();
+        let buf = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_MENUPOPUP, Some(chars), None, false, Some(buf));
         let Some(menu) = self.menus.root.iter().find(|m| m.name.starts_with("PopUp") && m.name[5..].starts_with(chars)).filter(|m| !m.children.is_empty()) else {
             return Ok(());
         };

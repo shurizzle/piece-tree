@@ -1,0 +1,26 @@
+NVIM v0.12.7
+
+ft c c 1 c
+ft c c 1 c
+ft   1 
+ft x x 1 x
+ft y y 1 y
+ft z z 1 z
+z
+"---
+
+cpp
+cpp
+"---
+
+ft one
+ft two
+ft four
+four
+ft five
+five
+"---
+
+nested ft a
+nested ft b
+b

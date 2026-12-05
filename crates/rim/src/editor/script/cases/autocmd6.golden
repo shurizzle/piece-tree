@@ -1,0 +1,84 @@
+NVIM v0.12.7
+
+WinLeave 1  
+WinNew 1  
+WinEnter 1  
+BufNew 2 f1.x f1.x
+BufAdd 2 f1.x f1.x
+BufLeave 1  
+BufReadPre 2 f1.x f1.x
+BufReadPost 2 f1.x f1.x
+BufEnter 2 f1.x f1.x
+BufWinEnter 2 f1.x f1.x
+BufLeave 2 f1.x f1.x
+WinLeave 2 f1.x f1.x
+WinEnter 1  
+BufEnter 1  
+BufLeave 1  
+WinLeave 1  
+WinClosed 1 1000 1000
+BufWinLeave 1  
+BufHidden 1  
+WinEnter 2 f1.x f1.x
+BufEnter 2 f1.x f1.x
+WinLeave 2 f1.x f1.x
+WinNew 2 f1.x f1.x
+WinEnter 2 f1.x f1.x
+BufNew 3  
+BufAdd 3  
+BufLeave 2 f1.x f1.x
+BufEnter 3  
+BufWinEnter 3  
+WinClosed 2 1001 1001
+BufWinLeave 2 f1.x f1.x
+BufHidden 2 f1.x f1.x
+"---
+
+WinLeave 1 f1.x f1.x
+WinNew 1 f1.x f1.x
+WinEnter 1 f1.x f1.x
+WinLeave 1 f1.x f1.x
+WinNew 1 f1.x f1.x
+WinEnter 1 f1.x f1.x
+BufNew 2  
+BufAdd 2  
+BufLeave 1 f1.x f1.x
+BufEnter 2  
+BufWinEnter 2  
+BufLeave 2  
+WinLeave 2  
+WinEnter 1 f1.x f1.x
+BufEnter 1 f1.x f1.x
+WinClosed 1 1001 1001
+BufLeave 1 f1.x f1.x
+WinLeave 1 f1.x f1.x
+WinClosed 1 1000 1000
+BufWinLeave 1 f1.x f1.x
+BufHidden 1 f1.x f1.x
+WinEnter 2  
+BufEnter 2  
+"---
+
+WinLeave 1  
+BufUnload 1  
+BufDelete 1  
+BufWipeout 1  
+BufNew 1 f1.x f1.x
+BufAdd 1 f1.x f1.x
+BufReadPre 1 f1.x f1.x
+BufReadPost 1 f1.x f1.x
+BufEnter 1 f1.x f1.x
+BufWinEnter 1 f1.x f1.x
+1
+"---
+
+WinLeave 1  
+WinNew 1  
+WinEnter 1  
+win 2 1
+WinLeave 1  
+WinNew 1  
+WinEnter 1  
+WinLeave 1  
+WinClosed 1 1002 1002
+WinEnter 1  

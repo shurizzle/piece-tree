@@ -1,0 +1,38 @@
+NVIM v0.12.7
+
+hello  
+hello  
+Error in {file}:
+line    4:
+E492: Not an editor command: Bye
+undefined Bye
+line    6:
+E492: Not an editor command: Bye
+undefined Bye2x
+line    7:
+E492: Not an editor command: Bye2x
+undefined Bye
+line    8:
+E492: Not an editor command: 5Bye
+"---
+
+loaded
+loaded
+Error in {file}:
+line    4:
+E117: Unknown function: Other
+fu Missing
+line    6:
+E117: Unknown function: Missing
+"---
+
+x
+Error in {file}[2]..CmdUndefined Autocommands for "X":
+E117: Unknown function: Nosuch
+Error in {file}:
+line    2:
+E492: Not an editor command: X
+"---
+
+0 0
+{file}[10]..function H[1]..User Autocommands for "B"

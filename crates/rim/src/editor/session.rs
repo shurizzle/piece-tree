@@ -1,6 +1,5 @@
 //! `:mkview` and `:loadview` (`ex_mkrc`, `ex_loadview`, `put_view`, `get_view_file`, `ses_arglist`, `ses_escape_fname` of
-//! `ex_session.c`, `put_folds` of `fold.c`, `makefoldset`, `put_set` of `option.c`, `put_escstr` of `mapping.c`) and `:doautocmd`/`:doautoall`
-//! (`do_doautocmd`, `ex_doautoall`: rim has no autocommands, so only the argument checks are there).
+//! `ex_session.c`, `put_folds` of `fold.c`, `makefoldset`, `put_set` of `option.c`, `put_escstr` of `mapping.c`).
 //!
 //! `:mksession`, `:mkexrc` and `:mkvimrc` are not here.
 
@@ -344,10 +343,13 @@ impl Editor {
         }
         out.extend_from_slice(b"doautoall SessionLoadPost\n\" vim: set ft=vim :\n");
 
-        if fs::write(path, out).is_err() {
+        let written = fs::write(path, out).is_ok();
+        // `ex_mkrc` ends with `SessionWritePost`, also after a write that failed.
+        let buf = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_SESSIONWRITEPOST, None, None, false, Some(buf));
+        if !written {
             return Err(format!("E190: Cannot open \"{fname}\" for writing"));
         }
-        // `apply_autocmds(EVENT_SESSIONWRITEPOST)`: rim has no autocommands.
         Ok(())
     }
 
@@ -362,26 +364,10 @@ impl Editor {
         self.noh_done = false;
     }
 
-    /// The terminal window got or lost the focus (`FocusGained`, `FocusLost`): the autocommands of the event run, which are none.
+    /// `do_autocmd_focusgained`: the terminal window got or lost the focus.
     pub fn focus(&mut self, gained: bool) {
-        let _ = self.doautocmd_cmd(if gained { "FocusGained" } else { "FocusLost" });
-    }
-
-    /// `:doautocmd` and `:doautoall` (`do_doautocmd`, `check_nomodeline`, `arg_event_skip`, `arg_augroup_get`).
-    // shortcut: rim has no autocommands and no augroups, so no event runs and a group name is an unknown event, when autocommands exist
-    pub(super) fn doautocmd_cmd(&mut self, arg: &str) -> Res<()> {
-        let arg = arg.strip_prefix("<nomodeline>").map_or(arg, str::trim_start);
-        if arg.starts_with('*') {
-            return Err("E217: Can't execute autocommands for ALL events".into());
-        }
-        let mut rest = arg;
-        while !rest.is_empty() && !rest.starts_with(['|', ' ', '\t']) {
-            let end = rest.find([',', '|', ' ', '\t']).unwrap_or(rest.len());
-            if !super::script::autocmd_supported(&rest[..end]) {
-                return Err(format!("E216: No such group or event: {rest}"));
-            }
-            rest = rest[end..].strip_prefix(',').unwrap_or(&rest[end..]);
-        }
-        Ok(())
+        let buf = self.buf.id;
+        let event = if gained { super::script::auevents::EVENT_FOCUSGAINED } else { super::script::auevents::EVENT_FOCUSLOST };
+        self.apply_autocmds(event, None, None, false, Some(buf));
     }
 }

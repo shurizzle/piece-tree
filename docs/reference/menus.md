@@ -62,6 +62,6 @@ letter of the mode. The menu takes the events until it is closed:
 
 - There is no menu bar, `:tearoff`, toolbar, winbar, tooltips shown, or GUI: `:tmenu` only stores the tip.
 - `'pumborder'`, `'rightleft'`, the scroll bar of a menu taller than the screen, and a menu in another grid are not there.
-- Autocommands: `MenuPopup` is what the defaults do, written in Rust; a script cannot hook it.
+- Autocommands: what Neovim's default `MenuPopup` autocommand does is written in Rust; the user's `MenuPopup` autocommands run after it.
 - `Ctrl-\ Ctrl-O` does not keep the cursor past the end of the line apart from what `CTRL-O` does.
 - The items `Inspect`, `How-to disable mouse`, `Go to definition`... run commands rim has not (see above).

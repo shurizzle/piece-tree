@@ -10,9 +10,15 @@ use super::{Editor, buffers::Buffer, script::Value, short_name};
 /// `file_pat_to_reg_pat` (unix: no `BACKSLASH_IN_FILENAME`, so `\` always escapes): a file pattern as a Vim regexp, or the
 /// message of the error (`E219`/`E220`: a `{` without its `}`).
 pub(in crate::editor) fn file_pat_to_reg_pat(pat: &str) -> Result<String, &'static str> {
+    file_pat_to_reg_pat_dirs(pat).map(|(r, _)| r)
+}
+
+/// `file_pat_to_reg_pat` with `allow_dirs`: whether the pattern has a `/` (it is matched against the full name).
+pub(in crate::editor) fn file_pat_to_reg_pat_dirs(pat: &str) -> Result<(String, bool), &'static str> {
     if pat.is_empty() {
-        return Ok("^$".into());
+        return Ok(("^$".into(), false));
     }
+    let mut allow_dirs = false;
     let b: Vec<char> = pat.chars().collect();
     let mut out = String::new();
     let mut start = 0;
@@ -63,6 +69,7 @@ pub(in crate::editor) fn file_pat_to_reg_pat(pat: &str) -> Result<String, &'stat
                     out.push_str("\\{");
                     p += 2;
                 } else {
+                    allow_dirs |= c == '/';
                     out.push('\\');
                     out.push(c);
                 }
@@ -76,7 +83,10 @@ pub(in crate::editor) fn file_pat_to_reg_pat(pat: &str) -> Result<String, &'stat
                 nested -= 1;
             }
             ',' if nested != 0 => out.push_str("\\|"),
-            c => out.push(c),
+            c => {
+                allow_dirs |= c == '/';
+                out.push(c);
+            }
         }
         p += 1;
     }
@@ -84,7 +94,7 @@ pub(in crate::editor) fn file_pat_to_reg_pat(pat: &str) -> Result<String, &'stat
         out.push('$');
     }
     match nested {
-        0 => Ok(out),
+        0 => Ok((out, allow_dirs)),
         n if n < 0 => Err("E219: Missing {."),
         _ => Err("E220: Missing }."),
     }
@@ -96,7 +106,7 @@ pub(in crate::editor) fn file_pat_to_reg_pat(pat: &str) -> Result<String, &'stat
 // shortcut: `\{n,m}` counts, `\%[` and the other `\` atoms of Vim are read as the literal char, `^` after `\(` or `\|` is
 // literal; a file pattern only gets them by escaping `{` and `\`; when needed, port `regexp.c`. There is no 'fileignorecase'
 // option: its default for the platform is used.
-fn vim_regex(pat: &str) -> Option<Regex> {
+pub(in crate::editor) fn vim_regex(pat: &str) -> Option<Regex> {
     vim_regex_ic(pat, cfg!(any(target_os = "macos", windows)))
 }
 

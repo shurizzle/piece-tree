@@ -975,8 +975,14 @@ impl Editor {
             _ if abbr(n, "mkvie", "mkview") => self.mkview_cmd(bang, a),
             _ if abbr(n, "sig", "sign") => self.sign_cmd(arg),
             _ if abbr(n, "lo", "loadview") => self.loadview_cmd(a),
-            _ if abbr(n, "do", "doautocmd") => self.doautocmd_cmd(a),
-            _ if abbr(n, "doautoa", "doautoall") => self.doautocmd_cmd(a),
+            _ if abbr(n, "do", "doautocmd") => {
+                self.ex_doautocmd(a);
+                Ok(())
+            }
+            _ if abbr(n, "doautoa", "doautoall") => {
+                self.ex_doautoall(a);
+                Ok(())
+            }
             _ if abbr(n, "colo", "colorscheme") => self.colorscheme_cmd(a),
             // `:diffupdate`: there is no diff mode to update.
             _ if abbr(n, "dif", "diffupdate") => Ok(()),
@@ -1024,6 +1030,7 @@ impl Editor {
             _ if abbr(n, "se", "set") => self.set_cmd(arg),
             _ if abbr(n, "setl", "setlocal") => self.set_cmd_in(arg, Scope::Local),
             _ if abbr(n, "setg", "setglobal") => self.setglobal_cmd(arg),
+            _ if abbr(n, "setf", "setfiletype") => self.ex_setfiletype(arg.trim()),
             _ if abbr(n, "d", "delete") => self.delete_yank(r, false),
             _ if abbr(n, "y", "yank") => self.delete_yank(r, true),
             _ if abbr(n, "m", "move") => self.move_lines(r, a),
@@ -1325,7 +1332,11 @@ impl Editor {
 
     /// `:setglobal`: the global value only (`OPT_GLOBAL`): what a new buffer or window gets, the values of this buffer and window stay.
     pub(super) fn setglobal_cmd(&mut self, arg: &str) -> Result<(), String> {
-        self.with_global_scope(|e| e.set_cmd_in(arg, Scope::Global))
+        let r = self.with_global_scope(|e| e.set_cmd_in(arg, Scope::Global));
+        if let Some((olds, names)) = self.optset_pending.take() {
+            self.options_after(olds, &names, Scope::Global, false);
+        }
+        r
     }
 
     /// Runs `f` and keeps only the global values it set: the options of global scope are one value for everybody, a local-scope
@@ -1388,7 +1399,13 @@ impl Editor {
         let old_ea = self.buf.opts.equalalways;
         let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
         let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
+        let olds = self.options_before(&args, &global, scope);
         let (text, err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
+        // The options that were set: the last one named failed when there is an error.
+        let mut set_names = self.buf.opts.touched.clone();
+        if err.is_some() {
+            set_names.pop();
+        }
         // `tabstop_set` gives its message before the one of the option.
         if let Some(m) = self.buf.opts.first_error.take() {
             self.error(m);
@@ -1470,6 +1487,13 @@ impl Editor {
             });
         }
         self.share_global();
+        // `:setglobal` runs its autocommands once the local values are back (`setglobal_cmd`).
+        let modeline = self.opt_modeline;
+        if scope == Scope::Global {
+            self.optset_pending = Some((olds, set_names));
+        } else {
+            self.options_after(olds, &set_names, scope, modeline);
+        }
         let text = self.annotate_last_set(text, scope);
         shown.push(text);
         shown.retain(|s| !s.is_empty());
@@ -2299,9 +2323,21 @@ impl Editor {
         self.u_save(after, after + 1);
         let path = if file.is_empty() { self.buf.path.clone().ok_or("E32: No file name")? } else { super::fname(file) };
         let content = fs::read_to_string(&path).map_err(|_e| format!("E484: Can't open file {}", path.display()))?;
-        if content.is_empty() {
+        use super::script::auevents::{EVENT_FILEREADPOST, EVENT_FILEREADPRE};
+        let sfname = if file.is_empty() { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
+        let eap = (String::new(), bang);
+        self.apply_autocmds_exarg(EVENT_FILEREADPRE, Some(&sfname), Some(&sfname), false, None, eap.clone());
+        if self.aborting() {
             return Ok(());
         }
+        // `ex_read` calls `readfile` with `silent` false: the file messages do not look at 'shortmess'.
+        let name = super::short_name(&sfname, &std::env::var("HOME").unwrap_or_default());
+        self.filemess_busy(&name, format!("\"{name}\""));
+        if content.is_empty() {
+            self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
+            return Ok(());
+        }
+        // shortcut: the file is read before `FileReadPre`, which cannot change it, when reading moves into the events.
         let (bytes, noeol) = (content.len(), !content.ends_with('\n'));
         let doc = super::doc_without_final_eol(content);
         let t = doc.text();
@@ -2312,10 +2348,12 @@ impl Editor {
         self.u_clearline();
         self.set_op_marks_bytes((after, 0), (after + lines - 1, 0));
         self.first_line(after);
-        // `readfile` gives the file info unless `'shortmess'` has `F` (Neovim's default has it).
-        if !self.buf.opts.shortmess('F') {
-            self.info(format!("\"{}\"{} {lines}L, {bytes}B", path.display(), if noeol { " [noeol]" } else { "" }));
+        // `filemess` again: `msg_putchar('\r')` on the line of the first one, then the message.
+        if self.scripts.msg_silent == 0 {
+            self.capture_msg("\r", true);
         }
+        self.info(format!("\"{name}\"{} {lines}L, {bytes}B", if noeol { " [noeol]" } else { "" }));
+        self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
         Ok(())
     }
 
@@ -2651,6 +2689,7 @@ impl Editor {
                 self.set_jump();
                 self.switch_buffer(id);
                 self.unload_if_unused(prev, unload);
+                self.enter_events();
             }
         }
         true
@@ -2680,14 +2719,10 @@ impl Editor {
             }
             self.buf.path = Some(path);
             self.buf.opts.filetype = self.buf.path.as_deref().map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text())).into();
-            self.save_other(false);
+            self.save_other(false, bang);
             return Ok(());
         }
         let own = self.buf.path.as_ref() == Some(&path);
-        // `buf_write`: the file of an `acwrite` (or `nofile`, `prompt`) buffer is written by autocommands only, and there are none.
-        if own && self.buf.opts.bt_nofilename() {
-            return Err(self.no_autocmds());
-        }
         // `do_write`: another name becomes the alternate file (`setaltfname`) before anything can fail.
         if !own && !file.is_empty() {
             let found = self.buffers.iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id);
@@ -2695,6 +2730,7 @@ impl Editor {
                 // `setaltfname(.., 1)`: a buffer made here has line 1 in its window info.
                 let id = self.buflist_add_path(path.clone());
                 self.set_sfname(id, file);
+                self.au_buf_new(id, false);
                 if let Some(w) = self.buffers.iter_mut().find(|b| b.id == id).and_then(|b| b.wininfo.first_mut()) {
                     w.lnum = 1;
                 }
@@ -2707,7 +2743,7 @@ impl Editor {
             return Err("E45: 'readonly' option is set (add ! to override)".into());
         }
         if r.is_none() && own && !append {
-            self.save(false);
+            self.save(false, bang);
             return Ok(());
         }
         if r.is_some() && own && !append && !bang {
@@ -2721,6 +2757,15 @@ impl Editor {
             return Err("E212: Can't open file for writing: no such file or directory".into());
         }
         let (a, b) = self.range0(r, true)?;
+        let whole = a == 0 && b + 1 >= self.line_count();
+        let id = self.buf.id;
+        let sfname = if own { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
+        match self.write_pre(id, &sfname, append, whole, own, bang) {
+            super::script::autocmd::WriteAu::Write => {}
+            super::script::autocmd::WriteAu::Done => return Ok(()),
+            super::script::autocmd::WriteAu::Fail => return Ok(()),
+        }
+        let (a, b) = (a.min(self.line_count() - 1), b.min(self.line_count() - 1));
         let text = self.buf.doc.text();
         // The lines of the range without their last break: `write_atomic` ends the file with one.
         let mut part = text.clone();
@@ -2732,11 +2777,15 @@ impl Editor {
         let final_eol = b + 1 < text.line_count() || !((o.binary || !o.fixendofline) && !o.endofline);
         let empty = self.buf.ml_empty();
         let new = !path.exists();
+        let name = if own { self.buf.path_name().unwrap_or_default() } else { super::buffers::shorten_fname(&path) };
+        self.filemess_busy(&name, format!("\"{name}\""));
         let res = if append { append_to(&path, &part, eol, final_eol, empty) } else { write_atomic(&path, &part, eol, final_eol, empty) };
         let bytes = res.map_err(|e| format!("Save failed: {e}"))?;
         let lines = if empty { 0 } else { b - a + 1 };
-        let name = if own { self.buf.path_name().unwrap_or_default() } else { super::buffers::shorten_fname(&path) };
-        self.info(written_msg(&name, new, eol, !final_eol, lines, bytes));
+        let msg = written_msg(&name, new, eol, !final_eol, lines, bytes);
+        // `buf_write`: `_(" appended")` in place of `_(" written")`.
+        self.info(if append { format!("{} appended", msg.trim_end_matches(" written")) } else { msg });
+        self.write_post(id, &sfname, append, whole, bang);
         Ok(())
     }
 
@@ -2764,11 +2813,12 @@ impl Editor {
                 if let Some(b) = self.buffer_mut(id) {
                     b.sfname = old.1.clone();
                 }
+                self.au_buf_new(id, false);
                 self.win.alt = Some(id);
             }
             return Err(m);
         }
-        if !self.save_other(true) {
+        if !self.save_other(true, bang) {
             (self.buf.path, self.buf.sfname) = old;
         } else if let (Some(old_path), old_sfname) = old {
             // `do_write` of `:saveas` exchanges the names of the current and the alternate buffer: the old name is the alternate
@@ -2777,6 +2827,7 @@ impl Editor {
             if let Some(b) = self.buffer_mut(id) {
                 b.sfname = old_sfname;
             }
+            self.au_buf_new(id, false);
             self.win.alt = Some(id);
         }
         Ok(())

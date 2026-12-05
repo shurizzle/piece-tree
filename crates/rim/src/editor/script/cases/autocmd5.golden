@@ -1,0 +1,108 @@
+NVIM v0.12.7
+
+BufUnload 1  
+BufDelete 1  
+BufWipeout 1  
+BufNew 1 f1.txt f1.txt
+BufAdd 1 f1.txt f1.txt
+BufReadPre 1 f1.txt f1.txt
+BufReadPost 1 f1.txt f1.txt
+BufEnter 1 f1.txt f1.txt
+BufWinEnter 1 f1.txt f1.txt
+BufNew 2 f2.txt f2.txt
+BufAdd 2 f2.txt f2.txt
+BufLeave 1 f1.txt f1.txt
+BufWinLeave 1 f1.txt f1.txt
+BufHidden 1 f1.txt f1.txt
+BufReadPre 2 f2.txt f2.txt
+BufReadPost 2 f2.txt f2.txt
+BufEnter 2 f2.txt f2.txt
+BufWinEnter 2 f2.txt f2.txt
+BufNew 3 new.txt new.txt
+BufAdd 3 new.txt new.txt
+BufLeave 2 f2.txt f2.txt
+BufWinLeave 2 f2.txt f2.txt
+BufHidden 2 f2.txt f2.txt
+BufNewFile 3 new.txt new.txt
+BufEnter 3 new.txt new.txt
+BufWinEnter 3 new.txt new.txt
+BufNew 4  
+BufAdd 4  
+BufLeave 3 new.txt new.txt
+BufWinLeave 3 new.txt new.txt
+BufHidden 3 new.txt new.txt
+BufEnter 4  
+BufWinEnter 4  
+BufLeave 4  
+BufWinLeave 4  
+BufHidden 4  
+BufEnter 2 f2.txt f2.txt
+BufWinEnter 2 f2.txt f2.txt
+BufUnload 1 f1.txt f1.txt
+BufDelete 1 f1.txt f1.txt
+BufLeave 2 f2.txt f2.txt
+BufWinLeave 2 f2.txt f2.txt
+BufUnload 2 f2.txt f2.txt
+BufDelete 2 f2.txt f2.txt
+BufWipeout 2 f2.txt f2.txt
+BufEnter 4  
+BufWinEnter 4  
+BufNew 5 zz.txt zz.txt
+BufAdd 5 zz.txt zz.txt
+"---
+
+BufNew 2 f2.txt f2.txt
+BufAdd 2 f2.txt f2.txt
+BufLeave 1 f1.txt f1.txt
+BufWinLeave 1 f1.txt f1.txt
+BufHidden 1 f1.txt f1.txt
+BufReadPre 2 f2.txt f2.txt
+BufReadPost 2 f2.txt f2.txt
+BufEnter 2 f2.txt f2.txt
+BufWinEnter 2 f2.txt f2.txt
+BufLeave 2 f2.txt f2.txt
+BufWinLeave 2 f2.txt f2.txt
+BufHidden 2 f2.txt f2.txt
+BufEnter 1 f1.txt f1.txt
+BufWinEnter 1 f1.txt f1.txt
+
+BufUnload 2 f2.txt f2.txt
+BufLeave 1 f1.txt f1.txt
+BufWinLeave 1 f1.txt f1.txt
+BufHidden 1 f1.txt f1.txt
+BufReadPre 2 f2.txt f2.txt
+BufReadPost 2 f2.txt f2.txt
+BufEnter 2 f2.txt f2.txt
+BufWinEnter 2 f2.txt f2.txt
+BufUnload 1 f1.txt f1.txt
+BufDelete 1 f1.txt f1.txt
+BufWipeout 1 f1.txt f1.txt
+"---
+
+BufUnload 1  
+BufDelete 1  
+BufWipeout 1  
+BufNew 1 f1.txt f1.txt
+BufAdd 1 f1.txt f1.txt
+BufReadPre 1 f1.txt f1.txt
+BufReadPost 1 f1.txt f1.txt
+BufEnter 1 f1.txt f1.txt
+BufWinEnter 1 f1.txt f1.txt
+BufNew 2  
+BufAdd 2  
+BufLeave 1 f1.txt f1.txt
+BufWinLeave 1 f1.txt f1.txt
+BufUnload 1 f1.txt f1.txt
+BufEnter 2  
+BufWinEnter 2  
+BufLeave 2  
+BufWinLeave 2  
+BufHidden 2  
+BufReadPre 1 f1.txt f1.txt
+BufReadPost 1 f1.txt f1.txt
+BufEnter 1 f1.txt f1.txt
+BufWinEnter 1 f1.txt f1.txt
+"---
+
+ft foo
+pre 
