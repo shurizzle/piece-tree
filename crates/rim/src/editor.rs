@@ -413,6 +413,8 @@ pub struct Editor {
     maps: mapping::MapTable,
     /// The abbreviations (`:abbreviate`); the ones of a buffer are in `Buffer::abbrs`.
     abbrs: mapping::MapTable,
+    /// The user commands (`ucmds`), sorted by name; the ones of a buffer are in `Buffer::ucmds`.
+    ucmds: Vec<script::usercmd::Ucmd>,
     /// How many of the next keys are not abbreviated: the ones an abbreviation put there (`tb_no_abbr_cnt`).
     no_abbr: usize,
     /// `:lmap` mappings are in use on the `:` line that is typed.
@@ -796,6 +798,7 @@ impl Editor {
             pending: String::new(),
             maps: Default::default(),
             abbrs: mapping::MapTable::flat(),
+            ucmds: Vec::new(),
             no_abbr: 0,
             cmd_lang: false,
             abbr_min: None,
@@ -1351,8 +1354,8 @@ impl Editor {
     /// Runs one `Document` edit inside the command's group and moves the marks with it.
     #[track_caller]
     fn edit<R>(&mut self, f: impl FnOnce(&mut Document) -> R) -> R {
-        // 'nomodifiable': `u_save` has refused (`E21`), the change is made on a copy that goes.
-        if !self.buf.opts.modifiable {
+        // 'nomodifiable' or the sandbox: `u_save` has refused (`E21`, `E48`), the change is made on a copy that goes.
+        if !self.buf.opts.modifiable || self.scripts.sandbox > 0 {
             let t = self.buf.doc.text();
             return f(&mut Document::from_string(t.slice(0..t.len()).into_owned()));
         }
@@ -2622,6 +2625,10 @@ impl Editor {
 
     /// Starts Insert mode; `Insstart` is where it began.
     fn enter_insert(&mut self) {
+        // `edit()`: no Insert mode in the sandbox.
+        if self.check_secure() {
+            return;
+        }
         // `edit()`: Insert mode needs a buffer that can be changed.
         if !self.buf.opts.modifiable {
             self.error("E21: Cannot make changes, 'modifiable' is off");

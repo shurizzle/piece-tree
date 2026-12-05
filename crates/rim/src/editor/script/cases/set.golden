@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 [] 
 
@@ -20861,22 +20861,17 @@ nomodified 0
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh/bin/sh '/opt/homebrew/bin/zsh/bin/sh'
+  shell=DEFSHELL/bin/sh 'DEFSHELL/bin/sh'
 "---
 
 [] 
 
-  shell=/bin/sh/opt/homebrew/bin/zsh '/bin/sh/opt/homebrew/bin/zsh'
+  shell=/bin/shDEFSHELL '/bin/shDEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
-"---
-
-[] 
-
-  shell=a b 'a b'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
@@ -20886,17 +20881,22 @@ nomodified 0
 
 [] 
 
-  shell=/opt/homebrew/bin/zsha b '/opt/homebrew/bin/zsha b'
+  shell=a b 'a b'
 "---
 
 [] 
 
-  shell=a b/opt/homebrew/bin/zsh 'a b/opt/homebrew/bin/zsh'
+  shell=DEFSHELLa b 'DEFSHELLa b'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=a bDEFSHELL 'a bDEFSHELL'
+"---
+
+[] 
+
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
@@ -20911,131 +20911,131 @@ nomodified 0
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=~/x '/Users/domenico/x'
+  shell=~/x 'HOMEDIR/x'
 "---
 
 [] 
 
-  shell=~/x '/Users/domenico/x'
+  shell=~/x 'HOMEDIR/x'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh$HOME/x '/opt/homebrew/bin/zsh$HOME/x'
+  shell=DEFSHELL$HOME/x 'DEFSHELL$HOME/x'
 "---
 
 [] 
 
-  shell=$HOME/x/opt/homebrew/bin/zsh '$HOME/x/opt/homebrew/bin/zsh'
+  shell=$HOME/xDEFSHELL '$HOME/xDEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=~/x '/Users/domenico/x'
+  shell=~/x 'HOMEDIR/x'
 "---
 
 [] 
 
-  shell=~/x '/Users/domenico/x'
+  shell=~/x 'HOMEDIR/x'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh~/x '/opt/homebrew/bin/zsh~/x'
+  shell=DEFSHELL~/x 'DEFSHELL~/x'
 "---
 
 [] 
 
-  shell=~/x/opt/homebrew/bin/zsh '~/x/opt/homebrew/bin/zsh'
+  shell=~/xDEFSHELL '~/xDEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=~ '/Users/domenico'
+  shell=~ 'HOMEDIR'
 "---
 
 [] 
 
-  shell=~ '/Users/domenico'
+  shell=~ 'HOMEDIR'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh~ '/opt/homebrew/bin/zsh~'
+  shell=DEFSHELL~ 'DEFSHELL~'
 "---
 
 [] 
 
-  shell=~/opt/homebrew/bin/zsh '~/opt/homebrew/bin/zsh'
+  shell=~DEFSHELL '~DEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/opt/homebrew/bin/zsh
+  shell=/bin/zsh
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/opt/homebrew/bin/zsh
+  shell=/bin/zsh
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
-"---
-
-[] 
-
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/opt/homebrew/bin/zsh
+[] 
+
+  shell=DEFSHELL 'DEFSHELL'
+"---
+
+  shell=/bin/zsh
 ['Vim(set):E488: Trailing characters: shell!'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/opt/homebrew/bin/zsh
+  shell=/bin/zsh
 [] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
@@ -21055,32 +21055,32 @@ nomodified 0
 
 ['Vim(set):E488: Trailing characters: shell?x'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 ['Vim(set):E488: Trailing characters: shell&x'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 ['Vim(set):E474: Invalid argument: noshell'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 ['Vim(set):E474: Invalid argument: noshell=x'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 ['Vim(set):E474: Invalid argument: invshell'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 ['Vim(set):E474: Invalid argument: invshell=x'] 
 
-  shell=/opt/homebrew/bin/zsh '/opt/homebrew/bin/zsh'
+  shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 

@@ -397,8 +397,20 @@ impl Editor {
         self.info_whole(text);
     }
 
+    /// `info` for a listing written with `msg_puts` (not `msg()`): `:filter` does not drop it whole, the listing filters
+    /// its own items.
+    pub(super) fn info_puts(&mut self, text: impl Into<String>) {
+        let filter = self.scripts.cmod_filter.take();
+        self.info(text);
+        self.scripts.cmod_filter = filter;
+    }
+
     /// `info` without `msg_strtrunc`: a message the user asked for whole (`g Ctrl+G` empties `'shortmess'` for it).
     pub(super) fn info_whole(&mut self, text: String) {
+        // `msg_attr_keep`: a message `:filter` does not match is dropped.
+        if self.message_filtered(&text) {
+            return;
+        }
         let keep = self.buf.opts.msg_history;
         if !text.is_empty() {
             self.capture_msg(&text, false);

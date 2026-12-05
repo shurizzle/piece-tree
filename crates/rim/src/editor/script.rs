@@ -17,7 +17,7 @@ mod expr;
 pub(in crate::editor) mod funcs;
 mod heredoc;
 mod keycodes;
-mod mapfuncs;
+pub(in crate::editor) mod mapfuncs;
 mod menufuncs;
 mod charfuncs;
 mod keytable;
@@ -31,6 +31,7 @@ pub(in crate::editor) use morefuncs::run_command;
 mod mpjson;
 mod typval;
 mod userfunc;
+pub(in crate::editor) mod usercmd;
 pub(super) mod range;
 mod printf;
 pub(in crate::editor) mod value;
@@ -233,7 +234,7 @@ impl Editor {
         if let Some((d, k)) = self.find_item(name) {
             let d = d.borrow();
             let it = &d.map[&*k];
-            if let Some(m) = value::var_check_ro(it.flags, name).or_else(|| value::value_check_lock(it.lock, Some(name))).or_else(|| value::var_check_lock(it.flags, name)) {
+            if let Some(m) = value::var_check_ro(it.flags, name, self.scripts.sandbox > 0).or_else(|| value::value_check_lock(it.lock, Some(name))).or_else(|| value::var_check_lock(it.flags, name)) {
                 return Err(m);
             }
         }
@@ -299,7 +300,11 @@ impl Editor {
                 i64::from(self.buf.opts.lookup(opt).is_some())
             }
             Some('*') => i64::from(self.user_function_exists(&spec[1..]).unwrap_or_else(|| funcs::known(&spec[1..]))),
-            Some(':') => cmdline::cmd_exists(&spec[1..]),
+            Some(':') => match cmdline::cmd_exists(&spec[1..]) {
+                // No command of the table: a user command (`find_ucmd`).
+                0 => self.ucmd_exists(&spec[1..]),
+                n => n,
+            },
             Some('#') => i64::from(spec[1..].strip_prefix('#').is_some_and(autocmd_supported)),
             Some(_) => i64::from(self.var_exists(spec)),
             None => 0,
@@ -368,7 +373,7 @@ impl Editor {
         }
         if !lines.is_empty() {
             self.msgs.listing = true;
-            self.info(lines.join("\n"));
+            self.info_puts(lines.join("\n"));
             self.msgs.listing = false;
         }
     }
@@ -381,7 +386,8 @@ impl Editor {
         // `empty` is false for `s:` and `v:`: a String that was never set (NULL) is not listed. rim has no NULL
         // String, so an empty one in `v:` stands for it.
         let skip = |v: &Value| scope == Scope::Vim && matches!(v, Value::Str(s) if s.is_empty());
-        out.extend(vars.into_iter().filter(|&(_, v)| !skip(v)).map(|(k, v)| list_line(&format!("{prefix}{k}"), v)));
+        // `message_filtered` of the name with its prefix.
+        out.extend(vars.into_iter().filter(|&(k, v)| !skip(v) && !self.message_filtered(&format!("{prefix}{k}"))).map(|(k, v)| list_line(&format!("{prefix}{k}"), v)));
     }
 
     /// `list_arg_vars`: `:let x y` shows each variable (with its subscripts), `:let g:` the variables of a scope.
@@ -453,7 +459,7 @@ impl Editor {
                                         } else {
                                             let used = if r == q { name.as_str() } else { &arg[name_start..r] };
                                             self.msgs.listing = true;
-                                            self.info(list_line(used, &val));
+                                            self.info_puts(list_line(used, &val));
                                             self.msgs.listing = false;
                                         }
                                         p = r;
@@ -473,7 +479,7 @@ impl Editor {
         let mut lines = Vec::new();
         self.hashtable_lines(self.scope_of(name).0, if name == "g:" { "" } else { name }, &mut lines);
         self.msgs.listing = true;
-        self.info(lines.join("\n"));
+        self.info_puts(lines.join("\n"));
         self.msgs.listing = false;
     }
 
@@ -514,6 +520,10 @@ impl Editor {
                         _ => if n == 0 { 0 } else { c.wrapping_rem(n) },
                     };
                 }
+                // `set_option_value`: a secure option is not changed in the sandbox.
+                if self.scripts.sandbox > 0 && super::options::is_secure(name) {
+                    return Ok(Some("E48: Not allowed in sandbox".into()));
+                }
                 if kind == OptKind::Flag {
                     self.buf.opts.set_flag(name, n != 0);
                     self.ff_out();
@@ -536,6 +546,9 @@ impl Editor {
                 let Some(mut s) = self.str_chk(rhs) else { return Err(String::new()) };
                 if op.is_some() {
                     s = format!("{}{s}", cur.text());
+                }
+                if self.scripts.sandbox > 0 && super::options::is_secure(name) {
+                    return Ok(Some("E48: Not allowed in sandbox".into()));
                 }
                 let r = self.buf.opts.set_text(name, &s).err().map(String::from);
                 self.win_out(self.opt_local, false, false);
@@ -815,7 +828,7 @@ impl Editor {
             let d = self.vars(scope).borrow();
             let it = &d.map[n];
             let m = value::var_check_fixed(it.flags, name)
-                .or_else(|| value::var_check_ro(it.flags, name))
+                .or_else(|| value::var_check_ro(it.flags, name, self.scripts.sandbox > 0))
                 .or_else(|| value::value_check_lock(d.lock, Some(name)));
             drop(d);
             if let Some(m) = m {
@@ -854,6 +867,8 @@ impl Editor {
         let text = trans(&raw, kind != Echo::Msg);
         match kind {
             Echo::Plain | Echo::NoNewline => unreachable!("echo_items"),
+            // `msg_attr_keep`: a message `:filter` does not match is dropped.
+            Echo::Msg if self.message_filtered(&raw) => {}
             Echo::Msg => {
                 // Never cut here: a command line has `msg_scroll` on, and a long message scrolls (`msg_strtrunc` needs it off).
                 self.capture_msg(&text, false);

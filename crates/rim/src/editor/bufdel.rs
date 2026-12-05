@@ -141,6 +141,9 @@ impl Editor {
             (b.listed, b.wininfo, b.marks, b.vars, b.changes, b.change_idx, b.last_visual, b.last, b.opts) = (false, Vec::new(), std::collections::HashMap::new(), Default::default(), Vec::new(), 0, None, 0, global);
             // `buf_clear_file` ends with `unchanged()`, which counts for `b:changedtick` even when the flag was off.
             b.changedtick += 1;
+            // `uc_clear(&buf->b_ucmds)`, `map_clear_mode` of the mappings and the abbreviations.
+            b.ucmds.clear();
+            (b.maps, b.abbrs) = (Default::default(), super::mapping::MapTable::flat());
         }
     }
 

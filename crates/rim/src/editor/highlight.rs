@@ -372,6 +372,8 @@ pub struct Highlights {
     lnum: usize,
     /// With 'verbose': the name of each script, for what a listing says about where a group was set.
     verbose: Option<HashMap<usize, String>>,
+    /// The pattern of `:filter` while a command runs (`message_filtered` of the listing).
+    pub filter: Option<(regex::Regex, bool)>,
     /// The `Last set from` texts a listing has, for the editor to send to 'verbosefile' instead.
     verbose_out: Vec<String>,
     /// Counts the changes, for the caches of what was drawn with them.
@@ -402,6 +404,7 @@ impl Highlights {
             sid: 0,
             lnum: 0,
             verbose: None,
+            filter: None,
             verbose_out: Vec::new(),
             generation: 0,
         };
@@ -628,7 +631,7 @@ impl Highlights {
     fn list_one(&self, id: usize, columns: usize) -> (String, Option<String>) {
         let g = &self.groups[id - 1];
         // Not a specialized group if a parent is used instead.
-        if g.parent != 0 && g.cleared {
+        if g.parent != 0 && g.cleared || self.filter.as_ref().is_some_and(|(re, force)| re.is_match(&g.name) == *force) {
             return (String::new(), None);
         }
         let mut o = Out { text: String::new(), col: 0, columns };

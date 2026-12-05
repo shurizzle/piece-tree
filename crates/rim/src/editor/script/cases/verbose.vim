@@ -144,6 +144,7 @@ set verbose=16
 let g:q = 1
 set verbose=0
 "---
+set shell=/bin/sh
 set verbose=4
 echo system('echo hi')
 echo system(['echo', 'a b'])

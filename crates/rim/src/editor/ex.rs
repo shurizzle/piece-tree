@@ -1383,7 +1383,7 @@ impl Editor {
         // The global values, window options included, for `opt<` and for `:setglobal` to list.
         let mut global = self.global_opts.clone();
         self.win.all_opts.store(&mut global, &self.global_opts);
-        let ctx = SetCtx { modeline: self.opt_modeline, cols: self.cols, scope };
+        let ctx = SetCtx { modeline: self.opt_modeline, cols: self.cols, scope, filter: self.scripts.cmod_filter.clone(), sandbox: self.scripts.sandbox > 0 };
         let old_ch = self.buf.opts.cmdheight;
         let old_ea = self.buf.opts.equalalways;
         let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
@@ -1518,10 +1518,10 @@ impl Editor {
 
     /// `ex_may_print`: the flags `l`, `p` and `#` show the cursor line.
     fn may_print(&mut self, flags: u8) {
-        if flags != 0 {
+        if flags != 0 && !self.message_filtered(&self.buf.doc.text().line(self.win.line)) {
             let l = self.win.line;
             let text = self.print_line(l, flags & EXFLAG_NR != 0, flags & EXFLAG_LIST != 0);
-            self.info(text);
+            self.info_puts(text);
         }
     }
 
@@ -1741,8 +1741,12 @@ impl Editor {
             return Ok(());
         }
         for l in a..=b {
+            // `print_line`: a line `:filter` does not match is left out.
+            if self.message_filtered(&self.buf.doc.text().line(l)) {
+                continue;
+            }
             let text = self.print_line(l, how == Print::Number || ea.flags & EXFLAG_NR != 0, how == Print::List || ea.flags & EXFLAG_LIST != 0);
-            self.info(text);
+            self.info_puts(text);
         }
         self.set_jump();
         self.line_wanted_col(b);

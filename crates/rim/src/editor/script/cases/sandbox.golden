@@ -1,0 +1,87 @@
+NVIM v0.12.7
+
+Vim(let):E48: Not allowed in sandbox
+execute('echo 1') 'unset'
+Vim(let):E48: Not allowed in sandbox
+feedkeys('x') 'unset'
+Vim(let):E48: Not allowed in sandbox
+delete('/nonexistent/x') 'unset'
+Vim(let):E48: Not allowed in sandbox
+mkdir('/nonexistent/x') 'unset'
+Vim(let):E48: Not allowed in sandbox
+writefile([], '/nonexistent/x') 'unset'
+Vim(let):E48: Not allowed in sandbox
+setbufvar(1, 'x', 1) 'unset'
+Vim(let):E48: Not allowed in sandbox
+setbufvar(1, '&sw', 1) 'unset'
+Vim(let):E48: Not allowed in sandbox
+system('true') 'unset'
+Vim(let):E48: Not allowed in sandbox
+systemlist('true') 'unset'
+Vim(let):E48: Not allowed in sandbox
+mapset('n', 0, {}) 'unset'
+Vim(let):E48: Not allowed in sandbox
+nvim_get_commands({}) 'unset'
+Vim(let):E48: Not allowed in sandbox
+nvim_eval_statusline('x', {}) 'unset'
+Vim(let):E48: Not allowed in sandbox
+nvim_create_user_command('Xx', 'echo', {}) 'unset'
+fullcommand('s') 'substitute'
+Vim(let):E48: Not allowed in sandbox
+setline(1, 'x') 'unset'
+Vim(let):E48: Not allowed in sandbox
+append(0, 'x') 'unset'
+getline(1) ''
+strlen('abc') 3
+"---
+
+Vim(let):E48: Not allowed in sandbox
+0
+e
+Vim(let):E46: Cannot change read-only variable "v:count"
+1
+Vim(set):E48: Not allowed in sandbox: shell=sh
+Vim(set):E48: Not allowed in sandbox: shell?
+3
+Vim(setlocal):E48: Not allowed in sandbox: verbosefile=x
+Vim(let):E48: Not allowed in sandbox
+4
+1
+"---
+
+Vim(wincmd):E48: Not allowed in sandbox: sandbox wincmd w
+Vim(normal):E48: Not allowed in sandbox
+Vim(normal):E48: Not allowed in sandbox
+Vim(normal):E48: Not allowed in sandbox
+Vim(delete):E48: Not allowed in sandbox: sandbox delete
+1
+2
+Vim:E48: Not allowed in sandbox: sandbox Foo
+3
+4
+Vim(!):E48: Not allowed in sandbox: sandbox !true
+5
+6
+Vim(enew):E48: Not allowed in sandbox: sandbox enew
+Vim(split):E48: Not allowed in sandbox: sandbox split
+Vim(command):E48: Not allowed in sandbox: sandbox command Bar echo
+Vim(nnoremap):E48: Not allowed in sandbox: sandbox nnoremap a b
+[1, 2]
+Vim(call):E48: Not allowed in sandbox
+g
+two
+['one', 'two']
+"---
+
+in G
+Vim(call):E48: Not allowed in sandbox
+in G
+Error in {file}[15]..function G:
+line    2:
+E48: Not allowed in sandbox
+after
+a
+Vim(call):E117: Unknown function: L
+Vim(call):E117: Unknown function: M
+m
+Vim(return):E48: Not allowed in sandbox

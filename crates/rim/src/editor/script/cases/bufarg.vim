@@ -766,7 +766,7 @@ execute "normal! ithree\<Esc>"
 call feedkeys("\<Esc>", "xt")
 call execute("normal! uuu")
 call execute("edit kqaa.txt")
-echo get(undotree('KQAA'), "seq_last", -1)
+echo get(undotree('kqaa'), "seq_last", -1)
 "---
 set nomore
 call execute("edit kqaa.txt")

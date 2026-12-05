@@ -1,0 +1,75 @@
+NVIM v0.12.7
+
+Vim(filter):E471: Argument required: filter
+Vim(filter):E476: Invalid command: filter /x
+Vim(filter):E476: Invalid command: filter x
+Vim(filter):E476: Invalid command: filter! /x
+Vim(filter):E476: Invalid command: filter /x
+Vim(filter):E476: Invalid command: filter /a[/ ls
+y
+y
+Vim(filter):E476: Invalid command: filter| echo 1
+Vim(filter):E476: Invalid command: filter "x" echo 1
+1
+2
+3
+4
+y
+x
+"---
+
+    Name              Args Address Complete    Definition
+    Alpha             0                        echo
+    Alps              0                        echo
+    Name              Args Address Complete    Definition
+    Beta              0                        echo
+    Name              Args Address Complete    Definition
+    Alpha             0                        echo
+    Alps              0                        echo
+"---
+
+n  aa          * xx
+n  cc          * aa
+n  aa          * xx
+n  bb          * yy
+n  cc          * aa
+n  bb          * yy
+
+i  qq            rr
+i  qq            rr
+"---
+
+  1  h   "alpha"                        line 1
+  2 #h   "beta"                         line 1
+  3 %a   "gamma"                        line 1
+  1  h   "alpha"                        line 1
+  3 %a   "gamma"                        line 1
+"---
+
+--- Options ---
+  tabstop=8
+--- Options ---
+--- Options ---
+--- Options ---
+  tabstop=5
+"---
+
+FloatFooter    xxx links to FloatTitle
+Foo            xxx ctermfg=1
+Foobar         xxx ctermfg=2
+Foobar         xxx ctermfg=2
+"---
+
+three
+  1 one
+  2 two
+  4 four
+  3 three
+"---
+
+alpha                 #1
+alps                  #3
+beta                  #2
+"---
+
+function Fa()

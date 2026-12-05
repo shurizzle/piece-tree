@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 
 
@@ -206,7 +206,7 @@ d/ f.x 2
 "---
 
 
-/Users/domenico/zz f.x 2
+HOMEDIR/zz f.x 2
 
   1 %a + "~/zz"                         line 1
   2u#    "f.x"                          line 1
@@ -289,7 +289,7 @@ f.x f.x 1
 "---
 
 
-/Users/domenico/zz f.x 2
+HOMEDIR/zz f.x 2
 
   1 %a   "~/zz"                         line 3
   2u#    "f.x"                          line 3
@@ -604,7 +604,7 @@ k.x k.x 1
 "---
 
 
-/Users/domenico/zz /Users/domenico/zz 1
+HOMEDIR/zz /home/shura/zz 1
 
   1 %a + "~/zz"                         line 1
 "---
@@ -678,7 +678,7 @@ k.x l.x f.x 3
 "---
 
 
-/Users/domenico/zz f.x 3
+HOMEDIR/zz f.x 3
 
   1  h   "g.x"                          line 1
   2 %a   "~/zz"                         line 1
@@ -831,7 +831,7 @@ k.x l.x f.x 2
 "---
 
 
-/Users/domenico/zz f.x 2
+HOMEDIR/zz f.x 2
 
   1 %a + "~/zz"                         line 1
   2u#    "f.x"                          line 1
@@ -962,7 +962,7 @@ k.x f.x 2
 "---
 
 
-/Users/domenico/zz f.x 2
+HOMEDIR/zz f.x 2
 
   1 %a   "~/zz"                         line 1
   2u#    "f.x"                          line 1
@@ -1123,7 +1123,7 @@ n.x  2
 "---
 
 
-/Users/domenico/zz n.x 3
+HOMEDIR/zz n.x 3
 
   1  a   "[No Name]"                    line 1
   2 %a   "~/zz"                         line 1
@@ -1222,7 +1222,7 @@ g.x f.x 2
 "---
 
 
-/Users/domenico/zz g.x 3
+HOMEDIR/zz g.x 3
 
   1  a   "f.x"                          line 0
   2 %a   "~/zz"                         line 1

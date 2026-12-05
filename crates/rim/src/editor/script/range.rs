@@ -19,6 +19,10 @@ pub(in crate::editor) enum AddrType {
     Arguments,
     /// `ADDR_LOADED_BUFFERS`: the numbers of the buffers that are loaded (`:bunload`).
     LoadedBuffers,
+    /// `ADDR_TABS`: rim has one tab page.
+    Tabs,
+    /// `ADDR_QUICKFIX`: rim has no quickfix list, so there is no entry.
+    Quickfix,
     None,
 }
 
@@ -49,7 +53,7 @@ impl Range {
 
 impl Editor {
     /// The number of the current window and the highest one, or of the buffer.
-    fn addr_context(&self, t: AddrType) -> (i64, i64) {
+    pub(super) fn addr_context(&self, t: AddrType) -> (i64, i64) {
         match t {
             AddrType::Windows => {
                 let mut ids = Vec::new();
@@ -58,6 +62,8 @@ impl Editor {
             }
             AddrType::Buffers | AddrType::LoadedBuffers => (self.buf.id as i64, self.next_buf as i64),
             AddrType::Arguments => ((self.win.arg_idx as i64 + 1).min(self.alist().len() as i64), self.alist().len() as i64),
+            AddrType::Tabs => (1, 1),
+            AddrType::Quickfix => (0, 0),
             _ => (self.win.line as i64 + 1, self.line_count() as i64),
         }
     }
@@ -85,7 +91,12 @@ impl Editor {
                     if matches!(t, AddrType::None) {
                         return Err(addr_error(t));
                     }
-                    lnum = Some(if matches!(t, AddrType::Buffers | AddrType::LoadedBuffers) { self.buffer_bounds(t).1 } else { self.addr_context(t).1 });
+                    lnum = Some(match t {
+                        AddrType::Buffers | AddrType::LoadedBuffers => self.buffer_bounds(t).1,
+                        // `qf_get_size`, 1 when the list is empty.
+                        AddrType::Quickfix => self.addr_context(t).1.max(1),
+                        _ => self.addr_context(t).1,
+                    });
                 }
                 Some(b'\'') => {
                     pos += 1;
@@ -174,7 +185,7 @@ impl Editor {
                     Some(l) => l,
                     None => match t {
                         AddrType::Lines | AddrType::Other => cur,
-                        AddrType::Windows | AddrType::Buffers | AddrType::LoadedBuffers | AddrType::Arguments => self.addr_context(t).0,
+                        AddrType::Windows | AddrType::Buffers | AddrType::LoadedBuffers | AddrType::Arguments | AddrType::Tabs | AddrType::Quickfix => self.addr_context(t).0,
                         AddrType::None => 0,
                     },
                 };
@@ -214,8 +225,9 @@ impl Editor {
         Ok((lnum, pos))
     }
 
-    /// `parse_cmd_address`: `a,b`, `a;b`, `%`, `*` and chains of them; `text` starts at the range.
-    pub(super) fn parse_cmd_address(&mut self, text: &str, t: AddrType, skip: bool) -> Result<Range, String> {
+    /// `parse_cmd_address`: `a,b`, `a;b`, `%`, `*` and chains of them; `text` starts at the range. `user`: the command is a
+    /// user command, for which `%` also counts windows and tab pages.
+    pub(super) fn parse_cmd_address(&mut self, text: &str, t: AddrType, skip: bool, user: bool) -> Result<Range, String> {
         let default = |s: &Self| -> i64 {
             match t {
                 AddrType::None => 0,
@@ -251,7 +263,9 @@ impl Editor {
                             line2 = self.line_count() as i64;
                         }
                         AddrType::Buffers | AddrType::LoadedBuffers => (line1, line2) = self.buffer_bounds(t),
-                        AddrType::Arguments => (line1, line2) = (1, self.alist().len() as i64),
+                        // An empty argument list is `0,0`.
+                        AddrType::Arguments => (line1, line2) = if self.alist().is_empty() { (0, 0) } else { (1, self.alist().len() as i64) },
+                        AddrType::Windows | AddrType::Tabs if user => (line1, line2) = (1, self.addr_context(t).1),
                         _ => return Err("E16: Invalid range".into()),
                     }
                     count += 1;
@@ -307,6 +321,9 @@ impl Editor {
                 AddrType::LoadedBuffers => self.buffer_bounds(t) == (0, 0) || r.line1 < self.buffer_bounds(t).0 || r.line2 > self.buffer_bounds(t).1,
                 AddrType::Windows => r.line2 > last,
                 AddrType::Arguments => r.line2 > last + i64::from(last == 0),
+                AddrType::Tabs => r.line2 > last,
+                // No error for a number that is too big: the last entry is used.
+                AddrType::Quickfix if r.line2 <= 0 => return Some(if r.addr_count == 0 { "E42: No Errors" } else { "E16: Invalid range" }),
                 _ => false,
             };
             if bad {

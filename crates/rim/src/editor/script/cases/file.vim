@@ -229,7 +229,7 @@ e f.x
 normal! x
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -328,7 +328,7 @@ e f.x
 normal! G
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -692,7 +692,7 @@ enew
 call setline(1,"a")
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -782,7 +782,7 @@ e f.x
 set hidden
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -972,7 +972,7 @@ normal! x
 set shortmess+=m
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -1125,7 +1125,7 @@ e f.x
 set shortmess+=F
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -1314,7 +1314,7 @@ new
 file n.x
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")
@@ -1413,7 +1413,7 @@ e f.x
 sp g.x
 let g:m = execute('file ~/zz')
 echo g:m
-echo bufname("%") bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")

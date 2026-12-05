@@ -47,8 +47,8 @@ const FUNCS: &[Func] = &[
     func("msgpackdump", 1, 2, super::mpjson::f_msgpackdump),
     func("msgpackparse", 1, 1, super::mpjson::f_msgpackparse),
     func("id", 1, 1, super::morefuncs::f_id),
-    func("system", 1, 2, |e, a| super::morefuncs::f_system(e, a, false)),
-    func("systemlist", 1, 3, |e, a| super::morefuncs::f_system(e, a, true)),
+    func("system", 1, 2, |e, a| secure(e, a, |e, a| super::morefuncs::f_system(e, a, false))),
+    func("systemlist", 1, 3, |e, a| secure(e, a, |e, a| super::morefuncs::f_system(e, a, true))),
     func("add", 2, 2, f_add),
     func("atan", 1, 1, |e, a| float_op(e, a, f64::atan)),
     func("atan2", 2, 2, f_atan2),
@@ -63,21 +63,28 @@ const FUNCS: &[Func] = &[
     func("escape", 2, 2, f_escape),
     func("fnameescape", 1, 1, f_fnameescape),
     func("eval", 1, 1, f_eval),
-    func("execute", 1, 2, f_execute),
+    func("execute", 1, 2, |e, a| secure(e, a, f_execute)),
     func("exists", 1, 1, f_exists),
     func("exp", 1, 1, |e, a| float_op(e, a, f64::exp)),
     func("expand", 1, 3, f_expand),
     func("extend", 2, 3, f_extend),
     func("flatten", 1, 2, f_flatten),
     func("filter", 2, 2, |e, a| filter_map(e, a, FilterMap::Filter)),
-    func("feedkeys", 1, 2, f_feedkeys),
+    func("feedkeys", 1, 2, |e, a| secure(e, a, f_feedkeys)),
     func("float2nr", 1, 1, f_float2nr),
     func("fnamemodify", 2, 2, f_fnamemodify),
     func("glob", 1, 4, f_glob),
     func("getcwd", 0, 2, f_getcwd),
     func("argc", 0, 1, f_argc),
     func("arglistid", 0, 2, f_arglistid),
-    func("nvim_eval_statusline", 2, 2, crate::editor::stl::f_nvim_eval_statusline),
+    func("nvim_eval_statusline", 2, 2, |e, a| secure(e, a, crate::editor::stl::f_nvim_eval_statusline)),
+    func("nvim_buf_create_user_command", 4, 4, |e, a| secure(e, a, super::usercmd::f_nvim_buf_create_user_command)),
+    func("nvim_buf_del_user_command", 2, 2, |e, a| secure(e, a, super::usercmd::f_nvim_buf_del_user_command)),
+    func("nvim_buf_get_commands", 2, 2, |e, a| secure(e, a, super::usercmd::f_nvim_buf_get_commands)),
+    func("nvim_create_user_command", 3, 3, |e, a| secure(e, a, super::usercmd::f_nvim_create_user_command)),
+    func("fullcommand", 1, 1, super::usercmd::f_fullcommand),
+    func("nvim_del_user_command", 1, 1, |e, a| secure(e, a, super::usercmd::f_nvim_del_user_command)),
+    func("nvim_get_commands", 1, 1, |e, a| secure(e, a, super::usercmd::f_nvim_get_commands)),
     func("sign_define", 1, 2, crate::editor::sign::f_sign_define),
     func("sign_getdefined", 0, 1, crate::editor::sign::f_sign_getdefined),
     func("sign_getplaced", 0, 2, crate::editor::sign::f_sign_getplaced),
@@ -91,8 +98,8 @@ const FUNCS: &[Func] = &[
     func("argv", 0, 2, f_argv),
     func("filereadable", 1, 1, f_filereadable),
     func("isdirectory", 1, 1, |e, a| int(i64::from(std::path::Path::new(&e.tv_str(&a[0])).is_dir()))),
-    func("mkdir", 1, 3, f_mkdir),
-    func("writefile", 2, 3, f_writefile),
+    func("mkdir", 1, 3, |e, a| secure(e, a, f_mkdir)),
+    func("writefile", 2, 3, |e, a| secure(e, a, f_writefile)),
     func("foreach", 2, 2, |e, a| filter_map(e, a, FilterMap::Foreach)),
     func("floor", 1, 1, |e, a| float_op(e, a, f64::floor)),
     func("bufexists", 1, 1, f_bufexists),
@@ -109,7 +116,7 @@ const FUNCS: &[Func] = &[
     func("bufadd", 1, 1, super::bufinfo::f_bufadd),
     func("bufload", 1, 1, super::bufinfo::f_bufload),
     func("getbufvar", 2, 3, super::bufinfo::f_getbufvar),
-    func("setbufvar", 3, 3, super::bufinfo::f_setbufvar),
+    func("setbufvar", 3, 3, |e, a| secure(e, a, super::bufinfo::f_setbufvar)),
     func("getbufinfo", 0, 1, super::bufinfo::f_getbufinfo),
     func("getwininfo", 0, 1, super::bufinfo::f_getwininfo),
     func("setline", 2, 2, super::bufline::f_setline),
@@ -144,7 +151,7 @@ const FUNCS: &[Func] = &[
     func("matchstr", 2, 4, f_matchstr),
     func("matchstrpos", 2, 4, f_matchstrpos),
     func("reduce", 2, 3, f_reduce),
-    func("delete", 1, 2, f_delete),
+    func("delete", 1, 2, |e, a| secure(e, a, f_delete)),
     func("blob2list", 1, 1, f_blob2list),
     func("list2blob", 1, 1, f_list2blob),
     func("readblob", 1, 3, f_readblob),
@@ -162,7 +169,7 @@ const FUNCS: &[Func] = &[
     func("mapcheck", 1, 3, super::mapfuncs::f_mapcheck),
     func("hasmapto", 1, 3, super::mapfuncs::f_hasmapto),
     func("maplist", 0, 1, super::mapfuncs::f_maplist),
-    func("mapset", 1, 3, super::mapfuncs::f_mapset),
+    func("mapset", 1, 3, |e, a| secure(e, a, super::mapfuncs::f_mapset)),
     func("mapnew", 2, 2, |e, a| filter_map(e, a, FilterMap::Mapnew)),
     func("max", 1, 1, |e, a| max_min(e, &a[0], true)),
     func("min", 1, 1, |e, a| max_min(e, &a[0], false)),
@@ -347,6 +354,11 @@ impl Editor {
     pub(super) fn tv_equal(&mut self, a: &Value, b: &Value, ic: bool) -> bool {
         self.equal(a, b, ic, 0).unwrap_or(false)
     }
+}
+
+/// `check_secure` in front of a function that could do harm (`api_wrapper` for every `nvim_*` one): in the sandbox `E48`.
+fn secure(e: &mut Editor, a: &[Value], f: impl Fn(&mut Editor, &[Value]) -> Value) -> Value {
+    if e.check_secure() { int(0) } else { f(e, a) }
 }
 
 pub(in crate::editor) fn int(n: i64) -> Value {
@@ -981,7 +993,7 @@ fn f_remove(e: &mut Editor, a: &[Value]) -> Value {
             }
             let Some(key) = e.str_chk(&a[1]) else { return int(0) };
             let flags = d.borrow().map.get(key.as_str()).map(|i| i.flags);
-            if let Some(m) = flags.and_then(|f| var_check_fixed(f, "remove() argument").or_else(|| var_check_ro(f, "remove() argument"))) {
+            if let Some(m) = flags.and_then(|f| var_check_fixed(f, "remove() argument").or_else(|| var_check_ro(f, "remove() argument", e.scripts.sandbox > 0))) {
                 e.error(m);
                 return int(0);
             }
@@ -1103,7 +1115,7 @@ fn f_extend(e: &mut Editor, a: &[Value]) -> Value {
                     // An item that is replaced must be unlocked and writable.
                     let old = d1.borrow().map.get(&*k).map(|i| (i.lock, i.flags));
                     if let Some((lock, flags)) = old
-                        && let Some(m) = value_check_lock(lock, Some("extend() argument")).or_else(|| var_check_ro(flags, "extend() argument"))
+                        && let Some(m) = value_check_lock(lock, Some("extend() argument")).or_else(|| var_check_ro(flags, "extend() argument", e.scripts.sandbox > 0))
                     {
                         e.error(m);
                         break;
@@ -2898,7 +2910,7 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
                 if kind == FilterMap::Map {
                     let cur = d.borrow().map.get(&*k).map(|i| (i.lock, i.flags));
                     if let Some((lock, flags)) = cur
-                        && let Some(m) = value_check_lock(lock, Some(&what)).or_else(|| var_check_ro(flags, &what))
+                        && let Some(m) = value_check_lock(lock, Some(&what)).or_else(|| var_check_ro(flags, &what, e.scripts.sandbox > 0))
                     {
                         e.error(m);
                         break;
@@ -2920,7 +2932,7 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
                     }
                     FilterMap::Filter if rem => {
                         let flags = d.borrow().map.get(&*k).map_or(0, |i| i.flags);
-                        if let Some(m) = var_check_fixed(flags, &what).or_else(|| var_check_ro(flags, &what)) {
+                        if let Some(m) = var_check_fixed(flags, &what).or_else(|| var_check_ro(flags, &what, e.scripts.sandbox > 0)) {
                             e.error(m);
                             break;
                         }

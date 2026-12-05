@@ -1,0 +1,524 @@
+NVIM v0.12.7
+
+No user-defined commands found
+    Name              Args Address Complete    Definition
+b   Pp                0                        echo
+!"b|Rr                0                        echo
+    Aa                0                        echo 1
+    Bb                1                        echo <args>
+!   Cc                *                        echo <bang>
+|   Dd                ?                        echo <q-args>
+"   Ee                +                        echo <reg>
+    Ff                0    .                   echo <line1> <line2>
+    Gg                0    %                   echo <line1> <line2>
+    Hh                0    3                   echo <count>
+    Ii                0    0c ?                echo <count>
+    Jj                0    5c ?                echo <count>
+    Kk                1            file        echo <args>
+    Ll                *            custom      echo
+    Long              0                        echo 'a long definition that doe
+    Mm                0    .  win              echo <line1>
+    Nn                0    .  buf              echo
+    Oo                0    0c ?                echo
+    Qq                0                        echo
+    Ss                *    .  arg  dir         echo
+    Tt                0    %  tab              echo
+    Uu                0    .  load             echo
+    VeryLongCommandNameHere 0                  echo x
+    VeryLongCommandNameHereAndLonger 0         echo x
+    Vv                0    .  qf               echo
+    Ww                0    .                   echo
+    Name              Args Address Complete    Definition
+    Aa                0                        echo 1
+    Name              Args Address Complete    Definition
+    VeryLongCommandNameHere 0                  echo x
+    VeryLongCommandNameHereAndLonger 0         echo x
+    Vv                0    .  qf               echo
+    Name              Args Address Complete    Definition
+    Long              0                        echo 'a long definition that does not fit in the listing of all the commands'
+No user-defined commands found
+"---
+
+Error in {file}:
+line    2:
+E181: Invalid attribute: foo
+line    3:
+E176: Invalid number of arguments
+line    4:
+E176: Invalid number of arguments
+line    5:
+E176: Invalid number of arguments
+line    6:
+E177: Count cannot be specified twice
+line    7:
+E177: Count cannot be specified twice
+line    8:
+E178: Invalid default value for count
+line    9:
+E178: Invalid default value for count
+line   11:
+E178: Invalid default value for count
+line   12:
+E174: Command already exists: add ! to replace it: Xx echo <count>
+line   13:
+E174: Command already exists: add ! to replace it: Xx echo <count>
+line   14:
+E179: Argument required for -complete
+line   15:
+E180: Invalid complete value: foo Xx echo
+line   16:
+E468: Completion argument only allowed for custom completion
+line   17:
+E467: Custom completion requires a function argument
+line   18:
+E1208: -complete used without allowing arguments
+line   19:
+E179: Argument required for -addr
+line   20:
+E180: Invalid address type value: foo
+line   21:
+E180: Invalid address type value: win
+line   22:
+E175: No attribute specified
+line   23:
+E176: Invalid number of arguments
+line   24:
+E181: Invalid attribute: bang=1
+line   25:
+E178: Invalid default value for count
+    Name              Args Address Complete    Definition
+    Xx                0    .                   echo <count>
+line   27:
+E183: User defined commands must start with an uppercase letter
+line   28:
+E182: Invalid command name
+line   29:
+E841: Reserved name, cannot be used for user defined command
+line   30:
+E841: Reserved name, cannot be used for user defined command
+line   31:
+E841: Reserved name, cannot be used for user defined command
+line   33:
+E183: User defined commands must start with an uppercase letter
+line   34:
+E183: User defined commands must start with an uppercase letter
+"---
+
+Error in {file}:
+line    2:
+E174: Command already exists: add ! to replace it: Xx echo 2
+1
+3
+    Name              Args Address Complete    Definition
+    Xx                0                        echo 3
+line    8:
+E492: Not an editor command: Xx
+line    9:
+E184: No such user-defined command: Xx
+line   10:
+E1237: No such user-defined command in current buffer: Xx
+    Name              Args Address Complete    Definition
+b   Xb                0                        echo 'local'
+    Xb                0                        echo 'global'
+local
+global
+line   18:
+E492: Not an editor command: Xb
+line   19:
+E184: No such user-defined command: -buffer
+line   20:
+E184: No such user-defined command: Xb extra
+global
+No user-defined commands found
+line   29:
+E492: Not an editor command: Yy
+"---
+
+'a b' ['a', 'b']
+'a\ b c' ['a b', 'c']
+'a\\b "q" ''r''' ['a\b', '"q"', '''r''']
+'' []
+'x  y' ['x', 'y']
+'a\' ['a\']
+'ü ä' ['ü', 'ä']
+'a b c' ['a b c'] a b c
+'"x"' ['"x"'] "x"
+'a b' ['a b']
+'' []
+x y
+
+"---
+
+<args> < <x> a 
+Error in {file}:
+line    2:
+E121: Undefined variable: a
+    Name              Args Address Complete    Definition
+    Lt                *                        echo '<lt>args>' '<lt>' '<x>' '<Args>' "<Q-ARGS>" '<q->' '<>' '<<args>' '<args' 'args>'
+  
+! ! !
+line    8:
+E477: No ! allowed: Nb!
+line    9:
+E488: Trailing characters: x: Nb x
+line   10:
+E488: Trailing characters: | echo 'after': Nb | echo 'after'
+br
+after
+br
+a | b
+a " b
+a
+next
+a | b
+line   21:
+E471: Argument required: Np
+line   23:
+E163: There is only one file to edit
+"---
+
+3 3 -1
+4 4 1 4
+2 5 2 5
+1 10 2 10
+3 10 2 10
+1 1 1 1
+Error in {file}:
+line   10:
+E20: Mark not set: 'a,'bRg
+line   11:
+E493: Backwards range given: 5,2Rg
+line   12:
+E16: Invalid range: 11Rg
+1 10 -1
+3 3 1 3
+3 4 2 4
+3 3 0 6
+0 0 1 0
+2 2 1 2
+3 1 0 7
+3 4 1 4
+3 3 1 3
+3 4 1 4
+3 0 1 0
+20 20 1 20
+3 1 0 0
+3 0 1 0
+3 12 1 12
+3 3 0 0
+3 5 1 5
+2 4 2 4
+9 10 2 10
+line   38:
+E481: No range allowed: 3Nr
+4 x
+4 x
+0 x 4
+"---
+
+1 1 0
+1 1 2
+1 1 1
+Error in {file}:
+line    6:
+E16: Invalid range: 2Wn
+1 1 1
+1 1 0
+1 2 2
+2 2 1
+1 1 1
+1 1 0
+1 1 2
+1 1 1
+line   17:
+E16: Invalid range: 2Tb
+1 1 1
+1 1 0
+1 1 2
+1 1 1
+0 0 0
+0 0 2
+1 1 1
+0 0 0
+line   30:
+E42: No Errors: Qf
+1 1 1
+line   32:
+E16: Invalid range: 0Qf
+1 1 1
+line   34:
+E16: Invalid range: %Qf
+1 1 0
+5 5 1
+1 4 2
+line   39:
+E16: Invalid range: 'aOt
+1 1 0
+1 1 2
+"---
+
+   
+a a a a
+A A A A
+_ _ _ _
+1 1 1 1
+Error in {file}:
+line    7:
+E488: Trailing characters: =: Re =
+/ / / /
+% % % %
+line   10:
+E488: Trailing characters: b: Re ab
+a b
+a b
+ 
+ = x
+ 3
+a 3
+a 3
+"---
+
+
+vertical
+aboveleft belowright botright
+aboveleft
+belowright
+topleft
+horizontal
+browse confirm
+hide
+keepalt keepjumps keepmarks keeppatterns lockmarks
+noswapfile noautocmd
+silent
+silent!
+unsilent
+verbose
+0verbose
+3verbose
+tab
+0tab
+tab
+keepalt silent topleft vertical
+vertical
+
+"---
+
+pref
+pref
+Error in {file}:
+line    7:
+E464: Ambiguous use of user-defined command: Ab
+abc
+line    9:
+E464: Ambiguous use of user-defined command: A
+aa
+dg 3
+dg3
+line   15:
+E488: Trailing characters: 4: Dg4
+line   17:
+E488: Trailing characters: 3: Fo3
+line   19:
+E488: Trailing characters: 3: Fo3
+2 3 3 2 0 0 2 2 0 1
+3 2
+line   23:
+E464: Ambiguous use of user-defined command: Ab
+ab local
+2
+"---
+
+sf
+    Name              Args Address Complete    Definition
+    Sf                0                        call <SNR>1_F()
+script
+script
+in func
+script
+in func
+1
+"---
+
+Error in {file}:
+line    2:
+E121: Undefined variable: undefined_var
+next
+Vim(echoerr):boom
+end
+via ex
+1
+2
+line   19:
+E499: Empty file name for '%' or '#', only works with ":p:h": Kf %
+x
+"---
+
+    Name              Args Address Complete    Definition
+    Cm                *                        echo '<args>'
+    Name              Args Address Complete    Definition
+    Cn                *                        echo "<C-A><CR>x"
+^Ax
+    Name              Args Address Complete    Definition
+    Co                *                        echo '\<CR>' "\t"
+\ 	
+    Name              Args Address Complete    Definition
+    Cp                *                        echo 'lead'
+lead
+"---
+
+    Name              Args Address Complete    Definition
+b   Ab                0                        echo 2
+	Last set from {file} line 3
+    Aa                0                        echo 1
+	Last set from {file} line 2
+    Name              Args Address Complete    Definition
+    Aa                0                        echo 1
+	Last set from {file} line 2
+    Name              Args Address Complete    Definition
+    Aa                0                        echo 1
+"---
+
+aa 
+Vim(call):E5555: API call: Invalid command name (must start with uppercase): 'foo'
+Vim(call):E5555: API call: Invalid command name: 'F$'
+Vim(call):E5555: API call: Invalid key: 'x'
+Vim(call):E5555: API call: Invalid 'nargs': 2
+Vim(call):E5555: API call: Invalid 'nargs': '2'
+Vim(call):E5555: API call: Invalid 'nargs': '1'
+Vim(call):E5555: API call: Invalid 'nargs': '**'
+Vim(call):E5555: API call: Invalid 'nargs'
+Vim(call):E5555: API call: Invalid 'nargs'
+Vim(call):E5555: API call: Invalid 'nargs'
+Vim(call):E5555: API call: 'complete' used without 'nargs'
+Vim(call):E5555: API call: Cannot use both 'range' and 'count'
+Vim(call):E5555: API call: Cannot use both 'range' and 'count'
+Vim(call):E5555: API call: Invalid 'range'
+Vim(call):E5555: API call: Invalid 'range'
+Vim(call):E5555: API call: Invalid 'count'
+Vim(call):E5555: API call: Invalid 'addr': expected String, got Integer
+Vim(call):E180: Invalid address type value: foo
+Vim(call):E5555: API call: Invalid 'bang': expected boolean
+Vim(call):E5555: API call: Invalid 'complete': expected Function or String
+Vim(call):E180: Invalid complete value: foo
+Vim(call):E468: Completion argument only allowed for custom completion
+Vim(call):E5555: API call: Invalid 'command': expected Function or String
+Vim(call):E5555: API call: Invalid 'command': expected Function or String
+Vim(call):E5555: API call: Invalid 'preview': expected Function, got Integer
+Vim(call):E5555: API call: Wrong type for argument 1 when calling nvim_create_user_command, expecting String
+Vim(call):E5555: API call: Wrong type for argument 3 when calling nvim_create_user_command, expecting Dict(user_command) *
+Vim(call):E5555: API call: Invalid buffer id: 99
+Vim(call):E5555: API call: Wrong type for argument 1 when calling nvim_buf_create_user_command, expecting Buffer
+    Name              Args Address Complete    Definition
+b   Bc                0                        echo "b"
+    Aa                0                        echo "aa" <q-args>
+    Ct                0    4c win              echo <count>
+    Cv                ?    0c ?                echo <count>
+    Next              0                        echo "next"
+    Pc                +    %                   echo <line1> <line2>
+!"| Rg                *    3       customlist  echo <line1>
+Aa [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "aa" <q-args>'], ['keepscript', v:false], ['name', 'Aa'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
+Ct [['addr', 'windows'], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', '4'], ['definition', 'echo <count>'], ['keepscript', v:false], ['name', 'Ct'], ['nargs', '0'], ['range', '4'], ['register', v:false], ['script_id', 1]]
+Cv [['addr', 'other'], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', '0'], ['definition', 'echo <count>'], ['keepscript', v:false], ['name', 'Cv'], ['nargs', '?'], ['range', '0'], ['register', v:false], ['script_id', 1]]
+Next [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "next"'], ['keepscript', v:false], ['name', 'Next'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
+Pc [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo <line1> <line2>'], ['keepscript', v:false], ['name', 'Pc'], ['nargs', '+'], ['range', '%'], ['register', v:false], ['script_id', 1]]
+Rg [['addr', v:null], ['bang', v:true], ['bar', v:true], ['complete', 'customlist'], ['complete_arg', 'F'], ['count', v:null], ['definition', 'echo <line1>'], ['keepscript', v:true], ['name', 'Rg'], ['nargs', '*'], ['range', '3'], ['register', v:true], ['script_id', 1]]
+Bc [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "b"'], ['keepscript', v:false], ['name', 'Bc'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
+{}
+Vim(echo):E5555: API call: builtin=true not implemented
+Vim(echo):E5555: API call: Invalid key: 'x'
+Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_get_commands, expecting Dict(get_commands) *
+Vim(echo):E5555: API call: Invalid buffer id: 7
+Vim(call):E5555: API call: Invalid command (not found): Rg
+Vim(call):E5555: API call: Invalid command (not found): Bc
+Vim(call):E5555: API call: Invalid command (not found): Bc
+Vim(call):E5555: API call: Invalid buffer id: 42
+Vim(call):E174: Command already exists: add ! to replace it: Ct
+replaced
+Error in {file}:
+line   67:
+E163: There is only one file to edit
+    Name              Args Address Complete    Definition
+    Aa                0                        echo "aa" <q-args>
+    Ct                0                        echo "replaced"
+    Cv                ?    0c ?                echo <count>
+    Next              0                        echo "next"
+    Pc                +    %                   echo <line1> <line2>
+"---
+
+Error in {file}:
+line    3:
+E174: Command already exists: add ! to replace it: Aa
+E5555: API call: Failed to create user command
+next
+line    5:
+E180: Invalid complete value: foo
+E5555: API call: Invalid 'complete': 'foo'
+line    6:
+E180: Invalid address type value: foo
+E5555: API call: Invalid 'addr': 'foo'
+line    7:
+E468: Completion argument only allowed for custom completion
+E5555: API call: Invalid 'complete': 'file,x'
+1
+"---
+
+tab
+0tab
+tab
+Error in {file}:
+line    8:
+E16: Invalid range: 2tab Md
+tab
+tab
+line   13:
+E16: Invalid range: +tab Md
+line   15:
+E16: Invalid range: 'atab Md
+"---
+
+No user-defined commands found
+
+No mapping found
+
+No abbreviation found
+Error in {file}:
+line   12:
+E492: Not an editor command: Lb
+"---
+
+s -> substitute
+su -> substitute
+sno -> snomagic
+k -> k
+ka -> k
+kee -> keepmarks
+dl -> delete
+dell -> delete
+deletep -> delete
+delete -> delete
+py3 -> py3
+python3file -> 
+2mat -> match
+3match -> match
+%s -> substitute
+:::5,$d -> delete
+! -> !
+&& -> &
+< -> <
+@ -> @
+Fox -> Foxy
+Fo -> 
+Fol -> Fold
+Fo3 -> 
+X -> 
+def -> 
+N -> Next
+P -> 
+xyz -> 
+ -> 
+ e -> edit
+e! -> edit
+Foxy! -> Foxy
+sc -> substitute
+sil -> silent
+scr -> scriptnames

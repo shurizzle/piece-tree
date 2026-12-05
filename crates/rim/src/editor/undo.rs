@@ -626,9 +626,12 @@ impl Editor {
         if top >= bot || bot > lc + 1 {
             return false;
         }
-        // `undo_allowed`: nothing is changed in a buffer that is not 'modifiable'.
+        // `undo_allowed`: nothing is changed in a buffer that is not 'modifiable', nor in the sandbox.
         if !self.buf.opts.modifiable {
             self.error("E21: Cannot make changes, 'modifiable' is off");
+            return false;
+        }
+        if self.check_secure() {
             return false;
         }
         // `change_warning`: the first change of a 'readonly' buffer warns once.
@@ -1008,6 +1011,9 @@ impl Editor {
     pub(super) fn u_doit(&mut self, startcount: usize, undoes: bool, quiet: bool) {
  if !self.buf.opts.modifiable {
  self.error("E21: Cannot make changes, 'modifiable' is off");
+ return;
+ }
+ if self.check_secure() {
  return;
  }
         let ul = self.buf.opts.undolevels;

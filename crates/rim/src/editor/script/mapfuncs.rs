@@ -20,7 +20,7 @@ fn rhs_text(keys: &[MKey]) -> String {
 
 /// The left side as the string a mapping is made from: a char for each key, the private use char of `getchar.rs` for a key that is no char
 /// (it prints as `<80>kB`, as Neovim's `K_SPECIAL` bytes do).
-fn raw_text(keys: &[MKey]) -> String {
+pub(in crate::editor) fn raw_text(keys: &[MKey]) -> String {
     keys.iter().filter_map(|&k| if k.code >= 0 && k.mods == 0 { char::from_u32(k.code as u32) } else { crate::editor::getchar::mkey_char(k) }).collect()
 }
 
@@ -126,7 +126,7 @@ pub(super) fn f_hasmapto(e: &mut Editor, a: &[Value]) -> Value {
             mode |= bits;
         }
     }
-    let Ok((rhs, _)) = e.replace_termcodes(&what, Repl { from_part: false, special: false, no_simplify: false }) else { return int(0) };
+    let Ok((rhs, _)) = e.replace_termcodes(&what, Repl { do_lt: true, from_part: false, special: false, no_simplify: false }) else { return int(0) };
     let has = |t: &crate::editor::mapping::MapTable| t.iter_all().any(|mp| mp.mode & mode != 0 && mp.rhs.windows(rhs.len().max(1)).any(|w| w == rhs.as_slice()) || (rhs.is_empty() && mp.mode & mode != 0));
     let (local, global) = if abbr { (&e.buf.abbrs, &e.abbrs) } else { (&e.buf.maps, &e.maps) };
     int(i64::from(has(local) || has(global)))

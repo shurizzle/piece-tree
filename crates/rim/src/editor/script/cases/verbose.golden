@@ -1,9 +1,9 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 line 4: sourcing "a.vim"
 line 2: sourcing "b.vim"
 finished sourcing b.vim
-continuing in /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpj_lb40me/a.vim
+continuing in /tmp/tmpkmzyobuk/a.vim
 finished sourcing a.vim
 continuing in {file}
 line 5: could not source "nosuch.vim"
@@ -21,7 +21,7 @@ continuing in {file}
 line 3: sourcing "a.vim"
 line 2: sourcing "b.vim"
 finished sourcing b.vim
-continuing in /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgqtlsxdp/a.vim
+continuing in /tmp/tmp35g89p4y/a.vim
 finished sourcing a.vim
 continuing in {file}
 "---
@@ -258,17 +258,17 @@ line 6: set verbose=0
 
 "---
 
-Executing command: "'/opt/homebrew/bin/zsh' '-c' 'echo hi'"
+Executing command: "'/bin/sh' '-c' 'echo hi'"
 
 
 hi
 
-Executing command: "'/opt/homebrew/opt/coreutils/libexec/gnubin/echo' 'a b'"
+Executing command: "'/sbin/echo' 'a b'"
 
 
 a b
 
-Executing command: "'/opt/homebrew/bin/zsh' '-c' 'echo xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+Executing command: "'/bin/sh' '-c' 'echo xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
 
 
 ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']
@@ -277,24 +277,24 @@ hi
 finished sourcing {file}
 "---
 
-[global] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppmw_q07g
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppmw_q07g
+[global] /tmp/tmpifisl_qv
+/tmp/tmpifisl_qv
 chdir(.)
-[global] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppmw_q07g
+[global] /tmp/tmpifisl_qv
 finished sourcing {file}
 "---
 
    function F()
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 1
+	Last set from /tmp/tmph3cynd0m/a.vim line 1
 1    echo 1
    endfunction
    function G(a, b)
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 4
+	Last set from /tmp/tmph3cynd0m/a.vim line 4
    endfunction
 function F()
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 1
+	Last set from /tmp/tmph3cynd0m/a.vim line 1
 function G(a, b)
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp88m9b8ma/a.vim line 4
+	Last set from /tmp/tmph3cynd0m/a.vim line 4
    function F()
 1    echo 1
    endfunction
@@ -303,11 +303,11 @@ function G(a, b)
 "---
 
    function F() abort
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzx5rsyjm/a.vim line 1
+	Last set from /tmp/tmpz634ln_t/a.vim line 1
 1    echo 1
    endfunction
 function! F() abort
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzx5rsyjm/a.vim line 1
+	Last set from /tmp/tmpz634ln_t/a.vim line 1
   echo 1
 endfunction
 "---
@@ -319,9 +319,9 @@ Search         xxx ctermfg=0 ctermbg=11 guifg=NvimLightGrey1
 "---
 
 Foo            xxx ctermfg=1
-	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpu7livp3i/a.vim line 1
+	Last set from /tmp/tmpvab4fq3o/a.vim line 1
 Foo            xxx ctermfg=1
-['', 'Foo            xxx ctermfg=1', '	Last set from /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpu7livp3i/a.vim line 1', 'Foo            xxx ctermfg=1']
+['', 'Foo            xxx ctermfg=1', '	Last set from /tmp/tmpvab4fq3o/a.vim line 1', 'Foo            xxx ctermfg=1']
 "---
 
 line 4: sourcing "a.vim"

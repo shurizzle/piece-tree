@@ -565,7 +565,7 @@ pub(super) fn str_to_float(s: &str) -> f64 {
 
 // ---- locks and `di_flags` (`typval.c`, `vars.c`) ------------------------------------------------
 
-/// `DI_FLAGS_RO`: `E46` on a change. `DI_FLAGS_RO_SBX` only matters in the sandbox, which rim has not.
+/// `DI_FLAGS_RO`: `E46` on a change. `DI_FLAGS_RO_SBX`: `E794` on a change in the sandbox.
 pub(in crate::editor) const DI_RO: u8 = 1;
 pub(in crate::editor) const DI_RO_SBX: u8 = 2;
 /// `DI_FLAGS_FIX`: the variable cannot be deleted (`E795`).
@@ -587,8 +587,14 @@ pub(in crate::editor) fn value_check_lock(lock: Lock, name: Option<&str>) -> Opt
 }
 
 /// `var_check_ro`.
-pub(in crate::editor) fn var_check_ro(flags: u8, name: &str) -> Option<String> {
-    (flags & DI_RO != 0).then(|| format!("E46: Cannot change read-only variable \"{name}\""))
+pub(in crate::editor) fn var_check_ro(flags: u8, name: &str, sandbox: bool) -> Option<String> {
+    if flags & DI_RO != 0 {
+        Some(format!("E46: Cannot change read-only variable \"{name}\""))
+    } else if flags & DI_RO_SBX != 0 && sandbox {
+        Some(format!("E794: Cannot set variable in the sandbox: \"{name}\""))
+    } else {
+        None
+    }
 }
 
 /// `var_check_lock`.

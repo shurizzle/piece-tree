@@ -447,7 +447,7 @@ impl Editor {
                             // An existing variable, check that it can be changed.
                             if !read_only {
                                 let shown = &s[start..p];
-                                if let Some(m) = var_check_ro(item.flags, shown).or_else(|| var_check_lock(item.flags, shown)) {
+                                if let Some(m) = var_check_ro(item.flags, shown, self.scripts.sandbox > 0).or_else(|| var_check_lock(item.flags, shown)) {
                                     self.error(m);
                                     return (None, lv);
                                 }
@@ -644,7 +644,7 @@ impl Editor {
                             Value::Blob(b) => b.borrow().lock,
                             _ => Lock::Unlocked,
                         };
-                        let m = var_check_ro(it.flags, name)
+                        let m = var_check_ro(it.flags, name, self.scripts.sandbox > 0)
                             .or_else(|| value_check_lock(it.lock, Some(name)))
                             .or_else(|| if container == Lock::Unlocked { None } else { value_check_lock(container, Some(name)) });
                         if let Some(m) = m {
@@ -868,7 +868,7 @@ impl Editor {
                     self.error(format!("E475: Invalid argument: {t}"));
                 } else if "+-*/%".contains(opc) {
                     self.error(format!("E734: Wrong variable type for {opc}="));
-                } else if !unexpected(self, q) {
+                } else if !unexpected(self, q) && !self.check_secure() {
                     let name = &s[from..q];
                     if let Some(mut val) = self.str_chk(tv) {
                         if opc == '.'

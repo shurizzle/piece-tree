@@ -1381,7 +1381,7 @@ impl Options {
 
     /// `showoptions`: every option (`all`) or the ones that are not at their default, in the order of Neovim's table (by name),
     /// as `:set`, `:setlocal` and `:setglobal` list them. `:setlocal` and `:setglobal` skip the options that have no local value.
-    fn showoptions(&mut self, all: bool, ctx: SetCtx, global: Option<&Options>) -> String {
+    fn showoptions(&mut self, all: bool, ctx: &SetCtx, global: Option<&Options>) -> String {
         use unicode_width::UnicodeWidthStr;
         let title = match ctx.scope {
             Scope::Global => "--- Global option values ---",
@@ -1399,6 +1399,10 @@ impl Options {
         let default = Options::default();
         let mut items = Vec::new();
         for n in names {
+            // `message_filtered(opt->fullname)`
+            if ctx.filter.as_ref().is_some_and(|(re, force)| re.is_match(n) == *force) {
+                continue;
+            }
             if ctx.scope != Scope::Both && !has_local_value(n) || (!all && src.show(n) == default.show(n)) {
                 continue;
             }
@@ -1462,7 +1466,7 @@ impl Options {
 
     /// `do_one_set_option`: one argument of `:set`, `s` from its first character. The text it shows goes to `shown`. Returns
     /// where `do_set` goes on from (`*argp`) and the error message (the argument is added by the caller).
-    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>, scope: Scope) -> (usize, Result<(), Cow<'static, str>>) {
+    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>, scope: Scope, sandbox: bool) -> (usize, Result<(), Cow<'static, str>>) {
         const E_INVARG: &str = "E474: Invalid argument";
         const E_TRAILING: &str = "E488: Trailing characters";
         let at = |i: usize| s.as_bytes().get(i).copied().unwrap_or(0);
@@ -1503,6 +1507,10 @@ impl Options {
         // `validate_opt_idx`: only a flag has a prefix.
         if !is_flag && prefix != Prefix::None {
             return (argp, Err(E_INVARG.into()));
+        }
+        // `validate_opt_idx`: a secure option is not even shown in the sandbox.
+        if sandbox && is_secure(name) {
+            return (argp, Err("E48: Not allowed in sandbox".into()));
         }
         let one_of = |set: &str| nextchar != 0 && set.as_bytes().contains(&nextchar);
         if one_of("?=:!&<") {
@@ -1618,7 +1626,7 @@ impl Options {
         let args = args.trim_start_matches([' ', '\t']);
         let white = |c: u8| c == b' ' || c == b'\t';
         if args.is_empty() {
-            shown.push(self.showoptions(false, ctx, global));
+            shown.push(self.showoptions(false, &ctx, global));
         }
         let b = args.as_bytes();
         let skipwhite = |mut i: usize| {
@@ -1636,11 +1644,11 @@ impl Options {
                     arg += 1;
                     self.reset_all();
                 } else {
-                    shown.push(self.showoptions(true, ctx, global));
+                    shown.push(self.showoptions(true, &ctx, global));
                 }
             } else {
                 let startarg = arg;
-                let (argp, res) = self.set_one(&args[arg..], &mut shown, global, ctx.scope);
+                let (argp, res) = self.set_one(&args[arg..], &mut shown, global, ctx.scope, ctx.sandbox);
                 arg += argp;
                 // Advance: skip to a blank, taking care of backslashes, and skip the blanks; and one "=val" argument.
                 for _ in 0..2 {
@@ -1671,18 +1679,33 @@ pub(super) enum Scope {
 }
 
 /// What `do_set` needs besides the options: a modeline is being applied (`OPT_MODELINE`: `all` is no word then), the width
-/// of the screen (`Columns`, for the lists) and the scope.
-#[derive(Clone, Copy)]
+/// of the screen (`Columns`, for the lists), the scope and the pattern of `:filter` (`message_filtered`, for the lists).
+#[derive(Clone)]
 pub(super) struct SetCtx {
     pub modeline: bool,
     pub cols: usize,
     pub scope: Scope,
+    pub filter: Option<(regex::Regex, bool)>,
+    /// `sandbox != 0`: the secure options are refused.
+    pub sandbox: bool,
 }
 
 impl Default for SetCtx {
     fn default() -> Self {
-        Self { modeline: false, cols: 80, scope: Scope::Both }
+        Self { modeline: false, cols: 80, scope: Scope::Both, filter: None, sandbox: false }
     }
+}
+
+/// `kOptFlagSecure` (`secure = true` in `options.lua`): the option cannot be changed in the sandbox or from a modeline.
+pub(super) fn is_secure(name: &str) -> bool {
+    const SECURE: &[&str] = &[
+        "backupdir", "cdhome", "cdpath", "charconvert", "completefunc", "diffexpr", "directory", "equalprg", "errorfile", "exrc", "findfunc", "formatprg",
+        "fsync", "grepprg", "helpfile", "keywordprg", "langmap", "makeef", "makeprg", "mkspellmem", "modelineexpr", "omnifunc", "operatorfunc", "packpath",
+        "patchexpr", "pyxversion", "quickfixtextfunc", "runtimepath", "secure", "shada", "shadafile", "shell", "shellcmdflag", "shellpipe", "shellquote",
+        "shellredir", "shellxescape", "shellxquote", "spellfile", "spelloptions", "spellsuggest", "statuscolumn", "tagfunc", "thesaurusfunc", "titleold",
+        "undodir", "verbosefile", "viewdir",
+    ];
+    long(name).is_some_and(|n| SECURE.contains(&n))
 }
 
 /// Whether an option has a value of its own in a buffer or a window (`scope` of `options.lua` has `buf` or `win`).

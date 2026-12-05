@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 1 1 ['', ' c 1.5e3 float', '0x1F hex', 'Apple 2', 'Date 9', 'apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'x'] 2 11 1
 "---
@@ -760,69 +760,69 @@ E474: Invalid argument
 2 1 ['banana 10', '', 'cherry -3', '0x1F hex', 'Apple 2', 'apple 2', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
 "---
 
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
+2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
 "---
 
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
-"---
-
-1 line less
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'Date 9', 'x'] 2 11 1
+2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
 "---
 
 1 line less
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'Date 9', 'x'] 2 11 1
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
+1 line less
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
+2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
 "---
 
-1 1 ['', ' c 1.5e3 float', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
+1 1 ['', '0x1F hex', 'apple 2', 'Apple 2', 'b 0b101 bin', 'banana 10', 'c 1.5e3 float', 'cherry -3', 'cherry -3', 'Date 9', 'x'] 2 11 1
 "---
 
-Error in {file}:
-line   16:
-E654: Missing delimiter after search pattern: 
-3 2 ['banana 10', 'Apple 2', 'cherry -3', 'apple 2', '', '0x1F hex', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 11
-"---
-
-Error in {file}:
-line   16:
-E654: Missing delimiter after search pattern: 
-3 2 ['banana 10', 'Apple 2', 'cherry -3', 'apple 2', '', '0x1F hex', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 11
+2 1 ['banana 10', '', '0x1F hex', 'apple 2', 'Apple 2', 'cherry -3', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
 "---
 
 Error in {file}:
 line   16:
 E654: Missing delimiter after search pattern: 
-3 2 ['banana 10', 'Apple 2', 'cherry -3', 'apple 2', '', '0x1F hex', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 11
+3 2 ['banana 10', 'Apple 2', 'cherry -3', 'apple 2', '', '0x1F hex', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 11
 "---
 
-1 1 ['', 'x', 'cherry -3', 'cherry -3', '0x1F hex', 'b 0b101 bin', ' c 1.5e3 float', 'Apple 2', 'apple 2', 'Date 9', 'banana 10'] 2 11 1
+Error in {file}:
+line   16:
+E654: Missing delimiter after search pattern: 
+3 2 ['banana 10', 'Apple 2', 'cherry -3', 'apple 2', '', '0x1F hex', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 11
 "---
 
-1 1 ['', 'x', 'cherry -3', 'cherry -3', '0x1F hex', 'b 0b101 bin', ' c 1.5e3 float', 'Apple 2', 'apple 2', 'Date 9', 'banana 10'] 2 11 1
+Error in {file}:
+line   16:
+E654: Missing delimiter after search pattern: 
+3 2 ['banana 10', 'Apple 2', 'cherry -3', 'apple 2', '', '0x1F hex', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 11
 "---
 
-2 1 ['banana 10', '', 'cherry -3', '0x1F hex', 'Apple 2', 'apple 2', 'b 0b101 bin', ' c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
+1 1 ['', 'x', 'cherry -3', 'cherry -3', '0x1F hex', 'b 0b101 bin', 'c 1.5e3 float', 'Apple 2', 'apple 2', 'Date 9', 'banana 10'] 2 11 1
+"---
+
+1 1 ['', 'x', 'cherry -3', 'cherry -3', '0x1F hex', 'b 0b101 bin', 'c 1.5e3 float', 'Apple 2', 'apple 2', 'Date 9', 'banana 10'] 2 11 1
+"---
+
+2 1 ['banana 10', '', 'cherry -3', '0x1F hex', 'Apple 2', 'apple 2', 'b 0b101 bin', 'c 1.5e3 float', 'Date 9', 'cherry -3', 'x'] 2 11 2
 "---
 
 1 1 ['Apple 2', 'cherry -3', '', '0x1F hex', 'b 0b101 bin', 'cherry -3', 'x', 'banana 10', 'apple 2', ' c 1.5e3 float', 'Date 9'] 2 11 1

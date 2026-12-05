@@ -3611,7 +3611,10 @@ fn buffers_without_a_file() {
     feed(&mut e, ":enew\n");
     assert_eq!((e.buf.id, e.buf.name().as_str(), text(&e).as_str()), (2, "[No Name]", ""));
     feed(&mut e, ":ls\n");
-    assert_eq!(e.msg(), format!("  1 #h   \"{}\" line 1\n  2 %a   \"[No Name]\"                    line 1", b.display()));
+    // `:ls` pads a line to column 40 with at least one space: the padding follows the length of the temporary path.
+    let first = format!("  1 #h   \"{}\"", b.display());
+    let pad = " ".repeat(40usize.saturating_sub(first.len()).max(1));
+    assert_eq!(e.msg(), format!("{first}{pad}line 1\n  2 %a   \"[No Name]\"                    line 1"));
     // `:new` and `:vnew` split first.
     feed(&mut e, ":new\n");
     assert_eq!((e.window_ids().len(), e.buf.id), (2, 3));
@@ -3885,10 +3888,10 @@ fn windows_resize_with_keys_and_commands() {
     assert_eq!(sizes(&mut e, 30), [(30, 10), (30, 10)]);
     feed(&mut e, "7\x17_");
     assert_eq!(sizes(&mut e, 30), [(30, 8), (30, 12)]);
-    // `atol`: no digits is 0, the fewest rows there can be.
+    // `atol`: no digits is 0, the fewest rows there can be ('winminheight' and the status row).
     feed(&mut e, ":res x\n");
     assert_eq!(e.msg(), "");
-    assert_eq!(sizes(&mut e, 30), [(30, 0), (30, 0)]);
+    assert_eq!(sizes(&mut e, 30), [(30, 2), (30, 18)]);
     // A split or a close evens the sizes out again.
     feed(&mut e, ":sp\n");
     assert_eq!(sizes(&mut e, 30).iter().map(|s| s.1).collect::<Vec<_>>(), [7, 7, 6]);
@@ -4474,8 +4477,13 @@ fn buffer_by_name() {
     assert_eq!(e.buf.id, 2);
     feed(&mut e, ":b alp\n");
     assert_eq!(e.msg(), "E93: More than one match for alp");
+    // 'fileignorecase' is on only where file names ignore case.
     feed(&mut e, ":b ALPHA\n");
-    assert_eq!(e.buf.id, 1);
+    if cfg!(any(target_os = "macos", windows)) {
+        assert_eq!(e.buf.id, 1);
+    } else {
+        assert_eq!((e.buf.id, e.msg()), (2, "E94: No matching buffer for ALPHA"));
+    }
     feed(&mut e, &format!(":b {}\n", b.display()));
     assert_eq!(e.buf.id, 2);
     feed(&mut e, ":b nothing\n");
@@ -8824,4 +8832,44 @@ fn a_gutter_scrolled_alone_leaves_the_screen_the_frame_says() {
             }
         }
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn user_commands_complete_names_attributes_and_arguments() {
+    let mut e = ed("a");
+    e.command("command -nargs=* -complete=option Opt echo <q-args>");
+    e.command("command -nargs=* -complete=command Run <args>");
+    e.command("command -nargs=* -complete=event Ev echo");
+    e.command("command -buffer Loc echo");
+    e.command("function CustomC(lead, line, pos)\nreturn \"alpha\\nbeta\\nalso\"\nendfunction");
+    e.command("function CustomL(lead, line, pos)\nreturn ['x' .. a:pos, a:lead, a:line]\nendfunction");
+    e.command("command -nargs=* -complete=custom,CustomC Cu echo");
+    e.command("command -nargs=* -complete=customlist,CustomL Cl echo");
+    let cand = |e: &Editor, l: &str| e.candidates(l).map(|c| (c.start, c.items));
+    // The names of the commands of the buffer come first, then the global ones.
+    assert_eq!(cand(&e, "L"), Some((0, vec!["Loc".into()])));
+    assert_eq!(cand(&e, "C"), Some((0, vec!["Cl".into(), "Cu".into()])));
+    assert_eq!(cand(&e, "delcommand O"), Some((11, vec!["Opt".into()])));
+    // `:command`: the attributes, their values, the name, then a command line.
+    assert_eq!(cand(&e, "command -ba"), Some((9, vec!["bang".into(), "bar".into()])));
+    assert_eq!(cand(&e, "command -k"), Some((9, vec!["keepscript".into()])));
+    assert_eq!(cand(&e, "command -complete=cu"), Some((18, vec!["custom".into(), "customlist".into()])));
+    assert_eq!(cand(&e, "command -nargs="), Some((15, vec!["*".into(), "+".into(), "0".into(), "1".into(), "?".into()])));
+    assert_eq!(cand(&e, "command -addr=l"), Some((14, vec!["lines".into(), "loaded_buffers".into()])));
+    assert_eq!(cand(&e, "command -range=%"), None);
+    assert_eq!(cand(&e, "command -bang O"), Some((14, vec!["Opt".into()])));
+    assert_eq!(cand(&e, "command -bang Foo undol"), Some((18, vec!["undolist".into()])));
+    // A user command's argument, by its `-complete`.
+    assert_eq!(cand(&e, "Opt shiftw").map(|c| c.1), Some(vec!["shiftwidth".into()]));
+    assert_eq!(cand(&e, "Run undol"), Some((4, vec!["undolist".into()])));
+    assert_eq!(cand(&e, "Ev x"), None);
+    assert_eq!(cand(&e, "Nope x"), None);
+    assert_eq!(e.ucmd_custom_candidates("Cu al").map(|c| (c.start, c.items)), Some((3, vec!["alpha".into(), "also".into()])));
+    assert_eq!(e.ucmd_custom_candidates("Cl q").map(|c| (c.start, c.items)), Some((3, vec!["x4".into(), "q".into(), "Cl q".into()])));
+    assert_eq!(e.ucmd_custom_candidates("Opt q").map(|c| c.items), None);
+    assert_eq!(e.ucmd_custom_candidates("set q").map(|c| c.items), None);
+    // Tab puts the only match of a custom completion on the line.
+    feed(&mut e, ":Cu b\t");
+    assert_eq!(e.line_buf().as_str(), "Cu beta");
 }

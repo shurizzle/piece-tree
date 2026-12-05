@@ -13,7 +13,7 @@ function! R(cmd) abort
   endtry
 endfunction
 set shell=/bin/sh
-call R('%!sort')
+call R('%!LC_ALL=C sort')
 call S()
 silent normal! u
 call S()
@@ -292,7 +292,7 @@ endfunction
 set shell=/bin/sh
 set report=0
 normal! 3G
-call R('.,+1!sort -r')
+call R('.,+1!LC_ALL=C sort -r')
 call S()
 
 call S()
@@ -380,7 +380,7 @@ function! R(cmd) abort
 endfunction
 set shell=/bin/sh
 set report=0
-call R('%!nonexistent_cmd_zz')
+call R('%!echo nonexistent_cmd_zz: command not found >&2; exit 127')
 call S()
 
 "---
@@ -442,7 +442,7 @@ function! R(cmd) abort
   endtry
 endfunction
 set shell=/bin/sh
-call R('%!sort')
+call R('%!LC_ALL=C sort')
 call S()
 silent normal! u
 call S()

@@ -48,6 +48,10 @@ pub(super) const CMDARG: u32 = 1 << 15;
 pub(super) const ARGOPT: u32 = 1 << 16;
 /// The range covers a closed fold completely (`EX_WHOLEFOLD`).
 pub(super) const WHOLEFOLD: u32 = 1 << 17;
+/// Without a range the whole file (`EX_DFLALL`): `-range=%` of a user command.
+pub(super) const DFLALL: u32 = 1 << 18;
+/// A user command runs in the script that calls it (`EX_KEEPSCRIPT`: `-keepscript`).
+pub(super) const KEEPSCRIPT: u32 = 1 << 19;
 
 /// A command of rim: its shortest abbreviation, its name, and its flags.
 pub(super) struct CmdDef {
@@ -364,6 +368,9 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("stats", "stats", TRLBAR),
 
     c("compact", "compact", TRLBAR),
+    c("com", "command", EXTRA | BANG | NOTRLCOM | CTRLV),
+    c("comc", "comclear", TRLBAR),
+    c("delc", "delcommand", BANG | NEEDARG | EXTRA | NOSPC | TRLBAR),
 
     c("let", "let", EXTRA | NOTRLCOM),
 
@@ -432,6 +439,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("con", "continue", TRLBAR),
 
     c("fini", "finish", TRLBAR),
+    c("filt", "filter", BANG | NEEDARG | EXTRA | NOTRLCOM),
 
     // `:s`, `:&`, `:&&`, `:~` have no flag of the kind that matters: `do_sub` finds its own end.
     c("s", "substitute", RANGE | EXTRA | WHOLEFOLD),
@@ -489,6 +497,18 @@ pub(super) fn cmd_exists(name: &str) -> i64 {
         }
         None => 0,
     }
+}
+
+/// `EX_SBOXOK`: the command is allowed in the sandbox (the commands of `ex_cmds.lua` with the flag).
+pub(super) fn sboxok(long: &str) -> bool {
+    const SBOXOK: &[&str] = &[
+        "ascii", "break", "call", "catch", "continue", "const", "debug", "defer", "display", "echo", "echoerr", "echohl", "echomsg", "echon", "else",
+        "elseif", "endif", "endfor", "endtry", "endwhile", "eval", "execute", "finally", "finish", "fold", "foldclose", "foldopen", "for", "function",
+        "global", "goto", "highlight", "if", "k", "let", "lockvar", "mark", "mzscheme", "nohlsearch", "normal", "oldfiles", "ownsyntax", "print",
+        "packadd", "packloadall", "perl", "registers", "return", "runtime", "set", "setglobal", "setlocal", "silent", "source", "throw", "try",
+        "unlet", "unlockvar", "unsilent", "verbose", "while",
+    ];
+    SBOXOK.contains(&long)
 }
 
 /// `EX_DFLALL`: the default range is the whole file.
@@ -614,6 +634,29 @@ pub(super) struct Mods {
     pub hide: bool,
     /// `cmod_split`: `WSP_TOP` (`:topleft`), `WSP_BOT` (`:botright`), `WSP_ABOVE` (`:aboveleft`, `:leftabove`), `WSP_BELOW` (`:belowright`, `:rightbelow`).
     pub split: u8,
+    /// `cmod_split` as Neovim keeps it, every modifier ORed in (`split` takes the last of two that conflict), for `<mods>`.
+    pub split_all: u8,
+    /// `:horizontal` (`WSP_HOR`).
+    pub horizontal: bool,
+    /// `cmod_tab`: the number of `:{N}tab` plus one; `:tab` alone is the current tab page plus one. Set by `do_one_cmd`
+    /// from `tab_at`, the text in front of the last `tab`, which `get_address` reads.
+    pub tab: Option<i64>,
+    pub tab_at: Option<(usize, usize)>,
+    /// The modifiers rim parses and does nothing with, which a user command still gets in `<mods>` (`CMOD_*` of `uc_mods`).
+    pub browse: bool,
+    pub confirm: bool,
+    pub keepalt: bool,
+    pub keepjumps: bool,
+    pub keepmarks: bool,
+    pub keeppatterns: bool,
+    pub lockmarks: bool,
+    pub noswapfile: bool,
+    pub noautocmd: bool,
+    pub sandbox: bool,
+    /// `:filter[!] {pat}`: `cmod_filter_regmatch` and `cmod_filter_force`.
+    pub filter: Option<(regex::Regex, bool)>,
+    /// `:filter` with a pattern `regex` refuses: the pattern, for the error of `vim_regcomp`.
+    pub filter_err: Option<String>,
 }
 
 pub(in crate::editor) const WSP_TOP: u8 = 1;
@@ -648,15 +691,36 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
         let start = pos;
         // Where the text goes on after a modifier (none: the next word is not one).
         let next: Option<usize> = match text[p..].bytes().next() {
-            Some(b'a') => check(start, "aboveleft", 3).inspect(|_| mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE),
+            Some(b'a') => check(start, "aboveleft", 3).inspect(|_| { mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE; mods.split_all |= WSP_ABOVE; }),
             Some(b'b') => check(start, "belowright", 3)
-                .inspect(|_| mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW)
-                .or_else(|| check(start, "browse", 3))
-                .or_else(|| check(start, "botright", 2).inspect(|_| mods.split = (mods.split & !WSP_TOP) | WSP_BOT)),
-            Some(b'c') => check(start, "confirm", 4),
-            Some(b'k') => check(start, "keepmarks", 3).or_else(|| check(start, "keepalt", 5)).or_else(|| check(start, "keeppatterns", 5)).or_else(|| check(start, "keepjumps", 5)),
-            // `:filter {pat} cmd` is not supported: it is then no modifier, as when it has no pattern.
-            Some(b'h') => check(start, "horizontal", 3).or_else(|| {
+                .inspect(|_| { mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW; mods.split_all |= WSP_BELOW; })
+                .or_else(|| check(start, "browse", 3).inspect(|_| mods.browse = true))
+                .or_else(|| check(start, "botright", 2).inspect(|_| { mods.split = (mods.split & !WSP_TOP) | WSP_BOT; mods.split_all |= WSP_BOT; })),
+            Some(b'c') => check(start, "confirm", 4).inspect(|_| mods.confirm = true),
+            Some(b'k') => check(start, "keepmarks", 3)
+                .inspect(|_| mods.keepmarks = true)
+                .or_else(|| check(start, "keepalt", 5).inspect(|_| mods.keepalt = true))
+                .or_else(|| check(start, "keeppatterns", 5).inspect(|_| mods.keeppatterns = true))
+                .or_else(|| check(start, "keepjumps", 5).inspect(|_| mods.keepjumps = true)),
+            Some(b'f') => match check(p, "filter", 4) {
+                Some(n) => match filter_pat(text, n) {
+                    Ok((q, pat, force, cut)) => match regex::Regex::new(&pat) {
+                        Ok(re) => {
+                            mods.filter = Some((re, force));
+                            Some(q)
+                        }
+                        Err(_) => {
+                            mods.filter_err = Some(pat);
+                            return Ok((&text[pos..cut], mods));
+                        }
+                    },
+                    // A pattern that was read is cut off where it ends: the command is the text up to there.
+                    Err(Some(cut)) => return Ok((&text[pos..cut], mods)),
+                    Err(None) => None,
+                },
+                None => None,
+            },
+            Some(b'h') => check(start, "horizontal", 3).inspect(|_| mods.horizontal = true).or_else(|| {
                 if p == start {
                     let n = check(p, "hide", 3).filter(|&n| !ends_excmd(text.as_bytes().get(n).copied()))?;
                     mods.hide = true;
@@ -665,10 +729,10 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
                     None
                 }
             }),
-            Some(b'l') => check(start, "lockmarks", 3).or_else(|| check(start, "leftabove", 5).inspect(|_| mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE)),
-            Some(b'n') => check(start, "noautocmd", 3).or_else(|| check(start, "noswapfile", 3)),
-            Some(b'r') => check(start, "rightbelow", 6).inspect(|_| mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW),
-            Some(b's') => check(start, "sandbox", 3).or_else(|| {
+            Some(b'l') => check(start, "lockmarks", 3).inspect(|_| mods.lockmarks = true).or_else(|| check(start, "leftabove", 5).inspect(|_| { mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE; mods.split_all |= WSP_ABOVE; })),
+            Some(b'n') => check(start, "noautocmd", 3).inspect(|_| mods.noautocmd = true).or_else(|| check(start, "noswapfile", 3).inspect(|_| mods.noswapfile = true)),
+            Some(b'r') => check(start, "rightbelow", 6).inspect(|_| { mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW; mods.split_all |= WSP_BELOW; }),
+            Some(b's') => check(start, "sandbox", 3).inspect(|_| mods.sandbox = true).or_else(|| {
                 let n = check(start, "silent", 3)?;
                 mods.silent = true;
                 // `silent!`: the `!` follows the word without a blank.
@@ -680,9 +744,10 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
             }),
             // `:tab` takes an optional count; rim has no tab pages, so it is only skipped.
             Some(b't') => check(p, "tab", 3).map(|n| {
+                mods.tab_at = Some((start, p));
                 let m = n + (text[n..].len() - text[n..].trim_start_matches(|c: char| c.is_ascii_digit()).len());
                 m + (text[m..].len() - skipwhite(&text[m..]).len())
-            }).or_else(|| check(start, "topleft", 2).inspect(|_| mods.split = (mods.split & !WSP_BOT) | WSP_TOP)),
+            }).or_else(|| check(start, "topleft", 2).inspect(|_| { mods.split = (mods.split & !WSP_BOT) | WSP_TOP; mods.split_all |= WSP_TOP; })),
             Some(b'u') => check(start, "unsilent", 3).inspect(|_| mods.unsilent = true),
             // The level of `:verbose` is `cmod_verbose`; rim has no 'verbose' messages.
             Some(b'v') => check(start, "vertical", 4).inspect(|_| mods.vertical = true).or_else(|| {
@@ -699,6 +764,41 @@ pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> 
             None => return Ok((&text[pos..], mods)),
         }
     }
+}
+
+/// The pattern of `:filter[!] {pat} cmd` from `n` (after `filter` and its blanks): where the command starts, the
+/// pattern, the `!` and where the pattern ends. `Err`: no modifier, with the end of the text when `skip_vimgrep_pat` has put a NUL in it.
+fn filter_pat(text: &str, n: usize) -> Result<(usize, String, bool, usize), Option<usize>> {
+    let b = text.as_bytes();
+    let mut p = n;
+    if ends_excmd(b.get(p).copied()) {
+        return Err(None);
+    }
+    let force = b[p] == b'!';
+    if force {
+        p += 1;
+        p += text[p..].len() - skipwhite(&text[p..]).len();
+        if ends_excmd(b.get(p).copied()) {
+            return Err(None);
+        }
+    }
+    // `skip_vimgrep_pat`: a word up to a blank (`vim_isIDc` with the default 'isident'), or a delimited pattern
+    // and the flags `g`, `j`, `f`.
+    let (pat, cut, q) = if b[p].is_ascii_alphanumeric() || b[p] == b'_' || b[p] >= 192 {
+        let e = p + text[p..].find([' ', '\t']).unwrap_or(text.len() - p);
+        (&text[p..e], e, (e + 1).min(text.len()))
+    } else {
+        let e = skip_regexp(text, p + 1, b[p]);
+        if b.get(e) != Some(&b[p]) {
+            return Err(None);
+        }
+        let q = e + 1 + text[e + 1..].bytes().take_while(|c| matches!(c, b'g' | b'j' | b'f')).count();
+        (&text[p + 1..e], e, q)
+    };
+    if q >= text.len() {
+        return Err((cut < text.len()).then_some(cut));
+    }
+    Ok((q, pat.to_string(), force, cut))
 }
 
 /// `skip_range`: the text after the range at the start of `cmd`.

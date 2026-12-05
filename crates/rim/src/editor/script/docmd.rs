@@ -264,6 +264,10 @@ pub(in crate::editor) struct State {
     pub emsg_silent: u32,
     /// `cmdmod.cmod_flags & CMOD_HIDE` of the command being run.
     pub cmod_hide: bool,
+    /// `cmdmod.cmod_filter_regmatch` and `cmod_filter_force` of the command being run (`message_filtered`).
+    pub cmod_filter: Option<(regex::Regex, bool)>,
+    /// `sandbox`: `:sandbox`, or a function defined in it, is running: what could do harm is refused (`E48`).
+    pub sandbox: u32,
     /// `cmdmod.cmod_split` of the command being run (`cmdline::WSP_*`).
     pub cmod_split: u8,
     /// `emsg_noredir`: an error under `:silent!` is not written to a redirection either (`execute()`).
@@ -411,6 +415,20 @@ fn has_loop_cmd(line: &str) -> bool {
 }
 
 impl Editor {
+    /// `check_secure`: in the sandbox `E48` is given and the caller does nothing.
+    pub(in crate::editor) fn check_secure(&mut self) -> bool {
+        if self.scripts.sandbox > 0 {
+            self.error("E48: Not allowed in sandbox");
+            return true;
+        }
+        false
+    }
+
+    /// `message_filtered`: `:filter` was used and `msg` does not match its pattern (`:filter!`: does match).
+    pub(in crate::editor) fn message_filtered(&self, msg: &str) -> bool {
+        self.scripts.cmod_filter.as_ref().is_some_and(|(re, force)| re.is_match(msg) == *force)
+    }
+
     /// Runs the command line(s) `line`, which may hold `|`, comments and blocks. Returns false to quit.
     pub(in crate::editor) fn command(&mut self, line: &str) -> bool {
         let go = self.do_cmdline(Some(line.to_string()), false, false, false);
@@ -766,17 +784,40 @@ impl Editor {
         let mut saved_msg_silent: Option<u32> = None;
         let mut did_esilent = 0;
         let mut saved_hide = self.scripts.cmod_hide;
+        let mut saved_filter = None;
+        let mut did_sandbox = false;
         let mut saved_verbose: Option<i64> = None;
         let saved_split = self.scripts.cmod_split;
         'doend: {
             // 1. Blanks and `:`, the command modifiers.
-            let (s, mods) = match cmdline::parse_modifiers(cmdline) {
+            let (s, mut mods) = match cmdline::parse_modifiers(cmdline) {
                 Ok(r) => r,
                 Err(n) => {
                     next = n.map(str::to_string);
                     break 'doend;
                 }
             };
+            // `skip_vimgrep_pat` of `:filter` put a NUL after its pattern: the line ends there.
+            let s_end = s.as_ptr() as usize - cmdline.as_ptr() as usize + s.len();
+            if s_end < cmdline.len() {
+                err_cmdline.truncate(s_end);
+            }
+            // `:{N}tab`: the address in front of `tab` counts tab pages (rim has one); none is the current one.
+            if let Some((a, b)) = mods.tab_at {
+                let cur = self.win.line as i64 + 1;
+                match self.get_address(&cmdline[a..b], AddrType::Tabs, false, cur) {
+                    Ok((None, _)) => mods.tab = Some(2),
+                    Ok((Some(n), _)) if (0..=1).contains(&n) => mods.tab = Some(n + 1),
+                    Ok(_) => {
+                        errormsg = Some("E16: Invalid range".into());
+                        break 'doend;
+                    }
+                    Err(e) => {
+                        errormsg = (!e.is_empty()).then_some(e);
+                        break 'doend;
+                    }
+                }
+            }
             // `apply_cmdmod`; each command starts with the modifiers it has itself (`CLEAR_POINTER(cmod)`).
             // `apply_cmdmod`: 'verbose' for this command only.
             if let Some(v) = mods.verbose {
@@ -785,6 +826,15 @@ impl Editor {
                 self.global_opts.verbose = v - 1;
             }
             saved_hide = std::mem::replace(&mut self.scripts.cmod_hide, mods.hide);
+            saved_filter = Some(std::mem::replace(&mut self.scripts.cmod_filter, mods.filter.take()));
+            if mods.sandbox {
+                self.scripts.sandbox += 1;
+                did_sandbox = true;
+            }
+            // `vim_regcomp` gives its error, the command is then `:filter` itself.
+            if let Some(pat) = mods.filter_err.take() {
+                self.error(format!("E383: Invalid search string: {pat}"));
+            }
             self.scripts.cmod_split = mods.split;
             if mods.silent || mods.unsilent {
                 saved_msg_silent = Some(self.scripts.msg_silent);
@@ -811,12 +861,23 @@ impl Editor {
             };
             let peek = cmdline::skip_range(s);
             let found = cmdline::lookup(&peek[..name_of(peek)]);
-            let mut addr_t = found.as_ref().map_or(AddrType::Lines, |d| cmdline::addr_type(d.long));
+            // `find_ex_command`: a name no command has that starts with an uppercase letter is looked up among the user
+            // commands, which may have digits in their names.
+            let ufound = if found.is_none() && peek.starts_with(|c: char| c.is_ascii_uppercase()) {
+                self.find_ucmd(&peek[..peek.bytes().take_while(u8::is_ascii_alphanumeric).count()])
+            } else {
+                super::usercmd::Found::None
+            };
+            let mut addr_t = match (&found, &ufound) {
+                (Some(d), _) => cmdline::addr_type(d.long),
+                (None, super::usercmd::Found::Cmd(uc, _)) => uc.addr,
+                _ => AddrType::Lines,
+            };
             // `:wincmd` counts what its argument says.
             if found.as_ref().is_some_and(|d| d.long == "wincmd") {
                 addr_t = cmdline::wincmd_addr_type(peek[name_of(peek)..].trim_start_matches([' ', '\t']));
             }
-            let range = match self.parse_cmd_address(s, addr_t, skip) {
+            let range = match self.parse_cmd_address(s, addr_t, skip, matches!(ufound, super::usercmd::Found::Cmd(..))) {
                 Ok(r) => r,
                 Err(e) => {
                     errormsg = (!e.is_empty()).then_some(e);
@@ -854,24 +915,38 @@ impl Editor {
                 break 'doend;
             }
             // `find_ex_command`: a name is letters, or one of `@!=><&~#`.
-            let n_full = name_of(after_range);
+            // A user command takes the part of the name it matched: digits after a full name are its count.
+            let ambiguous = matches!(ufound, super::usercmd::Found::Ambiguous);
+            let (user, n_full) = match ufound {
+                super::usercmd::Found::Cmd(uc, len) => (Some(uc), len),
+                _ => (None, name_of(after_range)),
+            };
             // `:dl`, `:delp`: `:delete` with a flag, which is no part of the name.
-            let dflag = cmdline::delete_flag(&after_range[..n_full]);
+            let dflag = if user.is_some() { None } else { cmdline::delete_flag(&after_range[..n_full]) };
             let n = n_full - usize::from(dflag.is_some());
             let (name, argtxt) = (&after_range[..n], &after_range[n_full..]);
             let argpos = s.len() - argtxt.len();
-            let Some(def) = cmdline::lookup(name) else {
+            let def = cmdline::lookup(name);
+            if def.is_none() && user.is_none() {
                 // The modifiers are commands too (`ex_wrongmodifier`) and none takes a range: `3silent echo 1` is E481.
-                if !skip && range.addr_count > 0 && cmdline::is_modifier(name) {
+                if !skip && ambiguous {
+                    errormsg = Some("E464: Ambiguous use of user-defined command".into());
+                } else if !skip && range.addr_count > 0 && cmdline::is_modifier(name) {
                     errormsg = Some("E481: No range allowed".into());
                 } else if !skip {
                     // Sourcing, the command line is added where every error of this kind gets it.
                     errormsg = Some(if verbose { "E492: Not an editor command".into() } else { format!("E492: Not an editor command: {cmdline}") });
                 }
                 break 'doend;
-            };
-            let long = def.long;
-            cmd_name = Some(long);
+            }
+            // A user command has no name in the table: `""` matches none of the commands below.
+            let long = def.map_or("", |d| d.long);
+            cmd_name = def.map(|d| d.long);
+            // A user command is never allowed in the sandbox.
+            if !skip && self.scripts.sandbox > 0 && !cmdline::sboxok(long) {
+                errormsg = Some("E48: Not allowed in sandbox".into());
+                break 'doend;
+            }
             // `text_locked`: a command that changes the text or the windows is refused (`E565`), one that starts `:normal` too (`E523`).
             if self.scripts.textlock > 0 && !skip {
                 const NAMED: &[&str] = &[
@@ -891,7 +966,7 @@ impl Editor {
                     break 'doend;
                 }
             }
-            let argt = def.argt;
+            let argt = def.map_or_else(|| user.as_ref().map_or(0, |u| u.argt), |d| d.argt);
             // 3. `!`, and what the command allows.
             let forceit = argtxt.starts_with('!') && !matches!(long, "substitute" | "&" | "&&" | "~");
             if !skip && argt & RANGE == 0 && range.addr_count > 0 {
@@ -1015,7 +1090,9 @@ impl Editor {
             next = nextcmd;
             let bare = skipwhite(&arg);
             // 5. The register, count and flags, then the arguments that are not allowed or missing.
-            let rest = match cmdline::parse_prefix(argt, bare, long == "put") {
+            // A user command reads its register (`valid_yank_reg(.., false)`) but never takes `=` as one.
+            let pargt = if user.is_some() && bare.starts_with('=') { argt & !cmdline::REGSTR } else { argt };
+            let rest = match cmdline::parse_prefix(pargt, bare, long == "put" || user.is_some()) {
                 Ok((mut p, r)) => {
                     p.flags |= dflag.unwrap_or(0);
                     self.scripts.ea = p;
@@ -1030,7 +1107,7 @@ impl Editor {
                 errormsg = Some(format!("E488: Trailing characters: {rest}"));
                 break 'doend;
             }
-            if argt & NEEDARG != 0 && bare.is_empty() {
+            if argt & NEEDARG != 0 && (bare.is_empty() || (user.is_some() && rest.is_empty())) {
                 errormsg = Some("E471: Argument required".into());
                 break 'doend;
             }
@@ -1055,8 +1132,10 @@ impl Editor {
                 }
             }
             // `expand_filename`: `%`, `#`, `<cword>`... in a file name.
+            // For a user command, the argument after its register and count (`eap->arg`).
+            let xarg = if user.is_some() { rest } else { arg.as_str() };
             let expanded = if argt & XFILE != 0 && !skip {
-                match self.expand_filename(&arg, argt & cmdline::NOSPC != 0, usefilter) {
+                match self.expand_filename(xarg, argt & cmdline::NOSPC != 0, usefilter) {
                     Ok(a) => Some(a),
                     Err(m) => {
                         errormsg = Some(m);
@@ -1077,6 +1156,8 @@ impl Editor {
                 "continue" => self.ex_continue(cstack),
                 "break" => self.ex_break(cstack),
                 "finish" => self.ex_finish(cstack),
+                // `ex_wrongmodifier`: a modifier that is not one, as `:filter` without a pattern and a command.
+                "filter" => Err("E476: Invalid command".into()),
                 "try" => self.ex_try(cstack),
                 "catch" => {
                     let r = self.ex_catch(cstack, bare);
@@ -1243,6 +1324,50 @@ impl Editor {
                     }
                     Ok(())
                 }
+                "command" if !skip => {
+                    self.ex_command(&arg, forceit);
+                    Ok(())
+                }
+                "delcommand" if !skip => {
+                    self.ex_delcommand(bare);
+                    Ok(())
+                }
+                "comclear" if !skip => {
+                    self.ex_comclear();
+                    Ok(())
+                }
+                _ if !skip && let Some(uc) = &user => {
+                    let (mut line1, mut line2, mut addr_count) = (range.line1, range.line2, range.addr_count);
+                    // `ADDR_OTHER`: the default is 1, not the cursor line.
+                    if addr_t == AddrType::Other && addr_count == 0 {
+                        line2 = 1;
+                    }
+                    // `correct_range`
+                    if argt & cmdline::ZEROR == 0 {
+                        line1 = line1.max(1);
+                        line2 = line2.max(1);
+                    }
+                    if argt & cmdline::DFLALL != 0 && addr_count == 0 {
+                        (line1, line2) = self.dflall_range(addr_t);
+                    }
+                    // `set_cmd_count`
+                    if let Some(n) = self.scripts.ea.count {
+                        let n = n as i64;
+                        if addr_t != AddrType::Lines {
+                            line2 = n;
+                            addr_count = addr_count.max(1);
+                        } else {
+                            line1 = line2;
+                            line2 = if line2 >= i64::from(i32::MAX) - (n - 1) { i64::from(i32::MAX) } else { line2 + n - 1 };
+                            addr_count += 1;
+                            line2 = line2.min(self.line_count() as i64);
+                        }
+                    }
+                    let a = expanded.as_deref().unwrap_or(rest);
+                    let ea = super::usercmd::UcArgs { arg: a, forceit, line1, line2, addr_count, reg: self.scripts.ea.reg, mods: &mods };
+                    self.do_ucmd(uc, &ea);
+                    Ok(())
+                }
                 _ if skip => Ok(()),
                 _ => {
                     // `:vertical` changes the commands that split a window; on any other it does nothing.
@@ -1304,6 +1429,12 @@ impl Editor {
         self.scripts.cmdlinep = saved_cmdlinep;
         // `undo_cmdmod`
         self.scripts.cmod_hide = saved_hide;
+        if let Some(f) = saved_filter {
+            self.scripts.cmod_filter = f;
+        }
+        if did_sandbox {
+            self.scripts.sandbox -= 1;
+        }
         // `undo_cmdmod`
         if let Some(v) = saved_verbose {
             self.buf.opts.verbose = v;

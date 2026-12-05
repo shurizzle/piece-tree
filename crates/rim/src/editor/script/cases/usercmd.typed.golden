@@ -1,0 +1,12 @@
+NVIM v0.12.7
+
+E81: Using <SID> not in a script context
+    Name              Args Address Complete    Definition
+    Sx                0                        echo '<SID>x'
+<SID>x
+E81: Using <SID> not in a script context
+n  q           * :echo '<SID>q'<CR>
+"---
+
+-1
+E481: No range allowed

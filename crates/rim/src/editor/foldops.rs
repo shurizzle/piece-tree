@@ -494,6 +494,10 @@ impl Editor {
         if !self.buf.opts.modifiable {
             return self.error("E21: Cannot make changes, 'modifiable' is off");
         }
+        // `u_save`: `undo_allowed`.
+        if self.check_secure() {
+            return;
+        }
         let marker = self.win.opts.fold.marker.clone();
         let (fstart, fend) = marker.split_once(',').unwrap_or((marker.as_str(), ""));
         // Both changes are updated together, so the folds below the start do not change when only the start marker is there.

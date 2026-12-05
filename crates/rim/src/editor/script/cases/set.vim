@@ -24653,394 +24653,459 @@ echo g:r v:errmsg
 echo execute('set messagesopt?') string(&messagesopt)
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell:/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell+=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell^=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell-=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell:a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell+=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell^=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell-=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell: | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell+= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell^= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell-= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=$HOME/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell:$HOME/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell+=$HOME/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell^=$HOME/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell-=$HOME/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=~/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell:~/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell+=~/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell^=~/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell-=~/x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=~ | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell:~ | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell+=~ | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell^=~ | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell-=~ | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell? | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell& | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell< | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell! | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell&vim | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell ? | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell =x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell = x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell?x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell&x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set noshell | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set noshell=x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set invshell | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set invshell=x | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a shell=b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh shell+=/bin/sh shell-=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh shell^=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh shell+=a\ b shell-=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh shell^=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh shell+= shell-= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=/bin/sh shell^= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b shell+=/bin/sh shell-=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b shell^=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b shell+=a\ b shell-=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b shell^=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b shell+= shell-= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell=a\ b shell^= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= shell+=/bin/sh shell-=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= shell^=/bin/sh | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= shell+=a\ b shell-=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= shell^=a\ b | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= shell+= shell-= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
+let g:s0 = &shell
 let g:r = []
 try | set shell= shell^= | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
-echo execute('set shell?') string(&shell)
+echo substitute(substitute(execute('set shell?') . ' ' . string(&shell), escape(g:s0, '\.'), 'DEFSHELL', 'g'), escape($HOME, '\.'), 'HOMEDIR', 'g')
 "---
 set ts=8 sw=8 noet nu nornu nocul wrap nolist so=0 noic nohid nohls ls=2
 let g:r = []

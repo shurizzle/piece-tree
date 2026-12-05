@@ -3481,7 +3481,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3499,7 +3499,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3517,7 +3517,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3535,7 +3535,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3553,7 +3553,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3571,7 +3571,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3589,7 +3589,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3607,7 +3607,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3625,7 +3625,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3643,7 +3643,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3661,7 +3661,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3679,7 +3679,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3697,7 +3697,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3715,7 +3715,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3733,7 +3733,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3751,7 +3751,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3769,7 +3769,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x
@@ -3787,7 +3787,7 @@ apple 2
 
 0x1F hex
 b 0b101 bin
- c 1.5e3 float
+c 1.5e3 float
 Date 9
 cherry -3
 x

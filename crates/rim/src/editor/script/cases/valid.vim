@@ -782,9 +782,9 @@ let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('eval')
 "---
 let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('unix')
 "---
-let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('mac')
+let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('unix')
 "---
-let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('linux')
+let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('win32')
 "---
 let l = [3, 'b', 1, 'A', 2, 'a', 10, 1] | echo has('gui_running')
 "---

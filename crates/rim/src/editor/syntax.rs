@@ -751,7 +751,9 @@ impl Editor {
         // With 'verbose' a group also says where it was set (`last_set_msg`).
         let names = if self.buf.opts.verbose > 0 { self.script_names() } else { Default::default() };
         let verbose = (self.buf.opts.verbose > 0).then_some(&names);
+        self.hl_groups.filter = self.scripts.cmod_filter.clone();
         let shown = self.hl_groups.command(args, bang, self.cols, sourcing, (sid, lnum), verbose);
+        self.hl_groups.filter = None;
         // `:highlight clear` ends the color scheme.
         if self.hl_groups.take_colors_cleared() {
             self.do_unlet("g:colors_name", true);

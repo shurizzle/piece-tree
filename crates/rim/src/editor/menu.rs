@@ -720,7 +720,7 @@ impl Editor {
         } else if modes & TIP != 0 {
             map_to.chars().map(MKey::ch).collect()
         } else {
-            self.replace_termcodes(map_to, Repl { from_part: false, special: false, no_simplify: false })?.0
+            self.replace_termcodes(map_to, Repl { do_lt: true, from_part: false, special: false, no_simplify: false })?.0
         };
         self.menus.add(&menu_path, modes, noremap, silent, &pri, &call)?;
         // Each mode has a copy in its own `PopUp` menu (`PopUpn`, `PopUpv`...).

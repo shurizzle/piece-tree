@@ -310,7 +310,7 @@ impl Editor {
         let start = line.find(|c: char| c.is_ascii_alphabetic())?;
         let rest = &line[start..];
         let Some(ws) = rest.find(char::is_whitespace) else {
-            let names = ex::NAMES.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+            let names = ex::NAMES.iter().map(|n| n.to_string()).chain(self.ucmd_names()).collect::<Vec<_>>();
             return Some(Cand { start, items: filter(names, rest, self.fuzzy(), false, false) });
         };
         let name = rest[..ws].trim_end_matches('!');
@@ -318,12 +318,20 @@ impl Editor {
         let token = &line[word..];
         let done: Vec<&str> = rest[ws..][..rest[ws..].len() - token.len().min(rest[ws..].len())].split_whitespace().collect();
         let menu_cmd = super::script::cmdline::find_command(name.trim_end_matches('!')).filter(|l| super::menu::is_menu_cmd(l) || matches!(*l, "emenu" | "popup"));
+        let long = super::script::cmdline::find_command(name);
+        let arg_at = line.len() - rest[ws..].trim_start_matches([' ', '\t']).len();
         let cand = if let Some(long) = menu_cmd {
             // The word is the menu path: its blanks are escaped, so it is not what follows the last blank.
             let at = line.len() - rest[ws..].trim_start_matches([' ', '\t']).len();
             let arg = &line[at..];
             let (off, items) = self.menu_complete(long, rest[..ws].ends_with('!'), arg, self.fuzzy(), self.buf.opts.ignorecase)?;
             Cand { start: at + off, items }
+        } else if long == Some("command") {
+            return self.command_candidates(line, arg_at);
+        } else if long == Some("delcommand") && done.is_empty() {
+            Cand { start: word, items: filter(self.ucmd_names(), token, self.fuzzy(), false, false) }
+        } else if long.is_none() && name.starts_with(|c: char| c.is_ascii_uppercase()) {
+            return self.ucmd_arg_candidates(name, line, arg_at, token, word);
         } else if ex::FILE_COMMANDS.iter().any(|(short, long)| ex::abbr(name, short, long)) {
             self.file_candidates(token, word)
         } else if ex::abbr(name, "se", "set") {
@@ -344,6 +352,96 @@ impl Editor {
             return None;
         };
         Some(cand)
+    }
+}
+
+impl Editor {
+    /// `set_context_in_user_cmd`: after `:command` (its argument starts at `at`), an attribute, the value of `-complete`,
+    /// `-nargs` or `-addr`, the name of a user command, then a command.
+    fn command_candidates(&self, line: &str, at: usize) -> Option<Cand> {
+        use super::script::usercmd::{ADDR_NAMES, ATTRIBUTES, COMPLETE, is_prefix_of};
+        let fuzzy = self.fuzzy();
+        let sorted = |v: &[&str]| {
+            let mut v: Vec<String> = v.iter().map(|s| s.to_string()).collect();
+            v.sort();
+            v
+        };
+        let mut p = at;
+        while line[p..].starts_with('-') {
+            p += 1;
+            let Some(end) = line[p..].find([' ', '\t']).map(|i| p + i) else {
+                // The cursor is in the attribute.
+                let attr = &line[p..];
+                let Some(eq) = attr.find('=') else { return Some(Cand { start: p, items: filter(sorted(ATTRIBUTES), attr, fuzzy, false, false) }) };
+                let pool = match &attr[..eq] {
+                    a if is_prefix_of(a, "complete") => sorted(COMPLETE),
+                    a if is_prefix_of(a, "nargs") => sorted(&["0", "1", "*", "?", "+"]),
+                    a if is_prefix_of(a, "addr") => sorted(ADDR_NAMES),
+                    _ => return None,
+                };
+                return Some(Cand { start: p + eq + 1, items: filter(pool, &attr[eq + 1..], fuzzy, false, false) });
+            };
+            p = line.len() - line[end..].trim_start_matches([' ', '\t']).len();
+        }
+        match line[p..].find([' ', '\t']) {
+            None => Some(Cand { start: p, items: filter(self.ucmd_names(), &line[p..], fuzzy, false, false) }),
+            // The new command's definition is a command line of its own.
+            Some(i) => {
+                let q = line.len() - line[p + i..].trim_start_matches([' ', '\t']).len();
+                let c = self.candidates(&line[q..])?;
+                Some(Cand { start: q + c.start, items: c.items })
+            }
+        }
+    }
+
+    /// The argument of the user command `name` by its `-complete` (`set_context_in_user_cmdarg`); `custom` and
+    /// `customlist` are `ucmd_custom_candidates`.
+    fn ucmd_arg_candidates(&self, name: &str, line: &str, arg_at: usize, token: &str, word: usize) -> Option<Cand> {
+        let super::script::usercmd::Found::Cmd(uc, len) = self.find_ucmd(name) else { return None };
+        if len != name.len() {
+            return None;
+        }
+        let fuzzy = self.fuzzy();
+        Some(match uc.compl? {
+            "file" | "dir" | "file_in_path" | "shellcmdline" => self.file_candidates(token, word),
+            "buffer" => self.buffer_candidates(token, word),
+            "option" => self.set_candidates(token, word),
+            "highlight" => Cand { start: word, items: filter(self.hl_groups.group_names(), token, fuzzy, false, false) },
+            "color" => Cand { start: word, items: filter(self.color_scheme_names(), token, fuzzy, false, false) },
+            "command" => {
+                let c = self.candidates(&line[arg_at..])?;
+                Cand { start: arg_at + c.start, items: c.items }
+            }
+            _ => return None,
+        })
+    }
+
+    /// `-complete=custom,{func}` and `customlist,{func}` of the user command on `line`: the function gets the word, the
+    /// line and the cursor position; `custom` returns lines, kept when they start with the word, `customlist` a List
+    /// taken as it is (`ExpandUserDefined`, `ExpandUserList`).
+    pub(super) fn ucmd_custom_candidates(&mut self, line: &str) -> Option<Cand> {
+        use super::script::value::Value;
+        let start = line.find(|c: char| c.is_ascii_alphabetic())?;
+        let rest = &line[start..];
+        let ws = rest.find(char::is_whitespace)?;
+        let name = rest[..ws].trim_end_matches('!');
+        if super::script::cmdline::find_command(name).is_some() || !name.starts_with(|c: char| c.is_ascii_uppercase()) {
+            return None;
+        }
+        let super::script::usercmd::Found::Cmd(uc, len) = self.find_ucmd(name) else { return None };
+        let (kind, func) = (uc.compl?, uc.compl_arg.clone()?);
+        if len != name.len() || !matches!(kind, "custom" | "customlist") {
+            return None;
+        }
+        let word = line.rfind(char::is_whitespace).map_or(0, |i| i + 1);
+        let lead = &line[word..];
+        let args = vec![Value::Str(lead.into()), Value::Str(line.into()), Value::Int(line.len() as i64)];
+        let items: Vec<String> = match self.call(&func, args).ok()? {
+            Value::Str(s) if kind == "custom" => s.split('\n').filter(|i| !i.is_empty() && i.starts_with(lead)).map(String::from).collect(),
+            Value::List(l) if kind == "customlist" => l.borrow().to_vec().iter().filter_map(|v| self.to_string(v).ok()).collect(),
+            _ => Vec::new(),
+        };
+        Some(Cand { start: word, items })
     }
 }
 
@@ -379,7 +477,8 @@ impl Wild {
 impl Editor {
     fn start_wild(&mut self) -> bool {
         let (line, pos) = (self.line_buf().clone(), self.line_pos);
-        let Some(c) = self.candidates(&line[..pos]).filter(|c| !c.items.is_empty()) else { return false };
+        let c = self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.candidates(&line[..pos]));
+        let Some(c) = c.filter(|c| !c.items.is_empty()) else { return false };
         let typed = line[c.start..pos].to_string();
         self.wild = Some(Wild {
             items: c.items,

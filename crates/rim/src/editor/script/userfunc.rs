@@ -19,6 +19,8 @@ pub(super) const FC_DICT: u8 = 4;
 pub(super) const FC_CLOSURE: u8 = 8;
 /// No `a:` variables are used (a lambda): none are made (`FC_NOARGS`).
 pub(super) const FC_NOARGS: u8 = 16;
+/// Defined in the sandbox: it runs in the sandbox (`FC_SANDBOX`).
+pub(super) const FC_SANDBOX: u8 = 64;
 /// `MAX_FUNC_NESTING`.
 const MAX_FUNC_NESTING: usize = 50;
 /// `MAX_FUNC_ARGS`.
@@ -731,6 +733,9 @@ impl Editor {
         self.scripts.nextcmd = next;
         let FuncDef { arg, name, args, def_args, varargs, mut flags, skip, forceit, saved_did_emsg, fudi, lnum: sc_lnum } = def;
         let ok = got_body && !self.scripts.did_emsg && !skip;
+        if self.scripts.sandbox > 0 {
+            flags |= FC_SANDBOX;
+        }
         if ok && (name.is_some() || fudi.dict.is_some()) {
             let (sid, seq) = (self.scripts.cur, self.scripts.cur_seq);
             // A closure keeps the variables of the call it was defined in (`register_closure`).
@@ -895,7 +900,7 @@ impl Editor {
         let mut lines = String::new();
         for n in names {
             let listed = match pat {
-                None => !func_name_refcount(&n),
+                None => !func_name_refcount(&n) && !self.message_filtered(&n),
                 Some(p) => {
                     if n.as_bytes()[0].is_ascii_digit() {
                         false
@@ -920,7 +925,7 @@ impl Editor {
             }
         }
         if !lines.is_empty() {
-            self.info(lines);
+            self.info_puts(lines);
         }
     }
 
@@ -1138,7 +1143,10 @@ impl Editor {
         // `s:` and `<SID>` in the body are those of the script the function was defined in (`current_sctx` of `call_user_func`), also when
         // it is called after that script ended.
         let saved = std::mem::replace(&mut self.scripts.cur, fp.sid);
+        let sandbox = fp.flags & FC_SANDBOX != 0;
+        self.scripts.sandbox += u32::from(sandbox);
         let r = self.call_user_func_in(fp, args, firstline, lastline, selfdict);
+        self.scripts.sandbox -= u32::from(sandbox);
         self.scripts.cur = saved;
         r
     }
@@ -1681,6 +1689,9 @@ impl Editor {
         } else {
             None
         };
+        if self.scripts.sandbox > 0 {
+            flags |= FC_SANDBOX;
+        }
         self.scripts.last_func_id += 1;
         let id = self.scripts.last_func_id;
         let f = Rc::new(UFunc {

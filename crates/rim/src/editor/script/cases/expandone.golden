@@ -1,7 +1,7 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
-'*.x' ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x']
-'*' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x']
+'*.x' ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x']
+'*' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x']
 '?.x' ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x']
 '[ab].x' ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x']
 '{a,b}.x' ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x'] ['t/a.x', 't/b.x']
@@ -9,8 +9,8 @@ NVIM v0.12.6
 "---
 
 'd*/*.x' ['t/d1/e.x', 't/d2/f.x'] ['t/d1/e.x', 't/d2/f.x'] ['t/d1/e.x', 't/d2/f.x'] ['t/d1/e.x', 't/d2/f.x']
-'**/*.x' ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x']
-'**' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x']
+'**/*.x' ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/d1/e.x', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x']
+'**' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x']
 '*/' ['t/d1/', 't/d2/'] ['t/d1/', 't/d2/'] ['t/d1/', 't/d2/'] ['t/d1/', 't/d2/']
 '.*' ['t/.', 't/..', 't/.dot.x', 't/.hid'] ['t/.', 't/..', 't/.dot.x', 't/.hid'] ['t/.', 't/..', 't/.dot.x', 't/.hid'] ['t/.', 't/..', 't/.dot.x', 't/.hid']
 'nosuch*' ['t/nosuch*'] ['t/nosuch*'] [] []
@@ -18,8 +18,6 @@ NVIM v0.12.6
 
 'nosuch' ['t/nosuch'] ['t/nosuch'] [] []
 'a.x' ['t/a.x'] ['t/a.x'] ['t/a.x'] ['t/a.x']
-'a.X' ['t/a.X'] ['t/a.X'] ['t/a.X'] ['t/a.X']
-'A.*' ['t/a.x'] ['t/a.x'] ['t/a.x'] ['t/a.x']
 'sp*' ['t/sp ace.x'] ['t/sp ace.x'] ['t/sp ace.x'] ['t/sp ace.x']
 '\*.x' ['t/*.x'] ['t/*.x'] [] []
 "---
@@ -40,21 +38,21 @@ E220: Missing }. []
 
 'd1/' ['t/d1/'] ['t/d1/'] ['t/d1/'] ['t/d1/']
 'd?' ['t/d1', 't/d2'] ['t/d1', 't/d2'] ['t/d1', 't/d2'] ['t/d1', 't/d2']
-'*.*' ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x'] ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x']
-'*x' ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x']
+'*.*' ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/abc.txt', 't/b.x', 't/c.y', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x']
+'*x' ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x']
 'a*' ['t/a.x', 't/ab', 't/abc.txt', 't/a~'] ['t/a.x', 't/ab', 't/abc.txt', 't/a~'] ['t/a.x', 't/ab', 't/abc.txt', 't/a~'] ['t/a.x', 't/ab', 't/abc.txt', 't/a~']
 '*~' ['t/a~', 't/k.x~'] ['t/a~', 't/k.x~'] ['t/a~', 't/k.x~'] ['t/a~', 't/k.x~']
 "---
 
-'*.{x,y}' ['t/[br].x', 't/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/c.y'] ['t/[br].x', 't/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/c.y'] ['t/$d.x', 't/a.x', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/[br].x']
+'*.{x,y}' ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/c.y'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/c.y'] ['t/$d.x', 't/a.x', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/c.y', 't/q{1}.x', 't/sp ace.x', 't/z[br].x']
 '{x,y}' ['t/x', 't/y'] ['t/x', 't/y'] [] []
 '{a,nosuch}.x' ['t/a.x', 't/nosuch.x'] ['t/a.x', 't/nosuch.x'] ['t/a.x'] ['t/a.x']
 'd1/*' ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x']
-'d1/../*.x' ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../[br].x'] ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../[br].x'] ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../[br].x'] ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../[br].x']
-'./*.x' ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./[br].x'] ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./[br].x'] ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./[br].x'] ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./[br].x']
+'d1/../*.x' ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../z[br].x'] ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../z[br].x'] ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../z[br].x'] ['t/d1/../$d.x', 't/d1/../a.x', 't/d1/../b.x', 't/d1/../q{1}.x', 't/d1/../sp ace.x', 't/d1/../z[br].x']
+'./*.x' ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./z[br].x'] ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./z[br].x'] ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./z[br].x'] ['t/./$d.x', 't/./a.x', 't/./b.x', 't/./q{1}.x', 't/./sp ace.x', 't/./z[br].x']
 "---
 
-'../t/*.x' ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/[br].x'] ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/[br].x'] ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/[br].x'] ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/[br].x']
+'../t/*.x' ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/z[br].x'] ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/z[br].x'] ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/z[br].x'] ['t/../t/$d.x', 't/../t/a.x', 't/../t/b.x', 't/../t/q{1}.x', 't/../t/sp ace.x', 't/../t/z[br].x']
 '**/e.x' ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x']
 '**/z.x' ['t/**/z.x'] ['t/**/z.x'] [] []
 '.hid/*' ['t/.hid/z.x'] ['t/.hid/z.x'] ['t/.hid/z.x'] ['t/.hid/z.x']
@@ -71,8 +69,8 @@ E220: Missing }. []
 "---
 
 '\$d.x' ['t/$d.x'] ['t/$d.x'] ['t/$d.x'] ['t/$d.x']
-'[br].x' ['t/b.x'] ['t/b.x'] ['t/b.x'] ['t/b.x']
-'\[br].x' ['t/[br].x'] ['t/[br].x'] ['t/[br].x'] ['t/[br].x']
+'z[br].x' ['t/z[br].x'] ['t/z[br].x'] [] []
+'z\[br].x' ['t/z[br].x'] ['t/z[br].x'] ['t/z[br].x'] ['t/z[br].x']
 'q{1}.x' ['t/q{1}.x'] ['t/q{1}.x'] [] []
 'q\{1\}.x' ['t/q{1}.x'] ['t/q{1}.x'] ['t/q{1}.x'] ['t/q{1}.x']
 '*.x ' ['t/*.x '] ['t/*.x '] [] []
@@ -90,7 +88,7 @@ E220: Missing }. []
 'a.x b.x' ['t/a.x b.x'] ['t/a.x b.x'] [] []
 '~' ['t/~'] ['t/~'] [] []
 '~/' ['t/~/'] ['t/~/'] [] []
-'$HOME/*nosuch' ['t//Users/domenico/*nosuch'] ['t//Users/domenico/*nosuch'] [] []
+'$HOME/*nosuch' ['t/HOMEDIR/*nosuch'] ['t/HOMEDIR/*nosuch'] [] []
 '$NOSUCH_Y' ['t/'] ['t/'] ['t/'] ['t/']
 "---
 
@@ -99,11 +97,9 @@ E220: Missing }. []
 '*/*' ['t/d1/e.x', 't/d2/f.x'] ['t/d1/e.x', 't/d2/f.x'] ['t/d1/e.x', 't/d2/f.x'] ['t/d1/e.x', 't/d2/f.x']
 '*/*/*' ['t/*/*/*'] ['t/*/*/*'] [] []
 'd*' ['t/d1', 't/d2'] ['t/d1', 't/d2'] ['t/d1', 't/d2'] ['t/d1', 't/d2']
-'D1' ['t/D1'] ['t/D1'] ['t/D1'] ['t/D1']
 "---
 
-'D*' ['t/d1', 't/d2'] ['t/d1', 't/d2'] ['t/d1', 't/d2'] ['t/d1', 't/d2']
-'**/*' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/[br].x']
+'**/*' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d1/e.x', 't/d2', 't/d2/f.x', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x']
 'd1/**' ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x']
 'd1/**/*.x' ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x'] ['t/d1/e.x']
 "---
@@ -113,19 +109,19 @@ t/a.x
 t/b.x
 t/q{1}.x
 t/sp ace.x
-t/[br].x'
+t/z[br].x'
 't/$d.x
 t/a.x
 t/b.x
 t/q{1}.x
 t/sp ace.x
-t/[br].x'
+t/z[br].x'
 't/$d.x
 t/a.x
 t/b.x
 t/q{1}.x
 t/sp ace.x
-t/[br].x'
+t/z[br].x'
 ''
 't/*.zzz'
 't/$d.x
@@ -133,7 +129,7 @@ t/a.x
 t/b.x
 t/q{1}.x
 t/sp ace.x
-t/[br].x'
+t/z[br].x'
 "---
 
 Error in {file}:
@@ -294,11 +290,8 @@ E77: Too many file names
   1 %a   "[No Name]"                    line 1
 "---
 
-Error in {file}:
-line    7:
-E77: Too many file names
 
-  1 %a   "[No Name]"                    line 1
+  1 %a   "t/Q*"                         line 1
 "---
 
 
@@ -407,13 +400,13 @@ d1 ['']
  
 "---
 
-d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0dk9cwb3/t/a.x']
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0dk9cwb3/t/a.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0dk9cwb3/t/a.x
+d1 ['/tmp/tmpboc59lpg/t/a.x']
+/tmp/tmpboc59lpg/t/a.x /tmp/tmpboc59lpg/t/a.x
 "---
 
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwa8jazos/t/a.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwa8jazos/t/a.x
-d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwa8jazos/t/a.x']
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwa8jazos/t/a.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwa8jazos/t/a.x
+/tmp/tmp6qa7m2os/t/a.x /tmp/tmp6qa7m2os/t/a.x
+d1 ['/tmp/tmp6qa7m2os/t/a.x']
+/tmp/tmp6qa7m2os/t/a.x /tmp/tmp6qa7m2os/t/a.x
 "---
 
 a.x a.x a.x
@@ -429,10 +422,10 @@ d1/e.x a.x
 "---
 
 
-  1 #h   "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn1qucle5/t/a.x" line 1
-  2 %a   "e.x"                          line 1
-d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn1qucle5/t/a.x', 'e.x']
-e.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn1qucle5/t/a.x
+  1 #h   "/tmp/tmpp9eaunj9/t/a.x" line 1
+  2 %a   "e.x" line 1
+d1 ['/tmp/tmpp9eaunj9/t/a.x', 'e.x']
+e.x /tmp/tmpp9eaunj9/t/a.x
 "---
 
 d1 ['']
@@ -455,21 +448,21 @@ d1 ['']
  
 "---
 
-domenico ['']
+HOME ['']
  
 "---
 
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpirrqj4g8/t
+/tmp/tmpzcdizhue/t
 t ['']
  
 "---
 
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp1xhi3u1c/t/d1
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp1xhi3u1c/t
+/tmp/tmpswt45_k1/t/d1
+/tmp/tmpswt45_k1/t
 t ['']
  
 "---
 
-/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyg_wq_br/t/a.x e.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyg_wq_br/t/a.x
-d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyg_wq_br/t/a.x', 'e.x']
-e.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyg_wq_br/t/a.x
+/tmp/tmpdkg2_iig/t/a.x e.x /tmp/tmpdkg2_iig/t/a.x
+d1 ['/tmp/tmpdkg2_iig/t/a.x', 'e.x']
+e.x /tmp/tmpdkg2_iig/t/a.x

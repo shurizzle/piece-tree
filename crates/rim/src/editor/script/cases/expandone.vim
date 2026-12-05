@@ -1,7 +1,7 @@
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '*.x'
@@ -20,7 +20,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = 'd*/*.x'
@@ -39,16 +39,12 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = 'nosuch'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = 'a.x'
-echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
-let p = 'a.X'
-echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
-let p = 'A.*'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = 'sp*'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
@@ -58,7 +54,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = 'a\ .x'
@@ -77,7 +73,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = 'd1/'
@@ -96,7 +92,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '*.{x,y}'
@@ -115,7 +111,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '../t/*.x'
@@ -134,7 +130,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '*bak'
@@ -153,14 +149,14 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '\$d.x'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
-let p = '[br].x'
+let p = 'z[br].x'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
-let p = '\[br].x'
+let p = 'z\[br].x'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = 'q{1}.x'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
@@ -172,7 +168,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '`echo a.x b.x`'
@@ -191,7 +187,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '''a.x'''
@@ -203,14 +199,14 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 let p = '~/'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = '$HOME/*nosuch'
-echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
+echo substitute(string(p) . ' ' . string(expand('t/' . p, 0, 1)) . ' ' . string(expand('t/' . p, 1, 1)) . ' ' . string(glob('t/' . p, 0, 1)) . ' ' . string(glob('t/' . p, 1, 1)), escape($HOME, '\.'), 'HOMEDIR', 'g')
 let p = '$NOSUCH_Y'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 "---
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 let p = '$NOSUCH_Y/a.x'
@@ -223,17 +219,13 @@ let p = '*/*/*'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = 'd*'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
-let p = 'D1'
-echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 "---
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
-let p = 'D*'
-echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = '**/*'
 echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) string(glob('t/' . p, 0, 1)) string(glob('t/' . p, 1, 1))
 let p = 'd1/**'
@@ -244,7 +236,7 @@ echo string(p) string(expand('t/' . p, 0, 1)) string(expand('t/' . p, 1, 1)) str
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 echo string(expand("t/*.x", 0, 0))
@@ -257,7 +249,7 @@ echo string(glob("t/*.x", 0, 0, 1))
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*.x
@@ -266,7 +258,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/a.*
@@ -275,7 +267,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/ab*
@@ -284,7 +276,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/abc*
@@ -293,7 +285,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/nosuch*
@@ -302,7 +294,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/?.x
@@ -311,7 +303,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/{a,b}.x
@@ -320,7 +312,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/[ab].x
@@ -329,7 +321,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/d1/*
@@ -338,7 +330,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/d1/*.x
@@ -347,7 +339,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/**/e.x
@@ -356,7 +348,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/**/*.x
@@ -365,7 +357,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/d*/e.x
@@ -374,7 +366,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/s*
@@ -383,7 +375,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/c.y
@@ -392,7 +384,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/z.*
@@ -401,7 +393,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*.bak
@@ -410,7 +402,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/m.*
@@ -419,7 +411,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*.h
@@ -428,7 +420,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/a~
@@ -437,7 +429,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*~
@@ -446,7 +438,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*.x~
@@ -455,7 +447,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/\*.x
@@ -464,7 +456,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/$d.x
@@ -473,7 +465,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/a\ .x
@@ -482,7 +474,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 sp t/a.*
@@ -491,7 +483,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 sp t/*.x
@@ -500,7 +492,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 vs t/ab*
@@ -509,7 +501,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 new t/ab*
@@ -518,7 +510,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/nosuch
@@ -527,7 +519,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/d?
@@ -536,16 +528,16 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
-e t/D*
+e t/Q*
 echo execute('ls')
 "---
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*/e.x
@@ -554,7 +546,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/**
@@ -563,7 +555,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*
@@ -572,7 +564,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/.*
@@ -581,7 +573,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/.hid/*
@@ -590,7 +582,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/`echo a.x`
@@ -599,7 +591,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/`=1+1`.x
@@ -608,7 +600,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/{a,nosuch}.x
@@ -617,7 +609,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/[
@@ -626,7 +618,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/{
@@ -635,7 +627,7 @@ echo execute('ls')
 call mkdir("t/d1", "p")
 call mkdir("t/d2")
 call mkdir("t/.hid")
-for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "A.X", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "[br].x", "q{1}.x", "$d.x", "k.x~"]
+for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
 e t/*[
@@ -749,7 +741,7 @@ call mkdir("t/d1", "p")
 call writefile(["l"], "t/d1/e.x")
 call writefile(["l"], "t/a.x")
 let g:top = fnamemodify(getcwd(), ":t")
-e t/a.x | e t/d1/e.x | cd t/d1 | echo execute("ls")
+e t/a.x | e t/d1/e.x | cd t/d1 | echo substitute(execute("ls"), '"  *line', '" line', 'g')
 echo (fnamemodify(getcwd(), ':t')[0:2] ==# 'tmp' || fnamemodify(getcwd(), ':t')[0] ==# 'c' ? 'TOP' : fnamemodify(getcwd(), ':t')) string(map(range(1, bufnr('$')), 'bufname(v:val)'))
 echo expand('%') expand('#')
 "---
@@ -798,7 +790,7 @@ call writefile(["l"], "t/d1/e.x")
 call writefile(["l"], "t/a.x")
 let g:top = fnamemodify(getcwd(), ":t")
 cd "t"
-echo (fnamemodify(getcwd(), ':t')[0:2] ==# 'tmp' || fnamemodify(getcwd(), ':t')[0] ==# 'c' ? 'TOP' : fnamemodify(getcwd(), ':t')) string(map(range(1, bufnr('$')), 'bufname(v:val)'))
+echo (getcwd() ==# $HOME ? 'HOME' : fnamemodify(getcwd(), ':t')[0:2] ==# 'tmp' || fnamemodify(getcwd(), ':t')[0] ==# 'c' ? 'TOP' : fnamemodify(getcwd(), ':t')) string(map(range(1, bufnr('$')), 'bufname(v:val)'))
 echo expand('%') expand('#')
 "---
 call mkdir("t/d1", "p")

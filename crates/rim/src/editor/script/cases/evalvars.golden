@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 '/a/b/c.txt' ':h' '/a/b'
 '/a/b/c.txt' ':h:h' '/a'
@@ -2605,34 +2605,34 @@ NVIM v0.12.6
 '/tmp/' ':p:p' '/tmp/'
 "---
 
-'~' ':p' '/Users/domenico/'
-'~' ':p:h' '/Users/domenico'
-'~' ':p:t' ''
-'~' ':p:r' '/Users/domenico/'
-'~' ':p:e' ''
-'~' ':p:h:h' '/Users'
-'~' ':p:t:r' ''
-'~' ':p:~' '~/'
-'~' ':p:.' '/Users/domenico/'
-'~' ':p:S' '''/Users/domenico/'''
-'~' ':p:s?a?X?' '/Users/domenico/'
-'~' ':~:p' '~'
-'~' ':p:p' '/Users/domenico/'
+'~' ':p' 1
+'~' ':p:h' 1
+'~' ':p:t' 1
+'~' ':p:r' 1
+'~' ':p:e' 1
+'~' ':p:h:h' 1
+'~' ':p:t:r' 1
+'~' ':p:~' 1
+'~' ':p:.' 1
+'~' ':p:S' 1
+'~' ':p:s?a?X?' 1
+'~' ':~:p' 1
+'~' ':p:p' 1
 "---
 
-'~/x' ':p' '/Users/domenico/x'
-'~/x' ':p:h' '/Users/domenico'
-'~/x' ':p:t' 'x'
-'~/x' ':p:r' '/Users/domenico/x'
-'~/x' ':p:e' ''
-'~/x' ':p:h:h' '/Users'
-'~/x' ':p:t:r' 'x'
-'~/x' ':p:~' '~/x'
-'~/x' ':p:.' '/Users/domenico/x'
-'~/x' ':p:S' '''/Users/domenico/x'''
-'~/x' ':p:s?a?X?' '/Users/domenico/x'
-'~/x' ':~:p' '~/x'
-'~/x' ':p:p' '/Users/domenico/x'
+'~/x' ':p' 1
+'~/x' ':p:h' 1
+'~/x' ':p:t' 1
+'~/x' ':p:r' 1
+'~/x' ':p:e' 1
+'~/x' ':p:h:h' 1
+'~/x' ':p:t:r' 1
+'~/x' ':p:~' 1
+'~/x' ':p:.' 1
+'~/x' ':p:S' 1
+'~/x' ':p:s?a?X?' 1
+'~/x' ':~:p' 1
+'~/x' ':p:p' 1
 "---
 
 '/a/./b' ':p' '/a/./b'
@@ -2665,19 +2665,19 @@ NVIM v0.12.6
 '/a/../b' ':p:p' '/a/../b'
 "---
 
-'/tmp/../tmp' ':p' '/private/tmp/'
-'/tmp/../tmp' ':p:h' '/private/tmp'
-'/tmp/../tmp' ':p:t' ''
-'/tmp/../tmp' ':p:r' '/private/tmp/'
-'/tmp/../tmp' ':p:e' ''
-'/tmp/../tmp' ':p:h:h' '/private'
-'/tmp/../tmp' ':p:t:r' ''
-'/tmp/../tmp' ':p:~' '/private/tmp/'
-'/tmp/../tmp' ':p:.' '/private/tmp/'
-'/tmp/../tmp' ':p:S' '''/private/tmp/'''
-'/tmp/../tmp' ':p:s?a?X?' '/privXte/tmp/'
-'/tmp/../tmp' ':~:p' '/tmp/../tmp'
-'/tmp/../tmp' ':p:p' '/private/tmp/'
+'/usr/../usr' ':p' '/usr/'
+'/usr/../usr' ':p:h' '/usr'
+'/usr/../usr' ':p:t' ''
+'/usr/../usr' ':p:r' '/usr/'
+'/usr/../usr' ':p:e' ''
+'/usr/../usr' ':p:h:h' '/'
+'/usr/../usr' ':p:t:r' ''
+'/usr/../usr' ':p:~' '/usr/'
+'/usr/../usr' ':p:.' '/usr/'
+'/usr/../usr' ':p:S' '''/usr/'''
+'/usr/../usr' ':p:s?a?X?' '/usr/'
+'/usr/../usr' ':~:p' '/usr/../usr'
+'/usr/../usr' ':p:p' '/usr/'
 "---
 
 '/nonexistent/x/..' ':p' '/nonexistent/x/..'
@@ -2815,34 +2815,34 @@ NVIM v0.12.6
 '/nonexistent/a b' ':p:p' '/nonexistent/a b'
 "---
 
-'~root' ':p' '/var/root/'
-'~root' ':p:h' '/var/root'
-'~root' ':p:t' ''
-'~root' ':p:r' '/var/root/'
-'~root' ':p:e' ''
-'~root' ':p:h:h' '/var'
-'~root' ':p:t:r' ''
-'~root' ':p:~' '/var/root/'
-'~root' ':p:.' '/var/root/'
-'~root' ':p:S' '''/var/root/'''
-'~root' ':p:s?a?X?' '/vXr/root/'
-'~root' ':~:p' '~root'
-'~root' ':p:p' '/var/root/'
+'~root' ':p' 1
+'~root' ':p:h' 1
+'~root' ':p:t' 1
+'~root' ':p:r' 1
+'~root' ':p:e' 1
+'~root' ':p:h:h' 1
+'~root' ':p:t:r' 1
+'~root' ':p:~' 1
+'~root' ':p:.' 1
+'~root' ':p:S' 1
+'~root' ':p:s?a?X?' 1
+'~root' ':~:p' 0
+'~root' ':p:p' 1
 "---
 
-'~root/x' ':p' '/var/root/x'
-'~root/x' ':p:h' '/var/root'
-'~root/x' ':p:t' 'x'
-'~root/x' ':p:r' '/var/root/x'
-'~root/x' ':p:e' ''
-'~root/x' ':p:h:h' '/var'
-'~root/x' ':p:t:r' 'x'
-'~root/x' ':p:~' '/var/root/x'
-'~root/x' ':p:.' '/var/root/x'
-'~root/x' ':p:S' '''/var/root/x'''
-'~root/x' ':p:s?a?X?' '/vXr/root/x'
-'~root/x' ':~:p' '~root/x'
-'~root/x' ':p:p' '/var/root/x'
+'~root/x' ':p' 1
+'~root/x' ':p:h' 1
+'~root/x' ':p:t' 1
+'~root/x' ':p:r' 1
+'~root/x' ':p:e' 1
+'~root/x' ':p:h:h' 1
+'~root/x' ':p:t:r' 1
+'~root/x' ':p:~' 1
+'~root/x' ':p:.' 1
+'~root/x' ':p:S' 1
+'~root/x' ':p:s?a?X?' 1
+'~root/x' ':~:p' 0
+'~root/x' ':p:p' 1
 "---
 
 'https://x.y/z' ':p' 'https://x.y/z'
@@ -2924,8 +2924,8 @@ NVIM v0.12.6
 "---
 
 'HOMEDIRx'
-'/Users'
-'domenicox'
+'HOMEPARENT'
+'shurax'
 'HOMEDIRx'
 'HOMEDIRx'
 'HOMEDIRx'
@@ -2949,7 +2949,7 @@ NVIM v0.12.6
 '~'
 '..'
 '~/..'
-'/Users/'
+'HOMEPARENT/'
 '~/..'
 'HOMEDIR/..'
 '~/..'

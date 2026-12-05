@@ -255,12 +255,12 @@ endfor
 "---
 let n = '~'
 for m in [":p",":p:h",":p:t",":p:r",":p:e",":p:h:h",":p:t:r",":p:~",":p:.",":p:S",":p:s?a?X?",":~:p",":p:p"]
-  echo string(n) string(m) string(fnamemodify(n, m))
+  echo string(n) string(m) fnamemodify(n, m) ==# fnamemodify($HOME . n[1:], m)
 endfor
 "---
 let n = '~/x'
 for m in [":p",":p:h",":p:t",":p:r",":p:e",":p:h:h",":p:t:r",":p:~",":p:.",":p:S",":p:s?a?X?",":~:p",":p:p"]
-  echo string(n) string(m) string(fnamemodify(n, m))
+  echo string(n) string(m) fnamemodify(n, m) ==# fnamemodify($HOME . n[1:], m)
 endfor
 "---
 let n = '/a/./b'
@@ -273,7 +273,7 @@ for m in [":p",":p:h",":p:t",":p:r",":p:e",":p:h:h",":p:t:r",":p:~",":p:.",":p:S
   echo string(n) string(m) string(fnamemodify(n, m))
 endfor
 "---
-let n = '/tmp/../tmp'
+let n = '/usr/../usr'
 for m in [":p",":p:h",":p:t",":p:r",":p:e",":p:h:h",":p:t:r",":p:~",":p:.",":p:S",":p:s?a?X?",":~:p",":p:p"]
   echo string(n) string(m) string(fnamemodify(n, m))
 endfor
@@ -325,12 +325,12 @@ endfor
 "---
 let n = '~root'
 for m in [":p",":p:h",":p:t",":p:r",":p:e",":p:h:h",":p:t:r",":p:~",":p:.",":p:S",":p:s?a?X?",":~:p",":p:p"]
-  echo string(n) string(m) string(fnamemodify(n, m))
+  echo string(n) string(m) fnamemodify(n, m) ==# fnamemodify(expand('~root') . n[5:], m)
 endfor
 "---
 let n = '~root/x'
 for m in [":p",":p:h",":p:t",":p:r",":p:e",":p:h:h",":p:t:r",":p:~",":p:.",":p:S",":p:s?a?X?",":~:p",":p:p"]
-  echo string(n) string(m) string(fnamemodify(n, m))
+  echo string(n) string(m) fnamemodify(n, m) ==# fnamemodify(expand('~root') . n[5:], m)
 endfor
 "---
 let n = 'https://x.y/z'
@@ -365,7 +365,7 @@ endfor
 "---
 let n = $HOME."x"
 for m in [':~',':~:h',':~:t',':~:p',':p:~',':~:~',':.',':~:.',':.:~']
-  echo string(fnamemodify(n, m)) == string(m) ? '' : substitute(string(fnamemodify(n, m)), escape($HOME, '\.'), 'HOMEDIR', 'g')
+  echo string(fnamemodify(n, m)) == string(m) ? '' : substitute(substitute(string(fnamemodify(n, m)), escape($HOME, '\.'), 'HOMEDIR', 'g'), escape(fnamemodify($HOME, ':h'), '\.'), 'HOMEPARENT', 'g')
 endfor
 "---
 let n = $HOME."/"
@@ -375,7 +375,7 @@ endfor
 "---
 let n = $HOME."/.."
 for m in [':~',':~:h',':~:t',':~:p',':p:~',':~:~',':.',':~:.',':.:~']
-  echo string(fnamemodify(n, m)) == string(m) ? '' : substitute(string(fnamemodify(n, m)), escape($HOME, '\.'), 'HOMEDIR', 'g')
+  echo string(fnamemodify(n, m)) == string(m) ? '' : substitute(substitute(string(fnamemodify(n, m)), escape($HOME, '\.'), 'HOMEDIR', 'g'), escape(fnamemodify($HOME, ':h'), '\.'), 'HOMEPARENT', 'g')
 endfor
 "---
 echo string(fnamemodify(1, ':t'))

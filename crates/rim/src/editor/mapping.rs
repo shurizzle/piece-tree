@@ -358,6 +358,8 @@ pub(super) fn mapclear_mode(name: &str) -> Option<(u16, bool)> {
 /// The flags of `replace_termcodes` that `do_map` sets.
 #[derive(Clone, Copy)]
 pub(super) struct Repl {
+    /// `REPTERM_DO_LT`: `<lt>` is `<` too (not for the text of a user command).
+    pub do_lt: bool,
     /// The left side: a Ctrl-V at the end stays.
     pub from_part: bool,
     pub special: bool,
@@ -375,18 +377,20 @@ impl Editor {
         let mut did_simplify = false;
         let mut rest = from;
         while let Some(c) = rest.chars().next() {
-            if do_special {
+            // Without `REPTERM_DO_LT` a `<lt>` is plain text.
+            if do_special && (f.do_lt || !rest.starts_with("<lt>")) {
                 // `<SID>` is `<SNR>` and the number of the script.
                 if rest.len() >= 5 && rest.is_char_boundary(5) && rest[..5].eq_ignore_ascii_case("<SID>") {
                     let sid = self.current_sctx().0;
+                    // Without a script the `<SID>` stays as it is written.
                     if sid == 0 {
                         self.error("E81: Using <SID> not in a script context");
                     } else {
                         out.push(MKey { code: K_SNR, mods: 0 });
                         out.extend(format!("{sid}_").chars().map(MKey::ch));
+                        rest = &rest[5..];
+                        continue;
                     }
-                    rest = &rest[5..];
-                    continue;
                 }
                 match parse_key_name(rest, !f.no_simplify) {
                     Ok(Some((code, mods, len))) => {
@@ -475,7 +479,7 @@ impl Editor {
         if kind == MapKind::Unmap && lhs_text.is_empty() {
             return Err("E474: Invalid argument".into());
         }
-        let rflags = Repl { from_part: true, special, no_simplify: true };
+        let rflags = Repl { do_lt: true, from_part: true, special, no_simplify: true };
         let (lhs, did_simplify) = self.replace_termcodes(lhs_text, rflags)?;
         let alt = if did_simplify { Some(self.replace_termcodes(lhs_text, Repl { no_simplify: false, ..rflags })?.0) } else { None };
         if lhs.iter().map(|k| k.byte_len()).sum::<usize>() > MAXMAPLEN {
@@ -512,7 +516,7 @@ impl Editor {
             return if did_it { Ok(()) } else { Err(if abbr { "E24: No such abbreviation" } else { "E31: No such mapping" }.into()) };
         }
         // The right side: `<Nop>` is none.
-        let (rhs, _) = if rhs_text.eq_ignore_ascii_case("<Nop>") { (Vec::new(), false) } else { self.replace_termcodes(rhs_text, Repl { from_part: false, special, no_simplify: false })? };
+        let (rhs, _) = if rhs_text.eq_ignore_ascii_case("<Nop>") { (Vec::new(), false) } else { self.replace_termcodes(rhs_text, Repl { do_lt: true, from_part: false, special, no_simplify: false })? };
         let (sid, lnum) = self.current_sctx();
         let noremap = if script {
             Remap::Script
@@ -571,6 +575,13 @@ impl Editor {
             }
             for mp in table.iter().filter(|mp| !mp.simplified && mp.mode & mode != 0 && (mp.lhs.starts_with(lhs) || lhs.starts_with(&mp.lhs))) {
                 found = true;
+                // `showmap`: left out when none of the left side, the right side and the description match `:filter`.
+                if self.message_filtered(&super::script::mapfuncs::raw_text(&mp.lhs))
+                    && self.message_filtered(&super::script::mapfuncs::raw_text(&mp.rhs))
+                    && mp.desc.as_ref().is_none_or(|d| self.message_filtered(d))
+                {
+                    continue;
+                }
                 rows.push('\n');
                 rows.push_str(&show_map(mp, local));
                 if let Some(d) = &mp.desc {
@@ -582,11 +593,14 @@ impl Editor {
                 }
             }
         }
-        if found {
+        let msg = if abbr { "No abbreviation found" } else { "No mapping found" };
+        if found && !rows.is_empty() {
             self.info_rows(rows);
+        } else if found || self.message_filtered(msg) {
+            // `msg_start` of `do_map` alone: every mapping, or the message, was left out by `:filter`.
+            self.capture_msg("", false);
         } else {
             // A message of `msg()` that Neovim puts after a line break of its own.
-            let msg = if abbr { "No abbreviation found" } else { "No mapping found" };
             self.info_rows_split(format!("\n\n{msg}"), format!("\n{msg}"));
         }
     }
@@ -626,7 +640,7 @@ fn show_map(mp: &MapBlock, local: bool) -> String {
 impl Editor {
     /// The first mapping `check_map` finds for `keys` (as typed) in the modes: the ones of the buffer, then the others.
     pub(super) fn find_map(&mut self, mode: u16, keys: &str, exact: bool, abbr: bool) -> Result<Option<(MapBlock, bool)>, String> {
-        let (keys, _) = self.replace_termcodes(keys, Repl { from_part: true, special: false, no_simplify: true })?;
+        let (keys, _) = self.replace_termcodes(keys, Repl { do_lt: true, from_part: true, special: false, no_simplify: true })?;
         if keys.is_empty() {
             return Ok(None);
         }
@@ -642,15 +656,15 @@ impl Editor {
     /// `mapset()`: the mapping with this left side in these modes is taken away and the one of the arguments put in its place.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn mapset(&mut self, abbr: bool, mode: u16, lhs: &str, alt: Option<&str>, orig_rhs: &str, local: bool, noremap: bool, script: bool, expr: bool, silent: bool, nowait: bool, sid: usize, lnum: usize) -> Result<(), String> {
-        let (keys, _) = self.replace_termcodes(lhs, Repl { from_part: true, special: true, no_simplify: true })?;
+        let (keys, _) = self.replace_termcodes(lhs, Repl { do_lt: true, from_part: true, special: true, no_simplify: true })?;
         if keys.is_empty() {
             return Err("E474: Invalid argument".into());
         }
         let alt_keys = match alt {
-            Some(a) => Some(self.replace_termcodes(a, Repl { from_part: true, special: true, no_simplify: false })?.0),
+            Some(a) => Some(self.replace_termcodes(a, Repl { do_lt: true, from_part: true, special: true, no_simplify: false })?.0),
             None => None,
         };
-        let rhs = if orig_rhs.eq_ignore_ascii_case("<Nop>") { Vec::new() } else { self.replace_termcodes(orig_rhs, Repl { from_part: false, special: true, no_simplify: false })?.0 };
+        let rhs = if orig_rhs.eq_ignore_ascii_case("<Nop>") { Vec::new() } else { self.replace_termcodes(orig_rhs, Repl { do_lt: true, from_part: false, special: true, no_simplify: false })?.0 };
         let remap = if script {
             Remap::Script
         } else if noremap {

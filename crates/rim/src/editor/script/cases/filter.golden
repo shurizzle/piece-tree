@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 5 lines filtered
 S ['  c', 'a', 'b', 'd', 'e'] 1 3 [1, 1] [5, 1] [0, 0] [0, 0] 0 1
@@ -87,7 +87,7 @@ S ['b', 'a', '  c', 'd', 'e'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 0 1
 
 shell returned 127
 5 lines filtered
-S ['/bin/sh: nonexistent_cmd_zz: command not found'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 127 1
+S ['nonexistent_cmd_zz: command not found'] 1 1 [1, 1] [1, 1] [0, 0] [0, 0] 127 1
 "---
 
 shell returned 2

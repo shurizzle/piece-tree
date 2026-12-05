@@ -52,6 +52,8 @@ pub(super) struct Buffer {
     pub maps: super::mapping::MapTable,
     /// The abbreviations made with `<buffer>`.
     pub abbrs: super::mapping::MapTable,
+    /// `b_ucmds`: the user commands made with `-buffer`, sorted by name.
+    pub ucmds: Vec<super::script::usercmd::Ucmd>,
     pub doc: Document,
     /// The file; none for a buffer made by `:enew` or started without one (`[No Name]`).
     pub path: Option<PathBuf>,
@@ -152,6 +154,7 @@ impl Buffer {
             id,
             maps: Default::default(),
             abbrs: super::mapping::MapTable::flat(),
+            ucmds: Vec::new(),
             modified: false,
             modified_was_set: false,
             start_eol: doc.eol(),
@@ -1065,6 +1068,9 @@ impl Editor {
                 continue;
             }
             let name = super::short_name(&b.name(), &home);
+            if self.message_filtered(&name) {
+                continue;
+            }
             // `buflist_findlnum`: the line the current window (else the last one) had in the buffer; 0 before it was left.
             let lnum = if b.id == self.buf.id { self.win.line + 1 } else { b.wininfo.iter().find(|w| w.win == Some(self.win.id)).or(b.wininfo.first()).map_or(1, |w| w.lnum) };
             let mark = if b.id == self.buf.id { '%' } else if alt { '#' } else { ' ' };

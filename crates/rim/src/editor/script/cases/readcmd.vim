@@ -219,7 +219,7 @@ call R('r !printf ''''')
 call R('r !false')
 echo changenr()
 normal! ma
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo getpos("'a")[1:2]
 call S()
 "---
@@ -312,7 +312,7 @@ normal! ma
 echo changenr()
 3
 echo b:changedtick
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('r !printf ''a\n\nb\n\n''')
 call S()
 set report=100
@@ -342,7 +342,7 @@ call R('r !printf ''\ttab\n''')
 call S()
 set ff=dos
 echo getline('.')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('r !printf ''''')
 call S()
 "---
@@ -362,7 +362,7 @@ function! R(cmd) abort
 endfunction
 
 set report=1000
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 undo
 call R('r !printf ''a\0b\n''')
 echo line('$')
@@ -597,7 +597,7 @@ function! R(cmd) abort
 endfunction
 
 set report=1000
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('.') col('.')
 call R('undojoin | r !echo uj')
 echo getpos("'a")[1:2]
@@ -999,7 +999,7 @@ endfunction
 
 set report=1000
 call R('keepjumps r !echo kj')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo undotree().seq_cur
 call R('r !echo \%')
 call S()
@@ -1050,7 +1050,7 @@ echo getpos("'a")[1:2]
 call R('2r !printf ''x\n  y\nz''')
 call S()
 call R('2r !printf ''x\n  y\nz''')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo changenr()
 call S()
 "---
@@ -1172,7 +1172,7 @@ echo b:changedtick
 enew
 mark a
 echo line('$')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo getline('.')
 call S()
 "---
@@ -1329,7 +1329,7 @@ function! R(cmd) abort
 endfunction
 
 set report=1000
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo v:shell_error
 call R('r !echo out; echo err >&2')
 echo undotree().seq_cur
@@ -1630,7 +1630,7 @@ set report=0
 echo getpos("'a")[1:2]
 call R('r !echo a\\!b')
 echo changenr()
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo getline('.')
 call R('r !seq 1 20')
 echo getline('.')
@@ -1679,7 +1679,7 @@ function! R(cmd) abort
 endfunction
 
 set report=1000
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo b:changedtick
 normal! u
 echo undotree().seq_cur
@@ -1761,7 +1761,7 @@ normal! u
 echo getpos("'a")[1:2]
 normal! gg
 echo b:changedtick
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo line('$')
 call S()
 "---
@@ -2061,7 +2061,7 @@ function! R(cmd) abort
 endfunction
 
 call R('r !echo a | tr a b')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('.') col('.')
 call R('r !printf ''\n''')
 call S()
@@ -2272,10 +2272,10 @@ function! R(cmd) abort
 endfunction
 
 set shell=/bin/sh
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo getline('.')
 call R('r !echo a | tr a b')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 call S()
 call R('r !')
 echo v:shell_error
@@ -2557,7 +2557,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('$')
 call R('r !echo hi')
 echo changenr()
@@ -2733,7 +2733,7 @@ call R('r !echo ''%''')
 echo changenr()
 call R('r !!')
 echo changenr()
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo getpos("'a")[1:2]
 call R('2r !printf ''x\n  y\nz''')
 call R('r !seq 1 20')
@@ -2981,7 +2981,7 @@ endfunction
 set report=1000
 call R('r !echo one && !')
 echo b:changedtick
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('.') col('.')
 call R('r !printf ''no eol''')
 echo line('$')
@@ -3282,7 +3282,7 @@ function! R(cmd) abort
 endfunction
 
 set report=1000
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo line('.') col('.')
 undo
 echo line('.') col('.')
@@ -3430,7 +3430,7 @@ call R('redo')
 echo line('.') col('.')
 3
 echo undotree().seq_cur
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call S()
 "---
 call writefile(['a', 'b', '  c', 'd'], 'f.zzz')
@@ -4837,7 +4837,7 @@ echo line('$')
 call R('r !echo #')
 call R('2r !printf ''x\n  y\nz''')
 echo getpos("'a")[1:2]
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 $
 call S()
 "---
@@ -4881,7 +4881,7 @@ endfunction
 set report=1000
 call R('r !false')
 echo getline('.')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo getpos("'a")[1:2]
 undo
 call S()
@@ -5058,7 +5058,7 @@ echo changenr()
 call R('undojoin | r !echo uj')
 normal! G
 echo v:shell_error
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo b:changedtick
 call S()
 "---
@@ -5341,7 +5341,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo changenr()
 call R('r !false')
 call R('r !exit 3')
@@ -5649,7 +5649,7 @@ endfunction
 
 call R('r !echo prev')
 echo getline('.')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo v:shell_error
 call R('r !printf ''\n''')
 echo getpos("'a")[1:2]
@@ -5683,7 +5683,7 @@ enew
 echo getline('.')
 call R('r!echo hi')
 echo line('$')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo line('$')
 call R('r !printf ''x\r\ny\r\n''')
 call S()
@@ -5918,7 +5918,7 @@ endfunction
 set report=1000
 call R('r !printf ''   ind\n''')
 echo changenr()
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo undotree().seq_cur
 set ff=unix
 normal! u
@@ -6326,7 +6326,7 @@ echo changenr()
 set report=0
 mark a
 call S()
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo v:shell_error
 call R('redo')
 echo line('.') col('.')
@@ -6546,7 +6546,7 @@ echo undotree().seq_cur
 call R('r !printf ''a\0b\n''')
 echo line('$')
 call R('r !printf ''\n''')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 call S()
 "---
 call writefile(['a', 'b', '  c', 'd'], 'f.zzz')
@@ -6600,7 +6600,7 @@ echo getline('.')
 call R('r !printf ''\ttab\n''')
 call R('r !false')
 echo getline('.')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call S()
 "---
 call writefile(['a', 'b', '  c', 'd'], 'f.zzz')
@@ -6693,7 +6693,7 @@ call R('r !printf ''   ind\n''')
 set shell=/bin/sh
 set report=0
 echo line('$')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo line('.') col('.')
 call R('r! echo hi')
 echo getline('.')
@@ -6845,7 +6845,7 @@ echo line('$')
 call R('r !printf ''x\ny\nz\nw\nv''')
 call R('r !echo \%')
 call R('r !echo one && !')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call S()
 call S()
 "---
@@ -7151,7 +7151,7 @@ set report=1000
 undo
 echo b:changedtick
 call R('r !')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('r !printf ''''')
 echo line('$')
 call R('r !echo a\\!b')
@@ -7243,7 +7243,7 @@ call R('r !exit 3')
 call R('r! echo hi')
 echo v:shell_error
 normal! gg
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo getline('.')
 normal! u
 echo getline('.')
@@ -7430,7 +7430,7 @@ call R('r !')
 call R('r !printf ''a\0b\n''')
 call S()
 call R('undojoin | r !echo uj')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('undojoin | r !echo uj')
 echo b:changedtick
 call S()
@@ -7450,7 +7450,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('.') col('.')
 call R('$r !echo end')
 echo b:changedtick
@@ -7516,9 +7516,9 @@ endfunction
 
 set report=1000
 call R('r !echo %')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo b:changedtick
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo getline('.')
 normal! 3G
 echo undotree().seq_cur
@@ -7546,7 +7546,7 @@ call R('r !echo a\\!b')
 echo getpos("'a")[1:2]
 $
 echo line('$')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 call S()
 "---
 call writefile(['a', 'b', '  c', 'd'], 'f.zzz')
@@ -7716,7 +7716,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 set ff=dos
 call S()
 call S()
@@ -7805,7 +7805,7 @@ call R('r !printf ''\n''')
 echo line('$')
 set ff=unix
 call R('r !seq 1 20')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('r !echo hi')
 echo b:changedtick
 call S()
@@ -7848,7 +7848,7 @@ endfunction
 set report=1000
 set nomodified
 echo v:shell_error
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo b:changedtick
 call R('r!echo hi')
 undo
@@ -8030,7 +8030,7 @@ function! R(cmd) abort
 endfunction
 
 normal! ma
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('r! echo hi')
 echo changenr()
 call S()
@@ -8106,7 +8106,7 @@ endfunction
 call R('r !echo ''%''')
 call R('r ! !')
 echo line('.') col('.')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo b:changedtick
 call S()
 "---
@@ -8733,7 +8733,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 set shell=/bin/sh
 call S()
 "---
@@ -8759,7 +8759,7 @@ normal! G
 echo getpos("'a")[1:2]
 mark a
 echo undotree().seq_cur
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo getline('.')
 call S()
 "---
@@ -9510,7 +9510,7 @@ endfunction
 
 set report=1000
 call R('r ! !')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 call R('r !')
 call R('redo')
 echo line('$')
@@ -9542,7 +9542,7 @@ call R('r !echo %:t')
 set nomodified
 normal! u
 echo changenr()
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call S()
 "---
 call writefile(['a', 'b', '  c', 'd'], 'f.zzz')
@@ -9560,7 +9560,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo line('$')
 normal! G
 echo changenr()
@@ -9694,7 +9694,7 @@ function! R(cmd) abort
 endfunction
 
 set report=1000
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('.') col('.')
 call R('r !printf ''a\n\nb\n\n''')
 call R('r !echo a\\!b')
@@ -10206,9 +10206,9 @@ endfunction
 
 call R('r ! !')
 echo b:changedtick
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo getline('.')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 set report=0
 call S()
 "---
@@ -10294,7 +10294,7 @@ function! R(cmd) abort
 endfunction
 
 call R('r !printf ''   ind\n''')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo b:changedtick
 normal! G
 echo line('$')
@@ -10505,7 +10505,7 @@ function! R(cmd) abort
   endtry
 endfunction
 
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 echo line('$')
 call R('r !echo ''%''')
 echo getline('.')
@@ -10551,7 +10551,7 @@ endfunction
 
 set report=1000
 call R('1,3r !echo rng')
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 echo getpos("'a")[1:2]
 $
 echo undotree().seq_cur
@@ -10673,7 +10673,7 @@ call R('r !echo a | tr a b')
 echo b:changedtick
 call R('r! echo hi')
 echo v:shell_error
-call R('r !nonexistentcmd_zz')
+call R('r !echo nonexistentcmd_zz: command not found >&2; exit 127')
 call S()
 "---
 call writefile(['a', 'b', '  c', 'd'], 'f.zzz')
@@ -11049,7 +11049,7 @@ function! R(cmd) abort
 endfunction
 
 call R('r !echo a\\!b')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('$r !echo end')
 call S()
 call R('r !echo a\!b')
@@ -11374,7 +11374,7 @@ echo b:changedtick
 call R('r !printf ''a\n\nb\n\n''')
 echo b:changedtick
 call R('r! ')
-call R('r !echo $HOME | wc -c')
+call R('r !echo ${HOME+set} | wc -c')
 call R('r !printf ''   ind\n''')
 call R('r !echo one && !')
 echo changenr()
