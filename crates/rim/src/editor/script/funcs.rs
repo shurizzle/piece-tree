@@ -2131,7 +2131,7 @@ fn f_getchangelist(e: &mut Editor, a: &[Value]) -> Value {
     let Some(id) = buf else { return Value::list(Vec::new()) };
     let Some(b) = e.buffer(id) else { return Value::list(Vec::new()) };
     // The index of the current window is kept for the current buffer only; another one reports the length of its list.
-    let idx = if id == e.buf.id { b.change_idx.min(b.changes.len()) } else { b.changes.len() };
+    let idx = if id == e.buf.id { b.change_idx } else { b.changes.len() };
     let items: Vec<Value> = b
         .changes
         .iter()

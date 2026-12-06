@@ -2336,7 +2336,7 @@ impl Editor {
             G_OLDER_CHANGE | G_NEWER_CHANGE => self.change_list(key == G_OLDER_CHANGE, n),
             // `nv_gv_cmd`: no selection (or one past the end of the text) is a beep, with no message.
             // While Visual mode goes on the last area is the one it began with (`b_visual` is set when it ends).
-            G_VISUAL => match (if matches!(self.mode, Mode::Visual(_)) { self.vis_saved.and_then(|v| v.2) } else { self.buf.last_visual }).filter(|(_, a, _)| a.line < self.line_count()) {
+            G_VISUAL => match (if matches!(self.mode, Mode::Visual(_)) { self.vis_saved.and_then(|v| v.2) } else { self.buf.last_visual }).filter(|(_, a, c)| a.line < self.line_count() && c.line != changemarks::GONE) {
                 Some((kind, a, c)) => {
                     let (a, c) = (self.mark_offset(a), self.mark_offset(c));
                     // In Visual mode the area now and the last one change places.

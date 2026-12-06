@@ -265,6 +265,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("setg", "setglobal", BANG | TRLBAR | EXTRA),
 
     c("d", "delete", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
+    c("delm", "delmarks", BANG | EXTRA | TRLBAR),
     c("y", "yank", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
     c("m", "move", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
     c("t", "t", RANGE | EXTRA | TRLBAR | WHOLEFOLD),

@@ -1051,6 +1051,7 @@ impl Editor {
             "k" => self.mark_cmd(r, a),
             _ if abbr(n, "pu", "put") => self.put_cmd(r, bang),
             _ if abbr(n, "ma", "mark") => self.mark_cmd(r, a),
+            _ if abbr(n, "delm", "delmarks") => self.delmarks(bang, a.trim_start()),
             "=" => self.lines(r, (self.line_count(), self.line_count())).map(|(_, b)| self.info(b.to_string())),
             _ if abbr(n, "norm", "normal") => {
                 self.keys_noremap = bang;

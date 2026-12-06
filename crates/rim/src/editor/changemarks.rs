@@ -19,8 +19,14 @@ pub(super) enum Adj {
     Cursor,
 }
 
+/// The line of an end of the last Visual area that `:delmarks` cleared (`lnum` 0 in Neovim, which no change moves).
+pub(super) const GONE: usize = usize::MAX;
+
 /// One position through `mark_adjust(first, end, amount, after)`; false when it is deleted.
 pub(super) fn adjust_pos(p: &mut Mark, first: usize, end: usize, amount: Option<isize>, after: isize, kind: Adj) -> bool {
+    if p.line == GONE {
+        return true;
+    }
     if p.line >= first && p.line < end {
         match (amount, kind) {
             (Some(a), _) => p.line = p.line.saturating_add_signed(a),
@@ -170,6 +176,108 @@ impl Editor {
         true
     }
 
+    /// `ex_delmarks`: `:delmarks {marks}` and `:delmarks!`. A mark that was set gets `MarkSet` at line 0; marks deleted
+    /// before an invalid name stay deleted.
+    pub(super) fn delmarks(&mut self, bang: bool, arg: &str) -> Result<(), String> {
+        let id = self.buf.id;
+        if arg.is_empty() && bang {
+            // `clrallmarks`; `'<` and `'>` and the file marks stay.
+            for c in ('a'..='z').chain(['"', '^', '.', '[', ']']) {
+                if self.buf.marks.remove(&c).is_some() {
+                    self.markset_au(c, 0, 0, id);
+                }
+            }
+            // `b_last_cursor.mark.lnum = 1`.
+            self.buf.marks.insert('"', Mark { line: 0, col: 0 });
+            // The index of the window stays (`w_changelistidx`).
+            self.buf.changes.clear();
+            return Ok(());
+        }
+        if bang {
+            return Err("E474: Invalid argument".into());
+        }
+        if arg.is_empty() {
+            return Err("E471: Argument required".into());
+        }
+        let class = |c: char| if c.is_ascii_lowercase() { 1 } else if c.is_ascii_digit() { 2 } else if c.is_ascii_uppercase() { 3 } else { 0 };
+        let invalid = |rest: &str| format!("E475: Invalid argument: {rest}");
+        let mut it = arg.char_indices().peekable();
+        while let Some((i, c)) = it.next() {
+            let k = class(c);
+            if k != 0 {
+                let rest = &arg[i..];
+                let to = if rest[1..].starts_with('-') {
+                    match rest[2..].chars().next() {
+                        Some(t) if class(t) == k && t >= c => {
+                            it.next();
+                            it.next();
+                            t
+                        }
+                        _ => return Err(invalid(rest)),
+                    }
+                } else {
+                    c
+                };
+                for m in c..=to {
+                    if k == 1 {
+                        if self.buf.marks.remove(&m).is_some() {
+                            self.markset_au(m, 0, 0, id);
+                        }
+                    } else if let Some(owner) = self.file_mark_owner.remove(&m) {
+                        let had = if owner == id { self.buf.marks.remove(&m) } else { self.buffer_mut(owner).and_then(|b| b.marks.remove(&m)) };
+                        // A mark of a buffer that is gone was still set: Neovim keeps its file name.
+                        let alive = self.buffer(owner).is_some();
+                        if had.is_some() || !alive {
+                            self.markset_au(m, 0, 0, if alive { owner } else { id });
+                        }
+                    }
+                }
+                continue;
+            }
+            match c {
+                '"' | '^' | '.' | '[' | ']' => {
+                    if self.buf.marks.remove(&c).is_some() {
+                        self.markset_au(c, 0, 0, id);
+                    }
+                }
+                '<' | '>' => self.del_visual_mark(c == '<'),
+                ':' | ' ' => {}
+                _ => return Err(invalid(&arg[i..])),
+            }
+        }
+        Ok(())
+    }
+
+    /// `:delmarks <` clears `b_visual.vi_start` (where the last Visual area began), `>` its `vi_end` (where the cursor was).
+    /// rim keeps them as the last Visual area (`gv` beeps with a start at `GONE` line) and as the sorted marks `'<` and
+    /// `'>` (one of them alone stands for both, as in `getmark_buf`).
+    fn del_visual_mark(&mut self, start: bool) {
+        let (mut vs, mut ve) = match self.buf.last_visual {
+            Some((_, a, c)) => ((a.line != GONE).then_some(a), (c.line != GONE).then_some(c)),
+            None => (self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied()),
+        };
+        let gone = if start { &mut vs } else { &mut ve };
+        if gone.take().is_some() {
+            let id = self.buf.id;
+            self.markset_au(if start { '<' } else { '>' }, 0, 0, id);
+        }
+        if let Some((_, a, c)) = &mut self.buf.last_visual {
+            (if start { a } else { c }).line = GONE;
+        }
+        self.buf.marks.remove(&'<');
+        self.buf.marks.remove(&'>');
+        match (vs, ve) {
+            (Some(a), Some(c)) => {
+                let (lo, hi) = if (a.line, a.col) <= (c.line, c.col) { (a, c) } else { (c, a) };
+                self.buf.marks.insert('<', lo);
+                self.buf.marks.insert('>', hi);
+            }
+            (Some(a), None) => _ = self.buf.marks.insert('<', a),
+            (None, Some(c)) => _ = self.buf.marks.insert('>', c),
+            (None, None) => {}
+        }
+    }
+
     /// The buffer a file mark is in, when it is not this one.
     pub(super) fn file_mark_elsewhere(&self, c: char) -> Option<usize> {
         self.file_mark_owner.get(&c).copied().filter(|&id| id != self.buf.id && self.buffer(id).is_some())
@@ -224,6 +332,8 @@ impl Editor {
         }
         let end = first.saturating_add(count);
         self.buf.marks.retain(|&m, mk| match m {
+            // `'"` stays where `clrallmarks` put it (`initpos`) until it is set.
+            '"' if (mk.line, mk.col) == (0, 0) => true,
             'a'..='z' | '.' | '^' | '"' | '\'' => adjust_pos(mk, first, end, amount, after, Adj::Del),
             'A'..='Z' | '0'..='9' | '<' | '>' => adjust_pos(mk, first, end, amount, after, Adj::NoDel),
             _ => true,
