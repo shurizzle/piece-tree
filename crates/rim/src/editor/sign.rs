@@ -421,10 +421,11 @@ impl Editor {
             let inserted = after.slice(ed.start..ed.start + ed.new_len);
             let row = after.offset_to_line(ed.start);
             let start = (row, ed.start - after.line_to_offset(row));
-            // A join, as the command asks it: the line break and the blanks around it go, a space may come (`do_join`).
-            if let (Some((off, taken, put)), 1) = (self.line_join_now, edits.len()) {
+            // The edit as the command asks it (a join: the line break and the blanks around it go, a space may come, `do_join`).
+            if let (Some((off, taken, put)), 1) = (self.splice_as_now, edits.len()) {
                 let row = before.offset_to_line(off);
-                self.sign_op(SignOp::Splice { start: (row, off - before.line_to_offset(row)), old: (1, taken - 1), new: (0, put), by: By::new(off, taken, put) });
+                let (old, new) = (extent(&before.slice(off..off + taken)), extent(&after.slice(off..off + put)));
+                self.sign_op(SignOp::Splice { start: (row, off - before.line_to_offset(row)), old, new, by: By::new(off, taken, put) });
                 continue;
             }
             // Lines added, the command says which rows.

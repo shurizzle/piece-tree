@@ -586,10 +586,11 @@ pub struct Editor {
     /// next are the same text when a row is empty, Neovim's call is for the rows.
     line_add: Option<usize>,
     line_add_now: Option<usize>,
-    /// The join the next edit makes, as the command asks it (start byte, bytes taken, bytes put): `Document` trims what both sides share,
-    /// which moves the edit when the next line is empty, and Neovim's tree is edited at the end of the first line.
-    line_join: Option<(usize, usize, usize)>,
-    line_join_now: Option<(usize, usize, usize)>,
+    /// The next edit as the command asks it (start byte, bytes taken, bytes put): `Document` trims what both sides share, which moves the
+    /// splice Neovim reports (a join when the next line is empty: Neovim's tree is edited at the end of the first line; `set_indent`
+    /// replaces the whole indent).
+    splice_as: Option<(usize, usize, usize)>,
+    splice_as_now: Option<(usize, usize, usize)>,
     last_search: Option<Search>,
     /// Last `:s` (pattern, replacement, flags) for `&`, `:&`, `g&`.
     last_sub: Option<substitute::LastSub>,
@@ -801,7 +802,8 @@ impl Editor {
         let mut e = Self {
             buf: Buffer::new(1, doc, path, Options::start()).for_window(FIRST_WIN_ID).first_in_window(),
             global_opts: Options::start(),
-            win: Window::new(FIRST_WIN_ID, 1),
+            // `win_alloc_first`: the first window is zeroed, `w_set_curswant` is false (`enter_buffer` sets it only for later buffers).
+            win: Window { want_set: false, ..Window::new(FIRST_WIN_ID, 1) },
             vars: Default::default(),
             tab_vars: Default::default(),
             func_vars: Default::default(),
@@ -927,8 +929,8 @@ impl Editor {
             line_del_now: None,
             line_add: None,
             line_add_now: None,
-            line_join: None,
-            line_join_now: None,
+            splice_as: None,
+            splice_as_now: None,
             last_search: None,
             last_sub: None,
             sub_flags: substitute::SubFlags::default(),
@@ -1469,7 +1471,7 @@ impl Editor {
         debug_assert!(!self.buf.undo.synced, "an edit without u_save at {}", std::panic::Location::caller());
         let before = self.buf.doc.text().clone();
         let line_del = self.line_del.take();
-        let line_join = self.line_join.take();
+        let splice_as = self.splice_as.take();
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
@@ -1504,11 +1506,11 @@ impl Editor {
             self.win.col += usize::from(bump);
             self.line_del_now = line_del;
             self.line_add_now = line_add;
-            self.line_join_now = line_join;
+            self.splice_as_now = splice_as;
             self.map_marks(&before);
             self.line_del_now = None;
             self.line_add_now = None;
-            self.line_join_now = None;
+            self.splice_as_now = None;
             // `changed_common`: the folds of the windows that show the buffer are updated (after `mark_adjust`, which is where
             // Neovim's callers have called `foldMarkAdjust` by then).
             // Whole lines that come (`appended_lines_mark`, `open_line`, `do_put`) tell `foldUpdate` the new lines only. Insert
@@ -3319,6 +3321,8 @@ impl Editor {
             }
             col = indent.chars().count();
             let start = self.buf.doc.text().line_to_offset(l);
+            // `set_indent`: one splice of the whole old indent by the new one.
+            self.splice_as = Some((start, blanks, indent.len()));
             self.edit_replace(start..start + blanks, &indent);
             any = true;
         }
@@ -3433,9 +3437,9 @@ impl Editor {
             let col = self.line_chars(self.win.line);
             // One edit: `do_join` moves the marks of the second line by where its text ends up.
             self.marks_join = true;
-            self.line_join = Some((off, 1 + blanks, usize::from(space)));
+            self.splice_as = Some((off, 1 + blanks, usize::from(space)));
             self.edit_replace(off..off + 1 + blanks, if space { " " } else { "" });
-            self.line_join = None;
+            self.splice_as = None;
             self.marks_join = false;
             self.set_col(col);
             joined = true;

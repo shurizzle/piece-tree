@@ -329,6 +329,8 @@ impl Editor {
             }
             let pad = " ".repeat((bd.startspaces + bd.endspaces).max(0) as usize);
             let new = format!("{}{pad}{}", &s[..bd.textcol], &s[bd.textcol + bd.textlen..]);
+            // `extmark_splice_cols(textcol, textlen, startspaces + endspaces)`: the spaces shared with the text around do not move it.
+            self.splice_as = Some((self.buf.doc.text().line_to_offset(l) + bd.textcol, bd.textlen, pad.len()));
             self.put_line(l, &new);
         }
         self.win.line = op.start.0;

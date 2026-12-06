@@ -7768,8 +7768,9 @@ fn rows_the_frame_says_are_the_same_are_the_same_cells() {
 
 /// Rows with the age of an undo message (`1 second ago`) taken out: two editors read the clock at different moments.
 fn age_free(rows: Vec<String>) -> Vec<String> {
-    let re = regex::Regex::new(r"\d+ seconds? ago").unwrap();
-    rows.into_iter().map(|r| re.replace_all(&r, "N ago").into_owned()).collect()
+    // The padding after it too: "1 second ago" is one char shorter than "0 seconds ago" and the ruler stays where it is.
+    let re = regex::Regex::new(r"\d+ seconds? ago +").unwrap();
+    rows.into_iter().map(|r| re.replace_all(&r, "N ago ").into_owned()).collect()
 }
 
 /// What a command can leave in a window for the next one: the top line, the cursor and the flags `move.c` keeps.
