@@ -179,8 +179,9 @@ impl Syntax {
     /// the tree is parsed. Rows outside it keep their levels.
     pub(super) fn compute_folds_levels(&self, tree: &Tree, info: &mut FoldInfo, text: &Text, srow: i64, erow: i64, cfg: FoldCfg) {
         let FoldCfg { minlines, nestmax, fresh } = cfg;
-        let nlines = text.line_count();
-        let erow = (erow.max(0) as usize).min(nlines);
+        // Not clamped to the buffer: the rows of `on_bytes_range` can end past it, and `_fold.lua` writes the levels of those rows too (an
+        // undo that takes lines away leaves them in the cache, where the `foldUpdate` of the next step reads them before its splices).
+        let erow = erow.max(0) as usize;
         let srow = (srow.max(0) as usize).min(erow);
         let Some(q) = &self.lang.folds else { return };
         // Parsing an empty buffer results in problems with the parsing state: nothing is worked out (`line2byte(1) <= 0`, which only a
@@ -190,7 +191,7 @@ impl Syntax {
         }
         let Some(fold) = q.capture_index_for_name("fold") else { return };
         // Folds starting and ending on each line, from 1 (index 0: a fold that ended on the line before the first).
-        let (mut enter, mut leave) = (vec![0i64; nlines + 2], vec![0i64; nlines + 2]);
+        let (mut enter, mut leave) = (vec![0i64; erow + 2], vec![0i64; erow + 2]);
         let (mut prev_start, mut prev_stop) = (-1, -1);
         // shortcut: the injected layers have no folds. Neovim parses an injection only where the highlighter has (on screen, and not at all
         // without it), so there is nothing to match; when that matters, fold the layers too

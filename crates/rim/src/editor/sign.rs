@@ -374,7 +374,26 @@ impl Editor {
                 h.signs.push(op);
             }
         }
-        self.buf.apply_sign_op(op);
+        // `insertchar` inserts a batch of typed chars with one `ins_str`: one splice for all of them.
+        if let Some(SignOp::Splice { start: hs, old: (0, 0), new: (0, hn), by: hb }) = self.held_splice
+            && let SignOp::Splice { start, old: (0, 0), new: (0, n), by } = op
+            && start == (hs.0, hs.1 + hn)
+        {
+            self.held_splice = Some(SignOp::Splice { start: hs, old: (0, 0), new: (0, hn + n), by: By::new(hb.start, 0, hb.new + by.new) });
+        } else {
+            self.flush_held_splice();
+            self.held_splice = Some(op);
+        }
+        if !self.splice_hold {
+            self.flush_held_splice();
+        }
+    }
+
+    /// The splice held for a batch of typed chars is told to the signs and the fold tree.
+    pub(super) fn flush_held_splice(&mut self) {
+        if let Some(op) = self.held_splice.take() {
+            self.buf.apply_sign_op(op);
+        }
     }
 
     /// `extmark_apply_undo` of the splices of header `id`: backwards for an undo, forwards for a redo.

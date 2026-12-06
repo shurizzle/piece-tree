@@ -703,6 +703,10 @@ pub struct Editor {
     typed_batch: bool,
     /// The next edit is the continuation of a batch of typed chars: `b:changedtick` counts the batch once.
     tick_skip: bool,
+    /// The char being inserted is followed by another of its batch: its splice waits in `held_splice` (one `ins_str`, one `on_bytes`).
+    splice_hold: bool,
+    /// The splice of the batch of typed chars so far, not yet told to the signs and the fold tree.
+    held_splice: Option<sign::SignOp>,
     /// `OPT_LOCAL`: an option is being set from `&l:`.
     opt_local: bool,
     /// A modeline is being applied (`OPT_MODELINE`): `all` is no word of `:set` then.
@@ -990,6 +994,8 @@ impl Editor {
             flush_typeahead: false,
             peek_key: None,
             typed_batch: false,
+            splice_hold: false,
+            held_splice: None,
             tick_skip: false,
             opt_local: false,
             opt_modeline: false,
@@ -4277,6 +4283,10 @@ impl Editor {
     }
 
     fn insert_key_inner(&mut self, key: KeyEvent) {
+        // The batch ended without its next char (a mapping took it): what it inserted is told now.
+        if !matches!(key.code, KeyCode::Char(_)) || key.modifiers.contains(KeyModifiers::CONTROL) {
+            self.flush_held_splice();
+        }
         let ctrl_c = key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
         if (key.code != KeyCode::Escape && !ctrl_c) || self.insert_pending.is_some() {
             self.insert_keys.push(key);
@@ -4412,22 +4422,28 @@ impl Editor {
                 self.ins_batch = self.replacing.is_none();
                 // A char taken from the typeahead with the one before it is part of one `ins_str`: one `changed_bytes`.
                 self.tick_skip = self.typed_batch && c.is_ascii() && !c.is_ascii_control() && c != '\x7f' && self.replacing.is_none();
+                // `insertchar` takes a run of printable ASCII chars from the typeahead at once (not in Replace mode): only the first
+                // of them is a key of the Insert mode loop.
+                let printable = c.is_ascii() && !c.is_ascii_control() && c != '\x7f';
+                let in_batch = printable && self.typed_batch;
+                let batch_goes_on = printable
+                    && self.replacing.is_none()
+                    && self.peek_key.is_some_and(|k| matches!(k.code, KeyCode::Char(n) if n.is_ascii() && !n.is_ascii_control() && n != '\x7f') && !k.modifiers.contains(KeyModifiers::CONTROL));
+                self.splice_hold = batch_goes_on;
                 if self.replacing.is_some() {
                     self.replace_char(c);
                 } else {
                     self.insert(c.encode_utf8(&mut [0; 4]));
                 }
+                self.splice_hold = false;
+                if !batch_goes_on {
+                    self.flush_held_splice();
+                }
                 self.tick_skip = false;
-                // `insertchar` takes a run of printable ASCII chars from the typeahead at once (not in Replace mode): only the first
-                // of them is a key of the Insert mode loop.
-                let printable = c.is_ascii() && !c.is_ascii_control() && c != '\x7f';
-                let in_batch = printable && self.typed_batch;
                 if c == ' ' && !in_batch {
                     self.inserted_space = true;
                 }
-                self.typed_batch = printable
-                    && self.replacing.is_none()
-                    && self.peek_key.is_some_and(|k| matches!(k.code, KeyCode::Char(n) if n.is_ascii() && !n.is_ascii_control() && n != '\x7f') && !k.modifiers.contains(KeyModifiers::CONTROL));
+                self.typed_batch = batch_goes_on;
                 // Set after the edit: a mark at the place of an insertion would move behind it.
                 if first {
                     self.set_dot(off);

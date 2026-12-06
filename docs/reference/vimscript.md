@@ -111,7 +111,7 @@ Vimscript here must behave as Neovim's (v0.12.6, the version the goldens are rec
 | F | messages and behaviour of rim's own ex commands, one group per step, each with a corpus: steps 1 line commands (`linecmd.vim`), 2 `:s`/`:g` (`subg.vim`), 3 `:sort`/`:retab` (`sortretab.vim`), 4 undo (`undo.vim`, `undo2.vim`, `undo.typed.vim`) done; file and buffer commands (`file.vim`, `buffers*.vim`, `bufdel.vim`) and `:set` (`set.vim`, `setlocal.vim`) have corpora; 5 the last messages without an `E` number (`emsg.vim`) done | done (`Save failed: …` of the background write is rim's own: Neovim's `E212`/`E514`… depend on the cause) |
 | E | user functions, funcrefs, lambdas, exceptions (`:try`), line-reading commands (`:append`), locks | done: here documents, `:function`/`:endfunction`/`:delfunction`, calling functions, Funcrefs, partials, lambdas, closures and Dictionary functions and exceptions (`:try`/`:catch`/`:finally`/`:endtry`/`:throw`, `script/exceptions.rs`) are done; `:lockvar`, `:unlockvar` and `islocked()` are done; `:const` is done |
 
-`KNOWN` is empty in every corpus but `foldts3` (3 cases, see [limitations.md](limitations.md)): what the other golden cases cover matches Neovim. What they do not cover is not checked, and the open differences are listed under Differences from vim.
+`KNOWN` is empty in every corpus but `foldts3` (2 cases, see [limitations.md](limitations.md)): what the other golden cases cover matches Neovim. What they do not cover is not checked, and the open differences are listed under Differences from vim.
 
 ## Values
 
