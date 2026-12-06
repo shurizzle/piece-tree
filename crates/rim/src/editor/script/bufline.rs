@@ -39,10 +39,9 @@ impl Editor {
         }
     }
 
-    /// `change_other_buffer_prepare` / `_restore` around `f`: the buffer is the current one while it runs (in a window that
-    /// shows it, else swapped in), so marks, the undo header and the cursor of that buffer follow the change.
-    // shortcut: a buffer no window shows is swapped into the current window, not into the autocommand window of
-    // `aucmd_prepbuf` (`winnr('$')` does not count one, the window options are the current window's), when a script needs it.
+    /// `change_other_buffer_prepare` / `_restore` around `f` (`aucmd_prepbuf` / `aucmd_restbuf`): the buffer is the current one
+    /// while it runs, in a window that shows it, else in the autocommand window, so marks, the undo header and the cursor of that
+    /// buffer follow the change.
     pub(in crate::editor) fn with_buffer<R>(&mut self, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
         if id == self.buf.id {
             return f(self);
@@ -50,32 +49,41 @@ impl Editor {
         if let Some(w) = self.windows.iter().find(|w| w.buf == id).map(|w| w.id) {
             return self.with_window(w, f);
         }
-        let j = self.buffers.iter().position(|b| b.id == id).expect("a known buffer");
-        std::mem::swap(&mut self.buf, &mut self.buffers[j]);
-        let saved = (self.win.line, self.win.col, self.win.top);
-        // The window `aucmd_prepbuf` makes starts at the first line (the undo header keeps that cursor); the place the buffer
-        // remembers for a window follows the edits as a mark does and is read back from it.
-        let (l0, c0) = self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
-        // A buffer no window has been in remembers no place (line 0): it stays so.
-        let remembered = self.buf.wininfo.first().is_some_and(|w| w.lnum > 0);
-        if remembered {
-            self.put_mark(REMEMBER, l0, c0);
-        }
-        (self.win.line, self.win.col) = (0, 0);
-        let r = f(self);
-        let m = self.buf.marks.remove(&REMEMBER);
-        if !remembered {
-            std::mem::swap(&mut self.buf, &mut self.buffers[j]);
-            (self.win.line, self.win.col, self.win.top) = saved;
-            return r;
-        }
-        let line = m.map_or(self.line_count() - 1, |m| m.line).min(self.line_count() - 1);
-        // `check_cursor_col`: a column past the end of the line goes to its last char.
-        let col = m.map_or(0, |m| self.buf.doc.text().line(line).len().min(m.col));
-        let (col, n) = (self.pos_of(self.buf.doc.text().line_to_offset(line) + col).1, self.line_chars(line));
-        self.buf.last = self.offset_of((line, col.min(n.saturating_sub(1))));
-        std::mem::swap(&mut self.buf, &mut self.buffers[j]);
-        (self.win.line, self.win.col, self.win.top) = saved;
+        let aw = match self.aucmd_win {
+            Some(a) => a,
+            None => {
+                self.next_win += 1;
+                *self.aucmd_win.insert(self.next_win)
+            }
+        };
+        // The window starts at the first line with the options of the current window (`aucmd_prepbuf`).
+        let mut w = crate::editor::windows::Window::new(aw, id);
+        (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
+        self.windows.push(w);
+        let r = self.with_window(aw, |e| {
+            // The place the buffer remembers for a window follows the edits as a mark does and is read back from it.
+            let (l0, c0) = e.pos_of(e.buf.doc.text().floor_char_boundary(e.buf.last));
+            // A buffer no window has been in remembers no place (line 0): it stays so.
+            let remembered = e.buf.wininfo.first().is_some_and(|w| w.lnum > 0);
+            if remembered {
+                e.put_mark(REMEMBER, l0, c0);
+            }
+            let r = f(e);
+            // The autocommands went to another window (`:split`, `CTRL-W w`): back to this one, which is restored from.
+            if e.win.id != aw && e.windows.iter().any(|w| w.id == aw) {
+                e.park_and_take(aw);
+            }
+            let m = e.buf.marks.remove(&REMEMBER);
+            if remembered && e.buf.id == id {
+                let line = m.map_or(e.line_count() - 1, |m| m.line).min(e.line_count() - 1);
+                // `check_cursor_col`: a column past the end of the line goes to its last char.
+                let col = m.map_or(0, |m| e.buf.doc.text().line(line).len().min(m.col));
+                let (col, n) = (e.pos_of(e.buf.doc.text().line_to_offset(line) + col).1, e.line_chars(line));
+                e.buf.last = e.offset_of((line, col.min(n.saturating_sub(1))));
+            }
+            r
+        });
+        self.windows.retain(|w| w.id != aw);
         r
     }
 

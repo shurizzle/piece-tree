@@ -234,7 +234,8 @@ impl Editor {
     /// Pattern to highlight: the one being typed (incsearch), else the last search (hlsearch).
     fn highlight(&self) -> Option<Rc<piece_tree::Regex>> {
         match &self.mode {
-            Mode::Search(_) => self.inc_search.as_ref().map(|s| s.re.clone()),
+            Mode::Search(_) | Mode::Command(_) if self.inc_search.is_some() => self.inc_search.as_ref().map(|s| s.re.clone()),
+            Mode::Search(_) => None,
             _ if self.hl && self.buf.opts.hlsearch => self.last_search.as_ref().map(|s| s.re.clone()),
             _ => None,
         }
@@ -608,7 +609,13 @@ impl Editor {
         let bot = (self.win.view.botline.max(1) as usize - 1).max(self.win.top + self.win.rows);
         let visible = self.win.top..bot.min(text.line_count());
         let syntax = self.syntax_lines(visible.clone());
-        let matches = hl.map_or_else(Default::default, |re| self.matches_in(&re, visible));
+        let first = visible.start;
+        let mut matches = hl.map_or_else(Default::default, |re| self.matches_in(&re, visible));
+        // The preview of a `:s`, `:g`... line highlights only in its range (`search_first_line`, `search_last_line`).
+        let (lo, hi) = (self.inc_is.first, self.inc_is.last);
+        if matches!(self.mode, Mode::Command(_)) && lo != 0 {
+            matches = Rc::new(matches.iter().enumerate().map(|(i, m)| if (lo..=hi).contains(&(first + i + 1)) { m.clone() } else { Vec::new() }).collect());
+        }
         let mut rows: Vec<Vec<Span>> = Vec::new();
         // What each row shows, for the scroll the terminal is told and the rows drawn again as they were (`redraw.rs`).
         let mut keys: Vec<Option<RowKey>> = Vec::new();

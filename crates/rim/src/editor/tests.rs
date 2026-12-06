@@ -1353,9 +1353,10 @@ fn search_across_chunks() {
 #[test]
 fn hlsearch_and_incsearch() {
     let s = "abc abc\nx";
-    // Typing previews the match from where `/` started and highlights the typed pattern.
+    // Typing previews the match from where `/` started and highlights the typed pattern; the cursor is left at the end of the match
+    // (`may_do_incsearch_highlighting`, for `Ctrl+R Ctrl+W`).
     let mut e = run(s, "/bc");
-    assert_eq!(pos(&e), (0, 1));
+    assert_eq!(pos(&e), (0, 3));
     assert_eq!(screen(&e.frame(20, 3))[0], "1 a{bc} a{bc}");
     feed(&mut e, "z");
     assert_eq!(pos(&e), (0, 0));
@@ -1999,7 +2000,7 @@ fn regex_search() {
     assert_eq!(pos(&e), (0, 3));
     // incsearch: an incomplete pattern previews nothing.
     let mut e = run(s, "/c");
-    assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((1, 0), "2 {c}333 a"));
+    assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((1, 1), "2 {c}333 a"));
     feed(&mut e, "(");
     assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((0, 0), "1 c333 a"));
     // Highlights: regex matches, empty ones ignored.
@@ -3724,6 +3725,59 @@ fn command_line_window_is_at_the_bottom_whatever_the_layout_and_gives_it_back() 
         // A single window has no status row of its own: it covers the row of the command line too.
         let end = if e.window_ids().len() == 1 { 14 } else { 13 };
         assert!(e.win_rects().iter().all(|(_, r)| r.y + r.h <= end), "{setup:?} resized {:?}", e.win_rects());
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn incsearch_previews_search_and_command_lines_as_neovim() {
+    // Recorded from Neovim: each group of keys fed by a timer (no typeahead, so the preview is made), `R` the command line and the
+    // cursor then, `P` the cursor and the text once the line is done. A `:s` line shows the preview of 'inccommand' instead (none here),
+    // `:g`, `:sort`, `:vimgrep` search from the cursor, `3/` goes three matches, `Ctrl+G`/`Ctrl+T` move the match (from the cursor when no
+    // preview was made), Esc after a preview goes back, the command runs from `search_start`.
+    let cases: &[(&[&str], &[&str])] = &[
+        (&["K:s/foo", "R", "K\x1b", "P"], &["['s/foo', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:3,4s/foo", "R", "K\x07", "R", "K\x07", "R", "K/X\n", "P"], &["['3,4s/foo', 1, 1]", "['3,4s/foo', 1, 4]", "['3,4s/foo', 3, 4]", "['done', 4, 1, ['foo 1', 'bar', 'X 2', 'X 3', 'xfoo', 'foo 6']]"]),
+        (&["K:g/foo", "R", "K\x07", "R", "K\x1b", "P"], &["['g/foo', 3, 4]", "['g/foo', 4, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:g/foo", "R", "K\x07", "R", "K/s/o/0/\n", "P"], &["['g/foo', 3, 4]", "['g/foo', 4, 4]", "['done', 6, 1, ['f0o 1', 'bar', 'f0o 2', 'f0o 3', 'xf0o', 'f0o 6']]"]),
+        (&["K3/foo", "R", "K\x07", "R", "K\n", "P"], &["['foo', 5, 5]", "['foo', 3, 4]", "['done', 5, 2, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:%s/zzz", "R", "K\x1b", "P"], &["['%s/zzz', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:sort /foo", "R", "K\x1b", "P"], &["['sort /foo', 3, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:5,6s/foo", "R", "K\x14", "R", "K\x1b", "P"], &["['5,6s/foo', 1, 1]", "['5,6s/foo', 6, 4]", "['done', 6, 4, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K/foo", "R", "K\x1b", "K:s//", "R", "K\x1b", "P"], &["['foo', 3, 4]", "['s//', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K/foo/e", "R", "K\n", "P"], &["['foo/e', 1, 4]", "['done', 1, 3, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:s/foo/bar", "R", "K\x1b", "P"], &["['s/foo/bar', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:2s/foo", "R", "K\x1b", "P"], &["['2s/foo', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:vimgrep foo", "R", "K\x1b", "P"], &["['vimgrep foo', 3, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:g!/foo", "R", "K\x1b", "P"], &["['g!/foo', 3, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:s/foo\\|", "R", "K\x1b", "P"], &["['s/foo\\|', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K?foo", "R", "K\x07", "R", "K\n", "P"], &["['foo', 6, 4]", "['foo', 1, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:5s/foo", "R", "K\x07", "R", "K\x1b", "P"], &["['5s/foo', 1, 1]", "['5s/foo', 1, 4]", "['done', 1, 4, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:5,6s/oo", "R", "K\x07", "R", "K\x1b", "P"], &["['5,6s/oo', 1, 1]", "['5,6s/oo', 1, 4]", "['done', 1, 4, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:%s/oo", "R", "K\x07", "R", "K\x1b", "P"], &["['%s/oo', 1, 1]", "['%s/oo', 1, 4]", "['done', 1, 4, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:2,3s/oo", "R", "K\x1b", "P"], &["['2,3s/oo', 1, 1]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K:g/oo", "R", "K\x1b", "P"], &["['g/oo', 1, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["K/oo", "R", "K\x1b", "P"], &["['oo', 1, 4]", "['done', 1, 1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+    ];
+    for (steps, want) in cases {
+        let mut e = ed("foo 1\nbar\nfoo 2\nfoo 3\nxfoo\nfoo 6\n");
+        let mut got = Vec::new();
+        for step in *steps {
+            match *step {
+                "R" => {
+                    let (Mode::Command(t) | Mode::Search(t)) = &e.mode else { panic!("{steps:?}: not on a line") };
+                    got.push(format!("['{t}', {}, {}]", e.win.line + 1, e.win.col + 1));
+                }
+                "P" => {
+                    let lines: Vec<String> = text(&e).lines().map(|l| format!("'{l}'")).collect();
+                    got.push(format!("['done', {}, {}, [{}]]", e.win.line + 1, e.win.col + 1, lines.join(", ")));
+                }
+                k => {
+                    feed(&mut e, &k[1..]);
+                }
+            }
+        }
+        assert_eq!(got, *want, "{steps:?}");
     }
 }
 

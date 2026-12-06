@@ -392,6 +392,9 @@ pub struct Editor {
     prev_dir: Option<String>,
     /// The argument list (`global_alist`).
     arglist: Vec<arglist::ArgEntry>,
+    /// `aucmd_win`: the id of the window that shows a buffer no window shows while its autocommands run (made once, then reused);
+    /// it is not in the layout (Neovim's is floating).
+    aucmd_win: Option<usize>,
     /// `split_disallowed`, `close_disallowed`: `window_layout_lock` while `WinNewPre` runs.
     split_disallowed: u32,
     close_disallowed: u32,
@@ -817,6 +820,7 @@ impl Editor {
             prev_dir: None,
             arglist: Vec::new(),
             exit_value: 0,
+            aucmd_win: None,
             split_disallowed: 0,
             close_disallowed: 0,
             arg_had_last: false,
@@ -2246,7 +2250,9 @@ impl Editor {
             self.search_origin = (self.win.line, self.win.col);
             self.search_back = key == '?';
             self.inc_search = None;
-            return self.enter_line(Mode::Search(String::new()));
+            self.enter_line(Mode::Search(String::new()));
+            self.inc_is.count = n;
+            return;
         }
         if (parse::is_motion(key) || parse::is_bracket_motion(key, cmd.arg)) && !(op.is_none() && matches!(key, '/' | '?')) {
             let Some((to, kind)) = self.motion(&cmd) else {
@@ -2419,6 +2425,8 @@ impl Editor {
                 self.search_back = key == '?';
                 self.inc_search = None;
                 self.enter_line(Mode::Search(String::new()));
+                // `getcmdline(cap->cmdchar, cap->count1, ..)`: the preview and `Ctrl+G` go that many matches.
+                self.inc_is.count = n;
             }
             'v' | 'V' | '\x16' => {
                 self.anchor = (self.win.line, self.win.col);

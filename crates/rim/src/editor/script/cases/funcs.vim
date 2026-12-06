@@ -1336,3 +1336,11 @@ echo cursor(2, 4) line('.') col('.') cursor(9, 1) line('.') col('.') cursor(0, 2
 "---
 call setline(1, ['abc', 'défgh', '', 'xyz'])
 echo cursor(2, 99) col('.') cursor(1, 0) col('.') cursor(-1, 1) cursor(2, -1) cursor(2, 3, 0) col('.') cursor([2, 3, 0, 1]) virtcol('.')
+"---
+split
+echo win_gettype() win_gettype(1) win_gettype(2) win_gettype(3) win_gettype(win_getid()) win_gettype(0) win_gettype(-1) win_gettype('2') win_gettype('x')
+try
+  echo win_gettype([])
+catch
+  echo v:exception
+endtry

@@ -229,6 +229,7 @@ const FUNCS: &[Func] = &[
     func("getregionpos", 2, 3, super::region::f_getregionpos),
     func("setpos", 2, 2, f_setpos),
     func("win_getid", 0, 2, f_win_getid),
+    func("win_gettype", 0, 1, f_win_gettype),
     func("win_gotoid", 1, 1, f_win_gotoid),
     func("winbufnr", 1, 1, f_winbufnr),
     func("bufwinid", 1, 1, |e, a| buf_win_common(e, a, false)),
@@ -2266,7 +2267,7 @@ fn f_winlayout(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `get_winnr` for the current tab page.
 fn f_winnr(e: &mut Editor, a: &[Value]) -> Value {
-    let ids = e.window_ids();
+    let ids = e.win_list();
     let pos = |id: usize| ids.iter().position(|&w| w == id).map_or(0, |i| i as i64 + 1);
     let Some(v) = a.first() else { return int(pos(e.win.id)) };
     let Some(arg) = e.str_chk(v) else { return int(0) };
@@ -2304,7 +2305,27 @@ fn f_win_getid(e: &mut Editor, a: &[Value]) -> Value {
     {
         return int(-1);
     }
-    int(e.window_ids().get(nr as usize - 1).map_or(0, |&id| id as i64))
+    int(e.win_list().get(nr as usize - 1).map_or(0, |&id| id as i64))
+}
+
+/// `win_gettype([nr])`: `autocmd`, `command` (the command-line window), or empty; `unknown` for no such window.
+fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
+    let id = match a.first() {
+        None => e.win.id,
+        Some(v) => match find_win_by_nr_or_id(e, v) {
+            Some(id) => id,
+            None => return Value::Str("unknown".into()),
+        },
+    };
+    // shortcut: no `preview` ('previewwindow' is not a window option of rim), nor `popup`/`quickfix`/`loclist` (no such windows).
+    let t = if e.aucmd_win == Some(id) {
+        "autocmd"
+    } else if e.cmdwin.as_ref().is_some_and(|c| c.win == id) {
+        "command"
+    } else {
+        ""
+    };
+    Value::Str(t.into())
 }
 
 /// `win_gotoid(id)`: 1 when the window was entered.
@@ -2336,7 +2357,7 @@ fn buf_win_common(e: &mut Editor, a: &[Value], get_nr: bool) -> Value {
         return int(-1);
     }
     let Some(buf) = e.tv_get_buf(&a[0]) else { return int(-1) };
-    for (i, id) in e.window_ids().into_iter().enumerate() {
+    for (i, id) in e.win_list().into_iter().enumerate() {
         let shown = if id == e.win.id { e.buf.id } else { e.windows.iter().find(|w| w.id == id).map_or(0, |w| w.buf) };
         if shown == buf {
             return int(if get_nr { i as i64 + 1 } else { id as i64 });
@@ -3582,8 +3603,8 @@ fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
     match nr {
         ..0 => None,
         0 => Some(e.win.id),
-        n if n >= crate::editor::FIRST_WIN_ID as i64 => e.window_ids().into_iter().find(|&id| id as i64 == n),
-        n => e.window_ids().get(n as usize - 1).copied(),
+        n if n >= crate::editor::FIRST_WIN_ID as i64 => e.win_list().into_iter().find(|&id| id as i64 == n),
+        n => e.win_list().get(n as usize - 1).copied(),
     }
 }
 

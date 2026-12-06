@@ -69,11 +69,55 @@ fn big_after(s: &str, pos: usize) -> usize {
 /// shown (`did_incsearch`).
 #[derive(Clone, Copy, Default)]
 pub(super) struct IncState {
+    /// `save_cursor`: where the cursor was when the line started.
+    pub save_cursor: super::Pos,
     pub search_start: super::Pos,
     pub match_start: super::Pos,
     /// Cleared (`clearpos`) until a match is found.
     pub match_end: Option<super::Pos>,
     pub did: bool,
+    /// `search_first_line`, `search_last_line` (1-based; 0 and `usize::MAX`: every line): the range of a `:s`, `:g`... line.
+    pub first: usize,
+    pub last: usize,
+    /// The count of `3/`, 1 for `:` (`s->count`).
+    pub count: usize,
+}
+
+/// The pattern 'incsearch' shows: the line, the delimiter (`search_delim`), where the pattern starts (`skiplen`) and its length
+/// (`patlen`; on a search line the whole line), and the kind of line (`firstc`: `/`, `?` or `:`).
+pub(super) struct IncPat {
+    text: String,
+    delim: char,
+    skip: usize,
+    len: usize,
+    firstc: char,
+    /// A `:s` line, which 'inccommand' previews instead.
+    subst: bool,
+}
+
+/// `empty_pattern_magic`: a pattern that matches everywhere (empty, or ending in `\|`; `|` after `\v`).
+fn empty_pattern(p: &str) -> bool {
+    let b = p.as_bytes();
+    let mut len = b.len();
+    while len >= 2 && b[len - 2] == b'\\' && b"mMvVcCZ".contains(&b[len - 1]) {
+        len -= 2;
+    }
+    // The magic in effect at the end: the last `\v`, `\m`, `\M` or `\V`.
+    let mut very = false;
+    let mut i = 0;
+    while i + 1 < len {
+        if b[i] == b'\\' {
+            match b[i + 1] {
+                b'v' => very = true,
+                b'm' | b'M' | b'V' => very = false,
+                _ => {}
+            }
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    len == 0 || (len > 1 && ((b[len - 2] == b'\\' && b[len - 1] == b'|' && !very) || (b[len - 2] != b'\\' && b[len - 1] == b'|' && very)))
 }
 
 impl Editor {
@@ -81,7 +125,7 @@ impl Editor {
     pub(super) fn enter_line(&mut self, mode: Mode) {
         // `init_incsearch_state`.
         let cur = (self.win.line, self.win.col);
-        self.inc_is = IncState { search_start: cur, match_start: cur, match_end: None, did: false };
+        self.inc_is = IncState { save_cursor: cur, search_start: cur, match_start: cur, match_end: None, did: false, first: 0, last: usize::MAX, count: 1 };
         self.resume_line(mode);
         self.line_id += 1;
         self.cmdline_au(EVENT_CMDLINEENTER, true);
@@ -514,10 +558,13 @@ impl Editor {
             KeyCode::Char('m') if ctrl => self.line_enter("\r"),
             KeyCode::Char('j') if ctrl => self.line_enter("\n"),
             KeyCode::Char(c) if !ctrl && !key.modifiers.contains(KeyModifiers::ALT) => self.line_insert(c.encode_utf8(&mut [0; 4])),
-            // `Ctrl+G` and `Ctrl+T` move the match of 'incsearch'; without it they are typed.
-            // shortcut: on a `:` line (`:s/pat`, `:g/pat`) they are typed, as rim shows no 'incsearch' for commands; when it does, move
-            // there too.
-            KeyCode::Char(c @ ('g' | 't')) if ctrl && searching && self.buf.opts.incsearch && !key.modifiers.contains(KeyModifiers::ALT) => {
+            // `Ctrl+G` and `Ctrl+T` move the match of 'incsearch' (a search line, or the pattern of `:s`, `:g`...); without one they are
+            // typed.
+            KeyCode::Char(c @ ('g' | 't')) if ctrl && !key.modifiers.contains(KeyModifiers::ALT) && {
+                let p = self.inc_pattern();
+                p.is_some()
+            } =>
+            {
                 return self.next_incsearch(c == 'g');
             }
             // Any other control character is put in the line as it is.
@@ -537,6 +584,9 @@ impl Editor {
     pub(super) fn line_enter(&mut self, c: &str) {
         if self.cmdline_leave_au(c, false) {
             return self.line_leave_now();
+        }
+        if matches!(self.mode, Mode::Search(_) | Mode::Command(_)) {
+            self.finish_incsearch(false);
         }
         match mem::replace(&mut self.mode, Mode::Normal) {
             Mode::Command(cmd) => self.run_command(&cmd),
@@ -605,15 +655,6 @@ impl Editor {
     pub(super) fn run_search(&mut self, typed: &str) {
         let search_op = self.search_op.take();
         self.push_history(1, typed);
-        // `finish_incsearch_highlighting`: after a preview the search starts at `search_start` (`Ctrl+G` and `Ctrl+T` move it), and
-        // the jump list has where `/` started; without one, where the cursor is (`Ctrl+G` moves it).
-        if std::mem::take(&mut self.inc_is.did) {
-            if self.inc_is.search_start != self.search_origin {
-                (self.win.line, self.win.col) = self.search_origin;
-                self.set_jump();
-            }
-            (self.win.line, self.win.col) = self.inc_is.search_start;
-        }
         // `nv_search`: the search sets the `''` mark only when the cursor did not move.
         let mark = (self.win.line, self.win.col) == self.search_origin;
         self.inc_search = None;
@@ -635,8 +676,8 @@ impl Editor {
         }
         self.search_landing = None;
         if let Some((op, reg, from, n)) = search_op {
-            // `d/pat`: from where the operator started to the match.
-            (self.win.line, self.win.col) = from;
+            // `d/pat`: from where the operator started to the match, searched from where the line left the cursor (`Ctrl+G` moves
+            // it).
             if let Some((to, kind)) = self.search_motion(!self.search_back, n, None) {
                 let (from, to) = self.include_folds(from, to, kind);
                 let (from, to, kind) = self.exclusive_rule(from, to, kind);
@@ -647,7 +688,7 @@ impl Editor {
             } else if self.last_search.is_none() {
                 self.error("E35: No previous regular expression");
             }
-        } else if let Some((to, _)) = self.search_motion(!self.search_back, 1, None) {
+        } else if let Some((to, _)) = self.search_motion(!self.search_back, self.inc_is.count.max(1), None) {
             // `setpcmark` does nothing under `:global`: the mark stays.
             let busy = self.scripts.global_busy;
             self.scripts.global_busy |= !mark;
@@ -659,72 +700,243 @@ impl Editor {
         self.clamp_normal();
     }
 
-    /// After a key on the search line: the incsearch preview, or the cursor back where `/` started
-    /// once the search was left with Esc.
-    pub(super) fn line_changed(&mut self, searching: bool) {
-        if !searching {
+    /// After a key on the command or search line (`command_line_changed`): the 'incsearch' preview; once the line was left with Esc,
+    /// the cursor back where it started.
+    pub(super) fn line_changed(&mut self, _searching: bool) {
+        match self.mode {
+            Mode::Search(_) | Mode::Command(_) => {}
+            // The `=` line of `Ctrl+R =` is a command line of its own: the search line it came from keeps its state.
+            Mode::Expr(_) => return,
+            _ => return self.finish_incsearch(true),
+        }
+        let Some(pat) = self.inc_pattern() else {
+            self.finish_incsearch(false);
+            return;
+        };
+        // A `:s` line shows the preview of 'inccommand' (`cmdpreview_may_show`) instead.
+        // shortcut: rim has no 'inccommand', so a `:s` line shows nothing (Neovim's default `nosplit` shows the substitution), when
+        // someone needs it.
+        if pat.subst {
             return;
         }
-        // `may_do_incsearch_highlighting`: a key waits, so the search and the preview wait for the last one. Not when the search line is
-        // left (Esc, Enter): the cursor goes back at once.
-        if self.buf.opts.incsearch && matches!(self.mode, Mode::Search(_)) && self.char_avail() {
+        // A key waits: the search and the preview wait for the last one.
+        if self.char_avail() {
             self.incsearch_postponed = true;
             return;
         }
         self.incsearch_postponed = false;
-        // incsearch: the cursor previews the first match from `search_start`; Esc goes back where `/` started.
-        // A pattern that does not compile yet (`(`) shows nothing.
-        if !matches!(self.mode, Mode::Search(_)) {
-            // `finish_incsearch_highlighting` of Esc: back where `/` started, unless no preview was shown (the cursor stays where
-            // `Ctrl+G` put it).
-            if std::mem::take(&mut self.inc_is.did) {
-                (self.win.line, self.win.col) = self.search_origin;
-            }
-            self.inc_search = None;
-            return;
+        self.may_do_incsearch(&pat);
+    }
+
+    /// `do_incsearch_highlighting` and `parse_pattern_and_range`: the pattern of the line when 'incsearch' shows one; sets the range of
+    /// lines it is searched in.
+    fn inc_pattern(&mut self) -> Option<IncPat> {
+        (self.inc_is.first, self.inc_is.last) = (0, usize::MAX);
+        if !self.buf.opts.incsearch {
+            return None;
         }
-        if matches!(&self.mode, Mode::Search(t) if t.is_empty()) {
-            self.inc_is.search_start = self.search_origin;
-        }
-        (self.win.line, self.win.col) = self.inc_is.search_start;
-        let delim = if self.search_back { '?' } else { '/' };
-        self.inc_is.did |= self.buf.opts.incsearch;
-        self.inc_search = match &self.mode {
-            Mode::Search(typed) if self.buf.opts.incsearch => {
-                Some(search::split_typed(typed, delim).0).filter(|p| !p.is_empty()).and_then(|p| self.new_search(p).ok())
+        let text = match &self.mode {
+            Mode::Search(t) => {
+                let delim = if self.search_back { '?' } else { '/' };
+                return Some(IncPat { text: t.clone(), delim, skip: 0, len: t.len(), firstc: delim, subst: false });
             }
-            _ => None,
+            Mode::Command(t) => t.clone(),
+            _ => return None,
         };
-        // `may_do_incsearch_highlighting` searches for at most 500 ms (`sa_tm`): past it, nothing found.
-        let deadline = Instant::now() + self.incsearch_limit;
-        if let Some(s) = self.inc_search.clone()
-            && let Ok(Some((m, _))) = self.find_match_until(&s.re, !self.search_back, self.offset(), Some(deadline))
-        {
-            (self.win.line, self.win.col) = self.pos_of(m.start);
-            (self.inc_is.match_start, self.inc_is.match_end) = (self.pos_of(m.start), Some(self.pos_of(m.end)));
+        let b = text.as_bytes();
+        let skipwhite = |mut i: usize| {
+            while matches!(b.get(i), Some(b' ' | b'\t')) {
+                i += 1;
+            }
+            i
+        };
+        let rest = match super::script::cmdline::parse_modifiers(&text) {
+            Ok((r, _)) => r,
+            Err(_) => &text,
+        };
+        let at_range = text.len() - rest.len();
+        let cmd = text.len() - super::script::cmdline::skip_range(rest).len();
+        if !b.get(cmd).is_some_and(|c| b"sgvlu".contains(c)) {
+            return None;
+        }
+        let mut p = cmd + b[cmd..].iter().take_while(|c| c.is_ascii_alphabetic()).count();
+        if skipwhite(p) >= b.len() {
+            return None;
+        }
+        let name = &text[cmd..p];
+        // `strncmp(cmd, full, MAX(len, min)) == 0`.
+        let is = |full: &str, min: usize| name.len() >= min.max(1) && full.starts_with(name);
+        let mut delim_optional = false;
+        let subst = is("substitute", 1) || is("smagic", 1) || is("snomagic", 3);
+        if subst || is("vglobal", 1) {
+        } else if is("sort", 3) || is("uniq", 3) {
+            if b.get(p) == Some(&b'!') {
+                p = skipwhite(p + 1);
+            }
+            loop {
+                p = skipwhite(p);
+                if !b.get(p).is_some_and(u8::is_ascii_alphabetic) {
+                    break;
+                }
+                p += 1;
+            }
+            if p >= b.len() {
+                return None;
+            }
+        } else if is("vimgrep", 3) || is("vimgrepadd", 8) || is("lvimgrep", 2) || is("lvimgrepadd", 9) || is("global", 1) {
+            if b.get(p) == Some(&b'!') {
+                p += 1;
+                if skipwhite(p) >= b.len() {
+                    return None;
+                }
+            }
+            delim_optional = b[cmd] != b'g';
+        } else {
+            return None;
+        }
+        p = skipwhite(p);
+        let c = *b.get(p)?;
+        let delim = if delim_optional && (c.is_ascii_alphanumeric() || c == b'_' || c >= 0x80) {
+            b' '
+        } else {
+            p += 1;
+            c
+        };
+        let end = super::script::cmdline::skip_regexp(&text, p, delim);
+        let use_last = end == p && b.get(end) == Some(&delim);
+        if end == p && !use_last {
+            return None;
+        }
+        if !use_last && empty_pattern(&text[p..end]) {
+            return None;
+        }
+        // The range, read with the cursor where the search starts.
+        let saved = (self.win.line, self.win.col);
+        (self.win.line, self.win.col) = self.inc_is.search_start;
+        let range = self.parse_cmd_address(&text[at_range..], super::script::range::AddrType::Lines, false, false).ok();
+        (self.win.line, self.win.col) = saved;
+        let start_line = self.inc_is.search_start.0 + 1;
+        match range {
+            Some(r) if r.addr_count > 0 => {
+                let (a, z) = (r.line1.max(0) as usize, r.line2.max(0) as usize);
+                (self.inc_is.first, self.inc_is.last) = (a.min(z), a.max(z));
+            }
+            // `:s` is on the current line.
+            _ if b[cmd] == b's' && b.get(cmd + 1) != Some(&b'o') => (self.inc_is.first, self.inc_is.last) = (start_line, start_line),
+            _ => {}
+        }
+        Some(IncPat { text: text.clone(), delim: char::from(delim), skip: p, len: end - p, firstc: ':', subst })
+    }
+
+    /// `may_do_incsearch_highlighting` once nothing waits: the match of the pattern from `search_start` (or the first line of the
+    /// range), within the range, `count` times.
+    fn may_do_incsearch(&mut self, p: &IncPat) {
+        let next_char = p.text.as_bytes().get(p.skip + p.len).copied();
+        let use_last = p.len == 0 && p.skip > 0 && Some(p.text.as_bytes()[p.skip - 1]) == next_char;
+        let (first, last) = (self.inc_is.first, self.inc_is.last);
+        let start = if first == 0 {
+            self.inc_is.search_start
+        } else if first > self.line_count() {
+            let l = self.line_count() - 1;
+            (l, self.line_chars(l))
+        } else {
+            (first - 1, 0)
+        };
+        (self.win.line, self.win.col) = start;
+        let (pat, off) = if p.firstc == ':' { (&p.text[p.skip..p.skip + p.len], "") } else { search::split_typed(&p.text, p.delim) };
+        let offset = search::Offset::parse(off);
+        // `SEARCH_END`: with an `e` offset the end of a match has to be after the cursor.
+        let end_fwd = p.firstc == '/' && matches!(offset, search::Offset::End(_));
+        self.inc_search = if use_last {
+            self.last_search.clone()
+        } else if pat.is_empty() {
+            None
+        } else {
+            self.new_search(pat).ok()
+        };
+        let forward = p.firstc != '?';
+        let mut found = None;
+        if let Some(s) = self.inc_search.clone() {
+            // `may_do_incsearch_highlighting` searches for at most 500 ms (`sa_tm`): past it, nothing found.
+            let deadline = Instant::now() + self.incsearch_limit;
+            let mut cur = self.offset();
+            for k in 0..self.inc_is.count.max(1) {
+                // `SEARCH_START`: from the first line of the range, a match at its start counts.
+                let r = if k == 0 && first != 0 && forward {
+                    search::find_forward_until(self.buf.doc.text(), &s.re, cur, cur, Some(deadline))
+                } else if end_fwd {
+                    Ok(self.find_match_end(&s.re, cur))
+                } else {
+                    self.find_match_until(&s.re, forward, cur, Some(deadline))
+                };
+                match r {
+                    Ok(Some((m, _))) => {
+                        cur = m.start;
+                        found = Some(m);
+                    }
+                    _ => {
+                        found = None;
+                        break;
+                    }
+                }
+            }
+        }
+        // A match outside the range is none.
+        let found = found.filter(|m| (first..=last).contains(&(self.pos_of(m.start).0 + 1)));
+        if found.is_none() && self.inc_search.is_some() {
+            (self.win.line, self.win.col) = if first != 0 { self.inc_is.search_start } else { start };
+        }
+        self.inc_is.did = true;
+        // `match_start` is where the offset puts the cursor, `match_end` the end of the match (`set_search_match`).
+        if let Some(m) = &found {
+            (self.inc_is.match_start, self.inc_is.match_end) = (self.offset_target(m, offset).0, Some(self.pos_of(m.end)));
+        }
+        // The cursor is left at the end of the match (for `Ctrl+R Ctrl+W`), but not when the pattern is followed by more (`:s/pat/`).
+        if next_char.is_some() {
+            (self.win.line, self.win.col) = self.inc_is.search_start;
+        } else if let Some(m) = &found {
+            (self.win.line, self.win.col) = self.pos_of(m.end);
         }
     }
 
+    /// `finish_incsearch_highlighting`: Esc goes back where the line started; else the command starts at `search_start` and the
+    /// jump list has where the line started.
+    pub(super) fn finish_incsearch(&mut self, esc: bool) {
+        self.inc_search = None;
+        if !std::mem::take(&mut self.inc_is.did) {
+            return;
+        }
+        if esc {
+            (self.win.line, self.win.col) = self.inc_is.save_cursor;
+        } else {
+            if self.inc_is.save_cursor != self.inc_is.search_start {
+                (self.win.line, self.win.col) = self.inc_is.save_cursor;
+                self.set_jump();
+            }
+            (self.win.line, self.win.col) = self.inc_is.search_start;
+        }
+        (self.inc_is.first, self.inc_is.last) = (0, usize::MAX);
+    }
+
     /// `may_do_command_line_next_incsearch`: `Ctrl+G` (`next`) or `Ctrl+T` moves the 'incsearch' match to the next or previous
-    /// one, and the search of Enter starts next to it. The line does not change.
-    // shortcut: the count of `3/` is not used, as the preview does not use it either; when it does, search that many times.
+    /// one, and the search of Enter (the command of a `:` line) starts next to it. The line does not change.
     fn next_incsearch(&mut self, next: bool) {
-        let Mode::Search(typed) = &self.mode else { return };
-        let delim = if self.search_back { '?' } else { '/' };
-        // The whole line is the pattern (an offset too); a delimiter at its end is not searched for, `//` is the last pattern.
-        let re = if typed.starts_with(delim) {
+        let Some(p) = self.inc_pattern() else { return };
+        let b = p.text.as_bytes();
+        if p.len == 0 && p.skip >= b.len() {
+            return;
+        }
+        // `//` (and `:s//`) is the last pattern; a delimiter at the end of a search line is not searched for.
+        let re = if b.get(p.skip) == Some(&(p.delim as u8)) {
             let Some(s) = &self.last_search else { return };
             s.re.clone()
         } else {
-            if typed.is_empty() {
-                return;
-            }
-            let mut pat = typed.clone();
-            if pat.len() > 2 && pat.ends_with(delim) {
+            let mut pat = p.text[p.skip..p.skip + p.len].to_string();
+            if pat.len() > 2 && pat.ends_with(p.firstc) {
                 pat.pop();
                 if pat.ends_with('\\') {
                     pat.pop();
-                    pat.push(delim);
+                    pat.push(p.firstc);
                 }
             }
             match self.new_search(&pat) {
@@ -734,33 +946,47 @@ impl Editor {
         };
         let IncState { match_start, match_end, .. } = self.inc_is;
         let deadline = Instant::now() + self.incsearch_limit;
-        let found = match (next, match_end) {
-            // No match yet: `match_end` is cleared, line 0, so a match at the very start is found too.
-            (true, None) => search::find_forward_until(self.buf.doc.text(), &re, 0, 0, Some(deadline)),
-            (true, Some(mut t)) => {
-                if match_start < t {
-                    self.decl(&mut t);
+        let mut found = None;
+        for k in 0..self.inc_is.count.max(1) {
+            let r = match (k, next, match_end, &found) {
+                (_, _, _, Some(m)) => {
+                    let m: &std::ops::Range<usize> = m;
+                    self.find_match_until(&re, next, m.start, Some(deadline))
                 }
-                self.find_match_until(&re, true, self.offset_of(t), Some(deadline))
+                // No match yet: `match_end` is cleared, line 0, so a match at the very start is found too.
+                (_, true, None, None) => search::find_forward_until(self.buf.doc.text(), &re, 0, 0, Some(deadline)),
+                (_, true, Some(mut t), None) => {
+                    if match_start < t {
+                        self.decl(&mut t);
+                    }
+                    self.find_match_until(&re, true, self.offset_of(t), Some(deadline))
+                }
+                (_, false, _, None) => self.find_match_until(&re, false, self.offset_of(match_start), Some(deadline)),
+            };
+            match r {
+                Ok(Some((m, _))) => found = Some(m),
+                _ => {
+                    found = None;
+                    break;
+                }
             }
-            (false, _) => self.find_match_until(&re, false, self.offset_of(match_start), Some(deadline)),
-        };
-        let Ok(Some((m, _))) = found else {
+        }
+        let Some(m) = found else {
             return self.vim_beep("error");
         };
         let t = self.pos_of(m.start);
         let mut start = match_start;
-        if !next && delim != '?' {
+        if !next && p.firstc != '?' {
             start = t;
             self.decl(&mut start);
-        } else if next && delim == '?' {
+        } else if next && p.firstc == '?' {
             start = t;
             self.incl(&mut start);
         }
         if t < start && next {
             // Wrapped around.
             start = t;
-            if delim == '?' {
+            if p.firstc == '?' {
                 self.incl(&mut start);
             } else {
                 self.decl(&mut start);

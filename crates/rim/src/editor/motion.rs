@@ -776,9 +776,17 @@ impl Editor {
         if any_wrapped {
             self.apply_autocmds(super::script::auevents::EVENT_SEARCHWRAPPED, None, None, false, None);
         }
+        let target = self.offset_target(&m, s.offset);
+        let landing = (target.0.0, target.0.1.min(self.line_chars(target.0.0).saturating_sub(1)));
+        self.search_landing = Some((landing, m.start));
+        Some(target)
+    }
+
+    /// Where the search offset `offset` puts the cursor for match `m` (`do_search` after `searchit`), and the kind of motion.
+    pub(super) fn offset_target(&self, m: &std::ops::Range<usize>, offset: search::Offset) -> (Pos, Kind) {
         let text = self.buf.doc.text();
         let at_char = |c: isize| self.pos_of(text.char_to_offset(c.clamp(0, text.char_count() as isize) as usize));
-        let target = match s.offset {
+        match offset {
             search::Offset::None => (self.pos_of(m.start), Kind::Exclusive),
             search::Offset::Start(k) => (at_char(text.offset_to_char(m.start) as isize + k), Kind::Exclusive),
             search::Offset::End(k) => {
@@ -789,15 +797,12 @@ impl Editor {
                 let l = self.pos_of(m.start).0.saturating_add_signed(k).min(self.line_count() - 1);
                 ((l, self.first_non_blank(l)), Kind::Linewise)
             }
-        };
-        let landing = (target.0.0, target.0.1.min(self.line_chars(target.0.0).saturating_sub(1)));
-        self.search_landing = Some((landing, m.start));
-        Some(target)
+        }
     }
 
     /// `searchit` with `SEARCH_END` forward: from the start of the line of byte `cur`, the first match whose last char is after
     /// `cur`; else the first of the text (wrapped).
-    fn find_match_end(&self, re: &piece_tree::Regex, cur: usize) -> Option<(std::ops::Range<usize>, bool)> {
+    pub(super) fn find_match_end(&self, re: &piece_tree::Regex, cur: usize) -> Option<(std::ops::Range<usize>, bool)> {
         let text = self.buf.doc.text();
         let mut p = text.line_to_offset(self.pos_of(cur).0);
         while let Some(m) = text.find_from(re, p) {

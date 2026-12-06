@@ -98,6 +98,8 @@ const FRACTION_MULT: usize = 16384;
 
 /// `e_not_allowed_to_change_window_layout_in_this_autocmd`.
 const E1312: &str = "E1312: Not allowed to change the window layout in this autocmd";
+/// `e_autocmd_close`.
+const E813: &str = "E813: Cannot close autocmd window";
 
 impl Window {
     pub fn new(id: usize, buf: usize) -> Self {
@@ -1353,6 +1355,41 @@ impl Editor {
         })
     }
 
+    /// The current window is the autocommand window (`is_aucmd_win(curwin)`).
+    pub(super) fn in_aucmd_win(&self) -> bool {
+        self.aucmd_win == Some(self.win.id)
+    }
+
+    /// The windows a script sees: the layout, then the autocommand window while it is the current one (floating in Neovim, so last).
+    pub(super) fn win_list(&self) -> Vec<usize> {
+        let mut ids = self.window_ids();
+        ids.extend(self.aucmd_win.filter(|&a| self.win.id == a));
+        ids
+    }
+
+    /// `win_split_ins` from a floating window: the last window of the layout is split (`lastwin_nofloating`), and the new window
+    /// gets the buffer, cursor and options of the autocommand window.
+    fn split_from_aucmd(&mut self, row: bool) -> bool {
+        let aw = self.win.id;
+        let last = *self.window_ids().last().expect("a window");
+        self.park_and_take(last);
+        if !self.split_window(row) {
+            self.park_and_take(aw);
+            return false;
+        }
+        let i = self.windows.iter().position(|w| w.id == aw).expect("the autocommand window");
+        let a = &self.windows[i];
+        let (buf, opts, all_opts, alt, line, col, top) = (a.buf, a.opts.clone(), a.all_opts.clone(), a.alt, a.line, a.col, a.top);
+        if self.buf.id != buf {
+            let j = self.buffers.iter().position(|b| b.id == buf).expect("a window shows a known buffer");
+            mem::swap(&mut self.buf, &mut self.buffers[j]);
+        }
+        (self.win.buf, self.win.opts, self.win.all_opts, self.win.alt) = (buf, opts, all_opts, alt);
+        (self.win.line, self.win.col, self.win.top) = (line, col, top);
+        self.clamp_normal();
+        true
+    }
+
     /// `check_split_disallowed`: `E242` while the layout is locked; true then.
     fn check_split_disallowed(&mut self) -> bool {
         if self.split_disallowed > 0 {
@@ -1375,6 +1412,9 @@ impl Editor {
     pub(super) fn split_window(&mut self, row: bool) -> bool {
         if self.check_split_disallowed() {
             return false;
+        }
+        if self.in_aucmd_win() {
+            return self.split_from_aucmd(row);
         }
         // `win_split_ins`: `WinNewPre` before anything is looked at, with the layout locked (`trigger_winnewpre`).
         (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
@@ -1627,7 +1667,7 @@ impl Editor {
         if self.window_ids().len() == 1 {
             return true;
         }
-        if self.check_split_disallowed() {
+        if self.in_aucmd_win() || self.check_split_disallowed() {
             return false;
         }
         let id = self.win.id;
@@ -1733,6 +1773,9 @@ impl Editor {
     /// `win_close(win, free_buf, ..)`: the window goes; with `free_buf` its buffer is unloaded when no window shows it any more.
     pub(super) fn win_close(&mut self, id: usize, free_buf: bool) -> Result<(), String> {
         let ids = self.window_ids();
+        if self.aucmd_win == Some(id) {
+            return Err(E813.into());
+        }
         if ids.len() == 1 {
             return Err("E444: Cannot close last window".into());
         }
@@ -1865,6 +1908,10 @@ impl Editor {
             return Ok(());
         }
         let id = self.window_by_number(wnr);
+        // `ex_win_close`: never the autocommand window.
+        if self.aucmd_win == Some(id) {
+            return Err(E813.into());
+        }
         if self.window_layout_locked() {
             return Ok(());
         }
@@ -1885,6 +1932,9 @@ impl Editor {
     /// `ex_hide`: the window goes, its buffer is not unloaded.
     pub(super) fn ex_hide(&mut self, wnr: Option<usize>) {
         let id = self.window_by_number(wnr);
+        if self.aucmd_win == Some(id) {
+            return self.error(E813);
+        }
         if self.window_layout_locked() {
             return;
         }
@@ -2123,6 +2173,13 @@ impl Editor {
     /// `close_others(message, forceit)` (`:only`, `Ctrl+W o`): every other window goes, except one whose buffer is changed and
     /// would be lost (not hidden, in no other window, no `!`).
     pub(super) fn only_window(&mut self, forceit: bool, message: bool) {
+        // `close_others` from a floating window (the autocommand window): nothing, said outside autocommands.
+        if self.in_aucmd_win() {
+            if message && !self.au.busy {
+                self.error("E5601: Cannot close window, only floating window would remain");
+            }
+            return;
+        }
         if self.window_ids().len() == 1 {
             if message {
                 self.info("Already only one window");
@@ -2171,7 +2228,8 @@ impl Editor {
             }
             'w' | 'W' => {
                 // `CTRL-W w` and `W`: the next and the previous window, wrapping; with a count that window.
-                let ids = self.window_ids();
+                // From the autocommand window too, which is last.
+                let ids = self.win_list();
                 if ids.len() == 1 && count != Some(1) {
                     self.beep_flush();
                 } else {

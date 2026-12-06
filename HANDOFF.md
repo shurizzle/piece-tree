@@ -1,20 +1,20 @@
 # Handoff
 
-Goal: port every Neovim feature into rim except Lua. Last step done: the shortcuts of the autocommand work (corpus `autocmd16`):
-`FileChangedRO` locks `CTRL-^` and jumps, `WinNewPre` locks the layout (`E242`, `E1312`), `check_more` (`E173`) before `ExitPre`,
-`:cquit` and the exit status, `v:exiting` for `:defer` at the exit, `BufReadPre`/`FileReadPre` before the read, `BufWinLeave`/
-`BufHidden`/`BufUnload` before the switch, write events in the buffer written (`:wall`), `OptionSet` per option, `:doautoall`
-modelines, `Ctrl+G`/`Ctrl+T` of 'incsearch', `/pat/e` matching under the cursor (`SEARCH_END`).
+Goal: port every Neovim feature into rim except Lua. Last step done: the shortcuts left from the autocommand work (corpus
+`autocmd16`, `incsearch_previews_search_and_command_lines_as_neovim`): lines `BufReadPre` adds stay below the file, the autocommand
+window of a hidden buffer (`aucmd_win`, `win_list()`, `E813`, `win_gettype()`), 'incsearch' for `:g`/`:v`/`:sort`/`:vimgrep` lines
+with their range (`parse_pattern_and_range`), `Ctrl+G`/`Ctrl+T` on `:s` lines too, the count of `3/`, offsets in the preview,
+`d/pat` searching from where `Ctrl+G` left the cursor.
 
-State of the working tree: `cargo test -p rim` 746 passed, 0 failed, 2 ignored; `cargo clippy --workspace --all-targets` clean.
+State of the working tree: `cargo test -p rim` 747 passed, 0 failed, 2 ignored (`buffers_switch_list_and_delete` failed once
+at its `:ls` message in a full run, not reproduced alone nor in 2 runs of `editor::tests`); `cargo clippy --workspace --all-targets`
+clean.
 
 ## Next
 
-1. Shortcuts left from the autocommand work (`docs/reference/limitations.md`):
-   - `v:char` of Backspace/Delete ending the command line is U+0095, not the byte 0x95 (needs byte strings in `Value::Str`).
-   - Lines a `BufReadPre` autocommand adds are dropped (`autocmd.rs` `read_pre`).
-   - `with_buffer` swaps a hidden buffer into the current window instead of an autocommand window (`bufline.rs`).
-   - 'incsearch' for `:s`/`:g` patterns (`parse_pattern_and_range`), and the count of `3/` in the preview and `Ctrl+G`.
+1. `v:char` of Backspace/Delete ending the command line is U+0095, not the byte 0x95 (needs byte strings in `Value::Str`; kept as a
+   shortcut). No 'inccommand' (a `:s` line previews nothing). `:silent` drops the "written" message of `:wall` from `:redir`, Neovim
+   keeps it.
 2. Features whose events never fire (each one a larger port): tab pages (`Tab*`), terminal and jobs (`Term*`, `Chan*`,
    `TextChangedT`), Insert completion (`Complete*`, `TextChangedP`), quickfix (`QuickFixCmd*`), swap files (`SwapExists`), diff mode
    (`DiffUpdated`), `:mksession` (`SessionLoad*`), `:checktime` / file times (`FileChangedShell*`), `nvim_echo()` (`Progress`),

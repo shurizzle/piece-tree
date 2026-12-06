@@ -2794,7 +2794,7 @@ impl Editor {
         // Refused when the autocommands closed the window, or when the buffer of the last window is being closed.
         let refused = |e: &mut Self, b: usize| {
             let nwindows = usize::from(e.win.buf == b) + e.windows.iter().filter(|w| w.buf == b).count();
-            !e.window_ids().contains(&wp) || e.curbuf_locked() || (nwindows == 1 && e.buffer(b).is_some_and(|x| x.locked > 0))
+            !e.win_list().contains(&wp) || e.curbuf_locked() || (nwindows == 1 && e.buffer(b).is_some_and(|x| x.locked > 0))
         };
         if refused(self, buf) {
             return true;

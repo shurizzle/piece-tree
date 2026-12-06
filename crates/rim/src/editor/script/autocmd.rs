@@ -1804,8 +1804,6 @@ impl Editor {
     /// `BufReadPost`), else `BufNewFile` for a file that does not exist or `BufReadPre`. The caller read the file already: when a
     /// `BufReadPre` autocommand is there, it sees the buffer empty and the file is read again after it (`readfile` closes the file
     /// and opens it again), so that it may change the file.
-    // shortcut: lines a `BufReadPre` autocommand adds to the empty buffer are dropped (Neovim keeps them below the file), when
-    // someone needs them.
     pub(in crate::editor) fn read_pre(&mut self) -> bool {
         let Some(sfname) = self.buf.path_name() else { return false };
         let id = self.buf.id;
@@ -1848,8 +1846,19 @@ impl Editor {
         if self.buf.id != id {
             return fail(self, Some("E201: *ReadPre autocommands must not change current buffer"));
         }
+        // Lines the autocommands put in the empty buffer stay below the ones read (`readfile` appends after line 0); the buffer is
+        // modified then.
+        let pre = self.buf.doc.text().to_string();
         match std::fs::File::open(&path).and_then(|_| crate::editor::read_doc(&path)) {
-            Ok((doc, endofline, had_bytes)) => self.buf.install(doc, endofline, had_bytes),
+            Ok((doc, endofline, had_bytes)) => {
+                self.buf.install(doc, endofline, had_bytes);
+                if !pre.is_empty() {
+                    let len = self.buf.doc.text().len();
+                    let text = if had_bytes { format!("\n{pre}") } else { pre };
+                    self.buf.doc.insert(len, &text);
+                    self.buf.modified = true;
+                }
+            }
             Err(_) => return fail(self, Some("E200: *ReadPre autocommands made the file unreadable")),
         }
         self.buf.changedtick += 1;

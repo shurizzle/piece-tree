@@ -484,3 +484,200 @@ echo line('.') col('.')
 call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
 silent call feedkeys("/foo/e\<CR>", 'xt')
 echo line('.') col('.')
+"---
+call writefile(['a', 'b'], 'f.txt')
+call writefile(['', 'c'], 'g.txt')
+call writefile([], 'h.txt')
+au BufReadPre f.txt call setline(1, ['x', 'y'])
+au BufReadPre g.txt call append(0, 'z')
+au BufReadPre h.txt call setline(1, 'w')
+au BufReadPost * echo expand('<afile>') getline(1, '$') &modified line("'[")
+edit f.txt
+echo line("']") b:changedtick
+edit g.txt
+echo line("']")
+edit h.txt
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+setlocal number list
+edit! f.txt
+call setline(1, 'changed')
+setlocal nonumber nolist foldcolumn=2
+enew
+setlocal number
+split
+au BufWritePre f.txt echo winnr() winnr('$') win_getid() &number &list &foldcolumn win_gettype() bufnr() winbufnr(0) line('.') bufwinnr('f.txt') win_gettype(1) win_gettype(9)
+wall
+echo 'after' winnr() winnr('$') win_getid() win_gettype()
+doautoall BufWritePre
+au! BufWritePre
+call setline(1, 'x')
+call setbufline('f.txt', 1, 'y')
+echo getbufline('f.txt', 1, '$')
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'split' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'close' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'only' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'hide' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'quit' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'wincmd w' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'wincmd o' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'new' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'resize 3' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'vsplit' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'wincmd K' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'redraw' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call writefile(['a', 'b'], 'f.txt')
+set hidden
+edit! f.txt
+call setline(1, 'changed3')
+enew
+let g:r = []
+au BufWritePre f.txt try | exe 'enew' | call add(g:r, 'ok ' .. winnr() .. '/' .. winnr('$') .. ' ' .. win_gettype() .. ' ' .. bufname()) | catch | call add(g:r, v:exception) | endtry
+wall
+echo g:r winnr('$') bufname() winnr()
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("d/foo\<C-G>\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("d/foo\<C-G>\<C-G>\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("d2/foo\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("d/foo\<C-T>\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("c?foo\<C-G>\<CR>X\<Esc>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("?foo/e\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("G$?foo/e\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("G$?foo/e-1\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')
+"---
+call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
+silent! call feedkeys("3G?foo/e\<CR>", 'xt')
+echo line('.') col('.') getline(1, '$')

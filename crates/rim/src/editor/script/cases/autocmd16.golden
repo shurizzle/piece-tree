@@ -225,3 +225,138 @@ Vim(call):E486: Pattern not found: zzz
 "---
 
 1 3
+"---
+
+f.txt ['a', 'b', 'x', 'y'] 1 1
+2 6
+g.txt ['', 'c', 'z', ''] 1 1
+2
+h.txt ['w'] 1 1
+"---
+
+3 3 1002 1 0 0 autocmd 1 1 1 3  unknown
+
+"f.txt" 
+"f.txt" 2L, 10B written
+after 1 2 1001 
+3 3 1002 1 0 0 autocmd 1 1 1 3  unknown
+['y', 'b']
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 1/2  f.txt'] 2  2
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['Vim(close):E813: Cannot close autocmd window'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 2/2 autocmd f.txt'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['Vim(hide):E813: Cannot close autocmd window'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['Vim(quit):E37: No write since last change'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 1/1  '] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 2/2 autocmd f.txt'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 1/2  '] 2  2
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 2/2 autocmd f.txt'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 1/2  f.txt'] 2  2
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 2/2 autocmd f.txt'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 2/2 autocmd f.txt'] 1  1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 11B written
+['ok 2/2 autocmd '] 1  1
+"---
+
+1 1 ['foo 2', 'foo 3', 'xfoo']
+"---
+
+3 fewer lines
+1 1 ['foo 3', 'xfoo']
+"---
+
+3 fewer lines
+1 1 ['foo 3', 'xfoo']
+"---
+
+1 1 ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']
+"---
+
+1 1 ['Xfoo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']
+"---
+
+Error in {file}:
+line    2:
+E486: Pattern not found: foo/e
+1 1 ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']
+"---
+
+Error in {file}:
+line    2:
+E486: Pattern not found: foo/e
+5 4 ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']
+"---
+
+Error in {file}:
+line    2:
+E486: Pattern not found: foo/e-1
+5 4 ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']
+"---
+
+Error in {file}:
+line    2:
+E486: Pattern not found: foo/e
+3 1 ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']

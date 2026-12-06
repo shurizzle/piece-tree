@@ -66,7 +66,7 @@ impl Editor {
     /// `get_buffer_info`.
     fn get_buffer_info(&self, id: usize) -> Value {
         let b = self.buffer(id).expect("a known buffer");
-        let windows: Vec<Value> = self.window_ids().into_iter().filter(|w| self.win_buf(*w) == id).map(|w| int(w as i64)).collect();
+        let windows: Vec<Value> = self.win_list().into_iter().filter(|w| self.win_buf(*w) == id).map(|w| int(w as i64)).collect();
         let mut items = vec![
             ("bufnr", int(id as i64)),
             ("name", Value::Str(b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default().into())),

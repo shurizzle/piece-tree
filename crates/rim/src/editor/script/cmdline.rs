@@ -652,7 +652,7 @@ pub(super) fn lookup(name: &str) -> Option<&'static CmdDef> {
 
 /// The command modifiers in front of a command (`parse_command_modifiers`).
 #[derive(Default, Debug)]
-pub(super) struct Mods {
+pub(in crate::editor) struct Mods {
     pub silent: bool,
     /// `silent!`.
     pub errsilent: bool,
@@ -696,7 +696,7 @@ pub(in crate::editor) const WSP_BELOW: u8 = 8;
 
 /// `parse_command_modifiers`: what is left of `text` after the modifiers, or where the line goes on
 /// when it has no command (`Err`: a comment, an empty command, a newline).
-pub(super) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> {
+pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> {
     let mut mods = Mods::default();
     let mut pos = 0;
     // `checkforcmd`: `cmd` at `at`, at least `len` chars of it, not followed by a letter.
@@ -832,7 +832,7 @@ fn filter_pat(text: &str, n: usize) -> Result<(usize, String, bool, usize), Opti
 }
 
 /// `skip_range`: the text after the range at the start of `cmd`.
-pub(super) fn skip_range(cmd: &str) -> &str {
+pub(in crate::editor) fn skip_range(cmd: &str) -> &str {
     let b = cmd.as_bytes();
     let mut i = 0;
     while i < b.len() && b" \t0123456789.$%'/?-+,;\\".contains(&b[i]) {
@@ -1211,7 +1211,7 @@ fn skip_anyof(s: &str, mut p: usize) -> usize {
 
 /// `skip_regexp_ex` with 'magic': the end of the pattern in `s` from `start`, at the delimiter
 /// `dirc` (or the end of `s`).
-pub(super) fn skip_regexp(s: &str, start: usize, dirc: u8) -> usize {
+pub(in crate::editor) fn skip_regexp(s: &str, start: usize, dirc: u8) -> usize {
     #[derive(PartialEq, PartialOrd)]
     enum Magic {
         None,

@@ -49,9 +49,9 @@ and nesting stops at 10 (`E218`).
 | `BufNew`, `BufAdd` | every `buflist_new`: `:e`, `:enew`, `:new`, `:badd`, `bufadd()`, the argument list, the alternate name of `:w`/`:file`/`:saveas` |
 | `BufLeave`, `BufEnter`, `BufWinLeave`, `BufWinEnter`, `BufHidden` | switching buffers (`:e`, `:b`, `:bd` of the current one...), splitting, closing and entering windows; `BufWinLeave`/`BufHidden` (and `BufUnload`/`BufDelete` of a buffer that goes) run before the window shows the new buffer |
 | `BufUnload`, `BufDelete`, `BufWipeout` | `close_buffer`/`buf_freeall`: `:bunload`, `:bdelete`, `:bwipeout`, `'bufhidden'`, a reused empty buffer |
-| `BufReadPre`, `BufReadPost`, `BufNewFile` | a buffer read from its file when it is entered or edited; `BufReadPre`/`FileReadPre` run before the file is read, on an empty buffer (`E200` when they deleted the file, `E201` when they changed the buffer) |
+| `BufReadPre`, `BufReadPost`, `BufNewFile` | a buffer read from its file when it is entered or edited; `BufReadPre`/`FileReadPre` run before the file is read, on an empty buffer (lines they add stay below the file; `E200` when they deleted the file, `E201` when they changed the buffer) |
 | `FileReadPre`, `FileReadPost` | `:read file` |
-| `BufWriteCmd`/`Pre`/`Post`, `FileWriteCmd`/`Pre`/`Post`, `FileAppendCmd`/`Pre`/`Post` | `:w` of the whole buffer, of a range, `:w >>`, `:wq`, `:x`, `:wall` (with the buffer written current); a `Cmd` autocommand writes instead of rim (an `acwrite` buffer needs one: `E676`), `E203` when the `Pre` ones delete the buffer |
+| `BufWriteCmd`/`Pre`/`Post`, `FileWriteCmd`/`Pre`/`Post`, `FileAppendCmd`/`Pre`/`Post` | `:w` of the whole buffer, of a range, `:w >>`, `:wq`, `:x`, `:wall` (with the buffer written current: in a window that shows it, else in the autocommand window); a `Cmd` autocommand writes instead of rim (an `acwrite` buffer needs one: `E676`), `E203` when the `Pre` ones delete the buffer |
 | `BufFilePre`, `BufFilePost` | `:file {name}`, `:0file` |
 | `WinNew`, `WinEnter`, `WinLeave`, `WinClosed` | `:split` and its family, `Ctrl-W` moves, `win_gotoid()`, `:close`, `:only`, `:quit` of a window |
 | `WinNewPre` | before a window is split off; the layout is locked while it runs (`E242` for a split, `E1312` for `:close`, `:only`, `:hide`, `:quit`) |
@@ -84,11 +84,10 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
   the text of `rim -` is read before the init file, so `StdinReadPre` sees it (`shortcut:` in `cmdline.rs`, `buffers.rs`).
 - No Lua callbacks (no Lua), so `data` of `nvim_exec_autocmds()` reaches no one. The name of a callback in a listing is not in `SpecialKey`.
 - The numbers `nvim_create_autocmd()` gives start at 1: Neovim's default autocommands (Lua) took the first ones there.
-- Lines a `BufReadPre` autocommand adds to the empty buffer are dropped; Neovim keeps them below the file (`shortcut:` in
-  `autocmd.rs` `read_pre`).
-- A buffer no window shows gets its autocommands (a write of `:wall`, `:doautoall`) in the current window, not in an autocommand
-  window of its own (`aucmd_prepbuf`): `winnr('$')` does not count one, and the window options are the current window's
-  (`shortcut:` in `script/bufline.rs` `with_buffer`).
+- A buffer no window shows gets its autocommands (a write of `:wall`, `:doautoall`, `setbufline()`) in the autocommand window
+  (`aucmd_prepbuf`, `script/bufline.rs` `with_buffer`): the options of the current window, the first line, `win_gettype()` `autocmd`,
+  counted last by `winnr('$')` while it is the current window; `:close` and `:hide` of it are `E813`, `:only` and `:resize` do
+  nothing there, and `:split` splits the last window of the layout (Neovim's is a floating window).
 - The `Syntax` event matches an empty value (rim has no 'syntax' option).
 - `<amatch>` of `FuncUndefined` for an `s:` function is `<SNR>..` (Neovim shows its raw special bytes).
 - A pattern the translation to a Rust regex cannot take fails without `vim_regcomp`'s error.

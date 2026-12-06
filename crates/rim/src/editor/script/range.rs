@@ -227,7 +227,7 @@ impl Editor {
 
     /// `parse_cmd_address`: `a,b`, `a;b`, `%`, `*` and chains of them; `text` starts at the range. `user`: the command is a
     /// user command, for which `%` also counts windows and tab pages.
-    pub(super) fn parse_cmd_address(&mut self, text: &str, t: AddrType, skip: bool, user: bool) -> Result<Range, String> {
+    pub(in crate::editor) fn parse_cmd_address(&mut self, text: &str, t: AddrType, skip: bool, user: bool) -> Result<Range, String> {
         let default = |s: &Self| -> i64 {
             match t {
                 AddrType::None => 0,
