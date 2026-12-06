@@ -546,6 +546,8 @@ fn reload_from_disk() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn save_keeps_permissions_and_symlinks() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     use std::os::unix::fs::{PermissionsExt, symlink};
     let dir = temp_dir("perm");
     let path = dir.join("f.txt");
@@ -563,7 +565,8 @@ fn save_keeps_permissions_and_symlinks() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-/// Frame rows as text: reversed spans in `[...]`, search matches in `{...}`, trailing blanks trimmed.
+/// Frame rows as text: reversed spans in `[...]`, search matches in `{...}`, the 'incsearch' match and the one the cursor is in
+/// (`IncSearch`, `CurSearch`) in `{!...}`, the 'inccommand' changes in `{=...}`, trailing blanks trimmed.
 fn screen(f: &Frame) -> Vec<String> {
     f.rows
         .iter()
@@ -573,6 +576,8 @@ fn screen(f: &Frame) -> Vec<String> {
                 .map(|s| match s.style {
                     Style::Reverse | Style::Status => format!("[{}]", s.text),
                     Style::Match => format!("{{{}}}", s.text),
+                    Style::IncSearch | Style::CurSearch => format!("{{!{}}}", s.text),
+                    Style::Substitute => format!("{{={}}}", s.text),
                     _ => s.text.clone(),
                 })
                 .collect();
@@ -733,6 +738,8 @@ fn options_list_case_hlsearch_and_scrolloff() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn jump_and_change_lists() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     // Ctrl+O back through the jumps, Ctrl+I (Tab) forward again.
     let mut e = run("0\n1\n2\n3\n4", "Ggg");
     feed(&mut e, "\x0f");
@@ -872,6 +879,8 @@ fn insert_mode_ctrl_keys() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn command_line_history_completion_and_registers() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let line = |e: &Editor| match &e.mode {
         Mode::Command(s) | Mode::Search(s) => s.clone(),
         _ => panic!("not on the command line"),
@@ -927,6 +936,8 @@ fn command_line_history_completion_and_registers() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn init_file_sets_options() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-init-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let dir = fs::canonicalize(&dir).unwrap();
@@ -1357,24 +1368,24 @@ fn hlsearch_and_incsearch() {
     // (`may_do_incsearch_highlighting`, for `Ctrl+R Ctrl+W`).
     let mut e = run(s, "/bc");
     assert_eq!(pos(&e), (0, 3));
-    assert_eq!(screen(&e.frame(20, 3))[0], "1 a{bc} a{bc}");
+    assert_eq!(screen(&e.frame(20, 3))[0], "1 a{!bc} a{bc}");
     feed(&mut e, "z");
     assert_eq!(pos(&e), (0, 0));
     feed(&mut e, "\x7f\n");
     assert_eq!((pos(&e), &e.mode), ((0, 1), &Mode::Normal));
     // hlsearch stays until `:noh`, and comes back with `n`.
-    assert_eq!(screen(&e.frame(20, 3))[0], "1 a{bc} a{bc}");
+    assert_eq!(screen(&e.frame(20, 3))[0], "1 a{!bc} a{bc}");
     feed(&mut e, ":noh\n");
     assert_eq!(screen(&e.frame(20, 3))[0], "1 abc abc");
     feed(&mut e, "n");
-    assert_eq!((pos(&e), screen(&e.frame(20, 3))[0].as_str()), ((0, 5), "1 a{bc} a{bc}"));
+    assert_eq!((pos(&e), screen(&e.frame(20, 3))[0].as_str()), ((0, 5), "1 a{bc} a{!bc}"));
     // Esc and Backspace on an empty pattern go back to the origin.
     assert_eq!(pos(&run(s, "w/b\x1b")), (0, 4));
     let e = run(s, "w/b\x7f\x7f");
     assert_eq!((pos(&e), &e.mode), ((0, 4), &Mode::Normal));
     // The selection draws over matches; whole-word matches for `*`.
-    assert_eq!(screen(&run("ab ab", "/b\nv").frame(20, 2))[0], "1 a{b} a{b}");
-    assert_eq!(screen(&run("ab abc ab", "*").frame(20, 2))[0], "1 {ab} abc {ab}");
+    assert_eq!(screen(&run("ab ab", "/b\nv").frame(20, 2))[0], "1 a{!b} a{b}");
+    assert_eq!(screen(&run("ab abc ab", "*").frame(20, 2))[0], "1 {ab} abc {!ab}");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1415,7 +1426,7 @@ fn backward_search_and_offsets() {
 #[test]
 fn multi_line_matches_are_highlighted() {
     let mut e = run("ab\ncd", "/b\\nc\n");
-    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 a{b}", "1 {c}d"]);
+    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 a{!b}", "1 {!c}d"]);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2000,11 +2011,11 @@ fn regex_search() {
     assert_eq!(pos(&e), (0, 3));
     // incsearch: an incomplete pattern previews nothing.
     let mut e = run(s, "/c");
-    assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((1, 1), "2 {c}333 a"));
+    assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((1, 1), "2 {!c}333 a"));
     feed(&mut e, "(");
     assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((0, 0), "1 c333 a"));
     // Highlights: regex matches, empty ones ignored.
-    assert_eq!(screen(&run(s, concat!(r"/\d+", "\n")).frame(20, 3))[0], "1 a{1} b{22}");
+    assert_eq!(screen(&run(s, concat!(r"/\d+", "\n")).frame(20, 3))[0], "1 a{!1} b{22}");
     assert_eq!(screen(&run(s, "/x*\n").frame(20, 3))[0], "1 a1 b22");
     // `*` builds `\bword\b`; punctuation around the word does not matter.
     let e = run("(foo) foo_x foo.", "l*");
@@ -2311,17 +2322,17 @@ fn typing_in_a_wrapped_line_updates_the_screen() {
 #[test]
 fn highlight_cache_follows_text_pattern_and_view() {
     let mut e = run("ab ab ab\nxb", "/b\n");
-    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 a{b} a{b} a{b}", "1 x{b}"]);
+    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 a{!b} a{b} a{b}", "1 x{b}"]);
     // Same text and view: served from the cache; an edit, a new pattern and a smaller view are not.
-    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 a{b} a{b} a{b}", "1 x{b}"]);
+    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 a{!b} a{b} a{b}", "1 x{b}"]);
     feed(&mut e, "0x");
-    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 {b} a{b} a{b}", "1 x{b}"]);
+    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 {!b} a{b} a{b}", "1 x{b}"]);
     feed(&mut e, "/x\n");
     assert_eq!(screen(&e.frame(20, 4))[..2], ["1 b ab ab", "2 {x}b"]);
     assert_eq!(screen(&e.frame(20, 2))[0], "2 {x}b");
     // Many matches on one line, with wide chars before them: columns stay exact.
     let mut e = run(&"日a".repeat(1000), "/a\n");
-    assert_eq!(screen(&e.frame(12, 2))[0], "1 日{a}日{a}日{a}>");
+    assert_eq!(screen(&e.frame(12, 2))[0], "1 日{!a}日{a}日{a}>");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2588,6 +2599,8 @@ fn ex_sort() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn ex_read_write_saveas() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("ex-files");
     let (input, out, own) = (dir.join("in"), dir.join("out"), dir.join("own"));
     fs::write(&input, "1\r\n2\r\n").unwrap();
@@ -2702,6 +2715,8 @@ fn stats_compact_and_idle() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn filetype_detected_and_set() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("filetype");
     let (a, b, c) = (dir.join("a.rs"), dir.join("b.py"), dir.join("c"));
     for f in [&a, &b, &c] {
@@ -2722,6 +2737,8 @@ fn filetype_detected_and_set() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn buffers_switch_list_and_delete() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("buffers");
     let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
     fs::write(&a, "a1\na2").unwrap();
@@ -2921,6 +2938,8 @@ fn modified_flag_after_write_and_reload_matches_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn background_save_writes_the_snapshot() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("bgsave");
     let (path, other) = (dir.join("f.txt"), dir.join("g.txt"));
     let mut e = Editor::new(Document::new("a"), path.clone());
@@ -2955,6 +2974,8 @@ fn reload_clamps_a_parked_window_cursor() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn saves_waited_for_and_their_messages() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("savewait");
     let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
     let mut e = Editor::new(Document::new("a"), a.clone());
@@ -3054,6 +3075,8 @@ fn a_parse_out_of_time_is_resumed_by_the_next_frame() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn syntax_off_and_on() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let mut e = ed("fn a() {\n    1\n}\nfn b() {}\n");
     e.buf.opts.filetype = "rust".into();
     let plain = |e: &mut Editor| colored(&e.frame(30, 8)).iter().all(|r| !r.contains('<'));
@@ -3090,6 +3113,8 @@ fn syntax_off_and_on() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn syntax_off_reaches_every_window() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let other = std::env::temp_dir().join(format!("rim-syntax-win-{}.rs", std::process::id()));
     fs::write(&other, "fn z() {}\n").unwrap();
     let mut e = ed("fn a() {}\n");
@@ -3306,6 +3331,8 @@ fn macros_and_ex_normal_treat_hit_enter_like_typing() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn screen_options_hold_for_every_buffer() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-global-opts-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let b = dir.join("b.txt");
@@ -3584,6 +3611,8 @@ fn frame_wraps_the_command_line_and_puts_the_cursor_on_it() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn buffers_without_a_file() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-noname-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let (a, b) = (dir.join("a.txt"), dir.join("b.rs"));
@@ -3726,6 +3755,94 @@ fn command_line_window_is_at_the_bottom_whatever_the_layout_and_gives_it_back() 
         let end = if e.window_ids().len() == 1 { 14 } else { 13 };
         assert!(e.win_rects().iter().all(|(_, r)| r.y + r.h <= end), "{setup:?} resized {:?}", e.win_rects());
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn incsearch_and_inccommand_screens_as_neovim() {
+    // Recorded from Neovim (24x8, `nonumber noruler noshowcmd laststatus=1`), each group of keys fed by a timer so that the previews
+    // are drawn: `S` the rows of the screen while the line is typed (`{}` `Search`, `{!}` `IncSearch`, `{=}` `Substitute`, `[]` the
+    // status lines), `P` what is left once it is done: `undotree().seq_last`, `@/`, the cursor, `winnr('$')`, the lines of
+    // `[Preview]`, `v:errmsg`, the length of the change list (not the jump list: how many keys of a group Neovim previews, each
+    // leaving its `setpcmark()`, depends on the timing), 'inccommand' and the text.
+    let cases: &[(&[&str], &[&str])] = &[
+        (&["/foo", "R", "\x1b", "P"], &["S ['{foo} 1', 'bar', '{!foo} 2', '{foo} 3', 'x{foo}', '{foo} 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["/foo", "R", "\x07", "R", "\x1b", "P"], &["S ['{foo} 1', 'bar', '{!foo} 2', '{foo} 3', 'x{foo}', '{foo} 6', '[~]']", "S ['{foo} 1', 'bar', '{foo} 2', '{!foo} 3', 'x{foo}', '{foo} 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set nohls\n", "/foo", "R", "\x1b", "P"], &["S ['foo 1', 'bar', '{!foo} 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":3,4g/foo", "R", "\x1b", "P"], &["S ['foo 1', 'bar', '{!foo} 2', '{foo} 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set nohls\n", ":3,4g/foo", "R", "\x1b", "P"], &["S ['foo 1', 'bar', '{!foo} 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["3/foo", "R", "\n", "P"], &["S ['{foo} 1', 'bar', '{foo} 2', '{foo} 3', 'x{!foo}', '{foo} 6', '[~]']", "P [0, 'foo', 5, 2, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":s/foo", "R", "\x1b", "P"], &["S ['{=foo} 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/o/0", "R", "\x1b", "P"], &["S ['f{=0}o 1', 'bar', 'f{=0}o 2', 'f{=0}o 3', 'xf{=0}o', 'f{=0}o 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/o/0/g", "R", "\x1b", "P"], &["S ['f{=00} 1', 'bar', 'f{=00} 2', 'f{=00} 3', 'xf{=00}', 'f{=00} 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/o/0/g", "R", "\n", "P"], &["S ['f{=00} 1', 'bar', 'f{=00} 2', 'f{=00} 3', 'xf{=00}', 'f{=00} 6', '[~]']", "P [1, 'o', 6, 1, 1, [], '', 1, 'nosplit', ['f00 1', 'bar', 'f00 2', 'f00 3', 'xf00', 'f00 6']]"]),
+        (&[":%s/o/0/gn", "R", "\x1b", "P"], &["S ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":3,4s/foo/X", "R", "\x1b", "P"], &["S ['foo 1', 'bar', '{=X} 2', '{=X} 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":4,3s/foo/X", "R", "\x1b", "P"], &["S ['foo 1', 'bar', '{=X} 2', '{=X} 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/zz", "R", "\x1b", "P"], &["S ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], 'E486: Pattern not found: zz', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/zz/y", "R", "\x1b", "P"], &["S ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], 'E486: Pattern not found: zz', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/o\\n/Y", "R", "\x1b", "P"], &["S ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfo{=Y}foo 6', '[~]', '[~]']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/2/\\r/", "R", "\x1b", "P"], &["S ['foo 1', 'bar', 'foo', '', 'foo 3', 'xfoo', 'foo 6']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=\n", ":3,4s/foo", "R", "\x1b", "P"], &["S ['foo 1', 'bar', '{!foo} 2', '{foo} 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 0, '', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=split\n", ":%s/o/0", "R", "\x1b", "P"], &["S ['f{=0}o 1', '[t.txt [+]]', '|1| f{=0}o 1', '|3| f{=0}o 2', '|4| f{=0}o 3', '|5| xf{=0}o', '[[Preview]]']", "P [0, '', 1, 1, 1, ['|1| f0o 1', '|3| f0o 2', '|4| f0o 3', '|5| xf0o', '|6| f0o 6'], '', 1, 'split', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=split\n", ":s/o/0", "R", "\x1b", "P"], &["S ['f{=0}o 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6', '[~]']", "P [0, '', 1, 1, 1, [''], '', 1, 'split', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=split\n", ":%s/zz", "R", "\x1b", "P"], &["S ['foo 1', '[t.txt]', '', '[~]', '[~]', '[~]', '[[Preview]]']", "P [0, '', 1, 1, 1, [''], 'E486: Pattern not found: zz', 0, 'split', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=split\n", ":%s/oo\\n/Y", "R", "\x1b", "P"], &["S ['xf{=Y}foo 6', '[t.txt [+]]', '|5| xf{=Y}foo 6', '[~]', '[~]', '[~]', '[[Preview]]']", "P [0, '', 1, 1, 1, ['|5| xfYfoo 6'], '', 1, 'split', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=split\n", ":%s/o/0/n", "R", "\x1b", "P"], &["S ['foo 1', '[t.txt]', '', '[~]', '[~]', '[~]', '[[Preview]]']", "P [0, '', 1, 1, 1, [''], '', 0, 'split', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set icm=split\n", ":%s/o/0", "R", "\n", "P"], &["S ['f{=0}o 1', '[t.txt [+]]', '|1| f{=0}o 1', '|3| f{=0}o 2', '|4| f{=0}o 3', '|5| xf{=0}o', '[[Preview]]']", "P [1, 'o', 6, 1, 1, ['|1| f0o 1', '|3| f0o 2', '|4| f0o 3', '|5| xf0o', '|6| f0o 6'], '', 1, 'split', ['f0o 1', 'bar', 'f0o 2', 'f0o 3', 'xf0o', 'f0o 6']]"]),
+        (&[":set icm=split\n", "4G:%s/foo", "R", "\x1b", "P"], &["S ['{=foo} 3', '[t.txt]', '|1| {=foo} 1', '|3| {=foo} 2', '|4| {=foo} 3', '|5| x{=foo}', '[[Preview]]']", "P [0, '', 4, 1, 1, ['|1| foo 1', '|3| foo 2', '|4| foo 3', '|5| xfoo', '|6| foo 6'], '', 0, 'split', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&["5G", ":%s/foo/F", "R", "\x1b", "P"], &["S ['{=F} 1', 'bar', '{=F} 2', '{=F} 3', 'x{=F}', '{=F} 6', '[~]']", "P [0, '', 5, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":%s/o/0/c", "R", "\x1b", "P"], &["S ['f{=0}o 1', 'bar', 'f{=0}o 2', 'f{=0}o 3', 'xf{=0}o', 'f{=0}o 6', '[~]']", "P [0, '', 1, 1, 1, [], '', 1, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":s/foo/X/\n", ":%s//Y", "R", "\x1b", ":&&\n", "P"], &["S ['X 1', 'bar', '{=Y} 2', '{=Y} 3', 'x{=Y}', '{=Y} 6', '[~]']", "P [1, 'foo', 1, 1, 1, [], 'E486: Pattern not found: foo', 2, 'nosplit', ['X 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+        (&[":set nomodifiable\n", ":%s/o/0", "R", "\x1b", "P"], &["S ['f{!o}{o} 1', 'bar', 'f{oo} 2', 'f{oo} 3', 'xf{oo}', 'f{oo} 6', '[~]']", "P [0, '', 1, 1, 1, [], 'E21: Cannot make changes, ''modifiable'' is off', 0, 'nosplit', ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo', 'foo 6']]"]),
+    ];
+    let state = ":let pb = get(filter(range(1, bufnr('$')), 'bufname(v:val) ==# \"[Preview]\"'), 0, 0) | echo string([undotree().seq_last, @/, line('.'), col('.'), winnr('$'), pb > 0 ? getbufline(pb, 1, '$') : [], v:errmsg, len(getchangelist()[0]), &icm, getline(1, '$')])\n";
+    let quote = |s: &str| format!("'{}'", s.replace('\'', "''"));
+    // rim draws no `~` past the end of the buffer; a status line is a whole row in `[]` in Neovim's, its own spans in rim's.
+    let status = regex::Regex::new(r"'\[(\[?[^~].*?)\]'").unwrap();
+    let mut failed = Vec::new();
+    for (steps, want) in cases {
+        // The buffer of Neovim is the file `t.txt`, read with `:edit` (no undo step, empty change list).
+        let mut e = Editor::new(Document::new("foo 1\nbar\nfoo 2\nfoo 3\nxfoo\nfoo 6"), PathBuf::from("t.txt"));
+        e.hl_groups = super::highlight::Highlights::test_palette(false);
+        feed(&mut e, ":set nonu nornu noru nosc ls=1\n");
+        // Neovim has drawn the screen before the keys come.
+        e.frame(24, 8);
+        let mut got = Vec::new();
+        for step in *steps {
+            match *step {
+                "R" => {
+                    let rows: Vec<String> = screen(&e.frame(24, 8))
+                        .into_iter()
+                        .take(7)
+                        .map(|r| {
+                            // The blanks a status line ends with, inside its brackets.
+                            let t = r.trim_end();
+                            let t = match t.strip_suffix([']', '}']) {
+                                Some(head) => format!("{}{}", head.trim_end(), &t[t.len() - 1..]),
+                                None => t.to_string(),
+                            };
+                            quote(&t)
+                        })
+                        .collect();
+                    got.push(format!("S [{}]", rows.join(", ")));
+                }
+                "P" => {
+                    feed(&mut e, state);
+                    got.push(format!("P {}", e.msg()));
+                }
+                // One timer of Neovim: the keys are in the typeahead together, the preview is of the last.
+                k => {
+                    e.feed_keys(&parse::text_keys(k), true, false);
+                }
+            }
+        }
+        let want: Vec<String> = want.iter().map(|w| status.replace_all(&w.replace("'[~]'", "''"), "'$1'").into_owned()).collect();
+        if got != want {
+            failed.push(format!("{steps:?}\n  want {want:?}\n  got  {got:?}"));
+        }
+    }
+    assert!(failed.is_empty(), "{} of {} cases differ:\n{}", failed.len(), cases.len(), failed.join("\n"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -4526,6 +4643,8 @@ fn popup_menu_scrolls_clamps_and_keeps_a_width() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn buffer_by_name() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-bname-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let (a, b) = (dir.join("alpha.txt"), dir.join("alps.txt"));
@@ -5181,6 +5300,8 @@ fn block_errors_have_vims_messages() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn source_runs_a_file_with_continuations_blocks_and_script_variables() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let (mut e, path, dir) = with_script("ok", "\" a script\nlet s:n = 0\nlet g:out = []\nfor i in range(3)\n  let s:n += i\n  call add(g:out,\n\\   s:n)\nendfor\nlet g:total = s:n\nif g:total == 3\n  let g:flag = 'yes'\nendif\nfinish\nlet g:flag = 'no'\n");
     e.command(&format!("source {}", path.display()));
     assert_eq!(e.msg(), "i insert | Esc normal | :w save | :q quit");
@@ -5214,6 +5335,8 @@ fn source_runs_a_file_with_continuations_blocks_and_script_variables() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn script_errors_name_the_file_and_the_line_and_the_rest_runs() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let (mut e, path, dir) = with_script("err", "let g:a = 1\nlet g:b = nosuch\nif 1\n  let g:c = 3\n  echo 1 +\nlet g:x = 1\nendif\nlet g:d = 4\nendif\n");
     e.msgs.redir = Some(String::new());
     e.command(&format!("source {}", path.display()));
@@ -5241,6 +5364,8 @@ fn script_errors_name_the_file_and_the_line_and_the_rest_runs() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn source_runs_the_lines_of_the_buffer_and_expands_the_environment() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     // `:source` without a file runs the buffer (a range of it); errors give the buffer and the line.
     let mut e = ed("let g:z = 5\necho g:z\necho nosuch\necho 'last'");
     e.msgs.redir = Some(String::new());
@@ -5385,6 +5510,8 @@ fn write_and_quit_takes_a_file_name() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader*_tests of syntax/tests.rs")]
 #[test]
 fn file_info_is_given_unless_shortmess_has_f() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-shortmess-f-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
@@ -5412,6 +5539,8 @@ fn file_info_is_given_unless_shortmess_has_f() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn a_file_ending_with_a_newline_has_no_extra_line() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-final-eol-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
@@ -5489,6 +5618,8 @@ fn a_file_ending_with_a_newline_has_no_extra_line() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn editing_the_file_the_buffer_holds_reads_it_again() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = std::env::temp_dir().join(format!("rim-e-again-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
@@ -5571,6 +5702,8 @@ fn silent_hides_messages_and_silent_bang_hides_errors() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn source_names_the_real_directory_of_the_file() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let base = fs::canonicalize(std::env::temp_dir()).unwrap().join(format!("rim-fixfname-{}", std::process::id()));
     fs::create_dir_all(base.join("real")).unwrap();
     std::os::unix::fs::symlink(base.join("real"), base.join("link")).unwrap();
@@ -5842,6 +5975,8 @@ fn a_typed_append_reads_its_lines_from_the_prompt() {
 #[cfg_attr(miri, ignore = "reads a file")]
 #[test]
 fn quitting_inside_a_function_runs_the_deferred_calls_and_nothing_else() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     // Recorded from Neovim (`:source` of this file with `redir` on): the deferred calls of every running function run at
     // once, the innermost first and each one's last first; the `:finally` and what follows the `:qa!` do not.
     let script = "function E(...)\n  echo 'E' a:000\nendfunction\nfunction Inner()\n  defer E('inner1')\n  defer E('inner2')\n  echo 'in inner'\n  qa!\n  echo 'NOT'\nendfunction\nfunction F()\n  defer E('outer')\n  try\n    call Inner()\n  finally\n    echo 'finally'\n  endtry\n  echo 'NOT after'\nendfunction\ncall F()\necho 'NOT top'\n";
@@ -5864,6 +5999,8 @@ fn quitting_inside_a_function_runs_the_deferred_calls_and_nothing_else() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn cquit_sets_the_exit_value_that_the_deferred_calls_see() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     // Recorded from Neovim (`nvim --headless -S` of this script, the exit status of the process): `:cquit` skips `QuitPre`, its
     // count is the exit value (1 without one), seen by the deferred calls and `VimLeavePre` in `v:exiting`.
     let script = "func D()\n  echo 'defer' v:exiting v:exitreason\nendfunc\nfunc F()\n  defer D()\n  CMD\nendfunc\nau VimLeavePre * echo 'leave' v:exiting\nau QuitPre * echo 'QuitPre'\necho 'start' v:exiting\ncall F()\n";
@@ -5980,6 +6117,8 @@ fn modelines_match_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn modelines_of_a_buffer_are_read_when_it_is_first_shown() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("modeline");
     let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
     fs::write(&a, "a").unwrap();
@@ -6031,6 +6170,8 @@ fn fileformat_is_an_option() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn modelines_stay_in_their_buffer() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("modeline-local");
     let (a, b, c) = (dir.join("A.txt"), dir.join("B.txt"), dir.join("C.txt"));
     fs::write(&a, "vim: ts=3 ft=foo\n").unwrap();
@@ -6061,6 +6202,8 @@ fn modelines_stay_in_their_buffer() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn options_of_global_scope_are_shared() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("modeline-global");
     let (a, b) = (dir.join("A.txt"), dir.join("B.txt"));
     fs::write(&a, "vim: ic\n").unwrap();
@@ -6085,6 +6228,8 @@ fn win_nu_so(e: &Editor) -> (bool, usize) {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn window_options_follow_the_window() {
+    // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
+    let _cwd = super::script::golden::CWD_LOCK.read();
     let dir = temp_dir("winopts");
     let f = |n: &str, t: &str| {
         let p = dir.join(n);
@@ -7410,20 +7555,20 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
             syntax.extend(std::iter::repeat_n(if k == 0 { None } else { Some(style(k)) }, n));
         }
         let sel = if next(3) == 0 { let a = next(len + 2); a..a + next(len + 2) } else { 0..0 };
-        let mut matches: Vec<std::ops::Range<usize>> = Vec::new();
+        let mut matches: Vec<(std::ops::Range<usize>, Style)> = Vec::new();
         let mut at = 0;
         while next(3) != 0 && at < len + 2 {
             let start = at + next(10);
             let end = start + 1 + next(6);
-            matches.push(start..end);
+            matches.push((start..end, [Style::Match, Style::IncSearch, Style::Substitute][next(3)]));
             at = end;
         }
         let (vcol0, left, width, last) = (next(12), next(10), 1 + next(70), next(2) == 0);
         let style_at = |i: usize, _: usize, _: usize| {
             if sel.contains(&i) {
                 Style::Reverse
-            } else if matches.get(matches.partition_point(|r| r.end <= i)).is_some_and(|r| r.start <= i) {
-                Style::Match
+            } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
+                *s
             } else {
                 syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
             }

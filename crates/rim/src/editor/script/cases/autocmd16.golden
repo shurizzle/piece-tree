@@ -69,26 +69,16 @@ E444: Cannot close last window
 [['BWL', 'f.txt'], ['BH', 'f.txt', 'g.txt'], ['BE', '']] 
 "---
 
-
-"f.txt" 
 "f.txt" 1L, 2B written
-
-"g.txt" 
 "g.txt" 1L, 2B written
 [['pre', 'f.txt', 'f.txt', 'A'], ['post', 'f.txt', 'f.txt', 0], ['pre', 'g.txt', 'g.txt', 'B'], ['post', 'g.txt', 'g.txt', 0]] h.txt ['A'] ['B']
 "---
 
-
-"f.txt" 
 "f.txt" 1L, 2B written
-
-"g.txt" 
 "g.txt" 1L, 2B written
 [['pre', 'f.txt', 'f.txt', 2], ['pre', 'g.txt', 'g.txt', 1]] g.txt 1
 "---
 
-
-"f.txt" 
 "f.txt" 2L, 8B written
 ['f.txt'] ['A', 'added'] 1
 "---
@@ -360,3 +350,9 @@ Error in {file}:
 line    2:
 E486: Pattern not found: foo/e
 3 1 ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo']
+"---
+
+
+"sw.txt" 1L, 2B written
+
+"sw.txt" 1L, 2B written

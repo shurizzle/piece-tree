@@ -29750,3 +29750,11 @@ try | set a b c | catch | call add(g:r, v:exception) | endtry
 echo g:r v:errmsg
 echo execute('set ts?') string(&ts)
 echo execute('set sw?')
+
+"---
+set icm? rdt?
+set icm=split | set icm?
+set inccommand= | echo string(&icm)
+try | set icm=foo | catch | echo v:exception | endtry
+set rdt=50 | echo &redrawtime
+setlocal icm=nosplit | echo &icm &g:icm

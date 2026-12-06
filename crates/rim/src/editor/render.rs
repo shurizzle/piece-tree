@@ -48,6 +48,12 @@ pub enum Style {
     Reverse,
     /// Search match, hlsearch and incsearch (`Search`).
     Match,
+    /// The match 'incsearch' moves to (`IncSearch`).
+    IncSearch,
+    /// What the 'inccommand' preview of `:s` changes (`Substitute`).
+    Substitute,
+    /// The 'hlsearch' match the cursor is in (`CurSearch`).
+    CurSearch,
     /// Syntax highlight: what the capture's group draws.
     Syntax(hl::Style),
     /// The `StatusLine` of the wildmenu row, and the `│` between windows (`VertSplit`).
@@ -78,6 +84,9 @@ impl Style {
             Style::CursorFoldColumn => 5,
             Style::Reverse => 6,
             Style::Match => 7,
+            Style::IncSearch => 20,
+            Style::Substitute => 21,
+            Style::CurSearch => 22,
             Style::Status => 9,
             Style::Split => 10,
             Style::ErrorMsg => 11,
@@ -231,10 +240,10 @@ impl Editor {
         block.then_some(self.win.col)
     }
 
-    /// Pattern to highlight: the one being typed (incsearch), else the last search (hlsearch).
+    /// Pattern whose every match is highlighted: the one being typed (incsearch, with 'hlsearch'), else the last search (hlsearch).
     fn highlight(&self) -> Option<Rc<piece_tree::Regex>> {
         match &self.mode {
-            Mode::Search(_) | Mode::Command(_) if self.inc_search.is_some() => self.inc_search.as_ref().map(|s| s.re.clone()),
+            Mode::Search(_) | Mode::Command(_) if self.inc_search.is_some() => self.inc_search.as_ref().filter(|_| self.buf.opts.hlsearch).map(|s| s.re.clone()),
             Mode::Search(_) => None,
             _ if self.hl && self.buf.opts.hlsearch => self.last_search.as_ref().map(|s| s.re.clone()),
             _ => None,
@@ -610,12 +619,49 @@ impl Editor {
         let visible = self.win.top..bot.min(text.line_count());
         let syntax = self.syntax_lines(visible.clone());
         let first = visible.start;
-        let mut matches = hl.map_or_else(Default::default, |re| self.matches_in(&re, visible));
-        // The preview of a `:s`, `:g`... line highlights only in its range (`search_first_line`, `search_last_line`).
+        let all = hl.as_ref().map_or_else(Default::default, |re| self.matches_in(re, visible.clone()));
+        // The preview of a `:g`, `:sort`... line highlights only in its range (`search_first_line`, `search_last_line`).
         let (lo, hi) = (self.inc_is.first, self.inc_is.last);
-        if matches!(self.mode, Mode::Command(_)) && lo != 0 {
-            matches = Rc::new(matches.iter().enumerate().map(|(i, m)| if (lo..=hi).contains(&(first + i + 1)) { m.clone() } else { Vec::new() }).collect());
-        }
+        let in_range = |i: usize| !matches!(self.mode, Mode::Command(_)) || lo == 0 || (lo..=hi).contains(&(first + i + 1));
+        // The match 'incsearch' is on is `IncSearch`, over the others; the changes of the 'inccommand' preview are `Substitute`.
+        let inc = matches!(self.mode, Mode::Search(_) | Mode::Command(_)) && self.inc_search.is_some();
+        let cur = search::visible_ranges(&text, if inc { self.inc_is.cur.clone() } else { None }, visible.clone());
+        // Else the 'hlsearch' match the cursor is in is `CurSearch` (`next_search_hl`: `cur_match`).
+        let cursearch = match (&hl, self.win.line.checked_sub(first)) {
+            (Some(re), Some(i)) if !inc => {
+                let at = self.offset();
+                // The piece on the cursor line is clipped to it: the match it belongs to is searched again from where the pieces
+                // that run on from the lines above start, and drawn whole.
+                let piece = all.get(i).and_then(|m| m.iter().find(|r| r.start <= at && at < r.end)).cloned();
+                let start = piece.map(|p| {
+                    let (mut start, mut k) = (p.start, i);
+                    while k > 0 && start == text.line_to_offset(first + k) {
+                        match all.get(k - 1).and_then(|m| m.last()) {
+                            Some(q) if q.end >= text.line_end(first + k - 1) => (start, k) = (q.start, k - 1),
+                            _ => break,
+                        }
+                    }
+                    start
+                });
+                let m = start.and_then(|st| text.find_from(re, st)).filter(|m| m.start <= at && at < m.end);
+                search::visible_ranges(&text, m, visible.clone())
+            }
+            _ => Vec::new(),
+        };
+        let subst = search::visible_ranges(&text, self.cmdpreview_hl.iter().filter(|(b, _)| *b == self.buf.id).map(|(_, r)| r.clone()), visible.clone());
+        let matches: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len())
+            .map(|i| {
+                let mut v: Vec<(Range<usize>, Style)> = if in_range(i) { all.get(i).map_or_else(Vec::new, |m| m.iter().map(|r| (r.clone(), Style::Match)).collect()) } else { Vec::new() };
+                for (over, style) in [(&cursearch, Style::CurSearch), (&cur, Style::IncSearch), (&subst, Style::Substitute)] {
+                    for r in over.get(i).into_iter().flatten() {
+                        v = v.into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
+                        v.push((r.clone(), style));
+                    }
+                }
+                v.sort_by_key(|(r, _)| r.start);
+                v
+            })
+            .collect();
         let mut rows: Vec<Vec<Span>> = Vec::new();
         // What each row shows, for the scroll the terminal is told and the rows drawn again as they were (`redraw.rs`).
         let mut keys: Vec<Option<RowKey>> = Vec::new();
@@ -720,8 +766,8 @@ impl Editor {
             let style_at = |i: usize, x0: usize, x1: usize| {
                 if (sel.contains(&i) && hole != Some(i)) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start) {
                     Style::Reverse
-                } else if matches.get(matches.partition_point(|r| r.end <= i)).is_some_and(|r| r.start <= i) {
-                    Style::Match
+                } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
+                    *s
                 } else {
                     syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
                 }
@@ -885,7 +931,7 @@ impl Editor {
 
     /// Lays out a `w`×`h` screen: the windows, then the status or command row.
     /// The size of the screen and of the windows on it for a frame of `w` by `h`.
-    fn lay_out_screen(&mut self, w: usize, h: usize) -> (usize, Rect, Vec<(usize, Rect)>) {
+    pub(super) fn lay_out_screen(&mut self, w: usize, h: usize) -> (usize, Rect, Vec<(usize, Rect)>) {
         let w = w.max(1);
         self.set_term_rows(h);
         let area = Rect { x: 0, y: 0, w, h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
@@ -927,9 +973,18 @@ impl Editor {
 
     pub fn frame(&mut self, w: usize, h: usize) -> Frame {
         // A frame is drawn when the keys stop (or after `MAX_SKIP`): the preview that was left for the last key is made if none waits.
-        if self.incsearch_postponed && matches!(self.mode, Mode::Search(_)) && !self.char_avail() {
+        if self.incsearch_postponed && matches!(self.mode, Mode::Search(_) | Mode::Command(_)) && !self.char_avail() {
             self.line_changed(true);
         }
+        // The 'inccommand' preview is drawn with the command's change in place (`update_screen` in `cmdpreview_may_show`).
+        if let Some(f) = self.cmdpreview_frame(w, h) {
+            return f;
+        }
+        self.frame_now(w, h)
+    }
+
+    /// `frame` once the previews are made.
+    pub(super) fn frame_now(&mut self, w: usize, h: usize) -> Frame {
         let base_seq = self.frame_seq;
         self.frame_seq += 1;
         let seq = self.frame_seq;
@@ -1513,7 +1568,7 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
 
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
-pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[Range<usize>], syntax: &[Option<hl::Style>]) -> (Style, usize) {
+pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<hl::Style>]) -> (Style, usize) {
     // The cluster of the cursor (`hole`) is not in the selection.
     if sel.contains(&i) && hole != Some(i) {
         return (Style::Reverse, hole.filter(|h| *h > i && sel.contains(h)).unwrap_or(sel.end));
@@ -1523,11 +1578,11 @@ pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, match
     if hole == Some(i) {
         end = i + 1;
     }
-    let at = matches.partition_point(|r| r.end <= i);
+    let at = matches.partition_point(|(r, _)| r.end <= i);
     match matches.get(at) {
-        Some(r) if r.start <= i => (Style::Match, end.min(r.end)),
+        Some((r, s)) if r.start <= i => (*s, end.min(r.end)),
         next => {
-            if let Some(r) = next {
+            if let Some((r, _)) = next {
                 end = end.min(r.start);
             }
             let color = syntax.get(i).copied().flatten();

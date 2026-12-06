@@ -169,8 +169,12 @@ pub(super) struct Options {
     pub cursor_shapes: super::cursor::Shapes,
     /// Output taller than the screen waits in a pager (`-- More --`) instead of showing its last rows.
     pub more: bool,
-    /// Rows of the command-line window (`cmdwinheight`).
+    /// Rows of the command-line window (`cmdwinheight`), and of the preview window of 'inccommand' `split`.
     pub cmdwinheight: usize,
+    /// `inccommand`: the live preview of `:s` (`nosplit`, `split`, or none).
+    pub inccommand: String,
+    /// `redrawtime`: milliseconds the 'inccommand' preview may take; past it 'inccommand' is emptied.
+    pub redrawtime: usize,
     /// Rows of the command line (`cmdheight`); a window layout that does not fill the screen makes it taller.
     pub cmdheight: usize,
     /// Command-line completion: show a menu, what each press of `wildchar` does, the menu style and
@@ -342,6 +346,8 @@ impl Default for Options {
             bufhidden: String::new(),
             more: true,
             cmdwinheight: 7,
+            inccommand: "nosplit".into(),
+            redrawtime: 2000,
             cmdheight: 1,
             wildmenu: true,
             wildmode: "full".into(),
@@ -511,6 +517,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("more", None, true),
     ("buftype", Some("bt"), false),
     ("cmdwinheight", Some("cwh"), false),
+    ("inccommand", Some("icm"), false),
+    ("redrawtime", Some("rdt"), false),
     ("cmdheight", Some("ch"), false),
     ("messagesopt", Some("mopt"), false),
     ("guicursor", Some("gcr"), false),
@@ -603,6 +611,7 @@ impl Options {
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.undoreload = self.undoreload;
         to.cmdwinheight = self.cmdwinheight;
+        (to.inccommand, to.redrawtime) = (self.inccommand.clone(), self.redrawtime);
         to.cmdheight = self.cmdheight;
         (to.sidescroll, to.scrolljump, to.window, to.window_set) = (self.sidescroll, self.scrolljump, self.window, self.window_set);
         to.more = self.more;
@@ -1044,6 +1053,8 @@ impl Options {
             "cedit" => format!("cedit={}", self.cedit),
             "laststatus" => format!("laststatus={}", self.laststatus),
             "cmdwinheight" => format!("cmdwinheight={}", self.cmdwinheight),
+            "inccommand" => format!("inccommand={}", self.inccommand),
+            "redrawtime" => format!("redrawtime={}", self.redrawtime),
             "cmdheight" => format!("cmdheight={}", self.cmdheight),
             "buftype" => format!("buftype={}", self.buftype),
             "messagesopt" => format!("messagesopt={}", self.mopt),
@@ -1382,6 +1393,9 @@ impl Options {
             "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
+            "inccommand" if !matches!(value, "" | "nosplit" | "split") => return Err(invalid()),
+            "inccommand" => self.inccommand = value.to_string(),
+            "redrawtime" => self.redrawtime = value.parse().map_err(|_| invalid())?,
             "cmdheight" => self.cmdheight = value.parse().map_err(|_| invalid())?,
             "busy" => self.busy = value.parse().map_err(|_| invalid())?,
             // `opt_bt_values`; `terminal` is for a buffer that is one (`did_set_buftype`), and rim has none.

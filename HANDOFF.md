@@ -1,20 +1,17 @@
 # Handoff
 
-Goal: port every Neovim feature into rim except Lua. Last step done: the shortcuts left from the autocommand work (corpus
-`autocmd16`, `incsearch_previews_search_and_command_lines_as_neovim`): lines `BufReadPre` adds stay below the file, the autocommand
-window of a hidden buffer (`aucmd_win`, `win_list()`, `E813`, `win_gettype()`), 'incsearch' for `:g`/`:v`/`:sort`/`:vimgrep` lines
-with their range (`parse_pattern_and_range`), `Ctrl+G`/`Ctrl+T` on `:s` lines too, the count of `3/`, offsets in the preview,
-`d/pat` searching from where `Ctrl+G` left the cursor.
+Goal: port every Neovim feature into rim except Lua. Last step done: 'inccommand' (`editor/cmdpreview.rs`: `nosplit` and `split`,
+the `[Preview]` buffer and window, 'redrawtime'; the preview branches of `do_sub`; `Substitute` and `IncSearch` drawn), checked
+against screens and state recorded from Neovim (`incsearch_and_inccommand_screens_as_neovim`, 29 cases); the 'hlsearch' match under the cursor is `CurSearch`; `:s` tells the change list
+of its first line only (`changed_lines` once, `changes_manual`); `:silent` keeps the "written" message in `:redir`; the tests that
+print paths take `CWD_LOCK`.
 
-State of the working tree: `cargo test -p rim` 747 passed, 0 failed, 2 ignored (`buffers_switch_list_and_delete` failed once
-at its `:ls` message in a full run, not reproduced alone nor in 2 runs of `editor::tests`); `cargo clippy --workspace --all-targets`
-clean.
+State of the working tree: `cargo test -p rim` 748 passed, 0 failed, 2 ignored (about 17 minutes in debug); `cargo clippy --workspace --all-targets` clean.
 
 ## Next
 
 1. `v:char` of Backspace/Delete ending the command line is U+0095, not the byte 0x95 (needs byte strings in `Value::Str`; kept as a
-   shortcut). No 'inccommand' (a `:s` line previews nothing). `:silent` drops the "written" message of `:wall` from `:redir`, Neovim
-   keeps it.
+   shortcut). rim draws no `~` past the end of the buffer (the recorded screens are compared without it).
 2. Features whose events never fire (each one a larger port): tab pages (`Tab*`), terminal and jobs (`Term*`, `Chan*`,
    `TextChangedT`), Insert completion (`Complete*`, `TextChangedP`), quickfix (`QuickFixCmd*`), swap files (`SwapExists`), diff mode
    (`DiffUpdated`), `:mksession` (`SessionLoad*`), `:checktime` / file times (`FileChangedShell*`), `nvim_echo()` (`Progress`),

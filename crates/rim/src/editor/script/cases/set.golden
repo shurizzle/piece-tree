@@ -25102,3 +25102,12 @@ noexpandtab
   tabstop=8 8
 
   shiftwidth=8
+"---
+
+  inccommand=nosplit
+  redrawtime=2000
+  inccommand=split
+''
+Vim(set):E474: Invalid argument: icm=foo
+50
+nosplit nosplit

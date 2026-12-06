@@ -4,6 +4,7 @@
 //! before drawing it, so both are tested without a terminal.
 
 mod block;
+mod cmdpreview;
 mod cursor;
 mod showmatch;
 mod findmatch;
@@ -490,6 +491,8 @@ pub struct Editor {
     /// Marks a command left past the last line (`dd` on it): the position and the length of the text then.
     /// The command moves marks itself (`:sort`): `adjust_marks` leaves them alone.
     marks_manual: bool,
+    /// The next edit leaves the change list alone: the command tells it of the change itself (`do_sub`'s one `changed_lines`).
+    changes_manual: bool,
     /// `'<` and `'>` as they were when Visual mode began.
     vis_saved: Option<VisSaved>,
     /// The edit is a line break typed in Insert mode (`open_line` without `OPENLINE_MARKFIX`): the marks of the line stay on it.
@@ -602,6 +605,12 @@ pub struct Editor {
     inc_search: Option<Search>,
     /// `incsearch_state_T` of the search line.
     inc_is: cmdline::IncState,
+    /// The bytes the 'inccommand' preview highlights (`Substitute`), by buffer, while a frame draws it.
+    cmdpreview_hl: Vec<(usize, std::ops::Range<usize>)>,
+    /// The 'inccommand' preview the last key made for the command line.
+    cmdpreview: Option<cmdpreview::CmdPreview>,
+    /// `cmdpreview_bufnr`: the `[Preview]` buffer of 'inccommand' `split`, once made.
+    cmdpreview_bufnr: Option<usize>,
     /// hlsearch: matches of `last_search` are highlighted until `:noh`.
     hl: bool,
     /// `:nohlsearch` ran (`no_hlsearch` is this and no search since: `hl`).
@@ -871,6 +880,7 @@ impl Editor {
             file_mark_owner: HashMap::new(),
             end_adjusted: false,
             marks_manual: false,
+            changes_manual: false,
             vis_saved: None,
             marks_split: false,
             marks_below: false,
@@ -927,6 +937,9 @@ impl Editor {
             ask: None,
             inc_search: None,
             inc_is: cmdline::IncState::default(),
+            cmdpreview_hl: Vec::new(),
+            cmdpreview: None,
+            cmdpreview_bufnr: None,
             hl: false,
             noh_done: false,
             prevcmd: None,
@@ -1526,8 +1539,10 @@ impl Editor {
             self.fold_changed(top, bot);
             // `changed_lines`/`changed_bytes`: the change list follows each edit (only the first one of an undo step can start
             // a new entry), so a later edit of the same command does not take the place of an older entry.
-            let at = self.mark_at(e.start);
-            self.add_change_at(at);
+            if !mem::take(&mut self.changes_manual) {
+                let at = self.mark_at(e.start);
+                self.add_change_at(at);
+            }
             self.check_visual_pos();
         }
         r
@@ -4988,7 +5003,16 @@ impl Editor {
     /// `do_sub` up to the search: the pattern and replacement (typed, or the last substitute's), the flags (they stay from
     /// one `:s` to the next), the count and the end of the command.
     fn substitute(&mut self, s: substitute::Sub) {
+        self.do_sub(s, None);
+    }
+
+    /// `do_sub`; with `pv`, the 'inccommand' preview (`cmdpreview_ns > 0`): nothing is remembered, nothing said, the text changed
+    /// only after the second delimiter, and the matches kept in `pv`. True when the preview is to be shown (`pat != NULL`, no error
+    /// before the search).
+    pub(in crate::editor) fn do_sub(&mut self, s: substitute::Sub, mut pv: Option<&mut cmdpreview::PreviewLines>) -> bool {
         use substitute::LastSub;
+        let preview = pv.is_some();
+        let second_delim = s.second_delim;
         let tilde = s.tilde;
         // The pattern: typed, or `RE_SUBST` (`:s`, `:&`) or `RE_LAST` (`:~`, `:s//`, the `r` flag).
         let mut which_last = tilde;
@@ -5004,11 +5028,15 @@ impl Editor {
                 (Some(p.clone()), r.clone())
             }
             _ => {
-                let Some(last) = &self.last_sub else { return self.error("E33: No previous substitute regular expression") };
+                let Some(last) = &self.last_sub else {
+                    self.error("E33: No previous substitute regular expression");
+                    return false;
+                };
                 (None, last.rep.clone())
             }
         };
-        if typed_pat.is_some() {
+        // `sub_set_replacement` is not done for the preview.
+        if typed_pat.is_some() && !preview {
             self.last_sub = Some(LastSub { pat: self.last_sub.as_ref().map_or_else(String::new, |l| l.pat.clone()), rep: rep.clone() });
         }
         let mut flags = self.sub_flags;
@@ -5023,23 +5051,40 @@ impl Editor {
             let len = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
             match rest[..len].parse::<i64>() {
                 Ok(n) if n > 0 && n < i64::from(i32::MAX) => lines = Some(n as usize),
-                Ok(n) if n >= i64::from(i32::MAX) => return self.error(format!("E1247: Value too large: {}", &rest[..len])),
-                _ if flags.error => return self.error("E939: Positive count required"),
+                Ok(n) if n >= i64::from(i32::MAX) => {
+                    self.error(format!("E1247: Value too large: {}", &rest[..len]));
+                    return false;
+                }
+                _ if flags.error => {
+                    self.error("E939: Positive count required");
+                    return false;
+                }
                 _ => {}
             }
             after = &rest[len..];
         }
         let after = after.trim_start_matches([' ', '\t']);
         if !after.is_empty() && !after.starts_with('"') {
-            return self.error(format!("E488: Trailing characters: {after}"));
+            self.error(format!("E488: Trailing characters: {after}"));
+            return false;
         }
         let (first, last) = match self.range0(s.range.as_ref(), false) {
+            // `cmdpreview_may_show`: a range given backwards is swapped.
+            Ok(r) if preview => self.counted((r.0.min(r.1), r.0.max(r.1)), lines),
             Ok(r) => self.counted(r, lines),
-            Err(e) => return self.error(e),
+            Err(e) => {
+                self.error(e);
+                return false;
+            }
         };
-        if flags.ask && !flags.count && !self.line_marks.is_empty() {
+        if let Some(pv) = pv.as_deref_mut() {
+            pv.range = (first + 1, last + 1);
+        }
+        // The preview does not ask (`subflags.do_ask && cmdpreview_ns <= 0`).
+        if flags.ask && !flags.count && !self.line_marks.is_empty() && !preview {
             // shortcut: no `c` flag under `:g`/`:normal` (the prompt would need the loop to wait), when someone needs it
-            return self.error("The c flag cannot be used here");
+            self.error("The c flag cannot be used here");
+            return false;
         }
         // `search_regcomp`: an empty pattern is the one `which_pat` names.
         let pat = match typed_pat.filter(|p| !p.is_empty()) {
@@ -5053,14 +5098,15 @@ impl Editor {
                         if flags.error {
                             self.error("E476: Invalid command");
                         }
-                        return;
+                        return false;
                     }
                 }
             }
         };
         // `regtilde`: `~` is the replacement before this one (`\~` is a tilde), and this one is what `~` stands for next.
         let rep: String = {
-            let prev = std::mem::take(&mut self.sub_prev);
+            // Not remembered after a preview.
+            let prev = if preview { self.sub_prev.clone() } else { std::mem::take(&mut self.sub_prev) };
             let mut out = String::new();
             for c in rep.chars() {
                 match c {
@@ -5069,12 +5115,20 @@ impl Editor {
                     c => out.push(c),
                 }
             }
-            self.sub_prev = out.clone();
+            if !preview {
+                self.sub_prev = out.clone();
+            }
             out
         };
-        self.last_sub = Some(LastSub { pat: pat.clone(), rep: rep.clone() });
+        if !preview {
+            self.last_sub = Some(LastSub { pat: pat.clone(), rep: rep.clone() });
+        }
         // `sub_joining_lines`: `:s/\n//` with no flag (or `g`, `l`, `p`, `#`) joins the lines of the range and the next.
         if pat == "\\n" && rep.is_empty() && !tilde && (s.flags.is_empty() || (s.flags.len() == 1 && "glp#".contains(&s.flags[..]))) {
+            // `sub_joining_lines` joins nothing for the preview, and there is none.
+            if preview {
+                return false;
+            }
             self.win.line = first;
             let mut joined = last - first + 1;
             if last + 1 < self.line_count() {
@@ -5099,7 +5153,7 @@ impl Editor {
                 se.pat = pat.clone();
                 self.set_last_search(Some(se));
             }
-            return;
+            return false;
         }
         let s = SubRun { all: flags.all, ignore_case: flags.ic, confirm: flags.ask, count: flags.count, rep, error: flags.error, print: flags.print, number: flags.number, list: flags.list };
         let pattern = match s.ignore_case {
@@ -5109,7 +5163,10 @@ impl Editor {
         };
         let mut search = match Search::new(&format!("(?m){pattern}")) {
             Ok(r) => r,
-            Err(e) => return self.error(e),
+            Err(e) => {
+                self.error(e);
+                return false;
+            }
         };
         // What `@/` and the next `n` show is the pattern as typed.
         search.pat = pat.clone();
@@ -5121,7 +5178,7 @@ impl Editor {
         if virt {
             hay.insert(text.len(), "\n");
         }
-        if s.confirm && !s.count {
+        if s.confirm && !s.count && !preview {
             self.set_last_search(Some(search.clone()));
             self.hl = true;
             self.confirm = Some(Confirm { search, rep: s.rep, all: s.all, next: start, end, n: 0, lines: 0, last_line: None, cur: 0..0, did_save: false, virt });
@@ -5134,8 +5191,15 @@ impl Editor {
                     self.error(format!("E486: Pattern not found: {pat}"));
                 }
             }
-            return;
+            return false;
         }
+        // The preview looks at no more lines than the window shows once the preview window would be full: `lines_needed` past
+        // 'cmdwinheight' and the line past `w_botline`.
+        // shortcut: the lines a match needs are counted in the text before the substitution (Neovim counts the substituted text,
+        // which differs when the replacement breaks lines), when a preview listing has to stop on the same line for such a pattern.
+        let (cwh, botline) = (self.buf.opts.cmdwinheight, self.win.view.botline.max(1) as usize);
+        let mut lines_needed = 0usize;
+        let mut last_end: Option<usize> = None;
         // A match belongs to the line it starts on; without `g` only the first per line counts.
         let mut lines: Vec<usize> = Vec::new();
         let mut reach = 0;
@@ -5144,6 +5208,9 @@ impl Editor {
                 return false;
             }
             let l = text.offset_to_line(m.start);
+            if preview && lines_needed > cwh && l + 1 > botline {
+                return false;
+            }
             if !s.all && lines.last() == Some(&l) {
                 return false;
             }
@@ -5152,8 +5219,32 @@ impl Editor {
                 lines.push(l);
             }
             reach = text.offset_to_line(m.end.min(text.len()));
+            if preview {
+                // `PUSH_PREVIEW_LINES`: a match that starts on the line the last one ended on needs one line less.
+                let (l0, l1) = (l, text.offset_to_line(m.end.saturating_sub(1).max(m.start).min(text.len())));
+                lines_needed += l1 - l0 + 1 - usize::from(last_end == Some(l0));
+                last_end = Some(l1);
+            }
             true
         };
+        // The preview of a count (`n`), or of a pattern without its second delimiter, changes nothing: it keeps the matches.
+        if let Some(pv) = pv.as_deref_mut().filter(|_| s.count || !second_delim) {
+            let found: Vec<Range<usize>> = hay.find_iter_in(&search.re, start..end).filter(|m| pick(m.clone())).collect();
+            for m in &found {
+                let (sl, sc) = self.pos_of(m.start);
+                let (el, ec) = self.pos_of(m.end.min(text.len()));
+                // A count leaves the match without its columns (`last_match.end.lnum` may be 0 using 'n' flag).
+                pv.subresults.push(if s.count { cmdpreview::SubResult { start: (sl + 1, 0), end: (0, 0), pre_match: 0 } } else { cmdpreview::SubResult { start: (sl + 1, sc), end: (el + 1, ec), pre_match: 0 } });
+                pv.hl.push(if s.count { 0..0 } else { m.start..m.end.min(text.len()) });
+            }
+            // `curwin->w_cursor.lnum = lnum` for each match.
+            if let Some(m) = found.last() {
+                self.win.line = self.pos_of(m.start).0;
+            } else if s.error && !self.scripts.global_busy {
+                self.error(format!("E486: Pattern not found: {pat}"));
+            }
+            return true;
+        }
         if s.count {
             let n = hay.find_iter_in(&search.re, start..end).filter(|m| pick(m.clone())).count();
             self.set_last_search(Some(search));
@@ -5168,18 +5259,21 @@ impl Editor {
                 self.set_op_marks(so, eo);
                 self.sub_report(n, lines.len(), true);
             }
-            return;
+            return false;
         }
         // The saves `do_sub` makes, line by line, before the text changes.
         let plan = if virt { self.buf.doc.plan_replace_eol(&search.re, &s.rep, pick) } else { self.buf.doc.plan_replace(&search.re, &s.rep, pick) };
         // `u_save` of the first match refuses (`E21`) and `do_sub` stops there, with no `E486`.
         if !plan.edits().is_empty() && !self.buf.opts.modifiable {
             self.error("E21: Cannot make changes, 'modifiable' is off");
-            return;
+            return false;
         }
         if !plan.edits().is_empty() {
-            // `do_sub`: `setpcmark()` at the first match, with the cursor where the command found it.
-            self.set_jump();
+            // `do_sub`: `setpcmark()` at the first match, with the cursor where the command found it (the preview's is made by
+            // `cmdpreview_run`, once the text is back).
+            if !preview {
+                self.set_jump();
+            }
             let (mut delta, mut items) = (0isize, Vec::with_capacity(plan.edits().len()));
             // After a match that takes lines `do_sub` puts the text so far into the buffer line, and the next match works on that
             // line: its end line, where that line starts in the new text, and its text.
@@ -5208,10 +5302,17 @@ impl Editor {
         }
         // `do_sub`: the folds are updated once, by the `changed_lines` at the end, from the first line substituted to the last.
         let first_edit = plan.edits().first().map(|e| e.start);
+        // The preview highlights the replacements, in the new text (`current_match` after the substitution).
+        let replaced: Vec<Range<usize>> = if preview { plan.edits().iter().map(|e| e.start..e.start + e.new_len).collect() } else { Vec::new() };
         self.fold_update_off += 1;
+        // `do_sub` calls `changed_lines` once, at the first line substituted and column 0: the change list hears of that alone.
+        self.changes_manual = true;
         let n = if plan.edits().is_empty() { 0 } else { self.edit(|d| d.apply_replacement(plan)) };
+        self.changes_manual = false;
         self.fold_update_off -= 1;
         if let (true, Some(start)) = (n > 0, first_edit) {
+            let at = buffers::Mark { line: self.buf.doc.text().offset_to_line(start), col: 0 };
+            self.add_change_at(at);
             let first_l = self.buf.doc.text().offset_to_line(start) as i64 + 1;
             let last_edit = *self.buf.doc.last_edits().last().expect("n > 0");
             let last_l = self.buf.doc.text().offset_to_line(last_edit.start + last_edit.new_len) as i64 + 1;
@@ -5224,7 +5325,19 @@ impl Editor {
             if s.error && !self.scripts.global_busy {
                 self.error(format!("E486: Pattern not found: {pat}"));
             }
-            return;
+            return preview;
+        }
+        if let Some(pv) = pv {
+            for r in replaced {
+                let (sl, sc) = self.pos_of(r.start);
+                let (el, ec) = self.pos_of(r.end);
+                pv.subresults.push(cmdpreview::SubResult { start: (sl + 1, sc), end: (el + 1, ec), pre_match: 0 });
+                pv.hl.push(r);
+            }
+            // The cursor is on the line of the last change, as after the command.
+            let last_edit = *self.buf.doc.last_edits().last().expect("n > 0");
+            self.win.line = self.buf.doc.text().offset_to_line(last_edit.start + last_edit.new_len);
+            return true;
         }
         // `do_sub`: `'[` and `']` are the first and the last line of the range (it follows the lines added or removed),
         // `'.` the first line that was substituted.
@@ -5251,6 +5364,7 @@ impl Editor {
         // `.` does not repeat `:` commands (vim), so this undo group is not the last change.
         self.rec_cmd = None;
         self.end_command();
+        true
     }
 
     /// `gn`/`gN`: the match under the cursor, else the next/previous one, as an operator target

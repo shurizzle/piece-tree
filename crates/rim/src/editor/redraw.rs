@@ -97,7 +97,7 @@ impl ChangeLog {
 pub(super) struct TextRow {
     pub spans: Vec<Span>,
     pub styles: Option<LineStyles>,
-    pub matches: Vec<Range<usize>>,
+    pub matches: Vec<(Range<usize>, super::render::Style)>,
 }
 
 /// The options the text of a row depends on, besides the geometry: tabs and 'cpoptions' `n`.

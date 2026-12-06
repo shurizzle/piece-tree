@@ -17,6 +17,8 @@ pub(super) struct Sub {
     pub flags: String,
     /// `:~`: the last used pattern, not the last substitute one.
     pub tilde: bool,
+    /// `has_second_delim`: the delimiter after the pattern was typed (the 'inccommand' preview substitutes only then).
+    pub second_delim: bool,
 }
 
 /// The pattern and replacement of the last substitute (`old_sub`, and the last substitute pattern).
@@ -84,9 +86,9 @@ impl Sub {
     /// `&` (cursor line) or `g&` (whole text, `:%s//~/&`): the last substitute again.
     pub fn again(whole: bool) -> Sub {
         if whole {
-            Sub { range: Some(LineRange::whole()), pat: Some(String::new()), backslash: None, rep: Some("~".into()), flags: "&".into(), tilde: false }
+            Sub { range: Some(LineRange::whole()), pat: Some(String::new()), backslash: None, rep: Some("~".into()), flags: "&".into(), tilde: false, second_delim: true }
         } else {
-            Sub { range: None, pat: None, backslash: None, rep: None, flags: String::new(), tilde: false }
+            Sub { range: None, pat: None, backslash: None, rep: None, flags: String::new(), tilde: false, second_delim: false }
         }
     }
 }
@@ -98,7 +100,7 @@ const E146: &str = "E146: Regular expressions can't be delimited by letters";
 pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<Result<Sub, String>> {
     let tilde = name == "~";
     if matches!(name, "&" | "~") {
-        return Some(Ok(Sub { range, pat: None, backslash: None, rep: None, flags: arg.to_string(), tilde }));
+        return Some(Ok(Sub { range, pat: None, backslash: None, rep: None, flags: arg.to_string(), tilde, second_delim: false }));
     }
     if !ex::abbr(name, "s", "substitute") {
         return None;
@@ -107,23 +109,23 @@ pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<R
     // A new pattern and replacement, unless the argument starts with a blank, a flag, a digit, `|` or `"`.
     let new_pat = first.is_some_and(|c| !c.is_whitespace() && !"0123456789cegriIp|\"".contains(c));
     if !new_pat {
-        return Some(Ok(Sub { range, pat: None, backslash: None, rep: None, flags: arg.to_string(), tilde: false }));
+        return Some(Ok(Sub { range, pat: None, backslash: None, rep: None, flags: arg.to_string(), tilde: false, second_delim: false }));
     }
     let d = first.expect("a first char");
     if d.is_alphabetic() {
         return Some(Err(E146.into()));
     }
     let mut s = &arg[d.len_utf8()..];
-    let (pat, backslash, delim) = if d == '\\' {
+    let (pat, backslash, delim, second_delim) = if d == '\\' {
         // `\/sub/`, `\?sub?`, `\&sub&`: the last pattern.
         let Some(k) = s.chars().next().filter(|k| "/?&".contains(*k)) else {
             return Some(Err("E10: \\ should be followed by /, ? or &".into()));
         };
         s = &s[1..];
-        (String::new(), Some(k), k)
+        (String::new(), Some(k), k, true)
     } else {
-        let (pat, _) = field(&mut s, d, keep_escape);
-        (pat, None, d)
+        let (pat, closed) = field(&mut s, d, keep_escape);
+        (pat, None, d, closed)
     };
     let (rep, _) = field(&mut s, delim, |c, out| match c {
         // `\r` is a line break, `\n` the NUL that Vim shows as `^@`.
@@ -136,7 +138,7 @@ pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<R
         '~' => out.push('\u{E000}'),
         c => out.push(c),
     });
-    Some(Ok(Sub { range, pat: Some(pat), backslash, rep: Some(rep), flags: s.to_string(), tilde: false }))
+    Some(Ok(Sub { range, pat: Some(pat), backslash, rep: Some(rep), flags: s.to_string(), tilde: false, second_delim }))
 }
 
 

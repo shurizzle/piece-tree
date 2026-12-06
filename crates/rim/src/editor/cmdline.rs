@@ -67,7 +67,7 @@ fn big_after(s: &str, pos: usize) -> usize {
 
 /// `incsearch_state_T`: where the search of Enter starts (`search_start`), the match shown, and whether a preview was
 /// shown (`did_incsearch`).
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub(super) struct IncState {
     /// `save_cursor`: where the cursor was when the line started.
     pub save_cursor: super::Pos,
@@ -81,6 +81,8 @@ pub(super) struct IncState {
     pub last: usize,
     /// The count of `3/`, 1 for `:` (`s->count`).
     pub count: usize,
+    /// The bytes of the match shown (`IncSearch`), none while nothing is found.
+    pub cur: Option<std::ops::Range<usize>>,
 }
 
 /// The pattern 'incsearch' shows: the line, the delimiter (`search_delim`), where the pattern starts (`skiplen`) and its length
@@ -91,8 +93,6 @@ pub(super) struct IncPat {
     skip: usize,
     len: usize,
     firstc: char,
-    /// A `:s` line, which 'inccommand' previews instead.
-    subst: bool,
 }
 
 /// `empty_pattern_magic`: a pattern that matches everywhere (empty, or ending in `\|`; `|` after `\v`).
@@ -125,7 +125,7 @@ impl Editor {
     pub(super) fn enter_line(&mut self, mode: Mode) {
         // `init_incsearch_state`.
         let cur = (self.win.line, self.win.col);
-        self.inc_is = IncState { save_cursor: cur, search_start: cur, match_start: cur, match_end: None, did: false, first: 0, last: usize::MAX, count: 1 };
+        self.inc_is = IncState { save_cursor: cur, search_start: cur, match_start: cur, match_end: None, did: false, first: 0, last: usize::MAX, count: 1, cur: None };
         self.resume_line(mode);
         self.line_id += 1;
         self.cmdline_au(EVENT_CMDLINEENTER, true);
@@ -709,16 +709,15 @@ impl Editor {
             Mode::Expr(_) => return,
             _ => return self.finish_incsearch(true),
         }
+        // `command_line_changed`: the preview of 'inccommand', else the one of 'incsearch'.
+        if self.cmdpreview_key() {
+            self.incsearch_postponed = false;
+            return;
+        }
         let Some(pat) = self.inc_pattern() else {
             self.finish_incsearch(false);
             return;
         };
-        // A `:s` line shows the preview of 'inccommand' (`cmdpreview_may_show`) instead.
-        // shortcut: rim has no 'inccommand', so a `:s` line shows nothing (Neovim's default `nosplit` shows the substitution), when
-        // someone needs it.
-        if pat.subst {
-            return;
-        }
         // A key waits: the search and the preview wait for the last one.
         if self.char_avail() {
             self.incsearch_postponed = true;
@@ -738,7 +737,7 @@ impl Editor {
         let text = match &self.mode {
             Mode::Search(t) => {
                 let delim = if self.search_back { '?' } else { '/' };
-                return Some(IncPat { text: t.clone(), delim, skip: 0, len: t.len(), firstc: delim, subst: false });
+                return Some(IncPat { text: t.clone(), delim, skip: 0, len: t.len(), firstc: delim });
             }
             Mode::Command(t) => t.clone(),
             _ => return None,
@@ -767,8 +766,7 @@ impl Editor {
         // `strncmp(cmd, full, MAX(len, min)) == 0`.
         let is = |full: &str, min: usize| name.len() >= min.max(1) && full.starts_with(name);
         let mut delim_optional = false;
-        let subst = is("substitute", 1) || is("smagic", 1) || is("snomagic", 3);
-        if subst || is("vglobal", 1) {
+        if is("substitute", 1) || is("smagic", 1) || is("snomagic", 3) || is("vglobal", 1) {
         } else if is("sort", 3) || is("uniq", 3) {
             if b.get(p) == Some(&b'!') {
                 p = skipwhite(p + 1);
@@ -825,7 +823,7 @@ impl Editor {
             _ if b[cmd] == b's' && b.get(cmd + 1) != Some(&b'o') => (self.inc_is.first, self.inc_is.last) = (start_line, start_line),
             _ => {}
         }
-        Some(IncPat { text: text.clone(), delim: char::from(delim), skip: p, len: end - p, firstc: ':', subst })
+        Some(IncPat { text: text.clone(), delim: char::from(delim), skip: p, len: end - p, firstc: ':' })
     }
 
     /// `may_do_incsearch_highlighting` once nothing waits: the match of the pattern from `search_start` (or the first line of the
@@ -887,6 +885,7 @@ impl Editor {
             (self.win.line, self.win.col) = if first != 0 { self.inc_is.search_start } else { start };
         }
         self.inc_is.did = true;
+        self.inc_is.cur = found.clone();
         // `match_start` is where the offset puts the cursor, `match_end` the end of the match (`set_search_match`).
         if let Some(m) = &found {
             (self.inc_is.match_start, self.inc_is.match_end) = (self.offset_target(m, offset).0, Some(self.pos_of(m.end)));
@@ -903,6 +902,8 @@ impl Editor {
     /// jump list has where the line started.
     pub(super) fn finish_incsearch(&mut self, esc: bool) {
         self.inc_search = None;
+        self.cmdpreview = None;
+        self.inc_is.cur = None;
         if !std::mem::take(&mut self.inc_is.did) {
             return;
         }
@@ -944,7 +945,7 @@ impl Editor {
                 Err(_) => return self.vim_beep("error"),
             }
         };
-        let IncState { match_start, match_end, .. } = self.inc_is;
+        let IncState { match_start, match_end, .. } = self.inc_is.clone();
         let deadline = Instant::now() + self.incsearch_limit;
         let mut found = None;
         for k in 0..self.inc_is.count.max(1) {
@@ -994,6 +995,7 @@ impl Editor {
         }
         let end = self.pos_of(m.end);
         (self.inc_is.search_start, self.inc_is.match_start, self.inc_is.match_end) = (start, t, Some(end));
+        self.inc_is.cur = Some(m);
         (self.win.line, self.win.col) = end;
     }
 }

@@ -353,7 +353,7 @@ pub(super) struct Saving {
     /// `b_fname` as shown in the message.
     name: String,
     eol: LineEnding,
-    /// Started under `:silent`: the outcome is not shown either.
+    /// Started under `:silent`: the outcome is not shown either (a redirection gets it).
     silent: bool,
     /// The file did not exist (`[New]`), the last line has no break (`[noeol]`), and the lines written.
     new: bool,
@@ -1246,7 +1246,8 @@ impl Editor {
         }
         // `BufWritePost` comes after the file is written: the thread is waited for.
         let post = self.has_write_post(&sfname, false, true);
-        let wait = wait || post;
+        // What collects the messages gets the one of the write where Neovim, which writes at once, gives it (`execute('silent update')`).
+        let wait = wait || post || self.msgs.redirecting();
         let Some(b) = self.buffer(id) else { return false };
         let Some(path) = b.path.clone() else { return false };
         let (text, eol) = (b.doc.text().clone(), b.doc.eol());
@@ -1332,8 +1333,11 @@ impl Editor {
             match s.handle.join().expect("the save thread does not panic") {
                 Ok(bytes) => {
                     // Success does not cover what a later command reported; a failure does.
-                    if self.msgs.seq == s.seq && !s.silent {
+                    // Under `:silent` the message is not shown, but a redirection gets it (`msg_silent` only hides).
+                    if self.msgs.seq == s.seq {
+                        self.scripts.msg_silent += u32::from(s.silent);
                         self.info_whole(ex::written_msg(&s.name, s.new, s.eol, s.noeol, s.lines, bytes));
+                        self.scripts.msg_silent -= u32::from(s.silent);
                     }
                 }
                 Err(e) => {

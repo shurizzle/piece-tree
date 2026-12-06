@@ -139,6 +139,15 @@ pub(super) fn find_backward_until(text: &Text, re: &Regex, cur: usize, deadline:
 /// cut into cluster column ranges per line: entry `i` is for line `lines.start + i`. Matches spanning line
 /// breaks are split at them.
 pub(super) fn visible_matches(text: &Text, re: &Regex, lines: Range<usize>) -> Vec<Vec<Range<usize>>> {
+    if lines.is_empty() {
+        return Vec::new();
+    }
+    let (start, end) = (text.line_to_offset(lines.start), text.line_end(lines.end - 1));
+    visible_ranges(text, text.find_iter_in(re, start..end), lines)
+}
+
+/// The byte ranges `ranges` (in order, none empty is drawn) as cluster columns per line of `lines`, split at line breaks.
+pub(super) fn visible_ranges(text: &Text, ranges: impl IntoIterator<Item = Range<usize>>, lines: Range<usize>) -> Vec<Vec<Range<usize>>> {
     let mut out = vec![Vec::new(); lines.len()];
     if lines.is_empty() {
         return out;
@@ -155,7 +164,8 @@ pub(super) fn visible_matches(text: &Text, re: &Regex, lines: Range<usize>) -> V
     };
     let (mut l, mut line_end) = (lines.start, text.line_end(lines.start));
     let (mut at, mut col) = (start, 0);
-    for m in text.find_iter_in(re, start..end).filter(|m| !m.is_empty()) {
+    for m in ranges.into_iter().filter(|m| !m.is_empty() && m.end > start && m.start <= end) {
+        let m = m.start.max(start)..m.end.min(text.len());
         while m.start > line_end {
             (l, at, col) = (l + 1, line_end + 1, 0);
             line_end = text.line_end(l);

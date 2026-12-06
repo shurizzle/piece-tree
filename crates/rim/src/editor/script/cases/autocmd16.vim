@@ -200,7 +200,7 @@ edit h.txt
 let g:l = []
 au BufWritePre * call add(g:l, ['pre', expand('<afile>'), bufname(), getline(1)])
 au BufWritePost * call add(g:l, ['post', expand('<afile>'), bufname(), &modified])
-wall
+silent wall
 echo g:l bufname() readfile('f.txt') readfile('g.txt')
 "---
 call writefile(['a'], 'f.txt')
@@ -211,7 +211,7 @@ split g.txt
 call setline(1, 'B')
 let g:l = []
 au BufWritePre * call add(g:l, ['pre', expand('<afile>'), bufname(), winnr()])
-wall
+silent wall
 echo g:l bufname() winnr()
 "---
 set hidden
@@ -221,7 +221,7 @@ call setline(1, 'A')
 enew
 let g:l = []
 au BufWritePre f.txt call setline(2, 'added') | call add(g:l, bufname())
-wall
+silent wall
 echo g:l readfile('f.txt') line('$')
 "---
 set hidden
@@ -681,3 +681,10 @@ echo line('.') col('.') getline(1, '$')
 call setline(1, ['foo 1', 'bar', 'foo 2', 'foo 3', 'xfoo'])
 silent! call feedkeys("3G?foo/e\<CR>", 'xt')
 echo line('.') col('.') getline(1, '$')
+"---
+call writefile(['x'], 'sw.txt')
+e! sw.txt
+call setline(1, 'y')
+echo execute('silent wall')
+call setline(1, 'z')
+echo execute('silent update')
