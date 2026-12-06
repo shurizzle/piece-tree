@@ -265,7 +265,7 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
 }
 
 /// `suspend` gives the terminal back, stops the process and sets the terminal up again when it continues.
-pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspend: &dyn Fn() -> io::Result<()>) -> io::Result<()> {
+pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspend: &dyn Fn() -> io::Result<()>) -> io::Result<u8> {
     let mut motion_on = false;
     let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
     let handle = el.borrow().handle();
@@ -308,7 +308,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 // The autocommands of leaving may read keys: the loop's state is let go first.
                 drop(sh);
                 editor.getout();
-                return Ok(());
+                return Ok(editor.exit_status());
             }
         }
         // Bytes that made no event (the middle of a paste, the start of a sequence) change nothing on the screen: no frame for them.
@@ -363,7 +363,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             editor.set_input_waiting(false);
             if !go {
                 editor.getout();
-                return Ok(());
+                return Ok(editor.exit_status());
             }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {
                 editor.vim_suspend_resume(true);
@@ -398,7 +398,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 // The autocommands of leaving may read keys: the loop's state is let go first.
                 drop(sh);
                 editor.getout();
-                return Ok(());
+                return Ok(editor.exit_status());
             }
             if std::mem::take(&mut sh.usr1) {
                 drop(sh);
@@ -427,7 +427,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
         idle |= editor.timed_out();
         if editor.quitting() {
             editor.getout();
-            return Ok(());
+            return Ok(editor.exit_status());
         }
     }
 }

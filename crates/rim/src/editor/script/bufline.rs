@@ -41,6 +41,8 @@ impl Editor {
 
     /// `change_other_buffer_prepare` / `_restore` around `f`: the buffer is the current one while it runs (in a window that
     /// shows it, else swapped in), so marks, the undo header and the cursor of that buffer follow the change.
+    // shortcut: a buffer no window shows is swapped into the current window, not into the autocommand window of
+    // `aucmd_prepbuf` (`winnr('$')` does not count one, the window options are the current window's), when a script needs it.
     pub(in crate::editor) fn with_buffer<R>(&mut self, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
         if id == self.buf.id {
             return f(self);

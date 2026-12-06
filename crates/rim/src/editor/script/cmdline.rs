@@ -95,6 +95,8 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("wq", "wq", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
     c("x", "xit", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
     c("wqa", "wqall", BANG | XFILE | NOSPC | TRLBAR),
+    c("wa", "wall", BANG | TRLBAR),
+    c("cq", "cquit", RANGE | COUNT | ZEROR | BANG | TRLBAR),
 
     c("xa", "xall", BANG | TRLBAR),
 
@@ -550,7 +552,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     match long {
         "quit" | "close" | "only" | "hide" => Windows,
         "argadd" | "argdelete" | "argedit" | "argument" => Arguments,
-        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" => Other,
+        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,

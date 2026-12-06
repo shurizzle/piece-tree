@@ -1,0 +1,227 @@
+NVIM v0.12.7
+
+3 5 1 0 1 0 manual 8 2
+"---
+
+3 5 0
+1
+"---
+
+Vim(doautoall):E521: Number required after =: ts=x 
+8 8 0
+"---
+
+8 0
+4 0 0
+"---
+
+[[1, '', 0, 3], ['post', 3, 'x', 1, 3]] ['x', 'y', 'z'] 0 4 0
+"---
+
+Vim(edit):E200: *ReadPre autocommands made the file unreadable
+[] [''] 1 f.txt
+"---
+
+Vim(edit):E201: *ReadPre autocommands must not change current buffer
+[]  [''] 0
+"---
+
+oops
+[] [''] 1
+"---
+
+
+"r.txt" 
+"r.txt" 3L, 9B
+[[2, 1, 0], ['post', 2, 4]] ['one', 'n1', 'n2', 'n3', 'two']
+"---
+
+Vim(read):E200: *ReadPre autocommands made the file unreadable
+['one', 'two'] 1
+"---
+
+Vim(read):E201: *ReadPre autocommands must not change current buffer
+[''] 2 0
+"---
+
+Vim(read):E484: Can't open file nofile.txt
+0
+"---
+
+[['BWL', 'f.txt', 'f.txt', 1], ['BH', 'f.txt', 'f.txt'], ['BWL', 'g.txt', 'g.txt', 1], ['BH', 'g.txt', 'g.txt'], ['BWL', 'f.txt', 'f.txt', 1], ['BH', 'f.txt', 'f.txt']]
+"---
+
+
+Error in {file}:
+line   11:
+E444: Cannot close last window
+[['BWL', 'f.txt', 'f.txt', 1], ['BH', 'f.txt', 'f.txt'], ['BWL', 'f.txt', 'f.txt', 2], ['BH', 'f.txt', 'f.txt']]
+"---
+
+[['BWL', 'f.txt', 'f.txt', 2], ['BH', 'f.txt', 'f.txt']] g.txt
+
+[['BWL', 'f.txt', 'f.txt', 2], ['BH', 'f.txt', 'f.txt']]
+"---
+
+[['BWL', 'g.txt', 'g.txt'], ['BU', 'g.txt', 'g.txt'], ['BD', 'g.txt', 'g.txt'], ['BWL', 'f.txt', 'f.txt'], ['BU', 'f.txt', 'f.txt'], ['BD', 'f.txt', 'f.txt']] g.txt
+"---
+
+[['BWL', 'f.txt'], ['BH', 'f.txt', 'g.txt'], ['BE', '']] 
+"---
+
+
+"f.txt" 
+"f.txt" 1L, 2B written
+
+"g.txt" 
+"g.txt" 1L, 2B written
+[['pre', 'f.txt', 'f.txt', 'A'], ['post', 'f.txt', 'f.txt', 0], ['pre', 'g.txt', 'g.txt', 'B'], ['post', 'g.txt', 'g.txt', 0]] h.txt ['A'] ['B']
+"---
+
+
+"f.txt" 
+"f.txt" 1L, 2B written
+
+"g.txt" 
+"g.txt" 1L, 2B written
+[['pre', 'f.txt', 'f.txt', 2], ['pre', 'g.txt', 'g.txt', 1]] g.txt 1
+"---
+
+
+"f.txt" 
+"f.txt" 2L, 8B written
+['f.txt'] ['A', 'added'] 1
+"---
+
+
+Error in {file}:
+line    9:          W10: Warning: Changing a readonly file
+['Vim(normal):E788: Not allowed to edit another buffer now', 'f.txt'] f.txt 
+"---
+
+
+Error in {file}:
+line   10:          W10: Warning: Changing a readonly file
+['Vim(normal):E788: Not allowed to edit another buffer now', 'f.txt'] f.txt
+"---
+
+
+Error in {file}:
+line    9:          W10: Warning: Changing a readonly file
+['Vim(normal):E788: Not allowed to edit another buffer now', 'f.txt'] f.txt
+"---
+
+Vim(quit):E173: 2 more files to edit
+['QuitPre']
+next
+Vim(quit):E173: 2 more files to edit
+['QuitPre', 'QuitPre']
+"---
+
+Vim(quit):E173: 1 more file to edit
+Vim(quit):E173: 1 more file to edit
+NOT
+"---
+
+
+['ExitPre']
+"---
+
+1
+Vim(quit):E173: 2 more files to edit
+"---
+
+ExitPre
+"---
+
+
+Error in {file}:
+line    9:          W10: Warning: Changing a readonly file
+['Vim(quit):E788: Not allowed to edit another buffer now']
+"---
+
+['Vim(split):E242: Can''t split a window while closing another'] 2
+"---
+
+['Vim(close):E1312: Not allowed to change the window layout in this autocmd'] 3
+"---
+
+['Vim(only):E1312: Not allowed to change the window layout in this autocmd'] 3
+"---
+
+['Vim(hide):E1312: Not allowed to change the window layout in this autocmd', 'Vim(wincmd):E242: Can''t split a window while closing another', 'Vim(quit):E1312: Not allowed to change the window layout in this autocmd', 'Vim(new):E242: Can''t split a window while closing another'] 3
+"---
+
+['Vim(close):E1312: Not allowed to change the window layout in this autocmd', 'Vim(only):E1312: Not allowed to change the window layout in this autocmd'] 3
+"---
+
+3 1 1 1
+"---
+
+4 1 1 1
+"---
+
+5 2 1 1
+"---
+
+1 1 1 1
+"---
+
+1 1 1 1
+"---
+
+1 1 1 1
+"---
+
+1 4 1 1
+"---
+
+1 1 1 1
+"---
+
+5 2 1 1
+"---
+
+4 1 1 1
+"---
+
+3 1 1 1
+"---
+
+3 1 1 1
+"---
+
+1 3 1 1
+"---
+
+Vim(call):E35: No previous regular expression
+1 1 1 1
+"---
+
+Vim(call):E35: No previous regular expression
+1 1 1 1
+"---
+
+Vim(call):E486: Pattern not found: zzz
+1 1 1 1
+"---
+
+4 1 1 1
+"---
+
+3 2 1 1
+"---
+
+1 2 1 1
+"---
+
+5 1 1 1
+"---
+
+[[4, 7], [1, 20]] 3 1
+"---
+
+3 1
+"---
+
+1 3

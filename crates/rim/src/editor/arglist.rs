@@ -46,28 +46,42 @@ impl Editor {
     /// `check_arg_idx` of the current window: it sets `w_arg_idx_invalid` for a list of more than one entry that the window is not
     /// at.
     pub(super) fn check_arg_idx(&mut self) {
-        let list = self.alist().clone();
-        let editing = editing_arg_idx(&list, self.win.arg_idx, &self.buf, |a| self.alist_name(a));
-        self.win.arg_idx_invalid = list.len() > 1 && !editing;
+        let (invalid, last) = self.arg_idx_state(self.win.alist, self.win.arg_idx, &self.buf);
+        self.win.arg_idx_invalid = invalid;
+        self.arg_had_last |= last;
+    }
+
+    /// `check_arg_idx` of a window at entry `idx` of list `alist` that shows `buf`: whether it is not at that entry
+    /// (`w_arg_idx_invalid`), and whether it edits the last file of the global list (`arg_had_last`).
+    fn arg_idx_state(&self, alist: usize, idx: usize, buf: &super::buffers::Buffer) -> (bool, bool) {
+        let list = if alist == 0 { &self.arglist } else { self.alists.get(&alist).unwrap_or(&self.arglist) };
+        let global = alist == 0;
+        if list.len() > 1 && !editing_arg_idx(list, idx, buf, |a| self.alist_name(a)) {
+            let g = &self.arglist;
+            let last = global && idx + 1 != list.len() && !g.is_empty() && idx < g.len() && editing_arg_idx(g, g.len() - 1, buf, |a| self.alist_name(a));
+            (true, last)
+        } else {
+            (false, global && idx + 1 == list.len())
+        }
     }
 
     /// `alist_check_arg_idx`: every window that has the list of the current one.
     fn alist_check_arg_idx(&mut self) {
-        let list = self.alist().clone();
         let id = self.win.alist;
-        let invalid: Vec<(usize, bool)> = self
+        let states: Vec<(usize, (bool, bool))> = self
             .windows
             .iter()
             .filter(|w| w.alist == id)
             .map(|w| {
                 let b = if w.buf == self.buf.id { Some(&self.buf) } else { self.buffers.iter().find(|b| b.id == w.buf) };
-                (w.id, list.len() > 1 && !b.is_some_and(|b| editing_arg_idx(&list, w.arg_idx, b, |a| self.alist_name(a))))
+                (w.id, b.map_or((self.alist().len() > 1, false), |b| self.arg_idx_state(id, w.arg_idx, b)))
             })
             .collect();
-        for (wid, inv) in invalid {
+        for (wid, (inv, last)) in states {
             if let Some(w) = self.windows.iter_mut().find(|w| w.id == wid) {
                 w.arg_idx_invalid = inv;
             }
+            self.arg_had_last |= last;
         }
         self.check_arg_idx();
     }
@@ -229,6 +243,10 @@ impl Editor {
                     self.win.arg_idx += files.len();
                 }
             } else {
+                // `alist_set` of the global list.
+                if self.win.alist == 0 {
+                    self.arg_had_last = false;
+                }
                 self.alist_mut().clear();
                 for f in &files {
                     // The first file takes over an empty buffer that is going to be edited.
@@ -298,6 +316,9 @@ impl Editor {
             return;
         }
         self.win.arg_idx = argn as usize;
+        if argn == count - 1 && self.win.alist == 0 {
+            self.arg_had_last = true;
+        }
         if self.edit_file_ex(&name, bang, true, true).is_err() {
             self.win.arg_idx = old;
         } else {

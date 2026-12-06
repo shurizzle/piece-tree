@@ -253,6 +253,14 @@ impl Buffer {
 
     /// The buffer read from its file again (`open_buffer` of an unloaded buffer).
     pub fn load(&mut self, doc: Document, endofline: bool, had_bytes: bool) {
+        self.install(doc, endofline, had_bytes);
+        // A buffer that was never loaded counts the read once, one that was loaded before twice (`ml_open` and `unchanged()`).
+        self.changedtick += if std::mem::take(&mut self.never_loaded) { 1 } else { 2 };
+        self.read_ticks();
+    }
+
+    /// The text of a file read: what `load` sets but `b:changedtick`.
+    pub fn install(&mut self, doc: Document, endofline: bool, had_bytes: bool) {
         self.start_eol = doc.eol();
         self.loaded = doc.text().clone();
         self.undo = UndoTree::new(doc.text().is_empty());
@@ -266,9 +274,6 @@ impl Buffer {
         let last = self.doc.text().line_count().saturating_sub(1);
         self.marks.insert('[', Mark { line: 0, col: 0 });
         self.marks.insert(']', Mark { line: last, col: 0 });
-        // A buffer that was never loaded counts the read once, one that was loaded before twice (`ml_open` and `unchanged()`).
-        self.changedtick += if std::mem::take(&mut self.never_loaded) { 1 } else { 2 };
-        self.read_ticks();
     }
 
     /// `readfile`: a buffer just read has no `TextChanged` or `TextChangedI` to give.
@@ -486,18 +491,26 @@ impl Editor {
     /// The end of `close_buffer(win, buf, unload)` for a buffer a window left: with `unload`, one that no window shows is freed.
     pub(super) fn unload_if_unused(&mut self, id: usize, unload: bool) {
         if self.shown_in_a_window(id) {
+            // Autocommands showed it again: it stays.
+            if self.au.freed == Some(id) {
+                self.au.freed = None;
+            }
             return;
         }
-        // 'bufhidden' forces the end of a buffer that leaves its last window.
-        let action = match self.buffer(id).map(|b| b.opts.bufhidden.as_str()) {
-            Some("delete") => Some(super::bufdel::BufAction::Del),
-            Some("wipe") => Some(super::bufdel::BufAction::Wipe),
-            Some("unload") => Some(super::bufdel::BufAction::Unload),
-            _ => unload.then_some(super::bufdel::BufAction::Unload),
-        };
+        let action = self.leave_action(id, unload.then_some(super::bufdel::BufAction::Unload));
         self.au_win_leave(id, action.is_some());
         if let Some(a) = action {
             self.close_buffer_action(id, a);
+        }
+    }
+
+    /// What `close_buffer` does to buffer `id` that leaves its last window: 'bufhidden' forces its end, else `action`.
+    pub(super) fn leave_action(&self, id: usize, action: Option<super::bufdel::BufAction>) -> Option<super::bufdel::BufAction> {
+        match self.buffer(id).map(|b| b.opts.bufhidden.as_str()) {
+            Some("delete") => Some(super::bufdel::BufAction::Del),
+            Some("wipe") => Some(super::bufdel::BufAction::Wipe),
+            Some("unload") => Some(super::bufdel::BufAction::Unload),
+            _ => action,
         }
     }
 
@@ -718,20 +731,21 @@ impl Editor {
         let prev = self.buf.id;
         let id = self.new_scratch();
         self.au_buf_new(id, true);
-        self.switch_buffer_as(id, !split);
+        self.switch_buffer_as(id, !split, (!hide).then_some(super::bufdel::BufAction::Unload));
         self.unload_if_unused(prev, !hide);
         self.enter_events();
         Ok(())
     }
 
     /// Shows buffer `id` in the current window, its cursor where it was left.
-    pub(super) fn switch_buffer(&mut self, id: usize) {
-        self.switch_buffer_as(id, true);
+    pub(super) fn switch_buffer(&mut self, id: usize, unload: bool) {
+        self.switch_buffer_as(id, true, unload.then_some(super::bufdel::BufAction::Unload));
     }
 
     /// `switch_buffer`; without `leave` the window does not remember what it had in the buffer it leaves (`do_ecmd` with no
-    /// `oldwin`, after a split).
-    pub(super) fn switch_buffer_as(&mut self, id: usize, leave: bool) {
+    /// `oldwin`, after a split). `action`: what the caller does to the buffer left when no window shows it (`close_buffer`); its
+    /// events run here, while it is still current, and the caller frees it after.
+    pub(super) fn switch_buffer_as(&mut self, id: usize, leave: bool, action: Option<super::bufdel::BufAction>) {
         if id == self.buf.id {
             return;
         }
@@ -741,8 +755,13 @@ impl Editor {
         if id == self.buf.id || self.buffer(id).is_none() {
             return;
         }
+        // `close_buffer` of the buffer left, still current.
         if self.buf_nwindows() == 1 {
-            self.au.left = Some(prev);
+            self.buf_win_leave(prev, action);
+            // `set_curbuf`: the buffer is entered unless the autocommands deleted it, entered it already or aborted.
+            if id == self.buf.id || self.buffer(id).is_none() || self.aborting() {
+                return;
+            }
         }
         let i = self.buffers.iter().position(|b| b.id == id).expect("switch to a known buffer");
         self.buf.last = self.offset();
@@ -906,7 +925,7 @@ impl Editor {
             // `buflist_new(.., BLN_LISTED)` of a buffer that exists lists it.
             self.list_buffer(id);
             let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
-            self.switch_buffer_as(id, leave);
+            self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
             self.unload_if_unused(prev, !hide);
             self.enter_events();
             // `do_ecmd` of a buffer that is loaded already: `msg_start()` before the file info (`'shortmess'` `F` has it off).
@@ -937,7 +956,7 @@ impl Editor {
             let id = self.next_buf;
             self.au_buf_new(id, true);
             if self.buffer(id).is_some() {
-                self.switch_buffer_as(id, leave);
+                self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
             }
             self.unload_if_unused(prev, !hide);
         }
@@ -1063,7 +1082,7 @@ impl Editor {
         // `set_curbuf(.., update_jumplist = true)`: the buffer left is unloaded when it is not hidden, only for `:b` (not `:sb`).
         self.set_jump();
         let (prev, unload) = (self.buf.id, !split && !self.buf_hide() && !self.buf.is_dirty());
-        self.switch_buffer(buf);
+        self.switch_buffer(buf, unload);
         self.unload_if_unused(prev, unload);
         self.enter_events();
         true
@@ -1122,8 +1141,9 @@ impl Editor {
         }
         self.set_jump();
         let (prev, unload) = (self.buf.id, !self.buf_hide() && !self.buf.is_dirty());
-        self.enter_buffer_msg(id);
-        self.unload_if_unused(prev, unload);
+        if self.enter_buffer_msg(id, unload) {
+            self.unload_if_unused(prev, unload);
+        }
     }
 
     /// `do_ecmd` of a buffer that is loaded already (`getfile`, `:edit` of it): `msg_start()` begins a message line of its own and
@@ -1136,13 +1156,18 @@ impl Editor {
     }
 
     /// `buflist_getfile` once the buffer is chosen: the window goes there, with the message of `do_ecmd`.
-    pub(super) fn enter_buffer_msg(&mut self, id: usize) {
+    pub(super) fn enter_buffer_msg(&mut self, id: usize, unload: bool) -> bool {
+        // `buflist_getfile`: `text_or_buf_locked`.
+        if self.text_or_curbuf_locked() {
+            return false;
+        }
         let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
-        self.switch_buffer(id);
+        self.switch_buffer(id, unload);
         self.enter_events();
         if loaded {
             self.oldbuf_message();
         }
+        true
     }
 
     /// `buflist_list`: `:ls[!] [flags]`. A buffer is `a` (loaded and in a window) or `h` (loaded, hidden; rim never unloads
@@ -1201,13 +1226,8 @@ impl Editor {
 
 
 
-    /// Starts writing buffer `id` on a thread, after any running write of the same file; with
-    /// `wait`, also waits for it. Returns false when a write that was waited for failed.
-    pub(super) fn save_buffer(&mut self, id: usize, wait: bool) -> bool {
-        self.save_buffer_in(id, wait, true, false)
-    }
-
-    /// `save_buffer`; `check_bt` is false when the buffer is written under another name (`do_write` with `other`), which a
+    /// Starts writing buffer `id` on a thread, after any running write of the same file; with `wait`, also waits for it.
+    /// Returns false when a write that was waited for failed. `check_bt` is false when the buffer is written under another name (`do_write` with `other`), which a
     /// `nofile`, `nowrite` or `prompt` buffer may do. `bang`: `v:cmdbang` of the autocommands.
     pub(super) fn save_buffer_in(&mut self, id: usize, wait: bool, check_bt: bool, bang: bool) -> bool {
         let b = self.buffer(id).expect("save a known buffer");

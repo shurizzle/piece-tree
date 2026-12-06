@@ -125,12 +125,13 @@ impl Editor {
         if self.buffer(id).is_none_or(|b| b.locked > 0) {
             return;
         }
-        if let Some(b) = self.buffer_mut(id) {
-            b.locked += 1;
+        if self.au.freed == Some(id) {
+            self.au.freed = None;
+        } else {
+            self.free_buffer_events(id, action);
         }
-        self.free_events(id, del, action == BufAction::Wipe);
-        if let Some(b) = self.buffer_mut(id) {
-            b.locked -= 1;
+        if self.buffer(id).is_none() {
+            return;
         }
         let global = self.global_opts.clone();
         let Some(b) = self.buffers.iter_mut().find(|b| b.id == id) else { return };
@@ -156,6 +157,18 @@ impl Editor {
             // `uc_clear(&buf->b_ucmds)`, `map_clear_mode` of the mappings and the abbreviations.
             b.ucmds.clear();
             (b.maps, b.abbrs) = (Default::default(), super::mapping::MapTable::flat());
+        }
+    }
+
+    /// `buf_freeall` of buffer `id` as `action` frees it: `BufUnload`, `BufDelete`, `BufWipeout`, the buffer locked meanwhile.
+    pub(super) fn free_buffer_events(&mut self, id: usize, action: BufAction) {
+        let del = action != BufAction::Unload || self.buffer(id).is_some_and(|b| b.path.is_none() && b.title.is_none());
+        if let Some(b) = self.buffer_mut(id) {
+            b.locked += 1;
+        }
+        self.free_events(id, del, action == BufAction::Wipe);
+        if let Some(b) = self.buffer_mut(id) {
+            b.locked -= 1;
         }
     }
 
@@ -314,7 +327,7 @@ impl Editor {
         // `set_curbuf(buf, action, true)`: the other windows with the buffer close, the buffer goes after the switch.
         self.set_jump();
         self.close_windows(cur, false);
-        self.switch_buffer(newbuf);
+        self.switch_buffer_as(newbuf, true, Some(action));
         self.close_buffer_action(cur, action);
         self.enter_events();
         true

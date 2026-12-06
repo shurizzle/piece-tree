@@ -96,6 +96,9 @@ pub(super) struct Window {
 
 const FRACTION_MULT: usize = 16384;
 
+/// `e_not_allowed_to_change_window_layout_in_this_autocmd`.
+const E1312: &str = "E1312: Not allowed to change the window layout in this autocmd";
+
 impl Window {
     pub fn new(id: usize, buf: usize) -> Self {
         Self {
@@ -1350,11 +1353,33 @@ impl Editor {
         })
     }
 
+    /// `check_split_disallowed`: `E242` while the layout is locked; true then.
+    fn check_split_disallowed(&mut self) -> bool {
+        if self.split_disallowed > 0 {
+            self.error("E242: Can't split a window while closing another");
+            return true;
+        }
+        false
+    }
+
+    /// `window_layout_locked`: `E1312` while the layout is locked; true then.
+    pub(super) fn window_layout_locked(&mut self) -> bool {
+        if self.split_disallowed > 0 || self.close_disallowed > 0 {
+            self.error(E1312);
+            return true;
+        }
+        false
+    }
+
     /// `:sp`/`:vs`: a new window on the current buffer and cursor, before the current one.
     pub(super) fn split_window(&mut self, row: bool) -> bool {
-        // `win_split_ins`: `WinNewPre` before anything is looked at.
-        // shortcut: the layout is not locked while it runs (`window_layout_lock`), until an autocommand that splits there matters.
+        if self.check_split_disallowed() {
+            return false;
+        }
+        // `win_split_ins`: `WinNewPre` before anything is looked at, with the layout locked (`trigger_winnewpre`).
+        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
         self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
+        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
         let flags = self.scripts.cmod_split;
         if flags & (WSP_TOP | WSP_BOT) != 0 {
             return self.split_toplevel(row, flags, None, None, 0);
@@ -1602,6 +1627,9 @@ impl Editor {
         if self.window_ids().len() == 1 {
             return true;
         }
+        if self.check_split_disallowed() {
+            return false;
+        }
         let id = self.win.id;
         let before = self.win_rects();
         let before_status = true;
@@ -1708,6 +1736,9 @@ impl Editor {
         if ids.len() == 1 {
             return Err("E444: Cannot close last window".into());
         }
+        if self.split_disallowed > 0 || self.close_disallowed > 0 {
+            return Err(E1312.into());
+        }
         let gone = id;
         let (before, before_status) = (self.win_rects(), true);
         let was_cur = self.win.id;
@@ -1734,8 +1765,12 @@ impl Editor {
             }
             let next = self.removal_target(gone).expect("another window gets the room").0;
             let buf = self.buf.id;
+            // `close_buffer` before the window goes: its buffer is still current.
             if self.buf_nwindows() == 1 {
-                self.au.left = Some(buf);
+                self.buf_win_leave(buf, free_buf.then_some(super::bufdel::BufAction::Unload));
+                if self.win.id != gone || self.buf.id != buf || self.window_ids().len() == 1 {
+                    return Ok(());
+                }
             }
             // `close_buffer`: the options of the window are kept for the buffer it showed, and a cursor in line 1 is not a position.
             let lnum = if self.win.line == 0 { 0 } else { self.win.line + 1 };
@@ -1830,6 +1865,9 @@ impl Editor {
             return Ok(());
         }
         let id = self.window_by_number(wnr);
+        if self.window_layout_locked() {
+            return Ok(());
+        }
         let buf = if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(self.buf.id, |w| w.buf) };
         let nwindows = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
         let need_hide = self.buffer(buf).is_some_and(Buffer::is_dirty) && nwindows <= 1;
@@ -1847,6 +1885,9 @@ impl Editor {
     /// `ex_hide`: the window goes, its buffer is not unloaded.
     pub(super) fn ex_hide(&mut self, wnr: Option<usize>) {
         let id = self.window_by_number(wnr);
+        if self.window_layout_locked() {
+            return;
+        }
         if let Err(m) = self.win_close(id, false) {
             self.error(m);
         }

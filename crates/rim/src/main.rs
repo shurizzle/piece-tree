@@ -47,7 +47,7 @@ const MAX_SKIP: Duration = Duration::from_millis(30);
 
 fn main() -> ExitCode {
     match run() {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(code) => ExitCode::from(code),
         Err(e) => {
             eprintln!("rim: {e}");
             ExitCode::FAILURE
@@ -55,7 +55,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run() -> io::Result<()> {
+fn run() -> io::Result<u8> {
     let mut args = env::args_os().skip(1).map(PathBuf::from);
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;

@@ -637,7 +637,7 @@ impl Editor {
                         return None;
                     }
                     self.set_jump();
-                    self.enter_buffer_msg(id);
+                    self.enter_buffer_msg(id, false);
                 }
                 let Some(off) = self.mark(m) else {
                     self.error("E20: Mark not set");
@@ -748,16 +748,19 @@ impl Editor {
             return None;
         };
         self.hl = true;
+        // `SEARCH_END`: forward with an `e` offset, the end of a match has to be after the cursor.
+        let end_fwd = forward && matches!(s.offset, search::Offset::End(_));
         // Repeating after an offset moved the cursor off the match: continue from the match.
         let mut cur = match (from, self.search_landing) {
             (Some(f), _) => f,
-            (None, Some((p, start))) if p == (self.win.line, self.win.col) => start,
+            (None, Some((p, start))) if p == (self.win.line, self.win.col) && !end_fwd => start,
             _ => self.offset(),
         };
         let mut found = None;
         let mut any_wrapped = false;
         for _ in 0..n {
-            let Some((m, wrapped)) = self.find_match(&s.re, forward, cur) else {
+            let r = if end_fwd { self.find_match_end(&s.re, cur) } else { self.find_match(&s.re, forward, cur) };
+            let Some((m, wrapped)) = r else {
                 self.error(format!("E486: Pattern not found: {}", s.pat));
                 return None;
             };
@@ -790,6 +793,24 @@ impl Editor {
         let landing = (target.0.0, target.0.1.min(self.line_chars(target.0.0).saturating_sub(1)));
         self.search_landing = Some((landing, m.start));
         Some(target)
+    }
+
+    /// `searchit` with `SEARCH_END` forward: from the start of the line of byte `cur`, the first match whose last char is after
+    /// `cur`; else the first of the text (wrapped).
+    fn find_match_end(&self, re: &piece_tree::Regex, cur: usize) -> Option<(std::ops::Range<usize>, bool)> {
+        let text = self.buf.doc.text();
+        let mut p = text.line_to_offset(self.pos_of(cur).0);
+        while let Some(m) = text.find_from(re, p) {
+            let last = if m.is_empty() { m.start } else { text.char_to_offset(text.offset_to_char(m.end) - 1) };
+            if last > cur {
+                return Some((m, false));
+            }
+            p = if m.is_empty() { text.char_to_offset((text.offset_to_char(m.end) + 1).min(text.char_count())) } else { m.end };
+            if p >= text.len() && m.is_empty() {
+                break;
+            }
+        }
+        text.find_from(re, 0).map(|m| (m, true))
     }
 
     /// The match of `re` after byte `cur` (or the last before it), and whether it wrapped.

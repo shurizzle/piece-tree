@@ -173,6 +173,8 @@ pub(super) fn init() -> DictMap {
         m.insert("progpath".into(), Value::Str(exe.to_string_lossy().into()));
     }
     m.insert("startreason".into(), Value::Str("normal".into()));
+    // `v:exiting` is `v:null` until `getout`.
+    m.insert("exiting".into(), Value::None);
     #[cfg(not(miri))]
     if let Ok(t) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
         nr(&mut m, "starttime", i64::try_from(t.as_nanos()).unwrap_or(i64::MAX));

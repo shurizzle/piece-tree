@@ -144,6 +144,9 @@ pub(in crate::editor) struct Autocmds {
     pub(in crate::editor) next_autocmd_id: i64,
     /// The buffer that left its last window and whose `BufWinLeave` waits for `close_buffer`.
     pub(in crate::editor) left: Option<usize>,
+    /// The buffer whose `BufUnload`, `BufDelete` and `BufWipeout` ran while it was still current (`buf_win_leave`): the
+    /// `close_buffer_action` after the switch frees it without them.
+    pub(in crate::editor) freed: Option<usize>,
     /// The buffer just entered was read from its file: `BufReadPre`/`BufReadPost` wait for `enter_events`.
     pub(in crate::editor) read: bool,
 }
@@ -183,6 +186,7 @@ impl Default for Autocmds {
             yank_recursive: false,
             next_autocmd_id: 1,
             left: None,
+            freed: None,
             read: false,
         };
         for g in DEFAULT_GROUPS {
@@ -1163,21 +1167,26 @@ impl Editor {
         });
     }
 
+    /// The start of `getout`: `v:exiting` is the exit value, `v:exitreason` `quit` unless set. Set when a command quits, so the
+    /// functions of `:defer` that run as the quit unwinds them see it.
+    pub(in crate::editor) fn exiting_vars(&mut self) {
+        self.set_vim_var_nr("exiting", self.exit_value);
+        let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, Value::Str(s) if s.is_empty()));
+        if empty {
+            self.vim_vars.borrow_mut().insert("exitreason".into(), Value::Str("quit".into()));
+        }
+    }
+
     /// `getout`, once: `v:exiting`, `v:exitreason`, `BufWinLeave` once for each buffer shown, `BufUnload` for the loaded buffers,
-    /// `VimLeavePre` and `VimLeave`; then the terminal goes (`UILeave`).
-    // shortcut: the functions of `:defer` still pending are not called (`invoke_all_defer`), and the exit value is always 0, when rim
-    // has `:cquit`.
+    /// `VimLeavePre` and `VimLeave`; then the terminal goes (`UILeave`). The functions of `:defer` of the functions that were
+    /// running ran already, as the quit unwound them (`invoke_all_defer`, `v:exiting` set by `exiting`).
     pub fn getout(&mut self) {
         if std::mem::replace(&mut self.au.did_getout, true) {
             return;
         }
         // The commands of the autocommands run to their end: the quit that got here is not one of theirs.
         let quit = (std::mem::take(&mut self.quit), std::mem::take(&mut self.scripts.quitting));
-        self.set_vim_var_nr("exiting", 0);
-        let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, Value::Str(s) if s.is_empty()));
-        if empty {
-            self.vim_vars.borrow_mut().insert("exitreason".into(), Value::Str("quit".into()));
-        }
+        self.exiting_vars();
         let mut done = Vec::new();
         for w in self.window_ids() {
             let b = if w == self.win.id { Some(self.win.buf) } else { self.windows.iter().find(|x| x.id == w).map(|x| x.buf) };
@@ -1329,13 +1338,15 @@ impl Editor {
             if self.buffer(id).is_none_or(|b| b.unloaded) || id == self.buf.id {
                 continue;
             }
-            // shortcut: the modelines of a buffer no window shows are not applied (`do_modelines(OPT_NOWIN)`: only its
-            // buffer-local options), when `do_modelines` takes that flag.
+            // A buffer no window shows gets the autocommand window: its modelines leave the window-local options alone
+            // (`do_modelines(OPT_NOWIN)`).
             let shown = self.windows.iter().any(|w| w.buf == id);
             let ok_one = self.with_buffer(id, |e| {
                 let (r, did) = e.do_doautocmd(arg, false);
-                if modelines && did && shown {
+                if modelines && did {
+                    e.opt_nowin = !shown;
                     e.do_modelines();
+                    e.opt_nowin = false;
                 }
                 r
             });
@@ -1790,9 +1801,11 @@ impl Editor {
     }
 
     /// The start of `readfile` for the current buffer: `BufReadCmd` instead of the read (true: the caller reads nothing and gives no
-    /// `BufReadPost`), else `BufNewFile` for a file that does not exist or `BufReadPre`.
-    // shortcut: the file is read before `BufReadPre` (it does not see an empty buffer, and cannot make the file first),
-    // when reading moves into the events.
+    /// `BufReadPost`), else `BufNewFile` for a file that does not exist or `BufReadPre`. The caller read the file already: when a
+    /// `BufReadPre` autocommand is there, it sees the buffer empty and the file is read again after it (`readfile` closes the file
+    /// and opens it again), so that it may change the file.
+    // shortcut: lines a `BufReadPre` autocommand adds to the empty buffer are dropped (Neovim keeps them below the file), when
+    // someone needs them.
     pub(in crate::editor) fn read_pre(&mut self) -> bool {
         let Some(sfname) = self.buf.path_name() else { return false };
         let id = self.buf.id;
@@ -1809,9 +1822,38 @@ impl Editor {
         }
         if self.buf.new_file {
             self.apply_autocmds(EVENT_BUFNEWFILE, Some(&sfname), Some(&sfname), false, Some(id));
-        } else {
-            self.apply_autocmds(EVENT_BUFREADPRE, None, Some(&sfname), false, Some(id));
+            return false;
         }
+        let reread = self.buf.path.clone().filter(|_| !self.buf.read_error && !self.buf.opts.bt_nofileread() && self.has_autocmd(EVENT_BUFREADPRE, &sfname, Some(id)));
+        let Some(path) = reread else {
+            self.apply_autocmds(EVENT_BUFREADPRE, None, Some(&sfname), false, Some(id));
+            return false;
+        };
+        // The read counts in `b:changedtick` once it is done.
+        self.buf.doc = piece_tree::Document::new("");
+        self.buf.changedtick -= 1;
+        self.apply_autocmds(EVENT_BUFREADPRE, None, Some(&sfname), false, Some(id));
+        // `readfile` gives up when the autocommands abort or leave another buffer: it stays empty, and the current buffer
+        // 'readonly'.
+        let fail = |e: &mut Self, m: Option<&str>| {
+            e.buf.opts.readonly = true;
+            if let Some(m) = m {
+                e.error(m);
+            }
+            true
+        };
+        if self.aborting() {
+            return fail(self, None);
+        }
+        if self.buf.id != id {
+            return fail(self, Some("E201: *ReadPre autocommands must not change current buffer"));
+        }
+        match std::fs::File::open(&path).and_then(|_| crate::editor::read_doc(&path)) {
+            Ok((doc, endofline, had_bytes)) => self.buf.install(doc, endofline, had_bytes),
+            Err(_) => return fail(self, Some("E200: *ReadPre autocommands made the file unreadable")),
+        }
+        self.buf.changedtick += 1;
+        self.buf.read_ticks();
         false
     }
 
@@ -1828,13 +1870,13 @@ impl Editor {
 
     /// `buf_write_do_autocmds`: the `Cmd` and `Pre` events of a write of buffer `id` to `sfname` (`FileAppend*` when `append`,
     /// `BufWrite*` for the whole buffer, else `FileWrite*`). `overwriting`: the file is the buffer's own.
-    // shortcut: the autocommands run with the current buffer, not the one written (`aucmd_prepbuf`), when `:wall` needs it.
+    /// The autocommands run with that buffer current (`aucmd_prepbuf`).
     pub(in crate::editor) fn write_pre(&mut self, id: usize, sfname: &str, append: bool, whole: bool, overwriting: bool, bang: bool) -> WriteAu {
         let (cmd, pre, _) = write_events(append, whole);
         let eap = (String::new(), bang);
         let was_changed = self.buffer(id).is_some_and(crate::editor::buffers::Buffer::is_dirty);
         let was_loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
-        let did_cmd = self.apply_autocmds_exarg(cmd, Some(sfname), Some(sfname), false, Some(id), eap.clone());
+        let did_cmd = self.au_in_buffer(id, |e| e.apply_autocmds_exarg(cmd, Some(sfname), Some(sfname), false, Some(id), eap.clone()));
         if did_cmd {
             let Some(b) = self.buffer_mut(id) else { return WriteAu::Done };
             if !append && whole && was_changed && !b.is_dirty() {
@@ -1858,7 +1900,7 @@ impl Editor {
             self.error(format!("E676: No matching autocommands for buftype={bt} buffer"));
             return WriteAu::Fail;
         }
-        self.apply_autocmds_exarg(pre, Some(sfname), Some(sfname), false, Some(id), eap);
+        self.au_in_buffer(id, |e| e.apply_autocmds_exarg(pre, Some(sfname), Some(sfname), false, Some(id), eap));
         if self.aborting() {
             return WriteAu::Fail;
         }
@@ -1872,7 +1914,12 @@ impl Editor {
     /// The `Post` event of a write `write_pre` let through.
     pub(in crate::editor) fn write_post(&mut self, id: usize, fname: &str, append: bool, whole: bool, bang: bool) {
         let (_, _, post) = write_events(append, whole);
-        self.apply_autocmds_exarg(post, Some(fname), Some(fname), false, Some(id), (String::new(), bang));
+        self.au_in_buffer(id, |e| e.apply_autocmds_exarg(post, Some(fname), Some(fname), false, Some(id), (String::new(), bang)));
+    }
+
+    /// `aucmd_prepbuf` / `aucmd_restbuf` around `f`: buffer `id` is current while it runs, when it is still there.
+    fn au_in_buffer<R>(&mut self, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
+        if self.buffer(id).is_some() { self.with_buffer(id, f) } else { f(self) }
     }
 
     /// Whether a `Post` event of a write would run an autocommand (a write on a thread is waited for then).
@@ -1881,8 +1928,24 @@ impl Editor {
         self.has_autocmd(post, fname, None)
     }
 
-    /// `close_buffer` of a buffer that left its last window: `BufWinLeave`, and `BufHidden` when it stays loaded.
-    // shortcut: the events run with the new buffer current (the window switched first), when switching is split in two.
+    /// `close_buffer` of buffer `id`, current, as it leaves its last window: `BufWinLeave`, then `BufHidden` when it stays loaded,
+    /// or the events of `buf_freeall` when `action` (or 'bufhidden') frees it; the caller frees it after the switch.
+    pub(in crate::editor) fn buf_win_leave(&mut self, id: usize, action: Option<crate::editor::bufdel::BufAction>) {
+        self.au_bufname(EVENT_BUFWINLEAVE, id);
+        if self.buffer(id).is_none() {
+            return;
+        }
+        match self.leave_action(id, action) {
+            None => _ = self.au_bufname(EVENT_BUFHIDDEN, id),
+            Some(a) => {
+                self.free_buffer_events(id, a);
+                self.au.freed = Some(id);
+            }
+        }
+    }
+
+    /// `close_buffer` of a buffer that left its last window in a window that was not current: `BufWinLeave`, and `BufHidden`
+    /// when it stays loaded.
     pub(in crate::editor) fn au_win_leave(&mut self, id: usize, unloading: bool) {
         if self.au.left != Some(id) {
             return;
@@ -2016,9 +2079,7 @@ impl Editor {
     }
 
     /// After a `:set`: `FileType` for 'filetype' (`did_set_option`), then `OptionSet` for every option set
-    /// (`apply_optionset_autocmd`).
-    // shortcut: the autocommands run once the whole `:set` is done, not after each of its options; a `:set` of several
-    // options whose autocommands look at the others sees all of them set, when `do_set` is ported option by option.
+    /// (`apply_optionset_autocmd`). `:set` calls it after each of its arguments (`set_words`).
     pub(in crate::editor) fn options_after(&mut self, olds: Vec<OptOld>, touched: &[&'static str], scope: crate::editor::options::Scope, modeline: bool) {
         use crate::editor::options::Scope;
         let mut seen: Vec<&str> = Vec::new();

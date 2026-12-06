@@ -790,6 +790,13 @@ impl Editor {
 
     /// `do_one_cmd`: the first command of `cmdline`; returns what follows it (after a `|`).
     fn do_one_cmd(&mut self, cmdline: &str, cstack: &mut Cstack) -> Option<String> {
+        // `quitmore` counts down with each command, but not those of a function (a `'statusline'` call) or of an autocommand
+        // (`QuitPre`).
+        if self.quitmore > 0
+            && !self.scripts.readers.len().checked_sub(1).and_then(|t| self.root_base(t)).is_some_and(|r| matches!(self.scripts.readers[r].base, ReaderBase::Func(_) | ReaderBase::Aucmd(_)))
+        {
+            self.quitmore -= 1;
+        }
         let mut errormsg: Option<String> = None;
         let mut next: Option<String> = None;
         let saved_cmdlinep = std::mem::replace(&mut self.scripts.cmdlinep, cmdline.to_string());
@@ -993,7 +1000,6 @@ impl Editor {
             }
             // `curbuf_locked`: while `FileChangedRO` runs, a command that may edit another buffer is refused, and `:edit` or `:file`
             // with a name (`do_exedit`, `ex_file`).
-            // shortcut: only the commands are refused, not the window commands, `CTRL-^` and the like that check it too, when it matters.
             if !skip && user.is_none() && self.buf.ro_locked > 0 {
                 let named = matches!(long, "edit" | "file") && !argtxt.trim_start_matches('!').split('|').next().unwrap_or("").trim().is_empty();
                 if named || (!matches!(long, "checktime" | "edit" | "file") && cmdline::NO_CMDWIN.binary_search(&long).is_ok()) {

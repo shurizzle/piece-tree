@@ -1396,11 +1396,12 @@ fn backward_search_and_offsets() {
     assert_eq!(pos(&run(s, "/cd/b-1\n")), (0, 2));
     assert_eq!(pos(&run(s, "/cd/+1\n")), (1, 0));
     assert_eq!(pos(&run(s, "/cd/e-1\n")), (0, 3));
+    // `SEARCH_END`: the match under the cursor counts, its end is after it (recorded from Neovim).
     let mut e = run(s, "/cd\n//e\n");
-    assert_eq!(pos(&e), (1, 4));
+    assert_eq!(pos(&e), (0, 4));
     // `n` reapplies the offset.
     feed(&mut e, "n");
-    assert_eq!(pos(&e), (0, 4));
+    assert_eq!(pos(&e), (1, 4));
     // What follows the offset is ignored (`do_search`).
     let e = run(s, "/cd/x\n");
     assert_eq!((pos(&e), e.msg()), (pos(&run(s, "/cd\n")), ""));
@@ -5808,6 +5809,30 @@ fn quitting_inside_a_function_runs_the_deferred_calls_and_nothing_else() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn cquit_sets_the_exit_value_that_the_deferred_calls_see() {
+    // Recorded from Neovim (`nvim --headless -S` of this script, the exit status of the process): `:cquit` skips `QuitPre`, its
+    // count is the exit value (1 without one), seen by the deferred calls and `VimLeavePre` in `v:exiting`.
+    let script = "func D()\n  echo 'defer' v:exiting v:exitreason\nendfunc\nfunc F()\n  defer D()\n  CMD\nendfunc\nau VimLeavePre * echo 'leave' v:exiting\nau QuitPre * echo 'QuitPre'\necho 'start' v:exiting\ncall F()\n";
+    let dir = temp_dir("cquit");
+    let file = dir.join("q.vim");
+    for (cmd, status, out) in [
+        ("cquit 3", 3, "\nstart v:null\ndefer 3 quit\nleave 3"),
+        ("cquit", 1, "\nstart v:null\ndefer 1 quit\nleave 1"),
+        ("0cquit", 0, "\nstart v:null\ndefer 0 quit\nleave 0"),
+        ("quit", 0, "\nstart v:null\nQuitPre\ndefer 0 quit\nleave 0"),
+    ] {
+        std::fs::write(&file, script.replace("CMD", cmd)).unwrap();
+        let mut e = ed("");
+        e.msgs.redir = Some(String::new());
+        assert!(!e.command(&format!("source {}", file.display())), "{cmd} quits");
+        e.getout();
+        assert_eq!(e.msgs.redir.take().unwrap(), out, "{cmd}");
+        assert_eq!(e.exit_status(), status, "{cmd}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn a_typed_function_reads_its_body_from_the_prompt() {
     let mut e = ed("");
     feed(&mut e, ":function! Foo(a)\n");
@@ -8914,6 +8939,15 @@ fn optionset_autocommands_see_the_old_and_new_values() {
     // `FileType` comes first.
     let out = run(&mut e, &["autocmd! OptionSet", "autocmd OptionSet * echo 'all' expand('<amatch>')", "autocmd FileType * echo 'ft first'", "set ft=c"]);
     assert_eq!(out, "\nft first\nall filetype");
+    // `do_set` sets its arguments one by one, each one followed by its `OptionSet`.
+    let out = run(&mut e, &[
+        "autocmd! OptionSet", "autocmd! FileType", "set ts=8 sw=8 noet",
+        "au OptionSet * echo 'os' expand('<amatch>') v:option_new &ts &sw &et", "set ts=4 sw=2 et", "au! OptionSet",
+        "au OptionSet tabstop let &l:sw = &ts * 2 | echo 'ts' &sw", "au OptionSet shiftwidth echo 'sw' &sw v:option_new", "set ts=3 sw=5",
+        "au! OptionSet", "au OptionSet * echo 'os' expand('<amatch>') v:option_command v:option_new", "setlocal ts=4 sw=2", "setglobal ts=6 sw=7",
+        "set ts=5 foo sw=1", "set ts ts=7 ts?", "set ts =6 sw=2", "set et! ts& sw&",
+    ]);
+    assert_eq!(out, "\nos tabstop 4 4 8 0\nos shiftwidth 2 4 2 0\nos expandtab v:true 4 2 1\nts 6\nsw 5 5\nos tabstop setlocal 4\nos shiftwidth setlocal 2\nos tabstop setglobal 6\nos shiftwidth setglobal 7\nos tabstop set 5\nE518: Unknown option: foo \n  tabstop=5\nos tabstop set 7\n  tabstop=7\nos tabstop set 6\nos shiftwidth set 2\nos expandtab set v:false\nos tabstop set 8\nos shiftwidth set 8");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

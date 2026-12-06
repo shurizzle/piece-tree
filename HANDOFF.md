@@ -1,23 +1,20 @@
 # Handoff
 
-Goal: port every Neovim feature into rim except Lua. Last step done: `:delmarks` (`changemarks.rs` `delmarks`, corpus
-`delmarks`; Neovim fires `MarkSet` at line 0 for each mark it deletes that was set).
+Goal: port every Neovim feature into rim except Lua. Last step done: the shortcuts of the autocommand work (corpus `autocmd16`):
+`FileChangedRO` locks `CTRL-^` and jumps, `WinNewPre` locks the layout (`E242`, `E1312`), `check_more` (`E173`) before `ExitPre`,
+`:cquit` and the exit status, `v:exiting` for `:defer` at the exit, `BufReadPre`/`FileReadPre` before the read, `BufWinLeave`/
+`BufHidden`/`BufUnload` before the switch, write events in the buffer written (`:wall`), `OptionSet` per option, `:doautoall`
+modelines, `Ctrl+G`/`Ctrl+T` of 'incsearch', `/pat/e` matching under the cursor (`SEARCH_END`).
 
-State of the working tree: `cargo test -p rim` 744 passed, 0 failed, 2 ignored; `cargo clippy --workspace --all-targets` clean.
+State of the working tree: `cargo test -p rim` 746 passed, 0 failed, 2 ignored; `cargo clippy --workspace --all-targets` clean.
 
 ## Next
 
-1. Shortcuts of the autocommand work, each one a `// shortcut:` in the code and a row in `docs/reference/limitations.md`:
-   - `FileChangedRO`: only commands refused with `E788` (`script/docmd.rs` `curbuf_locked`), not `CTRL-^` and window keys.
-   - `WinNewPre` does not lock the layout.
-   - `v:char` of Backspace/Delete ending the command line is U+0095, not the byte 0x95 (`cmdline.rs`; needs byte strings).
-   - `ExitPre` skips `check_more`; pending `:defer` functions are not called at exit, exit value always 0 (`autocmd.rs` `getout`).
-   - `BufReadPre`/`FileReadPre` run after the file is read.
-   - `BufWinLeave`/`BufHidden` run with the new buffer current; write events with the current buffer (`aucmd_prepbuf`).
-   - `OptionSet` after the whole `:set`, not per option.
-   - `:doautoall` skips modelines of a buffer without a window.
-   - Command line: no `Ctrl+K` digraphs, codes after `Ctrl+V`, `Ctrl+G`/`Ctrl+T` of 'incsearch'; other ctrl letters are inserted
-     literally.
+1. Shortcuts left from the autocommand work (`docs/reference/limitations.md`):
+   - `v:char` of Backspace/Delete ending the command line is U+0095, not the byte 0x95 (needs byte strings in `Value::Str`).
+   - Lines a `BufReadPre` autocommand adds are dropped (`autocmd.rs` `read_pre`).
+   - `with_buffer` swaps a hidden buffer into the current window instead of an autocommand window (`bufline.rs`).
+   - 'incsearch' for `:s`/`:g` patterns (`parse_pattern_and_range`), and the count of `3/` in the preview and `Ctrl+G`.
 2. Features whose events never fire (each one a larger port): tab pages (`Tab*`), terminal and jobs (`Term*`, `Chan*`,
    `TextChangedT`), Insert completion (`Complete*`, `TextChangedP`), quickfix (`QuickFixCmd*`), swap files (`SwapExists`), diff mode
    (`DiffUpdated`), `:mksession` (`SessionLoad*`), `:checktime` / file times (`FileChangedShell*`), `nvim_echo()` (`Progress`),
@@ -34,4 +31,5 @@ Pick from `docs/reference/limitations.md` for the full list of what is still mis
 - `split()` and other functions taking a pattern use Rust regex syntax, not Vim's (`'\zs'` fails): use List literals in corpora.
 - Under `feedkeys(..., 'x')` Neovim leaves screen artifacts after `Ctrl-R =` and `q::q`: use `silent call feedkeys` or a unit test
   in `editor/tests.rs`.
+- rim has no `getwinvar()` nor `strtrans()`; an error message with a control char shows `^G` where Neovim writes the raw byte.
 - Python for file copies in scripts: `cp` is aliased to `cp -i` and hangs.

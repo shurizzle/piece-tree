@@ -138,6 +138,25 @@ impl Editor {
         open
     }
 
+    /// `check_text_or_curbuf_locked`: the text is locked (`E565`), or `FileChangedRO` runs and another buffer may not be
+    /// edited (`curbuf_locked`, `E788`).
+    pub(super) fn text_or_curbuf_locked(&mut self) -> bool {
+        if self.scripts.textlock > 0 {
+            self.error("E565: Not allowed to change text or change window");
+            return true;
+        }
+        self.curbuf_locked()
+    }
+
+    /// `curbuf_locked`: `FileChangedRO` runs (`b_ro_locked`), another buffer may not be edited (`E788`).
+    pub(super) fn curbuf_locked(&mut self) -> bool {
+        if self.buf.ro_locked > 0 {
+            self.error("E788: Not allowed to edit another buffer now");
+            return true;
+        }
+        false
+    }
+
     /// Enter and `Ctrl+C` in the window (Normal or Insert mode, nothing pending); true when handled.
     pub(super) fn cmdwin_key(&mut self, key: KeyEvent) -> bool {
         let Some(c) = self.cmdwin.clone() else { return false };

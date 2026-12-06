@@ -196,10 +196,10 @@ const CMDWIN_REFUSES: &[(&str, &str)] = &[
 
 /// Ex command names, as `Tab` completes them (`Editor::command` takes their vim abbreviations).
 pub(super) const NAMES: &[&str] = &[
-    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "close", "compact", "const", "continue", "copy", "defer", "delete", "digraphs", "earlier", "echo", "echoerr",
+    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
     "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "later",
     "let", "lockvar", "ls", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
-    "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "version", "vglobal", "vnew", "vsplit", "while", "wq", "wqall", "write", "xall", "xit", "yank",
+    "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "version", "vglobal", "vnew", "vsplit", "wall", "while", "wq", "wqall", "write", "xall", "xit", "yank",
 ];
 
 /// Commands whose argument is a file name, as (shortest abbreviation, name).
@@ -839,12 +839,20 @@ impl Editor {
                 if !ok {
                     return true;
                 }
-                return self.quit(false, false, None);
+                return self.quit(bang, false, None);
             }
             "wqa" | "wqal" | "wqall" | "xa" | "xal" | "xall" => {
-                let dirty: Vec<usize> = [&self.buf].into_iter().chain(&self.buffers).filter(|b| b.is_dirty()).map(|b| b.id).collect();
-                let ok = dirty.into_iter().all(|id| self.save_buffer(id, true));
-                return !ok || self.quit(false, true, None);
+                return !self.write_all(bang) || self.quit(false, true, None);
+            }
+            // `ex_cquit`: no question, no `QuitPre`: `getout` with the count, else 1.
+            _ if abbr(n, "cq", "cquit") => {
+                self.exit_value = self.window_arg(r).map_or(1, |n| n as i64);
+                self.exiting_vars();
+                return false;
+            }
+            _ if abbr(n, "wa", "wall") => {
+                self.write_all(bang);
+                Ok(())
             }
             _ if abbr(n, "w", "write") => self.write_cmd(r, bang, a),
             // `ex_update`: the same as `:w` when the buffer is changed.
@@ -893,6 +901,9 @@ impl Editor {
                 Ok(())
             }
             _ if abbr(n, "on", "only") => {
+                if self.window_layout_locked() {
+                    return true;
+                }
                 // `win_goto` the window named, then close the others.
                 if let Some(n) = self.window_arg(r) {
                     let id = self.window_by_number(Some(n));
@@ -1336,7 +1347,15 @@ impl Editor {
 
     /// `:setglobal`: the global value only (`OPT_GLOBAL`): what a new buffer or window gets, the values of this buffer and window stay.
     pub(super) fn setglobal_cmd(&mut self, arg: &str) -> Result<(), String> {
-        let r = self.with_global_scope(|e| e.set_cmd_in(arg, Scope::Global));
+        let words = super::options::set_words(arg, false);
+        if words.len() <= 1 {
+            return self.setglobal_one(arg);
+        }
+        words.into_iter().try_for_each(|w| self.setglobal_one(w))
+    }
+
+    fn setglobal_one(&mut self, arg: &str) -> Result<(), String> {
+        let r = self.with_global_scope(|e| e.set_cmd_one(arg, Scope::Global));
         if let Some((olds, names)) = self.optset_pending.take() {
             self.options_after(olds, &names, Scope::Global, false);
         }
@@ -1377,6 +1396,18 @@ impl Editor {
     /// `do_set` with `OPT_LOCAL` when `local` (a modeline): only the buffer's value changes, except for the options
     /// of global scope (`share_global`).
     pub(super) fn set_cmd_in(&mut self, arg: &str, scope: Scope) -> Result<(), String> {
+        let mut words = super::options::set_words(arg, self.opt_modeline);
+        if self.opt_nowin {
+            // `validate_opt_idx` skips them without a word.
+            words.retain(|w| !super::options::set_word_option(w).is_some_and(super::options::is_window_local));
+        } else if words.len() <= 1 {
+            return self.set_cmd_one(arg, scope);
+        }
+        words.into_iter().try_for_each(|w| self.set_cmd_one(w, scope))
+    }
+
+    /// One argument of `:set` (or the whole line when it has one): set, then its autocommands.
+    fn set_cmd_one(&mut self, arg: &str, scope: Scope) -> Result<(), String> {
         let local = scope == Scope::Local;
         self.set_scope = scope;
         self.set_arg = arg.to_string();
@@ -2314,6 +2345,29 @@ impl Editor {
         Ok(())
     }
 
+    /// `do_wqall`: every changed buffer is written, in buffer order (`:wall`, then `:wqall` exits); false after an error.
+    fn write_all(&mut self, bang: bool) -> bool {
+        let mut ids: Vec<usize> = std::iter::once(&self.buf).chain(&self.buffers).map(|b| b.id).collect();
+        ids.sort_unstable();
+        let mut ok = true;
+        for id in ids {
+            let Some(b) = self.buffer(id) else { continue };
+            if !b.is_dirty() || b.opts.bt_dontwrite() {
+                continue;
+            }
+            if b.path.is_none() {
+                self.error(format!("E141: No file name for buffer {id}"));
+                ok = false;
+            } else if b.opts.readonly && !bang {
+                self.error("E45: 'readonly' option is set (add ! to override)");
+                ok = false;
+            } else if !self.save_buffer_in(id, true, true, bang) {
+                ok = false;
+            }
+        }
+        ok
+    }
+
     /// `:r [file]`: the file's lines below the last address (0: on top); the current file without
     /// a name. Line endings are converted like on load.
     // shortcut: the file is copied into the text (no structural sharing), when `Text::append_text` exists
@@ -2339,15 +2393,31 @@ impl Editor {
         if self.apply_autocmds_exarg(EVENT_FILEREADCMD, Some(&sfname), Some(&sfname), false, None, eap.clone()) {
             return Ok(());
         }
-        match orig_start {
-            Some(m) => self.buf.marks.insert('[', m),
-            None => self.buf.marks.remove(&'['),
+        let restore = |e: &mut Self| match orig_start {
+            Some(m) => e.buf.marks.insert('[', m),
+            None => e.buf.marks.remove(&'['),
         };
-        let content = fs::read_to_string(&path).map_err(|_e| format!("E484: Can't open file {}", path.display()))?;
+        if fs::File::open(&path).is_err() {
+            restore(self);
+            return Err(format!("E484: Can't open file {sfname}"));
+        }
+        // `readfile` closes the file for `FileReadPre`, which may change it, and opens it again; `'[` is still where the text
+        // goes.
+        let id = self.buf.id;
         self.apply_autocmds_exarg(EVENT_FILEREADPRE, Some(&sfname), Some(&sfname), false, None, eap.clone());
+        restore(self);
         if self.aborting() {
+            self.buf.opts.readonly = true;
             return Ok(());
         }
+        if self.buf.id != id {
+            self.buf.opts.readonly = true;
+            return Err("E201: *ReadPre autocommands must not change current buffer".into());
+        }
+        let Ok(content) = fs::read_to_string(&path) else {
+            self.buf.opts.readonly = true;
+            return Err("E200: *ReadPre autocommands made the file unreadable".into());
+        };
         // `ex_read` calls `readfile` with `silent` false: the file messages do not look at 'shortmess'.
         let name = super::short_name(&sfname, &std::env::var("HOME").unwrap_or_default());
         self.filemess_busy(&name, format!("\"{name}\""));
@@ -2355,7 +2425,6 @@ impl Editor {
             self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
             return Ok(());
         }
-        // shortcut: the file is read before `FileReadPre`, which cannot change it, when reading moves into the events.
         let (bytes, noeol) = (content.len(), !content.ends_with('\n'));
         let doc = super::doc_without_final_eol(content);
         let t = doc.text();
@@ -2697,20 +2766,24 @@ impl Editor {
             self.quit_cmdwin();
             return true;
         }
+        // `ex_quit`, `ex_quit_all`: refused while `FileChangedRO` runs, or while the buffer is being closed.
+        if self.curbuf_locked() || (all && self.buf_nwindows() == 1 && self.buf.locked > 0) {
+            return true;
+        }
         let wp = if all { self.win.id } else { self.window_by_number(wnr) };
-        let stay = self.before_quit_autocmds(wp, all) || self.quit_inner(bang, all, wnr);
+        let stay = self.before_quit_autocmds(wp, all, bang) || self.quit_inner(bang, all, wnr);
         // `not_exiting`.
         if stay {
             self.vim_vars.borrow_mut().insert("exitreason".into(), super::script::Value::Str("".into()));
+        } else {
+            self.exiting_vars();
         }
         stay
     }
 
     /// `before_quit_autocmds`: `QuitPre` with the buffer of the window, then `ExitPre` when Vim is going to exit. True when the
     /// autocommands closed the window: no quitting.
-    // shortcut: `check_more` (more files in the argument list) is not asked before `ExitPre`, and `curbuf_locked` is not
-    // checked; when rim checks them for `:q`, add them here.
-    fn before_quit_autocmds(&mut self, wp: usize, all: bool) -> bool {
+    fn before_quit_autocmds(&mut self, wp: usize, all: bool, forceit: bool) -> bool {
         use super::script::auevents::{EVENT_EXITPRE, EVENT_QUITPRE};
         let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, super::script::Value::Str(s) if s.is_empty()));
         if empty {
@@ -2718,13 +2791,18 @@ impl Editor {
         }
         let buf = if wp == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == wp).map_or(self.buf.id, |w| w.buf) };
         self.apply_autocmds(EVENT_QUITPRE, None, None, false, Some(buf));
-        if !self.window_ids().contains(&wp) {
+        // Refused when the autocommands closed the window, or when the buffer of the last window is being closed.
+        let refused = |e: &mut Self, b: usize| {
+            let nwindows = usize::from(e.win.buf == b) + e.windows.iter().filter(|w| w.buf == b).count();
+            !e.window_ids().contains(&wp) || e.curbuf_locked() || (nwindows == 1 && e.buffer(b).is_some_and(|x| x.locked > 0))
+        };
+        if refused(self, buf) {
             return true;
         }
-        if all || self.window_ids().len() == 1 {
+        if all || (self.check_more(false, forceit) && self.window_ids().len() == 1) {
             let id = self.buf.id;
             self.apply_autocmds(EVENT_EXITPRE, None, None, false, Some(id));
-            if !self.window_ids().contains(&wp) {
+            if refused(self, self.buf.id) {
                 return true;
             }
         }
@@ -2753,12 +2831,31 @@ impl Editor {
             // `ex_quitall`: `!` quits, else every changed buffer has to be written.
             return !bang && self.check_changed_any(false, false);
         }
-        // `ex_quit` on the last window: the buffer shown refuses when it is not hidden, then any buffer that is changed.
+        // `ex_quit` on the last window: the buffer shown refuses when it is not hidden, then more files to edit, then any buffer
+        // that is changed.
         if !self.buf_hide() && !bang && self.buf.is_dirty() {
             self.error(DIRTY);
             return true;
         }
+        if !self.check_more(true, bang) {
+            return true;
+        }
         self.check_changed_any(bang, true)
+    }
+
+    /// `check_more`: when the only window is not at the last file of an argument list of several and that file was not edited,
+    /// the first `:q` fails (with `E173` when `message`); false then.
+    fn check_more(&mut self, message: bool, forceit: bool) -> bool {
+        let count = self.alist().len();
+        let n = count as isize - self.win.arg_idx as isize - 1;
+        if !forceit && self.window_ids().len() == 1 && count > 1 && !self.arg_had_last && n > 0 && self.quitmore == 0 {
+            if message {
+                self.error(if n == 1 { "E173: 1 more file to edit".to_string() } else { format!("E173: {n} more files to edit") });
+                self.quitmore = 2;
+            }
+            return false;
+        }
+        true
     }
 
     /// `check_changed_any(hidden, unload)`: the first changed buffer (the current one, those in windows, the rest by number;
@@ -2784,7 +2881,7 @@ impl Editor {
             } else {
                 let prev = self.buf.id;
                 self.set_jump();
-                self.switch_buffer(id);
+                self.switch_buffer(id, unload);
                 self.unload_if_unused(prev, unload);
                 self.enter_events();
             }

@@ -1929,6 +1929,69 @@ pub(super) fn skip_to_white_esc(b: &[u8], mut i: usize) -> usize {
     i.min(b.len())
 }
 
+/// `option_is_window_local`: the options of `options.lua` whose only scope is the window.
+pub(super) fn is_window_local(name: &str) -> bool {
+    const WIN: &[&str] = &[
+        "arabic", "breakindent", "breakindentopt", "colorcolumn", "concealcursor", "conceallevel", "cursorbind", "cursorcolumn", "cursorline",
+        "cursorlineopt", "diff", "eventignorewin", "foldcolumn", "foldenable", "foldexpr", "foldignore", "foldlevel", "foldmarker", "foldmethod",
+        "foldminlines", "foldnestmax", "foldtext", "lhistory", "linebreak", "list", "number", "numberwidth", "previewwindow", "relativenumber",
+        "rightleft", "rightleftcmd", "scroll", "scrollbind", "signcolumn", "smoothscroll", "spell", "statuscolumn", "winblend", "winfixbuf",
+        "winfixheight", "winfixwidth", "winhighlight", "wrap",
+    ];
+    WIN.contains(&name)
+}
+
+/// The long name of the option an argument of `:set` sets (`nowrap`, `invlist`, `ts=4`), if it is one.
+pub(super) fn set_word_option(word: &str) -> Option<&'static str> {
+    let n = &word[..word.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(word.len())];
+    long(n).or_else(|| n.strip_prefix("no").and_then(long)).or_else(|| n.strip_prefix("inv").and_then(long))
+}
+
+/// The arguments of a `:set` line, each one an option `do_set` sets before it reads the next (`OptionSet` runs between them),
+/// as `do_set` steps over them: up to a blank, taking a blank after a backslash, and one more word after a `=` that follows
+/// blanks.
+pub(super) fn set_words(args: &str, modeline: bool) -> Vec<&str> {
+    let b = args.as_bytes();
+    let white = |c: u8| c == b' ' || c == b'\t';
+    let skipwhite = |mut i: usize| {
+        while i < b.len() && white(b[i]) {
+            i += 1;
+        }
+        i
+    };
+    let mut out = Vec::new();
+    let mut arg = skipwhite(0);
+    while arg < b.len() {
+        let start = arg;
+        if !modeline && args[arg..].starts_with("all") && !b.get(arg + 3).is_some_and(u8::is_ascii_alphabetic) {
+            arg = skipwhite(arg + 3 + usize::from(b.get(arg + 3) == Some(&b'&')));
+        } else {
+            // `do_one_set_option` leaves the pointer on what follows a known name and blanks (`:set ai  ?`).
+            let name = arg + [2, 3].into_iter().find(|&n| args[arg..].starts_with(["no", "inv"][n - 2])).unwrap_or(0);
+            let end = name + b[name..].iter().take_while(|c| c.is_ascii_alphabetic()).count();
+            if long(&args[name..end]).is_some() {
+                let mut p = skipwhite(end);
+                if matches!(b.get(p), Some(b'+' | b'^' | b'-')) && b.get(p + 1) == Some(&b'=') {
+                    p += 1;
+                }
+                if b.get(p).is_some_and(|c| b"?=:!&<".contains(c)) {
+                    arg = p;
+                }
+            }
+            for _ in 0..2 {
+                arg = skip_to_white_esc(b, arg);
+                arg = skipwhite(arg);
+                if b.get(arg) != Some(&b'=') {
+                    break;
+                }
+            }
+        }
+        // The blanks after it stay: an error quotes them.
+        out.push(&args[start..arg]);
+    }
+    out
+}
+
 /// `is_tty_option`: `name` is all a TTY option (`t_Co`, `term`, `ttytype`, `t_` and two chars).
 pub fn is_tty_option(name: &str) -> bool {
     find_tty_option_end(name) == Some(name.len())

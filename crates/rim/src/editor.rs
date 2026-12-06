@@ -392,6 +392,15 @@ pub struct Editor {
     prev_dir: Option<String>,
     /// The argument list (`global_alist`).
     arglist: Vec<arglist::ArgEntry>,
+    /// `split_disallowed`, `close_disallowed`: `window_layout_lock` while `WinNewPre` runs.
+    split_disallowed: u32,
+    close_disallowed: u32,
+    /// The exit value of the process (`getout(exitval)`): `:cquit` sets it.
+    exit_value: i64,
+    /// `arg_had_last`: the last file of the global argument list was edited; `:q` does not say `E173` then.
+    arg_had_last: bool,
+    /// `quitmore`: after `E173` the next `:q` quits (counted down by each command line).
+    quitmore: u8,
  /// The defined signs (`sign_map`), the namespaces made for sign groups and the age of the last sign placed.
  sign_defs: Vec<sign::SignDef>,
  namespaces: Vec<std::rc::Rc<str>>,
@@ -588,6 +597,8 @@ pub struct Editor {
     ask: Option<Ask>,
     /// incsearch: the pattern being typed after `/`, when it compiles.
     inc_search: Option<Search>,
+    /// `incsearch_state_T` of the search line.
+    inc_is: cmdline::IncState,
     /// hlsearch: matches of `last_search` are highlighted until `:noh`.
     hl: bool,
     /// `:nohlsearch` ran (`no_hlsearch` is this and no search since: `hl`).
@@ -683,6 +694,8 @@ pub struct Editor {
     opt_local: bool,
     /// A modeline is being applied (`OPT_MODELINE`): `all` is no word of `:set` then.
     opt_modeline: bool,
+    /// `OPT_NOWIN`: the modelines of a buffer no window shows (`:doautoall`) leave the window-local options alone.
+    opt_nowin: bool,
     /// The window that was current when a layout change is being worked out (`layout_changed`).
     layout_cur: Option<usize>,
     /// Where the command's last edit happened, for the change list.
@@ -803,6 +816,11 @@ impl Editor {
             prevwin: None,
             prev_dir: None,
             arglist: Vec::new(),
+            exit_value: 0,
+            split_disallowed: 0,
+            close_disallowed: 0,
+            arg_had_last: false,
+            quitmore: 0,
  sign_defs: Vec::new(),
  namespaces: Vec::new(),
  sign_add_seq: 0,
@@ -904,6 +922,7 @@ impl Editor {
             confirm: None,
             ask: None,
             inc_search: None,
+            inc_is: cmdline::IncState::default(),
             hl: false,
             noh_done: false,
             prevcmd: None,
@@ -955,6 +974,7 @@ impl Editor {
             tick_skip: false,
             opt_local: false,
             opt_modeline: false,
+            opt_nowin: false,
             layout_cur: None,
             change_off: None,
             insert_pending: None,
@@ -1715,8 +1735,8 @@ impl Editor {
             }
             count += if count < 0 { -1 } else { 1 };
         };
-        if target.0 != self.buf.id {
-            self.enter_buffer_msg(target.0);
+        if target.0 != self.buf.id && !self.enter_buffer_msg(target.0, false) {
+            return;
         }
         // `mark_check_line_bounds`: the line went with a delete of the last lines.
         if target.1.line >= self.line_count() {
@@ -1774,6 +1794,11 @@ impl Editor {
     /// Whether a command asked to quit.
     pub fn quitting(&self) -> bool {
         self.quit
+    }
+
+    /// The exit status of the process, as `exit()` gives it (the low byte).
+    pub fn exit_status(&self) -> u8 {
+        self.exit_value as u8
     }
 
     fn key_exec(&mut self, key: KeyEvent) -> bool {
@@ -2568,7 +2593,8 @@ impl Editor {
             },
             // `Ctrl+T` pops the tag stack, which no command here can fill.
             '\x14' => self.error("E73: Tag stack empty"),
-            '\x1e' if !self.cmdwin_refuses() => self.alternate_buffer(count.unwrap_or(0)),
+            // `NV_NCW`.
+            '\x1e' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.alternate_buffer(count.unwrap_or(0)),
             '\x1e' => {}
             // `&` is `:s`, `g&` is `:%s//~/&` (last substitute on the whole text, same flags).
             '&' => self.substitute(substitute::Sub::again(false)),
