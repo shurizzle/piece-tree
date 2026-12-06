@@ -596,7 +596,7 @@ fn snapshot(s: &str, keys: &str, w: usize, h: usize) -> (Vec<String>, (usize, us
 #[test]
 fn frame_shows_relative_numbers_status_and_cursor() {
     let (rows, cursor, bar) = snapshot("a\nbc\nd", "jl", 58, 5);
-    assert_eq!(rows[..4], ["1 a", "2 bc", "1 d", ""]);
+    assert_eq!(rows[..4], ["1 a", "2 bc", "1 d", "~"]);
     assert_eq!(rows[4], format!("{}2,2           All", " ".repeat(40)));
     assert_eq!((cursor, bar), ((3, 1), false));
     let (rows, _, bar) = snapshot("a", "ix", 30, 2);
@@ -3798,7 +3798,7 @@ fn incsearch_and_inccommand_screens_as_neovim() {
     ];
     let state = ":let pb = get(filter(range(1, bufnr('$')), 'bufname(v:val) ==# \"[Preview]\"'), 0, 0) | echo string([undotree().seq_last, @/, line('.'), col('.'), winnr('$'), pb > 0 ? getbufline(pb, 1, '$') : [], v:errmsg, len(getchangelist()[0]), &icm, getline(1, '$')])\n";
     let quote = |s: &str| format!("'{}'", s.replace('\'', "''"));
-    // rim draws no `~` past the end of the buffer; a status line is a whole row in `[]` in Neovim's, its own spans in rim's.
+    // A status line is a whole row in `[]` in Neovim's, its own spans in rim's; `[~]` is the `EndOfBuffer` row of both.
     let status = regex::Regex::new(r"'\[(\[?[^~].*?)\]'").unwrap();
     let mut failed = Vec::new();
     for (steps, want) in cases {
@@ -3818,6 +3818,9 @@ fn incsearch_and_inccommand_screens_as_neovim() {
                         .map(|r| {
                             // The blanks a status line ends with, inside its brackets.
                             let t = r.trim_end();
+                            if t == "~" {
+                                return quote("[~]");
+                            }
                             let t = match t.strip_suffix([']', '}']) {
                                 Some(head) => format!("{}{}", head.trim_end(), &t[t.len() - 1..]),
                                 None => t.to_string(),
@@ -3837,7 +3840,7 @@ fn incsearch_and_inccommand_screens_as_neovim() {
                 }
             }
         }
-        let want: Vec<String> = want.iter().map(|w| status.replace_all(&w.replace("'[~]'", "''"), "'$1'").into_owned()).collect();
+        let want: Vec<String> = want.iter().map(|w| status.replace_all(w, "'$1'").into_owned()).collect();
         if got != want {
             failed.push(format!("{steps:?}\n  want {want:?}\n  got  {got:?}"));
         }
@@ -4453,7 +4456,7 @@ fn wildmode_full_menu_and_keys() {
     assert_eq!(line(&e), ("saveas".into(), 6));
     let f = e.frame(40, 12);
     // The popup above the command line, from the column of the word.
-    assert_eq!(screen(&f)[3..11], ["  saveas", "  set", "  sort", "  source", "  split", "  stats", "  substitute", "  syntax"].map(String::from));
+    assert_eq!(screen(&f)[3..11], ["~ saveas", "~ set", "~ sort", "~ source", "~ split", "~ stats", "~ substitute", "~ syntax"].map(String::from));
     assert_eq!((screen(&f)[11].as_str(), f.cursor), (":saveas", (7, 11)));
     // More Tabs go on, after the last one the typed word, then the first again; Shift+Tab goes back.
     for want in ["set", "sort", "source", "split", "stats", "substitute", "syntax", "s", "saveas"] {
@@ -4532,7 +4535,7 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
     assert_eq!((line(&e).0.as_str(), e.wild.as_ref().map(|w| w.list)), ("s", Some(true)));
     let rows = screen(&e.frame(40, 8));
     assert_eq!(rows[4..7], ["saveas      set         sort", "source      split       stats", "substitute  syntax"].map(String::from));
-    assert_eq!(rows[3], "");
+    assert_eq!(rows[3], "~");
     tab(&mut e);
     assert_eq!(line(&e).0, "saveas");
     // `list:longest`.
@@ -4610,14 +4613,14 @@ fn popup_menu_scrolls_clamps_and_keeps_a_width() {
     feed(&mut e, ":set ph=3 pw=12\n:s");
     tab(&mut e);
     let rows = screen(&e.frame(30, 10));
-    assert_eq!(rows[6..9], ["  saveas", "  set", "  sort"].map(String::from));
+    assert_eq!(rows[6..9], ["~ saveas", "~ set", "~ sort"].map(String::from));
     // The selection leaves the window: it scrolls, one row at a time.
     for _ in 0..3 {
         tab(&mut e);
     }
     assert_eq!(line(&e).0, "source");
     let f = e.frame(30, 10);
-    assert_eq!(screen(&f)[6..9], ["  set", "  sort", "  source"].map(String::from));
+    assert_eq!(screen(&f)[6..9], ["~ set", "~ sort", "~ source"].map(String::from));
     // The scroll bar column has its thumb where the window is among the items: one of four rows down is still the first row of three.
     let bar: Vec<Style> = f.rows[6..9].iter().map(|r| r.last().unwrap().style).collect();
     assert_eq!(bar, [Style::PmenuThumb, Style::PmenuSbar, Style::PmenuSbar]);
@@ -6835,6 +6838,19 @@ fn fillchars_is_global_local() {
     assert!(script(&mut e, &["set fcs=fold:xy"]).starts_with("E1511"));
     script(&mut e, &["redraw"]);
     assert_eq!(row(&mut e), "+--  2 lines: two-------");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn rows_past_the_last_line_show_eob_at_column_zero() {
+    let mut e = ed("one\ntwo");
+    script(&mut e, &["set nu fdc=2 scl=yes"]);
+    let row = |e: &mut Editor, n: usize| e.frame(24, 5).rows[n].clone();
+    assert_eq!(row(&mut e, 2), vec![Span { style: Style::EndOfBuffer, text: "~".into() }]);
+    script(&mut e, &["set fcs=eob:\\ "]);
+    assert_eq!(row(&mut e, 2), vec![Span { style: Style::EndOfBuffer, text: " ".into() }]);
+    script(&mut e, &["setlocal fcs=eob:x"]);
+    assert_eq!(row(&mut e, 3), vec![Span { style: Style::EndOfBuffer, text: "x".into() }]);
 }
 
 #[test]

@@ -167,6 +167,7 @@ fn resolve(style: Style, line_bg: bool, ui: &hl::Ui) -> HlAttrs {
         Style::PmenuSbar => ui.pmenu_sbar,
         Style::PmenuThumb => ui.pmenu_thumb,
         Style::WildMenu => ui.wild_menu,
+        Style::EndOfBuffer => ui.end_of_buffer,
     };
     // A span's own background (matches) wins over the cursor line's.
     HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs }

@@ -1104,6 +1104,7 @@ pub struct Ui {
     pub pmenu_sbar: Style,
     pub pmenu_thumb: Style,
     pub wild_menu: Style,
+    pub end_of_buffer: Style,
 }
 
 impl Ui {
@@ -1133,6 +1134,7 @@ impl Ui {
             pmenu_sbar: s("PmenuSbar"),
             pmenu_thumb: s("PmenuThumb"),
             wild_menu: s("WildMenu"),
+            end_of_buffer: s("EndOfBuffer"),
         }
     }
 }

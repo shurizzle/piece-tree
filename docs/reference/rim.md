@@ -419,6 +419,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `expandtab` | `et` | off | Tab, `>`/`<` and `:retab` write spaces; off: tabs (then spaces) |
 | `shiftwidth` | `sw` | 8 | columns of one `>`/`<` shift (0 is `tabstop`) |
 | `list` | | off | a tab shows as `>` then spaces (same width), the line end as `$` |
+| `fillchars` | `fcs` | empty | `name:char` items of one cell (`stl`, `stlnc`, `vert`..., `fold`, `foldopen`, `foldclose`, `foldsep`, `foldinner`, `eob`...); global-local; `eob` (default `~`) is drawn at column 0 of each row past the last line, before the number and fold columns, in `EndOfBuffer` (`win_draw_end`) |
 | `ignorecase` | `ic` | off | searches ignore case |
 | `smartcase` | `scs` | off | with `ignorecase`, a pattern holding an uppercase letter keeps case |
 | `hlsearch` | `hls` | on | highlight the last search's matches (`Search`); the one the cursor is in is `CurSearch`, drawn whole when it spans lines |

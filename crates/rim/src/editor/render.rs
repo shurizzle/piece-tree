@@ -31,6 +31,8 @@ const FILL_FOLD: char = '\u{b7}';
 const FILL_FOLDOPEN: char = '-';
 const FILL_FOLDCLOSED: char = '+';
 const FILL_FOLDSEP: char = '\u{2502}';
+/// The `eob:` item: the rows past the last line of a window (`win_draw_end`).
+const FILL_EOB: char = '~';
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Style {
@@ -70,6 +72,8 @@ pub enum Style {
     PmenuSbar,
     PmenuThumb,
     WildMenu,
+    /// The rows past the last line of a window (`EndOfBuffer`).
+    EndOfBuffer,
 }
 
 impl Style {
@@ -98,6 +102,7 @@ impl Style {
             Style::PmenuSbar => 17,
             Style::PmenuThumb => 18,
             Style::WildMenu => 19,
+            Style::EndOfBuffer => 23,
             Style::Syntax(_) => u64::MAX,
         }
     }
@@ -678,7 +683,8 @@ impl Editor {
         let mut n = self.win.top;
         while rows.len() < self.win.rows {
             if n >= text.line_count() {
-                rows.push(Vec::new());
+                // `win_draw_end` without the margin: the char at column 0, before the fold, sign and number columns.
+                rows.push(vec![Span { style: Style::EndOfBuffer, text: self.fillchar("eob", FILL_EOB).to_string() }]);
                 keys.push(None);
                 text_rows.push(None);
                 gutter_spans.push(0);
