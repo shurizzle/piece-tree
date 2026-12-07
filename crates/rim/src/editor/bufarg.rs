@@ -367,13 +367,22 @@ impl Editor {
     /// `tv_get_buf(tv, false)` with `'magic'` on and `'cpoptions'` empty: the buffer a Number or String argument names, as
     /// its number. No message is given (its callers turn errors off).
     pub(super) fn tv_get_buf(&mut self, v: &Value) -> Option<usize> {
+        self.tv_get_buf_inner(v, false)
+    }
+
+    /// `tv_get_buf(tv, false)` with its messages on (`getmarklist()`): `E93`/`E94` for a pattern that names no single buffer.
+    pub(super) fn tv_get_buf_emsg(&mut self, v: &Value) -> Option<usize> {
+        self.tv_get_buf_inner(v, true)
+    }
+
+    fn tv_get_buf_inner(&mut self, v: &Value, emsg: bool) -> Option<usize> {
         match v {
             Value::Int(n) => self.buflist_findnr(*n),
             Value::Str(name) if name.is_empty() => Some(self.buf.id),
             // `lastbuf`.
             Value::Str(name) if &**name == "$" => self.all_buffers().last().map(|b| b.id),
             Value::Str(name) => {
-                let found = self.buflist_findpat(name, true);
+                let found = if emsg { self.buflist_findpat_emsg(name, true) } else { self.buflist_findpat(name, true) };
                 self.buflist_findnr(found).or_else(|| self.find_buffer(v))
             }
             _ => None,

@@ -31,6 +31,7 @@ pub(in crate::editor) mod golden;
 mod lval;
 mod morefuncs;
 mod region;
+pub(in crate::editor) mod searchfuncs;
 pub(in crate::editor) use morefuncs::run_command;
 mod mpjson;
 mod typval;

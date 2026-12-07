@@ -235,6 +235,27 @@ const FUNCS: &[Func] = &[
     func("bufwinid", 1, 1, |e, a| buf_win_common(e, a, false)),
     func("bufwinnr", 1, 1, |e, a| buf_win_common(e, a, true)),
     func("cursor", 1, 3, f_cursor),
+    func("charcol", 1, 2, f_charcol),
+    func("getcharpos", 1, 1, f_getcharpos),
+    func("getcursorcharpos", 0, 1, f_getcursorcharpos),
+    func("setcharpos", 2, 2, f_setcharpos),
+    func("setcursorcharpos", 1, 3, f_setcursorcharpos),
+    func("line2byte", 1, 1, f_line2byte),
+    func("byte2line", 1, 1, f_byte2line),
+    func("nextnonblank", 1, 1, f_nextnonblank),
+    func("prevnonblank", 1, 1, f_prevnonblank),
+    func("virtcol2col", 3, 3, f_virtcol2col),
+    func("shiftwidth", 0, 1, f_shiftwidth),
+    func("getcharsearch", 0, 0, f_getcharsearch),
+    func("setcharsearch", 1, 1, f_setcharsearch),
+    func("getmarklist", 0, 1, f_getmarklist),
+    func("wordcount", 0, 0, f_wordcount),
+    func("search", 1, 5, super::searchfuncs::f_search),
+    func("searchpos", 1, 5, super::searchfuncs::f_searchpos),
+    func("searchpair", 3, 7, super::searchfuncs::f_searchpair),
+    func("searchpairpos", 3, 7, super::searchfuncs::f_searchpairpos),
+    func("searchcount", 0, 1, super::searchfuncs::f_searchcount),
+    func("searchdecl", 1, 3, super::searchfuncs::f_searchdecl),
     func("foldclosed", 1, 1, f_foldclosed),
     func("foldclosedend", 1, 1, f_foldclosedend),
     func("foldlevel", 1, 1, f_foldlevel),
@@ -2849,7 +2870,7 @@ enum FilterMap {
 }
 
 /// `eval_expr_typval` for an expression in a String: its value, None after an error (given).
-fn eval_expr_typval(e: &mut Editor, expr: &Value) -> Option<Value> {
+pub(super) fn eval_expr_typval(e: &mut Editor, expr: &Value) -> Option<Value> {
     let s = e.str_chk(expr)?;
     let start = skipwhite(&s, 0);
     let src = &s[start..];
@@ -3205,9 +3226,64 @@ fn f_has(e: &mut Editor, a: &[Value]) -> Value {
 
 // ---- positions: getline(), line(), col(), getreg() -----------------------------------------------
 
+/// `buf_byteidx_to_charidx` on the text of a line: the index of the char that holds byte `byteidx`; one past the last char for
+/// the end of a line that is not empty (the cursor of Insert mode), the last one past that.
+fn byteidx_to_charidx(s: &str, byteidx: i64) -> i64 {
+    if s.is_empty() {
+        return 0;
+    }
+    let (mut t, mut count) = (0, 0);
+    while t < s.len() && t as i64 <= byteidx {
+        t = graphemes::next(s, t);
+        count += 1;
+    }
+    if t == s.len() && byteidx != 0 && t as i64 == byteidx {
+        count += 1;
+    }
+    count - 1
+}
+
+/// `buf_charidx_to_byteidx` on the text of a line: the byte where char `charidx - 1` starts (char 0 for 0 and below), the line
+/// length past the end.
+fn charidx_to_byteidx(s: &str, mut charidx: i64) -> i64 {
+    let mut t = 0;
+    while t < s.len() && {
+        charidx -= 1;
+        charidx > 0
+    } {
+        t = graphemes::next(s, t);
+    }
+    t as i64
+}
+
 /// `var2fpos`: the position a `col()`/`line()`/`getline()` argument names, as (line, byte column), both 0-based.
 /// `dollar_lnum`: `"$"` is the last line (else the last column of the cursor line).
 fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) -> Option<(usize, usize)> {
+    var2fpos_c(e, v, dollar_lnum, winid, false)
+}
+
+/// `var2fpos` with `charcol`: the column is a char index (a List gives one, a position is turned into one).
+fn var2fpos_c(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>, charcol: bool) -> Option<(usize, usize)> {
+    let count = e.line_count();
+    // A position the cursor or a mark has: its byte column becomes a char index of its line.
+    let conv = |e: &Editor, (l, c): (usize, usize)| {
+        if charcol { (l, byteidx_to_charidx(&e.buf.doc.text().line(l.min(count - 1)), c as i64) as usize) } else { (l, c) }
+    };
+    let r = var2fpos_bytes(e, v, dollar_lnum, winid, charcol)?;
+    Some(match r {
+        Pos2::Done(p) => p,
+        Pos2::Byte(p) => conv(e, p),
+    })
+}
+
+/// What `var2fpos_bytes` found: a position to give as it is, or one whose byte column `charcol` turns into a char index.
+enum Pos2 {
+    Done((usize, usize)),
+    Byte((usize, usize)),
+}
+
+fn var2fpos_bytes(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>, charcol: bool) -> Option<Pos2> {
+    use Pos2::{Byte, Done};
     let (cur_line, cur_col) = match winid {
         Some(id) if id != e.win.id => e.windows.iter().find(|w| w.id == id).map(|w| (w.line, w.col))?,
         _ => (e.win.line, e.win.col),
@@ -3240,7 +3316,10 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
         if err.get() {
             return None;
         }
-        let len = e.buf.doc.text().line(lnum as usize - 1).len() as i64;
+        let len = {
+            let l = e.buf.doc.text().line(lnum as usize - 1);
+            (if charcol { graphemes::count(&l) } else { l.len() }) as i64
+        };
         // "$" for the column: the last one.
         if matches!(l.get(1), Some(Value::Str(s)) if &**s == "$") {
             col = len + 1;
@@ -3249,7 +3328,7 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
         if col == 0 || col > len + 1 {
             return None;
         }
-        return Some((lnum as usize - 1, (col - 1) as usize));
+        return Some(Done((lnum as usize - 1, (col - 1) as usize)));
     }
     let name = e.str_chk(v)?;
     let b = name.as_bytes();
@@ -3257,9 +3336,9 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
         // The start of the Visual area is the cursor when Visual mode is not active (or in another window).
         if b.first() == Some(&b'v') && matches!(e.mode, crate::editor::Mode::Visual(_)) && winid.is_none_or(|id| id == e.win.id) {
             let (l, c) = e.anchor;
-            return Some((l, byte_col(e, l, c)));
+            return Some(Byte((l, byte_col(e, l, c))));
         }
-        return Some((cur_line, byte_col(e, cur_line, cur_col)));
+        return Some(Byte((cur_line, byte_col(e, cur_line, cur_col))));
     }
     if b.first() == Some(&b'\'') {
         // `` ` `` is the same mark as `'`.
@@ -3268,36 +3347,41 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
         if let Some(mk) = e.mark_get(m) {
             // `getmark_buf`: a Visual line selection reports its first column and `MAXCOL`.
             if matches!(m, '<' | '>') && e.buf.last_visual.is_some_and(|(k, ..)| k == crate::editor::VKind::Line) {
-                return Some((mk.line, if m == '<' { 0 } else { 2147483647 }));
+                return Some(Byte((mk.line, if m == '<' { 0 } else { 2147483647 })));
             }
-            return Some((mk.line, mk.col));
+            return Some(Byte((mk.line, mk.col)));
         }
         return e.mark(m).map(|off| {
             let text = e.buf.doc.text();
             let l = text.offset_to_line(off);
-            (l, off - text.line_to_offset(l))
+            Byte((l, off - text.line_to_offset(l)))
         });
     }
     if b.first() == Some(&b'w') && dollar_lnum {
         // `update_topline` for `w0`, `validate_botline_win` for `w$`, in the window the line is asked of.
         let id = winid.unwrap_or(e.win.id);
         match b.get(1) {
-            Some(b'0') => return Some((e.with_window(id, |e| {
+            Some(b'0') => return Some(Done((e.with_window(id, |e| {
                 e.update_topline();
                 e.win.top
-            }), 0)),
+            }), 0))),
             Some(b'$') => {
                 let botline = e.with_window(id, |e| {
                     e.validate_botline();
                     e.win.view.botline
                 });
                 // A first line that does not fit has no last line shown: 0.
-                return (botline >= 2).then(|| (botline as usize - 2, 0));
+                return (botline >= 2).then(|| Done((botline as usize - 2, 0)));
             }
             _ => {}
         }
     } else if b.first() == Some(&b'$') {
-        return Some(if dollar_lnum { (count.saturating_sub(1), 0) } else { (cur_line, e.buf.doc.text().line(cur_line).len()) });
+        return Some(Done(if dollar_lnum {
+            (count.saturating_sub(1), 0)
+        } else {
+            let l = e.buf.doc.text().line(cur_line);
+            (cur_line, if charcol { graphemes::count(&l) } else { l.len() })
+        }));
     }
     None
 }
@@ -3565,6 +3649,15 @@ fn f_line(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 fn f_col(e: &mut Editor, a: &[Value]) -> Value {
+    get_col(e, a, false)
+}
+
+fn f_charcol(e: &mut Editor, a: &[Value]) -> Value {
+    get_col(e, a, true)
+}
+
+/// `get_col`: `col()`, and `charcol()` with `charcol`.
+fn get_col(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
     if !e.check_arg(matches!(a[0], Value::Str(_) | Value::List(_)), "E1222: String or List", 0) {
         return int(0);
     }
@@ -3581,7 +3674,7 @@ fn f_col(e: &mut Editor, a: &[Value]) -> Value {
     }
     // `MAXCOL` (a line yank's `']`) is the end of its line.
     // (A mark on a line the text no longer has keeps `MAXCOL`: `get_col` cannot ask for the length of that line.)
-    let col = var2fpos(e, &a[0], false, winid).map(|(l, c)| if c == 2147483647 && l < e.line_count() { e.buf.doc.text().line(l).len() } else { c });
+    let col = var2fpos_c(e, &a[0], false, winid, charcol).map(|(l, c)| if c == 2147483647 && l < e.line_count() { e.buf.doc.text().line(l).len() } else { c });
     int(col.map_or(0, |c| if c == 2147483647 { c as i64 } else { c as i64 + 1 }))
 }
 
@@ -3677,6 +3770,15 @@ fn f_arglistid(e: &mut Editor, a: &[Value]) -> Value {
 /// `getcurpos([winid])`: `[0, lnum, col, coladd, curswant]`, the column and `curswant` 1-based (`MAXCOL` after `$`). The
 /// current window's `curswant` is brought up to date without keeping the change (`getpos_both`).
 fn f_getcurpos(e: &mut Editor, a: &[Value]) -> Value {
+    getcurpos(e, a, false)
+}
+
+fn f_getcursorcharpos(e: &mut Editor, a: &[Value]) -> Value {
+    getcurpos(e, a, true)
+}
+
+/// `getpos_both` with `getcurpos`: `getcurpos()`, and `getcursorcharpos()` with `charcol` (the column a char index).
+fn getcurpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
     const MAXCOL: i64 = 0x7fff_ffff;
     let id = match a.first() {
         None => e.win.id,
@@ -3693,7 +3795,11 @@ fn f_getcurpos(e: &mut Editor, a: &[Value]) -> Value {
         let w = e.windows.iter().find(|w| w.id == id).expect("win_id found it");
         (w.line, w.col, w.want_col)
     };
-    let byte = e.with_window(id, |e| graphemes::byte_of(&e.buf.doc.text().line(line), col)) as i64;
+    let byte = e.with_window(id, |e| {
+        let text = e.buf.doc.text().line(line);
+        let byte = graphemes::byte_of(&text, col) as i64;
+        if charcol { byteidx_to_charidx(&text, byte) } else { byte }
+    });
     let curswant = if want == usize::MAX { MAXCOL } else { want as i64 + 1 };
     Value::list(vec![int(0), int(line as i64 + 1), int(byte + 1), int(0), int(curswant)])
 }
@@ -3702,6 +3808,15 @@ fn f_getcurpos(e: &mut Editor, a: &[Value]) -> Value {
 /// `getpos({expr})`: `[bufnum, lnum, col, off]` of `.`, `$`, `v`, `'m`, `w0`, `w$` (zeros when there is none). The buffer number is
 /// only given for a file mark.
 fn f_getpos(e: &mut Editor, a: &[Value]) -> Value {
+    getpos(e, a, false)
+}
+
+fn f_getcharpos(e: &mut Editor, a: &[Value]) -> Value {
+    getpos(e, a, true)
+}
+
+/// `getpos_both` without `getcurpos`: `getpos()`, and `getcharpos()` with `charcol`.
+fn getpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
     // A List is a position (`list2fpos`); anything else is read as the name of one (`tv_get_string_chk`).
     let named;
     let a = if matches!(a[0], Value::List(_)) {
@@ -3715,7 +3830,7 @@ fn f_getpos(e: &mut Editor, a: &[Value]) -> Value {
         Value::Str(s) => s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|c| c.is_ascii_uppercase() || c.is_ascii_digit())).and_then(|m| e.file_mark_owner.get(&m).copied()).map_or(0, |b| b as i64),
         _ => 0,
     };
-    match var2fpos(e, &a[0], true, None) {
+    match var2fpos_c(e, &a[0], true, None, charcol) {
         Some((l, c)) => Value::list(vec![int(buf), int(l as i64 + 1), int(if c == 2147483647 { c as i64 } else { c as i64 + 1 }), int(0)]),
         None => Value::list(vec![int(0); 4]),
     }
@@ -3724,6 +3839,15 @@ fn f_getpos(e: &mut Editor, a: &[Value]) -> Value {
 /// `setpos({expr}, {list})` (`set_position`): `.` is the cursor, `'x` a mark (`setmark_pos`); `{list}` is `[bufnum, lnum, col, off]`
 /// with a fifth `curswant` for the cursor. 0 when it worked, -1 when not.
 fn f_setpos(e: &mut Editor, a: &[Value]) -> Value {
+    set_position(e, a, false)
+}
+
+fn f_setcharpos(e: &mut Editor, a: &[Value]) -> Value {
+    set_position(e, a, true)
+}
+
+/// `set_position`: `setpos()`, and `setcharpos()` with `charpos` (the column a char index of the line in the buffer of the List).
+fn set_position(e: &mut Editor, a: &[Value], charpos: bool) -> Value {
     let Some(name) = e.str_chk(&a[0]) else { return int(-1) };
     // `list2fpos`: three to five numbers; a missing one is -1 (no `coladd`, no `curswant`).
     let Value::List(l) = &a[1] else { return int(-1) };
@@ -3740,6 +3864,14 @@ fn f_setpos(e: &mut Editor, a: &[Value]) -> Value {
     }
     if n[0] < 0 || n[1] < 0 || n[2] < 0 {
         return int(-1);
+    }
+    if charpos {
+        // `list2fpos`: the buffer must be loaded; line 0 is the cursor line.
+        let id = if n[0] == 0 { e.buf.id } else { n[0] as usize };
+        let lnum = if n[1] == 0 { e.win.line as i64 + 1 } else { n[1] };
+        let Some(b) = e.buffer(id).filter(|b| !b.unloaded) else { return int(-1) };
+        let text = b.doc.text();
+        n[2] = charidx_to_byteidx(&text.line((lnum as usize).min(text.line_count()) - 1), n[2]) + 1;
     }
     let (lnum, col, curswant) = (n[1], if n[2] == 0x7fff_ffff { 0x7fff_ffff } else { (n[2] - 1).max(0) }, n[4]);
     let c: Vec<char> = name.chars().collect();
@@ -3769,6 +3901,15 @@ fn f_setpos(e: &mut Editor, a: &[Value]) -> Value {
 /// `cursor({lnum}, {col} [, {off}])` and `cursor({list})` (`set_cursorpos`): the cursor goes to the line and byte column; 0, or -1 when the
 /// arguments are not usable.
 fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
+    set_cursorpos(e, a, false)
+}
+
+fn f_setcursorcharpos(e: &mut Editor, a: &[Value]) -> Value {
+    set_cursorpos(e, a, true)
+}
+
+/// `set_cursorpos`: `cursor()`, and `setcursorcharpos()` with `charcol` (the column a char index of the line).
+fn set_cursorpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
     let invarg = |e: &mut Editor| {
         e.error("E474: Invalid argument");
         int(-1)
@@ -3796,6 +3937,11 @@ fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
         if n[0] < 0 || n[1] < 0 {
             return invarg(e);
         }
+        if charcol {
+            // `list2fpos`: line 0 is the cursor line.
+            let l = if n[0] == 0 { e.win.line } else { (n[0] as usize).min(e.line_count()) - 1 };
+            n[1] = charidx_to_byteidx(&e.buf.doc.text().line(l), n[1]) + 1;
+        }
         (lnum, col) = (n[0], n[1]);
         if n[3] >= 0 {
             curswant = n[3];
@@ -3808,7 +3954,14 @@ fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
         } else if l == 0 {
             l = e.win.line as i64 + 1;
         }
-        let Some(c) = e.nr_chk(&a[1]) else { return int(-1) };
+        let c = match e.nr_chk(&a[1]) {
+            Some(c) => c,
+            None if !charcol => return int(-1),
+            // `tv_get_number_chk` gave -1, which the char index turns into the first column.
+            None => -1,
+        };
+        // A line below 0 fails below; its text is not read.
+        let c = if charcol && l >= 0 { charidx_to_byteidx(&e.buf.doc.text().line((l as usize).min(e.line_count()) - 1), c) + 1 } else { c };
         (lnum, col) = (l, c);
         if let Some(off) = a.get(2) && e.nr_chk(off).is_none() {
             return int(-1);
@@ -3825,7 +3978,8 @@ fn f_cursor(e: &mut Editor, a: &[Value]) -> Value {
     // The column is a byte index from 1; the cursor holds chars.
     let line = e.buf.doc.text().line(e.win.line);
     let byte = if col == 0x7fff_ffff { usize::MAX } else { (col - 1).max(0) as usize };
-    e.win.col = if byte >= line.len() { line.chars().count() } else { line[..line.floor_char_boundary(byte)].chars().count() };
+    // `mb_adjust_cursor`: a byte inside a cluster is the cluster.
+    e.win.col = graphemes::col_of(&line, byte.min(line.len()));
     e.clamp_normal();
     if curswant >= 0 {
         (e.win.want_col, e.win.want_set) = (curswant as usize - 1, false);
@@ -3972,6 +4126,315 @@ fn f_virtcol(e: &mut Editor, a: &[Value]) -> Value {
         return Value::list(vec![int(start), int(end)]);
     }
     int(end)
+}
+
+/// The line ending of the buffer in bytes (`get_fileformat`): 2 for `dos`.
+fn eol_size(e: &Editor) -> i64 {
+    if e.buf.opts.fileformat == "dos" { 2 } else { 1 }
+}
+
+/// Whether the last line has no line break when written (`!b_p_eol && (b_p_bin || !b_p_fixeol)`).
+fn no_last_eol(e: &Editor) -> bool {
+    let o = &e.buf.opts;
+    !o.endofline && (o.binary || !o.fixendofline)
+}
+
+/// `line2byte({lnum})` (`ml_find_line_or_offset`): the byte of the buffer where line `lnum` starts, counting line breaks of
+/// 'fileformat'; one past the last line is the size of the buffer, -1 for a line that is not there.
+fn f_line2byte(e: &mut Editor, a: &[Value]) -> Value {
+    let lnum = tv_get_lnum(e, &a[0]);
+    let count = e.line_count() as i64;
+    // A buffer that never had a line has no chunk sizes to count with (`ml_usedchunks == -1`).
+    // shortcut: such a buffer is told by its empty undo tree, so `setline(1, '')` on a fresh buffer makes one, when memline's state is kept
+    if lnum < 1 || lnum > count + 1 || (e.buf.doc.text().is_empty() && e.buf.undo.numhead == 0) {
+        return int(-1);
+    }
+    let text = e.buf.doc.text();
+    let ffdos = eol_size(e) - 1;
+    let mut size = if lnum <= count { text.line_to_offset(lnum as usize - 1) as i64 } else { text.len() as i64 + 1 };
+    size += ffdos * (lnum - 1);
+    if lnum > count && no_last_eol(e) {
+        size -= ffdos + 1;
+    }
+    int(size + 1)
+}
+
+/// `byte2line({byte})`: the line that holds byte `byte` (from 1) of the buffer, its line break included; -1 past the end.
+fn f_byte2line(e: &mut Editor, a: &[Value]) -> Value {
+    let boff = i64::from(e.nr(&a[0]) as i32) - 1;
+    if boff < 0 || (e.buf.doc.text().is_empty() && e.buf.undo.numhead == 0) {
+        return int(-1);
+    }
+    if boff == 0 {
+        return int(1);
+    }
+    let text = e.buf.doc.text();
+    let ffdos = eol_size(e) - 1;
+    // Line `l` takes its bytes and its line break: `l` CRs of 'fileformat' dos come before its start.
+    let l = text.offset_to_line((boff as usize).min(text.len()));
+    let start = text.line_to_offset(l) as i64 + ffdos * l as i64;
+    let end = text.line_end(l) as i64 + ffdos * l as i64 + 1 + ffdos;
+    if boff >= end || boff < start {
+        // Inside the CR of 'fileformat' dos of the line before, or past the last line break.
+        return int(if boff < start { l as i64 } else if l + 1 < text.line_count() { l as i64 + 2 } else { -1 });
+    }
+    int(l as i64 + 1)
+}
+
+/// `nextnonblank({lnum})`: the first line from `lnum` down that has a char other than a space or a Tab; 0 for none.
+fn f_nextnonblank(e: &mut Editor, a: &[Value]) -> Value {
+    let count = e.line_count() as i64;
+    let mut lnum = tv_get_lnum(e, &a[0]);
+    loop {
+        if lnum < 0 || lnum > count {
+            return int(0);
+        }
+        // Line 0 is read as line 1 (`ml_get`).
+        if !e.buf.doc.text().line(lnum.max(1) as usize - 1).trim_start_matches([' ', '\t']).is_empty() {
+            return int(lnum);
+        }
+        lnum += 1;
+    }
+}
+
+/// `prevnonblank({lnum})`: the first line from `lnum` up that has a char other than a space or a Tab; 0 for none.
+fn f_prevnonblank(e: &mut Editor, a: &[Value]) -> Value {
+    let mut lnum = tv_get_lnum(e, &a[0]);
+    if lnum < 1 || lnum > e.line_count() as i64 {
+        return int(0);
+    }
+    while lnum >= 1 && e.buf.doc.text().line(lnum as usize - 1).trim_start_matches([' ', '\t']).is_empty() {
+        lnum -= 1;
+    }
+    int(lnum)
+}
+
+/// `shiftwidth([{col}])` (`get_sw_value_col`): 'shiftwidth', else the tab stop at virtual column `col` ('vartabstop').
+fn f_shiftwidth(e: &mut Editor, a: &[Value]) -> Value {
+    let col = match a.first() {
+        Some(v) => {
+            let col = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
+            if col < 0 {
+                return int(0);
+            }
+            col as usize
+        }
+        None => 0,
+    };
+    let o = &e.buf.opts;
+    int(if o.shiftwidth != 0 { o.shiftwidth } else { o.tabs().at(col, false) } as i64)
+}
+
+/// `virtcol2col({winid}, {lnum}, {col})`: the byte index (from 1) of the char at screen column `col` of line `lnum` in the window, the
+/// last char past the end; 0 for an empty line, -1 for arguments that name nothing.
+fn f_virtcol2col(e: &mut Editor, a: &[Value]) -> Value {
+    for (i, v) in a.iter().enumerate() {
+        if !e.check_arg(matches!(v, Value::Int(_)), "E1210: Number", i) {
+            return int(-1);
+        }
+    }
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return int(-1) };
+    let lnum = i64::from(e.nr(&a[1]) as i32);
+    let screencol = i64::from(e.nr(&a[2]) as i32);
+    e.with_window(id, |e| {
+        if lnum < 0 || lnum > e.line_count() as i64 || screencol < 0 {
+            return int(-1);
+        }
+        let line = e.buf.doc.text().line((lnum.max(1) - 1) as usize);
+        // `vcol2col`: the clusters whose cells end at or before `col - 1`.
+        let vcol = screencol - 1;
+        let mut off = 0;
+        for c in graphemes::cells(&line, 0, 0, e.buf.opts.tabs(), e.wrap_w(), usize::MAX) {
+            if c.end() as i64 > vcol {
+                break;
+            }
+            off = c.e;
+        }
+        if off == line.len() {
+            if off == 0 {
+                return int(0);
+            }
+            off = graphemes::prev(&line, off);
+        }
+        int(off as i64 + 1)
+    })
+}
+
+/// `getcharsearch()`: the last `f`/`F`/`t`/`T` as `{char, forward, until}`.
+fn f_getcharsearch(e: &mut Editor, _a: &[Value]) -> Value {
+    let cs = e.last_find;
+    let mut d = DictMap::new();
+    d.insert("char".into(), Value::Str(cs.ch.map(String::from).unwrap_or_default().into()));
+    d.insert("forward".into(), int(i64::from(cs.forward)));
+    d.insert("until".into(), int(i64::from(cs.until)));
+    Value::dict(d)
+}
+
+/// `setcharsearch({dict})`: sets what `;` and `,` repeat; a key that is not there is left as it was, an empty `char` forgets it.
+fn f_setcharsearch(e: &mut Editor, a: &[Value]) -> Value {
+    if !e.check_arg(matches!(a[0], Value::Dict(_)), "E1206: Dictionary", 0) {
+        return int(0);
+    }
+    let Value::Dict(d) = &a[0] else { unreachable!("checked above") };
+    let get = |k: &str| d.borrow().get(k).cloned();
+    if let Some(v) = get("char") {
+        let c = e.tv_str(&v);
+        e.last_find.ch = c.chars().next();
+    }
+    if let Some(v) = get("forward") {
+        e.last_find.forward = e.nr(&v) != 0;
+    }
+    if let Some(v) = get("until") {
+        e.last_find.until = e.nr(&v) != 0;
+    }
+    int(0)
+}
+
+/// `getmarklist([{buf}])` (`get_global_marks`, `get_buf_local_marks`): the file marks, or the marks of a buffer, as
+/// `{mark, pos [, file]}`.
+fn f_getmarklist(e: &mut Editor, a: &[Value]) -> Value {
+    // `add_mark`: a mark on line 0 (not set) is left out.
+    let add = |list: &mut Vec<Value>, name: &str, mk: Option<crate::editor::buffers::Mark>, buf: usize, file: Option<String>| {
+        let Some(mk) = mk.filter(|m| m.line != super::super::changemarks::GONE) else { return };
+        let col = if mk.col >= 0x7fff_ffff { 0x7fff_ffff } else { mk.col as i64 + 1 };
+        let mut d = DictMap::new();
+        d.insert("mark".into(), Value::Str(name.into()));
+        d.insert("pos".into(), Value::list(vec![int(buf as i64), int(mk.line as i64 + 1), int(col), int(0)]));
+        if let Some(f) = file {
+            d.insert("file".into(), Value::Str(f.into()));
+        }
+        list.push(Value::dict(d));
+    };
+    let mut list = Vec::new();
+    let Some(v) = a.first() else {
+        for m in ('A'..='Z').chain('0'..='9') {
+            let Some(&id) = e.file_mark_owner.get(&m) else { continue };
+            let Some(b) = e.buffer(id) else { continue };
+            // `buflist_nr2name`: a buffer without a name gives an empty one.
+            let file = b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
+            add(&mut list, &format!("'{m}"), b.marks.get(&m).copied(), id, Some(file));
+        }
+        return Value::list(list);
+    };
+    let Some(id) = e.tv_get_buf_emsg(v) else { return Value::list(list) };
+    let pc = e.mark_get('\'');
+    let cur = e.buf.id;
+    let b = e.buffer(id).expect("tv_get_buf found it");
+    for m in 'a'..='z' {
+        add(&mut list, &format!("'{m}"), b.marks.get(&m).copied(), id, None);
+    }
+    // `''` is the context mark of the current window, in the current buffer.
+    add(&mut list, "''", pc, cur, None);
+    for m in ['"', '[', ']', '^', '.', '<', '>'] {
+        add(&mut list, &format!("'{m}"), b.marks.get(&m).copied(), id, None);
+    }
+    Value::list(list)
+}
+
+/// `line_count_info`: the bytes, words and chars of `line` up to byte `limit`, with the line break of `eol` bytes when the line
+/// ends first. A word ends at white space, as `wc` counts.
+fn line_count_info(line: &str, limit: i64, eol: i64) -> (i64, i64, i64) {
+    let b = line.as_bytes();
+    let (mut i, mut words, mut chars, mut is_word) = (0usize, 0, 0, false);
+    // A NUL of the buffer is a line break in Neovim's lines: white space.
+    let space = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r' | 0);
+    while (i as i64) < limit && i < b.len() {
+        if is_word {
+            if space(b[i]) {
+                words += 1;
+                is_word = false;
+            }
+        } else if !space(b[i]) {
+            is_word = true;
+        }
+        chars += 1;
+        i = graphemes::next(line, i);
+    }
+    if is_word {
+        words += 1;
+    }
+    let mut bytes = i as i64;
+    if bytes < limit && i >= b.len() {
+        bytes += eol;
+        chars += eol;
+    }
+    (bytes, words, chars)
+}
+
+/// `wordcount()` (`cursor_pos_info` with a dict): the bytes, chars and words of the buffer, and of the text up to the cursor or of
+/// the Visual area.
+fn f_wordcount(e: &mut Editor, _a: &[Value]) -> Value {
+    use crate::editor::{Mode, VKind};
+    const MAXCOL: i64 = 0x7fff_ffff;
+    let (mut byte_count, mut char_count, mut word_count) = (0i64, 0i64, 0i64);
+    let (mut byte_cur, mut char_cur, mut word_cur) = (0i64, 0i64, 0i64);
+    let visual = match e.mode {
+        Mode::Visual(k) => Some(k),
+        _ => None,
+    };
+    if !e.buf.ml_empty() {
+        let eol = eol_size(e);
+        let text = e.buf.doc.text().clone();
+        let bytepos = |(l, c): (usize, usize)| (l, graphemes::byte_of(&text.line(l), c) as i64);
+        let (mut min, mut max) = ((0, 0), (0, 0));
+        let mut block = None;
+        if let Some(k) = visual {
+            let (a, c) = (bytepos(e.anchor), bytepos((e.win.line, e.win.col)));
+            (min, max) = if a < c { (a, c) } else { (c, a) };
+            if e.sel_exclusive() && max.1 > 0 {
+                max.1 -= 1;
+            }
+            if k == VKind::Block {
+                block = Some(e.block_oparg(super::super::block::BOp::Yank));
+            }
+        }
+        let last = text.line_count();
+        let (cur_line, cur_byte) = bytepos((e.win.line, e.win.col));
+        for l in 0..last {
+            let line = text.line(l);
+            if let Some(k) = visual
+                && l >= min.0
+                && l <= max.0
+            {
+                let (s, len): (&str, i64) = match k {
+                    VKind::Block => {
+                        let op = block.as_ref().expect("made above");
+                        let bd = super::super::block::block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false);
+                        (&line[bd.textcol..bd.textcol + bd.textlen], bd.textlen as i64)
+                    }
+                    VKind::Line => (&line, MAXCOL),
+                    VKind::Char => {
+                        let start = if l == min.0 { min.1 } else { 0 };
+                        let end = if l == max.0 { max.1 - start + 1 } else { MAXCOL };
+                        (&line[(start as usize).min(line.len())..], end)
+                    }
+                };
+                let (b, w, c) = line_count_info(s, len, eol);
+                (byte_cur, word_cur, char_cur) = (byte_cur + b, word_cur + w, char_cur + c);
+                if l + 1 == last && no_last_eol(e) && (s.len() as i64) < len {
+                    byte_cur -= eol;
+                }
+            } else if visual.is_none() && l == cur_line {
+                let (b, w, c) = line_count_info(&line, cur_byte + 1, eol);
+                (word_cur, char_cur) = (word_count + w, char_count + c);
+                byte_cur = byte_count + b;
+            }
+            let (b, w, c) = line_count_info(&line, MAXCOL, eol);
+            (byte_count, word_count, char_count) = (byte_count + b, word_count + w, char_count + c);
+        }
+        if no_last_eol(e) {
+            byte_count -= eol;
+        }
+    }
+    let mut d = DictMap::new();
+    let what = if visual.is_some() { "visual" } else { "cursor" };
+    for (k, v) in [("words", word_count), ("chars", char_count), ("bytes", byte_count)] {
+        d.insert(k.into(), int(v));
+    }
+    for (k, v) in [("bytes", byte_cur), ("chars", char_cur), ("words", word_cur)] {
+        d.insert(format!("{what}_{k}").into(), int(v));
+    }
+    Value::dict(d)
 }
 
 fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {

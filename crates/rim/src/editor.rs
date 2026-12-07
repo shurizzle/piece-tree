@@ -647,8 +647,10 @@ pub struct Editor {
     /// Where the last search offset left the cursor and the match it came from, so `n` after
     /// `/pat/e` continues from the match rather than from the moved cursor.
     search_landing: Option<(Pos, usize)>,
-    /// Last `f`/`F`/`t`/`T` and its char, for `;` and `,`.
-    last_find: Option<(char, char)>,
+    /// Last `f`/`F`/`t`/`T`, for `;`, `,` and `getcharsearch()`.
+    last_find: motion::CharSearch,
+    /// What `searchcount()` counted last (`update_search_stat`).
+    search_stat: script::searchfuncs::SearchStat,
     /// Keys of the command in progress; its counts, keys without counts and key count.
     rec: Vec<KeyEvent>,
     rec_cmd: Option<(Option<usize>, String, usize)>,
@@ -968,7 +970,8 @@ impl Editor {
             search_op: None,
             search_back: false,
             search_landing: None,
-            last_find: None,
+            last_find: motion::CharSearch { ch: None, forward: true, until: true },
+            search_stat: Default::default(),
             rec: Vec::new(),
             rec_cmd: None,
             last_change: None,
@@ -3883,7 +3886,7 @@ impl Editor {
                             if undo_adj {
                                 let forward = match cmd.key {
                                     'f' | 't' => true,
-                                    ';' | ',' => self.last_find.is_some_and(|(k, _)| matches!((k, cmd.key), ('f' | 't', ';') | ('F' | 'T', ','))),
+                                    ';' | ',' => self.last_find.ch.is_some() && self.last_find.forward == (cmd.key == ';'),
                                     _ => false,
                                 };
                                 self.adjust_for_sel(forward);

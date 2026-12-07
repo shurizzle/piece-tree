@@ -53,6 +53,15 @@ impl Iterator for BwdChars<'_> {
     }
 }
 
+/// The last char search (`lastc`, `lastcdir`, `last_t_cmd` of `search.c`): Neovim starts forward and with `t`, and
+/// `setcharsearch()` can change the direction or the kind without a char.
+#[derive(Clone, Copy)]
+pub(super) struct CharSearch {
+    pub ch: Option<char>,
+    pub forward: bool,
+    pub until: bool,
+}
+
 /// Motions that set the `''` mark when they move the cursor (vim "jumps").
 pub(super) const JUMPS: &str = "Gg%nN*#HML`'(){}\u{E16F}";
 
@@ -598,21 +607,18 @@ impl Editor {
             }
             'f' | 'F' | 't' | 'T' => {
                 let ch = arg.expect("parse requires an argument");
-                self.last_find = Some((key, ch));
+                self.last_find = CharSearch { ch: Some(ch), forward: matches!(key, 'f' | 't'), until: matches!(key, 't' | 'T') };
                 self.find(key, ch, n, false)?
             }
             ';' | ',' => {
-                let (k, ch) = self.last_find?;
-                let k = if key == ';' {
-                    k
-                } else {
-                    match k {
-                        'f' => 'F',
-                        'F' => 'f',
-                        't' => 'T',
-                        _ => 't',
-                    }
+                let CharSearch { ch, forward, until } = self.last_find;
+                let k = match (forward == (key == ';'), until) {
+                    (true, false) => 'f',
+                    (false, false) => 'F',
+                    (true, true) => 't',
+                    (false, true) => 'T',
                 };
+                let ch = ch?;
                 self.find(k, ch, n, true)?
             }
             '|' => {

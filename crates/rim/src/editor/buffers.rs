@@ -755,7 +755,12 @@ impl Editor {
         if id == self.buf.id || self.buffer(id).is_none() {
             return;
         }
-        // `close_buffer` of the buffer left, still current.
+        // `close_buffer` of the buffer left, still current: `set_last_cursor` first, when the window leaves it (after a split
+        // `do_ecmd` has no `oldwin` and `close_buffer` no window).
+        if leave {
+            let here = self.mark_at(self.offset());
+            self.buf.marks.insert('"', here);
+        }
         if self.buf_nwindows() == 1 {
             self.buf_win_leave(prev, action);
             // `set_curbuf`: the buffer is entered unless the autocommands deleted it, entered it already or aborted.
