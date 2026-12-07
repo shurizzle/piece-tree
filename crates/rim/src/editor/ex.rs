@@ -1032,6 +1032,11 @@ impl Editor {
                     _ => Err(format!("E475: Invalid argument: {a}")),
                 }
             }
+            // `ex_intro`: no screen, no intro and no key to wait for.
+            _ if abbr(n, "int", "intro") => {
+                self.intro_colon = !self.headless;
+                Ok(())
+            }
             _ if abbr(n, "redr", "redraw") => {
                 self.redraw_cmd();
                 Ok(())

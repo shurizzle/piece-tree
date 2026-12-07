@@ -46,7 +46,7 @@ rim [file | -]...
 ```
 
 - Every file is loaded into a buffer (a file named twice once); the first is shown, `:bn`/`:b N` reach the others.
-- No argument: an empty buffer without a file (`[No Name]`). `-` reads standard input into a buffer without a file that counts as modified (`printf 'x\n' | rim -`); keys then come from `/dev/tty` and the clipboard answer is read from it too.
+- No argument: an empty buffer without a file (`[No Name]`). Over it the intro (`editor/intro.rs`, Neovim's `intro_message` with rim's own logo and lines) is drawn centered on the screen, `row = (Rows - 12 [- rows below the windows with `laststatus` 2]) / 2`, only with `row >= 2` and 50 columns or more, never on the last row; it stays while the buffer is empty, unnamed, the first one, in the first and only window and `shortmess` has no `I`, and once one of these fails it never comes back (`still_may_intro`). Highlights: logo `Special` then `String` from the first `╲`, version `String`, `─` rows `NonText`, `:` and `<Enter>` `SpecialKey`, the command `Identifier`. `:intro` clears the screen, shows it whatever the size and the next key only takes it away (`ex_intro`; does nothing headless). `-` reads standard input into a buffer without a file that counts as modified (`printf 'x\n' | rim -`); keys then come from `/dev/tty` and the clipboard answer is read from it too.
 
 - Missing file → empty buffer; created on first save.
 - Files are loaded with `Document::from_string`, which keeps the file's buffer without copying it.
@@ -441,7 +441,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `showmode` | `smd` | on | `-- INSERT --` and the other mode texts in the message row; `recording @r` shows without it, as in Neovim |
 | `showcmd` | `sc` | on | pending keys in the message row |
 | `messagesopt` | `mopt` | `hit-enter,history:500,progress:c` | see Messages |
-| `shortmess` | `shm` | `ltToOCF` | flags (`E539` for an unknown one, `+=`/`-=`/`^=` keep each flag once): `T` cuts the middle of a message (`...`) that does not fit the row and was shown by a Normal mode command (a command line scrolls instead), `t` cuts the start (`<`) of the `Ctrl+G` file message, `F` hides the file info of `:e` (`:r` always gives its own, `"name" NL, NB`), `a` is `rmlw`; the width is counted in grapheme clusters and the showcmd (and ruler) columns are left free, as `comp_col` does; the other flags are accepted and do nothing |
+| `shortmess` | `shm` | `ltToOCF` | flags (`E539` for an unknown one, `+=`/`-=`/`^=` keep each flag once): `T` cuts the middle of a message (`...`) that does not fit the row and was shown by a Normal mode command (a command line scrolls instead), `t` cuts the start (`<`) of the `Ctrl+G` file message, `F` hides the file info of `:e` (`:r` always gives its own, `"name" NL, NB`), `a` is `rmlw`, `I` hides the intro of a start without a file; the width is counted in grapheme clusters and the showcmd (and ruler) columns are left free, as `comp_col` does; the other flags are accepted and do nothing |
 | `more` | | on | pager for output taller than the screen |
 | `wildmenu` | `wmnu` | on | the menu while completing (Completion) |
 | `wildmode` | `wim` | `full` | what each press of `wildchar` does |

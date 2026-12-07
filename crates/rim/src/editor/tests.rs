@@ -12,7 +12,7 @@ pub(super) fn ed(s: &str) -> Editor {
 /// Feeds keys; `\x1b` is Esc, `\n` Enter, `\x7f` Backspace, `\t` Tab (Ctrl+I), another control
 /// char its Ctrl+letter (`\x04` Ctrl+D), `\x1e` Ctrl+^.
 /// Returns false if the editor asked to quit.
-fn feed(e: &mut Editor, keys: &str) -> bool {
+pub(super) fn feed(e: &mut Editor, keys: &str) -> bool {
     keys.chars().all(|c| {
         e.key(match c {
             '\x1b' => KeyCode::Escape.into(),
@@ -4964,7 +4964,7 @@ fn fuzzy_completion_orders_by_score_and_drags_clamp_at_the_minimum() {
 }
 
 /// Runs the command lines and returns the message the last one left.
-fn script(e: &mut Editor, cmds: &[&str]) -> String {
+pub(super) fn script(e: &mut Editor, cmds: &[&str]) -> String {
     for c in cmds {
         // A command that says nothing must not show the message of the one before.
         e.msgs.clear();

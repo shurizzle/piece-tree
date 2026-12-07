@@ -991,6 +991,10 @@ impl Editor {
 
     /// `frame` once the previews are made.
     pub(super) fn frame_now(&mut self, w: usize, h: usize) -> Frame {
+        // `update_screen`: once the intro may not be shown it never comes back.
+        if self.still_may_intro && !self.may_show_intro() {
+            self.still_may_intro = false;
+        }
         let base_seq = self.frame_seq;
         self.frame_seq += 1;
         let seq = self.frame_seq;
@@ -1241,6 +1245,19 @@ impl Editor {
         quiet &= popup.is_empty();
         for (y, x, spans) in popup {
             overlay(&mut rows[y], x, spans);
+        }
+        // The intro goes over the screen (`intro_message`); `:intro` clears it first (`screenclear`).
+        if self.intro_colon {
+            rows.iter_mut().for_each(Vec::clear);
+        }
+        if self.still_may_intro || self.intro_colon {
+            let intro = self.intro_rows(w, h, area.h, self.intro_colon);
+            quiet &= intro.is_empty() && !self.intro_colon;
+            for (y, x, spans) in intro {
+                if let Some(row) = rows.get_mut(y) {
+                    overlay(row, x, spans);
+                }
+            }
         }
         let (mut cursor, mut bar) = (cursor, bar);
         // A message of several rows (or one wider than the screen) covers the bottom of the screen

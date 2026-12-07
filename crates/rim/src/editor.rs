@@ -32,6 +32,7 @@ mod graphemes;
 mod highlight;
 mod hltable;
 mod inserttab;
+mod intro;
 mod layout;
 mod literal;
 mod getchar;
@@ -570,6 +571,10 @@ pub struct Editor {
     ex_normal: usize,
     /// No screen to ask on (the golden tests run as a headless Neovim does): a hit-enter prompt waits for nothing.
     pub(super) headless: bool,
+    /// `still_may_intro` of `update_screen`: the intro is drawn until the first frame it may not be; only a start without a file sets it.
+    still_may_intro: bool,
+    /// `:intro` was given: the next frame is the intro alone, and the next key only takes it away (`ex_intro`).
+    intro_colon: bool,
     /// `u_oldcount` and `u_newcount`: lines in the regions an undo or redo replaced, before and after.
     u_oldcount: i64,
     u_newcount: i64,
@@ -925,6 +930,8 @@ impl Editor {
             keep_msg: None,
             ex_normal: 0,
             headless: false,
+            still_may_intro: false,
+            intro_colon: false,
             u_oldcount: 0,
             u_newcount: 0,
             interrupted: false,
@@ -1073,7 +1080,11 @@ impl Editor {
     /// file that counts as modified, like vim.
     pub fn start(args: &mut impl Iterator<Item = PathBuf>, stdin: &mut impl FnMut() -> io::Result<String>) -> io::Result<Self> {
         Ok(match args.next() {
-            None => Self::with_path(Document::new(""), None),
+            None => {
+                let mut e = Self::with_path(Document::new(""), None);
+                e.still_may_intro = true;
+                e
+            }
             Some(p) if p.as_os_str() == "-" => {
                 let mut e = Self::from_text(&stdin()?);
                 e.stdin_bufs.push(e.buf.id);
@@ -1829,6 +1840,10 @@ impl Editor {
     }
 
     fn key_exec(&mut self, key: KeyEvent) -> bool {
+        // `ex_intro` ends with `plain_vgetc`: the key is read and dropped.
+        if mem::take(&mut self.intro_colon) {
+            return true;
+        }
         if self.msgs.hint {
             self.msgs.clear();
         }
