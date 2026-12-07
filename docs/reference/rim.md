@@ -275,6 +275,7 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | `:e` | reload the file from disk; refuses with unsaved changes |
 | `:e!` | reload, discarding changes; undo history starts over, the line ending is detected again |
 | `:<n>` `:/pat/` `:'m` … | go to the line of the (last) address; past the end: the last line |
+| `:[N]mat[ch] {group} /{pattern}/`, `:[N]mat[ch] none` | highlight the matches of a pattern in the window with a group (`N` is 1 to 3, priority 10; `none` or no argument clears it); `matchadd()` and its relatives add more, drawn by priority (above 0 over the search highlight) |
 | `:noh[lsearch]` | hide search highlights until the next search, `n` or `N` |
 | `:u[ndo]` / `:red[o]` | undo / redo one step; `:undo!` undoes and forgets the branch it leaves |
 | `:undo N` | go to change number N (0 is the loaded text), on any branch; `E830` when there is none; `:undo! N` goes back to an older change of this branch and forgets what came after |

@@ -330,6 +330,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("", "cunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "lunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "tunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c("mat", "match", RANGE | EXTRA),
     c("", "menu", RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "noremenu", RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "amenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
@@ -554,7 +555,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     match long {
         "quit" | "close" | "only" | "hide" => Windows,
         "argadd" | "argdelete" | "argedit" | "argument" => Arguments,
-        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" => Other,
+        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
         "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,
@@ -1498,6 +1499,14 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
         "for" => for_end(e, arg),
         "substitute" | "&" | "&&" | "~" => sub_end(long, arg),
         "sort" => sort_end(arg),
+        // `ex_match`: the pattern may hold a `|`; `find_nextcmd` after it.
+        "match" => {
+            let end = super::hlfuncs::match_arg_end(arg);
+            match find_nextcmd(&arg[end..]) {
+                Some(n) => (arg[..arg.len() - n.len() - 1].to_string(), Some(n.to_string())),
+                None => whole(arg),
+            }
+        }
         // `ex_syntax` hands its argument to a subcommand; the ones rim has end at a `|`.
         "syntax" => match find_nextcmd(arg) {
             Some(n) => (arg[..arg.len() - n.len() - 1].to_string(), Some(n.to_string())),
@@ -1543,6 +1552,6 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
 pub(super) fn skipped_when_inactive(long: &str) -> bool {
     !matches!(
         long,
-        "while" | "endwhile" | "for" | "endfor" | "if" | "elseif" | "else" | "endif" | "call" | "defer" | "echo" | "echoerr" | "echomsg" | "echon" | "execute" | "let" | "const" | "unlet" | "lockvar" | "unlockvar" | "function" | "delfunction" | "return" | "try" | "catch" | "finally" | "endtry" | "throw" | "substitute" | "&" | "&&" | "~" | "syntax" | "vertical"
+        "while" | "endwhile" | "for" | "endfor" | "if" | "elseif" | "else" | "endif" | "call" | "defer" | "echo" | "echoerr" | "echomsg" | "echon" | "execute" | "let" | "const" | "unlet" | "lockvar" | "unlockvar" | "function" | "delfunction" | "return" | "try" | "catch" | "finally" | "endtry" | "throw" | "substitute" | "&" | "&&" | "~" | "syntax" | "match" | "vertical"
     )
 }

@@ -182,6 +182,7 @@ mod tests {
         parse(v).unwrap().unwrap()[i].ss()
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn the_default_is_a_steady_block_and_bar() {
         let s = parse(DEFAULT).unwrap().unwrap();
@@ -192,6 +193,7 @@ mod tests {
         assert_eq!((s[R].shape, s[R].percentage, s[10].blinkon, s[10].blinkoff, s[10].blinkwait), (3, 20, 500, 500, 0));
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn what_is_given_overrides_and_the_rest_stays() {
         let s = parse("a:hor10,i:ver50-blinkon300-blinkoff100,n:block-blinkon1").unwrap().unwrap();
@@ -200,6 +202,7 @@ mod tests {
         assert_eq!(s[I].percentage, 50);
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn a_blink_needs_both_times() {
         assert_eq!(ss("n:blinkon5", N), 2);
@@ -209,6 +212,7 @@ mod tests {
         assert_eq!(ss("n:ver10-blinkwait5-blinkon5-blinkoff5", N), 5);
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn visual_with_selection_exclusive_is_visual_unless_ve_is_given() {
         assert_eq!(ss("v:hor10", VE), 4);
@@ -217,6 +221,7 @@ mod tests {
         assert_eq!(ss("ve:ver10-blinkon1-blinkoff1,v:hor10", VE), 5);
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn groups_are_kept_with_the_one_of_langmap() {
         let s = parse("n:block-Foo,i:ver10-Bar/Baz,v:Qux/").unwrap().unwrap();
@@ -228,6 +233,7 @@ mod tests {
         assert_eq!(parse("n:Foo-block,n:ver1").unwrap().unwrap()[N].group.as_deref(), Some("Foo"));
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn errors_are_neovims() {
         for (v, e) in [("block", "E545"), (",n:block", "E545"), ("x:block", "E546"), ("all:block", "E546"), ("n:ver", "E548"), ("n:blinkon-x", "E548"), ("n:ver0", "E549")] {

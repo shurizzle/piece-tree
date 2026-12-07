@@ -335,6 +335,7 @@ fn usercmd_typed_cases_match_neovim() {
     run_as("usercmd.typed", include_str!("cases/usercmd.typed.vim"), include_str!("cases/usercmd.typed.golden"), true);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
 #[test]
 fn cmd_cases_match_neovim() {
     run("cmd", include_str!("cases/cmd.vim"), include_str!("cases/cmd.golden"));
@@ -1212,7 +1213,6 @@ fn fold11_cases_match_neovim() {
     run("fold11", include_str!("cases/fold11.vim"), include_str!("cases/fold11.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic: the Vimscript layer has no unsafe of its own")]
 fn fcs_cases_match_neovim() {
@@ -1357,49 +1357,42 @@ fn visfold_cases_match_neovim() {
     run("visfold", include_str!("cases/visfold.vim"), include_str!("cases/visfold.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn mkview_cases_match_neovim() {
     run("mkview", include_str!("cases/mkview.vim"), include_str!("cases/mkview.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn arglocal_cases_match_neovim() {
     run("arglocal", include_str!("cases/arglocal.vim"), include_str!("cases/arglocal.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn sign_cases_match_neovim() {
     run("sign", include_str!("cases/sign.vim"), include_str!("cases/sign.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn signedit_cases_match_neovim() {
     run("signedit", include_str!("cases/signedit.vim"), include_str!("cases/signedit.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn argidx_cases_match_neovim() {
     run("argidx", include_str!("cases/argidx.vim"), include_str!("cases/argidx.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn textoff_cases_match_neovim() {
     run("textoff", include_str!("cases/textoff.vim"), include_str!("cases/textoff.golden"));
 }
 
-#[cfg_attr(miri, ignore = "oracle test of safe logic")]
 #[test]
 #[cfg_attr(miri, ignore = "oracle test of safe logic")]
 fn stlbuild_cases_match_neovim() {
@@ -1567,4 +1560,10 @@ fn strfuncs_cases_match_neovim() {
 #[test]
 fn sysfuncs_cases_match_neovim() {
     run("sysfuncs", include_str!("cases/sysfuncs.vim"), include_str!("cases/sysfuncs.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn hlfuncs_cases_match_neovim() {
+    run("hlfuncs", include_str!("cases/hlfuncs.vim"), include_str!("cases/hlfuncs.golden"));
 }

@@ -1,0 +1,1357 @@
+NVIM v0.12.7
+
+90 90 1 1
+"---
+
+90 90 1 1
+"---
+
+8 8 1 1
+"---
+
+7 7 1 1
+"---
+
+0 0 0 0
+"---
+
+0 0 0 0
+"---
+
+190 190 1 1
+"---
+
+400 400 1 1
+"---
+
+399 399 1 1
+"---
+
+Error in {file}:
+line    1:
+E5248: Invalid character in group name
+0
+E5248: Invalid character in group name 0
+E5248: Invalid character in group name 0
+E5248: Invalid character in group name 0
+"---
+
+Error in {file}:
+line    1:
+E5248: Invalid character in group name
+0
+E5248: Invalid character in group name 0
+E5248: Invalid character in group name 0
+E5248: Invalid character in group name 0
+"---
+
+0 0 0 0
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+E730: Using a List as a String 0
+E730: Using a List as a String 0
+E730: Using a List as a String 0
+"---
+
+153 153 1 1
+"---
+
+0 0 0 0
+"---
+
+211 211 1 1
+"---
+
+0 0 0 0
+"---
+
+Error in {file}:
+line    1:
+E1249: Highlight group name too long
+0
+E1249: Highlight group name too long 0
+E1249: Highlight group name too long 0
+E1249: Highlight group name too long 0
+"---
+
+400 1 1 1
+"---
+
+1 1
+"---
+
+['Normal', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Normal', '', '', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['Search', '0', '11', '', '0', '11', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Search', '0', '', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['Comment', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Comment', '', '', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['ErrorMsg', '9', '', '', '9', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'ErrorMsg', '9', '', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['Visual', '0', '15', '', '0', '15', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Visual', '0', '', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['MyA', '1', '12', '', '1', '12', '', '', '1', '1', '', '', '', '1', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'MyA', '1', '1', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['MyL', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'MyL', '', '', '']
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E116: Invalid arguments for function map
+"---
+
+Error in {file}:
+line    2:
+E115: Missing quote: ')
+E116: Invalid arguments for function synIDattr
+['name', 'fg', 'bg', 'sp', 'fg#', 'bg#', 'sp#', 'font', 'bold', 'italic', 'reverse', 'inverse', 'standout', 'underline', 'undercurl', 'underdouble', 'underdotted', 'underdashed', 'strikethrough', 'altfont', 'blink', 'conceal', 'dim', 'overline', 'nocombine', 'x', '', 'u', 'un', 'NAME', 'FG', 'Bold', 'ul']
+"---
+
+['', '', '1', '', ''] ['', '', '1', '', '']
+"---
+
+['', '', '', '1', ''] ['', '', '', '1', '']
+"---
+
+['', '', '', '', '1'] ['', '', '', '', '1']
+"---
+
+['', '1', '', '', ''] ['', '1', '', '', '']
+"---
+
+['1', '', '', '', ''] ['1', '', '', '', '']
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+ 
+"---
+
+fg fg fg fg 3 
+"---
+
+bg bg bg bg 3 
+"---
+
+    3 
+"---
+
+#abcdef #abcdef #abcdef #abcdef 3 
+"---
+
+LightBlue LightBlue LightBlue LightBlue 3 
+"---
+
+LightBlue LightBlue LightBlue LightBlue 3 
+"---
+
+Red Red Red Red 3 
+"---
+
+'' ''
+"---
+
+'' ''
+"---
+
+'' ''
+"---
+
+'' ''
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+''
+E745: Using a List as a Number ''
+"---
+
+Error in {file}:
+line    1:
+E805: Using a Float as a Number
+''
+E805: Using a Float as a Number ''
+"---
+
+'SpecialKey' ''
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+
+line    2:
+E730: Using a List as a String
+SpecialKey
+"---
+
+Error in {file}:
+line    1:
+E118: Too many arguments for function: synIDattr
+"---
+
+1 1
+"---
+
+0
+"---
+
+0
+"---
+
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+0
+"---
+
+8
+"---
+
+9
+"---
+
+153
+"---
+
+A3
+"---
+
+1 0
+"---
+
+0 0 0 0 0 0 0
+Error in {file}:
+line    2:
+E745: Using a List as a Number 0
+"---
+
+[] [] [] [] [] []
+Error in {file}:
+line    2:
+E745: Using a List as a Number []
+"---
+
+[0, '', 0] [0, '', 0] [0, '', 0] [0, '', 0]
+"---
+
+Error in {file}:
+line    1:
+E119: Not enough arguments for function: synID
+line    2:
+E119: Not enough arguments for function: synstack
+"---
+
+[]
+"---
+
+1000 1001 [[['group', 'Search'], ['id', 1000], ['pattern', 'abc'], ['priority', 10]], [['group', 'Search'], ['id', 1001], ['pattern', 'x'], ['priority', 10]]]
+"---
+
+1000 1001 1002 1003 [[['group', 'Todo'], ['id', 1003], ['pattern', 'z'], ['priority', -1]], [['group', 'Search'], ['id', 1000], ['pattern', 'abc'], ['priority', 5]], [['group', 'Error'], ['id', 1002], ['pattern', 'y'], ['priority', 5]], [['group', 'IncSearch'], ['id', 1001], ['pattern', 'x'], ['priority', 20]]]
+"---
+
+4
+Error in {file}:
+line    1:
+E801: ID already taken: 4 -1 1000 2000 2100
+"---
+
+Error in {file}:
+line    1:
+E799: Invalid ID: 0 (must be greater than or equal to 1)
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E799: Invalid ID: -2 (must be greater than or equal to 1)
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for ":match": 1
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for ":match": 2
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for ":match": 3
+-1 []
+"---
+
+4 [[['group', 'Search'], ['id', 4], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E799: Invalid ID: 0 (must be greater than or equal to 1)
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E799: Invalid ID: -2147483648 (must be greater than or equal to 1)
+-1 []
+"---
+
+-1 0
+"---
+
+1000 1
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+-1 0
+"---
+
+1000 1
+"---
+
+-1 [] 0
+"---
+
+1000 [[['group', 'New'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]] 1
+"---
+
+1000 [[['group', '@new.x'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]] 0
+"---
+
+Error in {file}:
+line    1:
+E5248: Invalid character in group name
+-1 [] 0
+"---
+
+Error in {file}:
+line    1:
+E5248: Invalid character in group name
+-1 [] 0
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+-1 [] 0
+"---
+
+1000 [[['group', '1'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]] 0
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 0]]]
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E805: Using a Float as a Number
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', -5]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', -2147483648]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [[['conceal', 'X'], ['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [[['conceal', 'é'], ['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E957: Invalid window number
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E715: Dictionary required
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E715: Dictionary required
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+1000 [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [] [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]] [[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]] []
+"---
+
+1000 []
+[]
+"---
+
+[]
+"---
+
+[]
+[[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1, 2, 1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1, 2, 3]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['pos2', [2]], ['pos3', [3, 4, 1]], ['pos4', [5, 6, 7]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [2]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [2]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [3]], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E5030: Empty list at position 0
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E5031: List or number required at position 0
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1, 2, 0]], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E5031: List or number required at position 0
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E5031: List or number required at position 0
+-1 []
+"---
+
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['pos10', [10]], ['pos2', [2]], ['pos3', [3]], ['pos4', [4]], ['pos5', [5]], ['pos6', [6]], ['pos7', [7]], ['pos8', [8]], ['pos9', [9]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1, 2, 0]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [-2147483648]], ['priority', 10]]]
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E5031: List or number required at position 0
+-1 []
+"---
+
+1000 [[['group', 'Search'], ['id', 1000], ['pos1', [1, 2, 3]], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E686: Argument of matchaddpos() must be a List
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E686: Argument of matchaddpos() must be a List
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E686: Argument of matchaddpos() must be a List
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for "match": 1
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for "match": 2
+-1 []
+"---
+
+3 [[['group', 'Search'], ['id', 3], ['pos1', [1]], ['priority', 10]]]
+"---
+
+4 [[['group', 'Search'], ['id', 4], ['pos1', [1]], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E799: Invalid ID: 0 (must be greater than or equal to 1)
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E799: Invalid ID: -2 (must be greater than or equal to 1)
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+-1 -1 []
+"---
+
+1000 [[['conceal', 'Z'], ['group', 'Search'], ['id', 1000], ['pos1', [1]], ['priority', 10]]]
+"---
+
+0 [[['group', 'Search'], ['id', 1001], ['pattern', 'b'], ['priority', 10]]]
+Error in {file}:
+line    2:
+E803: ID not found: 1000 -1
+line    3:
+E802: Invalid ID: 0 (must be greater than or equal to 1)
+-1
+line    4:
+E802: Invalid ID: -1 (must be greater than or equal to 1)
+-1
+line    5:
+E802: Invalid ID: 0 (must be greater than or equal to 1)
+-1
+E745: Using a List as a Number
+E802: Invalid ID: 0 (must be greater than or equal to 1) -1
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+-1
+0 []
+"---
+
+Error in {file}:
+line    2:
+E803: ID not found: 1000
+-1 0 []
+"---
+
+0 []
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+[[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+"---
+
+[[['group', 'Search'], ['id', 1000], ['pattern', 'a'], ['priority', 10]]]
+[]
+"---
+
+1001 5000 5100
+"---
+
+Error in {file}:
+line    3:
+E474: List item 0 is either not a dictionary or an empty one
+-1 0 []
+"---
+
+0 []
+"---
+
+Error in {file}:
+line    2:
+E714: List required
+-1 [[['group', 'Search'], ['id', 1000], ['pattern', 'old'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    2:
+E474: List item 0 is either not a dictionary or an empty one
+-1 [[['group', 'Search'], ['id', 1000], ['pattern', 'old'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    2:
+E474: List item 0 is missing one of the required keys
+-1 [[['group', 'Search'], ['id', 1000], ['pattern', 'old'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    2:
+E474: List item 0 is missing one of the required keys
+-1 [[['group', 'Search'], ['id', 1000], ['pattern', 'old'], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    2:
+E474: List item 0 is missing one of the required keys
+-1 [[['group', 'Search'], ['id', 1000], ['pattern', 'old'], ['priority', 10]]]
+"---
+
+0 [[['group', 'Search'], ['id', 5], ['pattern', 'a'], ['priority', 1]]]
+"---
+
+0 [[['group', 'Search'], ['id', 5], ['pos1', [1]], ['priority', 1]]]
+"---
+
+-1 []
+"---
+
+0 [[['group', 'Search'], ['id', 5], ['pos1', [3]], ['pos2', [1]], ['pos3', [4]], ['priority', 1]]]
+"---
+
+Error in {file}:
+line    2:
+E801: ID already taken: 5
+-1 [[['group', 'Search'], ['id', 5], ['pattern', 'a'], ['priority', 1]]]
+"---
+
+Error in {file}:
+line    2:
+E799: Invalid ID: 0 (must be greater than or equal to 1)
+-1 []
+"---
+
+-1 [[['group', 'Search'], ['id', 1001], ['pattern', 'a'], ['priority', 1]]]
+"---
+
+-1 []
+"---
+
+0 [[['group', 'Search'], ['id', 6], ['pattern', 'a'], ['priority', 0]]]
+"---
+
+0 [[['group', 'Search'], ['id', 2], ['pattern', 'a'], ['priority', 1]]]
+"---
+
+0 [[['group', 'Search'], ['id', 7], ['pattern', 'a'], ['priority', 1]]]
+"---
+
+0 [[['conceal', 'x'], ['group', 'Search'], ['id', 5], ['pattern', 'a'], ['priority', 1]]]
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+-1 []
+"---
+
+-1 []
+"---
+
+Error in {file}:
+line    1:
+E957: Invalid window number
+-1
+line    2:
+E957: Invalid window number
+E714: List required
+-1
+"---
+
+0 [[['group', 'Search'], ['id', 5], ['pattern', 'a'], ['priority', 1]]] []
+"---
+
+['', ''] ['', ''] ['', ''] [] [] []
+Error in {file}:
+line    1:
+E745: Using a List as a Number []
+"---
+
+['Search', 'abc'] [[['group', 'Search'], ['id', 1], ['pattern', 'abc'], ['priority', 10]]]
+"---
+
+['Error', 'x\|y'] ['Todo', 'z'] [[['group', 'Error'], ['id', 2], ['pattern', 'x\|y'], ['priority', 10]], [['group', 'Todo'], ['id', 3], ['pattern', 'z'], ['priority', 10]]]
+"---
+
+['', ''] []
+"---
+
+['', ''] []
+"---
+
+next
+['', '']
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: nonex
+['', '']
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: Search
+['', '']
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: /abc
+['', '']
+"---
+
+Error in {file}:
+line    1:
+E488: Trailing characters: /x: match Search /abc/x
+['', '']
+"---
+
+Error in {file}:
+line    1:
+E488: Trailing characters: / x: match Search /abc/ x
+['', '']
+"---
+
+after
+['Search', 'abc']
+"---
+
+['Search', 'a|b']
+"---
+
+['Search', 'a[/]b']
+"---
+
+['Search', 'a\/b']
+"---
+
+Error in {file}:
+line    1:
+E476: Invalid command
+"---
+
+"---
+
+1 ['NewGrp', 'a']
+"---
+
+['', ''] []
+"---
+
+[[['group', 'Error'], ['id', 1], ['pattern', 'b'], ['priority', 10]]]
+"---
+
+[]
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for ":match": 1
+"---
+
+Error in {file}:
+line    1:
+E798: ID is reserved for ":match": 3
+-1 3 [[['group', 'Search'], ['id', 3], ['pos1', [1]], ['priority', 10]]]
+"---
+
+Error in {file}:
+line    1:
+E801: ID already taken: 3
+-1
+"---
+
+0 ['', '']
+"---
+
+['', '']
+['Search', 'a']
+"---
+
+['Search', 'a'] ['Error', 'b']
+"---
+
+[[['byteidx', 1], ['idx', 0], ['text', 'b']], [['byteidx', 1], ['idx', 1], ['text', 'b']], [['byteidx', 0], ['idx', 2], ['text', 'b']]]
+"---
+
+[[['byteidx', 1], ['idx', 0], ['text', 'b']], [['byteidx', 0], ['idx', 2], ['text', 'b']], [['byteidx', 1], ['idx', 2], ['text', 'b']]]
+"---
+
+[[['byteidx', 0], ['idx', 0], ['text', 'aaa']]]
+"---
+
+[]
+"---
+
+[]
+"---
+
+[[['byteidx', 1], ['idx', 0], ['submatches', ['', '', '', '', '', '', '', '', '']], ['text', 'b']]]
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument submatches
+[]
+"---
+
+[[['byteidx', 1], ['idx', 0], ['text', 'b']]]
+"---
+
+[[['byteidx', 1], ['idx', 0], ['text', 'b']]]
+"---
+
+Error in {file}:
+line    1:
+E1211: List required for argument 1
+[]
+"---
+
+Error in {file}:
+line    1:
+E1174: String required for argument 2
+[]
+"---
+
+Error in {file}:
+line    1:
+E1206: Dictionary required for argument 3
+[]
+"---
+
+Error in {file}:
+line    1:
+E1174: String required for argument 2
+[]
+"---
+
+[[['byteidx', 0], ['idx', 0], ['text', '']]]
+"---
+
+[[['byteidx', 3], ['idx', 0], ['text', '本']]]
+"---
+
+[[['byteidx', 1], ['idx', 0], ['text', 'X']]] []
+"---
+
+[[['byteidx', 1], ['lnum', 1], ['text', 'b']], [['byteidx', 1], ['lnum', 2], ['text', 'b']], [['byteidx', 0], ['lnum', 4], ['text', 'b']]]
+[[['byteidx', 1], ['lnum', 2], ['text', 'b']]]
+[[['byteidx', 1], ['lnum', 1], ['text', 'b']], [['byteidx', 1], ['lnum', 2], ['text', 'b']], [['byteidx', 0], ['lnum', 4], ['text', 'b']]]
+Error in {file}:
+line    5:
+E475: Invalid value for argument lnum
+[]
+line    6:
+E475: Invalid value for argument end_lnum
+[]
+line    7:
+E475: Invalid value for argument end_lnum
+[]
+[[['byteidx', 1], ['lnum', 1], ['submatches', ['', '', '', '', '', '', '', '', '']], ['text', 'b']]]
+line    9:
+E475: Invalid value for argument submatches
+[]
+line   10:
+E158: Invalid buffer name: 99
+[]
+line   11:
+E94: No matching buffer for nosuch
+[]
+line   12:
+E1220: String or Number required for argument 1
+[]
+line   13:
+E1174: String required for argument 2
+[]
+line   14:
+E1220: String or Number required for argument 3
+[]
+line   15:
+E1220: String or Number required for argument 4
+[]
+line   16:
+E1206: Dictionary required for argument 5
+[]
+line   17:
+E475: Invalid value for argument lnum
+[]
+line   18:
+E475: Invalid value for argument lnum
+[]
+[[['byteidx', 0], ['lnum', 1], ['text', '']], [['byteidx', 0], ['lnum', 2], ['text', '']]]
+"---
+
+Error in {file}:
+line    2:
+E681: Buffer is not loaded
+[]
+"---
+
+['clay', 'Clay', 'claudette']
+[['clay', 'Clay', 'claudette'], [[0, 1, 2], [0, 1, 2], [0, 1, 2]], [2895, 2895, 2870]]
+"---
+
+['Calm', 'Clay']
+[['Calm', 'Clay'], [[0], [0]], [885, 885]]
+"---
+
+['clay', 'Clay']
+[['clay', 'Clay'], [[0, 1, 2, 3], [0, 1, 2, 3]], [2147483647, 2147483647]]
+"---
+
+['lacy', 'clay', 'Clay', 'claudette']
+[['lacy', 'clay', 'Clay', 'claudette'], [[0, 1], [1, 2], [1, 2], [1, 2]], [1890, 990, 990, 965]]
+"---
+
+[]
+[[], [], []]
+"---
+
+[]
+[[], [], []]
+"---
+
+['clay', 'Calm', 'Clay', 'claudette', 'lacy']
+[['clay', 'Calm', 'Clay', 'claudette', 'lacy'], [[0, 2], [0, 1], [0, 2], [0, 2], [2, 1]], [870, 870, 870, 820, -30]]
+"---
+
+['clay', 'Calm', 'Clay', 'claudette', 'lacy']
+[['clay', 'Calm', 'Clay', 'claudette', 'lacy'], [[0, 2], [0, 1], [0, 2], [0, 2], [2, 1]], [870, 870, 870, 820, -30]]
+"---
+
+['clay', 'Clay', 'lacy']
+[['clay', 'Clay', 'lacy'], [[2, 3], [2, 3], [1, 3]], [990, 990, -15]]
+"---
+
+[]
+[[], [], []]
+"---
+
+['aaa']
+[['aaa'], [[0, 1]], [1895]]
+"---
+
+['foo/bar', 'foo_bar', 'foo-bar', 'fooBar', 'foo.bar', 'xfb', 'foobar']
+[['foo/bar', 'foo_bar', 'foo-bar', 'fooBar', 'foo.bar', 'xfb', 'foobar'], [[0, 4], [0, 4], [0, 4], [0, 3], [0, 4], [1, 2], [0, 3]], [1760, 1660, 1660, 1570, 1460, 995, 870]]
+"---
+
+['one two', 'two one', 'onetwo']
+[['one two', 'two one', 'onetwo'], [[0, 1, 2, 4, 5, 6], [4, 5, 6, 0, 1, 2], [0, 1, 2, 3, 4, 5]], [5660, 5660, 4870]]
+"---
+
+['one two']
+[['one two'], [[0, 1, 2, 3, 4, 5, 6]], [2147483647]]
+"---
+
+['abc']
+[['abc'], [[0, 1]], [1895]]
+"---
+
+['abc', 'abd']
+[['abc', 'abd'], [[1], [1]], [-10, -10]]
+"---
+
+['abc', 'abd']
+[['abc', 'abd'], [[1], [1]], [-10, -10]]
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument limit
+0
+line    2:
+E475: Invalid value for argument limit
+0
+"---
+
+['本', '日本語']
+[['本', '日本語'], [[0], [1]], [2147483647, -10]]
+"---
+
+['àbc', 'ÀBC']
+[['àbc', 'ÀBC'], [[0], [0]], [890, 890]]
+"---
+
+['ab']
+[['ab'], [[0]], [895]]
+"---
+
+Error in {file}:
+line    1:
+E686: Argument of matchfuzzy() must be a List
+0
+line    2:
+E686: Argument of matchfuzzypos() must be a List
+0
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid argument: 1
+0
+line    2:
+E475: Invalid argument: 1
+0
+"---
+
+Error in {file}:
+line    1:
+E1206: Dictionary required for argument 3
+0
+line    2:
+E1206: Dictionary required for argument 3
+0
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument key: 
+0
+line    2:
+E475: Invalid value for argument key: 
+0
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument key: 1
+0
+line    2:
+E475: Invalid value for argument key: 1
+0
+"---
+
+Error in {file}:
+line    1:
+E6000: Argument is not a function or function name
+E475: Invalid value for argument text_cb
+0
+line    2:
+E6000: Argument is not a function or function name
+E475: Invalid value for argument text_cb
+0
+"---
+
+Error in {file}:
+line    1:
+E921: Invalid callback argument
+E475: Invalid value for argument text_cb
+0
+line    2:
+E921: Invalid callback argument
+E475: Invalid value for argument text_cb
+0
+"---
+
+[{'n': 'abc'}]
+[[{'n': 'abc'}], [[0]], [890]]
+"---
+
+[{'n': 'abc'}]
+[[{'n': 'abc'}], [[0]], [890]]
+"---
+
+[]
+[[], [], []]
+"---
+
+[]
+[[], [], []]
+"---
+
+[]
+[[], [], []]
+"---
+
+['srm', 'src/main.rs', 'src/editor/mod.rs']
+[['srm', 'src/main.rs', 'src/editor/mod.rs'], [[0, 1, 2], [0, 1, 4], [0, 1, 11]], [2147483647, 2750, 2685]]
+"---
+
+['ab', 'aab', 'aaaaaaaaaab']
+[['ab', 'aab', 'aaaaaaaaaab'], [[0, 1], [1, 2], [9, 10]], [2147483647, 995, 955]]
+"---
+
+['ab', 'ab']
+[['ab', 'ab'], [[0, 1], [0, 1]], [2147483647, 2147483647]]
+"---
+
+['abx', 'xab', 'axb']
+[['abx', 'xab', 'axb'], [[0, 1], [1, 2], [0, 2]], [1895, 995, 890]]
+"---
+
+['Hello World', 'hello_world', 'helloworld']
+[['Hello World', 'hello_world', 'helloworld'], [[0, 6], [0, 6], [0, 5]], [1630, 1630, 840]]

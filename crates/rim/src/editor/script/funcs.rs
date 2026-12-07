@@ -144,6 +144,26 @@ const FUNCS: &[Func] = &[
     func("argidx", 0, 0, |e, _| int(e.win.arg_idx as i64)),
     func("argv", 0, 2, f_argv),
     func("filereadable", 1, 1, f_filereadable),
+    func("hlID", 1, 1, super::hlfuncs::f_hlid),
+    func("highlightID", 1, 1, super::hlfuncs::f_hlid),
+    func("hlexists", 1, 1, super::hlfuncs::f_hlexists),
+    func("highlight_exists", 1, 1, super::hlfuncs::f_hlexists),
+    func("synIDattr", 2, 3, super::hlfuncs::f_synidattr),
+    func("synIDtrans", 1, 1, super::hlfuncs::f_synidtrans),
+    func("synID", 3, 3, super::hlfuncs::f_synid),
+    func("synstack", 2, 2, super::hlfuncs::f_synstack),
+    func("synconcealed", 2, 2, super::hlfuncs::f_synconcealed),
+    func("matchadd", 2, 5, super::hlfuncs::f_matchadd),
+    func("matchaddpos", 2, 5, super::hlfuncs::f_matchaddpos),
+    func("matchdelete", 1, 2, super::hlfuncs::f_matchdelete),
+    func("clearmatches", 0, 1, super::hlfuncs::f_clearmatches),
+    func("getmatches", 0, 1, super::hlfuncs::f_getmatches),
+    func("setmatches", 1, 2, super::hlfuncs::f_setmatches),
+    func("matcharg", 1, 1, super::hlfuncs::f_matcharg),
+    func("matchfuzzy", 2, 3, super::fuzzy::f_matchfuzzy),
+    func("matchfuzzypos", 2, 3, super::fuzzy::f_matchfuzzypos),
+    func("matchstrlist", 2, 3, super::hlfuncs::f_matchstrlist),
+    func("matchbufline", 4, 5, super::hlfuncs::f_matchbufline),
     func("histadd", 2, 2, super::sysfuncs::f_histadd),
     func("histdel", 1, 2, super::sysfuncs::f_histdel),
     func("histget", 1, 2, super::sysfuncs::f_histget),
@@ -3765,7 +3785,7 @@ fn get_col(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
 /// `find_win_by_nr_or_id`: a Number from `FIRST_WIN_ID` is a window id, any other is a window number of the current tab
 /// (0 is the current window, then the windows in layout order, a negative one or one past the last is none). The
 /// number is read twice, as the C code does, so a List or a Dictionary gives its error twice.
-fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Option<usize> {
+pub(super) fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Option<usize> {
     // `(int)tv_get_number_chk(vp, NULL)`: 32 bits, -1 after an error.
     let nr = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
     if nr >= crate::editor::FIRST_WIN_ID as i64 {

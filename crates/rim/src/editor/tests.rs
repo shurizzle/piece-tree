@@ -5135,6 +5135,7 @@ fn messages_of_a_command_line_stack_and_wait_for_a_key() {
     assert_eq!(e.msg(), "");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn echo_execute_and_call() {
     let mut e = ed("one\ntwo");
@@ -6632,6 +6633,7 @@ fn cpo_n_wrapped_rows_start_under_the_number() {
     assert_eq!(screen(&f)[..3], ["1 abcdefg", "  hijklmn", "  opqrstu"]);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn wrap_rows_and_borders() {
     use super::graphemes::Wrap;
@@ -6859,6 +6861,7 @@ fn rows_past_the_last_line_show_eob_at_column_zero() {
     assert_eq!(row(&mut e, 3), vec![Span { style: Style::EndOfBuffer, text: "x".into() }]);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn written_message_is_neovims() {
     use super::ex::written_msg;
@@ -6868,6 +6871,7 @@ fn written_message_is_neovims() {
     assert_eq!(written_msg("f", false, Cr, true, 0, 0), "\"f\" [noeol][mac] 0L, 0B written");
 }
 
+#[cfg_attr(miri, ignore = "writes files; safe editor logic")]
 #[test]
 fn silent_write_says_nothing_when_it_ends() {
     let dir = temp_dir("silentw");
@@ -7500,6 +7504,7 @@ fn draw_scrolls_one_window_alone() {
     assert!(!out.contains("\x1b[?69h") && !out.contains(&text[..4]), "{out:?}");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn mode_reply_is_read_once_the_attributes_answer() {
     let reply = crate::editor::parse_mode_reply;
@@ -9344,4 +9349,26 @@ fn nested_command_lines_fire_their_events() {
         "[['E', ':', 1], 'WE', ['E', ':', 2], ['L', ':', {'abort': v:false, 'cmdlevel': 2, 'cmdtype': ':'}, 13], 'WL', \
          ['L', ':', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3]] 1"
     );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn window_matches_are_drawn_by_priority_around_the_search() {
+    let mut e = run("foo bar foo\nbaz", ":set hlsearch\r/foo\r");
+    e.command("hi MyHi ctermfg=1 | hi MyLo ctermfg=2");
+    e.command("call matchadd('MyHi', 'o b', 20) | call matchadd('MyLo', 'foo', 0) | call matchaddpos('MyHi', [[2, 2, 1]])");
+    let env = e.buf.opts.env();
+    let (hi, lo) = (Style::Syntax(e.hl_groups.style("MyHi", env).unwrap()), Style::Syntax(e.hl_groups.style("MyLo", env).unwrap()));
+    let f = e.frame(30, 4);
+    let spans = |row: usize| f.rows[row].iter().filter(|s| s.style != Style::Plain && !s.text.trim().is_empty()).map(|s| (s.text.clone(), s.style)).collect::<Vec<_>>();
+    // The search is over the match of priority 0, under the one of priority 20.
+    let first = spans(0);
+    assert!(first.contains(&("fo".to_string(), Style::CurSearch)) || first.contains(&("fo".to_string(), Style::Match)), "{first:?}");
+    assert!(first.contains(&("o b".to_string(), hi)), "{first:?}");
+    assert!(!first.iter().any(|(_, s)| *s == lo), "{first:?}");
+    assert!(spans(1).contains(&("a".to_string(), hi)), "{:?}", spans(1));
+    // `:match` and `clearmatches()` take them away.
+    e.command("call clearmatches() | match MyLo /baz/");
+    let f = e.frame(30, 4);
+    assert!(f.rows[1].iter().any(|s| s.text == "baz" && s.style == lo));
 }

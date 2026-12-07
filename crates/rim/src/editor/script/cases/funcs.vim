@@ -1382,3 +1382,9 @@ echo type(getpid()) type(hostname()) type(stdpath('data')) type(tempname()) hasl
 echo executable('sh') getftype('/') getfperm('/nope') getftime('/nope') filewritable('/nope') file_readable('/nope') resolve('a/../b')
 "---
 echo rename('/nope/a', '/nope/b') readdir('/nope') setfperm('/nope', 'rwxrwxrwx') string(chdir([]))
+"---
+echo hlID('Search') > 0 hlexists('NoSuchGroup') synIDattr(hlID('Normal'), 'name') synIDtrans(0) synID(1, 1, 0) synstack(1, 1) synconcealed(1, 1)
+"---
+echo matchadd('Search', 'a') matchaddpos('Error', [1]) len(getmatches()) matchdelete(1000) clearmatches() getmatches() matcharg(1) setmatches([])
+"---
+echo matchstrlist(['ab'], 'b')[0].byteidx matchbufline('', 'x', 1, 1) matchfuzzy(['abc', 'xyz'], 'ac') matchfuzzypos(['abc'], 'ac')

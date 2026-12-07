@@ -408,6 +408,7 @@ mod tests {
         String::from_utf8(out).unwrap()
     }
 
+    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
     #[test]
     fn builtin_entry_expands_its_parameters() {
         let caps = Caps::builtin();
@@ -419,6 +420,7 @@ mod tests {
         assert_eq!(fmt(&caps, Cap::SetLrMargin, &[0, 5]), "");
     }
 
+    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
     #[test]
     fn term_family_is_the_name_or_a_dash_suffix() {
         let env = Env { term: "xterm-256color".into(), ..Env::default() };
@@ -426,6 +428,7 @@ mod tests {
         assert!(Env { term: "xterm".into(), ..Env::default() }.is("xterm"));
     }
 
+    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
     #[test]
     fn xterm_gets_margins_italics_and_a_cursor_style() {
         let env = Env { term: "xterm-256color".into(), ..Env::default() };
@@ -440,6 +443,7 @@ mod tests {
         assert_eq!(fmt(&caps, Cap::CursorNormal, &[]), "\x1b[?25h");
     }
 
+    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
     #[test]
     fn tmux_has_no_bce_and_the_true_xterm_colons() {
         let mut caps = Caps::builtin();
@@ -452,6 +456,7 @@ mod tests {
         assert_eq!(fmt(&caps, Cap::SetRgbBackground, &[1, 2, 3]), "\x1b[48:2:1:2:3m");
     }
 
+    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
     #[test]
     fn colorterm_makes_truecolor() {
         let caps = Caps::load(&Env { term: "no-such-terminal".into(), colorterm: Some("truecolor".into()), ..Env::default() });

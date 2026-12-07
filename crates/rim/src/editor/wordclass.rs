@@ -147,6 +147,7 @@ mod tests {
         assert!(bad.is_empty(), "{} mismatches: {spans:?}", bad.len());
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn latin1_and_the_numbers_of_the_scripts() {
         assert_eq!([class(' '), class('\t'), class('\u{a0}'), class('\u{b5}'), class('\u{aa}'), class('\u{d7}'), class('.')], [0, 0, 0, 2, 1, 2, 1]);

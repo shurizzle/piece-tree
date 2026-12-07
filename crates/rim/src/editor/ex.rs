@@ -1000,6 +1000,10 @@ impl Editor {
             _ if abbr(n, "colo", "colorscheme") => self.colorscheme_cmd(a),
             // `:diffupdate`: there is no diff mode to update.
             _ if abbr(n, "dif", "diffupdate") => Ok(()),
+            _ if abbr(n, "mat", "match") => {
+                let id = self.window_arg(r).unwrap_or(1);
+                self.ex_match(id, a)
+            }
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.hl = false;
                 self.noh_done = true;

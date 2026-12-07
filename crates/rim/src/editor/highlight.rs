@@ -586,6 +586,91 @@ impl Highlights {
         id
     }
 
+    /// `syn_get_final_id` for `synIDtrans()`.
+    pub fn final_id_pub(&self, id: usize) -> usize {
+        self.final_id(id)
+    }
+
+    /// `synIDattr()`'s switch on `what` (`highlight_has_attr`, `highlight_color`, `get_highlight_name_ext`); `modec` is `c`, `g`
+    /// or 0 (the `cterm` attributes, no color); `rgb` is `ui_rgb_attached()`.
+    pub fn syn_id_attr(&self, id: i64, what: &str, modec: u8, rgb: bool) -> Option<String> {
+        let g = usize::try_from(id).ok().filter(|&i| i >= 1).and_then(|i| self.groups.get(i - 1))?;
+        let w: Vec<u8> = what.bytes().map(|c| c.to_ascii_lowercase()).chain(std::iter::repeat(0)).take(what.len().max(8) + 1).collect();
+        let has = |flag: u32| {
+            let attr = match modec {
+                b'g' => g.gui,
+                b'c' => g.cterm,
+                // `modec` 0: `sg_cterm`, as the C code reads it for anything but `g`.
+                _ => g.cterm,
+            };
+            let on = if flag & HL_UNDERLINE_MASK != 0 { attr & HL_UNDERLINE_MASK == flag } else { attr & flag != 0 };
+            on.then(|| "1".to_string())
+        };
+        let color = || {
+            let (fg, font, sp) = (w[0] == b'f' && w[1] == b'g', w.starts_with(b"font"), w[0] == b's' && w[1] == b'p');
+            if !fg && !font && !sp && !(w[0] == b'b' && w[1] == b'g') {
+                return None;
+            }
+            if modec == b'g' {
+                let (idx, val) = if fg {
+                    (g.fg_idx, g.rgb_fg)
+                } else if sp {
+                    (g.sp_idx, g.rgb_sp)
+                } else {
+                    (g.bg_idx, g.rgb_bg)
+                };
+                if w[2] == b'#' && rgb {
+                    return (0..=0xff_ffff).contains(&val).then(|| format!("#{val:06x}"));
+                }
+                // `coloridx_to_name`.
+                return match idx {
+                    i if i >= 0 => Some(COLORS[i as usize].0.to_string()),
+                    IDX_FG => Some("fg".into()),
+                    IDX_BG => Some("bg".into()),
+                    IDX_HEX => Some(format!("#{val:06x}")),
+                    _ => None,
+                };
+            }
+            if font || sp || modec != b'c' {
+                return None;
+            }
+            let n = if fg { g.cterm_fg } else { g.cterm_bg } - 1;
+            (n >= 0).then(|| n.to_string())
+        };
+        match w[0] {
+            b'b' if w[1] == b'g' => color(),
+            b'b' if w[1] == b'l' => has(0x8000),
+            b'b' => has(HL_BOLD),
+            b'c' => has(0x10000),
+            b'd' => has(0x200),
+            b'o' => has(0x20000),
+            b'f' => color(),
+            b'i' if w[1] == b'n' => has(HL_INVERSE),
+            b'i' => has(HL_ITALIC),
+            b'n' if w[1] == b'o' => has(0x400),
+            b'n' => Some(g.name.clone()),
+            b'r' => has(HL_INVERSE),
+            b's' if w[1] == b'p' => color(),
+            b's' if w[1] == b't' && w[2] == b'r' => has(HL_STRIKETHROUGH),
+            b's' => has(HL_STANDOUT),
+            b'u' if what.len() >= 9 => match (w[5], w[6], w[7]) {
+                (b'l', ..) => has(HL_UNDERLINE),
+                (c, ..) if c != b'd' => has(HL_UNDERCURL),
+                (_, c, _) if c != b'o' => has(0x28),
+                (_, _, b'u') => has(0x18),
+                _ => has(0x20),
+            },
+            b'u' => color(),
+            _ => None,
+        }
+    }
+
+    /// What group number `id` draws.
+    pub fn style_of_id(&self, id: usize, env: Env) -> Style {
+        let id = self.final_id(id);
+        if id == 0 { Style::default() } else { self.groups[id - 1].style(env.gui) }
+    }
+
     /// What group `name` draws, `None` when there is no such group.
     pub fn style(&self, name: &str, env: Env) -> Option<Style> {
         let id = self.name2id(name);

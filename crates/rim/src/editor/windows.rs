@@ -92,6 +92,9 @@ pub(super) struct Window {
     pub(super) coladd: (i64, usize, usize),
     /// `w_folds`, `w_fold_manual`, `w_foldinvalid`.
     pub(super) fold: super::fold::FoldState,
+    /// `w_match_head`: the matches, by priority; `w_next_match_id`.
+    pub matches: Vec<super::script::hlfuncs::MatchItem>,
+    pub next_match_id: i64,
 }
 
 const FRACTION_MULT: usize = 16384;
@@ -147,6 +150,8 @@ impl Window {
             last_scroll: [0; 6],
             coladd: (0, 0, 0),
             fold: Default::default(),
+            matches: Vec::new(),
+            next_match_id: super::script::hlfuncs::FIRST_MATCH_ID,
         }
     }
 

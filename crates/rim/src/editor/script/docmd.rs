@@ -266,7 +266,7 @@ pub(in crate::editor) struct State {
     /// The running `do_cmdline` reads a sourced file (`getline_equal(.., getsourceline)`).
     pub sourcing: bool,
     /// `DOCMD_VERBOSE`: errors of `do_one_cmd` are followed by the command line.
-    verbose: bool,
+    pub(in crate::editor) verbose: bool,
     /// `msg_silent` (`:silent`: messages are not shown) and `emsg_silent` (`:silent!`: errors are
     /// not shown and do not end the line).
     pub msg_silent: u32,

@@ -19,6 +19,7 @@ fn row_text(tui: &Tui, row: i32) -> String {
     (0..10).map(|c| char::from_u32(tui.cell(row, c).data).unwrap_or('?')).collect()
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn clear_of_the_whole_screen_is_one_code() {
     let mut tui = Tui::new(Caps::builtin_for(&Env { term: "xterm-256color".into(), ..Env::default() }));
@@ -28,6 +29,7 @@ fn clear_of_the_whole_screen_is_one_code() {
     assert_eq!(tui.take(), "\x1b(B\x1b[m\x1b[H\x1b[2J");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_line_of_cells_is_moved_to_and_printed() {
     let mut tui = xterm();
@@ -45,6 +47,7 @@ fn a_line_of_cells_is_moved_to_and_printed() {
     assert_eq!(tui.take(), "\r\x1b[2;1Hy");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn the_cursor_takes_the_cheapest_way() {
     let mut tui = xterm();
@@ -68,6 +71,7 @@ fn the_cursor_takes_the_cheapest_way() {
     assert_eq!(tui.take(), "\x1b[1;8H");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn attributes_are_set_and_reset_by_what_differs() {
     let mut tui = xterm();
@@ -86,6 +90,7 @@ fn attributes_are_set_and_reset_by_what_differs() {
     assert_eq!(tui.take(), "\x1b(B\x1b[m\x1b[4md");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn default_colors_are_used_where_an_attribute_has_none() {
     let mut tui = xterm();
@@ -97,6 +102,7 @@ fn default_colors_are_used_where_an_attribute_has_none() {
     assert_eq!(tui.take(), "\x1b[C\x1b[37m\x1b[48;5;17ma");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn clears_use_the_cheapest_code() {
     let mut tui = xterm();
@@ -113,6 +119,7 @@ fn clears_use_the_cheapest_code() {
     assert!(out.ends_with("\x1b[J"), "{out:?}");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_terminal_without_bce_does_not_clear_with_a_background() {
     let env = Env { term: "tmux-256color".into(), ..Env::default() };
@@ -124,6 +131,7 @@ fn a_terminal_without_bce_does_not_clear_with_a_background() {
     assert!(out.contains("\x1b[44m") && out.ends_with("          ") && !out.contains("\x1b[K"), "{out:?}");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_scroll_of_the_screen_deletes_or_inserts_lines() {
     let mut tui = xterm();
@@ -139,6 +147,7 @@ fn a_scroll_of_the_screen_deletes_or_inserts_lines() {
     assert_eq!(&row_text(&tui, 2)[..4], "bbbb");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_scroll_of_some_rows_sets_the_region_and_puts_it_back() {
     let mut tui = xterm();
@@ -147,6 +156,7 @@ fn a_scroll_of_some_rows_sets_the_region_and_puts_it_back() {
     assert_eq!(tui.take(), "\x1b[2;4r\x1b[2;1H\x1b[2M\x1b[r");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_scroll_of_some_columns_needs_the_margins_and_puts_them_back_first() {
     let mut tui = xterm();
@@ -156,6 +166,7 @@ fn a_scroll_of_some_columns_needs_the_margins_and_puts_them_back_first() {
     assert_eq!(tui.take(), "\x1b[2;4r\x1b[?69h\x1b[3;7s\x1b[2;3H\x1b[M\x1b[r\x1b[1;10s\x1b[?69l");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_scroll_the_terminal_cannot_do_is_drawn_again_from_the_grid() {
     let mut tui = xterm();
@@ -172,6 +183,7 @@ fn a_scroll_the_terminal_cannot_do_is_drawn_again_from_the_grid() {
     assert!(out.contains("fghij") && out.starts_with("\x1b[?25l") && out.ends_with("\x1b[?25h"), "{out:?}");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn invalid_regions_that_touch_are_one() {
     let mut tui = xterm();
@@ -183,6 +195,7 @@ fn invalid_regions_that_touch_are_one() {
     assert!(tui.invalid.iter().all(|r| r.bot <= 3 && r.right <= 6));
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn a_flush_is_one_synchronized_update_or_has_the_cursor_hidden() {
     let mut tui = xterm();
@@ -206,6 +219,7 @@ fn style(ss: u8, color: crate::editor::cursor::Color) -> Option<crate::editor::c
     Some(crate::editor::cursor::Style { ss, color })
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn the_shape_of_the_cursor_is_written_when_it_changes() {
     use crate::editor::cursor::Color::Default;
@@ -220,6 +234,7 @@ fn the_shape_of_the_cursor_is_written_when_it_changes() {
     assert_eq!(tui.take(), "\x1b[0 q");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn the_color_of_the_cursor_is_set_reset_and_hides_it_as_tui_set_mode_does() {
     use crate::editor::cursor::Color::{Default, Group, Keep};
@@ -253,6 +268,7 @@ fn the_color_of_the_cursor_is_set_reset_and_hides_it_as_tui_set_mode_does() {
     assert_eq!(String::from_utf8(out).unwrap(), "\x1b]112\x07\x1b[2 q\x1b[?25h");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn wide_chars_print_once_and_move_the_cursor_two_cells() {
     let mut tui = xterm();
@@ -263,6 +279,7 @@ fn wide_chars_print_once_and_move_the_cursor_two_cells() {
     assert_eq!(tui.clusters(), 1);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn the_screen_is_entered_and_left_by_the_entry() {
     let (enter, leave) = Caps::builtin().enter_leave();
@@ -271,6 +288,7 @@ fn the_screen_is_entered_and_left_by_the_entry() {
     assert_eq!(String::from_utf8(leave).unwrap(), "\x1b[?1004l\x1b[?2004l\x1b[?12l\x1b[?25h\x1b[?1l\x1b>\x1b[?1049l");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
 #[test]
 fn the_bell_is_a_bell_or_a_flash() {
     let mut tui = xterm();

@@ -8,7 +8,7 @@ use super::{
 use crate::editor::Editor;
 
 /// `tv_get_lnum_buf`: `$` is the last line of `buf`, anything else a Number.
-fn tv_get_lnum_buf(e: &mut Editor, v: &Value, buf: Option<usize>) -> i64 {
+pub(super) fn tv_get_lnum_buf(e: &mut Editor, v: &Value, buf: Option<usize>) -> i64 {
     if let (Value::Str(s), Some(b)) = (v, buf)
         && &**s == "$"
     {

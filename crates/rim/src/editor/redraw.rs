@@ -326,6 +326,7 @@ mod tests {
         (a..a + n).map(|l| (l, 0)).collect()
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn rows_that_moved_up_or_down_are_a_scroll() {
         let d = drawn(&lines(10, 20));
@@ -341,6 +342,7 @@ mod tests {
         assert_eq!(d.scroll_to(&keys(&lines(13, 20)), (80, 20, 5, true, 0), 1, &t, &log), None);
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn rows_of_a_wrapped_line_and_a_fold_have_their_own_keys() {
         let rows = vec![(1, 0), (1, 1), (2, 0), (3, FOLD), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0)];
@@ -352,6 +354,7 @@ mod tests {
         assert_eq!(d.scroll_to(&new, g, 1, &t, &log), Some((4, 9, 2, false)));
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn a_deleted_line_moves_the_rows_below_it_up() {
         let mut d = drawn(&lines(10, 20));
@@ -387,6 +390,7 @@ mod tests {
         }
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn the_lines_of_edits_made_in_order_are_combined() {
         let before = Text::from("a\nb\nc\nd\ne\nf");
@@ -410,6 +414,7 @@ mod tests {
         assert!(matches!(change_of(&[Edit { start: 0, old_len: 0, new_len: 0 }; MAX_EDITS + 1], &before, &before), Change::Unknown));
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn rows_are_the_same_where_the_terminal_has_them_after_the_scroll() {
         use Same::{All, No, Text};
@@ -432,6 +437,7 @@ mod tests {
         assert_eq!(same_rows(None, r, 3, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn a_gutter_that_moved_with_the_cursor_is_found_and_its_rows_are_the_same_after_it() {
         use Same::{All, Text};
@@ -458,6 +464,7 @@ mod tests {
         assert_eq!(gutter_shift(None, r, 3, 4, &down, 3), 0);
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn rows_hash_alike_only_when_their_spans_are_alike() {
         let sp = |style: Style, t: &str| Span { style, text: t.into() };
@@ -495,6 +502,7 @@ mod tests {
         }
     }
 
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn the_log_forgets_its_oldest_entries() {
         let mut log = ChangeLog::default();

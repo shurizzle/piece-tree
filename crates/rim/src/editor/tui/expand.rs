@@ -347,6 +347,7 @@ mod tests {
         "\x1b[%p1%{255}%&%x;%p1%{5}%*%{3}%m%d;%p2%p1%+%d;%'a'%p1%{16}%m%+%c",
     ];
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn programs_give_what_the_terminfo_crate_does() {
         let mut seen = 0;
@@ -362,6 +363,7 @@ mod tests {
         assert!(seen > 500);
     }
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn what_a_machine_has_is_the_same_either_way() {
         // The strings of the entries of the machine's terminfo database, where there is one: each that compiles gives what the crate does.
@@ -388,6 +390,7 @@ mod tests {
         let _ = compared;
     }
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn what_is_not_done_is_left_to_the_crate() {
         for s in ["\x1b]12;%p1%s\x07", "%Pa%ga%d", "%p1%l%d", "%?%p1%tx", "%p1%t", "%e", "%;", "%p0%d", "%{12"] {
@@ -396,24 +399,28 @@ mod tests {
         assert!(Program::compile(b"plain\x1b[m").is_some());
     }
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn a_char_is_a_byte() {
         // The crate makes a UTF-8 char of `%c` above 127; terminfo says one byte.
         assert_eq!(by_program(b"%p1%c", &[197]), [197]);
     }
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn logical_not_is_not_what_the_crate_says() {
         // `%!` is 1 for zero and 0 for the rest, as terminfo says (the crate gives 0 for zero).
         assert_eq!(by_program(b"%p1%!%d%p2%!%d", &[0, 5]), b"10");
     }
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn a_width_pads_with_spaces_as_printf_does() {
         // The crate zero-pads `%2d`; terminfo says what `printf` does, and so does Neovim's `terminfo_fmt`.
         assert_eq!(by_program(b"%p1%2d|%p1%3d|%p1%02d", &[7]), b" 7|  7|07");
     }
 
+    #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn numbers_print_as_the_crate_prints_them() {
         for v in [0, 7, 10, 99, 100, 12345, -1, -123] {

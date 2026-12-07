@@ -11,6 +11,8 @@ mod bufinfo;
 mod setreg;
 mod strfuncs;
 mod sysfuncs;
+pub(in crate::editor) mod hlfuncs;
+mod fuzzy;
 pub(crate) use sysfuncs::delete_tempdir;
 mod bufline;
 pub(super) mod cmdline;

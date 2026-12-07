@@ -654,15 +654,52 @@ impl Editor {
             _ => Vec::new(),
         };
         let subst = search::visible_ranges(&text, self.cmdpreview_hl.iter().filter(|(b, _)| *b == self.buf.id).map(|(_, r)| r.clone()), visible.clone());
+        // The matches of the window (`matchadd()`, `:match`) by priority: those above 0 over the search ones (`update_search_hl`).
+        // shortcut: a match takes the place of the syntax colors instead of combining with them, as `Search` does here
+        let env = self.buf.opts.env();
+        // Per window match: the ranges of each visible line, its style, drawn over the search.
+        type WinMatch = (Vec<Vec<Range<usize>>>, Style, bool);
+        let win_matches: Vec<WinMatch> = self
+            .win
+            .matches
+            .iter()
+            .map(|m| {
+                let ranges = match &m.re {
+                    Some(re) => search::visible_matches(&text, re, visible.clone()),
+                    None => {
+                        let lines = text.line_count();
+                        let pos = m.pos.iter().take_while(|p| p.0 != 0).filter(|p| p.0 as usize <= lines).map(|&(l, c, len)| {
+                            let (start, end) = (text.line_to_offset(l as usize - 1), text.line_end(l as usize - 1));
+                            if c == 0 { start..end } else { (start + c as usize - 1).min(end)..(start + (c - 1 + len) as usize).min(end) }
+                        });
+                        let mut pos: Vec<_> = pos.filter(|r| !r.is_empty()).collect();
+                        pos.sort_by_key(|r| r.start);
+                        search::visible_ranges(&text, pos, visible.clone())
+                    }
+                };
+                (ranges, Style::Syntax(self.hl_groups.style_of_id(m.hlg_id, env)), m.priority > 0)
+            })
+            .collect();
+        let overlay = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
+            *v = mem::take(v).into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
+            v.push((r.clone(), style));
+        };
         let matches: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len())
             .map(|i| {
-                let mut v: Vec<(Range<usize>, Style)> = if in_range(i) { all.get(i).map_or_else(Vec::new, |m| m.iter().map(|r| (r.clone(), Style::Match)).collect()) } else { Vec::new() };
-                for (over, style) in [(&cursearch, Style::CurSearch), (&cur, Style::IncSearch), (&subst, Style::Substitute)] {
-                    for r in over.get(i).into_iter().flatten() {
-                        v = v.into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
-                        v.push((r.clone(), style));
-                    }
+                let mut v: Vec<(Range<usize>, Style)> = Vec::new();
+                for (ranges, style, _) in win_matches.iter().filter(|m| !m.2) {
+                    ranges.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, *style));
                 }
+                if in_range(i) {
+                    all.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, Style::Match));
+                }
+                for (over, style) in [(&cursearch, Style::CurSearch), (&cur, Style::IncSearch)] {
+                    over.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, style));
+                }
+                for (ranges, style, _) in win_matches.iter().filter(|m| m.2) {
+                    ranges.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, *style));
+                }
+                subst.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, Style::Substitute));
                 v.sort_by_key(|(r, _)| r.start);
                 v
             })
