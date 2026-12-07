@@ -599,6 +599,20 @@ impl Editor {
                     self.error("E348: No string under cursor");
                     return None;
                 };
+                // `nv_ident`: the pattern as Neovim writes it goes into the search history.
+                let aux = if key == '*' { "/.*~[^$\\" } else { "/?.*~[^$\\" };
+                let mut hist = String::from(if ident { "\\<" } else { "" });
+                for c in word.chars() {
+                    if aux.contains(c) {
+                        hist.push('\\');
+                    }
+                    hist.push(c);
+                }
+                if ident {
+                    hist.push_str("\\>");
+                }
+                self.history.init(self.buf.opts.history);
+                self.history.add(super::cmdhist::HIST_SEARCH, &hist, '\0', Some(self.maptick));
                 let mut s = search::Search::word(&word, ident, self.buf.opts.ignorecase);
                 s.back = key == '#';
                 self.set_last_search(Some(s));

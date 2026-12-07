@@ -98,6 +98,8 @@ pub(super) struct Options {
     pub report: usize,
     /// The most matches `searchcount()` counts (`'maxsearchcount'`, 1 to 9999).
     pub maxsearchcount: usize,
+    /// The entries each command-line history keeps (`'history'`, 0 to 10000).
+    pub history: usize,
     /// `'verbose'`: more messages (`:verbose` sets it for one command).
     pub verbose: i64,
     /// Selects the built-in highlight groups (`:highlight`).
@@ -308,6 +310,7 @@ impl Default for Options {
             term_rows: 24,
             report: 2,
             maxsearchcount: 999,
+            history: 10000,
             verbose: 0,
             background: Background::Dark,
             termguicolors: false,
@@ -493,6 +496,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("scroll", Some("scr"), false),
     ("report", None, false),
     ("maxsearchcount", Some("msc"), false),
+    ("history", Some("hi"), false),
     ("verbose", Some("vbs"), false),
     ("background", Some("bg"), false),
     ("termguicolors", Some("tgc"), true),
@@ -598,7 +602,7 @@ impl Options {
     /// Copies the options of global scope in Neovim (`scope = { 'global' }` in `options.lua`) to `to`.
     pub fn copy_global(&self, to: &mut Options) {
         (to.background, to.termguicolors, to.report, to.modelines, to.verbose) = (self.background, self.termguicolors, self.report, self.modelines, self.verbose);
-        to.maxsearchcount = self.maxsearchcount;
+        (to.maxsearchcount, to.history) = (self.maxsearchcount, self.history);
         (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
         (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
@@ -1075,6 +1079,7 @@ impl Options {
             "scroll" => format!("scroll={}", self.scroll),
             "report" => format!("report={}", self.report),
             "maxsearchcount" => format!("maxsearchcount={}", self.maxsearchcount),
+            "history" => format!("history={}", self.history),
             "matchtime" => format!("matchtime={}", self.matchtime),
             "belloff" => format!("belloff={}", self.belloff),
             "backspace" => format!("backspace={}", self.backspace),
@@ -1191,6 +1196,7 @@ impl Options {
             "scroll" => self.scroll = value.parse().map_err(|_| invalid())?,
             "report" => self.report = value.parse().map_err(|_| invalid())?,
             "maxsearchcount" => self.maxsearchcount = value.parse().map_err(|_| invalid())?,
+            "history" => self.history = value.parse().map_err(|_| invalid())?,
             "matchtime" => self.matchtime = value.parse().map_err(|_| invalid())?,
             // `did_set_backspace`: `indent`, `eol`, `start` and `nostop`.
             "backspace" => {
@@ -1502,6 +1508,8 @@ impl Options {
             // `MAX_SEARCH_COUNT`.
             "maxsearchcount" if n < 1 => Err(POSITIVE),
             "maxsearchcount" if n > 9999 => Err("E474: Invalid argument"),
+            "history" if n < 0 => Err(POSITIVE),
+            "history" if n > 10000 => Err("E474: Invalid argument"),
             _ => Ok(n),
         }
     }

@@ -1,0 +1,1189 @@
+NVIM v0.12.7
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+1 1 one one one
+"---
+
+0
+"---
+
+1 -1 ''
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+-1
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+E730: Using a List as a String -1
+E730: Using a List as a String 
+E730: Using a List as a String 
+E730: Using a List as a String 
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+-1
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+0
+E731: Using a Dictionary as a String -1
+E731: Using a Dictionary as a String 
+E731: Using a Dictionary as a String 
+E731: Using a Dictionary as a String 
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+0
+"---
+
+Error in {file}:
+line    1:
+E731: Using a Dictionary as a String
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+-1
+"---
+
+0 -1   
+"---
+
+0
+"---
+
+0 -1 ''
+"---
+
+1 1 'x'
+"---
+
+0 -1 ''
+"---
+
+1 1 '1'
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0 -1 ''
+"---
+
+1 1 '1.5'
+"---
+
+1 1 'v:true'
+"---
+
+1 1 'a b'
+"---
+
+1 1 'tab	x'
+"---
+
+'' 4
+"---
+
+'' 4
+"---
+
+'b' 4
+"---
+
+'c' 4
+"---
+
+'a' 4
+"---
+
+'' 4
+"---
+
+'' 4
+"---
+
+'b' 4
+"---
+
+'c' 4
+"---
+
+'a' 4
+"---
+
+'' 4
+"---
+
+'b' 4
+"---
+
+'' 4
+"---
+
+Error in {file}:
+line    2:
+E745: Using a List as a Number
+'a' 4
+"---
+
+Error in {file}:
+line    2:
+E805: Using a Float as a Number
+'a' 4
+"---
+
+'' 4
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+1 4
+['', '', 'c', 'a', '', '', '', 'c', 'a', '']
+"---
+
+1 3
+['', '', 'b', 'c', '', '', 'b', 'c', '', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+1 4
+['', '', 'c', 'a', '', '', '', 'c', 'a', '']
+"---
+
+1 4
+['', '', 'b', 'a', '', '', 'b', '', 'a', '']
+"---
+
+1 3
+['', '', 'b', 'c', '', '', 'b', 'c', '', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+1 4
+['', '', 'c', 'a', '', '', '', 'c', 'a', '']
+"---
+
+1 3
+['', '', 'b', 'c', '', '', 'b', 'c', '', '']
+"---
+
+1 4
+['', '', 'b', 'a', '', '', 'b', '', 'a', '']
+"---
+
+1 -1
+['', '', '', '', '', '', '', '', '', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+0 4
+['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+1 1 1 0 0
+5  z
+"---
+
+1 z
+"---
+
+2  a
+"---
+
+1 1 1 -1 -1
+"---
+
+0
+-1 ['', '', '', '', '', '', '', '', '', '']
+"---
+
+1
+4 ['', '', '', 'a', '', '', '', '', 'a', '']
+"---
+
+2
+4 ['', '', 'c', 'a', '', '', '', 'c', 'a', '']
+"---
+
+3
+4 ['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+10000
+4 ['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: history=10001
+10000
+4 ['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+Error in {file}:
+line    1:
+E487: Argument must be positive: history=-1
+10000
+4 ['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+5 ['', '', 'a', 'd', '', '', '', '', 'a', 'd']
+"---
+
+4 ['', 'b', 'c', 'a', '', '', 'b', 'c', 'a', '']
+"---
+
+1
+-1  0 0
+"---
+
+1 -1  0 0
+"---
+
+Error in {file}:
+line    1:
+E48: Not allowed in sandbox
+0
+-1
+"---
+
+0  -1
+"---
+
+1 1 2  x
+"---
+
+3 ['e0', '', 'e2', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']
+"---
+
+5 ['e0', 'e1', '', 'e3', 'e4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']
+"---
+
+9 ['e0', 'e1', 'e2', '', 'e4', '', 'e6', 'e7', 'e8', '', '', '', '', '', '', '', '', '', '', '']
+"---
+
+12 ['e0', 'e1', 'e2', 'e3', '', '', 'e6', 'e7', 'e8', 'e9', 'e10', 'e11', '', '', '', '', '', '', '', '']
+"---
+
+15 ['e0', 'e1', 'e2', 'e3', 'e4', '', 'e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12', 'e13', 'e14', '', '', '', '', '']
+"---
+
+1 '\<foo\>'
+"---
+
+1 '\<foo\>'
+"---
+
+1 '\<bar\>' ''
+"---
+
+1 '\<x\>'
+"---
+
+1 '\<b\>'
+"---
+
+1 '\<x\>'
+"---
+
+1 '\<b\>'
+"---
+
+1 '\<foo\>'
+"---
+
+-1 ''
+"---
+
+Error in {file}:
+line    2:
+E486: Pattern not found: foo
+-1 ''
+"---
+
+-1 '' ''
+"---
+
+-1 ''
+"---
+
+-1 ''
+"---
+
+-1
+"---
+
+1
+1 'echo 1'
+"---
+
+1
+-1 ''
+"---
+
+2 ['call histadd('':'', ''in'')', 'in', '']
+"---
+
+1
+"---
+
+echo histget('', -1)
+"---
+
+v:null 7 v:null
+"---
+
+abc 1 1 'abc' abc
+"---
+
+v:null 7 1 '' 
+"---
+
+12 1 1 '12' 12
+"---
+
+1.5 1 1 '1.5' 1.5
+"---
+
+v:true 1 1 'v:true' v:true
+"---
+
+v:null 7 0 '' none
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+v:null 7 1 '' 
+"---
+
+a=b 1 1 'a=b' a=b
+"---
+
+v:null 0 0
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E48: Not allowed in sandbox
+v:null
+"---
+
+q q
+"---
+
+4 1 1
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+v:null
+"---
+
+0 1 1
+"---
+
+1 1
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+3
+"---
+
+3
+"---
+
+Error in {file}:
+line    1:
+E6100: "x" is not a valid stdpath
+''
+"---
+
+Error in {file}:
+line    1:
+E6100: "" is not a valid stdpath
+''
+"---
+
+Error in {file}:
+line    1:
+E6100: "CONFIG" is not a valid stdpath
+''
+"---
+
+Error in {file}:
+line    1:
+E6100: "1" is not a valid stdpath
+''
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+''
+"---
+
+Error in {file}:
+line    1:
+E6100: "config " is not a valid stdpath
+''
+"---
+
+1
+"---
+
+/x/y
+"---
+
+['/a', '/b']
+"---
+
+[]
+"---
+
+/run/x
+"---
+
+1 1 1 1 1 0
+"---
+
+1
+"---
+
+1 rwx------ 1 r--r--r-- 0 1 1
+"---
+
+1 rw-r--r--
+"---
+
+1 rwxrwxrwx
+"---
+
+1 ---------
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: rw
+0 rw-r--r--
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 
+0 rw-r--r--
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: rwxrwxrwxr
+0 rw-r--r--
+"---
+
+1 rwxrwxrwx
+"---
+
+Error in {file}:
+line    3:
+E730: Using a List as a String
+0 rw-r--r--
+"---
+
+1 r-x-w-r--
+"---
+
+0 ''
+Error in {file}:
+line    2:
+E730: Using a List as a String 0
+"---
+
+1 rwx------ 2 dir
+"---
+
+-1 -1
+Error in {file}:
+line    2:
+E730: Using a List as a String -1
+"---
+
+1 1 1
+"---
+
+file dir dir '' cdev dir
+"---
+
+link link fifo  -1 0 0
+"---
+
+1 2 2 0 0 0
+"---
+
+[]
+"---
+
+['.h', 'B', 'a', 'b', 'c']
+"---
+
+['a']
+"---
+
+['b', 'bb']
+"---
+
+[]
+"---
+
+Error in {file}:
+line    3:
+E745: Using a List as a Number
+[]
+"---
+
+Error in {file}:
+line    3:
+E116: Invalid arguments for function xx
+E116: Invalid arguments for function xx
+E116: Invalid arguments for function xx
+E116: Invalid arguments for function xx
+[]
+"---
+
+[]
+"---
+
+[]
+"---
+
+['a', 'b', 'bb', 'c']
+"---
+
+['a', 'b', 'bb', 'c']
+"---
+
+[]
+"---
+
+['a', 'b', 'bb', 'c']
+"---
+
+Error in {file}:
+line    3:
+E730: Using a List as a String
+E730: Using a List as a String
+E730: Using a List as a String
+E730: Using a List as a String
+[]
+"---
+
+Error in {file}:
+line    3:
+E731: Using a Dictionary as a String
+E731: Using a Dictionary as a String
+E731: Using a Dictionary as a String
+E731: Using a Dictionary as a String
+[]
+"---
+
+['a', 'b', 'bb', 'c']
+"---
+
+E484: Can't open file nope
+[]
+
+"---
+
+E484: Can't open file 
+[]
+"---
+
+['e', 'x'] ['e', 'x'] []
+"---
+
+0 ['g'] ['1']
+"---
+
+0 ['g'] ['1']
+"---
+
+0 ['f']
+"---
+
+-1 []
+"---
+
+0 ['d'] ['f']
+"---
+
+0 ['e'] ['x']
+"---
+
+Error in {file}:
+line    3:
+E48: Not allowed in sandbox
+-1
+['f']
+"---
+
+Error in {file}:
+line    3:
+E730: Using a List as a String
+-1 ['f']
+"---
+
+-1 ['d', 'f']
+"---
+
+f ./f f ./f nope ./nope f/ 
+"---
+
+d/e d/e d/e/f d/e/f d/e d/e/f ./d/e/f d/e/ le/
+"---
+
+Error in {file}:
+line    3:
+E655: Too many symbolic links (cycle?)
+''
+line    4:
+E655: Too many symbolic links (cycle?)
+''
+"---
+
+d d/x ./d/x d
+"---
+
+b ./a/b a/b ../x ./x / / /
+"---
+
+/usr /usr/ /usr/bin
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+ 1
+"---
+
+1 0 1 0 0 0 0
+"---
+
+Error in {file}:
+line    2:
+E1174: String required for argument 1
+0
+line    3:
+E1174: String required for argument 1
+0
+"---
+
+1 0 0 1
+"---
+
+1   1
+"---
+
+Error in {file}:
+line    2:
+E1175: Non-empty string required for argument 1
+0
+line    3:
+E1174: String required for argument 1
+0
+line    4:
+E1174: String required for argument 1
+0
+"---
+
+1 1
+1 1
+"---
+
+Error in {file}:
+line    2:
+E344: Can't find directory "nope" in cdpath
+E472: Command failed
+'' 1
+"---
+
+'' '' ''
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid value for argument scope: x
+'/tmp/tmpn00mxir2' 1
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid value for argument scope: 1
+1 0
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+E475: Invalid value for argument scope: 
+1 0
+"---
+
+1 1
+"---
+
+Error in {file}:
+line    1:
+E186: No previous directory
+''
+"---
+
+['pre global 0', 'global /d', 'pre global 0', 'global /d']
+"---
+
+'/tmp/tmpa41s8cih'
+0
+"---
+
+1
+"---
+
+0
+"---
+
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E5002: Cannot find window number.
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+0
+"---
+
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E5000: Cannot find tab number.
+0
+"---
+
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E5001: Higher scope cannot be -1 if lower scope is >= 0.
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    1:
+E5000: Cannot find tab number.
+0
+"---
+
+0
+"---
+
+Error in {file}:
+line    1:
+E5002: Cannot find window number.
+0
+"---
+
+0
+Error in {file}:
+line    1:
+E5002: Cannot find window number. 0 0

@@ -1344,3 +1344,41 @@ try
 catch
   echo v:exception
 endtry
+"---
+echo acos(1) asin(0) cosh(0) sinh(0) tanh(0) trunc(-2.5)
+"---
+echo fmod(7, 2) isinf(-1.0/0) isnan(0.0/0)
+"---
+echo srand(1)
+"---
+echo rand(srand(42))
+"---
+echo byteidx('aé', 2) byteidxcomp('éx', 1)
+"---
+echo charidx('aé', 3) utf16idx('😀a', 4) strutf16len('😀')
+"---
+echo strcharpart('aéb', 1, 1) strgetchar('aé', 1)
+"---
+echo strtrans("a\x01") keytrans("\<C-A>") charclass('a')
+"---
+echo simplify('a/./b//c') pathshorten('/home/user/x', 2)
+"---
+echo glob2regpat('*.{c,h}') isabsolutepath('/x')
+"---
+echo indexof([1, 2], 'v:val == 2') extendnew([1], [2]) flattennew([[1]])
+"---
+let $TZ = 'UTC'
+echo strftime('%Y', 0) strptime('%Y-%m-%d', '1970-01-02')
+unlet $TZ
+"---
+echo type(localtime()) len(reltime()) reltimestr([0, 0]) reltimefloat([0, 0])
+"---
+call histadd('cmd', 'a') | call histadd('cmd', 'b') | echo histnr('cmd') histget('cmd') histget('cmd', 1) histdel('cmd', 'a') histnr(':')
+"---
+call setenv('RIM_SMOKE', 'x') | echo getenv('RIM_SMOKE') environ()['RIM_SMOKE'] | call setenv('RIM_SMOKE', v:null) | echo getenv('RIM_SMOKE')
+"---
+echo type(getpid()) type(hostname()) type(stdpath('data')) type(tempname()) haslocaldir()
+"---
+echo executable('sh') getftype('/') getfperm('/nope') getftime('/nope') filewritable('/nope') file_readable('/nope') resolve('a/../b')
+"---
+echo rename('/nope/a', '/nope/b') readdir('/nope') setfperm('/nope', 'rwxrwxrwx') string(chdir([]))

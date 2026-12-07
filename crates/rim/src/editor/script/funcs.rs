@@ -57,6 +57,38 @@ const FUNCS: &[Func] = &[
     func("add", 2, 2, f_add),
     func("atan", 1, 1, |e, a| float_op(e, a, f64::atan)),
     func("atan2", 2, 2, f_atan2),
+    func("acos", 1, 1, |e, a| float_op(e, a, f64::acos)),
+    func("asin", 1, 1, |e, a| float_op(e, a, f64::asin)),
+    func("cosh", 1, 1, |e, a| float_op(e, a, f64::cosh)),
+    func("sinh", 1, 1, |e, a| float_op(e, a, f64::sinh)),
+    func("tanh", 1, 1, |e, a| float_op(e, a, f64::tanh)),
+    func("trunc", 1, 1, |e, a| float_op(e, a, f64::trunc)),
+    func("fmod", 2, 2, f_fmod),
+    func("isinf", 1, 1, |_, a| int(match a[0] { Value::Float(f) if f.is_infinite() => if f > 0.0 { 1 } else { -1 }, _ => 0 })),
+    func("isnan", 1, 1, |_, a| int(i64::from(matches!(a[0], Value::Float(f) if f.is_nan())))),
+    func("rand", 0, 1, super::strfuncs::f_rand),
+    func("srand", 0, 1, super::strfuncs::f_srand),
+    func("byteidx", 2, 3, |e, a| super::strfuncs::byteidx_common(e, a, false)),
+    func("byteidxcomp", 2, 3, |e, a| super::strfuncs::byteidx_common(e, a, true)),
+    func("charidx", 2, 4, super::strfuncs::f_charidx),
+    func("utf16idx", 2, 4, super::strfuncs::f_utf16idx),
+    func("strutf16len", 1, 2, super::strfuncs::f_strutf16len),
+    func("strcharpart", 2, 4, super::strfuncs::f_strcharpart),
+    func("strgetchar", 2, 2, super::strfuncs::f_strgetchar),
+    func("strtrans", 1, 1, super::strfuncs::f_strtrans),
+    func("keytrans", 1, 1, super::strfuncs::f_keytrans),
+    func("charclass", 1, 1, super::strfuncs::f_charclass),
+    func("simplify", 1, 1, super::strfuncs::f_simplify),
+    func("pathshorten", 1, 2, super::strfuncs::f_pathshorten),
+    func("glob2regpat", 1, 1, super::strfuncs::f_glob2regpat),
+    func("isabsolutepath", 1, 1, |e, a| int(i64::from(e.tv_str(&a[0]).starts_with(['/', '~'])))),
+    func("indexof", 2, 3, super::strfuncs::f_indexof),
+    func("localtime", 0, 0, super::strfuncs::f_localtime),
+    func("strftime", 1, 2, super::strfuncs::f_strftime),
+    func("strptime", 2, 2, super::strfuncs::f_strptime),
+    func("reltime", 0, 2, super::strfuncs::f_reltime),
+    func("reltimefloat", 1, 1, super::strfuncs::f_reltimefloat),
+    func("reltimestr", 1, 1, super::strfuncs::f_reltimestr),
     func("ceil", 1, 1, |e, a| float_op(e, a, f64::ceil)),
     func("char2nr", 1, 2, f_char2nr),
     func("col", 1, 2, f_col),
@@ -72,8 +104,10 @@ const FUNCS: &[Func] = &[
     func("exists", 1, 1, f_exists),
     func("exp", 1, 1, |e, a| float_op(e, a, f64::exp)),
     func("expand", 1, 3, f_expand),
-    func("extend", 2, 3, f_extend),
-    func("flatten", 1, 2, f_flatten),
+    func("extend", 2, 3, |e, a| extend_common(e, a, false)),
+    func("extendnew", 2, 3, |e, a| extend_common(e, a, true)),
+    func("flatten", 1, 2, |e, a| flatten_common(e, a, false)),
+    func("flattennew", 1, 2, |e, a| flatten_common(e, a, true)),
     func("filter", 2, 2, |e, a| filter_map(e, a, FilterMap::Filter)),
     func("feedkeys", 1, 2, |e, a| secure(e, a, f_feedkeys)),
     func("float2nr", 1, 1, f_float2nr),
@@ -110,6 +144,34 @@ const FUNCS: &[Func] = &[
     func("argidx", 0, 0, |e, _| int(e.win.arg_idx as i64)),
     func("argv", 0, 2, f_argv),
     func("filereadable", 1, 1, f_filereadable),
+    func("histadd", 2, 2, super::sysfuncs::f_histadd),
+    func("histdel", 1, 2, super::sysfuncs::f_histdel),
+    func("histget", 1, 2, super::sysfuncs::f_histget),
+    func("histnr", 1, 1, super::sysfuncs::f_histnr),
+    func("getenv", 1, 1, super::sysfuncs::f_getenv),
+    func("setenv", 2, 2, super::sysfuncs::f_setenv),
+    func("environ", 0, 0, super::sysfuncs::f_environ),
+    func("getpid", 0, 0, |_, _| int(i64::from(std::process::id()))),
+    func("hostname", 0, 0, super::sysfuncs::f_hostname),
+    func("stdpath", 1, 1, super::sysfuncs::f_stdpath),
+    func("tempname", 0, 0, super::sysfuncs::f_tempname),
+    func("executable", 1, 1, super::sysfuncs::f_executable),
+    func("exepath", 1, 1, super::sysfuncs::f_exepath),
+    func("getfperm", 1, 1, super::sysfuncs::f_getfperm),
+    func("setfperm", 2, 2, super::sysfuncs::f_setfperm),
+    func("getftime", 1, 1, super::sysfuncs::f_getftime),
+    func("getftype", 1, 1, super::sysfuncs::f_getftype),
+    func("filewritable", 1, 1, super::sysfuncs::f_filewritable),
+    func("file_readable", 1, 1, f_filereadable),
+    func("readdir", 1, 2, super::sysfuncs::f_readdir),
+    func("rename", 2, 2, super::sysfuncs::f_rename),
+    func("resolve", 1, 1, super::sysfuncs::f_resolve),
+    func("chdir", 1, 2, super::sysfuncs::f_chdir),
+    func("haslocaldir", 0, 2, |e, a| {
+        // rim has no local directories: the arguments only decide what is an error.
+        cd_scope_ok(e, a);
+        int(0)
+    }),
     func("isdirectory", 1, 1, |e, a| int(i64::from(std::path::Path::new(&e.tv_str(&a[0])).is_dir()))),
     func("mkdir", 1, 3, |e, a| secure(e, a, f_mkdir)),
     func("writefile", 2, 3, |e, a| secure(e, a, f_writefile)),
@@ -520,6 +582,11 @@ fn float_op(e: &mut Editor, a: &[Value], f: fn(f64) -> f64) -> Value {
 
 fn f_atan2(e: &mut Editor, a: &[Value]) -> Value {
     let r = e.flt_chk(&a[0]).and_then(|x| e.flt_chk(&a[1]).map(|y| x.atan2(y)));
+    Value::Float(r.unwrap_or(0.0))
+}
+
+fn f_fmod(e: &mut Editor, a: &[Value]) -> Value {
+    let r = e.flt_chk(&a[0]).and_then(|x| e.flt_chk(&a[1]).map(|y| x % y));
     Value::Float(r.unwrap_or(0.0))
 }
 
@@ -1105,10 +1172,18 @@ fn f_remove(e: &mut Editor, a: &[Value]) -> Value {
     }
 }
 
-fn f_extend(e: &mut Editor, a: &[Value]) -> Value {
-    match (&a[0], &a[1]) {
+/// `extend()` and `extendnew()` (`is_new`: the first argument is copied and the copy extended).
+fn extend_common(e: &mut Editor, a: &[Value], is_new: bool) -> Value {
+    let what = if is_new { "extendnew() argument" } else { "extend() argument" };
+    // `tv_list_copy`/`tv_dict_copy`: a shallow copy, its items unlocked.
+    let first = if is_new && matches!((&a[0], &a[1]), (Value::List(_), Value::List(_)) | (Value::Dict(_), Value::Dict(_))) {
+        var_item_copy(&a[0], false, &mut Memo::new(false), 0).unwrap_or_else(|| null_of(&a[0]))
+    } else {
+        a[0].clone()
+    };
+    match (&first, &a[1]) {
         (Value::List(l1), Value::List(l2)) => {
-            if list_locked(e, l1, "extend() argument") {
+            if !is_new && list_locked(e, l1, what) {
                 return int(0);
             }
             let len = l1.borrow().len();
@@ -1131,10 +1206,10 @@ fn f_extend(e: &mut Editor, a: &[Value]) -> Value {
             let n = add.len();
             l1.borrow_mut().splice(at..at, add);
             e.list_changed(l1, at, n, true);
-            a[0].clone()
+            first.clone()
         }
         (Value::Dict(d1), Value::Dict(d2)) => {
-            if dict_locked(e, d1, "extend() argument") {
+            if !is_new && dict_locked(e, d1, what) {
                 return int(0);
             }
             let mut action = "force".to_string();
@@ -1153,7 +1228,7 @@ fn f_extend(e: &mut Editor, a: &[Value]) -> Value {
                     // An item that is replaced must be unlocked and writable.
                     let old = d1.borrow().map.get(&*k).map(|i| (i.lock, i.flags));
                     if let Some((lock, flags)) = old
-                        && let Some(m) = value_check_lock(lock, Some("extend() argument")).or_else(|| var_check_ro(flags, "extend() argument", e.scripts.sandbox > 0))
+                        && let Some(m) = value_check_lock(lock, Some(what)).or_else(|| var_check_ro(flags, what, e.scripts.sandbox > 0))
                     {
                         e.error(m);
                         break;
@@ -1164,16 +1239,17 @@ fn f_extend(e: &mut Editor, a: &[Value]) -> Value {
                     break;
                 }
             }
-            a[0].clone()
+            first.clone()
         }
         _ => {
-            e.error("E712: Argument of extend() must be a List or Dictionary");
+            e.error(format!("E712: Argument of {} must be a List or Dictionary", if is_new { "extendnew()" } else { "extend()" }));
             int(0)
         }
     }
 }
 
-fn f_flatten(e: &mut Editor, a: &[Value]) -> Value {
+/// `flatten_common`: `flatten()`, and `flattennew()` (`make_copy`), which flattens a shallow copy.
+fn flatten_common(e: &mut Editor, a: &[Value], make_copy: bool) -> Value {
     let Value::List(l) = &a[0] else {
         e.error("E686: Argument of flatten() must be a List");
         return int(0);
@@ -1186,6 +1262,14 @@ fn f_flatten(e: &mut Editor, a: &[Value]) -> Value {
             return int(0);
         }
         maxdepth = n;
+    }
+    if make_copy {
+        let copy = var_item_copy(&a[0], false, &mut Memo::new(false), 0).unwrap_or_else(|| null_of(&a[0]));
+        if let Value::List(c) = &copy {
+            let len = c.borrow().len();
+            flatten(e, c, 0, len, maxdepth);
+        }
+        return copy;
     }
     if list_locked(e, l, "flatten() argument") {
         // The List is the result already (`rettv->vval.v_list = list`).
@@ -3701,37 +3785,44 @@ fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
     }
 }
 
-/// `getcwd([{win} [, {tab}]])` (`f_getcwd`): rim has one tab, one directory for every window (no `:lcd`/`:tcd`) and so the
-/// arguments only decide what is an error.
-fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
-    let empty = || Value::Str(String::new().into());
+/// The `{win}` and `{tab}` arguments of `getcwd()` and `haslocaldir()`: false after the error is given.
+fn cd_scope_ok(e: &mut Editor, a: &[Value]) -> bool {
     // [window, tab]: `-1` skips a scope, 0 is the current one.
     let mut scope_number = [0i64; 2];
     for (i, v) in a.iter().enumerate() {
         let Value::Int(n) = v else {
             e.error("E474: Invalid argument");
-            return empty();
+            return false;
         };
         scope_number[i] = i64::from(*n as i32);
         if scope_number[i] < -1 {
             e.error("E474: Invalid argument");
-            return empty();
+            return false;
         }
     }
     // The tab page by number: there is the first one only.
     if scope_number[1] > 0 && scope_number[1] != 1 {
         e.error("E5000: Cannot find tab number.");
-        return empty();
+        return false;
     }
     if scope_number[0] >= 0 {
         if scope_number[1] < 0 {
             e.error("E5001: Higher scope cannot be -1 if lower scope is >= 0.");
-            return empty();
+            return false;
         }
         if scope_number[0] > 0 && find_win_by_nr(e, &a[0]).is_none() {
             e.error("E5002: Cannot find window number.");
-            return empty();
+            return false;
         }
+    }
+    true
+}
+
+/// `getcwd([{win} [, {tab}]])` (`f_getcwd`): rim has one tab, one directory for every window (no `:lcd`/`:tcd`) and so the
+/// arguments only decide what is an error.
+fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
+    if !cd_scope_ok(e, a) {
+        return Value::Str(String::new().into());
     }
     Value::Str(super::super::buffers::cwd().unwrap_or_default().into())
 }

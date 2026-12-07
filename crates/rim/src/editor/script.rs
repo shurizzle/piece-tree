@@ -9,6 +9,9 @@ mod autocmdapi;
 pub(in crate::editor) mod cmdexpand;
 mod bufinfo;
 mod setreg;
+mod strfuncs;
+mod sysfuncs;
+pub(crate) use sysfuncs::delete_tempdir;
 mod bufline;
 pub(super) mod cmdline;
 mod cstack;
@@ -1207,7 +1210,7 @@ impl Editor {
 }
 
 /// `:let $NAME = value`, or `:unlet $NAME` with no value.
-fn set_env(name: &str, value: Option<&str>) -> Res<()> {
+pub(super) fn set_env(name: &str, value: Option<&str>) -> Res<()> {
     if name.is_empty() || name.contains(['=', '\0']) || value.is_some_and(|v| v.contains('\0')) {
         return Err("E474: Invalid argument".into());
     }

@@ -1122,7 +1122,13 @@ impl Editor {
             Base::Last => count,
             Base::Line(n) => *n,
             Base::Mark(m) => self.pos_of(self.mark(*m).ok_or("E20: Mark not set")?).0 + 1,
-            Base::Search { pat, back } => self.address_search(pat, *back, cur)?,
+            Base::Search { pat, back } => {
+                // `SEARCH_HIS` of the address: a pattern given goes into the search history.
+                if !pat.is_empty() {
+                    self.history.add(super::cmdhist::HIST_SEARCH, pat, '\0', Some(self.maptick));
+                }
+                self.address_search(pat, *back, cur)?
+            }
             Base::Again { back, sub } => self.address_again(*back, *sub, cur)?,
         };
         let l = base.checked_add_signed(a.offset).ok_or("E16: Invalid range")?;
@@ -2105,6 +2111,10 @@ impl Editor {
             (pat, s)
         };
         let cmd = if cmd_text.is_empty() || cmd_text.starts_with('\n') { "p" } else { cmd_text };
+        // `search_regcomp(.., SEARCH_HIS)`: a pattern given goes into the search history.
+        if !pat.is_empty() {
+            self.history.add(super::cmdhist::HIST_SEARCH, &pat, '\0', Some(self.maptick));
+        }
         // An empty pattern is the last one used.
         let pat = if pat.is_empty() {
             match &self.last_search {
@@ -2701,15 +2711,26 @@ impl Editor {
     // shortcut: rim has only the global directory, `:lcd` and `:tcd` change it too (their events say `window` and `tabpage`, as
     // Neovim's do); when windows and tab pages get their own, keep them.
     fn cd_cmd(&mut self, arg: &str, scope: &str) -> Result<(), String> {
+        // On Unix `:cd` without an argument goes home.
+        let target = if arg.is_empty() { std::env::var("HOME").unwrap_or_default() } else { arg.to_string() };
+        // A command typed shows the directory.
+        if self.changedir_func(&target, scope) && (self.key_typed || self.buf.opts.verbose >= 5) {
+            let cwd = super::buffers::cwd().unwrap_or_default();
+            self.pwd_msg(cwd);
+        }
+        Ok(())
+    }
+
+    /// `changedir_func` and `post_chdir`: `-` is the directory before; false when it did not change. `scope` is what
+    /// `DirChangedPre` and `DirChanged` tell.
+    pub(super) fn changedir_func(&mut self, arg: &str, scope: &str) -> bool {
         let old = super::buffers::cwd().unwrap_or_default();
-        let target = if arg.is_empty() {
-            std::env::var("HOME").unwrap_or_default()
-        } else if arg == "-" {
+        let target = if arg == "-" {
             match &self.prev_dir {
                 Some(p) => p.clone(),
                 None => {
                     self.error("E186: No previous directory");
-                    return Ok(());
+                    return false;
                 }
             }
         } else {
@@ -2720,11 +2741,13 @@ impl Editor {
         if differs {
             self.do_autocmd_dirchanged(&target, scope, true);
         }
+        // `find_directory_in_path` of an empty name (only `chdir('')` gives one) finds the home directory; `DirChangedPre` got the empty one.
+        let target = if target.is_empty() { std::env::var("HOME").unwrap_or_default() } else { target };
         if !std::path::Path::new(&target).is_dir() {
             // `find_directory_in_path` says so, then `changedir_func` fails.
             self.error(format!("E344: Can't find directory \"{target}\" in cdpath"));
             self.error("E472: Command failed");
-            return Ok(());
+            return false;
         }
         if self.buf.opts.verbose >= 5 {
             self.verbose_msg(format!("chdir({target})"));
@@ -2733,25 +2756,20 @@ impl Editor {
         super::buffers::forget_cwd();
         if changed.is_err() {
             self.error("E472: Command failed");
-            return Ok(());
+            return false;
         }
-        // `changedir_func`: the directory before is remembered also when it did not change.
+        // The directory before is remembered also when it did not change.
         self.prev_dir = Some(old);
         // `shorten_fnames(true)`: every name is the full one under the new directory from now on.
         self.buf.sfname = None;
         for b in &mut self.buffers {
             b.sfname = None;
         }
-        // A command typed shows the directory.
-        if self.key_typed || self.buf.opts.verbose >= 5 {
-            let cwd = super::buffers::cwd().unwrap_or_default();
-            self.pwd_msg(cwd);
-        }
         if differs {
             let cwd = super::buffers::cwd().unwrap_or_default();
             self.do_autocmd_dirchanged(&cwd, scope, false);
         }
-        Ok(())
+        true
     }
 
     /// `ex_pwd`: the directory, with 'verbose' and what kind of directory it is (there is only the global one).

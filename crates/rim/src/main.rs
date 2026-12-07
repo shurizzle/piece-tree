@@ -46,7 +46,10 @@ const MAX_SKIP: Duration = Duration::from_millis(30);
 
 
 fn main() -> ExitCode {
-    match run() {
+    let r = run();
+    // `vim_deltempdir`: what `tempname()` made goes, also after an error.
+    editor::delete_tempdir();
+    match r {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
             eprintln!("rim: {e}");

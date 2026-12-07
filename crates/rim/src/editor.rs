@@ -23,6 +23,7 @@ mod cmdline;
 mod cmdwin;
 mod digraphs;
 mod script;
+pub(crate) use script::delete_tempdir;
 mod ex;
 mod filetype;
 mod fold;
@@ -36,6 +37,7 @@ mod intro;
 mod layout;
 mod literal;
 mod getchar;
+mod cmdhist;
 mod mapping;
 mod menu;
 mod popup;
@@ -564,6 +566,8 @@ pub struct Editor {
     ins_need_undo: bool,
     /// `KeyTyped`: the last key read was typed, not replayed by `:normal`, a macro or `.`.
     key_typed: bool,
+    /// `maptick`: counts the typed keys (`gotchars`).
+    maptick: u64,
     /// `keep_msg`: the sequence number of the message kept for the next redraw (`msgs.seq` at the time), and whether it is a
     /// "more lines" one (`keep_msg_more`). Another message makes it stale.
     keep_msg: Option<(u64, bool)>,
@@ -734,9 +738,14 @@ pub struct Editor {
     old_col: usize,
     /// `CA_NO_ADJ_OP_END`: the motion that runs ends on purpose in column 0 of a later line (`dh` over a line break).
     no_adj_op_end: bool,
-    /// Command-line history of `:` (0), `/`/`?` (1) and `=` (2), oldest first; the entry being shown by
-    /// Up/Down and the text typed before the first of them.
-    history: [Vec<String>; 3],
+    /// The command-line histories (`cmdhist.c`); the entry being shown by Up/Down and the text typed before the first of
+    /// them.
+    history: cmdhist::History,
+    /// `some_key_typed`: a key of the command line being typed came from the user (only then is a `:` or `=` line kept).
+    line_typed: bool,
+    /// `last_cmdline` (the register `:`) and `new_last_cmdline`, the typed line that becomes it once it has run.
+    last_cmdline: Option<String>,
+    new_last_cmdline: Option<String>,
     hist_at: Option<(usize, String)>,
     /// The completion going on on the command line.
     wild: Option<wild::Wild>,
@@ -929,6 +938,7 @@ impl Editor {
             ins_edited: false,
             ins_need_undo: false,
             key_typed: false,
+            maptick: 0,
             keep_msg: None,
             ex_normal: 0,
             headless: false,
@@ -1018,6 +1028,9 @@ impl Editor {
             old_col: 0,
             no_adj_op_end: false,
             history: Default::default(),
+            line_typed: false,
+            last_cmdline: None,
+            new_last_cmdline: None,
             hist_at: None,
             wild: None,
             line_pending: None,
@@ -1127,12 +1140,9 @@ impl Editor {
         self.clipboard_reader = Some(Box::new(read));
     }
 
-    /// `last_cmdline`: the last typed command line that ended. A typed line that runs is in the history already, and
-    /// becomes the last one only when it is done.
+    /// `last_cmdline`: the last typed command line that ended. A typed line that runs becomes it only when it is done.
     fn last_cmdline(&self) -> Option<&str> {
-        let h = &self.history[0];
-        let skip = usize::from(self.scripts.typed);
-        h.len().checked_sub(skip + 1).map(|i| h[i].as_str())
+        self.last_cmdline.as_deref()
     }
 
     /// Register `name` for reading: `+`/`*` ask the terminal (linewise when the text ends with a
@@ -1889,6 +1899,10 @@ impl Editor {
             self.validate_cursor();
         }
         self.key_typed = !self.replaying && self.macro_depth == 0 && !self.mapped_exec;
+        // `gotchars`: a typed key starts another "mapping" for the search history.
+        if self.key_typed {
+            self.maptick += 1;
+        }
         self.may_sync_undo();
         let win_before = self.win.id;
         let before = mem::discriminant(&self.mode);
@@ -5126,7 +5140,13 @@ impl Editor {
         }
         // `search_regcomp`: an empty pattern is the one `which_pat` names.
         let pat = match typed_pat.filter(|p| !p.is_empty()) {
-            Some(p) => p,
+            Some(p) => {
+                // `SEARCH_HIS`, which the preview leaves out.
+                if !preview {
+                    self.history.add(cmdhist::HIST_SEARCH, &p, '\0', Some(self.maptick));
+                }
+                p
+            }
             None => {
                 let from = if which_search || which_last { self.last_search.as_ref().map(|l| l.pat.clone()) } else { self.last_sub.as_ref().map(|l| l.pat.clone()).filter(|p| !p.is_empty()) };
                 match from {

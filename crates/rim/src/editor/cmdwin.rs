@@ -38,8 +38,8 @@ impl Editor {
         if self.cmdwin.is_some() {
             return self.error(E11);
         }
-        let hist = &self.history[usize::from(kind != ':')];
-        let mut text = hist.join("\n");
+        let hist = self.history.list(if kind == ':' { super::cmdhist::HIST_CMD } else { super::cmdhist::HIST_SEARCH });
+        let mut text = hist.iter().map(|h| h.text.as_str()).collect::<Vec<_>>().join("\n");
         if !hist.is_empty() {
             text.push('\n');
         }

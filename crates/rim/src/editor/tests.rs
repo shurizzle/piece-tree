@@ -876,6 +876,11 @@ fn insert_mode_ctrl_keys() {
     assert_eq!(text(&run("", "2ix y\x17\x1b")), "x x ");
 }
 
+/// The texts of history `t` (0 commands, 1 searches), oldest first.
+fn hist(e: &Editor, t: usize) -> Vec<String> {
+    e.history.list(t).iter().map(|h| h.text.clone()).collect()
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn command_line_history_completion_and_registers() {
@@ -905,7 +910,8 @@ fn command_line_history_completion_and_registers() {
     e.key(up);
     assert_eq!(line(&e), "a");
     e.key(KeyCode::Enter.into());
-    assert_eq!(e.history[1], ["a", "b", "a"]);
+    // `in_history`: the repeat moves to the end.
+    assert_eq!(hist(&e, 1), ["b", "a"]);
     // Tab completes command names, cycling; Shift+Tab goes back.
     let mut e = run("a", ":und");
     feed(&mut e, "\t");
@@ -3962,13 +3968,13 @@ fn command_line_window_runs_the_edited_line_and_keeps_the_history() {
     // Enter in Normal mode runs the line under the cursor: here the history entry, with an edit.
     feed(&mut e, "kAg\x1b\n");
     assert_eq!((e.cmdwin.is_none(), e.buffers.len(), text(&e).as_str(), e.window_ids().len()), (true, 0, "bbb", 1));
-    assert_eq!(e.history[0], ["s/a/b/", "s/a/b/g"], "the edit did not change the entry");
+    assert_eq!(hist(&e, 0), ["s/a/b/", "s/a/b/g"], "the edit did not change the entry");
     // Insert mode too, on the typed line.
     feed(&mut e, ":\x06iset nu\n");
     assert_eq!((e.cmdwin.is_none(), e.mode == Mode::Normal, e.win.opts.number), (true, true, true));
     feed(&mut e, ":\x06iset nonu\n");
     assert!(!e.win.opts.number);
-    assert_eq!(e.history[0].last().map(String::as_str), Some("set nonu"));
+    assert_eq!(hist(&e, 0).last().map(String::as_str), Some("set nonu"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -4022,7 +4028,7 @@ fn command_line_window_for_searches() {
     assert_eq!((text(&e).as_str(), e.win.line, e.cmdwin.as_ref().map(|c| c.kind)), ("two\nthree\n", 2, Some('/')));
     // The line under the cursor is searched for from where the search started.
     feed(&mut e, "k\n");
-    assert_eq!((e.cmdwin.is_none(), e.win.line, e.history[1].last().map(String::as_str)), (true, 2, Some("three")));
+    assert_eq!((e.cmdwin.is_none(), e.win.line, hist(&e, 1).last().map(String::as_str)), (true, 2, Some("three")));
     feed(&mut e, "gg?x\x06");
     assert_eq!(e.cmdwin.as_ref().map(|c| c.kind), Some('?'));
     assert_eq!((text(&e).as_str(), e.win.line), ("two\nthree\nx", 2));

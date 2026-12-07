@@ -5,7 +5,7 @@ use std::{mem, time::Instant};
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{
-    Editor, LIST_MAX, Mode, class, digraphs, graphemes, literal,
+    Editor, Mode, class, cmdhist, digraphs, graphemes, literal,
     script::{
         Value,
         auevents::{EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVE, EVENT_CMDLINELEAVEPRE, EVENT_CURSORMOVEDC},
@@ -127,6 +127,12 @@ impl Editor {
         let cur = (self.win.line, self.win.col);
         self.inc_is = IncState { save_cursor: cur, search_start: cur, match_start: cur, match_end: None, did: false, first: 0, last: usize::MAX, count: 1, cur: None };
         self.resume_line(mode);
+        // `getcmdline`: `init_history` at the start of each command line.
+        self.history.init(self.buf.opts.history);
+        if self.cmdline_level() == 1 {
+            self.history.firstc = self.cmdline_type();
+        }
+        self.line_typed = false;
         self.line_id += 1;
         self.cmdline_au(EVENT_CMDLINEENTER, true);
         self.may_trigger_modechanged();
@@ -153,12 +159,12 @@ impl Editor {
         buf
     }
 
-    /// The history the line being typed uses: `:` 0, `/` and `?` 1, `=` 2.
+    /// The history the line being typed uses.
     fn history_of_line(&self) -> usize {
         match self.mode {
-            Mode::Search(_) => 1,
-            Mode::Expr(_) => 2,
-            _ => 0,
+            Mode::Search(_) => cmdhist::HIST_SEARCH,
+            Mode::Expr(_) => cmdhist::HIST_EXPR,
+            _ => cmdhist::HIST_CMD,
         }
     }
 
@@ -362,13 +368,13 @@ impl Editor {
         self.line_buf().replace_range(range, "");
     }
 
-    /// Adds a command line or search to its history (no repeat of the last one).
+    /// The line ends: it goes into its history when it is not empty and some key of it was typed (a search always).
     fn push_history(&mut self, which: usize, line: &str) {
-        let h = &mut self.history[which];
-        if !line.is_empty() && h.last().is_none_or(|l| l != line) {
-            h.push(line.to_string());
-            if h.len() > LIST_MAX {
-                h.remove(0);
+        if !line.is_empty() && (self.line_typed || which == cmdhist::HIST_SEARCH) {
+            let sep = if which == cmdhist::HIST_SEARCH { if self.search_back { '?' } else { '/' } } else { '\0' };
+            self.history.add(which, line, sep, Some(self.maptick));
+            if which == cmdhist::HIST_CMD {
+                self.new_last_cmdline = Some(line.to_string());
             }
         }
     }
@@ -378,19 +384,19 @@ impl Editor {
         let up = matches!(key.code, KeyCode::Up | KeyCode::PageUp | KeyCode::Char('p'));
         let prefixed = matches!(key.code, KeyCode::Up | KeyCode::Down) && !key.modifiers.contains(KeyModifiers::SHIFT);
         let shown = self.line_buf().clone();
-        let h = &self.history[self.history_of_line()];
+        let h = self.history.list(self.history_of_line());
         let (at, typed) = self.hist_at.take().unwrap_or((h.len(), shown));
         let filter = if prefixed { typed.as_str() } else { "" };
         let found = if up {
-            h[..at].iter().rposition(|l| l.starts_with(filter))
+            h[..at].iter().rposition(|l| l.text.starts_with(filter))
         } else {
-            h.iter().skip(at + 1).position(|l| l.starts_with(filter)).map(|i| i + at + 1)
+            h.iter().skip(at + 1).position(|l| l.text.starts_with(filter)).map(|i| i + at + 1)
         };
         let (at, line) = match found {
-            Some(i) => (i, h[i].clone()),
+            Some(i) => (i, h[i].text.clone()),
             // Past the newest entry: what was typed.
             None if !up => (h.len(), typed.clone()),
-            None => (at, if at < h.len() { h[at].clone() } else { typed.clone() }),
+            None => (at, if at < h.len() { h[at].text.clone() } else { typed.clone() }),
         };
         self.line_set(line);
         self.hist_at = Some((at, typed));
@@ -480,6 +486,9 @@ impl Editor {
     }
 
     fn line_key_inner(&mut self, key: KeyEvent) {
+        if self.key_typed {
+            self.line_typed = true;
+        }
         let searching = matches!(self.mode, Mode::Search(_));
         let (ctrl, shift) = (key.modifiers.contains(KeyModifiers::CONTROL), key.modifiers.contains(KeyModifiers::SHIFT));
         let nav = ctrl && matches!(key.code, KeyCode::Char('n' | 'p'));
@@ -641,6 +650,10 @@ impl Editor {
         self.scripts.typed = true;
         if !self.command(cmd) {
             self.quit = true;
+        }
+        // Remembered for the `:` register after it ran, so that `:@:` works.
+        if let Some(line) = self.new_last_cmdline.take() {
+            self.last_cmdline = Some(line);
         }
         self.scripts.typed = false;
         self.heredoc_prompt();
