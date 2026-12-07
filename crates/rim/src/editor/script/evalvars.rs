@@ -84,7 +84,7 @@ fn after_pathsep(s: &str, b: usize, p: usize) -> bool {
 }
 
 /// `path_tail`: where the last component of a path starts.
-fn path_tail(s: &str) -> usize {
+pub(super) fn path_tail(s: &str) -> usize {
     let head = s.len() - s.trim_start_matches('/').len();
     s[head..].rfind('/').map_or(head, |i| head + i + 1)
 }

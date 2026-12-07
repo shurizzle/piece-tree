@@ -37,6 +37,11 @@ pub(super) struct Options {
     /// `'verbosefile'`: where the messages are written too.
     pub verbosefile: String,
     pub suffixes: String,
+    /// `'path'`: the directories `findfile()` and `finddir()` search.
+    // shortcut: global only, `:setlocal path=` sets the global value too; give it a buffer value when something reads it per buffer
+    pub path: String,
+    /// `'suffixesadd'` (buffer): the suffixes tried on a name `findfile()` does not find.
+    pub suffixesadd: String,
     /// `'splitbelow'` and `'splitright'` (global): where a new window goes, and which neighbour a closed one gives its room to.
     pub splitbelow: bool,
     pub splitright: bool,
@@ -280,6 +285,8 @@ impl Default for Options {
             verbosefile: String::new(),
             shell: std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "sh".into()),
             suffixes: ".bak,~,.o,.h,.info,.swp,.obj".into(),
+            path: ".,,".into(),
+            suffixesadd: String::new(),
             splitbelow: false,
             splitright: false,
             softtabstop: 0,
@@ -473,6 +480,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("runtimepath", Some("rtp"), false),
     ("verbosefile", Some("vfile"), false),
     ("suffixes", Some("su"), false),
+    ("path", Some("pa"), false),
+    ("suffixesadd", Some("sua"), false),
     ("splitbelow", Some("sb"), true),
     ("splitright", Some("spr"), true),
     ("softtabstop", Some("sts"), false),
@@ -626,6 +635,7 @@ impl Options {
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
+        to.path = self.path.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         to.eventignore = self.eventignore.clone();
@@ -1051,6 +1061,8 @@ impl Options {
             "bufhidden" => format!("bufhidden={}", self.bufhidden),
             "isfname" => format!("isfname={}", self.isfname),
             "suffixes" => format!("suffixes={}", self.suffixes),
+            "path" => format!("path={}", self.path),
+            "suffixesadd" => format!("suffixesadd={}", self.suffixesadd),
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
@@ -1262,6 +1274,8 @@ impl Options {
             "bufhidden" => self.bufhidden = opt_strings_flags(value, &["", "hide", "unload", "delete", "wipe"], false).then(|| value.to_string()).ok_or_else(invalid)?,
             "isfname" => self.isfname = super::script::isfname_table(value).is_some().then(|| value.to_string()).ok_or_else(invalid)?,
             "suffixes" => self.suffixes = value.to_string(),
+            "path" => self.path = value.to_string(),
+            "suffixesadd" => self.suffixesadd = value.to_string(),
             "viewdir" => self.viewdir = value.to_string(),
             // `did_set_str_generic` with the values of 'sessionoptions'.
             "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
@@ -1764,7 +1778,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd"
     )
 }
 
@@ -1935,6 +1949,8 @@ fn meta(name: &str) -> Meta {
         "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "viewdir" => Meta { expand: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "path" => Meta { comma: true, nodup: true, expand: true, ..m },
+        "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },

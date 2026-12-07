@@ -1388,3 +1388,5 @@ echo hlID('Search') > 0 hlexists('NoSuchGroup') synIDattr(hlID('Normal'), 'name'
 echo matchadd('Search', 'a') matchaddpos('Error', [1]) len(getmatches()) matchdelete(1000) clearmatches() getmatches() matcharg(1) setmatches([])
 "---
 echo matchstrlist(['ab'], 'b')[0].byteidx matchbufline('', 'x', 1, 1) matchfuzzy(['abc', 'xyz'], 'ac') matchfuzzypos(['abc'], 'ac')
+"---
+echo findfile('nope') finddir('nope') findfile('', '', -1) globpath('/nope', '*') globpath('/nope', '*', 0, 1) &path &sua

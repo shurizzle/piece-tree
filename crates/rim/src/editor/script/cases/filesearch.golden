@@ -1,0 +1,313 @@
+NVIM v0.12.7
+
+top.txt 
+"---
+
+ 
+"---
+
+ 
+"---
+
+ 
+"---
+
+ a
+"---
+
+a/f.txt 
+"---
+
+ 
+"---
+
+./top.txt 
+"---
+
+./a/f.txt 
+"---
+
+ 
+"---
+
+ .
+"---
+
+ ..
+"---
+
+a/f.txt ['a/f.txt'] [] a/b
+"---
+
+a/b/f.txt ['a/b/f.txt'] ['a/b/c'] 
+"---
+
+a/b/f.txt ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt'] ['a/b/c'] a/b
+"---
+
+a/b/f.txt ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt'] ['a/b/c'] a/b
+"---
+
+a/b/f.txt ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt'] ['a/b/c'] a/b
+"---
+
+a/f.txt ['a/f.txt'] [] a/b
+"---
+
+a/f.txt ['a/f.txt', 'd/f.txt', 's p/f.txt', 'd/e/f.txt', 'a/b/f.txt', 'a/x/f.txt', 'a/b/c/f.txt'] ['a/b/c'] a/b
+"---
+
+a/b/c/f.txt ['a/b/c/f.txt'] [] 
+"---
+
+a/b/c/f.txt ['a/b/c/f.txt'] [] 
+"---
+
+a/b/f.txt ['a/b/f.txt', 'a/x/f.txt'] ['a/b/c'] 
+"---
+
+a/f.txt ['a/f.txt', 'd/f.txt', 's p/f.txt'] [] a/b
+"---
+
+d/f.txt ['d/f.txt', 'a/f.txt'] [] a/b
+"---
+
+a/f.txt ['a/f.txt', 'd/f.txt'] [] a/b
+"---
+
+a/b/c/f.txt ['a/b/c/f.txt', 'a/f.txt'] [] a/b
+"---
+
+ [] [] 
+"---
+
+ [] [] 
+"---
+
+a/f.txt ['a/f.txt'] [] a/b
+"---
+
+a/b/f.txt ['a/b/f.txt'] ['a/b/c'] 
+"---
+
+ [] [] 
+"---
+
+s p/f.txt ['s p/f.txt'] [] 
+"---
+
+Error in {file}:
+line    2:
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'.
+
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'. []
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'. []
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'. 
+"---
+
+Error in {file}:
+line    2:
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'.
+
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'. []
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'. []
+E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'. 
+"---
+
+ [] [] 
+"---
+
+ [] [] 
+"---
+
+a/b/f.txt a/b/c
+"---
+
+a/x/f.txt 
+"---
+
+a/f.txt 
+"---
+
+ 
+"---
+
+a/b/f.txt a/b/c
+"---
+
+['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt'] ['a/b/c']
+"---
+
+a/x/f.txt 
+"---
+
+Error in {file}:
+line    2:
+E745: Using a List as a Number
+
+E745: Using a List as a Number 
+"---
+
+[]
+['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt'] a/b/f.txt a/**
+.,,
+"---
+
+f.txt ['f.txt', '/tmp/tmp5s24xbkl/a/b/f.txt', '/tmp/tmp5s24xbkl/a/f.txt'] /tmp/tmp5s24xbkl/top.txt
+['f.txt', '/tmp/tmp5s24xbkl/a/b/f.txt', '/tmp/tmp5s24xbkl/a/f.txt']
+"---
+
+/tmp/tmpz8dz0u3f/top.txt /tmp/tmpz8dz0u3f/d ['/tmp/tmpz8dz0u3f/a']
+"---
+
+ ['f.txt', '/tmp/tmpdnmntoa_/a/b/f.txt', '/tmp/tmpdnmntoa_/a/f.txt']
+"---
+
+ ['f.txt', '/tmp/tmpxdemly46/a/b/f.txt']
+"---
+
+['f.txt']
+"---
+
+['a/f.txt'] ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt']
+"---
+
+/tmp/tmpf_o2tuyc/top.txt  /tmp/tmpf_o2tuyc/a/
+"---
+
+  /home/shura top.txt
+"---
+
+['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt'] a/b/g.vim ./top.txt ./a/f.txt a .txt,.vim
+"---
+
+a/b/c/k.md a/b/c
+"---
+
+a/b/f.txt a/b/c/f.txt a/b/f.txt a/b/c ['a/b/c/f.txt', 'a/b/f.txt']
+"---
+
+a/x/f.txt top.txt ['a/x/f.txt']
+"---
+
+Error in {file}:
+line    2:
+E118: Too many arguments for function: findfile
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+
+E730: Using a List as a String 
+E731: Using a Dictionary as a String 
+"---
+
+['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt']
+"---
+
+['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt']
+"---
+
+a/b
+a/f.txt
+a/x
+"---
+
+a/f.txt
+d/f.txt
+"---
+
+a/f.txt
+d/f.txt
+"---
+
+a/b/c
+a/b/c/f.txt
+a/b/c/h
+a/b/c/k.md
+a/b/f.txt
+a/b/g.vim
+"---
+
+./a/f.txt
+./d/f.txt
+./s p/f.txt
+"---
+
+
+"---
+
+
+"---
+
+a/b
+a/f.txt
+a/x
+"---
+
+a/b
+a/f.txt
+a/x
+"---
+
+
+"---
+
+['a/b', 'a/f.txt', 'a/x']
+"---
+
+['a/b', 'a/f.txt', 'a/x']
+"---
+
+['a/b', 'a/f.txt', 'a/x', 'd/e', 'd/f.txt']
+"---
+
+a/b/c
+a/b/f.txt
+a/b/g.vim
+"---
+
+
+"---
+
+Error in {file}:
+line    2:
+E745: Using a List as a Number
+
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+
+"---
+
+Error in {file}:
+line    2:
+E730: Using a List as a String
+
+"---
+
+Error in {file}:
+line    2:
+E745: Using a List as a Number
+
+"---
+
+a/b/c
+a/b/f.txt
+a/b/g.vim a/b/c
+a/b/f.txt
+a/b/g.vim
+"---
+
+a/b/c
+a/b/g.vim a/b/c
+a/b/f.txt
+a/b/g.vim
+"---
+
+a/b/c
+a/b/f.txt
+a/b/g.vim 

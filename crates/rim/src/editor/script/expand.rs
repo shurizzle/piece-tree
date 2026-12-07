@@ -507,11 +507,12 @@ impl Editor {
         if flags & EW_KEEPALL != 0 {
             return Some(files);
         }
-        let (wig, ic) = (self.buf.opts.wildignore.clone(), self.buf.opts.wildignorecase);
+        let wig = self.buf.opts.wildignore.clone();
         if !wig.is_empty() {
             files.retain(|f| {
                 let (dir, name) = f.rsplit_once('/').map_or(("", f.as_str()), |(d, n)| (d, n));
-                !crate::editor::wild::ignored(&wig, dir, name, ic)
+                // `match_file_list` ignores case with 'fileignorecase' (off on Unix), not 'wildignorecase'.
+                !crate::editor::wild::ignored(&wig, dir, name, false)
             });
         }
         if files.len() > 1 {
@@ -522,7 +523,7 @@ impl Editor {
     }
 
     /// `expand_wildcards_eval`: the pattern first goes through `eval_vars` when it starts with `%`, `#` or `<`.
-    fn expand_wildcards_eval(&mut self, pat: &str, flags: u32) -> Option<Vec<String>> {
+    pub(in crate::editor) fn expand_wildcards_eval(&mut self, pat: &str, flags: u32) -> Option<Vec<String>> {
         let mut exp = pat.to_string();
         let mut eval_pat = None;
         let mut star_follows = false;

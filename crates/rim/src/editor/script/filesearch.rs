@@ -1,0 +1,547 @@
+//! `findfile()`, `finddir()` and `globpath()`: a port of Neovim's `file_search.c` (`vim_findfile_init`, `vim_findfile`,
+//! `find_file_in_path_option`) and of `globpath` in `cmdexpand.c`.
+
+use std::os::unix::fs::MetadataExt;
+
+use super::{
+    Value,
+    docmd::expand_env_opt,
+    evalvars::{full_name, path_tail},
+    expand::{EW_ADDSLASH, EW_ALLLINKS, EW_DIR, EW_FILE, EW_KEEPALL, EW_SILENT},
+    strfuncs::simplify_filename,
+};
+use crate::editor::{Editor, buffers::cwd};
+
+/// `FF_MAX_STAR_STAR_EXPAND`: how deep a `**` without a number goes.
+const MAX_STAR_STAR: u8 = 30;
+
+#[derive(Clone, Copy, PartialEq)]
+enum What {
+    File,
+    Dir,
+}
+
+/// `ff_stack_T`: a directory to search.
+struct Dir {
+    fix: String,
+    /// The wildcards still to expand; the byte after a `**` counts the levels it may still go down.
+    wc: Vec<u8>,
+    files: Option<Vec<String>>,
+    cur: usize,
+    stage: u8,
+    level: i32,
+    star_star_empty: bool,
+}
+
+impl Dir {
+    fn new(fix: &str, wc: &[u8], level: i32, star_star_empty: bool) -> Self {
+        Self { fix: fix.to_string(), wc: wc.to_vec(), files: None, cur: 0, stage: 0, level, star_star_empty }
+    }
+}
+
+/// `ff_visited_T`: a file or directory already searched, with the wildcards it was searched with.
+type Visited = Vec<((u64, u64), Vec<u8>)>;
+
+/// `ff_search_ctx_T`.
+struct Ctx {
+    stack: Vec<Dir>,
+    file_to_search: String,
+    start_dir: String,
+    fix_path: String,
+    wc_path: Vec<u8>,
+    level: i32,
+    stopdirs: Option<Vec<String>>,
+    what: What,
+}
+
+/// The state `find_file_in_path_option` keeps between calls: the rest of the option, the search, the visited lists.
+struct Find {
+    file_to_find: String,
+    dir: String,
+    ctx: Option<Ctx>,
+    visited: Visited,
+    dir_visited: Visited,
+}
+
+fn is_abs(s: &str) -> bool {
+    s.starts_with(['/', '~'])
+}
+
+fn is_dir(p: &str) -> bool {
+    std::fs::metadata(p).is_ok_and(|m| m.is_dir())
+}
+
+/// `p` with a `/` added unless it is empty or ends in one (`after_pathsep`).
+fn with_sep(p: &str) -> String {
+    if p.is_empty() || p.ends_with('/') { p.to_string() } else { format!("{p}/") }
+}
+
+/// `copy_option_part`: the next part of `s` up to one of `seps` (a backslash before one takes it as is), then `s` goes past
+/// it, one comma and the blanks after it.
+pub(super) fn copy_option_part(s: &mut &str, seps: &str) -> String {
+    let b = s.as_bytes();
+    let is_sep = |c: u8| seps.as_bytes().contains(&c);
+    let (mut out, mut i) = (Vec::new(), 0);
+    while i < b.len() && !is_sep(b[i]) {
+        if b[i] == b'\\' && b.get(i + 1).is_some_and(|&c| is_sep(c)) {
+            i += 1;
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    if i < b.len() && b[i] != b',' {
+        i += 1;
+    }
+    // `skip_to_option_part`.
+    if b.get(i) == Some(&b',') {
+        i += 1;
+    }
+    while b.get(i) == Some(&b' ') {
+        i += 1;
+    }
+    *s = &s[i..];
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// `vim_findfile_stopdir`: the entry of 'path' up to its first `;` (a `\;` is a `;`), and what follows it, if there is one.
+fn split_stopdir(buf: &str) -> (String, Option<String>) {
+    let b = buf.as_bytes();
+    let mut i = 0;
+    while i < b.len() && b[i] != b';' && !(b[i] == b'\\' && b.get(i + 1) == Some(&b';')) {
+        i += 1;
+    }
+    let mut head = b[..i].to_vec();
+    while i < b.len() && b[i] != b';' {
+        if b[i] == b'\\' && b.get(i + 1) == Some(&b';') {
+            head.push(b';');
+            i += 2;
+        } else {
+            head.push(b[i]);
+            i += 1;
+        }
+    }
+    let head = String::from_utf8_lossy(&head).into_owned();
+    if i < b.len() { (head, Some(buf[i + 1..].to_string())) } else { (head, None) }
+}
+
+/// `ff_wc_equal`: the same wildcards but for the counters after a `**`.
+fn wc_equal(a: &[u8], b: &[u8]) -> bool {
+    let (mut prev1, mut prev2) = (0u8, 0u8);
+    let mut i = 0;
+    while i < a.len() && i < b.len() {
+        if a[i] != b[i] && (prev1 != b'*' || prev2 != b'*') {
+            return false;
+        }
+        prev2 = prev1;
+        prev1 = a[i];
+        i += 1;
+    }
+    a.len() == b.len()
+}
+
+/// `ff_check_visited`: false when the file is gone or was searched with the same wildcards, else it is added.
+fn check_visited(list: &mut Visited, fname: &str, wc: &[u8]) -> bool {
+    // shortcut: a URL in 'path' is a file name here, when someone needs `netrw`-like names
+    let Ok(m) = std::fs::metadata(fname) else { return false };
+    let id = (m.dev(), m.ino());
+    if list.iter().any(|(v, w)| *v == id && wc_equal(w, wc)) {
+        return false;
+    }
+    list.push((id, wc.to_vec()));
+    true
+}
+
+/// `ff_path_in_stoplist`.
+fn in_stoplist(path: &str, mut len: usize, stops: &[String]) -> bool {
+    let b = path.as_bytes();
+    while len > 1 && b[len - 1] == b'/' {
+        len -= 1;
+    }
+    if len == 0 {
+        return true;
+    }
+    stops.iter().any(|s| {
+        let s = s.as_bytes();
+        s.len() >= len && s[..len] == b[..len] && (s.len() == len || s[len] == b'/')
+    })
+}
+
+/// `path_shorten_fname` of `full` against the current directory.
+fn shorten(full: String) -> String {
+    let Some(dir) = cwd() else { return full };
+    if dir == "/" {
+        return full.strip_prefix('/').map_or(full.clone(), str::to_string);
+    }
+    match full.strip_prefix(&dir) {
+        Some(rest) if rest.starts_with('/') => rest[1..].to_string(),
+        _ => full,
+    }
+}
+
+impl Editor {
+    /// `vim_findfile_init`: the search of `filename` in the entry `path` of 'path', None after an error.
+    fn findfile_init(&mut self, path: &str, filename: &str, stopdirs: Option<&str>, what: What, rel_fname: Option<&str>) -> Option<Ctx> {
+        let mut path = path;
+        let pb = path.as_bytes();
+        let mut start_dir = None;
+        if pb.first() == Some(&b'.') && matches!(pb.get(1), None | Some(b'/')) && let Some(rel) = rel_fname {
+            let len = path_tail(rel);
+            start_dir = Some(if is_abs(rel) { rel[..len].to_string() } else { full_name(&rel[..len], false) });
+            path = &path[1..];
+            if !path.is_empty() {
+                path = &path[1..];
+            }
+        } else if path.is_empty() || !is_abs(path) {
+            start_dir = Some(cwd()?);
+        }
+        let stopdirs = stopdirs.map(|s| {
+            let mut walker = s.trim_start_matches(';');
+            let mut v = Vec::new();
+            loop {
+                let (part, rest) = match walker.find(';') {
+                    Some(i) => (&walker[..i], Some(&walker[i + 1..])),
+                    None => (walker, None),
+                };
+                // `FullName_save(helper, len)`: the name of all that is left, `;` and what follows it included.
+                v.push(if !part.is_empty() && !is_abs(part) { full_name(walker, true) } else { part.to_string() });
+                match rest {
+                    Some(r) => walker = r,
+                    None => break,
+                }
+            }
+            v
+        });
+        let (mut fix_path, mut wc_path);
+        let has_wc = path.contains('*');
+        match path.find('*') {
+            Some(w) => {
+                fix_path = path[..w].to_string();
+                wc_path = Vec::new();
+                let b = path.as_bytes();
+                let mut i = w;
+                while i < b.len() {
+                    if b[i..].starts_with(b"**") {
+                        wc_path.extend_from_slice(b"**");
+                        i += 2;
+                        let digits = b[i..].iter().take_while(|c| c.is_ascii_digit()).count();
+                        let n: u64 = path[i..i + digits].parse().unwrap_or(u64::MAX);
+                        if digits > 0 && n > 0 && n < 255 {
+                            wc_path.push(n as u8);
+                        } else if digits > 0 && n == 0 {
+                            wc_path.truncate(wc_path.len() - 2);
+                        } else {
+                            wc_path.push(MAX_STAR_STAR);
+                        }
+                        i += digits;
+                        if i < b.len() && b[i] != b'/' {
+                            self.error("E343: Invalid path: '**[number]' must be at the end of the path or be followed by '/'.");
+                            return None;
+                        }
+                    } else {
+                        wc_path.push(b[i]);
+                        i += 1;
+                    }
+                }
+            }
+            None => {
+                fix_path = path.to_string();
+                wc_path = Vec::new();
+            }
+        }
+        let start_dir = match start_dir {
+            Some(d) => d,
+            None => std::mem::take(&mut fix_path),
+        };
+        let mut expand = with_sep(&start_dir);
+        if is_dir(&format!("{expand}{fix_path}")) {
+            if !fix_path.is_empty() {
+                expand.push_str(&with_sep(&fix_path));
+            }
+        } else {
+            let tail = path_tail(&fix_path);
+            let mut len = fix_path.len();
+            if tail > 0 {
+                // No `..` going up: that is what the stop directories are for.
+                len = tail - 1;
+                if fix_path.starts_with("..") && (len == 2 || fix_path.as_bytes().get(2) == Some(&b'/')) {
+                    return None;
+                }
+                expand.push_str(&fix_path[..len]);
+                if !fix_path.ends_with('/') {
+                    expand.push('/');
+                }
+            }
+            if has_wc {
+                let mut w = fix_path.as_bytes()[len..].to_vec();
+                w.extend_from_slice(&wc_path);
+                wc_path = w;
+            }
+        }
+        let stack = vec![Dir::new(&expand, &wc_path, 100, false)];
+        Some(Ctx { stack, file_to_search: filename.to_string(), start_dir, fix_path, wc_path, level: 100, stopdirs, what })
+    }
+
+    /// `vim_findfile`: the next file of the search, depth first, then in the directories above the start one.
+    fn findfile_next(&mut self, ctx: &mut Ctx, visited: &mut Visited, dir_visited: &mut Visited) -> Option<String> {
+        let mut path_end = ctx.start_dir.len() as isize;
+        loop {
+            while let Some(mut sp) = ctx.stack.pop() {
+                if sp.files.is_none() && !check_visited(dir_visited, &sp.fix, &sp.wc) {
+                    continue;
+                }
+                if sp.level <= 0 {
+                    continue;
+                }
+                let rest: Vec<u8>;
+                if sp.files.is_none() {
+                    let mut fp = String::new();
+                    if !is_abs(&sp.fix) {
+                        fp = with_sep(&ctx.start_dir);
+                    }
+                    fp.push_str(&with_sep(&sp.fix));
+                    let mut second = None;
+                    let mut r: &[u8] = &[];
+                    let mut wc = sp.wc.clone();
+                    if !wc.is_empty() {
+                        let mut at = 0;
+                        if wc.starts_with(b"**") {
+                            if wc[2] > 0 {
+                                wc[2] -= 1;
+                                fp.push('*');
+                            }
+                            if wc[2] == 0 {
+                                wc.drain(..3);
+                            } else {
+                                at = 3;
+                            }
+                            if !sp.star_star_empty {
+                                sp.star_star_empty = true;
+                                second = Some(sp.fix.clone());
+                            }
+                        }
+                        sp.wc = wc.clone();
+                        let seg = wc[at..].iter().take_while(|&&c| c != b'/').count();
+                        fp.push_str(&String::from_utf8_lossy(&wc[at..at + seg]));
+                        at += seg;
+                        if wc.get(at) == Some(&b'/') {
+                            at += 1;
+                        }
+                        r = &wc[at..];
+                    }
+                    rest = r.to_vec();
+                    let pats: Vec<&str> = std::iter::once(fp.as_str()).chain(second.as_deref()).collect();
+                    // shortcut: no `EW_NOTWILD`, a directory whose name has wildcard chars is matched as a pattern, when one turns up
+                    sp.files = Some(self.expand_wildcards(&pats, EW_DIR | EW_ADDSLASH | EW_SILENT).unwrap_or_default());
+                    sp.cur = 0;
+                    sp.stage = 0;
+                } else {
+                    rest = Vec::new();
+                }
+                let files = sp.files.clone().unwrap_or_default();
+                if sp.stage == 0 {
+                    if rest.is_empty() {
+                        for (i, f) in files.iter().enumerate().skip(sp.cur) {
+                            if !is_dir(f) {
+                                continue;
+                            }
+                            let base = format!("{}{}", with_sep(f), ctx.file_to_search);
+                            let mut fp = base.clone();
+                            let sua = self.buf.opts.suffixesadd.clone();
+                            let mut suf = sua.as_str();
+                            loop {
+                                let found = std::fs::metadata(&fp).is_ok_and(|m| (ctx.what == What::Dir) == m.is_dir());
+                                if found && check_visited(visited, &fp, b"") {
+                                    sp.cur = i + 1;
+                                    ctx.stack.push(sp);
+                                    let mut v = fp.into_bytes();
+                                    simplify_filename(&mut v);
+                                    return Some(shorten(String::from_utf8_lossy(&v).into_owned()));
+                                }
+                                if suf.is_empty() {
+                                    break;
+                                }
+                                fp = format!("{base}{}", copy_option_part(&mut suf, ","));
+                            }
+                        }
+                    } else {
+                        for f in &files[sp.cur..] {
+                            if is_dir(f) {
+                                ctx.stack.push(Dir::new(f, &rest, sp.level - 1, false));
+                            }
+                        }
+                    }
+                    sp.cur = 0;
+                    sp.stage = 1;
+                }
+                // A `**` goes down to the leaves.
+                if sp.wc.starts_with(b"**") {
+                    for f in &files[sp.cur..] {
+                        if *f != sp.fix && is_dir(f) {
+                            ctx.stack.push(Dir::new(f, &sp.wc, sp.level - 1, true));
+                        }
+                    }
+                }
+            }
+            // Nothing below: the directory above, unless it is a stop directory.
+            let Some(stops) = &ctx.stopdirs else { return None };
+            let plen = path_end + isize::from((path_end as usize) < ctx.start_dir.len());
+            if in_stoplist(&ctx.start_dir, plen as usize, stops) {
+                return None;
+            }
+            let b = ctx.start_dir.as_bytes();
+            while path_end > 0 && b.get(path_end as usize) == Some(&b'/') {
+                path_end -= 1;
+            }
+            while path_end > 0 && b[path_end as usize - 1] != b'/' {
+                path_end -= 1;
+            }
+            ctx.start_dir.truncate(path_end as usize);
+            path_end -= 1;
+            if ctx.start_dir.is_empty() {
+                return None;
+            }
+            let fix = format!("{}{}", with_sep(&ctx.start_dir), ctx.fix_path);
+            ctx.stack.push(Dir::new(&fix, &ctx.wc_path, ctx.level, false));
+        }
+    }
+
+    /// `find_file_in_path_option` with no options: the first (`first`) or next match of the name in `path_option`.
+    fn find_in_path(&mut self, st: &mut Find, first: bool, what: What, suffixes: &str, rel_fname: Option<&str>) -> Option<String> {
+        let f = st.file_to_find.clone();
+        let fb = f.as_bytes();
+        let rel_to_curdir = fb.first() == Some(&b'.') && (matches!(fb.get(1), None | Some(b'/')) || (fb.get(1) == Some(&b'.') && matches!(fb.get(2), None | Some(b'/'))));
+        if is_abs(&f) || rel_to_curdir {
+            // A name that does not use the option: found on the first call only.
+            if !first {
+                return None;
+            }
+            let mut name = f.clone();
+            let mut suf = suffixes;
+            loop {
+                if std::fs::metadata(&name).is_ok_and(|m| (what == What::Dir) == m.is_dir()) {
+                    return Some(name);
+                }
+                if suf.is_empty() {
+                    return None;
+                }
+                name = format!("{f}{}", copy_option_part(&mut suf, ","));
+            }
+        }
+        loop {
+            if let Some(mut ctx) = st.ctx.take() {
+                let (mut v, mut dv) = (std::mem::take(&mut st.visited), std::mem::take(&mut st.dir_visited));
+                let r = self.findfile_next(&mut ctx, &mut v, &mut dv);
+                (st.visited, st.dir_visited) = (v, dv);
+                if r.is_some() {
+                    st.ctx = Some(ctx);
+                    return r;
+                }
+            } else {
+                if st.dir.is_empty() {
+                    return None;
+                }
+                let mut rest = st.dir.as_str();
+                let buf = copy_option_part(&mut rest, " ,");
+                st.dir = rest.to_string();
+                let (entry, stop) = split_stopdir(&buf);
+                st.ctx = self.findfile_init(&entry, &f, stop.as_deref(), what, rel_fname);
+                if st.ctx.is_none() {
+                    // A context that fails to start again is freed with its visited lists.
+                    st.visited.clear();
+                    st.dir_visited.clear();
+                    if st.dir.is_empty() {
+                        return None;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// `findfilendir`.
+fn findfilendir(e: &mut Editor, a: &[Value], what: What) -> Value {
+    let mut path = e.buf.opts.path.clone();
+    let (mut count, mut error) = (1i64, false);
+    let fname = e.tv_str(&a[0]);
+    if let Some(p) = a.get(1) {
+        match e.str_chk(p) {
+            None => error = true,
+            Some(p) => {
+                if !p.is_empty() {
+                    path = p;
+                }
+                if let Some(c) = a.get(2) {
+                    match e.nr_chk(c) {
+                        Some(n) => count = i64::from(n as i32),
+                        None => {
+                            (count, error) = (0, true);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let list = count < 0;
+    let mut out = Vec::new();
+    let mut result = None;
+    if !fname.is_empty() && !error {
+        let rel = e.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string());
+        let suffixes = if what == What::Dir { String::new() } else { e.buf.opts.suffixesadd.clone() };
+        let mut st = Find { file_to_find: expand_env_opt(&fname, true, false, false), dir: path, ctx: None, visited: Vec::new(), dir_visited: Vec::new() };
+        let mut first = true;
+        loop {
+            result = e.find_in_path(&mut st, first, what, &suffixes, rel.as_deref());
+            first = false;
+            if let Some(r) = &result
+                && list
+            {
+                out.push(Value::Str(r.as_str().into()));
+            }
+            if !(list || {
+                count -= 1;
+                count > 0
+            }) || result.is_none()
+            {
+                break;
+            }
+        }
+    }
+    if list { Value::list(out) } else { Value::Str(result.unwrap_or_default().into()) }
+}
+
+/// `findfile({name} [, {path} [, {count}]])`.
+pub(super) fn f_findfile(e: &mut Editor, a: &[Value]) -> Value {
+    findfilendir(e, a, What::File)
+}
+
+/// `finddir({name} [, {path} [, {count}]])`.
+pub(super) fn f_finddir(e: &mut Editor, a: &[Value]) -> Value {
+    findfilendir(e, a, What::Dir)
+}
+
+/// `globpath({path}, {expr} [, {nosuf} [, {list} [, {alllinks}]]])`: `glob()` of `{expr}` in each directory of `{path}`.
+pub(super) fn f_globpath(e: &mut Editor, a: &[Value]) -> Value {
+    let mut error = false;
+    let mut flag = |e: &mut Editor, i: usize| match a.get(i).map(|v| e.nr_chk(v)) {
+        Some(Some(n)) => n != 0,
+        Some(None) => {
+            error = true;
+            false
+        }
+        None => false,
+    };
+    let (keep_all, list, alllinks) = (flag(e, 2), flag(e, 3), flag(e, 4));
+    let file = e.str_chk(&a[1]);
+    let empty = || if list { Value::list(Vec::new()) } else { Value::Str("".into()) };
+    let Some(file) = file.filter(|_| !error) else { return empty() };
+    let path = e.tv_str(&a[0]);
+    let mut rest = path.as_str();
+    let mut found = Vec::new();
+    while !rest.is_empty() {
+        let dir = copy_option_part(&mut rest, ",");
+        // `ExpandFromContext` of `EXPAND_FILES` (no `WILD_ICASE`, unlike `glob()`).
+        let flags = EW_FILE | EW_DIR | EW_SILENT | if keep_all { EW_KEEPALL } else { 0 } | if alllinks { EW_ALLLINKS } else { 0 };
+        found.extend(e.expand_wildcards_eval(&format!("{}{file}", with_sep(&dir)), flags).unwrap_or_default());
+    }
+    if list { Value::list(found.into_iter().map(|f| Value::Str(f.into())).collect()) } else { Value::Str(found.join("\n").into()) }
+}
