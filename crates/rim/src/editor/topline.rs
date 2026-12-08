@@ -6,7 +6,7 @@
 
 use piece_tree::Text;
 
-use super::Editor;
+use super::{Editor, graphemes};
 
 /// The height of a line above the first one or below the last one (`MAXCOL` in Neovim, which is no number of rows: it is only compared).
 const MAXCOL: isize = isize::MAX;
@@ -1456,6 +1456,71 @@ impl Editor {
         }
         self.sms = transient;
         self.win.top != prev_top || self.win.top_sub != prev_skip || self.win.topfill != prev_fill
+    }
+
+    /// `textpos2screenpos(wp, pos, .., false)` for window `id`: the screen row and the start, cursor and end columns (from 1) of the
+    /// char at byte `col` of line `lnum` (from 1); zeros when it is not shown. `w_botline` is the one the window keeps.
+    pub(super) fn textpos2screenpos(&mut self, id: usize, lnum: i64, col: usize) -> (i64, i64, i64, i64) {
+        let Some(r) = self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| r) else { return (0, 0, 0, 0) };
+        self.with_window(id, |e| {
+            let (top, botline) = (e.win.top as i64 + 1, e.win.view.botline as i64);
+            let (mut row, mut visible, mut folded) = (0, false, false);
+            if lnum >= top && lnum <= botline {
+                let mut first = lnum;
+                if let Some((f, _)) = e.has_folding(lnum) {
+                    (folded, first) = (true, f);
+                }
+                row = e.plines_m_win(top as isize, first as isize - 1, isize::MAX) as i64 - e.skip_rows() as i64;
+                if first == top {
+                    row += e.win.topfill;
+                }
+                visible = true;
+            }
+            let (mut scol, mut ccol, mut ecol, mut coloff) = (0, 0, 0, 0);
+            if visible && lnum > 0 && lnum <= e.line_count() as i64 {
+                let off = e.gutter() as i64;
+                if folded {
+                    row += r.y as i64 + 1;
+                    coloff = r.x as i64 + 1 + off;
+                } else {
+                    // `getvcol`: the cells of the char, the cursor on the last one of a Tab; past the end the NUL, one cell.
+                    let text = e.buf.doc.text().line(lnum as usize - 1);
+                    let (tabs, w) = (e.buf.opts.tabs(), e.wrap_w());
+                    let mut end = 0;
+                    let mut found = None;
+                    for c in graphemes::cells(&text, 0, 0, tabs, w, usize::MAX) {
+                        if c.a <= col && col < c.e {
+                            found = Some(c);
+                            break;
+                        }
+                        end = c.end();
+                    }
+                    (scol, ccol, ecol) = match found {
+                        Some(c) => {
+                            let tab = text[c.a..].starts_with('\t') && !e.win.opts.list;
+                            (c.start() as i64, if tab { c.end() as i64 - 1 } else { c.start() as i64 }, c.end() as i64 - 1)
+                        }
+                        None => (end as i64, end as i64, end as i64),
+                    };
+                    let vw = r.w as i64;
+                    let mut x = scol + off;
+                    let width = vw - off + e.col_off2() as i64;
+                    if e.win.opts.wrap && x >= vw && width > 0 {
+                        let rowoff = (x - vw) / width + 1;
+                        x -= rowoff * width;
+                        row += rowoff;
+                    }
+                    x -= e.win.left as i64;
+                    if x >= 0 && x < vw && row >= 0 && row < e.win.rows as i64 {
+                        coloff = x - scol + r.x as i64 + 1;
+                        row += r.y as i64 + 1;
+                    } else {
+                        (scol, ccol, ecol, row) = (0, 0, 0, 0);
+                    }
+                }
+            }
+            (row, scol + coloff, ccol + coloff, ecol + coloff)
+        })
     }
 
     /// The rows of lines `first` to `last` (from 1), at most `max` (`plines_m_win`).

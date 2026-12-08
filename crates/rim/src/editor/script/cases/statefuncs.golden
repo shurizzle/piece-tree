@@ -1,0 +1,292 @@
+NVIM v0.12.7
+
+oS 0 
+"---
+
+x
+y
+oSs
+"---
+
+oxS x 
+"---
+
+a moS
+"---
+
+a
+
+"---
+
+"---
+
+moS 
+"---
+
+oS a
+"---
+
+oS
+"---
+
+
+S
+"---
+
+ [] 
+"---
+
+Error in {file}:
+line    1:
+E935: Invalid submatch number: 10
+0
+"---
+
+Error in {file}:
+line    1:
+E935: Invalid submatch number: -1
+0
+"---
+
+
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+0
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+0
+"---
+
+[['isunnamed', v:false], ['regcontents', ['abc']], ['regtype', 'v']]
+"---
+
+[['isunnamed', v:false], ['regcontents', ['x', 'y']], ['regtype', '^V3']]
+"---
+
+[]
+"---
+
+[['points_to', 'a'], ['regcontents', ['']], ['regtype', 'V']] [['points_to', 'a'], ['regcontents', ['']], ['regtype', 'V']]
+"---
+
+[]
+"---
+
+[] {}
+"---
+
+[['isunnamed', v:false], ['regcontents', ['']], ['regtype', 'v']] []
+"---
+
+{}
+"---
+
+{}
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+0
+"---
+
+[['isunnamed', v:false], ['regcontents', ['']], ['regtype', 'v']]
+"---
+
+[['isunnamed', v:false], ['regcontents', ['q']], ['regtype', 'v']]
+"---
+
+y 0
+"---
+
+two 
+"---
+
+q 
+"---
+
+q
+"---
+
+moS
+"---
+
+Error in {file}:
+line    3:
+E121: Undefined variable: g:r
+"---
+
+oS
+"---
+
+oS
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+
+"---
+
+ S oS
+"---
+
+none
+"---
+
+echo %
+"---
+
+edit foo.bak foo.txt
+"---
+
+echo #
+"---
+
+Error in {file}:
+line    1:
+E194: No alternate file name to substitute for '#'
+echo #
+"---
+
+Error in {file}:
+line    1:
+E194: No alternate file name to substitute for '#'
+echo #
+"---
+
+echo #
+"---
+
+echo #
+"---
+
+echo <cword>
+"---
+
+grep hello hello
+"---
+
+echo bar ~/x
+"---
+
+echo %
+"---
+
+e a b.txt
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+
+"---
+
+
+"---
+
+echo case.vim
+"---
+
+{file}[4]..function F {file}[4]..function F[1]
+"---
+
+1 [['case.vim', 1, 1, v:false]]
+"---
+
+1 case.vim {'x': 1} ['S_G', 'H']
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument sid: 0
+[]
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument sid: -3
+[]
+"---
+
+[]
+"---
+
+Error in {file}:
+line    1:
+E475: Invalid value for argument sid: x
+[]
+"---
+
+Error in {file}:
+line    1:
+E745: Using a List as a Number
+[]
+"---
+
+Error in {file}:
+line    1:
+E1206: Dictionary required for argument 1
+[]
+"---
+
+1 0
+"---
+
+1
+"---
+
+[[1, 'case.vim', ['filepath', 'lnum']]]
+"---
+
+[[4, 'case.vim', ['filepath', 'lnum'], ''''''], [2, 'case.vim', ['filepath', 'funcref', 'lnum'], 'function(''F'')']]
+"---
+
+[[7, 'case.vim', ''''''], [2, 'case.vim', 'function(''F'')'], [5, 'case.vim', 'function(''G'')']]
+"---
+
+[[2, 'case.vim', ''], [1, 'case.vim', 'User Autocommands for "Foo"']]
+"---
+
+[[2, 'case.vim', ['filepath', 'lnum']], [1, 'case.vim', ['filepath', 'funcref', 'lnum']]]
+"---
+
+[[5, ['filepath', 'lnum']], [3, ['filepath', 'funcref', 'lnum']]]
+"---
+
+[1]
+"---
+
+Error in {file}:
+line    1:
+E118: Too many arguments for function: getreginfo
+"---
+
+[['isunnamed', v:false], ['regcontents', ['x']], ['regtype', 'V']]
+"---
+
+[['points_to', '1'], ['regcontents', ['x']], ['regtype', 'V']] [['isunnamed', v:true], ['regcontents', ['x']], ['regtype', 'V']] []
+"---
+
+[['isunnamed', v:true], ['regcontents', ['word']], ['regtype', 'v']] [['points_to', '0'], ['regcontents', ['word']], ['regtype', 'v']]
+"---
+
+[['isunnamed', v:false], ['regcontents', ['1 + 2']], ['regtype', 'v']]
+"---
+
+[] []
+"---
+
+[['isunnamed', v:false], ['regcontents', ['b']], ['regtype', 'v']]
+"---
+
+[['isunnamed', v:false], ['regcontents', ['abc']], ['regtype', 'v']]
+"---
+
+[['isunnamed', v:false], ['regcontents', ['foo.txt']], ['regtype', 'v']]

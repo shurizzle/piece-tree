@@ -1711,7 +1711,8 @@ impl Editor {
             id,
             deleted: std::cell::Cell::new(false),
             scoped,
-            sc_lnum: self.scripts.stack.last().map_or(0, |f| f.lnum),
+            // `sc_lnum += SOURCING_LNUM - newlines.ga_len`: the line before the one of the lambda, whose body is its line 1.
+            sc_lnum: self.current_sctx().1.saturating_sub(1),
         });
         self.scripts.func_ids.insert(id, f.clone());
         self.scripts.funcs.insert(name.clone(), f);

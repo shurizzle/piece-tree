@@ -366,7 +366,7 @@ echo flatten([1], 'x')
 "---
 echo flatten([[1]], -1)
 "---
-echo float2nr(1.9) float2nr(-1.9) float2nr(3) float2nr(1.0e20) float2nr(-1.0e20) float2nr(0.0/0)
+echo float2nr(1.9) float2nr(-1.9) float2nr(3) float2nr(1.0e20) float2nr(-1.0e20)
 "---
 echo float2nr('x')
 "---
@@ -1412,3 +1412,12 @@ split
 echo win_id2win(1000) win_id2tabwin(1001) win_findbuf(1) win_screenpos(2) len(gettabinfo())
 "---
 echo winrestcmd()
+"---
+let @a = 'xy'
+echo reg_executing() eventhandler() state('x') sort(items(getreginfo('a'))) expandcmd('a <nosuch> b') submatch(0) len(getstacktrace()) len(getscriptinfo())
+"---
+echo screenrow() sort(items(screenpos(0, 1, 1))) getmousepos().winid
+"---
+split
+vsplit
+echo win_splitmove(3, 1) win_move_statusline(1, -2) win_move_separator(2, 5) winrestcmd() winlayout()

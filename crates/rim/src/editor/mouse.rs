@@ -74,6 +74,8 @@ impl Editor {
         let (line, k) = self.step_rows(self.win.top, self.skip_rows(), true, row);
         if self.win.opts.wrap {
             let col = self.with_rows(line, |text, rows| {
+                // A row of a line whose layout is cached is laid out only as far as it was asked for.
+                rows.ensure(text, k);
                 let (start, seg) = rows.row(text, k);
                 let w = self.wrap_w();
                 start + col_at_cell(seg, rows.row_vcol(k), w.row_start(k) + cell, tabs, w)
@@ -315,6 +317,36 @@ impl Editor {
         self.wrap_w().row_start(k) + cell
     }
 
+    /// `getmousepos()`: where the pointer was at the last mouse event (none yet: the top left cell), the window there and the text
+    /// position under it (`mouse_find_win_inner`, `mouse_comp_pos`, `vcol2col`).
+    pub(super) fn getmousepos(&mut self) -> [(&'static str, i64); 8] {
+        let (x, y) = if self.mouse_cell.0 == usize::MAX { (0, 0) } else { self.mouse_cell };
+        let (mut winid, mut winrow, mut wincol, mut line, mut column, mut coladd) = (0, 0, 0, 0, 0, 0);
+        if let Some((id, r, part)) = self.locate(x, y) {
+            let (row, col) = (y - r.y, x - r.x);
+            (winid, winrow, wincol) = (id as i64, row as i64 + 1, col as i64 + 1);
+            if part == Part::Text {
+                let (lnum, byte, add) = self.with_window(id, |e| {
+                    let lnum = e.pos_at(col, row).0;
+                    let vcol = e.mouse_vcol(x, y);
+                    let text = e.buf.doc.text().line(lnum);
+                    let tabs = e.buf.opts.tabs();
+                    // `vcol2col`: the char whose cells hold the column, the cells into it as `coladd`; past the end the NUL.
+                    let found = graphemes::cells(&text, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).find(|c| c.end() > vcol);
+                    match found {
+                        Some(c) => (lnum, c.a, vcol - c.vcol),
+                        None => {
+                            let end = graphemes::cells(&text, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).last().map_or(0, |c| c.end());
+                            (lnum, text.len(), vcol - end)
+                        }
+                    }
+                });
+                (line, column, coladd) = (lnum as i64 + 1, byte as i64 + 1, add as i64);
+            }
+        }
+        [("screenrow", y as i64 + 1), ("screencol", x as i64 + 1), ("winid", winid), ("winrow", winrow), ("wincol", wincol), ("line", line), ("column", column), ("coladd", coladd)]
+    }
+
     /// The position under the pointer when it is in the text of the current window.
     pub(super) fn mouse_text_pos(&self, x: usize, y: usize) -> Option<Pos> {
         match self.locate(x, y) {
@@ -551,24 +583,21 @@ impl Editor {
                     }
                 }
             }
+            // `jump_to_mouse`: the status row or the separator moves to the row or column of the mouse (`win_drag_status_line`,
+            // `win_drag_vsep_line`).
             Some(Drag::Height(id)) => {
                 if let Some(&(_, r)) = self.win_rects().iter().find(|(i, _)| *i == id) {
-                    self.resize_win(id, false, (y + 1).saturating_sub(r.y));
+                    let status = r.y + r.h - self.below_of(id) as usize;
+                    self.win_drag(id, false, y as isize - status as isize);
                 }
             }
             Some(Drag::Width(id)) => {
                 if let Some(&(_, r)) = self.win_rects().iter().find(|(i, _)| *i == id) {
-                    self.resize_win(id, true, x.saturating_sub(r.x));
+                    self.win_drag(id, true, x as isize - (r.x + r.w) as isize);
                 }
             }
             _ => {}
         }
-    }
-
-    /// Resizes window `id` to `target` rows (`width` false) or columns.
-    fn resize_win(&mut self, id: usize, width: bool, target: usize) {
-        let status = usize::from(!width && true);
-        self.win_set_size(id, width, target.saturating_sub(status));
     }
 
     fn mouse_scroll(&mut self, kind: MouseEventKind, fast: bool, x: usize, y: usize) {

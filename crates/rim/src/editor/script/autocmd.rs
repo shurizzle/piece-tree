@@ -1247,7 +1247,8 @@ impl Editor {
 
     /// `may_trigger_safestate`: `SafeState` when nothing is pending and no key waits (`is_safe_now`).
     pub(in crate::editor) fn may_trigger_safestate(&mut self, safe: bool) {
-        if safe && !self.char_avail() && !self.replaying && self.exec_normal == 0 && !self.scripts.global_busy {
+        self.was_safe = safe && !self.char_avail() && !self.replaying && self.exec_normal == 0 && !self.scripts.global_busy;
+        if self.was_safe {
             let id = self.buf.id;
             self.apply_autocmds(EVENT_SAFESTATE, None, None, false, Some(id));
         }

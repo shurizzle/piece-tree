@@ -1402,7 +1402,7 @@ impl Editor {
     }
 
     /// `check_split_disallowed`: `E242` while the layout is locked; true then.
-    fn check_split_disallowed(&mut self) -> bool {
+    pub(super) fn check_split_disallowed(&mut self) -> bool {
         if self.split_disallowed > 0 {
             self.error("E242: Can't split a window while closing another");
             return true;
@@ -1435,32 +1435,24 @@ impl Editor {
         if flags & (WSP_TOP | WSP_BOT) != 0 {
             return self.split_toplevel(row, flags, None, None, 0);
         }
+        self.split_ins(row, flags, None, 0)
+    }
+
+    /// `win_split_ins` beside the current window: a new window made like it, or `moving`, a window taken out of the layout
+    /// (`win_splitmove`) with the direction its removal gave room in. `size` is what the window gets, 0 for half.
+    fn split_ins(&mut self, row: bool, flags: u8, moving: Option<(usize, char)>, size: usize) -> bool {
         let (fits, available, min) = self.split_has_room(row);
         if !fits {
             self.error("E36: Not enough room");
             return false;
         }
-        self.next_win += 1;
-        let mut w = Window::new(self.next_win, self.buf.id);
-        // `win_copy_options`
-        (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
-        // `copy_winopt` leaves 'winfixheight' and 'winfixwidth' out: a new window keeps its size to nobody.
-        for o in [&mut w.opts, &mut w.all_opts] {
-            (o.winfixheight, o.winfixwidth) = (false, false);
-        }
-        // `win_init`: the new window has the alternate file of the old one.
-        w.alt = self.win.alt;
-        // `win_init`: `copy_jumplist`.
-        (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
-        // `win_init_some`: the new window uses the argument list of the old one.
-        (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
-        // `win_init`: the local directory of the old window.
-        (w.localdir, w.prevdir) = (self.win.localdir.clone(), self.win.prevdir.clone());
-        // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
-        w.scwidth = super::sign::check_scl(&w.opts, 0);
-        // `copyFoldingState`.
-        w.fold = self.win.fold.clone();
-        (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
+        let mut new = moving.is_none().then(|| {
+            let mut w = self.new_split_window();
+            // `win_init`: `copy_jumplist`.
+            (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+            w
+        });
+        let wid = new.as_ref().map_or_else(|| moving.expect("a window").0, |w| w.id);
         // `win_split_ins` does not like to take the room of the new window from a window with a fixed size: the windows next to it give
         // that room first.
         let (mut new_size0, mut no_fit, mut did_set_fraction) = (1, false, false);
@@ -1471,7 +1463,13 @@ impl Editor {
             let st = 1usize;
             if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
                 // The size of the new window is worked out before the old window gets its room.
-                new_size0 = if row { r.w / 2 } else { (r.h - st).saturating_sub(need_status as usize) / 2 };
+                new_size0 = if size > 0 {
+                    size
+                } else if row {
+                    r.w / 2
+                } else {
+                    (r.h - st).saturating_sub(need_status as usize) / 2
+                };
                 // Not more than there is room for, not less than a window can have.
                 let least = if row { self.buf.opts.winminwidth.max(1) } else { self.buf.opts.winminheight.max(1) } as isize;
                 new_size0 = ((new_size0 as isize).min(available - min - 1)).max(least) as usize;
@@ -1500,8 +1498,16 @@ impl Editor {
         if !did_set_fraction {
             self.set_fraction(self.win.rows);
         }
-        // `win_init`: the new window starts as the old one was.
-        (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        // `win_init`: the new window starts as the old one was; a window that moves gets only the fraction.
+        let (wrow, frac, pfr) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        match &mut new {
+            Some(w) => (w.wrow, w.fraction, w.prev_fraction_row) = (wrow, frac, pfr),
+            None => {
+                if let Some(w) = self.windows.iter_mut().find(|w| w.id == wid) {
+                    w.fraction = frac;
+                }
+            }
+        }
         let after = if flags & WSP_BELOW != 0 {
             true
         } else if flags & WSP_ABOVE != 0 {
@@ -1512,33 +1518,41 @@ impl Editor {
             self.buf.opts.splitbelow
         };
         // `do_equal` looks at the frame the window is in before the new one is put in.
-        let needs_equal = self.split_needs_equal(&before, row, new_size0 as i64, no_fit, need_status);
-        assert!(self.split.insert(self.win.id, w.id, row, after), "the current window is in the layout");
+        let needs_equal = moving.is_some() || self.split_needs_equal(&before, row, new_size0 as i64, no_fit, need_status) && size == 0 || no_fit;
+        assert!(self.split.insert(self.win.id, wid, row, after), "the current window is in the layout");
         if !self.screen_drawn {
             self.split.equalize();
         } else {
             // `win_split_ins`: the new window takes half of the old one; the sizes are made equal when a window next to it is
             // bigger than one of the halves (or when they do not fit), `win_equal(wp, true, dir)`.
-            let (new_below, old_below) = (self.below_of(w.id) as usize, self.below_of(self.win.id) as usize);
-            self.split.halve(self.win.id, w.id, &before_frames, row, Halve { new_below, old_below, new_text: new_size0, old_text });
+            let (new_below, old_below) = (self.below_of(wid) as usize, self.below_of(self.win.id) as usize);
+            self.split.halve(self.win.id, wid, &before_frames, row, Halve { new_below, old_below, new_text: new_size0, old_text });
             if needs_equal {
                 let provisional = self.win_rects();
-                self.win_equal(w.id, true, if row { 'h' } else { 'v' }, &provisional);
+                // `vertical ? (dir == 'v' ? 'b' : 'h') : (dir == 'h' ? 'b' : 'v')`.
+                let c = match (row, moving.map(|m| m.1)) {
+                    (true, Some('v')) | (false, Some('h')) => 'b',
+                    (true, _) => 'h',
+                    (false, _) => 'v',
+                };
+                self.win_equal(wid, true, c, &provisional);
             }
         }
         // A vertical split gives the new window the height of the old one; a horizontal one sets both heights from their frames.
         if row {
             if let Some(&d) = self.dh.get(&self.win.id) {
-                self.dh.insert(w.id, d);
+                self.dh.insert(wid, d);
             }
         } else {
             self.dh.remove(&self.win.id);
         }
-        self.windows.push(w);
+        let is_new = new.is_some();
+        self.windows.extend(new);
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
-        self.win_enter_ext(self.next_win, true);
+        // shortcut: 'winheight'/'winwidth' are not set to `size` while the window is entered, upgrade when a size is seen to change
+        self.win_enter_ext(wid, is_new);
         true
     }
 
@@ -1677,19 +1691,19 @@ impl Editor {
         w
     }
 
-    /// `win_splitmove`: the current window goes to the far side of the layout (`wincmd K`, `J`, `H`, `L`).
-    pub(super) fn win_splitmove(&mut self, flags: u8, vertical: bool) -> bool {
+    /// `win_splitmove(wp, size, flags)`: window `id` goes to the far side of the layout (`wincmd K`, `J`, `H`, `L`, with `WSP_TOP` or
+    /// `WSP_BOT`) or beside the current window (`win_splitmove()`), where it is entered.
+    pub(super) fn win_splitmove(&mut self, id: usize, size: usize, flags: u8, vertical: bool) -> bool {
         if self.window_ids().len() == 1 {
             return true;
         }
-        if self.in_aucmd_win() || self.check_split_disallowed() {
+        if self.aucmd_win == Some(id) || self.check_split_disallowed() {
             return false;
         }
-        let id = self.win.id;
         let before = self.win_rects();
         let before_status = true;
         let saved = self.split.clone();
-        let height = self.win.rows;
+        let height = self.with_window(id, |e| e.win.rows);
         let dir = if self.split.parent_is_col(id) { 'v' } else { 'h' };
         // `winframe_remove`: the frame goes and the one `win_altframe` names gets its room.
         // A window of the top column that leaves a single frame behind: C does not flatten it until the window is back (a row would send
@@ -1698,18 +1712,23 @@ impl Editor {
         let _ = self.run_frames(|fr, _| wrapped = !fr.row && fr.path_to(id).is_some_and(|p| p.len() == 1) && fr.kids.len() == 2);
         self.frame_remove(id);
         self.unflat_root = wrapped;
-        let ok = self.split_toplevel(vertical, flags, Some(id), Some(dir), 0);
+        let ok = if flags & (WSP_TOP | WSP_BOT) != 0 {
+            self.split_toplevel(vertical, flags, Some(id), Some(dir), size)
+        } else {
+            self.split_ins(vertical, flags, Some((id, dir)), size)
+        };
         self.unflat_root = false;
         if !ok {
             self.split = saved;
             return false;
         }
         // Splitting horizontally: the window keeps its height, and the others are made equal.
-        if !vertical {
+        if size == 0 && !vertical {
             self.win_set_size(id, false, height);
             if self.buf.opts.equalalways {
                 let now = self.win_rects();
-                self.win_equal(id, true, 'v', &now);
+                let cur = self.win.id;
+                self.win_equal(cur, cur == id, 'v', &now);
                 self.layout_cur = Some(id);
                 self.layout_changed(&now, true);
                 self.layout_cur = None;
@@ -1957,6 +1976,23 @@ impl Editor {
         if let Err(m) = self.win_close(id, false) {
             self.error(m);
         }
+    }
+
+    /// `win_drag_status_line` (`vsep` false) and `win_drag_vsep_line`: the status row of window `id` moves `offset` rows down, or its
+    /// separator `offset` columns right; negative is up or left.
+    pub(super) fn win_drag(&mut self, id: usize, vsep: bool, offset: isize) {
+        let rects = self.win_rects();
+        self.with_frames(|fr, cx| {
+            let Some(path) = fr.path_to(id) else { return };
+            if vsep {
+                fr.drag_vsep_line(cx, &path, offset);
+            } else {
+                fr.drag_status_line(cx, &path, offset);
+            }
+        });
+        self.layout_cur = Some(self.win.id);
+        self.layout_changed(&rects, true);
+        self.layout_cur = None;
     }
 
     /// `win_setheight_win` and `win_setwidth_win`: window `id` gets `size` rows (`width` false, the status row not counted) or
@@ -2346,7 +2382,7 @@ impl Editor {
                     'H' => (WSP_TOP, true),
                     _ => (WSP_BOT, true),
                 };
-                self.win_splitmove(flags, vertical);
+                self.win_splitmove(self.win.id, 0, flags, vertical);
                 Ok(())
             }
             'v' => {

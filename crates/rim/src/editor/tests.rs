@@ -6999,9 +6999,9 @@ fn a_click_in_the_statuscolumn_runs_its_function_and_toggles_folds() {
     );
     let _ = e.frame(20, 8);
     let click = |e: &mut Editor, col: u16, row: u16| e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: col, row, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
-    // A click on the number runs the function with the cursor on the line.
+    // A click on the number runs the function with the cursor on the line (row 3 is line 5: the fold of 2 and 3 is one row).
     click(&mut e, 3, 3);
-    assert_eq!(script(&mut e, &["echo g:clicks"]), "[[0, 1, 'l', '    ', 4]]");
+    assert_eq!(script(&mut e, &["echo g:clicks"]), "[[0, 1, 'l', '    ', 5]]");
     // A click on the `+` of the fold column opens the fold (no function there: the `%C` item is outside the click region).
     click(&mut e, 0, 1);
     assert_eq!(e.has_folding(2), None);
@@ -8753,6 +8753,55 @@ fn clicks_and_drags_select_as_neovim_does() {
         }
     }
     assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(25).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn getmousepos_and_the_screen_positions_are_those_of_neovim() {
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use std::time::Instant;
+    // `mousepos.cases` (`tools/mousepos_oracle.py`): what Neovim 0.12.7 gives in a pty after a click or a drag, for each setup.
+    let text = ["short", "a\tb\tc", "日本語 wide", &"x".repeat(100), "fold1", "fold2", "fold3", "end"];
+    let spos = "[[1, 1], [2, 3], [3, 4], [4, 85], [5, 1], [6, 2], [8, 1], [9, 1]]";
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("mousepos.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let mut e = ed(&text.join("\n"));
+        // The defaults of Neovim, as the golden corpora start (`ed` has the old look of `Options::start`).
+        let defaults = crate::editor::options::Options::default();
+        let win = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
+        // Neovim knows the size of its screen when the setup runs.
+        e.frame(80, 24);
+        feed(&mut e, &format!(":set mouse=a\n:{}\n", f[0]));
+        e.frame(80, 24);
+        let cell = |s: &str| -> (i32, i32) {
+            let (r, c) = s.split_once(':').expect("a cell");
+            (r.parse().expect("a row"), c.parse().expect("a column"))
+        };
+        // `row:col` a click (`-1:-1` none), `row:col>row:col` a drag.
+        let events = match f[1].split_once('>') {
+            Some((a, b)) => {
+                let (a, b) = (cell(a), cell(b));
+                vec![(MouseEventKind::Down(MouseButton::Left), a), (MouseEventKind::Drag(MouseButton::Left), b), (MouseEventKind::Up(MouseButton::Left), b)]
+            }
+            None => {
+                let a = cell(f[1]);
+                if a.0 < 0 { vec![] } else { vec![(MouseEventKind::Down(MouseButton::Left), a), (MouseEventKind::Up(MouseButton::Left), a)] }
+            }
+        };
+        for (kind, (row, column)) in events {
+            e.mouse(MouseEvent { kind, column: column as u16, row: row as u16, modifiers: KeyModifiers::NONE }, Instant::now());
+            e.frame(80, 24);
+        }
+        let got = e.eval(&format!("json_encode([getmousepos(), screenrow(), screencol(), map({spos}, {{_, p -> screenpos(win_getid(), p[0], p[1])}}), winrestcmd(), &ch])"));
+        let got = got.map(|v| v.echo()).unwrap_or_else(|m| m);
+        n += 1;
+        if got != f[2] {
+            bad.push(format!("{} {}:\n  neovim {}\n  rim    {got}", f[0], f[1], f[2]));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

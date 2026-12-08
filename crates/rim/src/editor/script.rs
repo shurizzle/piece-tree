@@ -14,6 +14,7 @@ mod sysfuncs;
 pub(in crate::editor) mod hlfuncs;
 mod fuzzy;
 mod filesearch;
+mod statefuncs;
 mod testing;
 mod winfuncs;
 pub(crate) use sysfuncs::delete_tempdir;

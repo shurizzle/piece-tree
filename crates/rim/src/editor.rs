@@ -689,6 +689,10 @@ pub struct Editor {
     rest: std::collections::VecDeque<KeyEvent>,
     /// The register the last macro was recorded in (`reg_recorded()`).
     last_recorded: Option<char>,
+    /// `reg_executing`: the register the macro that runs comes from.
+    reg_executing: Option<char>,
+    /// `was_safe`: `SafeState` came and no key was got since (`state()` has no `S`).
+    was_safe: bool,
     /// The modifiers of the key `getchar()` last gave (`getcharmod()`).
     last_mod: u32,
     /// Where `getchar()` gets a key of the terminal when no key waits.
@@ -1009,6 +1013,8 @@ impl Editor {
             last_macro: None,
             rest: Default::default(),
             last_recorded: None,
+            reg_executing: None,
+            was_safe: false,
             last_mod: 0,
             key_reader: None,
             sleeper: None,
@@ -1174,8 +1180,9 @@ impl Editor {
         }
         // `get_spec_reg`: the file name, the alternate file name and the last command line.
         let special = match name {
-            '%' => self.buf.path.as_ref().map(|p| p.display().to_string()),
-            '#' => self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path.as_ref().map(|p| p.display().to_string())),
+            // `b_fname`: the name as typed, or shortened under the current directory.
+            '%' => self.buf.path_name(),
+            '#' => self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path_name()),
             ':' => self.last_cmdline().map(str::to_string),
             _ => None,
         };
@@ -2799,6 +2806,8 @@ impl Editor {
         }
         self.last_macro = Some(r);
         self.macro_depth += 1;
+        // `do_execreg`: what `reg_executing()` gives until the keys of the register are used up.
+        let outer_reg = self.reg_executing.replace(r);
         let outer_rest = mem::take(&mut self.rest);
         // What waits in the typeahead comes after the keys of the register.
         let saved = self.tb_save(mapping::Remap::Yes);
@@ -2823,6 +2832,7 @@ impl Editor {
         self.peek_key = None;
         self.rest = outer_rest;
         self.tb_restore(saved, false);
+        self.reg_executing = outer_reg;
         self.macro_depth -= 1;
         if self.macro_depth == 0 && mem::take(&mut self.macro_abort) {
             self.error("Macro recursion too deep");

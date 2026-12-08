@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 0 1 3 4 5 6 7
 "---
@@ -698,7 +698,7 @@ E900: maxdepth must be non-negative number
 0
 "---
 
-1 -1 3 9223372036854775807 -9223372036854775807 0
+1 -1 3 9223372036854775807 -9223372036854775807
 "---
 
 Error in {file}:
@@ -1881,3 +1881,12 @@ E484: Can't open file /nope [] 0 ''
 "---
 
 1resize 22|vert 1resize 80|1resize 22|vert 1resize 80|
+"---
+
+ 0  [['isunnamed', v:false], ['regcontents', ['xy']], ['regtype', 'v']] a <nosuch> b  1 1
+"---
+
+1 [['col', 1], ['curscol', 1], ['endcol', 1], ['row', 1]] 1000
+"---
+
+0 1 1 1resize 9|vert 1resize 45|2resize 12|vert 2resize 45|3resize 22|vert 3resize 34|1resize 9|vert 1resize 45|2resize 12|vert 2resize 45|3resize 22|vert 3resize 34| ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]]

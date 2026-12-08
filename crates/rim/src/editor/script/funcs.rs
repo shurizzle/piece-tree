@@ -275,6 +275,18 @@ const FUNCS: &[Func] = &[
     func("getcmdpos", 0, 0, super::charfuncs::f_getcmdpos),
     func("getcmdtype", 0, 0, super::charfuncs::f_getcmdtype),
     func("getcmdwintype", 0, 0, super::charfuncs::f_getcmdwintype),
+    func("reg_executing", 0, 0, super::statefuncs::f_reg_executing),
+    func("eventhandler", 0, 0, super::statefuncs::f_eventhandler),
+    func("expandcmd", 1, 2, super::statefuncs::f_expandcmd),
+    func("getreginfo", 0, 1, super::statefuncs::f_getreginfo),
+    func("getscriptinfo", 0, 1, super::statefuncs::f_getscriptinfo),
+    func("getstacktrace", 0, 0, super::statefuncs::f_getstacktrace),
+    func("state", 0, 1, super::statefuncs::f_state),
+    func("submatch", 1, 2, super::statefuncs::f_submatch),
+    func("getmousepos", 0, 0, super::winfuncs::f_getmousepos),
+    func("screenrow", 0, 0, super::winfuncs::f_screenrow),
+    func("screencol", 0, 0, super::winfuncs::f_screencol),
+    func("screenpos", 3, 3, super::winfuncs::f_screenpos),
     func("reg_recorded", 0, 0, super::charfuncs::f_reg_recorded),
     func("reg_recording", 0, 0, super::charfuncs::f_reg_recording),
     func("menu_get", 1, 2, super::menufuncs::f_menu_get),
@@ -345,6 +357,9 @@ const FUNCS: &[Func] = &[
     func("win_id2tabwin", 1, 1, super::winfuncs::f_win_id2tabwin),
     func("win_id2win", 1, 1, super::winfuncs::f_win_id2win),
     func("win_screenpos", 1, 1, super::winfuncs::f_win_screenpos),
+    func("win_move_separator", 2, 2, super::winfuncs::f_win_move_separator),
+    func("win_move_statusline", 2, 2, super::winfuncs::f_win_move_statusline),
+    func("win_splitmove", 2, 3, super::winfuncs::f_win_splitmove),
     func("winrestcmd", 0, 0, super::winfuncs::f_winrestcmd),
     func("win_getid", 0, 2, f_win_getid),
     func("win_gettype", 0, 1, f_win_gettype),
@@ -601,7 +616,7 @@ fn var_item_copy(v: &Value, deep: bool, memo: &mut Memo, depth: usize) -> Option
     })
 }
 
-fn f_deepcopy(e: &mut Editor, a: &[Value]) -> Value {
+pub(super) fn f_deepcopy(e: &mut Editor, a: &[Value]) -> Value {
     if let Some(b) = a.get(1) {
         let ok = matches!(b, Value::Bool(_) | Value::Int(0 | 1));
         if !e.check_arg(ok, "E1212: Bool", 1) {
@@ -4651,7 +4666,7 @@ fn f_wordcount(e: &mut Editor, _a: &[Value]) -> Value {
     Value::dict(d)
 }
 
-fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {
+pub(super) fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {
     let name = match a.first() {
         Some(v) => match e.str_chk(v) {
             Some(s) => s,
@@ -4719,7 +4734,7 @@ fn f_feedkeys(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `getregtype([regname])`: `v`, `V`, or Ctrl-V and the width of a block; an empty String for a register that was
 /// never set or is not valid (`get_reg_type`, `format_reg_type`).
-fn f_getregtype(e: &mut Editor, a: &[Value]) -> Value {
+pub(super) fn f_getregtype(e: &mut Editor, a: &[Value]) -> Value {
     let empty = || Value::Str("".into());
     let name = match a.first() {
         Some(v) => match e.str_chk(v) {

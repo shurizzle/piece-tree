@@ -725,3 +725,2714 @@ vsplit
 vertical resize 20
 split
 echo winrestcmd()
+"---
+split
+vsplit
+let r = win_splitmove(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(1, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_splitmove(3, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_statusline(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+let r = win_move_separator(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 2, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(1, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(2, 4, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(3, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 1, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_splitmove(4, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(4, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(4, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(4, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(4, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(4, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(4, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_statusline(4, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+split
+split
+let r = win_move_separator(4, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 2, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(1, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(2, 4, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(3, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 1, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_splitmove(4, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(4, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(4, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(4, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(4, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(4, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(4, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_statusline(4, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+split
+let r = win_move_separator(4, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(1, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_splitmove(3, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_statusline(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+vsplit
+let r = win_move_separator(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 2, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(1, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(2, 4, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 4)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 4, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(3, 4, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {'rightbelow': 0})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {'vertical': 1, 'rightbelow': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {'size': 5})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 1, {'vertical': 1, 'size': 10})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 2, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 2, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 3, {})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_splitmove(4, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(1, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(1, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(1, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(2, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(2, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(2, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(2, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(2, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(3, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(3, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(3, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(3, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(3, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(4, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(4, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(4, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(4, -3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(4, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(4, -1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(4, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(4, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_statusline(4, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+vsplit
+wincmd j
+vsplit
+let r = win_move_separator(4, 30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(1, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(9, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(1, 9)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(0, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(1, 2, [])
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(1, 2, 'x')
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove('x', 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_move_statusline(9, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+let r = win_move_separator(9, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_move_statusline(1, 'x')
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+let r = win_move_separator(1, 'x')
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_move_statusline(0, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+let r = win_move_separator(0, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_move_statusline(1000, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+let r = win_move_separator(1000, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_move_statusline(1, [])
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+let r = win_move_separator(1, [])
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+let r = win_move_statusline(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+let r = win_move_statusline(1, -2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set laststatus=2
+let r = win_move_statusline(1, -2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set laststatus=2
+let r = win_move_statusline(1, -2)
+let r = win_move_statusline(1, 5)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set ch=3
+split
+let r = win_move_statusline(2, 5)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set wfh
+split
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+set wfh
+split
+let r = win_move_statusline(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+vsplit
+set wfw
+vsplit
+let r = win_move_separator(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set wmh=0
+split
+split
+let r = win_move_statusline(1, -30)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set wmw=0
+vsplit
+vsplit
+let r = win_move_separator(2, -60)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set noea
+split
+vsplit
+let r = win_splitmove(3, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set sb spr
+split
+vsplit
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set sb spr
+split
+vsplit
+let r = win_splitmove(1, 3, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set ls=1
+split
+let r = win_splitmove(1, 2)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+set ls=1
+vsplit
+let r = win_splitmove(2, 1)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+au WinEnter * echo 'enter' win_getid()
+au WinLeave * echo 'leave' win_getid()
+let r = win_splitmove(2, 1, {'vertical': 1})
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+split
+au WinEnter * echo 'enter' win_getid()
+let r = win_splitmove(1, 3)
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+call win_execute(win_getid(2), 'let r = win_splitmove(1, 2)')
+echo [r, winlayout(), winrestcmd(), win_getid(), &ch]
+"---
+split
+let r = win_splitmove(1, 2)
+echo getwininfo()->map({_, w -> [w.winid, w.height, w.width, w.winrow, w.wincol]})
+"---
+split
+normal! 5G
+let r = win_move_statusline(1, -3)
+echo [r, winheight(1), winheight(2), line('w0', 1000), line('w0', 1001)]

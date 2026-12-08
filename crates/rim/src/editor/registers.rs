@@ -97,6 +97,11 @@ impl Registers {
         Some((body.split('\n').map(str::to_string).collect(), r.kind))
     }
 
+    /// `y_previous`: the register the unnamed one stands for, none before anything was written.
+    pub fn previous(&self) -> Option<char> {
+        self.prev
+    }
+
     /// `y_previous` is register `name`: what the unnamed register stands for (`op_reg_set_previous`).
     pub fn set_previous(&mut self, name: char) {
         self.prev = Some(if name == '"' { '0' } else { key(name) });

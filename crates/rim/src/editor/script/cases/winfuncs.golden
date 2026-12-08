@@ -371,3 +371,1434 @@ x
 "---
 
 1resize 11|vert 1resize 20|2resize 10|vert 2resize 20|3resize 22|vert 3resize 59|1resize 11|vert 1resize 20|2resize 10|vert 2resize 20|3resize 22|vert 3resize 59|
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 80|1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 40|3resize 10|vert 3resize 39|1resize 11|vert 1resize 80|2resize 10|vert 2resize 40|3resize 10|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 40|3resize 10|vert 3resize 39|1resize 11|vert 1resize 80|2resize 10|vert 2resize 40|3resize 10|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 80|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 39|3resize 10|vert 3resize 40|1resize 11|vert 1resize 80|2resize 10|vert 2resize 39|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 40|3resize 10|vert 3resize 39|1resize 11|vert 1resize 80|2resize 10|vert 2resize 40|3resize 10|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1000]]], ['leaf', 1001]]], '1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 22|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 39|1resize 22|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 22|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 39|1resize 22|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 80|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 10|2resize 11|vert 2resize 69|3resize 10|vert 3resize 80|1resize 11|vert 1resize 10|2resize 11|vert 2resize 69|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 80|1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 37|2resize 11|vert 2resize 42|3resize 10|vert 3resize 80|1resize 11|vert 1resize 37|2resize 11|vert 2resize 42|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 80|1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 80|1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 80|1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 41|2resize 11|vert 2resize 38|3resize 10|vert 3resize 80|1resize 11|vert 1resize 41|2resize 11|vert 2resize 38|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 80|1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 43|2resize 11|vert 2resize 36|3resize 10|vert 3resize 80|1resize 11|vert 1resize 43|2resize 11|vert 2resize 36|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 80|1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 70|2resize 11|vert 2resize 9|3resize 10|vert 3resize 80|1resize 11|vert 1resize 70|2resize 11|vert 2resize 9|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 80|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 80|1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 80|1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 80|1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 80|1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 80|1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 1|vert 3resize 80|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 1|vert 3resize 80|', 1002, 20]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 7|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 7|vert 3resize 80|', 1002, 4]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 9|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 9|vert 3resize 80|', 1002, 2]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['row', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['row', [['leaf', 1002], ['leaf', 1003]]], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['row', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1001]]]]], ['leaf', 1000]]], '1resize 10|vert 1resize 53|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 22|vert 4resize 26|1resize 10|vert 1resize 53|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['col', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 15|vert 1resize 40|2resize 6|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 15|vert 1resize 40|2resize 6|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['col', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 15|vert 1resize 40|2resize 6|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 15|vert 1resize 40|2resize 6|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1003], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['row', [['leaf', 1002], ['leaf', 1003]]], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['row', [['leaf', 1002], ['leaf', 1001]]]]], ['leaf', 1000]]], '1resize 10|vert 1resize 53|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 22|vert 4resize 26|1resize 10|vert 1resize 53|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['leaf', 1002], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['col', [['leaf', 1000], ['leaf', 1002]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 10|vert 3resize 39|4resize 11|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 10|vert 3resize 39|4resize 11|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000], ['leaf', 1002]]], '1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001]]], ['leaf', 1002], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1001], ['leaf', 1003], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1001], ['leaf', 1003], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['row', [['leaf', 1001], ['leaf', 1003]]], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 10|vert 3resize 53|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['row', [['leaf', 1001], ['leaf', 1002]]]]], ['leaf', 1000]]], '1resize 10|vert 1resize 53|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 22|vert 4resize 26|1resize 10|vert 1resize 53|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002]]], ['col', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002]]], ['col', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|1resize 7|vert 1resize 40|2resize 14|vert 2resize 40|3resize 11|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|1resize 11|vert 1resize 26|2resize 10|vert 2resize 26|3resize 22|vert 3resize 26|4resize 22|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1000], ['leaf', 1003]]], ['leaf', 1002], ['leaf', 1001]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1003], ['leaf', 1000]]], ['leaf', 1002], ['leaf', 1001]]], '1resize 7|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1000], ['leaf', 1003]]], ['leaf', 1002], ['leaf', 1001]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['row', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['row', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 13|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 1|vert 1resize 40|2resize 13|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 10|2resize 7|vert 2resize 10|3resize 6|vert 3resize 10|4resize 22|vert 4resize 69|1resize 7|vert 1resize 10|2resize 7|vert 2resize 10|3resize 6|vert 3resize 10|4resize 22|vert 4resize 69|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 4|vert 1resize 40|2resize 10|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 4|vert 1resize 40|2resize 10|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 37|2resize 7|vert 2resize 37|3resize 6|vert 3resize 37|4resize 22|vert 4resize 42|1resize 7|vert 1resize 37|2resize 7|vert 2resize 37|3resize 6|vert 3resize 37|4resize 22|vert 4resize 42|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 6|vert 1resize 40|2resize 8|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 6|vert 1resize 40|2resize 8|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 39|2resize 7|vert 2resize 39|3resize 6|vert 3resize 39|4resize 22|vert 4resize 40|1resize 7|vert 1resize 39|2resize 7|vert 2resize 39|3resize 6|vert 3resize 39|4resize 22|vert 4resize 40|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 8|vert 1resize 40|2resize 6|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 8|vert 1resize 40|2resize 6|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 41|2resize 7|vert 2resize 41|3resize 6|vert 3resize 41|4resize 22|vert 4resize 38|1resize 7|vert 1resize 41|2resize 7|vert 2resize 41|3resize 6|vert 3resize 41|4resize 22|vert 4resize 38|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 10|vert 1resize 40|2resize 4|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 10|vert 1resize 40|2resize 4|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 43|2resize 7|vert 2resize 43|3resize 6|vert 3resize 43|4resize 22|vert 4resize 36|1resize 7|vert 1resize 43|2resize 7|vert 2resize 43|3resize 6|vert 3resize 43|4resize 22|vert 4resize 36|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 18|vert 1resize 40|2resize 1|vert 2resize 40|3resize 1|vert 3resize 40|4resize 22|vert 4resize 39|1resize 18|vert 1resize 40|2resize 1|vert 2resize 40|3resize 1|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 70|2resize 7|vert 2resize 70|3resize 6|vert 3resize 70|4resize 22|vert 4resize 9|1resize 7|vert 1resize 70|2resize 7|vert 2resize 70|3resize 6|vert 3resize 70|4resize 22|vert 4resize 9|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 40|3resize 18|vert 3resize 40|4resize 22|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 40|3resize 18|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 10|2resize 7|vert 2resize 10|3resize 6|vert 3resize 10|4resize 22|vert 4resize 69|1resize 7|vert 1resize 10|2resize 7|vert 2resize 10|3resize 6|vert 3resize 10|4resize 22|vert 4resize 69|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 4|vert 2resize 40|3resize 9|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 4|vert 2resize 40|3resize 9|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 37|2resize 7|vert 2resize 37|3resize 6|vert 3resize 37|4resize 22|vert 4resize 42|1resize 7|vert 1resize 37|2resize 7|vert 2resize 37|3resize 6|vert 3resize 37|4resize 22|vert 4resize 42|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 6|vert 2resize 40|3resize 7|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 6|vert 2resize 40|3resize 7|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 39|2resize 7|vert 2resize 39|3resize 6|vert 3resize 39|4resize 22|vert 4resize 40|1resize 7|vert 1resize 39|2resize 7|vert 2resize 39|3resize 6|vert 3resize 39|4resize 22|vert 4resize 40|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 8|vert 2resize 40|3resize 5|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 8|vert 2resize 40|3resize 5|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 41|2resize 7|vert 2resize 41|3resize 6|vert 3resize 41|4resize 22|vert 4resize 38|1resize 7|vert 1resize 41|2resize 7|vert 2resize 41|3resize 6|vert 3resize 41|4resize 22|vert 4resize 38|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 10|vert 2resize 40|3resize 3|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 10|vert 2resize 40|3resize 3|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 43|2resize 7|vert 2resize 43|3resize 6|vert 3resize 43|4resize 22|vert 4resize 36|1resize 7|vert 1resize 43|2resize 7|vert 2resize 43|3resize 6|vert 3resize 43|4resize 22|vert 4resize 36|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 12|vert 2resize 40|3resize 1|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 12|vert 2resize 40|3resize 1|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 70|2resize 7|vert 2resize 70|3resize 6|vert 3resize 70|4resize 22|vert 4resize 9|1resize 7|vert 1resize 70|2resize 7|vert 2resize 70|3resize 6|vert 3resize 70|4resize 22|vert 4resize 9|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 40|3resize 1|vert 3resize 40|4resize 5|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 40|3resize 1|vert 3resize 40|4resize 5|vert 4resize 39|', 1003, 18]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 10|2resize 7|vert 2resize 10|3resize 6|vert 3resize 10|4resize 22|vert 4resize 69|1resize 7|vert 1resize 10|2resize 7|vert 2resize 10|3resize 6|vert 3resize 10|4resize 22|vert 4resize 69|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 3|vert 3resize 40|4resize 19|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 3|vert 3resize 40|4resize 19|vert 4resize 39|', 1003, 4]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 37|2resize 7|vert 2resize 37|3resize 6|vert 3resize 37|4resize 22|vert 4resize 42|1resize 7|vert 1resize 37|2resize 7|vert 2resize 37|3resize 6|vert 3resize 37|4resize 22|vert 4resize 42|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 5|vert 3resize 40|4resize 21|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 5|vert 3resize 40|4resize 21|vert 4resize 39|', 1003, 2]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 39|2resize 7|vert 2resize 39|3resize 6|vert 3resize 39|4resize 22|vert 4resize 40|1resize 7|vert 1resize 39|2resize 7|vert 2resize 39|3resize 6|vert 3resize 39|4resize 22|vert 4resize 40|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 41|2resize 7|vert 2resize 41|3resize 6|vert 3resize 41|4resize 22|vert 4resize 38|1resize 7|vert 1resize 41|2resize 7|vert 2resize 41|3resize 6|vert 3resize 41|4resize 22|vert 4resize 38|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 43|2resize 7|vert 2resize 43|3resize 6|vert 3resize 43|4resize 22|vert 4resize 36|1resize 7|vert 1resize 43|2resize 7|vert 2resize 43|3resize 6|vert 3resize 43|4resize 22|vert 4resize 36|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 70|2resize 7|vert 2resize 70|3resize 6|vert 3resize 70|4resize 22|vert 4resize 9|1resize 7|vert 1resize 70|2resize 7|vert 2resize 70|3resize 6|vert 3resize 70|4resize 22|vert 4resize 9|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 40|3resize 1|vert 3resize 40|4resize 5|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 40|3resize 1|vert 3resize 40|4resize 5|vert 4resize 39|', 1003, 18]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 3|vert 3resize 40|4resize 19|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 3|vert 3resize 40|4resize 19|vert 4resize 39|', 1003, 4]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 5|vert 3resize 40|4resize 21|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 5|vert 3resize 40|4resize 21|vert 4resize 39|', 1003, 2]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['row', [['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 22|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1003]]], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1003], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1003], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1003]]], ['leaf', 1001], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['row', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1000], ['leaf', 1002]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 4|vert 3resize 80|4resize 5|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 4|vert 3resize 80|4resize 5|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['row', [['leaf', 1000], ['leaf', 1002]]]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 39|4resize 7|vert 4resize 40|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 39|4resize 7|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['row', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1003], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1003], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1001], ['leaf', 1003]]], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['row', [['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['row', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1000], ['leaf', 1003]]], ['leaf', 1002], ['leaf', 1001]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1003], ['leaf', 1000]]], ['leaf', 1002], ['leaf', 1001]]], '1resize 7|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1000], ['leaf', 1003]]], ['leaf', 1002], ['leaf', 1001]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['row', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 7|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1003], ['leaf', 1002], ['row', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 7|vert 1resize 80|2resize 6|vert 2resize 80|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 80|2resize 9|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 1|vert 1resize 80|2resize 9|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 2|vert 1resize 80|2resize 8|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 2|vert 1resize 80|2resize 8|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 4|vert 1resize 80|2resize 6|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 4|vert 1resize 80|2resize 6|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 6|vert 1resize 80|2resize 4|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 6|vert 1resize 80|2resize 4|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 8|vert 1resize 80|2resize 2|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 8|vert 1resize 80|2resize 2|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 16|vert 1resize 80|2resize 1|vert 2resize 80|3resize 1|vert 3resize 80|4resize 1|vert 4resize 80|1resize 16|vert 1resize 80|2resize 1|vert 2resize 80|3resize 1|vert 3resize 80|4resize 1|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 80|2resize 1|vert 2resize 80|3resize 13|vert 3resize 80|4resize 4|vert 4resize 80|1resize 1|vert 1resize 80|2resize 1|vert 2resize 80|3resize 13|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 2|vert 2resize 80|3resize 8|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 2|vert 2resize 80|3resize 8|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 4|vert 2resize 80|3resize 6|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 4|vert 2resize 80|3resize 6|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 6|vert 2resize 80|3resize 4|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 6|vert 2resize 80|3resize 4|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 8|vert 2resize 80|3resize 2|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 8|vert 2resize 80|3resize 2|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 12|vert 2resize 80|3resize 1|vert 3resize 80|4resize 1|vert 4resize 80|1resize 5|vert 1resize 80|2resize 12|vert 2resize 80|3resize 1|vert 3resize 80|4resize 1|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 80|2resize 1|vert 2resize 80|3resize 1|vert 3resize 80|4resize 16|vert 4resize 80|1resize 1|vert 1resize 80|2resize 1|vert 2resize 80|3resize 1|vert 3resize 80|4resize 16|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 2|vert 3resize 80|4resize 7|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 2|vert 3resize 80|4resize 7|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 4|vert 3resize 80|4resize 5|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 4|vert 3resize 80|4resize 5|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 6|vert 3resize 80|4resize 3|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 6|vert 3resize 80|4resize 3|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 8|vert 3resize 80|4resize 1|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 8|vert 3resize 80|4resize 1|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 8|vert 3resize 80|4resize 1|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 8|vert 3resize 80|4resize 1|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 80|2resize 1|vert 2resize 80|3resize 1|vert 3resize 80|4resize 1|vert 4resize 80|1resize 1|vert 1resize 80|2resize 1|vert 2resize 80|3resize 1|vert 3resize 80|4resize 1|vert 4resize 80|', 1003, 16]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 1|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 1|vert 4resize 80|', 1003, 4]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 3|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 3|vert 4resize 80|', 1003, 2]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[1, ['col', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|1resize 5|vert 1resize 80|2resize 5|vert 2resize 80|3resize 5|vert 3resize 80|4resize 4|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1001], ['leaf', 1002]]], ['leaf', 1000]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 22|vert 1resize 39|2resize 10|vert 2resize 40|3resize 11|vert 3resize 40|1resize 22|vert 1resize 39|2resize 10|vert 2resize 40|3resize 11|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1001], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1002], ['leaf', 1000]]], ['leaf', 1001]]], '1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|1resize 11|vert 1resize 40|2resize 10|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], '1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|1resize 22|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 26|2resize 1|vert 2resize 26|3resize 1|vert 3resize 26|1resize 1|vert 1resize 26|2resize 1|vert 2resize 26|3resize 1|vert 3resize 26|', 1002, 22]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 1|2resize 22|vert 2resize 51|3resize 22|vert 3resize 26|1resize 22|vert 1resize 1|2resize 22|vert 2resize 51|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 19|vert 1resize 26|2resize 19|vert 2resize 26|3resize 19|vert 3resize 26|1resize 19|vert 1resize 26|2resize 19|vert 2resize 26|3resize 19|vert 3resize 26|', 1002, 4]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 23|2resize 22|vert 2resize 29|3resize 22|vert 3resize 26|1resize 22|vert 1resize 23|2resize 22|vert 2resize 29|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 21|vert 1resize 26|2resize 21|vert 2resize 26|3resize 21|vert 3resize 26|1resize 21|vert 1resize 26|2resize 21|vert 2resize 26|3resize 21|vert 3resize 26|', 1002, 2]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 25|2resize 22|vert 2resize 27|3resize 22|vert 3resize 26|1resize 22|vert 1resize 25|2resize 22|vert 2resize 27|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 27|2resize 22|vert 2resize 25|3resize 22|vert 3resize 26|1resize 22|vert 1resize 27|2resize 22|vert 2resize 25|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 29|2resize 22|vert 2resize 23|3resize 22|vert 3resize 26|1resize 22|vert 1resize 29|2resize 22|vert 2resize 23|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 56|2resize 22|vert 2resize 1|3resize 22|vert 3resize 21|1resize 22|vert 1resize 56|2resize 22|vert 2resize 1|3resize 22|vert 3resize 21|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 26|2resize 1|vert 2resize 26|3resize 1|vert 3resize 26|1resize 1|vert 1resize 26|2resize 1|vert 2resize 26|3resize 1|vert 3resize 26|', 1002, 22]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 21|2resize 22|vert 2resize 1|3resize 22|vert 3resize 56|1resize 22|vert 1resize 21|2resize 22|vert 2resize 1|3resize 22|vert 3resize 56|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 19|vert 1resize 26|2resize 19|vert 2resize 26|3resize 19|vert 3resize 26|1resize 19|vert 1resize 26|2resize 19|vert 2resize 26|3resize 19|vert 3resize 26|', 1002, 4]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 23|3resize 22|vert 3resize 29|1resize 22|vert 1resize 26|2resize 22|vert 2resize 23|3resize 22|vert 3resize 29|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 21|vert 1resize 26|2resize 21|vert 2resize 26|3resize 21|vert 3resize 26|1resize 21|vert 1resize 26|2resize 21|vert 2resize 26|3resize 21|vert 3resize 26|', 1002, 2]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 25|3resize 22|vert 3resize 27|1resize 22|vert 1resize 26|2resize 22|vert 2resize 25|3resize 22|vert 3resize 27|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 27|3resize 22|vert 3resize 25|1resize 22|vert 1resize 26|2resize 22|vert 2resize 27|3resize 22|vert 3resize 25|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 29|3resize 22|vert 3resize 23|1resize 22|vert 1resize 26|2resize 22|vert 2resize 29|3resize 22|vert 3resize 23|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 51|3resize 22|vert 3resize 1|1resize 22|vert 1resize 26|2resize 22|vert 2resize 51|3resize 22|vert 3resize 1|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 26|2resize 1|vert 2resize 26|3resize 1|vert 3resize 26|1resize 1|vert 1resize 26|2resize 1|vert 2resize 26|3resize 1|vert 3resize 26|', 1002, 22]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 19|vert 1resize 26|2resize 19|vert 2resize 26|3resize 19|vert 3resize 26|1resize 19|vert 1resize 26|2resize 19|vert 2resize 26|3resize 19|vert 3resize 26|', 1002, 4]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 21|vert 1resize 26|2resize 21|vert 2resize 26|3resize 21|vert 3resize 26|1resize 21|vert 1resize 26|2resize 21|vert 2resize 26|3resize 21|vert 3resize 26|', 1002, 2]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1001], ['leaf', 1002]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['leaf', 1001], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['col', [['leaf', 1002], ['leaf', 1003]]], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['col', [['leaf', 1002], ['leaf', 1003]]], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['leaf', 1002], ['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['leaf', 1003], ['col', [['leaf', 1002], ['leaf', 1000]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['leaf', 1003], ['col', [['leaf', 1002], ['leaf', 1000]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['row', [['leaf', 1003], ['leaf', 1002], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 40|4resize 6|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1001], ['leaf', 1002]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['col', [['leaf', 1001], ['leaf', 1003]]], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['col', [['leaf', 1001], ['leaf', 1003]]], ['leaf', 1000]]]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|1resize 7|vert 1resize 80|2resize 7|vert 2resize 40|3resize 6|vert 3resize 40|4resize 14|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1001], ['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['col', [['leaf', 1001], ['leaf', 1000]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['col', [['leaf', 1001], ['leaf', 1000]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['col', [['leaf', 1000], ['leaf', 1001]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 6|vert 3resize 40|4resize 7|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 6|vert 3resize 40|4resize 7|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['col', [['leaf', 1001], ['leaf', 1000]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1000], ['leaf', 1001]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['col', [['leaf', 1001], ['leaf', 1000]]]]]]], '1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|1resize 7|vert 1resize 80|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 6|vert 4resize 40|', 1003, 1]
+"---
+
+[0, ['col', [['leaf', 1002], ['row', [['leaf', 1003], ['leaf', 1001], ['leaf', 1000]]]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|1resize 11|vert 1resize 80|2resize 10|vert 2resize 26|3resize 10|vert 3resize 26|4resize 10|vert 4resize 26|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1003], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1003], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['col', [['leaf', 1003], ['leaf', 1001]]]]], ['leaf', 1000]]], '1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['col', [['leaf', 1003], ['leaf', 1001]]]]], ['leaf', 1000]]], '1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1003], ['leaf', 1001]]], ['leaf', 1000]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1003], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1003], ['leaf', 1000]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1002], ['leaf', 1000]]], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 40|3resize 15|vert 3resize 39|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1000], ['leaf', 1002], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], ['leaf', 1003]]], '1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['col', [['leaf', 1000], ['leaf', 1001]]]]], ['leaf', 1003]]], '1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|1resize 15|vert 1resize 39|2resize 7|vert 2resize 40|3resize 7|vert 3resize 40|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1000], ['leaf', 1001]]], ['leaf', 1003]]], '1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|1resize 11|vert 1resize 26|2resize 11|vert 2resize 26|3resize 11|vert 3resize 26|4resize 10|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['leaf', 1000], ['leaf', 1003]]], '1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|1resize 7|vert 1resize 40|2resize 7|vert 2resize 39|3resize 7|vert 3resize 80|4resize 6|vert 4resize 80|', 1003, 1]
+"---
+
+[0, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1000], ['leaf', 1003]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 40|4resize 20|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 40|4resize 20|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 10|2resize 11|vert 2resize 69|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 10|2resize 11|vert 2resize 69|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 40|4resize 13|vert 4resize 39|1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 40|4resize 13|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 37|2resize 11|vert 2resize 42|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 37|2resize 11|vert 2resize 42|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 40|4resize 11|vert 4resize 39|1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 40|4resize 11|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 39|2resize 11|vert 2resize 40|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 41|2resize 11|vert 2resize 38|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 41|2resize 11|vert 2resize 38|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 43|2resize 11|vert 2resize 36|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 43|2resize 11|vert 2resize 36|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 70|2resize 11|vert 2resize 9|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 70|2resize 11|vert 2resize 9|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 40|4resize 20|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 20|vert 3resize 40|4resize 20|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 9|3resize 10|vert 3resize 70|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 9|3resize 10|vert 3resize 70|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 40|4resize 13|vert 4resize 39|1resize 8|vert 1resize 40|2resize 8|vert 2resize 39|3resize 13|vert 3resize 40|4resize 13|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 36|3resize 10|vert 3resize 43|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 36|3resize 10|vert 3resize 43|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 40|4resize 11|vert 4resize 39|1resize 10|vert 1resize 40|2resize 10|vert 2resize 39|3resize 11|vert 3resize 40|4resize 11|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 38|3resize 10|vert 3resize 41|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 38|3resize 10|vert 3resize 41|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|1resize 12|vert 1resize 40|2resize 12|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 40|3resize 10|vert 3resize 39|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 40|3resize 10|vert 3resize 39|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 14|vert 1resize 40|2resize 14|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 42|3resize 10|vert 3resize 37|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 42|3resize 10|vert 3resize 37|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|1resize 20|vert 1resize 40|2resize 20|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 69|3resize 10|vert 3resize 10|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 69|3resize 10|vert 3resize 10|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|', 1003, 20]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 10|4resize 10|vert 4resize 69|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 10|4resize 10|vert 4resize 69|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 4]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 37|4resize 10|vert 4resize 42|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 37|4resize 10|vert 4resize 42|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|', 1003, 2]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 39|4resize 10|vert 4resize 40|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 39|4resize 10|vert 4resize 40|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 41|4resize 10|vert 4resize 38|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 41|4resize 10|vert 4resize 38|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 43|4resize 10|vert 4resize 36|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 43|4resize 10|vert 4resize 36|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 70|4resize 10|vert 4resize 9|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 70|4resize 10|vert 4resize 9|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|1resize 1|vert 1resize 40|2resize 1|vert 2resize 39|3resize 1|vert 3resize 40|4resize 1|vert 4resize 39|', 1003, 20]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 7|vert 3resize 40|4resize 7|vert 4resize 39|', 1003, 4]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 9|vert 3resize 40|4resize 9|vert 4resize 39|', 1003, 2]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+[1, ['col', [['row', [['leaf', 1002], ['leaf', 1001]]], ['row', [['leaf', 1003], ['leaf', 1000]]]]], '1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|1resize 11|vert 1resize 40|2resize 11|vert 2resize 39|3resize 10|vert 3resize 40|4resize 10|vert 4resize 39|', 1003, 1]
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E1206: Dictionary required for argument 3
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E1206: Dictionary required for argument 3
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E957: Invalid window number
+[-1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|', 1001, 1]
+"---
+
+[1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+[1, ['row', [['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|', 1001, 1]
+"---
+
+[1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 13|vert 1resize 80|2resize 8|vert 2resize 80|1resize 13|vert 1resize 80|2resize 8|vert 2resize 80|', 1001, 1]
+"---
+
+[1, ['row', [['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 42|2resize 22|vert 2resize 37|1resize 22|vert 1resize 42|2resize 22|vert 2resize 37|', 1001, 1]
+"---
+
+[1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+[1, ['row', [['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E745: Using a List as a Number
+[1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+Error in {file}:
+line    2:
+E745: Using a List as a Number
+[1, ['row', [['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|', 1001, 1]
+"---
+
+[1, ['leaf', 1000], '1resize 22|vert 1resize 80|1resize 22|vert 1resize 80|', 1000, 1]
+"---
+
+[1, ['leaf', 1000], '1resize 20|vert 1resize 80|1resize 20|vert 1resize 80|', 1000, 3]
+"---
+
+[1, ['leaf', 1000], '1resize 20|vert 1resize 80|1resize 20|vert 1resize 80|', 1000, 3]
+"---
+
+[1, ['leaf', 1000], '1resize 22|vert 1resize 80|1resize 22|vert 1resize 80|', 1000, 1]
+"---
+
+[1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 10|vert 1resize 80|2resize 9|vert 2resize 80|1resize 10|vert 1resize 80|2resize 9|vert 2resize 80|', 1001, 3]
+"---
+
+[1, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 14|vert 1resize 80|2resize 7|vert 2resize 80|1resize 14|vert 1resize 80|2resize 7|vert 2resize 80|', 1001, 1]
+"---
+
+[1, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 8|vert 1resize 80|2resize 8|vert 2resize 80|3resize 4|vert 3resize 80|1resize 8|vert 1resize 80|2resize 8|vert 2resize 80|3resize 4|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 23|2resize 22|vert 2resize 37|3resize 22|vert 3resize 18|1resize 22|vert 1resize 23|2resize 22|vert 2resize 37|3resize 22|vert 3resize 18|', 1002, 1]
+"---
+
+[1, ['col', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 1|vert 1resize 80|2resize 13|vert 2resize 80|3resize 6|vert 3resize 80|1resize 1|vert 1resize 80|2resize 13|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[1, ['row', [['leaf', 1002], ['leaf', 1001], ['leaf', 1000]]], '1resize 22|vert 1resize 1|2resize 22|vert 2resize 0|3resize 22|vert 3resize 77|1resize 22|vert 1resize 1|2resize 22|vert 2resize 0|3resize 22|vert 3resize 77|', 1002, 1]
+"---
+
+[0, ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]], '1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|1resize 10|vert 1resize 40|2resize 11|vert 2resize 40|3resize 22|vert 3resize 39|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['col', [['leaf', 1002], ['leaf', 1000]]]]], '1resize 22|vert 1resize 39|2resize 10|vert 2resize 40|3resize 11|vert 3resize 40|1resize 22|vert 1resize 39|2resize 10|vert 2resize 40|3resize 11|vert 3resize 40|', 1002, 1]
+"---
+
+[0, ['row', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|1resize 22|vert 1resize 26|2resize 22|vert 2resize 26|3resize 22|vert 3resize 26|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+[0, ['col', [['leaf', 1000], ['leaf', 1001]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+leave 1001
+enter 1000
+leave 1000
+enter 1001
+[0, ['row', [['leaf', 1000], ['leaf', 1001]]], '1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|1resize 22|vert 1resize 40|2resize 22|vert 2resize 39|', 1001, 1]
+"---
+
+enter 1000
+enter 1002
+[0, ['col', [['leaf', 1001], ['leaf', 1002], ['leaf', 1000]]], '1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|1resize 7|vert 1resize 80|2resize 7|vert 2resize 80|3resize 6|vert 3resize 80|', 1002, 1]
+"---
+
+[0, ['col', [['leaf', 1001], ['leaf', 1000]]], '1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|1resize 11|vert 1resize 80|2resize 10|vert 2resize 80|', 1001, 1]
+"---
+
+[[1001, 11, 80, 1, 1], [1000, 10, 80, 13, 1]]
+"---
+
+[1, 8, 13, 1, 1]

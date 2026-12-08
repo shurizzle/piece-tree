@@ -559,6 +559,134 @@ impl Frame {
         self.h = if self.row { self.kids.iter().map(|k| k.h).max().unwrap_or(0) } else { self.kids.iter().map(|k| k.h).sum() };
     }
 
+    /// `frame_new_height(fr, height, topfirst, false, true)`: at the top frame 'cmdheight' takes the change.
+    fn new_height_ch(&mut self, cx: &FrameCtx, top: bool, height: isize, topfirst: bool) {
+        let mut height = height;
+        if top {
+            let new_ch = cx.min_set_ch.max(cx.cmdheight.get() + self.h - height);
+            cx.cmdheight.set(new_ch);
+            height = height.min(cx.rows_total - new_ch);
+        }
+        self.new_height(cx, height, topfirst, false);
+    }
+
+    /// `win_drag_status_line`: the status row of the window at `path` moves `offset` rows down (up when negative), as far as there
+    /// is room; the frames below or above give the rows, the command line too when the last status row is dragged.
+    pub fn drag_status_line(&mut self, cx: &FrameCtx, path: &[usize], offset: isize) {
+        // `curfr` and `fr`: the frame that is resized and the column it is in (both the top frame when there is no such column).
+        let mut cur = path.to_vec();
+        let mut fr = path.to_vec();
+        if fr.pop().is_some() && self.at_ref(&fr).row {
+            cur = fr.clone();
+            fr.pop();
+        }
+        // The last frame of a column: the column is resized instead (two up, past a row of frames).
+        while !cur.is_empty() && cur[cur.len() - 1] + 1 == self.at_ref(&fr).kids.len() {
+            fr.pop();
+            cur = fr.clone();
+            fr.pop();
+        }
+        let up = offset < 0;
+        let mut offset = offset.abs();
+        let Some(&i) = cur.last() else {
+            // The top frame: the command line gives or takes the rows.
+            let room = if up { self.h - self.min_height(cx) } else { (cx.cmdheight.get() - isize::from(cx.min_set_ch > 0)).max(0) };
+            offset = offset.min(room);
+            if offset > 0 {
+                let h = if up { self.h - offset } else { self.h + offset };
+                self.new_height_ch(cx, true, h, false);
+            }
+            return;
+        };
+        let col = self.at(&fr);
+        let room: isize = if up { col.kids[..=i].iter() } else { col.kids[i + 1..].iter() }.map(|k| k.h - k.min_height(cx)).sum();
+        offset = offset.min(room);
+        if offset <= 0 {
+            return;
+        }
+        // The frame below the status row grows when it goes up, the one above it when it goes down.
+        let grow = if up { i + 1 } else { i };
+        let h = col.kids[grow].h + offset;
+        col.kids[grow].new_height(cx, h, up, false);
+        let mut j = Some(if up { i } else { i + 1 });
+        while let Some(k) = j.filter(|&k| k < col.kids.len() && offset > 0) {
+            let n = col.kids[k].min_height(cx);
+            if col.kids[k].h - offset <= n {
+                offset -= col.kids[k].h - n;
+                col.kids[k].new_height(cx, n, !up, false);
+            } else {
+                let h = col.kids[k].h - offset;
+                col.kids[k].new_height(cx, h, !up, false);
+                break;
+            }
+            j = if up { k.checked_sub(1) } else { Some(k + 1) };
+        }
+    }
+
+    /// `win_drag_vsep_line`: the separator column of the window at `path` moves `offset` columns right (left when negative), as far
+    /// as there is room.
+    pub fn drag_vsep_line(&mut self, cx: &FrameCtx, path: &[usize], offset: isize) {
+        let mut cur = path.to_vec();
+        let mut fr = path.to_vec();
+        if fr.pop().is_none() {
+            return;
+        }
+        // The parent is a column: its parent is the row.
+        if !self.at_ref(&fr).row {
+            if fr.is_empty() {
+                return;
+            }
+            cur = fr.clone();
+            fr.pop();
+        }
+        // The last frame of a row: a row that holds it is resized instead.
+        while cur[cur.len() - 1] + 1 == self.at_ref(&fr).kids.len() {
+            if fr.is_empty() {
+                break;
+            }
+            cur = fr.clone();
+            fr.pop();
+            if !fr.is_empty() {
+                cur = fr.clone();
+                fr.pop();
+            }
+        }
+        let i = cur[cur.len() - 1];
+        // shortcut: the row climbed to is in a column (`fr` is a column) that holds a window: Neovim then gives that window more
+        // columns than the screen has, which the layout of rim cannot hold; nothing moves, upgrade if a script needs that width
+        if !self.at_ref(&fr).row && self.at_ref(&fr).kids.iter().any(|k| k.win.is_some()) {
+            return;
+        }
+        let left = offset < 0;
+        let mut offset = offset.abs();
+        let right_edge = self.is_right(&fr);
+        let row = self.at(&fr);
+        let n = row.kids.len();
+        let is_right = |k: usize| right_edge && k + 1 == n;
+        let room: isize = (if left { 0..i + 1 } else { i + 1..n }).map(|k| row.kids[k].w - row.kids[k].min_width(cx, is_right(k))).sum();
+        offset = offset.min(room);
+        // No room, or the rightmost window: nothing moves.
+        if offset <= 0 || (left && i + 1 == n) {
+            return;
+        }
+        let grow = if left { i + 1 } else { i };
+        let w = row.kids[grow].w + offset;
+        row.kids[grow].new_width(cx, w, left, false, is_right(grow));
+        let mut j = Some(if left { i } else { i + 1 });
+        while let Some(k) = j.filter(|&k| k < n && offset > 0) {
+            let m = row.kids[k].min_width(cx, is_right(k));
+            if row.kids[k].w - offset <= m {
+                offset -= row.kids[k].w - m;
+                row.kids[k].new_width(cx, m, !left, false, is_right(k));
+            } else {
+                let w = row.kids[k].w - offset;
+                row.kids[k].new_width(cx, w, !left, false, is_right(k));
+                break;
+            }
+            j = if left { k.checked_sub(1) } else { Some(k + 1) };
+        }
+    }
+
     /// `frame_setwidth(curfrp, width)` for the frame at `path`.
     pub fn set_width(&mut self, cx: &FrameCtx, path: &[usize], width: isize) {
         let cur_w = self.at(path).w;

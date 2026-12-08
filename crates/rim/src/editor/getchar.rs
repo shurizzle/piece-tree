@@ -285,6 +285,8 @@ fn wants_char(pending: &str) -> bool {
 impl Editor {
     /// A key typed, replayed or given by a command: it goes through the mappings, then it is run (`key_exec`).
     pub fn key(&mut self, key: KeyEvent) -> bool {
+        // `state_no_longer_safe("key typed")`.
+        self.was_safe = false;
         self.key_depth += 1;
         let go = self.key_in(key);
         self.key_depth -= 1;

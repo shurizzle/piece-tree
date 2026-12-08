@@ -237,6 +237,82 @@ pub(super) fn f_win_screenpos(e: &mut Editor, a: &[Value]) -> Value {
     Value::list(vec![int(pos.0), int(pos.1)])
 }
 
+/// `win_move_separator({nr}, {offset})` (`vsep`) and `win_move_statusline({nr}, {offset})`: the separator or the status row of the
+/// window moves as a drag of the mouse moves it; 0 for no window.
+fn win_move(e: &mut Editor, a: &[Value], vsep: bool) -> Value {
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]).filter(|&id| e.aucmd_win != Some(id)) else { return int(0) };
+    let offset = e.nr_chk(&a[1]).unwrap_or(0) as i32;
+    e.win_drag(id, vsep, offset as isize);
+    int(1)
+}
+
+pub(super) fn f_win_move_separator(e: &mut Editor, a: &[Value]) -> Value {
+    win_move(e, a, true)
+}
+
+pub(super) fn f_win_move_statusline(e: &mut Editor, a: &[Value]) -> Value {
+    win_move(e, a, false)
+}
+
+/// `win_splitmove({nr}, {target} [, {options}])`: the window moves beside `target`, as a split of it would put a new window
+/// (`vertical`, `rightbelow`, `size`); 0 when it did, -1 when it did not.
+pub(super) fn f_win_splitmove(e: &mut Editor, a: &[Value]) -> Value {
+    use crate::editor::script::cmdline::{WSP_ABOVE, WSP_BELOW};
+    let wp = find_win_by_nr_or_id(e, &a[0]);
+    let target = find_win_by_nr_or_id(e, &a[1]);
+    let old = e.win.id;
+    // The autocommand window is floating in Neovim: it cannot be a target.
+    let (Some(wp), Some(target)) = (wp, target.filter(|&t| e.aucmd_win != Some(t))) else {
+        e.error("E957: Invalid window number");
+        return int(-1);
+    };
+    if wp == target {
+        e.error("E957: Invalid window number");
+        return int(-1);
+    }
+    let (mut vertical, mut flags, mut size) = (false, 0, 0);
+    if let Some(d) = a.get(2) {
+        let Value::Dict(d) = d else {
+            e.check_arg(false, "E1206: Dictionary", 2);
+            return int(-1);
+        };
+        let (v, rb, sz) = {
+            let d = d.borrow();
+            (d.get("vertical").cloned(), d.get("rightbelow").cloned(), d.get("size").cloned())
+        };
+        vertical = v.is_some_and(|v| e.nr_chk(&v).unwrap_or(0) != 0);
+        if let Some(rb) = rb {
+            flags = if e.nr_chk(&rb).unwrap_or(0) != 0 { WSP_BELOW } else { WSP_ABOVE };
+        }
+        size = sz.map_or(0, |v| e.nr_chk(&v).unwrap_or(0) as i32).max(0) as usize;
+    }
+    // `is_aucmd_win(wp) || text_or_buf_locked() || check_split_disallowed(wp)`, before the windows are switched.
+    if e.aucmd_win == Some(wp) {
+        return int(-1);
+    }
+    if e.cmdwin.is_some() {
+        e.error(crate::editor::cmdwin::E11);
+        return int(-1);
+    }
+    if e.text_or_curbuf_locked() || e.check_split_disallowed() {
+        return int(-1);
+    }
+    if e.win.id != target {
+        e.win_enter(target);
+    }
+    // Autocommands may have gone elsewhere or closed the window.
+    let r = if e.win.id == target && e.window_ids().contains(&wp) {
+        if e.win_splitmove(wp, size, flags, vertical) { 0 } else { -1 }
+    } else {
+        e.error("E855: Autocommands caused command to abort");
+        -1
+    };
+    if old != e.win.id && e.window_ids().contains(&old) {
+        e.win_enter(old);
+    }
+    int(r)
+}
+
 /// `winrestcmd()`: `Nresize H|vert Nresize W|` for each window, twice.
 pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
     let rects = e.win_rects();
@@ -249,4 +325,36 @@ pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
         }
     }
     Value::Str(out.as_str().into())
+}
+
+/// `getmousepos()`.
+pub(super) fn f_getmousepos(e: &mut Editor, _: &[Value]) -> Value {
+    Value::dict(e.getmousepos().into_iter().map(|(k, v)| (k.into(), int(v))).collect())
+}
+
+/// `screenrow()` and `screencol()`: the cell of the cursor in the last frame drawn, from 1.
+pub(super) fn f_screenrow(e: &mut Editor, _: &[Value]) -> Value {
+    int(e.cursor_cell.1 as i64 + 1)
+}
+
+pub(super) fn f_screencol(e: &mut Editor, _: &[Value]) -> Value {
+    int(e.cursor_cell.0 as i64 + 1)
+}
+
+/// `screenpos({winid}, {lnum}, {col})`: where the char is on the screen (`textpos2screenpos`); `E966` past the last line.
+pub(super) fn f_screenpos(e: &mut Editor, a: &[Value]) -> Value {
+    let mut d = DictMap::new();
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return Value::dict(d) };
+    let lnum = i64::from(e.nr(&a[1]) as i32);
+    let col = (i64::from(e.nr(&a[2]) as i32) - 1).max(0) as usize;
+    let count = e.with_window(id, |e| e.line_count()) as i64;
+    if lnum > count {
+        e.error(format!("E966: Invalid line number: {lnum}"));
+        return Value::dict(d);
+    }
+    let (row, scol, ccol, ecol) = e.textpos2screenpos(id, lnum, col);
+    for (k, v) in [("row", row), ("col", scol), ("curscol", ccol), ("endcol", ecol)] {
+        d.insert(k.into(), int(v));
+    }
+    Value::dict(d)
 }

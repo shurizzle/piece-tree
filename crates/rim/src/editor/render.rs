@@ -525,19 +525,21 @@ impl Editor {
         })
     }
 
-    /// Moves `n` screen rows down or up from row `k` of `line`, stopping at the text edges. Going up
-    /// into a line needs its last row, so the whole line is laid out (once; the cursor line is kept).
+    /// Moves `n` screen rows down or up from row `k` of `line`, stopping at the text edges; a closed fold is one row, at its first
+    /// line. Going up into a line needs its last row, so the whole line is laid out (once; the cursor line is kept).
     pub(super) fn step_rows(&self, mut line: usize, mut k: usize, down: bool, mut n: usize) -> (usize, usize) {
         while n > 0 {
             if down {
-                let below = self.height_to(line, k + n + 1) - 1 - k;
+                // `plines_win_full`: the line after a closed fold is the one after its last line.
+                let (_, last, folded) = self.plines_full(line as i64 + 1, false);
+                let below = if folded { 0 } else { self.height_to(line, k + n + 1) - 1 - k };
                 if n <= below {
                     return (line, k + n);
                 }
-                if line + 1 >= self.line_count() {
+                if last as usize >= self.line_count() {
                     return (line, k + below);
                 }
-                (n, line, k) = (n - below - 1, line + 1, 0);
+                (n, line, k) = (n - below - 1, last as usize, 0);
             } else {
                 if n <= k {
                     return (line, k - n);
@@ -546,7 +548,13 @@ impl Editor {
                     return (0, 0);
                 }
                 (n, line) = (n - k - 1, line - 1);
-                k = self.height_to(line, usize::MAX) - 1;
+                k = match self.has_folding(line as i64 + 1) {
+                    Some((first, _)) => {
+                        line = first as usize - 1;
+                        0
+                    }
+                    None => self.height_to(line, usize::MAX) - 1,
+                };
             }
         }
         (line, k)
