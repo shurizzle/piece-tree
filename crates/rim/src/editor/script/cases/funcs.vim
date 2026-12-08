@@ -1390,3 +1390,13 @@ echo matchadd('Search', 'a') matchaddpos('Error', [1]) len(getmatches()) matchde
 echo matchstrlist(['ab'], 'b')[0].byteidx matchbufline('', 'x', 1, 1) matchfuzzy(['abc', 'xyz'], 'ac') matchfuzzypos(['abc'], 'ac')
 "---
 echo findfile('nope') finddir('nope') findfile('', '', -1) globpath('/nope', '*') globpath('/nope', '*', 0, 1) &path &sua
+"---
+echo assert_equal(1, 2) assert_notequal(1, 1) assert_true(0) assert_false(1) v:errors
+"---
+echo assert_inrange(1, 2, 3) assert_match('^b', 'abc') assert_notmatch('a', 'abc') assert_report('r') v:errors
+"---
+echo assert_fails('let x = 1') assert_exception('x') assert_beeps('let x = 1') assert_nobeep('let x = 1') v:errors
+"---
+echo assert_equalfile('nosuch1', 'nosuch2') v:errors
+"---
+echo digraph_get('e:') digraph_set('xy', 'Z') digraph_setlist([['zz', 'W']]) digraph_getlist()

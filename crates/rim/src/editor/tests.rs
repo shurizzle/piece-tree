@@ -4252,14 +4252,16 @@ fn ctrl_v_codes_and_ctrl_k_digraphs_in_insert_and_on_the_command_line() {
     feed(&mut e, "\x15\x1665\n");
     assert_eq!(e.mode, Mode::Normal);
     // `:digraphs` defines and lists.
-    feed(&mut e, ":dig e: 120 ab 0x263a\n");
+    feed(&mut e, ":dig e: 120 ab 9786\n");
     assert_eq!(e.msg(), "");
     feed(&mut e, "i\x0be:\x0bab\x1b");
     assert_eq!(text(&e), "x☺a");
     feed(&mut e, ":dig\n");
-    assert!(e.msg().starts_with("ab ☺  9786") && e.msg().contains("e: x  120"), "user digraphs come first, the last one first");
+    let (eu, ex, ab) = (e.msg().find("Eu €  8364").unwrap(), e.msg().rfind("e: x  120").unwrap(), e.msg().find("ab ☺  9786").unwrap());
+    assert!(eu < ex && ex < ab, "user digraphs come last, in their order");
+    assert!(e.msg().find("e: x  120") < Some(eu) && !e.msg().contains("e: ë"), "the table entry shows what the user digraph gives");
     assert!(e.msg().lines().count() > 200 && e.msg().contains("Eu €  8364"));
-    for (cmd, msg) in [(":dig abc 1\n", "E1214: Digraph must be just two characters: abc"), (":dig ab\n", "E104: Escape not allowed in digraph"), (":dig ab x\n", "E39: Number expected: x")] {
+    for (cmd, msg) in [(":dig abc 1\n", "E39: Number expected"), (":dig ab\n", "E39: Number expected"), (":dig a\n", "E1214: Digraph must be just two characters: a"), (":dig a\x16\x1b 1\n", "E104: Escape not allowed in digraph")] {
         feed(&mut e, cmd);
         assert_eq!(e.msg(), msg);
     }

@@ -633,6 +633,10 @@ impl Editor {
             self.scripts.emsg_count += 1;
             return;
         }
+        if self.scripts.in_assert_fails && self.scripts.emsg_assert_fails.is_none() {
+            let (lnum, name) = self.scripts.stack.last().map_or((0, String::new()), |f| (f.lnum, f.sourcing_name()));
+            self.scripts.emsg_assert_fails = Some((text.clone(), lnum, name));
+        }
         // `v:errmsg` gets the message, shown or not (`:silent!`).
         self.vim_vars.borrow_mut().insert("errmsg".into(), super::script::Value::Str(text.as_str().into()));
         self.scripts.called_emsg += 1;

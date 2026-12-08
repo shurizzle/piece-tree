@@ -760,7 +760,9 @@ pub struct Editor {
     lit: Option<literal::Lit>,
     dig_first: Option<char>,
     /// Digraphs defined by `:digraphs`.
-    user_digraphs: Vec<(char, char, char)>,
+    user_digraphs: Vec<digraphs::Digr>,
+    /// `called_vim_beep`: `vim_beep` was called, also when it gave no bell (`assert_beeps()`).
+    called_vim_beep: bool,
     /// A frame has been laid out, so `screen` is the real one.
     screen_drawn: bool,
     /// What the terminal shows (`draw` writes only what differs).
@@ -1040,6 +1042,7 @@ impl Editor {
             lit: None,
             dig_first: None,
             user_digraphs: Vec::new(),
+            called_vim_beep: false,
             cmdwin: None,
             expr_from: None,
             clock: 0,
@@ -2203,7 +2206,8 @@ impl Editor {
     /// `vim_beep(val)`: the bell (or the flash with 'visualbell') unless 'belloff' has `val` or `all`; no more than three in half a second.
     // shortcut: only the `error` and `showmatch` beeps are given (the other `kOptBoFlag*` places of Neovim are not ported), upgrade with them
     pub(super) fn vim_beep(&mut self, val: &str) {
-        if self.scripts.emsg_silent != 0 || self.buf.opts.belloff.split(',').any(|f| f == "all" || f == val) {
+        self.called_vim_beep = true;
+        if self.scripts.emsg_silent != 0 || self.scripts.in_assert_fails || self.buf.opts.belloff.split(',').any(|f| f == "all" || f == val) {
             return;
         }
         let now = std::time::Instant::now();

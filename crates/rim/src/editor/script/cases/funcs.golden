@@ -1857,3 +1857,18 @@ E484: Can't open file /nope [] 0 ''
 "---
 
   []  [] .,, 
+"---
+
+1 1 1 1 ['{file} line 1: Expected 1 but got 2', '{file} line 1: Expected not equal to 1', '{file} line 1: Expected True but got 0', '{file} line 1: Expected False but got 1']
+"---
+
+1 1 1 1 ['{file} line 1: Expected range 1 - 2, but got 3', '{file} line 1: Pattern ''^b'' does not match ''abc''', '{file} line 1: Pattern ''a'' does match ''abc''', '{file} line 1: r']
+"---
+
+1 1 1 0 ['{file} line 1: command did not fail: let x = 1', '{file} line 1: v:exception is not set', '{file} line 1: command did not beep: let x = 1']
+"---
+
+1 ['{file} line 1: E485: Can''t read file nosuch1']
+"---
+
+ë v:true v:true [['xy', 'Z'], ['zz', 'W']]

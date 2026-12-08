@@ -1259,31 +1259,17 @@ impl Editor {
         Ok(())
     }
 
-    /// `:dig[raphs]` lists the digraphs, `:dig {a}{b} {code} ...` defines them (decimal or `0x` hex).
+    /// `:dig[raphs]` lists the digraphs (`listdigraphs`), `:dig {a}{b} {number} ...` defines them (`putdigraph`).
     fn digraphs_cmd(&mut self, arg: &str) -> Result<(), String> {
-        if arg.is_empty() {
-            let all = super::digraphs::all(&self.user_digraphs);
-            // As many columns as the screen of the last frame holds.
-            let cols = (self.screen.w / 14).max(1);
-            let rows: Vec<String> = all.chunks(cols).map(|row| row.iter().map(|&(a, b, c)| format!("{:<14}", format!("{a}{b} {c}  {}", c as u32))).collect::<String>().trim_end().to_string()).collect();
-            self.info(rows.join("\n"));
-            return Ok(());
+        if !arg.is_empty() {
+            return super::digraphs::putdigraph(&mut self.user_digraphs, arg);
         }
-        let mut words = arg.split_whitespace();
-        while let Some(pair) = words.next() {
-            let mut chars = pair.chars();
-            let (Some(a), Some(b), None) = (chars.next(), chars.next(), chars.next()) else {
-                return Err(format!("E1214: Digraph must be just two characters: {pair}"));
-            };
-            let code = words.next().ok_or("E104: Escape not allowed in digraph")?;
-            let n = match code.strip_prefix("0x") {
-                Some(hex) => u32::from_str_radix(hex, 16).ok(),
-                None => code.parse().ok(),
-            };
-            let c = n.and_then(char::from_u32).ok_or_else(|| format!("E39: Number expected: {code}"))?;
-            self.user_digraphs.retain(|&(x, y, _)| (x, y) != (a, b));
-            self.user_digraphs.push((a, b, c));
-        }
+        // shortcut: the columns of `printdigraph` are approximated and `:digraphs!` has no headers, upgrade with a port of `printdigraph`
+        let all = super::digraphs::list(&self.user_digraphs, true);
+        let cols = (self.screen.w / 14).max(1);
+        let cell = |&(a, b, c): &super::digraphs::Digr| format!("{:<14}", format!("{}{} {}  {c}", char::from(a), char::from(b), char::from_u32(c).unwrap_or('?')));
+        let rows: Vec<String> = all.chunks(cols).map(|row| row.iter().map(cell).collect::<String>().trim_end().to_string()).collect();
+        self.info(rows.join("\n"));
         Ok(())
     }
 

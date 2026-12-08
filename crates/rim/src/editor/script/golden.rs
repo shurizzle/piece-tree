@@ -18,7 +18,7 @@ fn load(vim: &str, golden: &str) -> (Vec<String>, Vec<String>) {
 /// Cases that differ from Neovim and are known to: (file, case numbers, from 0). Each phase of
 /// docs/reference/vimscript.md empties its part of this list; it never grows.
 /// The corpora whose cases make files and read the directory: each case runs in a directory of its own, as the oracle's does.
-const CWD_CORPORA: &[&str] = &["verbose", "colors", "system", "morefuncs", "winargs", "blob2", "blob3", "blobargs", "expandone", "arglist", "cmdarg", "bufopts", "readerr", "bufline", "bufinfo", "tick", "nul", "sfname", "bufwin", "changelist", "setreg", "setlocal", "file", "buftype", "mkview", "arglocal", "sign", "signedit", "argidx", "textoff", "stlbuild", "stlopt", "readcmd", "filter", "autocmd4", "autocmd5", "autocmd6", "autocmd7", "autocmd10", "autocmd12", "autocmd16", "strfuncs", "sysfuncs", "filesearch"];
+const CWD_CORPORA: &[&str] = &["verbose", "colors", "system", "morefuncs", "winargs", "blob2", "blob3", "blobargs", "expandone", "arglist", "cmdarg", "bufopts", "readerr", "bufline", "bufinfo", "tick", "nul", "sfname", "bufwin", "changelist", "setreg", "setlocal", "file", "buftype", "mkview", "arglocal", "sign", "signedit", "argidx", "textoff", "stlbuild", "stlopt", "readcmd", "filter", "autocmd4", "autocmd5", "autocmd6", "autocmd7", "autocmd10", "autocmd12", "autocmd16", "strfuncs", "sysfuncs", "filesearch", "testing"];
 
 /// The current directory is the process's: the tests that change it take this lock for writing, the ones that read it (a
 /// relative name, a wildcard) for reading.
@@ -1572,4 +1572,16 @@ fn hlfuncs_cases_match_neovim() {
 #[test]
 fn filesearch_cases_match_neovim() {
     run("filesearch", include_str!("cases/filesearch.vim"), include_str!("cases/filesearch.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn testing_cases_match_neovim() {
+    run("testing", include_str!("cases/testing.vim"), include_str!("cases/testing.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn digraph_cases_match_neovim() {
+    run("digraph", include_str!("cases/digraph.vim"), include_str!("cases/digraph.golden"));
 }

@@ -178,7 +178,7 @@ pub(in crate::editor) struct Frame {
     pub(super) name: RcStr,
     /// The line being executed (`SOURCING_LNUM`); of an entry below the top, the line that sourced
     /// the next.
-    pub(super) lnum: usize,
+    pub(in crate::editor) lnum: usize,
     pub(super) cookie: SourceCookie,
 }
 
@@ -297,6 +297,10 @@ pub(in crate::editor) struct State {
     pub global_need_beginline: bool,
     /// `called_emsg`: errors given so far, also when they were not shown (`:silent!`).
     pub called_emsg: usize,
+    /// `in_assert_fails`: `assert_fails()` runs its command; the first error is kept with where it was given
+    /// (`emsg_assert_fails_msg`, `_lnum`, `_context`).
+    pub in_assert_fails: bool,
+    pub emsg_assert_fails: Option<(String, usize, String)>,
     /// An error was given while `:global` ran its commands: `emsg` makes `global_busy` 2 and `global_exe` stops.
     pub global_error: bool,
     /// `sub_nsubs` and `sub_nlines`: what the `:s` of the command line (or of a `:global`) changed so far.

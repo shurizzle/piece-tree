@@ -1,0 +1,297 @@
+NVIM v0.12.7
+
+ë
+"---
+
+ë
+"---
+
+€
+"---
+
+à
+"---
+
+Q
+"---
+
+e
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: e
+
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: eee
+
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: 
+
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: é1
+
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: 1
+
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+
+"---
+
+ 
+"---
+
+a
+"---
+
+→
+"---
+
+½
+"---
+
+[]
+"---
+
+1366
+"---
+
+[['NU', '
+'], ['SH', '^A'], ['SX', '^B'], ['EX', '^C'], ['ET', '^D'], ['EQ', '^E'], ['AK', '^F'], ['BL', ''], ['BS', '^H'], ['HT', '	'], ['LF', '
+'], ['VT', '^K'], ['FF', '^L'], ['CR', ''], ['SO', '^N'], ['SI', '^O'], ['DL', '^P'], ['D1', '^Q'], ['D2', '^R'], ['D3', '^S'], ['D4', '^T'], ['NK', '^U'], ['SY', '^V'], ['EB', '^W'], ['CN', '^X'], ['EM', '^Y'], ['SB', '^Z'], ['EC', '^['], ['FS', '^\'], ['GS', '^]'], ['RS', '^^']]
+"---
+
+[['e4', 'ㄜ'], ['ai', 'ㄞ'], ['ei', 'ㄟ'], ['au', 'ㄠ'], ['ou', 'ㄡ'], ['an', 'ㄢ'], ['en', 'ㄣ'], ['aN', 'ㄤ'], ['eN', 'ㄥ'], ['er', 'ㄦ'], ['i4', 'ㄧ'], ['u4', 'ㄨ'], ['iu', 'ㄩ'], ['v4', 'ㄪ'], ['nG', 'ㄫ'], ['gn', 'ㄬ'], ['1c', '㈠'], ['2c', '㈡'], ['3c', '㈢'], ['4c', '㈣'], ['5c', '㈤'], ['6c', '㈥'], ['7c', '㈦'], ['8c', '㈧'], ['9c', '㈨'], ['ff', 'ﬀ'], ['fi', 'ﬁ'], ['fl', 'ﬂ'], ['ft', 'ﬅ'], ['st', 'ﬆ']]
+"---
+
+[['Rg', '®'], ['''m', '¯'], ['-=', '¯'], ['DG', '°'], ['~o', '°'], ['+-', '±'], ['2S', '²'], ['22', '²'], ['3S', '³'], ['33', '³'], ['''''', '´'], ['My', 'µ'], ['PI', '¶'], ['pp', '¶'], ['.M', '·'], ['~.', '·'], [''',', '¸'], ['1S', '¹'], ['11', '¹'], ['-o', 'º'], ['>>', '»'], ['14', '¼'], ['12', '½'], ['34', '¾'], ['?I', '¿'], ['~?', '¿'], ['A!', 'À'], ['A`', 'À'], ['A''', 'Á'], ['A>', 'Â'], ['A^', 'Â']]
+"---
+
+Error in {file}:
+line    1:
+E1212: Bool required for argument 1
+0
+"---
+
+Error in {file}:
+line    1:
+E1212: Bool required for argument 1
+0
+"---
+
+[]
+"---
+
+v:true
+[['aa', 'X']]
+X ë ば
+"---
+
+v:true
+[['e:', 'X']]
+å X ば
+"---
+
+Error in {file}:
+line    1:
+E1215: Digraph must be one character: XY
+v:false
+[]
+å ë ば
+"---
+
+v:true
+[['aa', '']]
+å ë ば
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: a
+v:false
+[]
+å ë ば
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: abc
+v:false
+[]
+å ë ば
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: a\e
+v:false
+[]
+å ë ば
+"---
+
+Error in {file}:
+line    1:
+E1215: Digraph must be one character: \e
+v:false
+[]
+å ë ば
+"---
+
+v:true
+[['ab', 'é']]
+å ë é
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+E1214: Digraph must be just two characters: [NULL]
+v:false
+[]
+å ë ば
+"---
+
+Error in {file}:
+line    1:
+E730: Using a List as a String
+v:false
+[]
+å ë ば
+"---
+
+Error in {file}:
+line    1:
+E1215: Digraph must be one character: 65
+v:false
+[]
+å ë ば
+"---
+
+[['aa', 'Z'], ['bb', 'Y']]
+"---
+
+[['NU', '
+'], ['SH', '^A'], ['SX', '^B'], ['EX', '^C'], ['ET', '^D'], ['EQ', '^E'], ['AK', '^F'], ['BL', ''], ['BS', '^H'], ['HT', '	'], ['LF', '
+'], ['VT', '^K'], ['FF', '^L'], ['CR', ''], ['SO', '^N'], ['SI', '^O'], ['DL', '^P'], ['D1', '^Q'], ['D2', '^R'], ['D3', '^S'], ['D4', '^T'], ['NK', '^U'], ['SY', '^V'], ['EB', '^W'], ['CN', '^X'], ['EM', '^Y'], ['SB', '^Z'], ['EC', '^['], ['FS', '^\'], ['GS', '^]'], ['RS', '^^'], ['US', '^_'], ['SP', ' '], ['Nb', '#'], ['DO', '$'], ['At', '@'], ['<(', '['], ['//', '\'], [')>', ']'], ['''>', '^'], ['''!', '`']]
+1367
+"---
+
+X X
+"---
+
+X
+"---
+
+v:true
+[['aa', 'X'], ['bb', 'Y']]
+"---
+
+v:true
+[]
+"---
+
+Error in {file}:
+line    1:
+E1216: digraph_setlist() argument must be a list of lists with two items
+v:false
+[['aa', 'X']]
+"---
+
+Error in {file}:
+line    1:
+E1216: digraph_setlist() argument must be a list of lists with two items
+v:false
+[]
+"---
+
+Error in {file}:
+line    1:
+E1216: digraph_setlist() argument must be a list of lists with two items
+v:false
+[]
+"---
+
+Error in {file}:
+line    1:
+E1216: digraph_setlist() argument must be a list of lists with two items
+v:false
+[]
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: b
+v:false
+[['aa', 'X']]
+"---
+
+Error in {file}:
+line    1:
+E1215: Digraph must be one character: XY
+v:false
+[]
+"---
+
+Error in {file}:
+line    1:
+E1216: digraph_setlist() argument must be a list of lists with two items
+v:false
+[]
+"---
+
+[['xy', 'A'], ['zw', 'B']] A
+"---
+
+[['xy', '']] y
+"---
+
+ë 1367
+"---
+
+Error in {file}:
+line    1:
+E39: Number expected
+[]
+"---
+
+Error in {file}:
+line    1:
+E39: Number expected
+[]
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: a
+[]
+"---
+
+Error in {file}:
+line    1:
+E1214: Digraph must be just two characters: z
+[['xy', 'A']]
+"---
+
+[['xy', ''], ['x4', '^A']]
+"---
+
+ëë€Qá
+"---
+
+XX

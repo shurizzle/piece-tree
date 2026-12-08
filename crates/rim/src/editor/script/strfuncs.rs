@@ -22,12 +22,12 @@ impl Editor {
     }
 
     /// `tv_check_for_opt_bool_arg`: a Bool, or the Number 0 or 1, when it is there.
-    fn check_opt_bool_arg(&mut self, a: &[Value], idx: usize) -> bool {
+    pub(in crate::editor) fn check_opt_bool_arg(&mut self, a: &[Value], idx: usize) -> bool {
         a.get(idx).is_none_or(|v| self.check_arg(matches!(v, Value::Bool(_) | Value::Int(0 | 1)), "E1212: Bool", idx))
     }
 
     /// `tv_get_bool`: `tv_get_number_chk(tv, NULL)`, so -1 (true) after an error.
-    fn tv_bool(&mut self, v: &Value) -> bool {
+    pub(in crate::editor) fn tv_bool(&mut self, v: &Value) -> bool {
         self.nr_chk(v).unwrap_or(-1) != 0
     }
 
