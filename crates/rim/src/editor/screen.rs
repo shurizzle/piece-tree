@@ -129,6 +129,18 @@ impl Shown {
         self.tui.forget();
     }
 
+    /// The text and attribute id of a cell the terminal shows, 0-based (`screenchar()`, `screenattr()`): `None` outside the grid or where
+    /// it is not known. The right half of a wide char is an empty string, as in Neovim.
+    pub(super) fn cell(&self, row: i64, col: i64) -> Option<(String, u32)> {
+        let g = &self.shown;
+        let (row, col) = (usize::try_from(row).ok()?, usize::try_from(col).ok()?);
+        if row >= g.h || col >= g.w {
+            return None;
+        }
+        let c = g.cells[row * g.w + col];
+        (c != UNKNOWN_CELL).then(|| (self.tui.schar_str(c.data), c.attr))
+    }
+
     /// The terminal has left and right margins (`DECSLRM`), so a range of columns can scroll alone.
     pub(super) fn set_margins(&mut self, on: bool) {
         self.tui.has_left_and_right_margin_mode = on;

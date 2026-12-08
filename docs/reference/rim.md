@@ -450,7 +450,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `wildmode` | `wim` | `full` | what each press of `wildchar` does |
 | `wildoptions` | `wop` | `pum,tagfile` | `pum` popup menu, `fuzzy` matching |
 | `wildignore` | `wig` | | comma separated globs (`*.o,target/**`) that file completion, `glob()`, `globpath()` and `findfile()` leave out (their case matters, 'wildignorecase' is for completion) |
-| `path` | `pa` | `.,,` | the directories `findfile()` and `finddir()` search: `.` the directory of the current file, an empty entry the current one, `*`, `**`/`**N` below, `;` then stop directories for a search upward |
+| `path` | `pa` | `.,,` | (global-local) the directories `findfile()` and `finddir()` search: `.` the directory of the current file, an empty entry the current one, `*`, `**`/`**N` below, `;` then stop directories for a search upward |
 | `suffixesadd` | `sua` | | (buffer) suffixes `findfile()` tries on a name it does not find, comma separated |
 | `wildignorecase` | `wic` | off | file completion ignores case |
 | `timeout` `ttimeout` | `to` | on | a mapping that is only started waits `timeoutlen` ms for its other keys (off: for the next key); `ttimeout`: a lone `ESC` waits `ttimeoutlen` ms to see if it starts a key (see [mappings.md](mappings.md), Input) |

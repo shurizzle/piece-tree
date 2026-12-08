@@ -90,7 +90,7 @@ pub(super) fn path_tail(s: &str) -> usize {
 }
 
 /// `path_with_url`: a scheme (`https`, no drive letter) followed by `:/` or `:\\`.
-fn path_with_url(s: &str) -> bool {
+pub(super) fn path_with_url(s: &str) -> bool {
     let b = s.as_bytes();
     if !b.first().is_some_and(u8::is_ascii_alphabetic) || path_has_drive_letter(s) {
         return false;

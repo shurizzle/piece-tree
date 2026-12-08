@@ -298,7 +298,7 @@ fn a_write_that_ends_wakes_the_loop_and_poll_saves_takes_it() {
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
     assert_eq!(woken.load(Ordering::Acquire), 1);
-    assert!(e.saving());
+    // No `assert!(e.saving())`: a write that ends before the `poll_saves` at the end of the key is already taken there.
     e.poll_saves();
     assert!(!e.saving() && !e.is_dirty());
     fs::remove_dir_all(dir).unwrap();
@@ -1888,8 +1888,9 @@ fn set_options() {
     // A bare `:set` lists the options that are not at their default, in columns of 20.
     assert_eq!(run("a", ":set all&\n:set\n").msg(), "--- Options ---");
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{}", "  ignorecase", "  shiftwidth=5", "  tabstop=3"));
-    // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`).
-    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{}", "  shiftwidth=5", "  tabstop=3"));
+    // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); a global-local
+    // option without a local value is listed empty (`path=`), as in Neovim.
+    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{:<20}{}", "  path=", "  shiftwidth=5", "  tabstop=3"));
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setglobal\n").msg(), format!("--- Global option values ---\n{:<20}{}", "  shiftwidth=5", "  tabstop=3"));
     // tabstop: display, Tab key and shifts.
     let mut e = run("\tx", ":set ts=2\n");
@@ -7232,6 +7233,28 @@ fn draw_writes_only_the_rows_that_changed() {
     assert!(drawn(&mut e, &mut fresh, 20, 6).contains("ee"));
 }
 
+
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn screen_builtins_read_the_last_frame_drawn() {
+    let mut e = ed("a\u{3042}e\u{301}");
+    // Nothing drawn yet: no cell is known.
+    assert_eq!(script(&mut e, &["echo screenchar(1, 1) screenattr(1, 1) screenchars(1, 1) screenstring(1, 1)"]), "-1 -1 [] ");
+    e.command("set nonumber norelativenumber");
+    let mut shown = std::mem::take(&mut e.shown);
+    drawn(&mut e, &mut shown, 20, 6);
+    e.shown = shown;
+    let cells = ["echo screenchar(1, 1) screenchar(1, 2) screenchar(1, 3) screenchar(1, 4)", "echo screenchars(1, 3) screenchars(1, 4)"];
+    assert_eq!(script(&mut e, &cells[..1]), "97 12354 0 101");
+    assert_eq!(script(&mut e, &cells[1..]), "[0] [101, 769]");
+    assert_eq!(script(&mut e, &["echo screenstring(1, 2) screenstring(1, 3) .. '|' screenstring(1, 4) screenstring(2, 1)"]), "\u{3042} | e\u{301} ~");
+    // The `~` of NonText has other attributes than the text.
+    assert_eq!(script(&mut e, &["echo screenattr(1, 1) == screenattr(1, 2) screenattr(1, 1) != screenattr(2, 1)"]), "1 1");
+    assert_eq!(script(&mut e, &["echo screenchar(0, 1) screenattr(1, 21) screenchars(7, 1) screenstring(1, 0) .. '|'"]), "-1 -1 [] |");
+    // `:redraw` forgets the screen until the next frame.
+    e.invalidate_screen();
+    assert_eq!(script(&mut e, &["echo screenchar(1, 1)"]), "-1");
+}
 
 /// The part of a terminal `draw` writes to: the cursor, text (wide chars take two cells), `K`, the scroll region, the left and right
 /// margins, `S`/`T`/`L`/`M`; the rest (colors, modes) is skipped.

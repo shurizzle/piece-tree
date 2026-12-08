@@ -153,17 +153,17 @@ E745: Using a List as a Number
 .,,
 "---
 
-f.txt ['f.txt', '/tmp/tmp5s24xbkl/a/b/f.txt', '/tmp/tmp5s24xbkl/a/f.txt'] /tmp/tmp5s24xbkl/top.txt
-['f.txt', '/tmp/tmp5s24xbkl/a/b/f.txt', '/tmp/tmp5s24xbkl/a/f.txt']
+f.txt ['f.txt', '/tmp/tmp7f_3up3y/a/b/f.txt', '/tmp/tmp7f_3up3y/a/f.txt'] /tmp/tmp7f_3up3y/top.txt
+['f.txt', '/tmp/tmp7f_3up3y/a/b/f.txt', '/tmp/tmp7f_3up3y/a/f.txt']
 "---
 
-/tmp/tmpz8dz0u3f/top.txt /tmp/tmpz8dz0u3f/d ['/tmp/tmpz8dz0u3f/a']
+/tmp/tmpo00xxwaq/top.txt /tmp/tmpo00xxwaq/d ['/tmp/tmpo00xxwaq/a']
 "---
 
- ['f.txt', '/tmp/tmpdnmntoa_/a/b/f.txt', '/tmp/tmpdnmntoa_/a/f.txt']
+ ['f.txt', '/tmp/tmp1l5t2nv7/a/b/f.txt', '/tmp/tmp1l5t2nv7/a/f.txt']
 "---
 
- ['f.txt', '/tmp/tmpxdemly46/a/b/f.txt']
+ ['f.txt', '/tmp/tmpqnd5wm2c/a/b/f.txt']
 "---
 
 ['f.txt']
@@ -172,7 +172,7 @@ f.txt ['f.txt', '/tmp/tmp5s24xbkl/a/b/f.txt', '/tmp/tmp5s24xbkl/a/f.txt'] /tmp/t
 ['a/f.txt'] ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt']
 "---
 
-/tmp/tmpf_o2tuyc/top.txt  /tmp/tmpf_o2tuyc/a/
+/tmp/tmpt_szwkrc/top.txt  /tmp/tmpt_szwkrc/a/
 "---
 
   /home/shura top.txt
@@ -207,6 +207,51 @@ E731: Using a Dictionary as a String
 "---
 
 ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt']
+"---
+
+a a .,, a/f.txt
+.,, |  
+a a/f.txt
+"---
+
+d |  d d/f.txt
+"---
+
+a a a/b a/f.txt
+a/b a/b/f.txt
+"---
+
+d d d
+d |  d
+"---
+
+  path=a
+  path=.,,
+  path=a
+"---
+
+.,,,d .,,,d .,,
+"---
+
+.,,,a  .,,,a ['a/f.txt']
+"---
+
+d  d
+a/b a/b d
+a/b a/b x
+"---
+
+w[1]/f.txt ['w[1]/v/f.txt', 'w[1]/f.txt'] ['a/f.txt', 'd/f.txt', 's p/f.txt', 'w[1]/f.txt', 'w[1]/v/f.txt', 'd/e/f.txt', 'a/b/f.txt', 'a/x/f.txt', 'a/b/c/f.txt'] w[1]/v
+"---
+
+['w[1]/v/f.txt'] ['w[1]/v']
+"---
+
+http://x/y http://x/y ftp://h/d
+"---
+
+['setlocal path=a,d', 'setlocal suffixesadd=.x']
+[]
 "---
 
 a/b

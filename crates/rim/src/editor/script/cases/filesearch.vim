@@ -201,6 +201,77 @@ set wildignore=*.txt
 echo findfile('f.txt', 'a/**', -1)
 "---
 call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+setlocal path=a
+echo &path &l:path &g:path findfile('f.txt')
+new
+echo &path '|' &l:path findfile('f.txt')
+wincmd p
+echo &path findfile('f.txt')
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+setlocal path=a
+set path=d
+echo &path '|' &l:path &g:path findfile('f.txt')
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+setlocal path=a
+setglobal path=a/b
+echo &path &l:path &g:path findfile('f.txt')
+new
+echo &path findfile('f.txt')
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+set path=d
+setlocal path<
+echo &path &l:path &g:path
+setlocal path=a
+set path<
+echo &path '|' &l:path &g:path
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+setlocal path=a
+setlocal path?
+setglobal path?
+set path?
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+setlocal path+=d
+echo &path &l:path &g:path
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+set path+=a
+echo &path &l:path &g:path findfile('f.txt', '', -1)
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+setlocal path=a
+let &path = 'd'
+echo &path &l:path &g:path
+let &l:path = 'a/b'
+echo &path &l:path &g:path
+let &g:path = 'x'
+echo &path &l:path &g:path
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+call mkdir('w[1]/v', 'p') | call writefile([], 'w[1]/f.txt') | call writefile([], 'w[1]/v/f.txt')
+echo findfile('f.txt', 'w[1]') findfile('f.txt', 'w[1]/**', -1) findfile('f.txt', '**', -1) finddir('v', 'w[1]')
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+call mkdir('w[1]/v', 'p') | call writefile([], 'w[1]/v/f.txt') | call mkdir('w1', 'p')
+echo findfile('f.txt', 'w[1]/*', -1) finddir('v', 'w*', -1)
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+echo findfile('http://x/y') findfile('http://x/y', 'a') finddir('ftp://h/d')
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
+set viewoptions+=options
+setlocal path=a,d sua=.x
+mkview v.vim
+echo filter(readfile('v.vim'), 'v:val =~ "path" || v:val =~ "suffixesadd"')
+set path=a
+mkview! v.vim
+echo filter(readfile('v.vim'), 'v:val =~ "path"')
+"---
+call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
 echo globpath('a', '*')
 "---
 call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor

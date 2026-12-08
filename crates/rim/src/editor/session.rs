@@ -107,6 +107,7 @@ impl Editor {
                 "scrolloff" => Some(self.win.opts.scrolloff.map(|n| n.to_string())),
                 "sidescrolloff" => Some(self.win.opts.sidescrolloff.map(|n| n.to_string())),
                 "fillchars" => Some(Some(self.win.opts.fillchars.clone()).filter(|f| !f.is_empty())),
+                "path" => Some(Some(self.buf.opts.local_path.clone()).filter(|p| !p.is_empty())),
                 _ => None,
             };
             if default.is_empty() {

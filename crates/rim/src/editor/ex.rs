@@ -242,6 +242,7 @@ impl Editor {
     /// Before an option is read or set: the scratch fields of `buf.opts` that stand for the document and window.
     pub(super) fn opts_in(&mut self) {
         self.buf.opts.touched.clear();
+        self.buf.opts.path = self.effective_path();
         self.ff_in();
         self.win_in();
     }
@@ -1401,6 +1402,12 @@ impl Editor {
         r
     }
 
+    /// 'path' as the buffer sees it: its own value, else the global one.
+    pub(super) fn effective_path(&self) -> String {
+        let local = &self.buf.opts.local_path;
+        if local.is_empty() { self.global_opts.path.clone() } else { local.clone() }
+    }
+
     /// The global value of an option (`&g:name`).
     pub(super) fn global_option(&mut self, name: &str) -> Option<script::Value> {
         let mut g = self.global_opts.clone();
@@ -1461,6 +1468,14 @@ impl Editor {
             self.error(m);
         }
         self.ff_out();
+        // 'path' is global-local: `:setlocal` gives the buffer its own value, `:set` clears it (`did_set_option`).
+        if set_names.contains(&"path") {
+            match scope {
+                Scope::Local => self.buf.opts.local_path = self.buf.opts.path.clone(),
+                Scope::Both => self.buf.opts.local_path.clear(),
+                Scope::Global => {}
+            }
+        }
         self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"));
         if unset_so {
             self.win.opts.scrolloff = None;

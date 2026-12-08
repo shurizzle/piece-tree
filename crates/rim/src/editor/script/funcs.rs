@@ -283,6 +283,10 @@ const FUNCS: &[Func] = &[
     func("repeat", 2, 2, f_repeat),
     func("reverse", 1, 1, f_reverse),
     func("round", 1, 1, |e, a| float_op(e, a, f64::round)),
+    func("screenattr", 2, 2, |e, a| int(screen_cell(e, a).map_or(-1, |(_, attr)| i64::from(attr)))),
+    func("screenchar", 2, 2, |e, a| int(screen_cell(e, a).map_or(-1, |(s, _)| s.chars().next().map_or(0, |c| c as i64)))),
+    func("screenchars", 2, 2, f_screenchars),
+    func("screenstring", 2, 2, |e, a| Value::Str(screen_cell(e, a).map(|(s, _)| s).unwrap_or_default().into())),
     func("sin", 1, 1, |e, a| float_op(e, a, f64::sin)),
     func("sort", 1, 3, |e, a| do_sort_uniq(e, a, true)),
     func("split", 1, 3, f_split),
@@ -1448,6 +1452,24 @@ fn f_repeat(e: &mut Editor, a: &[Value]) -> Value {
         Some(_) => Value::Str(p.repeat(n as usize).into()),
         None => Value::Str(String::new().into()),
     }
+}
+
+/// `screenchar_adjust` and the bounds check of `f_screenchar`...: the cell of the grid the last frame drew (1-based arguments). rim has
+/// no floating grids, so the default grid is the one at every position.
+fn screen_cell(e: &mut Editor, a: &[Value]) -> Option<(String, u32)> {
+    let row = i64::from(e.nr(&a[0]) as i32) - 1;
+    let col = i64::from(e.nr(&a[1]) as i32) - 1;
+    e.shown.cell(row, col)
+}
+
+/// `f_screenchars`: the chars of a cell, `[0]` for the right half of a wide char.
+fn f_screenchars(e: &mut Editor, a: &[Value]) -> Value {
+    let Some((s, _)) = screen_cell(e, a) else { return Value::list(Vec::new()) };
+    let mut chars: Vec<Value> = s.chars().map(|c| int(c as i64)).collect();
+    if chars.is_empty() {
+        chars.push(int(0));
+    }
+    Value::list(chars)
 }
 
 fn f_reverse(e: &mut Editor, a: &[Value]) -> Value {

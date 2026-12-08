@@ -203,7 +203,7 @@ impl Tui {
         self.clusters.len()
     }
 
-    fn schar_str(&self, s: Schar) -> String {
+    pub(super) fn schar_str(&self, s: Schar) -> String {
         if s & CLUSTER != 0 {
             self.clusters[(s & !CLUSTER) as usize].to_string()
         } else {

@@ -6,8 +6,8 @@ use std::os::unix::fs::MetadataExt;
 use super::{
     Value,
     docmd::expand_env_opt,
-    evalvars::{full_name, path_tail},
-    expand::{EW_ADDSLASH, EW_ALLLINKS, EW_DIR, EW_FILE, EW_KEEPALL, EW_SILENT},
+    evalvars::{full_name, path_tail, path_with_url},
+    expand::{EW_ADDSLASH, EW_ALLLINKS, EW_DIR, EW_FILE, EW_KEEPALL, EW_NOTWILD, EW_SILENT},
     strfuncs::simplify_filename,
 };
 use crate::editor::{Editor, buffers::cwd};
@@ -39,8 +39,15 @@ impl Dir {
     }
 }
 
+/// What tells a visited file: its device and inode, or for a URL its name.
+#[derive(PartialEq)]
+enum FileKey {
+    Id(u64, u64),
+    Url(String),
+}
+
 /// `ff_visited_T`: a file or directory already searched, with the wildcards it was searched with.
-type Visited = Vec<((u64, u64), Vec<u8>)>;
+type Visited = Vec<(FileKey, Vec<u8>)>;
 
 /// `ff_search_ctx_T`.
 struct Ctx {
@@ -63,8 +70,9 @@ struct Find {
     dir_visited: Visited,
 }
 
+/// `vim_isAbsName`: a URL is absolute too.
 fn is_abs(s: &str) -> bool {
-    s.starts_with(['/', '~'])
+    s.starts_with(['/', '~']) || path_with_url(s)
 }
 
 fn is_dir(p: &str) -> bool {
@@ -141,9 +149,12 @@ fn wc_equal(a: &[u8], b: &[u8]) -> bool {
 
 /// `ff_check_visited`: false when the file is gone or was searched with the same wildcards, else it is added.
 fn check_visited(list: &mut Visited, fname: &str, wc: &[u8]) -> bool {
-    // shortcut: a URL in 'path' is a file name here, when someone needs `netrw`-like names
-    let Ok(m) = std::fs::metadata(fname) else { return false };
-    let id = (m.dev(), m.ino());
+    let id = if path_with_url(fname) {
+        FileKey::Url(fname.to_string())
+    } else {
+        let Ok(m) = std::fs::metadata(fname) else { return false };
+        FileKey::Id(m.dev(), m.ino())
+    };
     if list.iter().any(|(v, w)| *v == id && wc_equal(w, wc)) {
         return false;
     }
@@ -330,8 +341,8 @@ impl Editor {
                     }
                     rest = r.to_vec();
                     let pats: Vec<&str> = std::iter::once(fp.as_str()).chain(second.as_deref()).collect();
-                    // shortcut: no `EW_NOTWILD`, a directory whose name has wildcard chars is matched as a pattern, when one turns up
-                    sp.files = Some(self.expand_wildcards(&pats, EW_DIR | EW_ADDSLASH | EW_SILENT).unwrap_or_default());
+                    // A URL is not expanded; `EW_NOTWILD` because an expanded name may hold wildcard chars to take literally.
+                    sp.files = Some(if path_with_url(&fp) { vec![fp.clone()] } else { self.expand_wildcards(&pats, EW_DIR | EW_ADDSLASH | EW_SILENT | EW_NOTWILD).unwrap_or_default() });
                     sp.cur = 0;
                     sp.stage = 0;
                 } else {
@@ -341,7 +352,7 @@ impl Editor {
                 if sp.stage == 0 {
                     if rest.is_empty() {
                         for (i, f) in files.iter().enumerate().skip(sp.cur) {
-                            if !is_dir(f) {
+                            if !path_with_url(f) && !is_dir(f) {
                                 continue;
                             }
                             let base = format!("{}{}", with_sep(f), ctx.file_to_search);
@@ -349,10 +360,14 @@ impl Editor {
                             let sua = self.buf.opts.suffixesadd.clone();
                             let mut suf = sua.as_str();
                             loop {
-                                let found = std::fs::metadata(&fp).is_ok_and(|m| (ctx.what == What::Dir) == m.is_dir());
+                                let url = path_with_url(&fp);
+                                let found = url || std::fs::metadata(&fp).is_ok_and(|m| (ctx.what == What::Dir) == m.is_dir());
                                 if found && check_visited(visited, &fp, b"") {
                                     sp.cur = i + 1;
                                     ctx.stack.push(sp);
+                                    if url {
+                                        return Some(shorten(fp));
+                                    }
                                     let mut v = fp.into_bytes();
                                     simplify_filename(&mut v);
                                     return Some(shorten(String::from_utf8_lossy(&v).into_owned()));
@@ -415,6 +430,9 @@ impl Editor {
             if !first {
                 return None;
             }
+            if path_with_url(&f) {
+                return Some(f);
+            }
             let mut name = f.clone();
             let mut suf = suffixes;
             loop {
@@ -460,7 +478,7 @@ impl Editor {
 
 /// `findfilendir`.
 fn findfilendir(e: &mut Editor, a: &[Value], what: What) -> Value {
-    let mut path = e.buf.opts.path.clone();
+    let mut path = e.effective_path();
     let (mut count, mut error) = (1i64, false);
     let fname = e.tv_str(&a[0]);
     if let Some(p) = a.get(1) {
@@ -485,7 +503,8 @@ fn findfilendir(e: &mut Editor, a: &[Value], what: What) -> Value {
     let mut out = Vec::new();
     let mut result = None;
     if !fname.is_empty() && !error {
-        let rel = e.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string());
+        // A name is not looked for relative to a URL.
+        let rel = e.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string()).filter(|r| !path_with_url(r));
         let suffixes = if what == What::Dir { String::new() } else { e.buf.opts.suffixesadd.clone() };
         let mut st = Find { file_to_find: expand_env_opt(&fname, true, false, false), dir: path, ctx: None, visited: Vec::new(), dir_visited: Vec::new() };
         let mut first = true;

@@ -15,6 +15,8 @@ pub(in crate::editor) const EW_KEEPALL: u32 = 16;
 pub(in crate::editor) const EW_SILENT: u32 = 32;
 pub(in crate::editor) const EW_ICASE: u32 = 256;
 pub(in crate::editor) const EW_NOERROR: u32 = 512;
+/// `EW_NOTWILD`: a name that starts with the component as written matches too (it may hold wildcard chars to take literally).
+pub(in crate::editor) const EW_NOTWILD: u32 = 1024;
 pub(in crate::editor) const EW_KEEPDOLLAR: u32 = 2048;
 pub(in crate::editor) const EW_ALLLINKS: u32 = 4096;
 
@@ -215,14 +217,20 @@ impl Editor {
         let comp = String::from_utf8_lossy(&buf[s.min(e)..e]).into_owned();
         let starstar = comp.contains("**");
         let starts_with_dot = comp.starts_with('.');
-        let pat = match bufarg::file_pat_to_reg_pat(&comp) {
-            Ok(p) => p,
+        let notwild = flags & EW_NOTWILD != 0;
+        let re = match bufarg::file_pat_to_reg_pat(&comp) {
+            Ok(p) => bufarg::vim_regex_ic(&p, flags & EW_ICASE != 0 || FIC),
             Err(m) => {
-                self.error(m);
-                return 0;
+                // `emsg_silent` with `EW_NOTWILD`.
+                if !notwild {
+                    self.error(m);
+                }
+                None
             }
         };
-        let Some(re) = bufarg::vim_regex_ic(&pat, flags & EW_ICASE != 0 || FIC) else { return 0 };
+        if re.is_none() && !notwild {
+            return 0;
+        }
         let rest = &path[path_end..];
         // `**` by itself with more following: also the names without a directory.
         if !didstar && *stardepth < 100 && starstar && e - s == 2 && rest.starts_with('/') {
@@ -240,7 +248,9 @@ impl Editor {
             names.push(".".into());
             names.push("..".into());
             for name in names {
-                if (name.starts_with('.') && !starts_with_dot) || !re.is_match(&name) {
+                // `path_fnamencmp(path + len, name, e - s)`: the name starts with the component.
+                let hit = re.as_ref().is_some_and(|re| re.is_match(&name)) || (notwild && name.starts_with(comp.as_str()));
+                if (name.starts_with('.') && !starts_with_dot) || !hit {
                     continue;
                 }
                 let base = format!("{dirpart}{name}");

@@ -565,6 +565,11 @@ impl Editor {
                     return Ok(Some("E48: Not allowed in sandbox".into()));
                 }
                 let r = self.buf.opts.set_text(name, &s).err().map(String::from);
+                // 'path' is global-local: `&l:path` gives the buffer its own value, `&path` clears it (`&g:path` keeps it: the buffer's
+                // options come back after it).
+                if super::options::long(name) == Some("path") && r.is_none() {
+                    self.buf.opts.local_path = if self.opt_local { self.buf.opts.path.clone() } else { String::new() };
+                }
                 self.win_out(self.opt_local, false, false);
                 // `tabstop_set` gives its message before the one of the option.
                 if let Some(m) = self.buf.opts.first_error.take() {

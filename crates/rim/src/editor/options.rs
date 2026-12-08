@@ -37,9 +37,11 @@ pub(super) struct Options {
     /// `'verbosefile'`: where the messages are written too.
     pub verbosefile: String,
     pub suffixes: String,
-    /// `'path'`: the directories `findfile()` and `finddir()` search.
-    // shortcut: global only, `:setlocal path=` sets the global value too; give it a buffer value when something reads it per buffer
+    /// `'path'`: the directories `findfile()` and `finddir()` search. Global-local as 'statusline': the global value in
+    /// `Editor.global_opts`, in `buf.opts` the one the buffer sees (`opts_in`); `local_path` is the buffer's own, empty when
+    /// it has none.
     pub path: String,
+    pub local_path: String,
     /// `'suffixesadd'` (buffer): the suffixes tried on a name `findfile()` does not find.
     pub suffixesadd: String,
     /// `'splitbelow'` and `'splitright'` (global): where a new window goes, and which neighbour a closed one gives its room to.
@@ -286,6 +288,7 @@ impl Default for Options {
             shell: std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "sh".into()),
             suffixes: ".bak,~,.o,.h,.info,.swp,.obj".into(),
             path: ".,,".into(),
+            local_path: String::new(),
             suffixesadd: String::new(),
             splitbelow: false,
             splitright: false,
@@ -635,7 +638,6 @@ impl Options {
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
-        to.path = self.path.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         to.eventignore = self.eventignore.clone();
@@ -1452,6 +1454,7 @@ impl Options {
         let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
+            src.path = src.local_path.clone();
             // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
             src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
         }
@@ -1778,7 +1781,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path"
     )
 }
 
