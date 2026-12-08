@@ -592,6 +592,9 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
     NAMES.iter().find(|&&(l, s, _)| l == name || s == Some(name)).map(|n| n.0)
 }
 
+/// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
+const STR_DIGITS: &[&str] = &["vartabstop", "varsofttabstop", "foldcolumn", "foldexpr"];
+
 impl Options {
     /// `can_bs`: Backspace may delete over `what` (`indent`, `eol`, `start`, `nostop`).
     pub fn can_bs(&self, what: &str) -> bool {
@@ -662,7 +665,7 @@ impl Options {
             return Some(Value::Int(self.num_value(n)));
         }
         Some(match shown.split_once('=') {
-            Some((_, v)) if matches!(long(name), Some("vartabstop" | "varsofttabstop")) => Value::Str(v.into()),
+            Some((_, v)) if long(name).is_some_and(|n| STR_DIGITS.contains(&n)) => Value::Str(v.into()),
             Some((_, v)) => v.parse().map_or_else(|_| Value::Str(v.into()), Value::Int),
             None => Value::Int(i64::from(!shown.starts_with("no"))),
         })
@@ -671,7 +674,7 @@ impl Options {
     /// Whether `name` is a Number option (a String option can hold digits only: `'vartabstop'` set to `5`).
     fn is_number(&self, name: &str) -> bool {
         matches!(name, "wildchar" | "wildcharm")
-            || (!matches!(name, "vartabstop" | "varsofttabstop" | "foldcolumn" | "foldexpr") && self.show(name).split_once('=').is_some_and(|(_, v)| v.parse::<i64>().is_ok()))
+            || (!STR_DIGITS.contains(&name) && self.show(name).split_once('=').is_some_and(|(_, v)| v.parse::<i64>().is_ok()))
     }
 
     /// The value of a Number option.

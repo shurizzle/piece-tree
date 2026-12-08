@@ -334,6 +334,22 @@ const FUNCS: &[Func] = &[
     func("getregion", 2, 3, super::region::f_getregion),
     func("getregionpos", 2, 3, super::region::f_getregionpos),
     func("setpos", 2, 2, f_setpos),
+    func("gettabinfo", 0, 1, super::winfuncs::f_gettabinfo),
+    func("gettabvar", 2, 3, super::winfuncs::f_gettabvar),
+    func("gettabwinvar", 3, 4, super::winfuncs::f_gettabwinvar),
+    func("getwinvar", 2, 3, super::winfuncs::f_getwinvar),
+    func("settabvar", 3, 3, super::winfuncs::f_settabvar),
+    func("settabwinvar", 4, 4, super::winfuncs::f_settabwinvar),
+    func("setwinvar", 3, 3, super::winfuncs::f_setwinvar),
+    func("tabpagebuflist", 0, 1, super::winfuncs::f_tabpagebuflist),
+    func("tabpagenr", 0, 1, super::winfuncs::f_tabpagenr),
+    func("tabpagewinnr", 1, 2, super::winfuncs::f_tabpagewinnr),
+    func("win_execute", 2, 3, super::winfuncs::f_win_execute),
+    func("win_findbuf", 1, 1, super::winfuncs::f_win_findbuf),
+    func("win_id2tabwin", 1, 1, super::winfuncs::f_win_id2tabwin),
+    func("win_id2win", 1, 1, super::winfuncs::f_win_id2win),
+    func("win_screenpos", 1, 1, super::winfuncs::f_win_screenpos),
+    func("winrestcmd", 0, 0, super::winfuncs::f_winrestcmd),
     func("win_getid", 0, 2, f_win_getid),
     func("win_gettype", 0, 1, f_win_gettype),
     func("win_gotoid", 1, 1, f_win_gotoid),
@@ -2433,7 +2449,7 @@ fn f_winlayout(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 /// `get_winnr` for the current tab page.
-fn f_winnr(e: &mut Editor, a: &[Value]) -> Value {
+pub(super) fn f_winnr(e: &mut Editor, a: &[Value]) -> Value {
     let ids = e.win_list();
     let pos = |id: usize| ids.iter().position(|&w| w == id).map_or(0, |i| i as i64 + 1);
     let Some(v) = a.first() else { return int(pos(e.win.id)) };
@@ -3307,7 +3323,7 @@ fn f_garbagecollect(_e: &mut Editor, _a: &[Value]) -> Value {
 
 /// `execute_common`: runs a command (or the items of a List as lines) and returns what it showed. Without the second
 /// argument, or with `silent...`, nothing is shown meanwhile; `silent!` also drops the errors.
-fn f_execute(e: &mut Editor, a: &[Value]) -> Value {
+pub(super) fn f_execute(e: &mut Editor, a: &[Value]) -> Value {
     let save_msg_silent = e.scripts.msg_silent;
     let save_emsg_silent = e.scripts.emsg_silent;
     let save_emsg_noredir = e.scripts.emsg_noredir;
@@ -3563,7 +3579,7 @@ fn f_getline(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 /// The window `id` names, as `win_id2wp`: None when there is none.
-fn win_id(e: &Editor, id: i64) -> Option<usize> {
+pub(super) fn win_id(e: &Editor, id: i64) -> Option<usize> {
     let id = usize::try_from(id).ok()?;
     (id == e.win.id || e.windows.iter().any(|w| w.id == id)).then_some(id)
 }
@@ -3837,7 +3853,7 @@ pub(super) fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Option<usize> {
 }
 
 /// `find_win_by_nr` in the current tab: a window number (0 is the current window) or, from `FIRST_WIN_ID`, a window id.
-fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
+pub(super) fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
     let nr = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
     match nr {
         ..0 => None,

@@ -106,7 +106,7 @@ impl Editor {
         self.with_window(id, |e| e.lead_cols() + e.num_cols(lines, height))
     }
 
-    fn win_vars_of(&self, id: usize) -> super::Vars {
+    pub(super) fn win_vars_of(&self, id: usize) -> super::Vars {
         self.win_ref(id).vars.clone()
     }
 
@@ -141,7 +141,7 @@ impl Editor {
     }
 
     /// The buffer window `id` shows.
-    fn win_buf(&self, id: usize) -> usize {
+    pub(super) fn win_buf(&self, id: usize) -> usize {
         if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.buf) }
     }
 }

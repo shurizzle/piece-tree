@@ -1,0 +1,244 @@
+//! Builtins about windows and tab pages: ports of `getwinvar()`, `setwinvar()`, `gettabvar()`, `settabvar()`, `gettabwinvar()`,
+//! `settabwinvar()` (`eval/vars.c`), `gettabinfo()`, `tabpagenr()`, `tabpagewinnr()`, `win_execute()`, `win_findbuf()`,
+//! `win_id2win()`, `win_id2tabwin()`, `win_screenpos()`, `winrestcmd()` (`eval/window.c`) and `tabpagebuflist()` (`eval/funcs.c`).
+//! rim has one tab page: tab page 1 (or 0, the current one) is it, any other is none, as in a Neovim with one tab page.
+
+use super::{
+    Value,
+    funcs::{f_execute, f_winnr, find_win_by_nr, find_win_by_nr_or_id, int, win_id},
+    value::DictMap,
+};
+use crate::editor::Editor;
+
+/// The window-local options of Neovim and the value a new window has (`tools/probe_winopts.vim`).
+static WINOPTS: std::sync::LazyLock<Vec<(&'static str, Result<i64, String>)>> = std::sync::LazyLock::new(|| {
+    include_str!("winopts.table")
+        .lines()
+        .filter(|l| !l.starts_with('"'))
+        .filter_map(|l| {
+            let (k, v) = l.split_once('=')?;
+            let v = match v.strip_prefix('\'') {
+                Some(s) => Err(s.strip_suffix('\'')?.replace("''", "'")),
+                None => Ok(v.parse().ok()?),
+            };
+            Some((k, v))
+        })
+        .collect()
+});
+
+/// `find_tabpage`: 0 is the current tab page, 1 the first; rim has no other.
+fn find_tabpage(n: i64) -> bool {
+    n == 0 || n == 1
+}
+
+impl Editor {
+    /// `get_winbuf_options(false)`: a Dictionary of every window-local option of the current window. rim has a part of them: those
+    /// it has give their value, the others the one a new window has in Neovim.
+    fn window_options_dict(&mut self) -> Value {
+        self.opts_in();
+        let mut m = DictMap::new();
+        for (k, v) in WINOPTS.iter() {
+            let v = self.buf.opts.lookup(k).unwrap_or_else(|| match v {
+                Ok(n) => int(*n),
+                Err(s) => Value::Str(s.as_str().into()),
+            });
+            m.insert((*k).into(), v);
+        }
+        Value::dict(m)
+    }
+
+    /// `get_var_from` for `w:` and `t:`: `win` (none when not found) made current while the variable or option is read; the
+    /// default (or an empty String) when there is none.
+    fn get_var_from(&mut self, varname: Option<String>, def: Option<&Value>, tab: bool, tp: bool, win: Option<usize>) -> Value {
+        let found = match (varname, tp, win) {
+            (Some(name), true, Some(id)) => self.with_window(id, |e| {
+                if !tab && let Some(opt) = name.strip_prefix('&') {
+                    if opt.is_empty() {
+                        return Some(e.window_options_dict());
+                    }
+                    e.opts_in();
+                    return e.buf.opts.lookup(opt);
+                }
+                let vars = if tab { e.tab_vars.clone() } else { e.win.vars.clone() };
+                if name.is_empty() {
+                    return Some(Value::Dict(vars));
+                }
+                vars.borrow().get(name.as_str()).cloned()
+            }),
+            _ => None,
+        };
+        found.unwrap_or_else(|| def.cloned().unwrap_or_else(|| Value::Str("".into())))
+    }
+
+    /// `getwinvar()` and `gettabwinvar()` (`off` 1).
+    fn getwinvar(&mut self, a: &[Value], off: usize) -> Value {
+        let tp = off == 0 || {
+            let n = self.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32));
+            find_tabpage(n)
+        };
+        let win = find_win_by_nr(self, &a[off]);
+        let varname = self.str_chk(&a[off + 1]);
+        self.get_var_from(varname, a.get(off + 2), false, tp, win)
+    }
+
+    /// `setwinvar()` and `settabwinvar()` (`off` 1): an option (`&name`) or a `w:` variable of the window.
+    fn setwinvar(&mut self, a: &[Value], off: usize) {
+        if self.check_secure() {
+            return;
+        }
+        // The tab page is read for its errors only: `find_win_by_nr` of one that is not there looks in the current one, and
+        // `switch_win` without a tab page makes the window current all the same.
+        if off == 1 {
+            self.nr_chk(&a[0]);
+        }
+        let win = find_win_by_nr(self, &a[off]);
+        let varname = self.str_chk(&a[off + 1]);
+        let value = a[off + 2].clone();
+        let (Some(id), Some(name)) = (win, varname) else { return };
+        self.with_window(id, |e| {
+            if let Some(opt) = name.strip_prefix('&') {
+                // `set_option_from_tv`: the errors are given as `:let &opt =` gives them.
+                match e.let_option(opt, '=', &value) {
+                    Ok(Some(m)) if !m.is_empty() => e.error(m),
+                    Err(m) if !m.is_empty() => e.error(m),
+                    _ => {}
+                }
+            } else if let Err(m) = e.set_var(&format!("w:{name}"), value) {
+                e.error(m);
+            }
+        });
+    }
+}
+
+pub(super) fn f_getwinvar(e: &mut Editor, a: &[Value]) -> Value {
+    e.getwinvar(a, 0)
+}
+
+pub(super) fn f_gettabwinvar(e: &mut Editor, a: &[Value]) -> Value {
+    e.getwinvar(a, 1)
+}
+
+pub(super) fn f_setwinvar(e: &mut Editor, a: &[Value]) -> Value {
+    e.setwinvar(a, 0);
+    int(0)
+}
+
+pub(super) fn f_settabwinvar(e: &mut Editor, a: &[Value]) -> Value {
+    e.setwinvar(a, 1);
+    int(0)
+}
+
+/// `gettabvar({tabnr}, {varname} [, {def}])`.
+pub(super) fn f_gettabvar(e: &mut Editor, a: &[Value]) -> Value {
+    let varname = e.str_chk(&a[1]);
+    let tp = find_tabpage(e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32)));
+    let win = Some(e.window_ids()[0]);
+    e.get_var_from(varname, a.get(2), true, tp, win)
+}
+
+/// `settabvar({tabnr}, {varname}, {val})`.
+pub(super) fn f_settabvar(e: &mut Editor, a: &[Value]) -> Value {
+    if e.check_secure() {
+        return int(0);
+    }
+    let tp = find_tabpage(e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32)));
+    let varname = e.str_chk(&a[1]);
+    let (Some(name), true) = (varname, tp) else { return int(0) };
+    if let Err(m) = e.set_var(&format!("t:{name}"), a[2].clone()) {
+        e.error(m);
+    }
+    int(0)
+}
+
+/// `tabpagenr([{arg}])`: `$` is the last tab page, `#` the one used before (none).
+pub(super) fn f_tabpagenr(e: &mut Editor, a: &[Value]) -> Value {
+    let Some(v) = a.first() else { return int(1) };
+    let Some(arg) = e.str_chk(v) else { return int(0) };
+    match arg.as_str() {
+        "$" => int(1),
+        "#" => int(0),
+        _ => {
+            e.error(format!("E15: Invalid expression: \"{arg}\""));
+            int(0)
+        }
+    }
+}
+
+/// `tabpagewinnr({tabnr} [, {arg}])`: `winnr()` in the tab page.
+pub(super) fn f_tabpagewinnr(e: &mut Editor, a: &[Value]) -> Value {
+    let n = i64::from(e.nr(&a[0]) as i32);
+    if !find_tabpage(n) {
+        return int(0);
+    }
+    f_winnr(e, &a[1..])
+}
+
+/// `tabpagebuflist([{arg}])`: the buffer of each window of the tab page; 0 for no such tab page.
+pub(super) fn f_tabpagebuflist(e: &mut Editor, a: &[Value]) -> Value {
+    if let Some(v) = a.first()
+        && !find_tabpage(i64::from(e.nr(v) as i32))
+    {
+        return int(0);
+    }
+    Value::list(e.win_list().into_iter().map(|w| int(e.win_buf(w) as i64)).collect())
+}
+
+/// `gettabinfo([{tabnr}])`.
+pub(super) fn f_gettabinfo(e: &mut Editor, a: &[Value]) -> Value {
+    if let Some(v) = a.first()
+        && !find_tabpage(e.nr_chk(v).map_or(-1, |n| i64::from(n as i32)))
+    {
+        return Value::list(Vec::new());
+    }
+    let mut d = DictMap::new();
+    d.insert("tabnr".into(), int(1));
+    d.insert("windows".into(), Value::list(e.win_list().into_iter().map(|w| int(w as i64)).collect()));
+    d.insert("variables".into(), Value::Dict(e.tab_vars.clone()));
+    Value::list(vec![Value::dict(d)])
+}
+
+/// `win_id2win({winid})`: its number in the current tab page, 0 for none.
+pub(super) fn f_win_id2win(e: &mut Editor, a: &[Value]) -> Value {
+    let id = i64::from(e.nr(&a[0]) as i32);
+    int(e.win_list().iter().position(|&w| w as i64 == id).map_or(0, |i| i as i64 + 1))
+}
+
+/// `win_id2tabwin({winid})`: `[tabnr, winnr]`, `[0, 0]` for none.
+pub(super) fn f_win_id2tabwin(e: &mut Editor, a: &[Value]) -> Value {
+    let id = i64::from(e.nr(&a[0]) as i32);
+    let (tab, nr) = e.win_list().iter().position(|&w| w as i64 == id).map_or((0, 0), |i| (1, i as i64 + 1));
+    Value::list(vec![int(tab), int(nr)])
+}
+
+/// `win_findbuf({bufnr})`: the ids of the windows that show the buffer.
+pub(super) fn f_win_findbuf(e: &mut Editor, a: &[Value]) -> Value {
+    let nr = i64::from(e.nr(&a[0]) as i32);
+    Value::list(e.win_list().into_iter().filter(|&w| e.win_buf(w) as i64 == nr).map(|w| int(w as i64)).collect())
+}
+
+/// `win_execute({id}, {command} [, {silent}])`: `execute()` with the window current; an empty String for no such window.
+pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
+    let id = i64::from(e.nr(&a[0]) as i32);
+    let Some(id) = win_id(e, id) else { return Value::Str("".into()) };
+    e.with_window(id, |e| f_execute(e, &a[1..]))
+}
+
+/// `win_screenpos({nr})`: the screen row and column of the window, `[0, 0]` for none.
+pub(super) fn f_win_screenpos(e: &mut Editor, a: &[Value]) -> Value {
+    let pos = find_win_by_nr_or_id(e, &a[0]).and_then(|id| e.win_rects().into_iter().find(|(w, _)| *w == id)).map_or((0, 0), |(_, r)| (r.y as i64 + 1, r.x as i64 + 1));
+    Value::list(vec![int(pos.0), int(pos.1)])
+}
+
+/// `winrestcmd()`: `Nresize H|vert Nresize W|` for each window, twice.
+pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
+    let rects = e.win_rects();
+    let mut out = String::new();
+    for _ in 0..2 {
+        for (i, id) in e.window_ids().into_iter().enumerate() {
+            // The status row is not counted, as `winheight()` does.
+            let (h, w) = rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w));
+            out.push_str(&format!("{}resize {h}|vert {}resize {w}|", i + 1, i + 1));
+        }
+    }
+    Value::Str(out.as_str().into())
+}

@@ -1400,3 +1400,15 @@ echo assert_fails('let x = 1') assert_exception('x') assert_beeps('let x = 1') a
 echo assert_equalfile('nosuch1', 'nosuch2') v:errors
 "---
 echo digraph_get('e:') digraph_set('xy', 'Z') digraph_setlist([['zz', 'W']]) digraph_getlist()
+"---
+split
+let w:a = 1
+call setwinvar(2, 'b', 2)
+call settabwinvar(1, 1, 'c', 3)
+call settabvar(1, 'd', 4)
+echo getwinvar(1, 'a') getwinvar(2, 'b') gettabwinvar(1, 1, 'c') gettabvar(1, 'd') tabpagenr() tabpagewinnr(1) tabpagebuflist()
+"---
+split
+echo win_id2win(1000) win_id2tabwin(1001) win_findbuf(1) win_screenpos(2) len(gettabinfo())
+"---
+echo winrestcmd()

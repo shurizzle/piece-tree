@@ -1585,3 +1585,9 @@ fn testing_cases_match_neovim() {
 fn digraph_cases_match_neovim() {
     run("digraph", include_str!("cases/digraph.vim"), include_str!("cases/digraph.golden"));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn winfuncs_cases_match_neovim() {
+    run("winfuncs", include_str!("cases/winfuncs.vim"), include_str!("cases/winfuncs.golden"));
+}

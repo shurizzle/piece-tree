@@ -1872,3 +1872,12 @@ E484: Can't open file /nope [] 0 ''
 "---
 
 ë v:true v:true [['xy', 'Z'], ['zz', 'W']]
+"---
+
+1 2 3 4 1 1 [1, 1]
+"---
+
+2 [1, 1] [1001, 1000] [13, 1] 1
+"---
+
+1resize 22|vert 1resize 80|1resize 22|vert 1resize 80|
