@@ -394,6 +394,11 @@ pub struct Editor {
     prevwin: Option<usize>,
     /// The directory before the last `:cd` (`:cd -`).
     prev_dir: Option<String>,
+    /// `globaldir`: the global directory while a window or the tab page has a local one (the process is in that one).
+    globaldir: Option<String>,
+    /// `curtab->tp_localdir` and `tp_prevdir`: the directory of `:tcd` and the one before it (rim has one tab page).
+    tp_localdir: Option<String>,
+    tp_prevdir: Option<String>,
     /// The argument list (`global_alist`).
     arglist: Vec<arglist::ArgEntry>,
     /// `aucmd_win`: the id of the window that shows a buffer no window shows while its autocommands run (made once, then reused);
@@ -851,6 +856,9 @@ impl Editor {
             cursor_cell: (0, 0),
             prevwin: None,
             prev_dir: None,
+            globaldir: None,
+            tp_localdir: None,
+            tp_prevdir: None,
             arglist: Vec::new(),
             exit_value: 0,
             aucmd_win: None,

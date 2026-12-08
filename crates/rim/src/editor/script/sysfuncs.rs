@@ -583,7 +583,8 @@ pub(super) fn f_chdir(e: &mut Editor, a: &[Value]) -> Value {
             }
             s
         }
-        // rim has no local directories.
+        None if e.win.localdir.is_some() => "window".to_string(),
+        None if e.tp_localdir.is_some() => "tabpage".to_string(),
         None => "global".to_string(),
     };
     string(if e.changedir_func(&dir, &scope) { cwd } else { String::new() })

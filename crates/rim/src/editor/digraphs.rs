@@ -60,6 +60,117 @@ pub(super) fn list(user: &[Digr], all: bool) -> Vec<Digr> {
     out
 }
 
+/// The headers of `:digraphs!` (`header_table`): where each block of results starts.
+const HEADERS: &[(u32, &str)] = &[
+    (0xa1, "Latin supplement"),
+    (0x0386, "Greek and Coptic"),
+    (0x0401, "Cyrillic"),
+    (0x05d0, "Hebrew"),
+    (0x060c, "Arabic"),
+    (0x1e02, "Latin extended"),
+    (0x1f00, "Greek extended"),
+    (0x2002, "Punctuation"),
+    (0x2070, "Super- and subscripts"),
+    (0x20a4, "Currency"),
+    (0x2103, "Other"),
+    (0x2160, "Roman numbers"),
+    (0x2190, "Arrows"),
+    (0x2200, "Mathematical operators"),
+    (0x2302, "Technical"),
+    (0x2423, "Other"),
+    (0x2500, "Box drawing"),
+    (0x2580, "Block elements"),
+    (0x25a0, "Geometric shapes"),
+    (0x2605, "Symbols"),
+    (0x2713, "Dingbats"),
+    (0x3000, "CJK symbols and punctuation"),
+    (0x3041, "Hiragana"),
+    (0x30a1, "Katakana"),
+    (0x3105, "Bopomofo"),
+    (0x3220, "Other"),
+    (0xfffffff, ""),
+];
+
+/// The text of a listing as the message rows get it: `msg_col` counts the cells.
+struct Out {
+    text: String,
+    col: usize,
+}
+
+impl Out {
+    /// `msg_outtrans`.
+    fn puts(&mut self, s: &str) {
+        let t = super::messages::trans(s, false);
+        self.col += super::graphemes::count_cells(&t);
+        self.text.push_str(&t);
+    }
+
+    fn newline(&mut self) {
+        self.text.push('\n');
+        self.col = 0;
+    }
+
+    /// `digraph_header`.
+    fn header(&mut self, msg: &str) {
+        if self.col > 0 {
+            self.newline();
+        }
+        self.puts(msg);
+        self.newline();
+    }
+
+    /// `printdigraph`: `ab c  NNN` in columns of 13, with the header of the block a result starts when `previous` is given.
+    fn digraph(&mut self, (a, b, r): Digr, previous: Option<&mut u32>, columns: usize) {
+        const LIST_WIDTH: usize = 13;
+        if r == 0 {
+            return;
+        }
+        if let Some(previous) = previous {
+            if let Some(i) = (0..HEADERS.len() - 1).find(|&i| *previous < HEADERS[i].0 && r >= HEADERS[i].0 && r < HEADERS[i + 1].0) {
+                self.header(HEADERS[i].1);
+            }
+            *previous = r;
+        }
+        if self.col > columns.saturating_sub(LIST_WIDTH) {
+            self.newline();
+        }
+        if !self.col.is_multiple_of(LIST_WIDTH) {
+            let to = (self.col / LIST_WIDTH + 1) * LIST_WIDTH;
+            self.text.push_str(&" ".repeat(to - self.col));
+            self.col = to;
+        }
+        self.puts(&format!("{}{} ", char::from(a), char::from(b)));
+        let c = char::from_u32(r).unwrap_or('\u{fffd}');
+        // A space to draw a composing char on.
+        let composing = r >= 128 && super::graphemes::count(&format!(" {c}")) == 1;
+        self.puts(&format!("{}{c}", if composing { " " } else { "" }));
+        // `char2cells`: the cells of the char as a message shows it (`^I` for a Tab), a composing one is 1.
+        let cells = super::graphemes::count_cells(&super::messages::trans(&c.to_string(), false)).max(1);
+        self.puts(&format!("{} {r:3}", if cells == 1 { " " } else { "" }));
+    }
+}
+
+/// `listdigraphs`: every digraph of the table that gives a char of its own, then the user ones; with `use_headers` (`:digraphs!`)
+/// the name of each block.
+pub(super) fn listdigraphs(user: &[Digr], use_headers: bool, columns: usize) -> String {
+    // The `msg_putchar('\n')` of `listdigraphs` is the row `info` starts a message on.
+    let mut out = Out { text: String::new(), col: 0 };
+    let mut previous = 0u32;
+    for &(a, b, _) in DIGRAPHS {
+        let r = getexactdigraph(user, u32::from(a), u32::from(b), false);
+        if r != 0 && r != u32::from(b) {
+            out.digraph((a, b, r), use_headers.then_some(&mut previous), columns);
+        }
+    }
+    for (i, &d) in user.iter().enumerate() {
+        if i == 0 && use_headers {
+            out.header("Custom");
+        }
+        out.digraph(d, None, columns);
+    }
+    out.text
+}
+
 /// `check_digraph_chars_valid`.
 pub(super) fn check_chars(char1: u32, char2: u32) -> Result<(), String> {
     if char2 == 0 {

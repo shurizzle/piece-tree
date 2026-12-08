@@ -60,6 +60,9 @@ impl Editor {
         let mut w = crate::editor::windows::Window::new(aw, id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
         self.windows.push(w);
+        // `aucmd_prepbuf`: no local directory of the tab page and no global one while it runs, so entering it changes nothing.
+        let saved_dirs = (self.tp_localdir.take(), self.globaldir.take());
+        let mut aw_localdir = false;
         let r = self.with_window(aw, |e| {
             // The place the buffer remembers for a window follows the edits as a mark does and is read back from it.
             let (l0, c0) = e.pos_of(e.buf.doc.text().floor_char_boundary(e.buf.last));
@@ -73,6 +76,7 @@ impl Editor {
             if e.win.id != aw && e.windows.iter().any(|w| w.id == aw) {
                 e.park_and_take(aw);
             }
+            aw_localdir = e.win.localdir.is_some();
             let m = e.buf.marks.remove(&REMEMBER);
             if remembered && e.buf.id == id {
                 let line = m.map_or(e.line_count() - 1, |m| m.line).min(e.line_count() - 1);
@@ -84,6 +88,11 @@ impl Editor {
             r
         });
         self.windows.retain(|w| w.id != aw);
+        // `aucmd_restbuf`: a `:lcd` in the autocommand window is undone before the directories are put back.
+        if aw_localdir {
+            self.win_fix_current_dir();
+        }
+        (self.tp_localdir, self.globaldir) = saved_dirs;
         r
     }
 

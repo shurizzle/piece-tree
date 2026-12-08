@@ -207,11 +207,7 @@ const FUNCS: &[Func] = &[
     func("rename", 2, 2, super::sysfuncs::f_rename),
     func("resolve", 1, 1, super::sysfuncs::f_resolve),
     func("chdir", 1, 2, super::sysfuncs::f_chdir),
-    func("haslocaldir", 0, 2, |e, a| {
-        // rim has no local directories: the arguments only decide what is an error.
-        cd_scope_ok(e, a);
-        int(0)
-    }),
+    func("haslocaldir", 0, 2, f_haslocaldir),
     func("isdirectory", 1, 1, |e, a| int(i64::from(std::path::Path::new(&e.tv_str(&a[0])).is_dir()))),
     func("mkdir", 1, 3, |e, a| secure(e, a, f_mkdir)),
     func("writefile", 2, 3, |e, a| secure(e, a, f_writefile)),
@@ -3327,7 +3323,9 @@ pub(super) fn f_execute(e: &mut Editor, a: &[Value]) -> Value {
     let save_msg_silent = e.scripts.msg_silent;
     let save_emsg_silent = e.scripts.emsg_silent;
     let save_emsg_noredir = e.scripts.emsg_noredir;
-    let (save_col, save_silent_col) = (e.msgs.start_col, e.msgs.silent_col);
+    // `msg_col` before: where the message being shown has got to. The capture moves the column of `redir_write`, which is one for
+    // both, so what is shown after it pads from there back to this one.
+    let (save_col, save_silent_col) = (e.msgs.start_col.max(e.msgs.redir_col), e.msgs.silent_col);
     let mut echo_output = false;
     if let Some(m) = a.get(1) {
         let Some(s) = e.str_chk(m) else { return int(0) };
@@ -3863,46 +3861,93 @@ pub(super) fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
     }
 }
 
-/// The `{win}` and `{tab}` arguments of `getcwd()` and `haslocaldir()`: false after the error is given.
-fn cd_scope_ok(e: &mut Editor, a: &[Value]) -> bool {
+/// The scopes of `getcwd()` and `haslocaldir()` (`CdScope`), narrowest first.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum CdScope {
+    Window,
+    Tabpage,
+    Global,
+    Invalid,
+}
+
+/// The `{win}` and `{tab}` arguments of `getcwd()` and `haslocaldir()`: the narrowest scope asked for and the window; None after the
+/// error is given.
+fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize)> {
     // [window, tab]: `-1` skips a scope, 0 is the current one.
     let mut scope_number = [0i64; 2];
+    let mut scope = CdScope::Invalid;
     for (i, v) in a.iter().enumerate() {
         let Value::Int(n) = v else {
             e.error("E474: Invalid argument");
-            return false;
+            return None;
         };
         scope_number[i] = i64::from(*n as i32);
         if scope_number[i] < -1 {
             e.error("E474: Invalid argument");
-            return false;
+            return None;
+        }
+        // The narrowest scope asked for.
+        let this = if i == 0 { CdScope::Window } else { CdScope::Tabpage };
+        if scope_number[i] >= 0 && scope == CdScope::Invalid {
+            scope = this;
+        } else if scope_number[i] < 0 {
+            scope = if i == 0 { CdScope::Tabpage } else { CdScope::Global };
         }
     }
     // The tab page by number: there is the first one only.
     if scope_number[1] > 0 && scope_number[1] != 1 {
         e.error("E5000: Cannot find tab number.");
-        return false;
+        return None;
     }
+    let mut win = e.win.id;
     if scope_number[0] >= 0 {
         if scope_number[1] < 0 {
             e.error("E5001: Higher scope cannot be -1 if lower scope is >= 0.");
-            return false;
+            return None;
         }
-        if scope_number[0] > 0 && find_win_by_nr(e, &a[0]).is_none() {
-            e.error("E5002: Cannot find window number.");
-            return false;
+        if scope_number[0] > 0 {
+            match find_win_by_nr(e, &a[0]) {
+                Some(id) => win = id,
+                None => {
+                    e.error("E5002: Cannot find window number.");
+                    return None;
+                }
+            }
         }
     }
-    true
+    Some((scope, win))
 }
 
-/// `getcwd([{win} [, {tab}]])` (`f_getcwd`): rim has one tab, one directory for every window (no `:lcd`/`:tcd`) and so the
-/// arguments only decide what is an error.
+/// The local directory of window `id` (`w_localdir`).
+fn win_localdir(e: &Editor, id: usize) -> Option<String> {
+    if id == e.win.id { e.win.localdir.clone() } else { e.windows.iter().find(|w| w.id == id).and_then(|w| w.localdir.clone()) }
+}
+
+/// `getcwd([{win} [, {tab}]])` (`f_getcwd`): the local directory of the window, else of the tab page, else the global one; without
+/// arguments the directory of the process.
 fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
-    if !cd_scope_ok(e, a) {
-        return Value::Str(String::new().into());
+    let Some((scope, win)) = cd_scope(e, a) else { return Value::Str(String::new().into()) };
+    let mut from = None;
+    if scope <= CdScope::Window {
+        from = win_localdir(e, win);
     }
-    Value::Str(super::super::buffers::cwd().unwrap_or_default().into())
+    if from.is_none() && scope <= CdScope::Tabpage {
+        from = e.tp_localdir.clone();
+    }
+    if from.is_none() && scope <= CdScope::Global {
+        from = e.globaldir.clone();
+    }
+    Value::Str(from.or_else(super::super::buffers::cwd).unwrap_or_default().into())
+}
+
+/// `haslocaldir([{win} [, {tab}]])` (`f_haslocaldir`): the window by default.
+fn f_haslocaldir(e: &mut Editor, a: &[Value]) -> Value {
+    let Some((scope, win)) = cd_scope(e, a) else { return int(0) };
+    int(i64::from(match scope {
+        CdScope::Window | CdScope::Invalid => win_localdir(e, win).is_some(),
+        CdScope::Tabpage => e.tp_localdir.is_some(),
+        CdScope::Global => false,
+    }))
 }
 
 /// `argc([{winid}])` (`f_argc`): the length of the argument list of the window, the global list with `-1`, `-1` for a window that is

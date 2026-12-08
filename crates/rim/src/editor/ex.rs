@@ -935,7 +935,7 @@ impl Editor {
             _ if abbr(n, "cal", "call") => self.call_cmd(r, a, false),
             _ if abbr(n, "defe", "defer") => self.call_cmd(r, a, true),
             _ if abbr(n, "redi", "redir") => self.redir_cmd(bang, a),
-            _ if abbr(n, "dig", "digraphs") => self.digraphs_cmd(a),
+            _ if abbr(n, "dig", "digraphs") => self.digraphs_cmd(a, bang),
             _ if abbr(n, "res", "resize") => self.resize_cmd(false, a),
             _ if abbr(n, "vert", "vertical") => self.vertical_cmd(a),
             _ if abbr(n, "ene", "enew") => {
@@ -1259,17 +1259,14 @@ impl Editor {
         Ok(())
     }
 
-    /// `:dig[raphs]` lists the digraphs (`listdigraphs`), `:dig {a}{b} {number} ...` defines them (`putdigraph`).
-    fn digraphs_cmd(&mut self, arg: &str) -> Result<(), String> {
+    /// `:dig[raphs][!]` lists the digraphs (`listdigraphs`, with headers when `!`), `:dig {a}{b} {number} ...` defines them
+    /// (`putdigraph`).
+    fn digraphs_cmd(&mut self, arg: &str, bang: bool) -> Result<(), String> {
         if !arg.is_empty() {
             return super::digraphs::putdigraph(&mut self.user_digraphs, arg);
         }
-        // shortcut: the columns of `printdigraph` are approximated and `:digraphs!` has no headers, upgrade with a port of `printdigraph`
-        let all = super::digraphs::list(&self.user_digraphs, true);
-        let cols = (self.screen.w / 14).max(1);
-        let cell = |&(a, b, c): &super::digraphs::Digr| format!("{:<14}", format!("{}{} {}  {c}", char::from(a), char::from(b), char::from_u32(c).unwrap_or('?')));
-        let rows: Vec<String> = all.chunks(cols).map(|row| row.iter().map(cell).collect::<String>().trim_end().to_string()).collect();
-        self.info(rows.join("\n"));
+        let text = super::digraphs::listdigraphs(&self.user_digraphs, bang, self.cols);
+        self.info(text);
         Ok(())
     }
 
@@ -2710,11 +2707,8 @@ impl Editor {
         })
     }
 
-    /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir` (`ex_cd`, `do_chdir`): `-` is the directory before, none is the home.
-    // shortcut: 'cdpath' is not used and the directory is the process's, not the window's or the tab page's, when the scopes exist
-    /// `changedir_func` and `post_chdir`: `scope` is what `DirChangedPre` and `DirChanged` tell.
-    // shortcut: rim has only the global directory, `:lcd` and `:tcd` change it too (their events say `window` and `tabpage`, as
-    // Neovim's do); when windows and tab pages get their own, keep them.
+    /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir` (`ex_cd`): none is the home directory.
+    // shortcut: 'cdpath' is not used, upgrade with `find_directory_in_path`
     fn cd_cmd(&mut self, arg: &str, scope: &str) -> Result<(), String> {
         // On Unix `:cd` without an argument goes home.
         let target = if arg.is_empty() { std::env::var("HOME").unwrap_or_default() } else { arg.to_string() };
@@ -2726,13 +2720,21 @@ impl Editor {
         Ok(())
     }
 
-    /// `changedir_func` and `post_chdir`: `-` is the directory before; false when it did not change. `scope` is what
-    /// `DirChangedPre` and `DirChanged` tell.
+    /// `get_prevdir`: the directory before the last change of `scope`.
+    fn get_prevdir(&self, scope: &str) -> Option<String> {
+        match scope {
+            "tabpage" => self.tp_prevdir.clone(),
+            "window" => self.win.prevdir.clone(),
+            _ => self.prev_dir.clone(),
+        }
+    }
+
+    /// `changedir_func`: `-` is the directory before of the scope; false when it did not change. `scope` is `global`, `tabpage`
+    /// or `window`.
     pub(super) fn changedir_func(&mut self, arg: &str, scope: &str) -> bool {
-        let old = super::buffers::cwd().unwrap_or_default();
         let target = if arg == "-" {
-            match &self.prev_dir {
-                Some(p) => p.clone(),
+            match self.get_prevdir(scope) {
+                Some(p) => p,
                 None => {
                     self.error("E186: No previous directory");
                     return false;
@@ -2741,46 +2743,118 @@ impl Editor {
         } else {
             arg.to_string()
         };
+        let old = super::buffers::cwd().unwrap_or_default();
         // `pathcmp` of the names as they are: `:cd .` is a change for the events.
         let differs = old != target;
         if differs {
-            self.do_autocmd_dirchanged(&target, scope, true);
-        }
-        // `find_directory_in_path` of an empty name (only `chdir('')` gives one) finds the home directory; `DirChangedPre` got the empty one.
-        let target = if target.is_empty() { std::env::var("HOME").unwrap_or_default() } else { target };
-        if !std::path::Path::new(&target).is_dir() {
-            // `find_directory_in_path` says so, then `changedir_func` fails.
-            self.error(format!("E344: Can't find directory \"{target}\" in cdpath"));
-            self.error("E472: Command failed");
-            return false;
-        }
-        if self.buf.opts.verbose >= 5 {
-            self.verbose_msg(format!("chdir({target})"));
-        }
-        let changed = std::env::set_current_dir(&target);
-        super::buffers::forget_cwd();
-        if changed.is_err() {
-            self.error("E472: Command failed");
-            return false;
+            self.do_autocmd_dirchanged(&target, scope, false, true);
+            // `find_directory_in_path` of an empty name (only `chdir('')` gives one) finds the home directory; `DirChangedPre` got
+            // the empty one.
+            let target = if target.is_empty() { std::env::var("HOME").unwrap_or_default() } else { target };
+            if !std::path::Path::new(&target).is_dir() {
+                // `find_directory_in_path` says so, then `changedir_func` fails.
+                self.error(format!("E344: Can't find directory \"{target}\" in cdpath"));
+                self.error("E472: Command failed");
+                return false;
+            }
+            if self.buf.opts.verbose >= 5 {
+                self.verbose_msg(format!("chdir({target})"));
+            }
+            let changed = std::env::set_current_dir(&target);
+            super::buffers::forget_cwd();
+            if changed.is_err() {
+                self.error("E472: Command failed");
+                return false;
+            }
         }
         // The directory before is remembered also when it did not change.
-        self.prev_dir = Some(old);
-        // `shorten_fnames(true)`: every name is the full one under the new directory from now on.
+        match scope {
+            "tabpage" => self.tp_prevdir = Some(old),
+            "window" => self.win.prevdir = Some(old),
+            _ => self.prev_dir = Some(old),
+        }
+        self.post_chdir(scope, differs);
+        true
+    }
+
+    /// `post_chdir`: the local directory of the scope is the new one, the narrower ones are gone; the global one is remembered while a
+    /// local one is in use.
+    fn post_chdir(&mut self, scope: &str, trigger_dirchanged: bool) {
+        self.win.localdir = None;
+        if scope != "window" {
+            self.tp_localdir = None;
+        }
+        if scope != "global"
+            && self.globaldir.is_none()
+            && let Some(p) = self.get_prevdir(scope)
+        {
+            self.globaldir = Some(p);
+        }
+        let Some(cwd) = super::buffers::cwd() else { return };
+        match scope {
+            "tabpage" => self.tp_localdir = Some(cwd.clone()),
+            "window" => self.win.localdir = Some(cwd.clone()),
+            _ => self.globaldir = None,
+        }
+        self.shorten_fnames();
+        if trigger_dirchanged {
+            self.do_autocmd_dirchanged(&cwd, scope, false, false);
+        }
+    }
+
+    /// `shorten_fnames(true)`: every name is the full one under the new directory from now on.
+    fn shorten_fnames(&mut self) {
         self.buf.sfname = None;
         for b in &mut self.buffers {
             b.sfname = None;
         }
-        if differs {
-            let cwd = super::buffers::cwd().unwrap_or_default();
-            self.do_autocmd_dirchanged(&cwd, scope, false);
-        }
-        true
     }
 
-    /// `ex_pwd`: the directory, with 'verbose' and what kind of directory it is (there is only the global one).
+    /// `win_fix_current_dir`: after another window became the current one, the process goes to its local directory (or the one of
+    /// the tab page), or back to the global one.
+    pub(super) fn win_fix_current_dir(&mut self) {
+        let (new_dir, scope) = match (&self.win.localdir, &self.tp_localdir) {
+            (Some(d), _) => (Some(d.clone()), "window"),
+            (None, Some(d)) => (Some(d.clone()), "tabpage"),
+            _ => (None, "global"),
+        };
+        let cwd = super::buffers::cwd();
+        let target = match new_dir {
+            Some(d) => {
+                if self.globaldir.is_none() {
+                    self.globaldir = cwd.clone();
+                }
+                d
+            }
+            None => match self.globaldir.take() {
+                Some(g) => g,
+                None => return,
+            },
+        };
+        // `p_acd` is always off: rim has no 'autochdir'.
+        let differs = cwd.as_deref() != Some(target.as_str());
+        if differs {
+            self.do_autocmd_dirchanged(&target, scope, true, true);
+        }
+        let ok = std::env::set_current_dir(&target).is_ok();
+        super::buffers::forget_cwd();
+        if ok && differs {
+            self.do_autocmd_dirchanged(&target, scope, true, false);
+        }
+        self.shorten_fnames();
+    }
+
+    /// `ex_pwd`: the directory, with 'verbose' what kind of directory it is.
     fn pwd_msg(&mut self, cwd: String) {
         if self.buf.opts.verbose > 0 {
-            self.info(format!("[global] {cwd}"));
+            let context = if self.win.localdir.is_some() {
+                "window"
+            } else if self.tp_localdir.is_some() {
+                "tabpage"
+            } else {
+                "global"
+            };
+            self.info(format!("[{context}] {cwd}"));
         } else {
             self.info(cwd);
         }

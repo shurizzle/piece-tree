@@ -67,7 +67,7 @@ and nesting stops at 10 (`E218`).
 | `FileChangedRO` | the first change of a 'readonly' buffer, before `W10` (another buffer may not be edited meanwhile: `E788`, also `CTRL-^`, jumps to another buffer and `:q`) |
 | `ShellCmdPost`, `ShellFilterPost` | `:!`; a filter and `:r !` |
 | `MarkSet` | `m`, `:mark`, `:k`, `setpos()`, `:delmarks` (line and column 0, only for a mark that was set); deferred as Neovim's (`aucmd_defer`): it runs when the main loop waits or at `:sleep`, with the buffer of the mark current and `v:event` `name`, `line`, `col` |
-| `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd` |
+| `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd`, `chdir()`, entering a window with another local directory (`changed_window` true) |
 
 A write on a thread (`:w` of the buffer's own file) is waited for when a `BufWritePost` autocommand matches, so the event comes after the
 file is written. A redirection gets the line `"name" ` of `filemess` that a write (and `:read`) begins with, as Neovim's does.

@@ -74,6 +74,9 @@ pub(super) struct Window {
     pub all_opts: WinOpts,
     /// `w:` variables.
     pub vars: super::script::Vars,
+    /// `w_localdir` and `w_prevdir`: the directory of `:lcd` and the one before it.
+    pub localdir: Option<String>,
+    pub prevdir: Option<String>,
     /// `w_wcol`, `w_wrow`: the cell the cursor was in the window the last time Neovim worked it out (`curs_columns`): at a redraw, and
     /// when the window changes its height.
     pub wcol: usize,
@@ -141,6 +144,8 @@ impl Window {
             opts: WinOpts::default(),
             all_opts: WinOpts::default(),
             vars: Default::default(),
+            localdir: None,
+            prevdir: None,
             wcol: 0,
             wrow: 0,
             fraction: 0,
@@ -1251,6 +1256,7 @@ impl Editor {
         self.update_topline();
         self.prevwin = Some(self.win.id);
         self.park_and_take(id);
+        self.win_fix_current_dir();
         // The end of `win_enter_ext`: the window gets at least 'winheight' rows and 'winwidth' columns.
         self.enforce_win_size();
         if new {
@@ -1448,6 +1454,8 @@ impl Editor {
         (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
         // `win_init_some`: the new window uses the argument list of the old one.
         (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
+        // `win_init`: the local directory of the old window.
+        (w.localdir, w.prevdir) = (self.win.localdir.clone(), self.win.prevdir.clone());
         // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
         w.scwidth = super::sign::check_scl(&w.opts, 0);
         // `copyFoldingState`.
@@ -1659,6 +1667,8 @@ impl Editor {
         w.alt = self.win.alt;
         // `win_init_some`: the new window uses the argument list of the old one.
         (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
+        // `win_init`: the local directory of the old window.
+        (w.localdir, w.prevdir) = (self.win.localdir.clone(), self.win.prevdir.clone());
         // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
         w.scwidth = super::sign::check_scl(&w.opts, 0);
         // `copyFoldingState`.
@@ -1868,6 +1878,7 @@ impl Editor {
         self.layout_cur = None;
         // `win_enter_ext` of the window that is current now.
         if gone == was_cur {
+            self.win_fix_current_dir();
             self.enforce_win_size();
         }
         // `win_free`: no window is the previous one when it is gone.

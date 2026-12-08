@@ -1,0 +1,316 @@
+NVIM v0.12.7
+
+R R R R R R 0 0 0 0 0
+"---
+
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R/a R/a R/a R/a R/a R 0 0 1 1 0
+"---
+
+R/a R/a R/a R/a R/a R/a 0 0 0 0 0
+"---
+
+R/a/b R/a/b R/a/b R/a R/a R 1 1 1 1 0
+"---
+
+Error in {file}:
+line    5:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+R/a R/a R/a R/a R/a R 0 0 1 1 0
+"---
+
+R/a R/a R/a R R R 1 1 0 0 0
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R/a R/a R/a R R R 1 1 0 0 0
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R R R R R R 0 0 0 0 0
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R/c R/c R/c R/c R/c R/c 0 0 0 0 0
+R/a R/a R/a R/c R/c R/c 1 1 0 0 0
+"---
+
+R/a R/a R/a R/a R/a R 0 0 1 1 0
+"---
+
+R/a R/a R/a R R R 1 1 0 0 0
+R/c R/c R/c R R R 1 1 0 0 0
+"---
+
+R/a R R/a R R R/a 1 0 1 0
+"---
+
+Error in {file}:
+line    4:
+E5002: Cannot find window number.
+
+"---
+
+Error in {file}:
+line    4:
+E5002: Cannot find window number.
+0
+"---
+
+Error in {file}:
+line    4:
+E5000: Cannot find tab number.
+
+"---
+
+Error in {file}:
+line    4:
+E5000: Cannot find tab number.
+0
+"---
+
+Error in {file}:
+line    4:
+E5001: Higher scope cannot be -1 if lower scope is >= 0.
+
+"---
+
+Error in {file}:
+line    4:
+E5001: Higher scope cannot be -1 if lower scope is >= 0.
+0
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+
+"---
+
+Error in {file}:
+line    4:
+E474: Invalid argument
+0
+"---
+
+Error in {file}:
+line    4:
+E5000: Cannot find tab number.
+
+"---
+
+Error in {file}:
+line    4:
+E5000: Cannot find tab number.
+0
+"---
+
+R R R R R R 1 1 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+R R R R R R 1 1 0 0 0
+"---
+
+R R R R R R 0 0 1 1 0
+"---
+
+Error in {file}:
+line    4:
+E186: No previous directory
+"---
+
+Error in {file}:
+line    4:
+E186: No previous directory
+"---
+
+Error in {file}:
+line    5:
+E186: No previous directory
+"---
+
+Error in {file}:
+line    5:
+E186: No previous directory
+"---
+
+Error in {file}:
+line    5:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+R R R R R R 0 0 0 0 0
+"---
+
+R
+R/a R/a R/a R/a R/a R/a 0 0 0 0 0
+"---
+
+R/a
+R/a/b R/a/b R/a/b R R R 1 1 0 0 0
+"---
+
+R/a
+R/a/b R/a/b R/a/b R/a/b R/a/b R 0 0 1 1 0
+"---
+
+R
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R
+R/a R/a R/a R/a R/a R 0 0 1 1 0
+"---
+
+Error in {file}:
+line    5:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R/a
+R R R R R R 1 1 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E344: Can't find directory "nosuch" in cdpath
+E472: Command failed
+
+R R R R R R 0 0 0 0 0
+"---
+
+[global] /tmp/tmp98tgi08r
+[window] /tmp/tmp98tgi08r/a
+[tabpage] /tmp/tmp98tgi08r/a
+Error in {file}:
+line   11:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+[tabpage] /tmp/tmp98tgi08r/a
+"---
+
+pre window a v:false
+post window R/a v:false
+pre global c v:false
+Error in {file}:
+line   11:
+E344: Can't find directory "c" in cdpath
+E472: Command failed
+pre tabpage b v:false
+post tabpage R/a/b v:false
+"---
+
+post window R/a v:false
+post global R v:true
+post window R/a v:true
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+
+R/a
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+
+R/c
+R/a R/a R/a R R R 1 1 0 0 0
+R/c R/c R/c R R R 1 1 0 0 0
+"---
+
+
+R/a R R R R R 0 0 0 0 0
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R/a 
+R/a/x.txt x.txt
+"---
+
+/tmp/tmpiy8cf3zg/x.txt
+x.txt
+"---
+
+Error in {file}:
+line    5:
+E444: Cannot close last window
+"---
+
+R R R R R R 0 0 0 0 0
+"---
+
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R/a R/a R/a R R R 1 1 0 0 0
+"---
+
+R R R R R R 0 0 0 0 0
+"---
+
+['lcd R/a']
+"---
+
+[]
+"---
+
+a 
+R b

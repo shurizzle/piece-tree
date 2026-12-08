@@ -220,7 +220,15 @@ pub(super) fn f_win_findbuf(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     let id = i64::from(e.nr(&a[0]) as i32);
     let Some(id) = win_id(e, id) else { return Value::Str("".into()) };
-    e.with_window(id, |e| f_execute(e, &a[1..]))
+    // `win_execute_before`: the directory is saved when a local one is involved (the command may `:lcd`), and put back after.
+    let local = |e: &Editor, w: usize| if w == e.win.id { e.win.localdir.is_some() } else { e.windows.iter().any(|x| x.id == w && x.localdir.is_some()) };
+    let cwd = (id != e.win.id && (local(e, e.win.id) || local(e, id))).then(crate::editor::buffers::cwd).flatten();
+    let r = e.with_window(id, |e| f_execute(e, &a[1..]));
+    if let Some(cwd) = cwd {
+        let _ = std::env::set_current_dir(&cwd);
+        crate::editor::buffers::forget_cwd();
+    }
+    r
 }
 
 /// `win_screenpos({nr})`: the screen row and column of the window, `[0, 0]` for none.

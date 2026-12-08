@@ -901,7 +901,7 @@ impl Editor {
 
     /// `do_autocmd_dirchanged` of a command (`kCdCauseManual`): `DirChangedPre` (`pre`, `v:event.directory`) or `DirChanged`
     /// (`v:event.cwd`), the pattern is the scope, `<afile>` the directory.
-    pub(in crate::editor) fn do_autocmd_dirchanged(&mut self, dir: &str, scope: &str, pre: bool) {
+    pub(in crate::editor) fn do_autocmd_dirchanged(&mut self, dir: &str, scope: &str, changed_window: bool, pre: bool) {
         let event = if pre { EVENT_DIRCHANGEDPRE } else { EVENT_DIRCHANGED };
         if self.au.dir_recursive || !self.au.has_event(event) {
             return;
@@ -910,7 +910,7 @@ impl Editor {
         let items = vec![
             (if pre { "directory" } else { "cwd" }, Value::Str(dir.into())),
             ("scope", Value::Str(scope.into())),
-            ("changed_window", Value::Bool(false)),
+            ("changed_window", Value::Bool(changed_window)),
         ];
         self.with_v_event(items, |e| {
             let id = e.buf.id;

@@ -222,6 +222,13 @@ impl Editor {
         if do_cursor {
             self.put_cursor(&mut out);
         }
+
+        // The local directory when 'viewoptions' has "curdir".
+        if has("curdir")
+            && let Some(dir) = self.win.localdir.clone()
+        {
+            out.extend_from_slice(format!("lcd {}\n", self.ses_escape_fname(&dir)).as_bytes());
+        }
         Ok(out)
     }
 

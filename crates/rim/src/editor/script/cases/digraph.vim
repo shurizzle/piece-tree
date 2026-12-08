@@ -166,3 +166,19 @@ echo getline(1)
 call digraph_set('e:', 'X')
 exe "normal! i\<C-K>e:\<C-K>:e\<Esc>"
 echo getline(1)
+"---
+digraphs
+"---
+digraphs!
+"---
+digraphs xy 1 zz 769 ww 12354 vv 150 uu 65
+digraphs
+"---
+digraphs xy 1 zz 769 ww 12354 vv 150 uu 65
+digraphs!
+"---
+digraphs e: 120 a! 0
+digraphs
+"---
+call digraph_set('ab', '☺')
+digraphs!
