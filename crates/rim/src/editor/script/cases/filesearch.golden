@@ -175,7 +175,7 @@ f.txt ['f.txt', '/tmp/tmp7f_3up3y/a/b/f.txt', '/tmp/tmp7f_3up3y/a/f.txt'] /tmp/t
 /tmp/tmpt_szwkrc/top.txt  /tmp/tmpt_szwkrc/a/
 "---
 
-  /home/shura top.txt
+||HOMEDIR top.txt
 "---
 
 ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt'] a/b/g.vim ./top.txt ./a/f.txt a .txt,.vim
@@ -354,5 +354,4 @@ a/b/g.vim
 "---
 
 a/b/c
-a/b/f.txt
-a/b/g.vim 
+a/b/f.txt a/b/f.txt

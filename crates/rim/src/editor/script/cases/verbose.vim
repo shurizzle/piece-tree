@@ -147,7 +147,7 @@ set verbose=0
 set shell=/bin/sh
 set verbose=4
 echo system('echo hi')
-echo system(['echo', 'a b'])
+echo system(['/bin/echo', 'a b'])
 echo systemlist('echo '.repeat('x', 300))
 set verbose=3
 echo system('echo hi')

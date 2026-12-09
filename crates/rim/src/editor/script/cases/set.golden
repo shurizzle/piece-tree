@@ -20999,20 +20999,15 @@ nomodified 0
   shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/bin/zsh
 [] 
 
-  shell=DEFSHELL 'DEFSHELL'
-"---
-
-  shell=/bin/zsh
-[] 
-
+  shell=DEFSHELL|
   shell=DEFSHELL 'DEFSHELL'
 "---
 
 [] 
 
+  shell=DEFSHELL|
   shell=DEFSHELL 'DEFSHELL'
 "---
 
@@ -21021,9 +21016,13 @@ nomodified 0
   shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/bin/zsh
+[] 
+
+  shell=DEFSHELL 'DEFSHELL'
+"---
+
 ['Vim(set):E488: Trailing characters: shell!'] 
-
+|
   shell=DEFSHELL 'DEFSHELL'
 "---
 
@@ -21032,9 +21031,9 @@ nomodified 0
   shell=DEFSHELL 'DEFSHELL'
 "---
 
-  shell=/bin/zsh
 [] 
 
+  shell=DEFSHELL|
   shell=DEFSHELL 'DEFSHELL'
 "---
 

@@ -1,0 +1,55 @@
+NVIM v0.12.7
+
+1
+1
+0
+
+0
+"---
+
+Error in {file}:
+line    1:
+E487: Argument must be positive
+0
+"---
+
+Error in {file}:
+line    1:
+E487: Argument must be positive
+0
+"---
+
+Error in {file}:
+line    1:
+E1210: Number required for argument 2
+0
+"---
+
+0
+"---
+
+0
+0
+"---
+
+[0, '"héllo', 5, 5, 0, 5, 5, 0, 5]
+"---
+
+[0, '"héllo', 5, 0]
+"héXYllo
+"---
+
+[0, '"abc', 5]
+"abcZ
+"---
+
+[0, 4, 0, 1, 0, 1]
+"---
+
+['a', 'zz']
+"---
+
+[0, 0, 5] [['"helXYlo', 7]]
+"---
+
+[0, 5] [['"', 2], ['"a', 3], ['"ab', 4], ['"abc', 5], ['"abcX', 6], ['"abcXY', 7]]

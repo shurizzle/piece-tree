@@ -1,4 +1,5 @@
-//! `getchar()`, `getcharstr()`, `getcharmod()`, `getcmdline()`, `getcmdpos()`, `getcmdtype()`, `reg_recording()` and `reg_recorded()`: what a script asks of
+//! `getchar()`, `getcharstr()`, `getcharmod()`, `getcmdline()`, `getcmdpos()`, `getcmdscreenpos()`, `getcmdprompt()`, `getcmdtype()`,
+//! `setcmdline()`, `setcmdpos()`, `wildmenumode()`, `reg_recording()` and `reg_recorded()`: what a script asks of
 //! the keys and of the command line being typed (`eval/funcs.c`, `getchar.c`, `ex_getln.c`).
 
 use std::time::Duration;
@@ -104,6 +105,69 @@ pub(super) fn f_getcmdpos(e: &mut Editor, _: &[Value]) -> Value {
     }
 }
 
+/// `getcmdscreenpos()`: the column the cursor of the command line is in, from 1 (its first char `:` is one cell); 0 when none is edited.
+pub(super) fn f_getcmdscreenpos(e: &mut Editor, _: &[Value]) -> Value {
+    let Some(t) = e.cmdline_type() else { return int(0) };
+    let (Mode::Command(s) | Mode::Search(s) | Mode::Expr(s)) = &e.mode else { return int(0) };
+    // The lines of a here document or of `:append` have no first char; the line of `input()` has its prompt.
+    if let Some(i) = &e.input_line {
+        let text = if i.secret { "*".repeat(s[..e.line_pos.min(s.len())].chars().count()) } else { s[..e.line_pos.min(s.len())].to_string() };
+        return int(i64::try_from(crate::editor::render::str_width(&i.prompt) + crate::editor::render::str_width(&text) + 1).unwrap_or(0));
+    }
+    let first = usize::from(t != '-');
+    int(i64::try_from(first + crate::editor::render::str_width(&s[..e.line_pos.min(s.len())]) + 1).unwrap_or(0))
+}
+
+/// `getcmdprompt()`: the prompt of `input()`; empty on any other line.
+pub(super) fn f_getcmdprompt(e: &mut Editor, _: &[Value]) -> Value {
+    string(e.input_line.as_ref().map(|i| i.prompt.as_str()).unwrap_or(""))
+}
+
+/// `setcmdline({str} [, {pos}])`: the text of the command line and its cursor (`pos` from 1, none: at the end); 1 when none is edited.
+pub(super) fn f_setcmdline(e: &mut Editor, a: &[Value]) -> Value {
+    let pos = match a.get(1) {
+        None => None,
+        Some(v) => {
+            if !e.check_arg(matches!(v, Value::Int(_)), "E1210: Number", 1) {
+                return int(0);
+            }
+            let Some(n) = e.nr_chk(v) else { return int(0) };
+            if n < 1 {
+                e.error("E487: Argument must be positive");
+                return int(0);
+            }
+            Some(usize::try_from(n - 1).unwrap_or(usize::MAX))
+        }
+    };
+    let text = e.tv_str(&a[0]);
+    if e.cmdline_type().is_none() {
+        return int(1);
+    }
+    *e.line_buf() = text;
+    e.line_pos = e.line_clamp(pos.unwrap_or(usize::MAX));
+    e.new_cmdpos = Some(e.line_pos);
+    e.cmdline_changed_after_set();
+    int(0)
+}
+
+/// `setcmdpos({pos})`: the cursor `Ctrl+R =` takes (not an `<expr>` mapping); 1 when none is edited. A `pos` under 1 does nothing.
+pub(super) fn f_setcmdpos(e: &mut Editor, a: &[Value]) -> Value {
+    let n = e.nr(&a[0]);
+    if n < 1 {
+        return int(0);
+    }
+    if e.cmdline_type().is_none() {
+        return int(1);
+    }
+    e.new_cmdpos = Some(usize::try_from(n - 1).unwrap_or(usize::MAX));
+    int(0)
+}
+
+/// `wildmenumode()`: 1 while the wildmenu is up.
+pub(super) fn f_wildmenumode(e: &mut Editor, _: &[Value]) -> Value {
+    int(i64::from(e.wild.as_ref().is_some_and(|w| w.menu)))
+}
+
 /// `getcmdtype()`: `:`, `/`, `?`, `=` or `-`, empty when no command line is edited.
 pub(super) fn f_getcmdtype(e: &mut Editor, _: &[Value]) -> Value {
     string(e.cmdline_type().map(String::from).unwrap_or_default())
@@ -122,4 +186,29 @@ pub(super) fn f_reg_recording(e: &mut Editor, _: &[Value]) -> Value {
 /// `reg_recorded()`: the register that was recorded last, empty when none was.
 pub(super) fn f_reg_recorded(e: &mut Editor, _: &[Value]) -> Value {
     string(e.last_recorded.map(String::from).unwrap_or_default())
+}
+
+/// `getcompletiontype({pat})`: the kind of completion a command line asks for, empty for none.
+pub(super) fn f_getcompletiontype(e: &mut Editor, a: &[Value]) -> Value {
+    if !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0) {
+        return string("");
+    }
+    let line = e.tv_str(&a[0]);
+    string(e.set_cmd_context(&line).kind)
+}
+
+/// `getcmdcompltype()`: the kind of completion the command line being typed asks for at the cursor, empty for none.
+pub(super) fn f_getcmdcompltype(e: &mut Editor, _: &[Value]) -> Value {
+    string(e.cmdline_completion().map_or("", |c| c.0))
+}
+
+/// `getcmdcomplpat()`: the pattern that completion works on.
+pub(super) fn f_getcmdcomplpat(e: &mut Editor, _: &[Value]) -> Value {
+    string(e.cmdline_completion().map(|c| c.1).unwrap_or_default())
+}
+
+/// `wildtrigger()`: starts the completion of the command line without choosing a match; 0.
+pub(super) fn f_wildtrigger(e: &mut Editor, _: &[Value]) -> Value {
+    e.wild_trigger();
+    int(0)
 }

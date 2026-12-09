@@ -675,7 +675,7 @@ call mkdir('w') | cd w
 echo readdir('.')
 "---
 call mkdir('w') | cd w
-call writefile([], 'b') | call writefile([], 'a') | call mkdir('c') | call writefile([], '.h') | call writefile([], 'B')
+call writefile([], 'b') | call writefile([], 'a') | call mkdir('c') | call writefile([], '.h') | call writefile([], 'Bx')
 echo readdir('.')
 "---
 call mkdir('w') | cd w

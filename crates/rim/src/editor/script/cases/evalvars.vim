@@ -365,7 +365,7 @@ endfor
 "---
 let n = $HOME."x"
 for m in [':~',':~:h',':~:t',':~:p',':p:~',':~:~',':.',':~:.',':.:~']
-  echo string(fnamemodify(n, m)) == string(m) ? '' : substitute(substitute(string(fnamemodify(n, m)), escape($HOME, '\.'), 'HOMEDIR', 'g'), escape(fnamemodify($HOME, ':h'), '\.'), 'HOMEPARENT', 'g')
+  echo string(fnamemodify(n, m)) == string(m) ? '' : substitute(substitute(substitute(string(fnamemodify(n, m)), escape($HOME, '\.'), 'HOMEDIR', 'g'), escape(fnamemodify($HOME, ':h'), '\.'), 'HOMEPARENT', 'g'), escape(fnamemodify($HOME, ':t'), '\\.'), 'HOMENAME', 'g')
 endfor
 "---
 let n = $HOME."/"

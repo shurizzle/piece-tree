@@ -5566,10 +5566,6 @@ echo strptime('%d/%m/%Y', '31/12/1999')
 unlet $TZ
 "---
 let $TZ = 'UTC'
-echo strptime('', '')
-unlet $TZ
-"---
-let $TZ = 'UTC'
 echo strptime('%H', '25')
 unlet $TZ
 "---

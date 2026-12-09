@@ -9460,3 +9460,95 @@ fn window_matches_are_drawn_by_priority_around_the_search() {
     let f = e.frame(30, 4);
     assert!(f.rows[1].iter().any(|s| s.text == "baz" && s.style == lo));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn ctrl_r_expression_sees_the_line_it_was_typed_on() {
+    // Recorded from Neovim 0.12.7: the `=` line is nested, `getcmdline()` and `setcmdline()` are those of the line under it.
+    let mut e = ed("");
+    feed(&mut e, ":\"abc\x12=getcmdtype().getcmdline().getcmdpos()\n");
+    assert_eq!((&e.mode, e.line_pos), (&Mode::Command("\"abc:\"abc5".into()), 10));
+    feed(&mut e, "\x1b");
+    // `setcmdpos()` moves the cursor before the value goes in; so does the cursor `setcmdline()` leaves.
+    feed(&mut e, ":\"abc\x12=setcmdpos(3)\nd");
+    assert_eq!(e.mode, Mode::Command("\"a0dbc".into()));
+    assert_eq!(e.line_pos, 4);
+    feed(&mut e, "\x1b:\"abc\x12=setcmdline('\"xyz', 3)\nd");
+    assert_eq!(e.mode, Mode::Command("\"x0dyz".into()));
+    assert_eq!(e.line_pos, 4);
+    // Esc on the `=` line leaves a pending `setcmdpos()` alone and the line as it was.
+    feed(&mut e, "\x1b:abc\x12=1\x1b");
+    assert_eq!(e.mode, Mode::Command("abc".into()));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn confirm_reads_a_key() {
+    // Neovim without a screen answers the default, so these are the rules of `do_dialog`, not recorded output.
+    let mut e = ed("");
+    for (keys, call, want) in [
+        ("N", "confirm('hi', \"&Yes\\n&No\")", "2"),
+        ("\\<CR>", "confirm('hi', \"&Yes\\n&No\", 2)", "2"),
+        ("\\<Esc>", "confirm('hi', \"&Yes\\n&No\", 2)", "0"),
+        ("zb", "confirm('hi', \"&Yes\\nMa&ybe\\n&b\")", "3"),
+        ("x\\<CR>", "confirm('hi')", "1"),
+        ("o", "confirm('hi')", "1"),
+        ("c", "confirm('hi', \"Yes\\nNo\\nCancel\")", "3"),
+    ] {
+        feed(&mut e, &format!(":call feedkeys(\"{keys}\", 't') | let g:r = {call}\n"));
+        assert_eq!(e.eval_text("g:r").unwrap(), want, "{keys} {call}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn wildtrigger_shows_the_menu_and_keeps_the_line() {
+    // Headless Neovim never starts it, so the rules are the ones of its documentation, not recorded output.
+    let mut e = ed("");
+    feed(&mut e, ":set wildmenu\n:sp");
+    e.wild_trigger();
+    assert!(e.wild.is_some(), "waiting {} {} {} mode {:?} wildmode {:?}", e.tb.len(), e.scripts.feedq.len(), e.rest.len(), e.mode, e.buf.opts.wildmode);
+    assert_eq!(e.eval_text("wildmenumode()").unwrap(), "1");
+    e.wild = None;
+    assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "01");
+    assert_eq!(e.mode, Mode::Command("sp".into()));
+    // A completion is going on: nothing new.
+    assert_eq!(e.eval_text("wildtrigger()").unwrap(), "0");
+    feed(&mut e, "\x1b");
+    // `longest` as the first step: nothing.
+    feed(&mut e, ":set wildmode=longest\n:sp");
+    assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "00");
+    // Outside a command line, and with keys waiting.
+    feed(&mut e, "\x1b");
+    assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "00");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn input_completes_with_its_completion_argument() {
+    let mut e = ed("");
+    feed(&mut e, ":execute \"function! F(a, l, p)\\nreturn ['abcd']\\nendfunction\"\n");
+    feed(&mut e, ":call feedkeys(\"ab\\<Tab>\\<CR>\", 't') | let g:r = input('p> ', '', 'customlist,F')\n");
+    assert_eq!(e.eval_text("g:r").unwrap(), "abcd");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_click_answers_inputlist_as_in_neovim() {
+    // Recorded from Neovim 0.12.7 (24 rows) with `nvim_input_mouse()` sent by a timer while `inputlist()` waits: the result does not
+    // depend on 'mouse'. The first line of the list is 0, the question is on the last row.
+    let mut e = ed("");
+    for (list, rows) in [
+        ("['Pick', '1. a', '2. b', '3. c']", [(0, -19), (10, -9), (18, -1), (19, 0), (20, 1), (21, 2), (22, 3), (23, 0)]),
+        ("['one']", [(0, -22), (10, -12), (18, -4), (19, -3), (21, -1), (22, 0), (23, 0), (20, -2)]),
+    ] {
+        for (row, want) in rows {
+            e.set_key_reader(Box::new(move |e, _, _| {
+                e.dialog_click = Some(row);
+                Some(KeyCode::Function(super::DIALOG_MOUSE_KEY).into())
+            }));
+            feed(&mut e, &format!(":let g:r = inputlist({list})\n"));
+            assert_eq!(e.eval_text("g:r").unwrap(), want.to_string(), "{list} row {row}");
+        }
+    }
+}

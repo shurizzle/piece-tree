@@ -156,6 +156,12 @@ pub enum HostRequest {
     Suspend,
 }
 
+/// What `inputsave()` puts aside: the typeahead with its remap state and deadline, and the `feedkeys()` queue.
+type SavedTypeahead = ((std::collections::VecDeque<getchar::TKey>, mapping::Remap, Option<std::time::Instant>), Vec<(KeyEvent, bool, bool)>);
+
+/// The key a click gives to a dialog that waits for one (`inputlist()`): the row is in `Editor::dialog_click`.
+pub const DIALOG_MOUSE_KEY: u8 = 255;
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Mode {
     Normal,
@@ -762,6 +768,18 @@ pub struct Editor {
     line_pending: Option<char>,
     /// Cursor of the command line (byte offset in its text), and overstrike (`Insert`).
     line_pos: usize,
+    /// `new_cmdpos`: where `setcmdpos()` wants the cursor; `Ctrl+R =` takes it before it types the value, an `<expr>` mapping never does.
+    new_cmdpos: Option<usize>,
+    /// The line of `input()` being typed.
+    input_line: Option<cmdline::InputLine>,
+    /// `inputsave()`: the typeahead and the `feedkeys()` queue put aside.
+    input_saved: Vec<SavedTypeahead>,
+    /// Whether the key `get_key` gave last was typed.
+    got_typed: bool,
+    /// A dialog (`confirm()`, `inputlist()`) waits for its answer: its rows are not a message to dismiss.
+    pub dialog: bool,
+    /// The row of the click that answered it (`DIALOG_MOUSE_KEY` was read).
+    pub dialog_click: Option<usize>,
     line_over: bool,
     /// `prompt_id`: a new one for every command line, so `CmdlineChanged` compares a line only with itself.
     line_id: u64,
@@ -1053,6 +1071,12 @@ impl Editor {
             wild: None,
             line_pending: None,
             line_pos: 0,
+            new_cmdpos: None,
+            input_line: None,
+            input_saved: Vec::new(),
+            got_typed: true,
+            dialog: false,
+            dialog_click: None,
             line_over: false,
             line_id: 0,
             lit: None,

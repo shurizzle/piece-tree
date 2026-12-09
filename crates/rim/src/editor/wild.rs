@@ -495,7 +495,7 @@ impl Wild {
 impl Editor {
     fn start_wild(&mut self) -> bool {
         let (line, pos) = (self.line_buf().clone(), self.line_pos);
-        let c = self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.candidates(&line[..pos]));
+        let c = if self.input_line.is_some() { self.input_candidates(&line[..pos]) } else { self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.candidates(&line[..pos])) };
         let Some(c) = c.filter(|c| !c.items.is_empty()) else { return false };
         let typed = line[c.start..pos].to_string();
         self.wild = Some(Wild {
@@ -511,6 +511,22 @@ impl Editor {
             list: false,
         });
         true
+    }
+
+    /// The candidates for the line of `input()` by its `{completion}`: names of files complete the last word, the other kinds the line.
+    fn input_candidates(&mut self, line: &str) -> Option<Cand> {
+        let (kind, func) = self.input_line.as_ref()?.complete.clone()?;
+        let file = matches!(kind, "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmd" | "shellcmdline");
+        let word = if file { line.rfind([' ', '\t']).map_or(0, |i| i + 1) } else { 0 };
+        let token = &line[word..];
+        if let (true, Some(f)) = (matches!(kind, "custom" | "customlist"), func) {
+            let items = self.expand_user(kind == "customlist", &f, token, line, line.len()).unwrap_or_default();
+            return Some(Cand { start: word, items });
+        }
+        if let Some(items) = self.expand_generic(kind, token) {
+            return Some(Cand { start: word, items });
+        }
+        self.ucmd_kind_candidates(kind, line, token, word)
     }
 
     /// Puts the word of the completion on the line, the cursor after it.
@@ -549,6 +565,24 @@ impl Editor {
             w.step += 1;
         }
         self.wild_step(&steps, at, back);
+    }
+
+    /// `wildtrigger()`: starts the completion of the command line the way `'wildmode'` does, but nothing of it goes into the line (the
+    /// menu is up, no match chosen). Nothing happens when keys are waiting, a completion is going on, or the first step of
+    /// `'wildmode'` is `longest` or `list`.
+    pub(super) fn wild_trigger(&mut self) {
+        let waiting = !self.tb.is_empty() || !self.scripts.feedq.is_empty() || !self.rest.is_empty();
+        if !matches!(self.mode, Mode::Command(_)) || self.input_line.is_some() || self.wild.is_some() || waiting {
+            return;
+        }
+        let steps = parse_mode(&self.buf.opts.wildmode).unwrap_or_else(|| vec![Step { full: true, ..Step::default() }]);
+        if steps[0].longest || steps[0].list || !self.start_wild() {
+            return;
+        }
+        let menu = self.buf.opts.wildmenu;
+        if let Some(w) = &mut self.wild {
+            (w.step, w.sel, w.menu) = (1, None, menu);
+        }
     }
 
     fn wild_step(&mut self, steps: &[Step], at: usize, back: bool) {
@@ -650,7 +684,8 @@ impl Editor {
     /// it was used up; otherwise a completion going on is over (what the line shows stays) and the key
     /// goes on as usual.
     pub(super) fn wild_key(&mut self, key: KeyEvent) -> bool {
-        if !matches!(self.mode, Mode::Command(_)) {
+        // The line of `input()` completes with its `{completion}`; without one a Tab is typed.
+        if !matches!(self.mode, Mode::Command(_)) || self.input_line.as_ref().is_some_and(|i| i.complete.is_none()) {
             self.wild = None;
             return false;
         }

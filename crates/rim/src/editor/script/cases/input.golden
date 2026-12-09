@@ -1,0 +1,285 @@
+NVIM v0.12.7
+
+abc
+"---
+
+['']
+"---
+
+['CANCEL']
+"---
+
+['ddabc']
+"---
+
+['defX']
+"---
+
+['aXb']
+"---
+
+['']
+"---
+
+['qsecret']
+"---
+
+['qone']
+"---
+
+l1
+
+['a']
+"---
+
+['a', 'a', 1]
+"---
+
+['a', 'b', 'a', 'b']
+"---
+
+['a', -1]
+"---
+
+['xab'] [['enter', '@', '@', '', 'p> ', {}], ['chg', '@', 'x', 2, 5], ['chg', '@', 'xa', 3, 6], ['chg', '@', 'xab', 4, 7], ['leave', '@', 'xab', {}, '']]
+"---
+
+[''] [['leave', '@', {}]]
+"---
+
+[0, 0, 0, 0, 0]
+"---
+
+Error in {file}:
+line    2:
+E119: Not enough arguments for function: input
+line    4:
+E121: Undefined variable: r
+"---
+
+
+"---
+
+
+"---
+
+
+"---
+
+
+"---
+
+
+"---
+
+5
+"---
+
+Error in {file}:
+line    2:
+E180: Invalid complete value: nosuch
+
+"---
+
+Error in {file}:
+line    2:
+E118: Too many arguments for function: input
+line    4:
+E121: Undefined variable: r
+"---
+
+Error in {file}:
+line    2:
+E119: Not enough arguments for function: inputsecret
+line    4:
+E121: Undefined variable: r
+"---
+
+
+"---
+
+Error in {file}:
+line    2:
+E119: Not enough arguments for function: inputdialog
+line    4:
+E121: Undefined variable: r
+"---
+
+c
+"---
+
+['CANCEL']
+"---
+
+['abc']
+"---
+
+['b']
+"---
+
+['old']
+"---
+
+Error in {file}:
+line    2:
+E121: Undefined variable: g:x
+"---
+
+Error in {file}:
+line    2:
+E121: Undefined variable: g:x
+"---
+
+['zz', 'abc', 'n']
+"---
+
+Select:
+1. a
+2. b
+
+1
+"---
+
+Select:
+1. a
+2. b
+
+2
+"---
+
+Select:
+1. a
+2. b
+
+0
+"---
+
+a
+
+0
+"---
+
+a
+
+9
+"---
+
+a
+
+-3
+"---
+
+a
+
+0
+"---
+
+
+1
+"---
+
+Error in {file}:
+line    2:
+E686: Argument of inputlist() must be a List
+0
+"---
+
+1
+b
+
+1
+"---
+
+a
+
+1
+"---
+
+a
+
+13
+"---
+
+Error in {file}:
+line    2:
+E119: Not enough arguments for function: confirm
+line    4:
+E121: Undefined variable: r
+"---
+
+Error in {file}:
+line    2:
+E731: Using a Dictionary as a String
+0
+"---
+
+Error in {file}:
+line    2:
+E731: Using a Dictionary as a String
+0
+"---
+
+['b']
+"---
+
+['x']
+"---
+
+['X']
+"---
+
+['a']
+"---
+
+['XX']
+"---
+
+['hello']
+"---
+
+['ab']
+"---
+
+['y']
+"---
+
+['y']
+"---
+
+['xx']
+"---
+
+['@']
+"---
+
+['yy ']
+"---
+
+['yy']
+"---
+
+['ab']
+"---
+
+['']
+"---
+
+['z']
+"---
+
+['a']
+"---
+
+['b']
+"---
+
+['zbb']
+"---
+
+['a']
+"---
+
+['b']
+"---
+
+['b']

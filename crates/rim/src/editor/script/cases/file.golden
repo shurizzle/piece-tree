@@ -604,7 +604,7 @@ k.x k.x 1
 "---
 
 
-HOMEDIR/zz /home/shura/zz 1
+HOMEDIR/zz HOMEDIR/zz 1
 
   1 %a + "~/zz"                         line 1
 "---

@@ -419,7 +419,8 @@ impl Editor {
     fn drain(&mut self, timed_out: bool, always: bool) -> bool {
         self.map_deadline = None;
         let mut timed_out = timed_out || always;
-        while !self.tb.is_empty() {
+        // The line of `input()` that has its answer leaves the keys after it to the command that called it.
+        while !self.tb.is_empty() && !self.input_line.as_ref().is_some_and(|i| i.result.is_some()) {
             let front = self.match_front(timed_out);
             timed_out = always;
             match front {
@@ -792,32 +793,69 @@ impl Editor {
     /// `wait` is how long to wait for one (none: for ever, zero: not at all), `peek` leaves the key where it is. Inside `:normal` and a macro
     /// nothing is waited for: when the keys are out the command ends (`vgetorpeek` with `ex_normal_busy` gives `<Esc>`).
     pub(super) fn get_key(&mut self, wait: Option<Duration>, peek: bool) -> Option<KeyEvent> {
+        self.next_key(wait, peek, true)
+    }
+
+    /// `get_key` without the typeahead: the key the engine of the mappings has not seen yet (`input()` feeds it to `feed_keys`).
+    fn get_raw_key(&mut self, wait: Option<Duration>) -> Option<KeyEvent> {
+        self.next_key(wait, false, false)
+    }
+
+    /// One step of a command line that reads its keys itself (`input()`): the typeahead is run, else a key is read and goes through
+    /// the mappings, or a mapping that was only started is given up when `'timeoutlen'` is over. False when no key will ever come.
+    pub(super) fn input_step(&mut self) -> bool {
+        let done = |e: &Self| e.input_line.as_ref().is_some_and(|i| i.result.is_some());
+        if !self.tb.is_empty() {
+            self.drain(false, false);
+            if done(self) {
+                return true;
+            }
+        }
+        let wait = self.map_wait();
+        match self.get_raw_key(wait) {
+            Some(ev) => {
+                let typed = self.got_typed;
+                self.feed_keys(&[ev], typed, false);
+                true
+            }
+            None if wait.is_some() => {
+                self.map_timed_out();
+                true
+            }
+            None => false,
+        }
+    }
+
+    fn next_key(&mut self, wait: Option<Duration>, peek: bool, use_tb: bool) -> Option<KeyEvent> {
         // The keys of the `:normal` or macro that is running come first.
         if let Some(&ev) = self.rest.front() {
             if !peek {
                 self.rest.pop_front();
             }
+            self.got_typed = false;
             return Some(ev);
         }
         // `<Ignore>` is nothing, for `getchar()` too.
-        while self.tb.front().is_some_and(|t| t.key.code == K_IGNORE) {
+        while use_tb && self.tb.front().is_some_and(|t| t.key.code == K_IGNORE) {
             self.tb.pop_front();
         }
         while self.scripts.feedq.first().is_some_and(|&(ev, _, _)| mkey_of(ev).code == K_IGNORE) {
             self.scripts.feedq.remove(0);
         }
-        if let Some(t) = self.tb.front().copied()
+        if let Some(t) = self.tb.front().copied().filter(|_| use_tb)
             && let Some(ev) = t.ev
         {
             if !peek {
                 self.tb.pop_front();
             }
+            self.got_typed = t.typed;
             return Some(ev);
         }
-        if let Some(&(ev, _, _)) = self.scripts.feedq.first() {
+        if let Some(&(ev, _, typed)) = self.scripts.feedq.first() {
             if !peek {
                 self.scripts.feedq.remove(0);
             }
+            self.got_typed = typed;
             return Some(ev);
         }
         // Inside `:normal` the keys that are out end the command: whatever is asked, a key is `<Esc>` (`vgetorpeek` with `ex_normal_busy`).
@@ -826,6 +864,7 @@ impl Editor {
         }
         let mut read = self.key_reader.take()?;
         let ev = read(self, wait, peek);
+        self.got_typed = true;
         self.key_reader = Some(read);
         ev
     }

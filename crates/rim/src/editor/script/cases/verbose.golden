@@ -263,7 +263,7 @@ Executing command: "'/bin/sh' '-c' 'echo hi'"
 
 hi
 
-Executing command: "'/sbin/echo' 'a b'"
+Executing command: "'/bin/echo' 'a b'"
 
 
 a b

@@ -608,7 +608,8 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn resolve_follows_links_one_component_at_a_time() {
-        let dir = std::env::temp_dir().join(format!("rim-resolve-{}", std::process::id()));
+        // Canonical: on macOS the temporary directory is under `/var`, a link to `/private/var`, which `resolve` follows.
+let dir = std::env::temp_dir().canonicalize().unwrap().join(format!("rim-resolve-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("real/sub")).unwrap();
         std::os::unix::fs::symlink("real", dir.join("l1")).unwrap();

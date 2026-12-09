@@ -13,6 +13,18 @@ use super::{
     search,
 };
 
+/// The command line of `input()`, `inputsecret()` and `inputdialog()` (`getcmdline_prompt`): a `Mode::Command` line with a prompt in
+/// front of it, which ends with `result` (none: still being typed; `Some(None)`: cancelled).
+pub(super) struct InputLine {
+    /// The part of the prompt after its last line break.
+    pub prompt: String,
+    /// `inputsecret()`: the line is drawn as `*` and has no history.
+    pub secret: bool,
+    /// The `{completion}` of `input()`: the kind and the function of `custom` and `customlist`.
+    pub complete: Option<(&'static str, Option<String>)>,
+    pub result: Option<Option<String>>,
+}
+
 /// Where the result of the expression typed on the `=` line goes.
 pub(super) enum ExprFrom {
     /// The command line or search it was started from, and the cursor in it.
@@ -164,6 +176,7 @@ impl Editor {
         match self.mode {
             Mode::Search(_) => cmdhist::HIST_SEARCH,
             Mode::Expr(_) => cmdhist::HIST_EXPR,
+            _ if self.input_line.is_some() => cmdhist::HIST_INPUT,
             _ => cmdhist::HIST_CMD,
         }
     }
@@ -172,6 +185,7 @@ impl Editor {
     /// (`getcmdline(NUL)`); none outside a command line.
     pub(super) fn cmdline_type(&self) -> Option<char> {
         match &self.mode {
+            Mode::Command(_) if self.input_line.is_some() => Some('@'),
             Mode::Command(_) if self.scripts.pending_here.is_some() || self.scripts.pending_append.is_some() => Some('-'),
             Mode::Command(_) => Some(':'),
             Mode::Search(_) => Some(if self.search_back { '?' } else { '/' }),
@@ -195,7 +209,8 @@ impl Editor {
             let id = e.buf.id;
             e.apply_autocmds(event, Some(&t), Some(&t), false, Some(id));
         };
-        if with_event {
+        // The line of `input()` has no `v:event`.
+        if with_event && self.input_line.is_none() {
             let items = vec![("cmdlevel", Value::Int(self.cmdline_level())), ("cmdtype", Value::Str(t.as_str().into()))];
             self.with_v_event(items, run);
         } else {
@@ -213,6 +228,11 @@ impl Editor {
         self.cmdline_au(EVENT_CMDLINELEAVEPRE, false);
         let Some(t) = self.cmdline_type().filter(|_| self.au.has_event(EVENT_CMDLINELEAVE)) else { return abort };
         let t = t.to_string();
+        if self.input_line.is_some() {
+            let id = self.buf.id;
+            self.apply_autocmds(EVENT_CMDLINELEAVE, Some(&t), Some(&t), false, Some(id));
+            return abort;
+        }
         let items = vec![("cmdlevel", Value::Int(self.cmdline_level())), ("cmdtype", Value::Str(t.as_str().into()))];
         self.with_v_event(items, |e| {
             use super::script::value::{DictItem, Lock};
@@ -225,6 +245,11 @@ impl Editor {
             let set = v.is_some_and(|v| e.to_int(&v).unwrap_or(0) != 0);
             abort || set
         })
+    }
+
+    /// `setcmdline()` changed the line: `CmdlineChanged` (the cursor moved too: no `CursorMovedC`).
+    pub(super) fn cmdline_changed_after_set(&mut self) {
+        self.cmdline_au(EVENT_CMDLINECHANGED, true);
     }
 
     /// `command_line_changed`: `CmdlineChanged` when the text or the cursor of the line differ from `before` (text, cursor) and
@@ -246,6 +271,12 @@ impl Editor {
     }
 
     fn line_leave_now(&mut self) {
+        // Esc or `Ctrl+C` on the line of `input()`: nothing is typed.
+        if let Some(i) = self.input_line.as_mut().filter(|_| matches!(self.mode, Mode::Command(_))) {
+            i.result = Some(None);
+            self.mode = Mode::Normal;
+            return;
+        }
         if self.scripts.pending_here.is_some() && matches!(self.mode, Mode::Command(_)) {
             // Esc in the lines of a here document: the end marker is missing.
             self.mode = Mode::Normal;
@@ -296,6 +327,10 @@ impl Editor {
                 self.mode = mode;
                 self.line_pos = pos;
                 let before = self.line_buf().clone();
+                // `setcmdpos()` moved the cursor before the value goes in.
+                if let Some(p) = self.new_cmdpos.take() {
+                    self.line_pos = self.line_clamp(p);
+                }
                 if let Some(t) = result {
                     self.line_insert(&t.replace('\n', "\r"));
                 }
@@ -331,13 +366,40 @@ impl Editor {
     /// Enter on the `=` line: evaluates, keeps the line in the history, and uses the value.
     fn run_expr(&mut self, src: &str) {
         self.push_history(2, src);
-        match self.eval_text(src) {
+        // The line the `=` was typed on is the command line the expression sees (`getcmdline()`, `setcmdline()`).
+        let parent = match self.expr_from.take() {
+            Some(ExprFrom::Line { mode, pos }) => {
+                self.mode = mode;
+                Some(mem::replace(&mut self.line_pos, pos))
+            }
+            other => {
+                self.expr_from = other;
+                None
+            }
+        };
+        self.new_cmdpos = None;
+        let value = self.eval_text(src);
+        if let Some(pos) = parent {
+            let mode = mem::replace(&mut self.mode, Mode::Normal);
+            self.expr_from = Some(ExprFrom::Line { mode, pos: mem::replace(&mut self.line_pos, pos) });
+        }
+        match value {
             Ok(t) => self.expr_restore(Some(t)),
             Err(e) => {
                 self.expr_restore(None);
                 self.error(e);
             }
         }
+    }
+
+    /// `p` as a cursor of the line: not past its end, and on the start of a char.
+    pub(super) fn line_clamp(&mut self, p: usize) -> usize {
+        let buf = self.line_buf();
+        let mut p = p.min(buf.len());
+        while !buf.is_char_boundary(p) {
+            p -= 1;
+        }
+        p
     }
 
     /// Replaces the text of the line; the cursor goes to its end.
@@ -598,6 +660,14 @@ impl Editor {
             self.finish_incsearch(false);
         }
         match mem::replace(&mut self.mode, Mode::Normal) {
+            Mode::Command(text) if self.input_line.is_some() => {
+                if !self.input_line.as_ref().is_some_and(|i| i.secret) {
+                    self.push_history(cmdhist::HIST_INPUT, &text);
+                }
+                if let Some(i) = self.input_line.as_mut() {
+                    i.result = Some(Some(text));
+                }
+            }
             Mode::Command(cmd) => self.run_command(&cmd),
             Mode::Search(typed) => self.run_search(&typed),
             Mode::Expr(src) => self.run_expr(&src),

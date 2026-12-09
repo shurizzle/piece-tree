@@ -167,6 +167,15 @@ fn key_reader(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<S
                         }
                         return Some(k);
                     }
+                    // A click answers the dialog that waits (`inputlist()`).
+                    if let InEvent::Mouse(m) = ev
+                        && editor.dialog
+                        && matches!(m.kind, crate::keys::MouseEventKind::Down(crate::keys::MouseButton::Left))
+                    {
+                        editor.dialog_click = Some(usize::from(m.row));
+                        sh.input.pop();
+                        return Some(crate::keys::KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY).into());
+                    }
                     sh.input.pop();
                 }
                 if sh.quit || sh.err.is_some() {

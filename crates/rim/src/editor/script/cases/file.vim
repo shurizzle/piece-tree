@@ -692,7 +692,7 @@ enew
 call setline(1,"a")
 let g:m = execute('file ~/zz')
 echo g:m
-echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') bufname("#") bufnr("$")
+echo substitute(bufname("%"), '^' . escape($HOME, '\.'), 'HOMEDIR', '') substitute(bufname("#"), '^' . escape($HOME, '\\.'), 'HOMEDIR', '') bufnr("$")
 echo execute("ls!")
 "---
 call writefile(["one","two","three"], "f.x")

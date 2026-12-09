@@ -1240,6 +1240,16 @@ impl Editor {
         let input = match &self.mode {
             // The lines of a here document have no `:` (`getexline` with no first character).
             Mode::Command(s) if self.scripts.pending_here.is_some() || self.scripts.pending_func.is_some() || self.scripts.pending_append.is_some() => Some((s.clone(), self.line_pos)),
+            // `input()`: the prompt, then the line (`*` for each char of a secret one).
+            Mode::Command(s) if self.input_line.is_some() => {
+                let i = self.input_line.as_ref().unwrap();
+                if i.secret {
+                    let before = s[..self.line_pos.min(s.len())].chars().count();
+                    Some((format!("{}{}", i.prompt, "*".repeat(s.chars().count())), i.prompt.len() + before))
+                } else {
+                    Some((format!("{}{s}", i.prompt), i.prompt.len() + self.line_pos))
+                }
+            }
             Mode::Command(s) => Some((format!(":{s}"), 1 + self.line_pos)),
             Mode::Search(s) => Some((format!("{}{s}", if self.search_back { '?' } else { '/' }), 1 + self.line_pos)),
             Mode::Expr(s) => Some((format!("={s}"), 1 + self.line_pos)),
@@ -1316,7 +1326,7 @@ impl Editor {
             }).collect()
         };
         if lines.len() > 1 && !self.msgs.hint && !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm) {
-            (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter);
+            (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter && !self.dialog);
             quiet = false;
             let total = rows.len();
             if self.buf.opts.more && lines.len() + 1 > total {
@@ -1337,7 +1347,9 @@ impl Editor {
                 let keep = (rows.len() + 1 - prompt).min(lines.len());
                 rows.truncate((rows.len() + 1).saturating_sub(keep + prompt));
                 rows.extend(lines[lines.len() - keep..].iter().map(|(l, style)| self.msg_line_spans(l, *style)));
-                if !self.msgs.prompt {
+                if self.dialog {
+                    // The rows stay until the answer.
+                } else if !self.msgs.prompt {
                     let wait = self.buf.opts.msg_wait.unwrap_or(0);
                     self.msgs.deadline.get_or_insert_with(|| Instant::now() + Duration::from_millis(wait as u64));
                 } else {

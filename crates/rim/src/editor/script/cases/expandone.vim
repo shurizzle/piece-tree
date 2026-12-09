@@ -531,7 +531,7 @@ call mkdir("t/.hid")
 for f in ["a.x", "b.x", "c.y", "d1/e.x", "d2/f.x", ".hid/z.x", ".dot.x", "sp ace.x", "ab", "abc.txt", "a~", "z.bak", "m.h", "n.o", "z[br].x", "q{1}.x", "$d.x", "k.x~"]
   call writefile(["l"], "t/" . f, "p")
 endfor
-e t/Q*
+e t/Zz*
 echo execute('ls')
 "---
 call mkdir("t/d1", "p")

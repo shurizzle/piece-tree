@@ -1615,3 +1615,27 @@ fn miscfuncs_cases_match_neovim() {
 fn ctx_cases_match_neovim() {
     run("ctx", include_str!("cases/ctx.vim"), include_str!("cases/ctx.golden"));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn cmdset_cases_match_neovim() {
+    run("cmdset", include_str!("cases/cmdset.vim"), include_str!("cases/cmdset.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn input_cases_match_neovim() {
+    run("input", include_str!("cases/input.vim"), include_str!("cases/input.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn cmdctx_cases_match_neovim() {
+    run("cmdctx", include_str!("cases/cmdctx.vim"), include_str!("cases/cmdctx.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn cmdcmp_cases_match_neovim() {
+    run("cmdcmp", include_str!("cases/cmdcmp.vim"), include_str!("cases/cmdcmp.golden"));
+}

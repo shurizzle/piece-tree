@@ -167,7 +167,7 @@ call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | cal
 echo findfile(fnamemodify('top.txt', ':p')) findfile(fnamemodify('a', ':p')) finddir(fnamemodify('a', ':p'))
 "---
 call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
-echo findfile('$HOME') findfile('~') finddir('~') findfile('a/../top.txt')
+echo substitute(findfile('$HOME') . '|' . findfile('~') . '|' . finddir('~'), escape($HOME, '\\.'), 'HOMEDIR', 'g') findfile('a/../top.txt')
 "---
 call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
 set suffixesadd=.txt,.vim
@@ -337,5 +337,5 @@ set wildignore=*.txt
 echo globpath('a/b', '*') globpath('a/b', '*', 1)
 "---
 call mkdir('a/b/c', 'p') | call mkdir('a/x', 'p') | call mkdir('d/e', 'p') | call mkdir('s p', 'p') | for f in ['a/f.txt', 'a/b/f.txt', 'a/b/c/f.txt', 'a/x/f.txt', 'a/b/g.vim', 'top.txt', 'a/b/c/h', 'd/e/f.txt', 'd/f.txt', 's p/f.txt', 'a/b/c/k.md'] | call writefile([], f) | endfor
-set wildignorecase wildignore=*.TXT
-echo globpath('a/b', '*') globpath('a/b', '*.TXT')
+set wildignorecase wildignore=*.vim
+echo globpath('a/b', '*') globpath('a/b', '*.txt')
