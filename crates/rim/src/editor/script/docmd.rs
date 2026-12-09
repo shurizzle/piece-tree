@@ -208,6 +208,8 @@ pub(in crate::editor) struct State {
     pub cmdlinep: String,
     /// The user functions (`func_hashtab`), by name.
     pub funcs: super::userfunc::Funcs,
+    /// The stack of `ctxpush()` (`ctx_stack`), the newest last.
+    pub(in crate::editor) ctx_stack: Vec<super::context::Context>,
     /// Every function by its number (`UFunc::id`), also the ones a redefinition or `:delfunction` took out of `funcs`.
     pub func_ids: HashMap<usize, std::rc::Rc<super::userfunc::UFunc>>,
     pub last_func_id: usize,

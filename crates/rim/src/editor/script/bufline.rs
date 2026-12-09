@@ -195,11 +195,6 @@ impl Editor {
                 if append {
                     e.adjust_remember(append_lnum, usize::MAX, Some(added as isize), 0);
                 }
-                for w in &mut e.buf.wininfo {
-                    if append && w.lnum > append_lnum {
-                        w.lnum += added;
-                    }
-                }
                 e.clamp_normal();
             }
             ret
@@ -343,14 +338,6 @@ pub(super) fn f_deletebufline(e: &mut Editor, a: &[Value]) -> Value {
         let n = l - f + 1;
         // `deleted_lines_mark`: `'.` on the first line gone; the remembered place moves as a mark that is not deleted.
         e.adjust_remember(f, l, None, -(n as isize));
-        for w in &mut e.buf.wininfo {
-            // `one_adjust_nodel` on the line a window left it at (1-based; 0 is not a place).
-            if w.lnum > f && w.lnum <= l + 1 {
-                w.lnum = f.max(1);
-            } else if w.lnum > l + 1 {
-                w.lnum -= n;
-            }
-        }
         if all && f == 0 {
             // `ml_delete` of the last line leaves the buffer `ML_EMPTY`: an undo counts the lines it brings back.
             e.buf.undo.empty = true;

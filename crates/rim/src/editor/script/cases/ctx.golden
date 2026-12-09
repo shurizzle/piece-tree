@@ -1,0 +1,690 @@
+NVIM v0.12.7
+
+0
+1
+2
+0
+"---
+
+[['bufs', []], ['funcs', []], ['gvars', []], ['jumps', []], ['regs', []]]
+[['bufs', []], ['funcs', []], ['gvars', []], ['jumps', []], ['regs', []]]
+"---
+
+Vim(call):E475: Invalid value for argument index: out of bounds
+0
+"---
+
+Vim(call):E475: Invalid value for argument index: out of bounds
+0
+"---
+
+Vim(call):E475: Invalid argument: expected nothing or a Number as an argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected nothing or a Number as an argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected nothing or a Number as an argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected nothing or a List as an argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected nothing or a List as an argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected dictionary as first argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected dictionary as first argument
+0
+"---
+
+Vim(call):E475: Invalid argument: expected nothing or a Number as second argument
+0
+"---
+
+Vim(call):E475: Invalid value for argument index: out of bounds
+0
+"---
+
+Vim(call):E475: Invalid value for argument index: out of bounds
+0
+"---
+
+Vim(call):Context stack is empty
+0
+"---
+
+Vim(call):E118: Too many arguments for function: ctxpush
+0
+"---
+
+Vim(call):E118: Too many arguments for function: ctxset
+0
+"---
+
+Vim(call):E475: Invalid value for argument index: out of bounds
+1
+"---
+
+Error in {file}:
+line    1:
+Context stack is empty
+after
+"---
+
+Vim(call):E474: Failed to convert list to msgpack string buffer
+[['bufs', []], ['funcs', []], ['gvars', []], ['jumps', []], ['regs', []]]
+"---
+
+Vim(call):E474: Failed to convert list to msgpack string buffer
+[['bufs', []], ['funcs', []], ['gvars', []], ['jumps', []], ['regs', []]]
+"---
+
+[['bufs', []], ['funcs', ['echo 1']], ['gvars', []], ['jumps', []], ['regs', []]]
+1
+0
+"---
+
+['echo 1', 2, [3]]
+"---
+
+['echo "one"'] []
+one
+"---
+
+5
+5
+"---
+
+[['bufs', []], ['funcs', ['echo 1']], ['gvars', []], ['jumps', []], ['regs', []]]
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: there is an item at position 0 that must not be there: Missing items are for internal uses only
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: there is an item at position 0 that must not be there: Missing items are for internal uses only
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: last entry specified that it occupies 5 bytes, but file ended earlier
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: last entry specified that it occupies 5 bytes, but file ended earlier
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: register entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: register entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: variable entry at position 0 is not an array with enough elements
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: variable entry at position 0 is not an array with enough elements
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: buffer list entry at position 0 is not an array
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: buffer list entry at position 0 is not an array
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: history entry at position 0 is not an array with enough elements
+done 0
+"---
+
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: sub string entry at position 0 is not an array with enough elements
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: sub string entry at position 0 is not an array with enough elements
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: search pattern entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: search pattern entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: mark entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: mark entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: mark entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: mark entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: there is an item at position 0 that must not be there: Missing items are for internal uses only
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: there is an item at position 0 that must not be there: Missing items are for internal uses only
+done 0
+"---
+
+done 0
+"---
+
+done 0
+"---
+
+done 0
+"---
+
+done 0
+"---
+
+done 0
+"---
+
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Failed to parse ShaDa file: extra bytes in msgpack string at position 3
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Failed to parse ShaDa file: extra bytes in msgpack string at position 3
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: register entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: register entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: last entry specified that it occupies 3 bytes, but file ended earlier
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: last entry specified that it occupies 3 bytes, but file ended earlier
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Reading ShaDa file: last entry specified that it occupies 3 bytes, but file ended earlier
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Reading ShaDa file: last entry specified that it occupies 3 bytes, but file ended earlier
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: register entry at position 0 is not a dict
+E575: Error while reading ShaDa file: register entry at position 4 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: register entry at position 0 is not a dict
+E575: Error while reading ShaDa file: register entry at position 4 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 2, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 2, but got nothing
+done 0
+"---
+
+done 0
+"---
+
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: mark entry at position 0 is not a dict
+done 0
+"---
+
+Error in {file}:
+line    4:
+E575: Error while reading ShaDa file: mark entry at position 0 is not a dict
+done 0
+"---
+
+1
+"---
+
+Error in {file}:
+line    4:
+E576: Error while reading ShaDa file: last entry specified that it occupies 48 bytes, but file ended earlier
+0 []
+"---
+
+a ['hello'] v
+b ['x', 'yy'] ^V3
+c ['l1', 'l2'] V
+- ['small'] v
+0 ['zero'] v
+d ['bl'] ^V2
+e ['new'] v
+[['points_to', '"'], ['regcontents', ['zero']], ['regtype', 'v']]
+"---
+
+c
+b one two
+
+"---
+
+[['points_to', '0'], ['regcontents', ['one']], ['regtype', 'v']]
+"---
+
+['x'] [''] V
+"---
+
+other
+"---
+
+['with', 'nl'] v ^V2
+"---
+
+n 1 0
+s 'str' 1
+l [1, 'a', {'k': v:true}] 3
+d {'x': [1.5]} 4
+b 0z0102 10
+e 0z 10
+z v:null 7
+f 2.5 5
+t v:false 6
+extra 1 0
+"---
+
+0 1
+"---
+
+Error in {file}:
+line    3:
+E5004: Error while dumping variable g:d, key 'f': attempt to dump function reference
+E574: Failed to write variable d
+0 3
+"---
+
+Error in {file}:
+line    2:
+E5004: Error while dumping variable g:l, index 0: attempt to dump function reference
+E574: Failed to write variable l
+0
+"---
+
+'a
+b' 0z00FF0A
+"---
+
+Error in {file}:
+line    4:
+E741: Value is locked: x
+1
+"---
+
+Error in {file}:
+line    5:
+E741: Value is locked: x
+2
+"---
+
+5 1
+"---
+
+{'a': {'b': [1, [2, {}]]}}
+"---
+
+9223372036854775807 -129 -5
+"---
+
+['function! <SNR>1_Bar() range dict
+endfunction', 'function! Foo(a, ...) abort
+  echo a:a
+  return 1
+endfunction']
+['function! <SNR>1_Bar() range dict
+endfunction']
+2
+"---
+
+0
+1 foo
+"---
+
+foo
+"---
+
+1 0
+"---
+
+['function! Foo()
+  return 2
+endfunction'] ['function! Foo()
+  return 1
+endfunction']
+"---
+
+!,'100,<50,s10,h,r/tmp/,r/private/
+0 1 [[['', 1, 0], ['', 5, 0]], 2]
+"---
+
+
+"Xj" 
+"Xj" [New] 0L, 0B written
+[[['Xj', 1, 0], ['Xj', 5, 0], ['Xj', 10, 0]], 3]
+[[['Xj', 1, 0], ['Xj', 5, 0], ['Xj', 10, 0], ['Xj', 15, 0]], 4]
+"---
+
+
+"Xj" 
+"Xj" [New] 0L, 0B written
+[[['Xj', 1, 0], ['Xj', 5, 0]], 2]
+"---
+
+[[['', 1, 0]], 1]
+[[], 0]
+"---
+
+
+"Xj" 
+"Xj" [New] 0L, 0B written
+"Xk" [New] 0L, 0B written
+[['Xk', 1, 0], ['Xj', 1, 0], ['Xj', 5, 0], ['Xj', 10, 1]] 4
+"---
+
+
+"Xj" 
+"Xj" [New] 0L, 0B written
+[[['Xj', 1, 0]], 1]
+"---
+
+
+"Xj" 
+"Xj" [New] 0L, 0B written
+[[['Xj', 1, 0]], 1]
+"---
+
+2 buffers wiped out
+['']
+[['', 1], ['Xa', 1], ['Xb', 1]]
+"---
+
+2 buffers wiped out
+['', 'Xa']
+"---
+
+['']
+"---
+
+[['Xd', 1], ['Xc', 6]]
+6 1 6
+"---
+
+['Xz']
+"---
+
+2 buffers wiped out
+[['', 1], ['Xb', 1]]
+"---
+
+[['', 1, 1], ['Xa', 1, 1]]
+"---
+
+5
+"---
+
+1 1
+"---
+
+new Xa
+add Xa
+"---
+
+!,'100,<50,s10,h,r/tmp/,r/private/
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+
+"---
+
+!,'100
+"---
+
+Vim(set):E539: Illegal character <x>: shada=x
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E526: Missing number after <'>: shada='
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E526: Missing number after <:>: shada='5,:
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E528: Must specify a ' value: shada=:5
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E527: Missing comma: shada='5x
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+'5,%
+"---
+
+%,'3
+"---
+
+'3,n/tmp/x
+"---
+
+'3,rabc,r
+"---
+
+'3,h,c,!
+"---
+
+Vim(set):E526: Missing number after <f>: shada='3,f
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E526: Missing number after <<>: shada='3,<
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+
+"---
+
+'3,s5,@2,/1
+"---
+
+Vim(set):E528: Must specify a ' value: shada=!
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E539: Illegal character <,>: shada='3,,'4
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+h,'2
+"---
+
+Vim(set):E527: Missing comma: shada='3\ 
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+Vim(set):E539: Illegal character < >: shada='3,\ s1
+!,'100,<50,s10,h,r/tmp/,r/private/
+"---
+
+'5
+"---
+
+'6
+"---
+
+!,'100,<50,s10,h,r/tmp/,r/private/
+!,'100,<50,s10,r/tmp/,r/private/
+"---
+
+Error in {file}:
+line    1:
+E48: Not allowed in sandbox: shada='4
+"---
+
+1
+x,y
+1
+"---
+
+['d/d/a.swp', 'd/d/x.swz', 'd/d/.b.swo', 'd/d/.swp']
+['d/d/a.swp', 'd/d/x.swz', 'd/d/.b.swo', 'd/d/.swp']
+['d//d//a.swp', 'd//d//x.swz', 'd//d//.b.swo', 'd//d//.swp', 'e/e/q.swp', './f.swp', './.g.swx']
+['CWD/d//CWD/d//a.swp', 'CWD/d//CWD/d//x.swz', 'CWD/d//CWD/d//.b.swo', 'CWD/d//CWD/d//.swp']
+[]
+[]
+Vim(call):E118: Too many arguments for function: swapfilelist
+"---
+
+['d/d/a b.swp']
+"---
+
+Error in {file}:
+line    1:
+E48: Not allowed in sandbox: directory=x

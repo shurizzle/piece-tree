@@ -65,8 +65,9 @@ pub(super) struct Window {
     pub off: Mark,
     /// Jump list (`Ctrl+O`/`Ctrl+I`): buffer id and byte offset of each position jumped from,
     /// oldest first, shifted by edits; `jump_idx` is the entry the next `Ctrl+O` goes back from
-    /// (`jumps.len()` when not moving through the list).
-    pub jumps: Vec<(usize, Mark)>,
+    /// (`jumps.len()` when not moving through the list). The third value is the time of the jump (`fmark.timestamp`), which places a
+    /// jump `ctxpop()` brings back.
+    pub jumps: Vec<(usize, Mark, i64)>,
     pub jump_idx: usize,
     /// Window-local options (`w_onebuf_opt`): what the window shows now, and (`all_opts`, `w_allbuf_opt`) the values a buffer
     /// that was never in this window gets. `:set` writes both, a modeline the first one only.

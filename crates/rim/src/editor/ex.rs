@@ -196,7 +196,7 @@ const CMDWIN_REFUSES: &[(&str, &str)] = &[
 
 /// Ex command names, as `Tab` completes them (`Editor::command` takes their vim abbreviations).
 pub(super) const NAMES: &[&str] = &[
-    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
+    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "clearjumps", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
     "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "later",
     "let", "lockvar", "ls", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
     "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "version", "vglobal", "vnew", "vsplit", "wall", "while", "wq", "wqall", "write", "xall", "xit", "yank",
@@ -1073,6 +1073,11 @@ impl Editor {
             _ if abbr(n, "pu", "put") => self.put_cmd(r, bang),
             _ if abbr(n, "ma", "mark") => self.mark_cmd(r, a),
             _ if abbr(n, "delm", "delmarks") => self.delmarks(bang, a.trim_start()),
+            // `ex_clearjumps`.
+            _ if abbr(n, "cle", "clearjumps") => {
+                (self.win.jumps, self.win.jump_idx) = (Vec::new(), 0);
+                Ok(())
+            }
             "=" => self.lines(r, (self.line_count(), self.line_count())).map(|(_, b)| self.info(b.to_string())),
             _ if abbr(n, "norm", "normal") => {
                 self.keys_noremap = bang;

@@ -107,6 +107,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("quita", "quitall", BANG | TRLBAR),
 
     c("clo", "close", BANG | RANGE | COUNT | TRLBAR),
+    c("cle", "clearjumps", TRLBAR),
 
     c("hid", "hide", BANG | RANGE | COUNT | EXTRA | TRLBAR),
 

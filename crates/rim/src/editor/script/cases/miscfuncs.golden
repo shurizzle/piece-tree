@@ -1,0 +1,395 @@
+NVIM v0.12.7
+
+last_buffer_nr() 1
+buffer_exists(1) 1
+buffer_exists(2) 0
+buffer_name() ''
+buffer_number() 1
+buffer_name(1) ''
+buffer_number('%') 1
+buffer_number('nosuch') -1
+"---
+
+last_buffer_nr() 2
+buffer_exists(3) 0
+buffer_name(2) 'one'
+buffer_number('$') 2
+"---
+
+last_buffer_nr() 2
+buffer_exists(2) 1
+"---
+
+buffer_exists([]) 0
+buffer_name([])
+buffer_name([]) Vim(echo):E745: Expected a Number or a String, List found
+buffer_number({})
+buffer_number({}) Vim(echo):E728: Expected a Number or a String, Dictionary found
+buffer_number(1, 2)
+buffer_number(1, 2) Vim(echo):E118: Too many arguments for function: buffer_number
+"---
+
+getwinpos() [-1, -1]
+getwinpos(100) [-1, -1]
+getwinpos('x') [-1, -1]
+getwinposx() -1
+getwinposy() -1
+foreground() 0
+windowsversion() ''
+"---
+
+gettext('hello') 'hello'
+gettext('E37: No write since last change') 'E37: No write since last change'
+gettext('')
+gettext('') Vim(echo):E1175: Non-empty string required for argument 1
+gettext(1)
+gettext(1) Vim(echo):E1174: String required for argument 1
+gettext([])
+gettext([]) Vim(echo):E1174: String required for argument 1
+gettext(v:null)
+gettext(v:null) Vim(echo):E1174: String required for argument 1
+"---
+
+did_filetype() 0
+"---
+
+did_filetype() 1
+"---
+
+1 0
+"---
+
+1 0
+"---
+
+c
+"---
+
+diff_filler(1) 0
+diff_filler('.') 0
+diff_filler('$') 0
+diff_filler(99) 0
+diff_filler(-1) 0
+diff_filler([])
+diff_filler([]) Vim(echo):E745: Using a List as a Number
+diff_filler('x') 0
+"---
+
+swapname('%') ''
+swapname(1) ''
+swapname(99) ''
+swapname([]) ''
+swapname('nosuch')
+swapname('nosuch') Vim(echo):E94: No matching buffer for nosuch
+"---
+
+sort(items(swapinfo('nosuch'))) [['error', 'Cannot open file']]
+sort(items(swapinfo('.'))) [['error', 'Cannot read file']]
+swapinfo([])
+swapinfo([]) Vim(echo):E730: Using a List as a String
+"---
+
+{'error': 'Cannot read file'}
+"---
+
+{'error': 'Cannot read file'}
+"---
+
+{'error': 'Not a swap file'}
+"---
+
+[['dirty', 0], ['fname', '/a/b.c'], ['host', 'host'], ['inode', 65543], ['mtime', 1076895760], ['pid', 0], ['user', 'user'], ['version', 'VIM 3.0']]
+"---
+
+[['dirty', 1], ['fname', '/a/b.c'], ['host', 'host'], ['inode', 65543], ['mtime', 1076895760], ['pid', 0], ['user', 'user'], ['version', 'VIM 3.0']]
+"---
+
+[['error', 'Magic number mismatch']]
+"---
+
+[['error', 'Not a swap file']]
+"---
+
+[['error', 'Cannot read file']]
+"---
+
+[['dirty', 0], ['fname', '/a/b.c'], ['host', 'host'], ['inode', 65543], ['mtime', 1076895760], ['pid', 0], ['user', 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'], ['version', 'VIM 3.0']]
+"---
+
+1 ['a', 'b'] 0 0 0 0 0
+"---
+
+0 ['old']
+"---
+
+1 x ['a'] link
+"---
+
+1 link nowhere
+"---
+
+1 rwx------
+"---
+
+filecopy(1, 'a')
+filecopy(1, 'a') Vim(echo):E1174: String required for argument 1
+filecopy('a', 2)
+filecopy('a', 2) Vim(echo):E1174: String required for argument 2
+filecopy([], [])
+filecopy([], []) Vim(echo):E1174: String required for argument 1
+filecopy('', 'a') 0
+"---
+
+Vim(echo):E48: Not allowed in sandbox
+0
+"---
+
+0 0
+"---
+
+undofile('') ''
+undofile([])
+undofile([]) Vim(echo):E730: Using a List as a String
+"---
+
+1
+1
+/x/.y.un~ /..un~
+"---
+
+0
+1 1
+"---
+
+1
+"---
+
+0 0 1
+"---
+
+0 1 1
+"---
+
+1 0
+"---
+
+''
+"---
+
+/%a%b
+"---
+
+1
+"---
+
+1
+"---
+
+Error in {file}:
+line    4:
+E773: Symlink loop for "/tmp/tmp7ls3yuye/l1"
+1
+"---
+
+1
+x
+"---
+
+getcellwidths() []
+"---
+
+setcellwidths([[0x2600, 0x2601, 2]]) 0
+getcellwidths() [[9728, 9729, 2]]
+strwidth('\u2600\u2601\u2602') 18
+strdisplaywidth('a\u2600') 7
+strchars('\u2600') 6
+"---
+
+setcellwidths([[0x2601, 0x2601, 2], [0x2600, 0x2600, 1]]) 0
+getcellwidths() [[9728, 9728, 1], [9729, 9729, 2]]
+strwidth('\u2600\u2601') 12
+"---
+
+setcellwidths([[0x3042, 0x3042, 1]]) 0
+strwidth('\u3042\u3044') 12
+strwidth('\u4e00') 6
+setcellwidths([]) 0
+strwidth('\u3042') 6
+getcellwidths() []
+"---
+
+setcellwidths([[0xe9, 0xe9, 2]]) 0
+strwidth('\u00e9') 6
+strwidth('e\u0301') 7
+strwidth('\u0301') 6
+"---
+
+setcellwidths([[0x301, 0x301, 2]]) 0
+strwidth('e\u0301') 7
+strwidth('\u0301') 6
+"---
+
+setcellwidths([[0x80, 0x9f, 2]]) 0
+strwidth('\u0085') 6
+strwidth('\u00a0') 6
+setcellwidths([[0x200b, 0x200b, 2]]) 0
+strwidth('\u200b') 6
+strwidth('\ufeff') 6
+"---
+
+setcellwidths([[0x1f600, 0x1f64f, 1]]) 0
+strwidth('\U0001f600') 10
+strwidth('\U0001f650') 10
+"---
+
+setcellwidths(0)
+setcellwidths(0) Vim(echo):E714: List required
+getcellwidths() []
+"---
+
+setcellwidths('x')
+setcellwidths('x') Vim(echo):E714: List required
+getcellwidths() []
+"---
+
+setcellwidths({})
+setcellwidths({}) Vim(echo):E714: List required
+getcellwidths() []
+"---
+
+setcellwidths([1])
+setcellwidths([1]) Vim(echo):E1109: List item 0 is not a List
+getcellwidths() []
+"---
+
+setcellwidths([[]])
+setcellwidths([[]]) Vim(echo):E1110: List item 0 does not contain 3 numbers
+getcellwidths() []
+"---
+
+setcellwidths([[0x100]])
+setcellwidths([[0x100]]) Vim(echo):E1110: List item 0 does not contain 3 numbers
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101]])
+setcellwidths([[0x100, 0x101]]) Vim(echo):E1110: List item 0 does not contain 3 numbers
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1, 4]])
+setcellwidths([[0x100, 0x101, 1, 4]]) Vim(echo):E1110: List item 0 does not contain 3 numbers
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 'x', 1]])
+setcellwidths([[0x100, 'x', 1]]) Vim(echo):E1110: List item 0 does not contain 3 numbers
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1.0]])
+setcellwidths([[0x100, 0x101, 1.0]]) Vim(echo):E1110: List item 0 does not contain 3 numbers
+getcellwidths() []
+"---
+
+setcellwidths([[0x7f, 0x101, 1]])
+setcellwidths([[0x7f, 0x101, 1]]) Vim(echo):E1114: Only values of 0x80 and higher supported
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0xff, 1]])
+setcellwidths([[0x100, 0xff, 1]]) Vim(echo):E1111: List item 0 range invalid
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 0]])
+setcellwidths([[0x100, 0x101, 0]]) Vim(echo):E1112: List item 0 cell width invalid
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 3]])
+setcellwidths([[0x100, 0x101, 3]]) Vim(echo):E1112: List item 0 cell width invalid
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x110, 1], [0x105, 0x120, 2]])
+setcellwidths([[0x100, 0x110, 1], [0x105, 0x120, 2]]) Vim(echo):E1113: Overlapping ranges for 0x105
+getcellwidths() []
+"---
+
+setcellwidths([[0x200, 0x210, 1], [0x100, 0x200, 2]])
+setcellwidths([[0x200, 0x210, 1], [0x100, 0x200, 2]]) Vim(echo):E1113: Overlapping ranges for 0x200
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1], 'x'])
+setcellwidths([[0x100, 0x101, 1], 'x']) Vim(echo):E1109: List item 1 is not a List
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1], [-1, 2, 1]])
+setcellwidths([[0x100, 0x101, 1], [-1, 2, 1]]) Vim(echo):E1114: Only values of 0x80 and higher supported
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1], [0x200, 0x101, 1]])
+setcellwidths([[0x100, 0x101, 1], [0x200, 0x101, 1]]) Vim(echo):E1111: List item 1 range invalid
+getcellwidths() []
+"---
+
+setcellwidths([v:null])
+setcellwidths([v:null]) Vim(echo):E1109: List item 0 is not a List
+getcellwidths() []
+"---
+
+setcellwidths(v:null)
+setcellwidths(v:null) Vim(echo):E714: List required
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1]] + [[0x100, 0x101, 1]])
+setcellwidths([[0x100, 0x101, 1]] + [[0x100, 0x101, 1]]) Vim(echo):E1113: Overlapping ranges for 0x100
+getcellwidths() []
+"---
+
+setcellwidths([[0x100, 0x101, 1]]) 0
+setcellwidths([[0x100, 0x101, 3]])
+setcellwidths([[0x100, 0x101, 3]]) Vim(echo):E1112: List item 0 cell width invalid
+getcellwidths() [[256, 257, 1]]
+"---
+
+Error in {file}:
+line    1:
+E1511: Wrong number of characters for field "vert": fillchars=vert:\u2502
+[[9474, 9474, 2]]
+"---
+
+Error in {file}[4]..{file}:
+line    2:
+E835: Conflicts with value of 'fillchars'
+"---
+
+[[9474, 9474, 1]]
+"---
+
+Vim(set):E1512: Wrong character width for field "vert": fillchars=vert:│
+
+"---
+
+Error in {file}[6]..{file}:
+line    4:
+E835: Conflicts with value of 'fillchars'
+"---
+
+148 100 101
+50 51
+"---
+
+100 101 100
+"---
+
+ab 3
+[1, 2] 2
+"---
+
+☀ |  ☀|

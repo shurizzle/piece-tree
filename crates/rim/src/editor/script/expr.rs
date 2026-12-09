@@ -741,6 +741,7 @@ impl Editor {
         }
         let mut out = RcString::new();
         let mut i = start + 1;
+        // Deliberate difference: a NUL an escape makes ("\x00", "\000", "\u0000") stays in the String, where it ends Neovim's C string.
         while i < q {
             let c = s[i..].chars().next().expect("a char");
             i += c.len_utf8();

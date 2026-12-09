@@ -830,6 +830,8 @@ impl Editor {
     pub fn with_path(doc: Document, path: Option<PathBuf>) -> Self {
         // Another editor on this thread may have changed the directory of the process.
         buffers::forget_cwd();
+        // Nor its table of `setcellwidths()`.
+        graphemes::set_cell_widths(Vec::new());
         let mut e = Self {
             buf: Buffer::new(1, doc, path, Options::start()).for_window(FIRST_WIN_ID).first_in_window(),
             global_opts: Options::start(),
@@ -1747,15 +1749,15 @@ impl Editor {
         self.win.want_set = true;
     }
 
-    /// `cleanup_jumplist`: an entry that has a later one on the same line of the same buffer goes; with the index past the end,
-    /// a last entry on the cursor line goes too (no phantom jump).
-    pub(super) fn cleanup_jumplist(&mut self) {
+    /// `cleanup_jumplist`: an entry that has a later one on the same line of the same buffer goes; with `loadfiles` (all but ShaDa)
+    /// and the index past the end, a last entry on the cursor line goes too (no phantom jump).
+    pub(super) fn cleanup_jumplist(&mut self, loadfiles: bool) {
         // The phantom jump is compared with the current buffer (`curbuf`) and the cursor line of the window cleaned (`wp->w_cursor`), which
         // differ for a window other than the current one.
         let (cur_buf, cur_line) = (self.actual_cur.map_or(self.buf.id, |c| c.1), self.win.line);
         let jumps = std::mem::take(&mut self.win.jumps);
         let (len, mut idx) = (jumps.len(), self.win.jump_idx);
-        let mut kept: Vec<(usize, buffers::Mark)> = Vec::with_capacity(len);
+        let mut kept: Vec<(usize, buffers::Mark, i64)> = Vec::with_capacity(len);
         for from in 0..len {
             if idx == from {
                 idx = kept.len();
@@ -1768,7 +1770,7 @@ impl Editor {
         if idx == len {
             idx = kept.len();
         }
-        if idx == kept.len() && kept.last().is_some_and(|l| l.0 == cur_buf && l.1.line == cur_line) {
+        if loadfiles && idx == kept.len() && kept.last().is_some_and(|l| l.0 == cur_buf && l.1.line == cur_line) {
             kept.pop();
             idx -= 1;
         }
@@ -1780,7 +1782,7 @@ impl Editor {
     fn jump_list(&mut self, back: bool, n: usize) {
         self.win.jumps.retain(|j| j.0 == self.buf.id || self.buffers.iter().any(|b| b.id == j.0));
         self.win.jump_idx = self.win.jump_idx.min(self.win.jumps.len());
-        self.cleanup_jumplist();
+        self.cleanup_jumplist(true);
         let mut count = if back { -(n as isize) } else { n as isize };
         let target = loop {
             let (len, idx) = (self.win.jumps.len() as isize, self.win.jump_idx as isize);
@@ -1798,7 +1800,7 @@ impl Editor {
                 }
             }
             self.win.jump_idx = (self.win.jump_idx as isize + count) as usize;
-            let (buf, mk) = self.win.jumps[self.win.jump_idx];
+            let (buf, mk, _) = self.win.jumps[self.win.jump_idx];
             if buf == self.buf.id || self.buffers.iter().any(|b| b.id == buf) {
                 break (buf, mk);
             }
@@ -1826,7 +1828,7 @@ impl Editor {
     pub(super) fn push_jump(&mut self) {
         let (id, mk) = (self.buf.id, self.mark_at(self.offset()));
         let jumps = &mut self.win.jumps;
-        jumps.push((id, mk));
+        jumps.push((id, mk, undo::now()));
         if jumps.len() > LIST_MAX {
             jumps.remove(0);
         }

@@ -1624,6 +1624,8 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
         '\t' => ts,
         // ASCII is one cell, control chars included (drawn as `?`).
         c if c.is_ascii() => if c.is_ascii_control() { 2 } else { 1 },
+        // `setcellwidths()` comes before the widths of Unicode (`utf_char2cells`).
+        c if let Some(w) = graphemes::cell_override(c) => w,
         // The common wide chars (ideographs, kana, Hangul syllables) without the table lookup: it is
         // what a long CJK line pays per char (`wide_fast_path_agrees_with_unicode_width` checks the ranges).
         '\u{4E00}'..='\u{9FFF}' | '\u{3041}'..='\u{3096}' | '\u{30A1}'..='\u{30FA}' | '\u{AC00}'..='\u{D7A3}' => 2,

@@ -172,7 +172,7 @@ impl Editor {
     }
 
     /// `buflist_add(fname, BLN_LISTED)`: the buffer of a file, made (listed, not loaded) when there is none.
-    fn buflist_add_listed(&mut self, fname: &str) -> usize {
+    pub(super) fn buflist_add_listed(&mut self, fname: &str) -> usize {
         let path = std::path::PathBuf::from(full_name(fname, false));
         if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id) {
             self.list_buffer(id);

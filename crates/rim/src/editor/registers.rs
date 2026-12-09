@@ -97,6 +97,33 @@ impl Registers {
         Some((body.split('\n').map(str::to_string).collect(), r.kind))
     }
 
+    /// `op_global_reg_iter`: the registers ShaDa keeps (`0`-`9`, `a`-`z`, `-`) that hold something (`reg_empty`), with their lines,
+    /// their type and whether the unnamed register stands for them.
+    pub fn saved(&self) -> Vec<(char, Vec<String>, RegKind, bool)> {
+        ('0'..='9')
+            .chain('a'..='z')
+            .chain(['-'])
+            .filter_map(|c| {
+                let (lines, kind) = self.lines_of(c)?;
+                let empty = lines.is_empty() || (lines.len() == 1 && kind == RegKind::Char && lines[0].is_empty());
+                (!empty).then(|| (c, lines, kind, self.prev == Some(c)))
+            })
+            .collect()
+    }
+
+    /// `op_reg_set`: register `name` becomes `reg` (an uppercase name is the lowercase register, nothing is appended, the clipboard
+    /// is not told), and the one the unnamed register stands for with `is_unnamed`; false for a name that is no register.
+    pub fn set_reg(&mut self, name: char, reg: Reg, is_unnamed: bool) -> bool {
+        if !(name.is_ascii_alphanumeric() || matches!(name, '-' | '*' | '+')) {
+            return false;
+        }
+        self.map.insert(key(name), reg);
+        if is_unnamed {
+            self.prev = Some(key(name));
+        }
+        true
+    }
+
     /// `y_previous`: the register the unnamed one stands for, none before anything was written.
     pub fn previous(&self) -> Option<char> {
         self.prev

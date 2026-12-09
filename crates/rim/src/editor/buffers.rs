@@ -797,6 +797,15 @@ impl Editor {
         self.fold_update_all();
         self.win.reset_view();
         (self.win.line, self.win.col) = self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
+        // `buflist_getfpos`: on line 1 in the indent, the line the window (else the first one) last had in the buffer.
+        if self.win.line == 0 && self.inindent() {
+            let win = self.win.id;
+            if let Some(&WinInfo { lnum, col, .. }) = self.buf.wininfo.iter().find(|w| w.win == Some(win)).or(self.buf.wininfo.first()).filter(|w| w.lnum > 0) {
+                self.win.line = (lnum - 1).min(self.line_count() - 1);
+                self.win.col = if self.global_opts.startofline { 0 } else { col };
+                self.win.want_set = true;
+            }
+        }
         self.clamp_normal();
         self.check_modelines();
         // `enter_buffer`: `check_arg_idx(curwin)`; `get_winopts` ends with `check_signcolumn`.

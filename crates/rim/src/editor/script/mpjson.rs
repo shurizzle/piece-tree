@@ -70,7 +70,7 @@ fn special_dict(e: &Editor, kind: Mp, val: Value) -> Value {
 }
 
 /// `encode_list_write` on nothing: the bytes as the lines of a List (a NL ends a line, a NUL in one is a NL).
-fn lines_of(data: &[u8]) -> Value {
+pub(super) fn lines_of(data: &[u8]) -> Value {
     let line = |b: &[u8]| Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&b.iter().map(|&c| if c == 0 { b'\n' } else { c }).collect::<Vec<u8>>()));
     if data.is_empty() {
         return Value::list(Vec::new());
@@ -79,7 +79,7 @@ fn lines_of(data: &[u8]) -> Value {
 }
 
 /// `encode_vim_list_to_buf`: the lines of a List of Strings as bytes (`None` when an item is not a String).
-fn list_to_buf(l: &List) -> Option<Vec<u8>> {
+pub(super) fn list_to_buf(l: &List) -> Option<Vec<u8>> {
     let items = l.borrow().to_vec();
     let mut out = Vec::new();
     for (i, x) in items.iter().enumerate() {
@@ -94,6 +94,104 @@ fn list_to_buf(l: &List) -> Option<Vec<u8>> {
 }
 
 // ---- encoding --------------------------------------------------------------------------------------------------------------------
+
+// The msgpack forms of `msgpack_rpc/packer.c`, with their thresholds as they are.
+fn mp_small_uint(out: &mut Vec<u8>, n: u32) {
+    if n > 0xffff {
+        out.push(0xce);
+        out.extend(n.to_be_bytes());
+    } else if n > 0xff {
+        out.push(0xcd);
+        out.extend((n as u16).to_be_bytes());
+    } else if n > 0x7f {
+        out.extend([0xcc, n as u8]);
+    } else {
+        out.push(n as u8);
+    }
+}
+
+/// `mpack_uint64`.
+pub(super) fn mp_uint(out: &mut Vec<u8>, n: u64) {
+    if n > 0xfff_ffff {
+        out.push(0xcf);
+        out.extend(n.to_be_bytes());
+    } else {
+        mp_small_uint(out, n as u32);
+    }
+}
+
+pub(super) fn mp_integer(out: &mut Vec<u8>, n: i64) {
+    if n >= 0 {
+        mp_uint(out, n as u64);
+    } else if n < -0x8000_0000 {
+        out.push(0xd3);
+        out.extend(n.to_be_bytes());
+    } else if n < -0x8000 {
+        out.push(0xd2);
+        out.extend((n as i32).to_be_bytes());
+    } else if n < -0x80 {
+        out.push(0xd1);
+        out.extend((n as i16).to_be_bytes());
+    } else if n < -0x20 {
+        out.extend([0xd0, n as u8]);
+    } else {
+        out.push(n as u8);
+    }
+}
+
+pub(super) fn mp_str(out: &mut Vec<u8>, b: &[u8]) {
+    let len = b.len();
+    if len < 32 {
+        out.push(0xa0 | len as u8);
+    } else if len < 0xff {
+        out.extend([0xd9, len as u8]);
+    } else if len < 0xffff {
+        out.push(0xda);
+        out.extend((len as u16).to_be_bytes());
+    } else {
+        out.push(0xdb);
+        out.extend((len as u32).to_be_bytes());
+    }
+    out.extend_from_slice(b);
+}
+
+pub(super) fn mp_bin(out: &mut Vec<u8>, b: &[u8]) {
+    let len = b.len();
+    if len < 0xff {
+        out.extend([0xc4, len as u8]);
+    } else if len < 0xffff {
+        out.push(0xc5);
+        out.extend((len as u16).to_be_bytes());
+    } else {
+        out.push(0xc6);
+        out.extend((len as u32).to_be_bytes());
+    }
+    out.extend_from_slice(b);
+}
+
+pub(super) fn mp_array(out: &mut Vec<u8>, n: usize) {
+    if n < 0x10 {
+        out.push(0x90 | n as u8);
+    } else if n < 0x10000 {
+        out.push(0xdc);
+        out.extend((n as u16).to_be_bytes());
+    } else {
+        out.push(0xdd);
+        out.extend((n as u32).to_be_bytes());
+    }
+}
+
+pub(super) fn mp_map(out: &mut Vec<u8>, n: usize) {
+    if n < 0x10 {
+        out.push(0x80 | n as u8);
+    } else if n < 0x10000 {
+        out.push(0xde);
+        out.extend((n as u16).to_be_bytes());
+    } else {
+        out.push(0xdf);
+        out.extend((n as u32).to_be_bytes());
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Target {
@@ -150,102 +248,28 @@ impl Enc<'_> {
         Err(())
     }
 
-    // The msgpack forms of `msgpack_rpc/packer.c`, with their thresholds as they are.
-    fn mp_small_uint(&mut self, n: u32) {
-        if n > 0xffff {
-            self.out.push(0xce);
-            self.out.extend(n.to_be_bytes());
-        } else if n > 0xff {
-            self.out.push(0xcd);
-            self.out.extend((n as u16).to_be_bytes());
-        } else if n > 0x7f {
-            self.out.extend([0xcc, n as u8]);
-        } else {
-            self.out.push(n as u8);
-        }
-    }
-
-    /// `mpack_uint64`.
     fn mp_uint(&mut self, n: u64) {
-        if n > 0xfff_ffff {
-            self.out.push(0xcf);
-            self.out.extend(n.to_be_bytes());
-        } else {
-            self.mp_small_uint(n as u32);
-        }
+        mp_uint(&mut self.out, n);
     }
 
     fn mp_integer(&mut self, n: i64) {
-        if n >= 0 {
-            self.mp_uint(n as u64);
-        } else if n < -0x8000_0000 {
-            self.out.push(0xd3);
-            self.out.extend(n.to_be_bytes());
-        } else if n < -0x8000 {
-            self.out.push(0xd2);
-            self.out.extend((n as i32).to_be_bytes());
-        } else if n < -0x80 {
-            self.out.push(0xd1);
-            self.out.extend((n as i16).to_be_bytes());
-        } else if n < -0x20 {
-            self.out.extend([0xd0, n as u8]);
-        } else {
-            self.out.push(n as u8);
-        }
+        mp_integer(&mut self.out, n);
     }
 
     fn mp_str(&mut self, b: &[u8]) {
-        let len = b.len();
-        if len < 32 {
-            self.out.push(0xa0 | len as u8);
-        } else if len < 0xff {
-            self.out.extend([0xd9, len as u8]);
-        } else if len < 0xffff {
-            self.out.push(0xda);
-            self.out.extend((len as u16).to_be_bytes());
-        } else {
-            self.out.push(0xdb);
-            self.out.extend((len as u32).to_be_bytes());
-        }
-        self.out.extend_from_slice(b);
+        mp_str(&mut self.out, b);
     }
 
     fn mp_bin(&mut self, b: &[u8]) {
-        let len = b.len();
-        if len < 0xff {
-            self.out.extend([0xc4, len as u8]);
-        } else if len < 0xffff {
-            self.out.push(0xc5);
-            self.out.extend((len as u16).to_be_bytes());
-        } else {
-            self.out.push(0xc6);
-            self.out.extend((len as u32).to_be_bytes());
-        }
-        self.out.extend_from_slice(b);
+        mp_bin(&mut self.out, b);
     }
 
     fn mp_array(&mut self, n: usize) {
-        if n < 0x10 {
-            self.out.push(0x90 | n as u8);
-        } else if n < 0x10000 {
-            self.out.push(0xdc);
-            self.out.extend((n as u16).to_be_bytes());
-        } else {
-            self.out.push(0xdd);
-            self.out.extend((n as u32).to_be_bytes());
-        }
+        mp_array(&mut self.out, n);
     }
 
     fn mp_map(&mut self, n: usize) {
-        if n < 0x10 {
-            self.out.push(0x80 | n as u8);
-        } else if n < 0x10000 {
-            self.out.push(0xde);
-            self.out.extend((n as u16).to_be_bytes());
-        } else {
-            self.out.push(0xdf);
-            self.out.extend((n as u32).to_be_bytes());
-        }
+        mp_map(&mut self.out, n);
     }
 
     /// `mpack_ext`: as written there, a length from 3 to 255 has no length byte.
@@ -624,6 +648,12 @@ pub(super) fn f_json_encode(e: &mut Editor, a: &[Value]) -> Value {
     Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&out))
 }
 
+/// `encode_vim_to_msgpack`: the msgpack of one value, `objname` naming it in the message of an error (none then).
+pub(super) fn msgpack_of(e: &mut Editor, v: &Value, objname: &str) -> Option<Vec<u8>> {
+    let mut enc = Enc { e, target: Target::Msgpack, out: Vec::new(), objname: objname.into(), path: Vec::new(), open: Vec::new(), recursed: false };
+    enc.conv(v).is_ok().then_some(enc.out)
+}
+
 /// `msgpackdump({list} [, {type}])`: the msgpack of each item, as the lines of a List or, with `B`, a Blob.
 pub(super) fn f_msgpackdump(e: &mut Editor, a: &[Value]) -> Value {
     let Value::List(l) = &a[0] else {
@@ -646,7 +676,7 @@ pub(super) fn f_msgpackdump(e: &mut Editor, a: &[Value]) -> Value {
 // ---- decoding --------------------------------------------------------------------------------------------------------------------
 
 /// `decode_string`: a String, or a Blob when it has a NUL.
-fn decode_string(b: &[u8], force_blob: bool) -> Value {
+pub(super) fn decode_string(b: &[u8], force_blob: bool) -> Value {
     if force_blob || b.contains(&0) {
         Value::blob(b.to_vec())
     } else {
@@ -1251,6 +1281,12 @@ fn map_of(e: &mut Editor, r: &mut Reader, n: usize, depth: usize) -> Result<Valu
         }
     }
     Ok(special_dict(e, Mp::Map, Value::list(pairs.into_iter().map(|(k, v)| Value::list(vec![k, v])).collect())))
+}
+
+/// `unpack_typval`: the value at the start of `data` and the bytes it took; none when it is cut short or is no msgpack.
+pub(super) fn unpack_typval(e: &mut Editor, data: &[u8]) -> Option<(Value, usize)> {
+    let mut r = Reader { data, pos: 0 };
+    unpack(e, &mut r, 0).ok().map(|v| (v, r.pos))
 }
 
 /// `msgpackparse({list} | {blob})`.

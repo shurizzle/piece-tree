@@ -197,6 +197,12 @@ pub(super) struct Options {
     pub jumpoptions: String,
     /// `'viewdir'` and `'viewoptions'` (global): where `:mkview` writes and what it saves.
     pub viewdir: String,
+    /// `'undodir'` (global): where the undo files are (`undofile()`; rim writes none).
+    pub undodir: String,
+    /// `'directory'` (global): where the swap files are (`swapfilelist()`; rim writes none).
+    pub directory: String,
+    /// `'shada'` (global): what ShaDa keeps; rim writes no ShaDa file, the contexts of `ctxpush()` read its `%` and `r` parts.
+    pub shada: String,
     pub viewoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
@@ -370,6 +376,9 @@ impl Default for Options {
             wildoptions: "pum,tagfile".into(),
             jumpoptions: "clean".into(),
             viewdir: default_viewdir(),
+            undodir: default_state_dir("undo"),
+            directory: default_state_dir("swap"),
+            shada: "!,'100,<50,s10,h,r/tmp/,r/private/".to_string(),
             viewoptions: "folds,cursor,curdir".into(),
             wildignore: String::new(),
             wildignorecase: false,
@@ -549,6 +558,9 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("wildoptions", Some("wop"), false),
     ("jumpoptions", Some("jop"), false),
     ("viewdir", Some("vdir"), false),
+    ("undodir", Some("udir"), false),
+    ("directory", Some("dir"), false),
+    ("shada", Some("sd"), false),
     ("viewoptions", Some("vop"), false),
     ("wildignore", Some("wig"), false),
     ("wildignorecase", Some("wic"), true),
@@ -589,6 +601,10 @@ const SHM_ALL: &str = "rmlwaWtToOsAIcCqFSnfxi";
 
 /// Long name of an option given by its long or vim short name.
 pub(super) fn long(name: &str) -> Option<&'static str> {
+    // The `alias` of `options.lua`.
+    if matches!(name, "vi" | "viminfo") {
+        return Some("shada");
+    }
     NAMES.iter().find(|&&(l, s, _)| l == name || s == Some(name)).map(|n| n.0)
 }
 
@@ -642,6 +658,8 @@ impl Options {
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
+        to.undodir = self.undodir.clone();
+        (to.directory, to.shada) = (self.directory.clone(), self.shada.clone());
         (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
         to.eventignore = self.eventignore.clone();
         (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
@@ -1059,6 +1077,9 @@ impl Options {
             "wildoptions" => format!("wildoptions={}", self.wildoptions),
             "jumpoptions" => format!("jumpoptions={}", self.jumpoptions),
             "viewdir" => format!("viewdir={}", self.viewdir),
+            "undodir" => format!("undodir={}", self.undodir),
+            "directory" => format!("directory={}", self.directory),
+            "shada" => format!("shada={}", self.shada),
             "viewoptions" => format!("viewoptions={}", self.viewoptions),
             "shell" => format!("shell={}", self.shell),
             "runtimepath" => format!("runtimepath={}", self.runtimepath),
@@ -1282,6 +1303,12 @@ impl Options {
             "path" => self.path = value.to_string(),
             "suffixesadd" => self.suffixesadd = value.to_string(),
             "viewdir" => self.viewdir = value.to_string(),
+            "undodir" => self.undodir = value.to_string(),
+            "directory" => self.directory = value.to_string(),
+            "shada" => {
+                check_shada(value)?;
+                self.shada = value.to_string();
+            }
             // `did_set_str_generic` with the values of 'sessionoptions'.
             "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
@@ -1869,8 +1896,77 @@ const SESSION_VALUES: &[&str] = &[
 
 /// The default of 'viewdir': `stdpath('state')/view//`, with the state directory of rim (Neovim's is `nvim`).
 fn default_viewdir() -> String {
+    default_state_dir("view")
+}
+
+/// `did_set_shada`: each part is a known char with its number, or a name (`r`, `n`); a `'` part is required.
+fn check_shada(v: &str) -> Result<(), Cow<'static, str>> {
+    let b = v.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        let c = b[i];
+        if !b"!\"%'/:<@cfhnrs".contains(&c) {
+            return Err(format!("E539: Illegal character <{}>", c as char).into());
+        }
+        if c == b'n' {
+            break;
+        } else if c == b'r' {
+            i += 1;
+            while i < b.len() && b[i] != b',' {
+                i += 1;
+            }
+        } else if c == b'!' || c == b'h' || c == b'c' {
+            i += 1;
+        } else {
+            i += 1;
+            let start = i;
+            while i < b.len() && b[i].is_ascii_digit() {
+                i += 1;
+            }
+            if c != b'%' && i == start {
+                return Err(format!("E526: Missing number after <{}>", c as char).into());
+            }
+        }
+        if i < b.len() && b[i] == b',' {
+            i += 1;
+        } else if i < b.len() {
+            return Err("E527: Missing comma".into());
+        }
+    }
+    if !v.is_empty() && shada_parameter(v, b'\'').is_none_or(|n| n < 0) {
+        return Err("E528: Must specify a ' value".into());
+    }
+    Ok(())
+}
+
+/// `find_shada_parameter`: the text after the part `ty` of 'shada', none when it has no such part (`n` is always the last one).
+pub(super) fn find_shada_parameter(shada: &str, ty: u8) -> Option<&str> {
+    let mut i = 0;
+    let b = shada.as_bytes();
+    while i < b.len() {
+        if b[i] == ty {
+            return Some(&shada[i + 1..]);
+        }
+        if b[i] == b'n' {
+            break;
+        }
+        i = i + shada[i..].find(',')?;
+        i += 1;
+    }
+    None
+}
+
+/// `get_shada_parameter`: the number after the part `ty`, -1 when it has none (none when there is no such part).
+pub(super) fn shada_parameter(shada: &str, ty: u8) -> Option<i64> {
+    let p = find_shada_parameter(shada, ty)?;
+    let digits = p.bytes().take_while(u8::is_ascii_digit).count();
+    Some(if digits == 0 { -1 } else { p[..digits].parse().unwrap_or(i64::MAX) })
+}
+
+/// `stdpath('state')/<name>//`, the default of 'viewdir' and 'undodir'.
+fn default_state_dir(name: &str) -> String {
     let state = std::env::var("XDG_STATE_HOME").ok().filter(|d| !d.is_empty()).or_else(|| std::env::var("HOME").ok().map(|h| format!("{h}/.local/state"))).unwrap_or_default();
-    format!("{state}/rim/view//")
+    format!("{state}/rim/{name}//")
 }
 
 /// `check_signcolumn` without a window: the value is one of `opt_scl_values`, or `auto:<min>-<max>`.
@@ -1954,6 +2050,8 @@ fn meta(name: &str) -> Meta {
         "verbosefile" => Meta { expand: true, ..m },
         "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "viewdir" => Meta { expand: true, ..m },
+        "undodir" | "directory" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
+        "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" => Meta { comma: true, nodup: true, expand: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
@@ -2471,7 +2569,7 @@ fn encoded_char(s: &str) -> Option<(char, &str)> {
 }
 
 /// `set_chars_option` for 'fillchars' (the check round): every item is `name:char` with a char one cell wide.
-fn check_fillchars(value: &str) -> Result<(), Cow<'static, str>> {
+pub(in crate::editor) fn check_fillchars(value: &str) -> Result<(), Cow<'static, str>> {
     let mut p = value;
     while !p.is_empty() {
         let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else {

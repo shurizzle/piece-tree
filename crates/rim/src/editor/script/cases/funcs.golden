@@ -1890,3 +1890,12 @@ E484: Can't open file /nope [] 0 ''
 "---
 
 0 1 1 1resize 9|vert 1resize 45|2resize 12|vert 2resize 45|3resize 22|vert 3resize 34|1resize 9|vert 1resize 45|2resize 12|vert 2resize 45|3resize 22|vert 3resize 34| ['row', [['col', [['leaf', 1000], ['leaf', 1002]]], ['leaf', 1001]]]
+"---
+
+1 1  1 [-1, -1] -1 -1 0  x 0 0  {'error': 'Cannot open file'} [] 0 
+"---
+
+0 0
+"---
+
+0 0 1 4 0 0 0 3

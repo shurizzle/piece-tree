@@ -6887,6 +6887,20 @@ fn silent_write_says_nothing_when_it_ends() {
     assert_eq!(e.msg(), "");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn setcellwidths_changes_the_rows_of_a_line() {
+    let mut e = ed(&format!("{}\nend", "\u{2600}".repeat(15)));
+    script(&mut e, &["set nonu nornu wrap"]);
+    let end_row = |e: &mut Editor| (0..5).find(|&i| sign_row(&e.frame(10, 6), i).starts_with("end"));
+    // One cell each: 15 cells are two rows of 10; two cells each, three rows. The rows kept from the last frame are laid out again.
+    assert_eq!(end_row(&mut e), Some(2));
+    script(&mut e, &["call setcellwidths([[0x2600, 0x2600, 2]])"]);
+    assert_eq!(end_row(&mut e), Some(3));
+    script(&mut e, &["call setcellwidths([])"]);
+    assert_eq!(end_row(&mut e), Some(2));
+}
+
 fn sign_row(f: &super::render::Frame, i: usize) -> String {
     f.rows[i].iter().map(|s| s.text.as_str()).collect::<String>()
 }

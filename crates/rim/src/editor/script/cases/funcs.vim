@@ -1421,3 +1421,9 @@ echo screenrow() sort(items(screenpos(0, 1, 1))) getmousepos().winid
 split
 vsplit
 echo win_splitmove(3, 1) win_move_statusline(1, -2) win_move_separator(2, 5) winrestcmd() winlayout()
+"---
+echo last_buffer_nr() buffer_exists(1) buffer_name(1) buffer_number() getwinpos() getwinposx() getwinposy() foreground() windowsversion() gettext('x') did_filetype() diff_filler(1) swapname(1) swapinfo('nosuch') getcellwidths() setcellwidths([]) undofile('')
+"---
+echo filecopy('Xnosuch', 'Xfc2') filereadable('Xfc2')
+"---
+echo ctxsize() ctxpush(['regs']) ctxsize() type(ctxget()) ctxset({}) ctxpop() ctxsize() type(swapfilelist())

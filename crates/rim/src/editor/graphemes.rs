@@ -296,6 +296,37 @@ impl DoubleEndedIterator for Clusters<'_> {
     }
 }
 
+thread_local! {
+    /// The table of `setcellwidths()` (`cw_table`): ranges of chars, sorted, with the cells they take. Per thread: the editor is on
+    /// one, and the tests that run side by side each have their own.
+    static CELL_WIDTHS: std::cell::RefCell<Vec<(u32, u32, u8)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static CELL_WIDTHS_ON: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Replaces the table of `setcellwidths()`; the old one.
+pub(super) fn set_cell_widths(t: Vec<(u32, u32, u8)>) -> Vec<(u32, u32, u8)> {
+    CELL_WIDTHS_ON.set(!t.is_empty());
+    CELL_WIDTHS.replace(t)
+}
+
+/// The table of `setcellwidths()`.
+pub(super) fn cell_widths() -> Vec<(u32, u32, u8)> {
+    CELL_WIDTHS.with_borrow(Clone::clone)
+}
+
+/// `cw_value` of `utf_char2cells`: the cells the table of `setcellwidths()` gives a printable char; none when it has nothing for it.
+#[inline]
+pub(super) fn cell_override(c: char) -> Option<usize> {
+    if !CELL_WIDTHS_ON.get() || (c as u32) < 0x80 || c.is_control() || transchar(c).is_some() {
+        return None;
+    }
+    let n = c as u32;
+    CELL_WIDTHS.with_borrow(|t| {
+        let i = t.partition_point(|r| r.1 < n);
+        t.get(i).filter(|r| r.0 <= n).map(|r| r.2 as usize)
+    })
+}
+
 /// Screen cells of a cluster that is not a Tab: a single char by `cell_width`, a longer cluster by its
 /// width; at least 1 (a lone combining mark is drawn on a space) and at most 2. A Tab is `size`'s.
 pub(super) fn width(g: &str, ts: usize) -> usize {
@@ -305,7 +336,8 @@ pub(super) fn width(g: &str, ts: usize) -> usize {
         (None, _) => 0,
         // A char that is shown as `^A` or `<200b>` takes that many cells; what follows it adds none.
         (Some(c), Some(_)) if transchar(c).is_some() => cell_width(c, ts),
-        _ => g.width().clamp(1, 2),
+        // `utf_ptr2cells`: a cluster has the cells of its first char when the table of `setcellwidths()` names it.
+        (Some(c), Some(_)) => cell_override(c).unwrap_or_else(|| g.width().clamp(1, 2)),
     }
 }
 

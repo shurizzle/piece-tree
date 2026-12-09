@@ -360,6 +360,30 @@ const FUNCS: &[Func] = &[
     func("win_move_separator", 2, 2, super::winfuncs::f_win_move_separator),
     func("win_move_statusline", 2, 2, super::winfuncs::f_win_move_statusline),
     func("win_splitmove", 2, 3, super::winfuncs::f_win_splitmove),
+    func("buffer_exists", 1, 1, f_bufexists),
+    func("buffer_name", 0, 1, f_bufname),
+    func("buffer_number", 0, 1, f_bufnr),
+    func("last_buffer_nr", 0, 0, super::miscfuncs::f_last_buffer_nr),
+    func("getwinpos", 0, 1, super::miscfuncs::f_getwinpos),
+    func("getwinposx", 0, 0, super::miscfuncs::f_getwinposxy),
+    func("getwinposy", 0, 0, super::miscfuncs::f_getwinposxy),
+    func("foreground", 0, 0, super::miscfuncs::f_foreground),
+    func("windowsversion", 0, 0, super::miscfuncs::f_windowsversion),
+    func("gettext", 1, 1, super::miscfuncs::f_gettext),
+    func("did_filetype", 0, 0, super::miscfuncs::f_did_filetype),
+    func("diff_filler", 1, 1, super::miscfuncs::f_diff_filler),
+    func("swapname", 1, 1, super::miscfuncs::f_swapname),
+    func("swapinfo", 1, 1, super::miscfuncs::f_swapinfo),
+    func("filecopy", 2, 2, super::miscfuncs::f_filecopy),
+    func("undofile", 1, 1, super::miscfuncs::f_undofile),
+    func("getcellwidths", 0, 0, super::miscfuncs::f_getcellwidths),
+    func("setcellwidths", 1, 1, super::miscfuncs::f_setcellwidths),
+    func("swapfilelist", 0, 0, super::miscfuncs::f_swapfilelist),
+    func("ctxget", 0, 1, super::context::f_ctxget),
+    func("ctxpop", 0, 0, super::context::f_ctxpop),
+    func("ctxpush", 0, 1, super::context::f_ctxpush),
+    func("ctxset", 1, 2, super::context::f_ctxset),
+    func("ctxsize", 0, 0, super::context::f_ctxsize),
     func("winrestcmd", 0, 0, super::winfuncs::f_winrestcmd),
     func("win_getid", 0, 2, f_win_getid),
     func("win_gettype", 0, 1, f_win_gettype),
@@ -4287,11 +4311,11 @@ fn f_getjumplist(e: &mut Editor, a: &[Value]) -> Value {
         }
     };
     let (jumps, idx) = e.with_window(id, |e| {
-        e.cleanup_jumplist();
+        e.cleanup_jumplist(true);
         (e.win.jumps.clone(), e.win.jump_idx)
     });
     let mut items = Vec::with_capacity(jumps.len());
-    for (buf, mk) in jumps {
+    for (buf, mk, _) in jumps {
         let mut d = DictMap::new();
         for (k, v) in [("lnum", mk.line as i64 + 1), ("col", mk.col as i64), ("coladd", 0), ("bufnr", buf as i64)] {
             d.insert(k.into(), int(v));

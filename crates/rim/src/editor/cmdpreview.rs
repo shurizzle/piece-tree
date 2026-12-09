@@ -43,7 +43,7 @@ struct WinSave {
     top: (usize, isize, usize, i64),
     view: super::topline::View,
     off: Mark,
-    jumps: (Vec<(usize, Mark)>, usize),
+    jumps: (Vec<(usize, Mark, i64)>, usize),
     cursorline: (bool, bool),
     fold: super::fold::FoldState,
     rows: (usize, isize, usize, Option<isize>, usize),

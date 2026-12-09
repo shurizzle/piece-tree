@@ -354,6 +354,12 @@ impl Editor {
         for w in self.windows.iter_mut().filter(|w| w.buf == id) {
             adjust_pos(&mut w.off, first, end, amount, after, Adj::Cursor);
         }
+        // The line each window last had in the buffer (`wi_mark`, 1-based).
+        for wi in self.buf.wininfo.iter_mut().filter(|wi| wi.lnum > 0) {
+            let mut mk = Mark { line: wi.lnum - 1, col: wi.col };
+            adjust_pos(&mut mk, first, end, amount, after, Adj::Cursor);
+            (wi.lnum, wi.col) = (mk.line + 1, mk.col);
+        }
         if tops {
             self.adjust_other_tops(first, count, amount, after);
         }
