@@ -61,6 +61,7 @@ mod sentence;
 mod substitute;
 mod syntax;
 mod undo;
+mod setvalues;
 mod wild;
 mod frames;
 mod topline;

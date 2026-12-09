@@ -49,3 +49,17 @@ endfor
 for r in g:r
   echo string(r)
 endfor
+"---
+let g:r = []
+function! Cap()
+  call add(g:r, getcmdline())
+  return ''
+endfunction
+cnoremap <expr> <F2> Cap()
+for l in [':set fo=tq', ':set ww=b,', ':set wim=lo', ':set mouse=an', ':set bs=in', ':set wim=full,l', ':set shm=tT', ':set scl=y', ':set bg=l', ':set ff=d', ':set cpo=aB', ':set wop=pu', ':set ts=4']
+  silent call feedkeys(l . "\<Tab>\<F2>\<Esc>", 'tx')
+endfor
+for r in g:r
+  echo string(r)
+endfor
+

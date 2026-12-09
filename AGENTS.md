@@ -26,6 +26,7 @@ python3 -I tools/feel_check.py target/release/rim [other/rim | nvim="nvim --clea
 python3 -I tools/input_check.py target/debug/rim    # input in a real pty: lone ESC, Alt, paste, resize, `rim -`, mapping timeout; also with RIM_INPUT_THREAD=1
 python3 -I tools/digraphs.py <neovim>/src/nvim/digraph.c > crates/rim/src/editor/digraphs/table.rs   # regenerate the digraph table
 python3 -I tools/cmdctx.py > crates/rim/src/editor/script/cmdctx_table.rs   # regenerate the completion context of the Ex commands (needs nvim); `tools/cmdctx_cases.py` writes the corpora `cmdctx` and `cmdcmp`
+python3 -I tools/setvalues.py > crates/rim/src/editor/setvalues.rs   # regenerate the value lists of `:set opt=<Tab>` (needs nvim)
 python3 -I tools/auevents.py <neovim>/src/nvim/auevents.lua > crates/rim/src/editor/script/auevents.rs   # regenerate the autocommand events
 python3 -I tools/keycodes.py <neovim>/src/nvim > crates/rim/src/editor/script/keytable.rs   # regenerate the key names and modifier table
 python3 -I tools/highlight.py <neovim> [nvim] > crates/rim/src/editor/hltable.rs   # regenerate the highlight groups, their init commands and the color names

@@ -54,3 +54,18 @@ NVIM v0.12.7
 'set wildignore+=a\ b,c,d'
 'setl wildignore=a\ b,c,d'
 'set wildignore=a	'
+"---
+
+'set fo=tqc'
+'set ww=b,s'
+'set wim=longest'
+'set mouse=anv'
+'set bs=indent'
+'set wim=full,longest'
+'set shm=tTr'
+'set scl=yes'
+'set bg=light'
+'set ff=dos'
+'set cpo=aBA'
+'set wop=pum'
+'set ts=4	'

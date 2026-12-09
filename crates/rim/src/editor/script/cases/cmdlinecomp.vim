@@ -61,4 +61,8 @@ set wildignore=a\ b,c,d
 for l in ['set shell=', 'set wildignore=', 'set wildignore+=', 'setl wildignore=', 'set wildignore=a']
   echo string(l) getcompletion(l, 'cmdline')
 endfor
+"---
+for l in ['set wim=full,l', 'set wim=lo', 'set wop=pu', 'set wop=pum,', 'set cpo=aB', 'set cpo=a,', 'set shm=tT', 'set shm=t', 'set ww=b,s,', 'set ww=b,', 'set ww=x', 'set bs=in', 'set bs=indent,', 'set fdo=all,', 'set mouse=an', 'set mouse=n', 'set mouse=a,', 'set fo=tq', 'set fo=x', 'set fo=tcqj,', 'set bg=l', 'set bg=x', 'set ff=d', 'set sel=in', 'set scl=y', 'set fdc=a', 'set mousem=p', 'set jop=s', 'set vop=cu', 'setg ww=b,', '1,3 set bs=in', 'set ts=4 bs=in', 'set icm=s', 'set ead=h', 'set bh=h', 'set fdm=m', 'set mousescroll=v', 'set sloc=l']
+  echo string(l) getcompletion(l, 'cmdline')
+endfor
 

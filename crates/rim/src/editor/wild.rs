@@ -27,7 +27,6 @@ pub(super) struct Step {
     pub lastused: bool,
 }
 
-const MODE_WORDS: &[&str] = &["full", "longest", "list", "lastused"];
 
 /// `wildmode`: up to four entries of `:`-joined `full`, `longest`, `list`, `lastused` (an empty
 /// entry completes the first match).
@@ -308,24 +307,40 @@ impl Editor {
         Cand { start: word, items }
     }
 
+    /// Whether `:set {option}={value}` is taken by rim (tried on a copy of the options); a value that ends in `:` or `=` is the start of one (`wait:`).
+    fn set_takes(&self, option: &str, value: &str) -> bool {
+        let mut opts = self.buf.opts.clone();
+        let try_set = |opts: &mut options::Options, v: &str| opts.set_all_from(&format!("{option}={v}"), Some(&self.global_opts), options::SetCtx::default()).1.is_none();
+        try_set(&mut opts, value) || (value.ends_with([':', '=']) && try_set(&mut opts, &format!("{value}1")))
+    }
+
     fn set_candidates(&self, token: &str, word: usize) -> Cand {
         let fuzzy = self.fuzzy();
         if let Some(at) = token.find(['=', ':']) {
             let (name, value) = (token[..at].trim_end_matches(['+', '-', '^']), &token[at + 1..]);
-            let all: Vec<&str> = match name {
-                "background" | "bg" => vec!["dark", "light"],
-                "buftype" | "bt" => vec!["acwrite", "help", "nofile", "nowrite", "prompt", "quickfix"],
-                "filetype" | "ft" => filetype::ALL.to_vec(),
-                "wildmode" | "wim" => MODE_WORDS.iter().copied().chain(["list:full", "list:longest", "longest:full"]).collect(),
-                "wildoptions" | "wop" => vec!["pum", "tagfile", "fuzzy"],
-                "messagesopt" | "mopt" => vec!["hit-enter", "wait:", "history:"],
-                "fileformat" | "ff" => vec!["unix", "dos", "mac"],
-                _ => Vec::new(),
+            let after = word + at + 1;
+            let lists = super::setvalues::SET_LISTS.iter().find(|(n, sh, ..)| *n == name || (!sh.is_empty() && *sh == name));
+            let (mut items, start) = match (name, lists) {
+                ("filetype" | "ft", _) => {
+                    let part_at = value.rfind([',', '.']).map_or(0, |i| i + 1);
+                    (filter(filetype::ALL.iter().map(|s| s.to_string()), &value[part_at..], fuzzy, false, false), after + part_at)
+                }
+                // A list of flags: what is typed is not offered again, and the flag goes at the end.
+                (_, Some((_, _, true, all))) => (all.iter().filter(|f| !value.contains(**f)).map(|f| f.to_string()).collect(), after + value.len()),
+                // Words: the one at the end is a prefix (after a `,` or a `:`).
+                (_, Some((_, _, false, all))) => {
+                    let part_at = value.rfind([',', ':']).map_or(0, |i| i + 1);
+                    (filter(all.iter().map(|s| s.to_string()), &value[part_at..], fuzzy, false, false), after + part_at)
+                }
+                _ => (Vec::new(), after),
             };
-            // The lists take the part after the last comma.
-            let part_at = value.rfind(',').map_or(0, |i| i + 1);
-            let start = word + at + 1 + part_at;
-            let mut items = filter(all.into_iter().map(String::from), &value[part_at..], fuzzy, false, false);
+            // Neovim's lists, cut to what rim has: the option, and the values `:set` takes.
+            if lists.is_some() && name != "filetype" && name != "ft" {
+                match options::long(name) {
+                    Some(long) => items.retain(|i| self.set_takes(long, i)),
+                    None => items.clear(),
+                }
+            }
             // With nothing typed the first match is the value the option has now (`ExpandOldSetting`), a blank and a backslash escaped.
             if value.is_empty()
                 && let Some(old) = options::long(name).and_then(|n| self.buf.opts.show(n).split_once('=').map(|(_, v)| v.to_string()))

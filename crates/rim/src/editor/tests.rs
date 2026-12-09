@@ -4431,8 +4431,9 @@ fn completion_sources() {
     assert_eq!(cand(&e, "set nu").map(|c| c.1), Some(v(&["number", "numberwidth"])));
     assert!(cand(&e, "set nonu").unwrap().1 == v(&["nonumber"]) && cand(&e, "set invw").unwrap().1.contains(&"invwrap".to_string()));
     assert_eq!(cand(&e, "set bg="), Some((7, v(&["dark", "light"]))));
-    assert_eq!(cand(&e, "set wim=lo").map(|c| c.1), Some(v(&["longest", "longest:full"])));
-    assert_eq!(cand(&e, "set wim=full,l"), Some((13, v(&["longest", "list", "lastused", "list:full", "list:longest", "longest:full"]))));
+    // The lists are Neovim's (recorded, `cmdlinecomp`).
+    assert_eq!(cand(&e, "set wim=lo").map(|c| c.1), Some(v(&["longest"])));
+    assert_eq!(cand(&e, "set wim=full,l"), Some((13, v(&["longest", "list", "lastused"]))));
     assert_eq!(cand(&e, "set ft=rus").map(|c| c.1), Some(v(&["rust"])));
     assert_eq!(cand(&e, "set winfixh").map(|c| c.1), Some(v(&["winfixheight"])));
     assert!(cand(&e, "set zzz=").unwrap().1.is_empty());
@@ -9592,4 +9593,8 @@ fn set_value_completes_to_the_value_it_has() {
     assert_eq!(items(&e, "setl sw="), ["2"]);
     assert!(items(&e, "set ts=4").is_empty() && items(&e, "set nu=").is_empty());
     assert_eq!(items(&e, "set bg="), ["light", "dark"]);
+    // Neovim's lists, cut to what rim has: no option it lacks (`virtualedit`), no value its `:set` refuses (`wildmode=noselect`).
+    assert!(items(&e, "set ve=b").is_empty() && items(&e, "set ve=").is_empty());
+    let wim = items(&e, "set wim=");
+    assert!(wim.contains(&"longest".to_string()) && !wim.contains(&"noselect".to_string()), "{wim:?}");
 }
