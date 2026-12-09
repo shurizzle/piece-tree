@@ -579,6 +579,9 @@ impl Editor {
                 if super::options::long(name) == Some("path") && r.is_none() {
                     self.buf.opts.local_path = if self.opt_local { self.buf.opts.path.clone() } else { String::new() };
                 }
+                if super::options::long(name) == Some("completeopt") && r.is_none() {
+                    self.buf.opts.local_completeopt = if self.opt_local { self.buf.opts.completeopt.clone() } else { String::new() };
+                }
                 self.win_out(self.opt_local, false, false);
                 // `tabstop_set` gives its message before the one of the option.
                 if let Some(m) = self.buf.opts.first_error.take() {

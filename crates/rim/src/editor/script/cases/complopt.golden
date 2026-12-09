@@ -1,0 +1,1024 @@
+NVIM v0.12.7
+
+. . . []
+"---
+
+. . .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t . []
+"---
+
+.,w .,w .,w []
+"---
+
+.,w .,w .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w []
+"---
+
+w,b,u w,b,u w,b,u []
+"---
+
+w,b,u w,b,u .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t w,b,u []
+"---
+
+k k k []
+"---
+
+k k .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t k []
+"---
+
+kspell kspell kspell []
+"---
+
+kspell kspell .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t kspell []
+"---
+
+k/tmp/x k/tmp/x k/tmp/x []
+"---
+
+k/tmp/x k/tmp/x .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t k/tmp/x []
+"---
+
+s s s []
+"---
+
+s s .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t s []
+"---
+
+s/tmp/y s/tmp/y s/tmp/y []
+"---
+
+s/tmp/y s/tmp/y .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t s/tmp/y []
+"---
+
+i i i []
+"---
+
+i i .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t i []
+"---
+
+d d d []
+"---
+
+d d .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t d []
+"---
+
+] ] ] []
+"---
+
+] ] .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t ] []
+"---
+
+t t t []
+"---
+
+t t .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t t []
+"---
+
+U U U []
+"---
+
+U U .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t U []
+"---
+
+f f f []
+"---
+
+f f .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t f []
+"---
+
+F F F []
+"---
+
+F F .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t F []
+"---
+
+Ffoo Ffoo Ffoo []
+"---
+
+Ffoo Ffoo .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t Ffoo []
+"---
+
+Fa\\,b Fa\\,b Fa\\,b []
+"---
+
+Fa\\,b Fa\\,b .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t Fa\\,b []
+"---
+
+o o o []
+"---
+
+o o .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t o []
+"---
+
+.^5 .^5 .^5 []
+"---
+
+.^5 .^5 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .^5 []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+w^3,b w^3,b w^3,b []
+"---
+
+w^3,b w^3,b .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t w^3,b []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <a>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <a>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <a>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,,w .,,w .,,w []
+"---
+
+.,,w .,,w .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .,,w []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+., ., ., []
+"---
+
+., ., .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t ., []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <^@>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <^@>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <^@>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character < >']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character < >']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character < >']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <.>']
+"---
+
+k^3 k^3 k^3 []
+"---
+
+k^3 k^3 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t k^3 []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <x>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <x>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E539: Illegal character <x>']
+"---
+
+   []
+"---
+
+  .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t  []
+"---
+
+kspell,. kspell,. kspell,. []
+"---
+
+kspell,. kspell,. .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t kspell,. []
+"---
+
+.,. .,. .,. []
+"---
+
+.,. .,. .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .,. []
+"---
+
+.^5,w^7,b^1 .^5,w^7,b^1 .^5,w^7,b^1 []
+"---
+
+.^5,w^7,b^1 .^5,w^7,b^1 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .^5,w^7,b^1 []
+"---
+
+u^12 u^12 u^12 []
+"---
+
+u^12 u^12 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t u^12 []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <^>']
+"---
+
+]^2 ]^2 ]^2 []
+"---
+
+]^2 ]^2 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t ]^2 []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <f>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <f>']
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t ['Vim(let):E535: Illegal character after <f>']
+"---
+
+F^1 F^1 F^1 []
+"---
+
+F^1 F^1 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t F^1 []
+"---
+
+Ffoo^3 Ffoo^3 Ffoo^3 []
+"---
+
+Ffoo^3 Ffoo^3 .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t Ffoo^3 []
+"---
+
+.,w,b,u,t,k,s,i,d,],U,f,F,o .,w,b,u,t,k,s,i,d,],U,f,F,o .,w,b,u,t,k,s,i,d,],U,f,F,o []
+"---
+
+.,w,b,u,t,k,s,i,d,],U,f,F,o .,w,b,u,t,k,s,i,d,],U,f,F,o .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t,k,s,i,d,],U,f,F,o []
+"---
+
+.,w,b,u,t,k .,w,b,u,t,k .,w,b,u,t,k []
+"---
+
+.,k .,k .,k []
+"---
+
+.,k .,k .,k []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t []
+"---
+
+.,k .,k .,k []
+"---
+
+.,k .,k .,k []
+"---
+
+.,b,u,t .,b,u,t .,b,u,t []
+"---
+
+.,k .,k .,k []
+"---
+
+.,k .,k .,k []
+"---
+
+k,.,w,b,u,t k,.,w,b,u,t k,.,w,b,u,t []
+"---
+
+.,k .,k .,k []
+"---
+
+.,k .,k .,k []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .,k []
+"---
+
+.,k .,k .,w,b,u,t []
+"---
+
+.,w,b,u,t .,w,b,u,t .,w,b,u,t []
+"---
+
+.,k .,k .,k []
+"---
+
+.,k .,k .,k []
+"---
+
+Error in {file}:
+line    2:
+E539: Illegal character <x>: cpt+=x
+.,w,b,u,t .,w,b,u,t .,w,b,u,t []
+"---
+
+Error in {file}:
+line    3:
+E539: Illegal character <x>: cpt+=x
+.,k .,k .,k []
+"---
+
+Error in {file}:
+line    3:
+E539: Illegal character <x>: cpt+=x
+.,k .,k .,k []
+"---
+
+b,u,t b,u,t b,u,t []
+"---
+
+.,k .,k .,k []
+"---
+
+.,k .,k .,k []
+"---
+
+.,w,b,u,t,, .,w,b,u,t,, .,w,b,u,t,, []
+"---
+
+.,k,, .,k,, .,k []
+"---
+
+.,k .,k .,k,, []
+"---
+
+.,w,b,u,t,w,k .,w,b,u,t,w,k .,w,b,u,t,w,k []
+"---
+
+.,k,w,k .,k,w,k .,k []
+"---
+
+.,k .,k .,k,w,k []
+"---
+
+.,w .,w .,w []
+"---
+
+.,w .,w .,k []
+"---
+
+.,k .,k .,w []
+"---
+
+.,k .,k .,k
+w
+w .,k
+"---
+
+.,w,b,u,t .,w,b,u,t
+.,w,b,u,t
+"---
+
+  complete=.,w,b,u,t
+  complete=.,w,b,u,t
+  complete=.,w,b,u,t
+  complete=.,w,b,u,t
+.,w,b,u,t .,w,b,u,t
+"---
+
+menu  menu []
+"---
+
+menu menu menu,popup []
+"---
+
+menu  menu []
+"---
+
+menuone  menuone []
+"---
+
+menuone menuone menu,popup []
+"---
+
+menuone  menuone []
+"---
+
+menu,menuone  menu,menuone []
+"---
+
+menu,menuone menu,menuone menu,popup []
+"---
+
+menu,menuone  menu,menuone []
+"---
+
+longest  longest []
+"---
+
+longest longest menu,popup []
+"---
+
+longest  longest []
+"---
+
+preview  preview []
+"---
+
+preview preview menu,popup []
+"---
+
+preview  preview []
+"---
+
+popup  popup []
+"---
+
+popup popup menu,popup []
+"---
+
+popup  popup []
+"---
+
+noinsert  noinsert []
+"---
+
+noinsert noinsert menu,popup []
+"---
+
+noinsert  noinsert []
+"---
+
+noselect  noselect []
+"---
+
+noselect noselect menu,popup []
+"---
+
+noselect  noselect []
+"---
+
+fuzzy  fuzzy []
+"---
+
+fuzzy fuzzy menu,popup []
+"---
+
+fuzzy  fuzzy []
+"---
+
+nosort  nosort []
+"---
+
+nosort nosort menu,popup []
+"---
+
+nosort  nosort []
+"---
+
+preinsert  preinsert []
+"---
+
+preinsert preinsert menu,popup []
+"---
+
+preinsert  preinsert []
+"---
+
+nearest  nearest []
+"---
+
+nearest nearest menu,popup []
+"---
+
+nearest  nearest []
+"---
+
+menu,menu  menu,menu []
+"---
+
+menu,menu menu,menu menu,popup []
+"---
+
+menu,menu  menu,menu []
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+   []
+"---
+
+menu,popup  menu,popup []
+"---
+
+   []
+"---
+
+menu,  menu, []
+"---
+
+menu, menu, menu,popup []
+"---
+
+menu,  menu, []
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menuone,noselect  menuone,noselect []
+"---
+
+menuone,noselect menuone,noselect menu,popup []
+"---
+
+menuone,noselect  menuone,noselect []
+"---
+
+menu,menuone,noinsert,noselect,longest  menu,menuone,noinsert,noselect,longest []
+"---
+
+menu,menuone,noinsert,noselect,longest menu,menuone,noinsert,noselect,longest menu,popup []
+"---
+
+menu,menuone,noinsert,noselect,longest  menu,menuone,noinsert,noselect,longest []
+"---
+
+popup,preview  popup,preview []
+"---
+
+popup,preview popup,preview menu,popup []
+"---
+
+popup,preview  popup,preview []
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menuone,  menuone, []
+"---
+
+menuone, menuone, menu,popup []
+"---
+
+menuone,  menuone, []
+"---
+
+noselect,noinsert,fuzzy,nosort,preinsert,nearest  noselect,noinsert,fuzzy,nosort,preinsert,nearest []
+"---
+
+noselect,noinsert,fuzzy,nosort,preinsert,nearest noselect,noinsert,fuzzy,nosort,preinsert,nearest menu,popup []
+"---
+
+noselect,noinsert,fuzzy,nosort,preinsert,nearest  noselect,noinsert,fuzzy,nosort,preinsert,nearest []
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+"---
+
+longest,menu  longest,menu []
+"---
+
+longest,menu longest,menu menu,popup []
+"---
+
+longest,menu  longest,menu []
+"---
+
+menu,popup,longest  menu,popup,longest []
+"---
+
+menu,longest menu,longest menu,longest []
+"---
+
+menu,longest  menu,longest []
+"---
+
+noinsert,longest  noinsert,longest []
+"---
+
+noinsert noinsert menu,popup,longest []
+"---
+
+menu,popup  menu,popup []
+"---
+
+menu,longest menu,longest menu,longest []
+"---
+
+menu,longest  menu,longest []
+"---
+
+noinsert,menu  noinsert,menu []
+"---
+
+noinsert noinsert menu,popup []
+"---
+
+popup  popup []
+"---
+
+longest longest menu,longest []
+"---
+
+longest  longest []
+"---
+
+noinsert  noinsert []
+"---
+
+noinsert noinsert popup []
+"---
+
+longest,menu,popup  longest,menu,popup []
+"---
+
+menu,longest menu,longest menu,longest []
+"---
+
+menu,longest  menu,longest []
+"---
+
+longest,noinsert  longest,noinsert []
+"---
+
+noinsert noinsert longest,menu,popup []
+"---
+
+menu,popup  menu,popup []
+"---
+
+menu,popup menu,popup menu,longest []
+"---
+
+menu,popup  menu,popup []
+"---
+
+menu,popup  menu,popup []
+"---
+
+noinsert noinsert menu,popup []
+"---
+
+menu,popup  menu,popup []
+"---
+
+menu,longest menu,longest menu,longest []
+"---
+
+menu,longest  menu,longest []
+"---
+
+menu,popup  menu,popup []
+"---
+
+menu,popup  menu,popup []
+"---
+
+Error in {file}:
+line    2:
+E474: Invalid argument: cot+=foo
+menu,popup  menu,popup []
+"---
+
+Error in {file}:
+line    3:
+E474: Invalid argument: cot+=foo
+menu,longest  menu,longest []
+"---
+
+Error in {file}:
+line    3:
+E474: Invalid argument: cot+=foo
+menu,longest  menu,longest []
+"---
+
+Error in {file}:
+line    3:
+E474: Invalid argument: cot+=foo
+noinsert noinsert menu,popup []
+"---
+
+Error in {file}:
+line    3:
+E474: Invalid argument: cot+=foo
+noinsert noinsert menu,popup []
+"---
+
+   []
+"---
+
+menu,longest menu,longest menu,longest []
+"---
+
+menu,longest  menu,longest []
+"---
+
+noinsert  noinsert []
+"---
+
+noinsert noinsert  []
+"---
+
+menu,popup,menuone,noselect  menu,popup,menuone,noselect []
+"---
+
+menu,longest,menuone,noselect menu,longest,menuone,noselect menu,longest []
+"---
+
+menu,longest,menuone,noselect  menu,longest,menuone,noselect []
+"---
+
+noinsert,menuone,noselect  noinsert,menuone,noselect []
+"---
+
+noinsert noinsert menu,popup,menuone,noselect []
+"---
+
+menu  menu []
+"---
+
+menu menu menu,longest []
+"---
+
+menu  menu []
+"---
+
+menu  menu []
+"---
+
+noinsert noinsert menu []
+"---
+
+menu,longest  menu,longest
+noselect noselect
+noselect noselect menu,longest
+popup  popup
+popup  popup
+"---
+
+noselect noselect menu,popup
+menu,popup menu,popup menu,popup
+"---
+
+  completeopt=menu,popup
+  completeopt=
+  completeopt=menu,popup
+  completeopt=noinsert
+  completeopt=noinsert
+  completeopt=menu,popup
+noinsert noinsert
+"---
+
+0 0 0
+0 0 0
+0
+"---
+
+1 1 1
+1 1 1
+1
+"---
+
+1 1 0
+0 0 0
+0
+"---
+
+0 0 1
+1 1 1
+1
+"---
+
+0 0 0
+0 0 0
+0
+"---
+
+1 1 1
+1 1 1
+1
+"---
+
+1 1 1
+1 1 1
+1
+"---
+
+0 0 0
+0 0 0
+0
+"---
+
+0 0 0
+0 0 0
+0
+"---
+
+noinfercase
+0 0 0
+0 0 0
+0
+"---
+
+0 0 1
+noinfercase
+noinfercase
+  infercase
+noinfercase
+"---
+
+1 1
+0 1
+1 1
+1 1
+"---
+
+Error in {file}:
+line    1:
+E521: Number required: &inf = 'x'
+0
+"---
+
+[]
+"---
+
+[]

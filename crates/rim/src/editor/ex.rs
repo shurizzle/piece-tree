@@ -243,6 +243,7 @@ impl Editor {
     pub(super) fn opts_in(&mut self) {
         self.buf.opts.touched.clear();
         self.buf.opts.path = self.effective_path();
+        self.buf.opts.completeopt = self.effective_completeopt();
         self.ff_in();
         self.win_in();
     }
@@ -1360,6 +1361,10 @@ impl Editor {
 
     fn setglobal_one(&mut self, arg: &str) -> Result<(), String> {
         let r = self.with_global_scope(|e| e.set_cmd_one(arg, Scope::Global));
+        // `opt<` of a global-local option drops the local value, also with `:setglobal` (the buffer's options came back).
+        if arg.strip_suffix('<').is_some_and(|n| super::options::long(n.trim()) == Some("completeopt")) {
+            self.buf.opts.local_completeopt.clear();
+        }
         if let Some((olds, names)) = self.optset_pending.take() {
             self.options_after(olds, &names, Scope::Global, false);
         }
@@ -1388,6 +1393,12 @@ impl Editor {
         changed.copy_global(&mut self.global_opts);
         self.win.all_opts = all;
         r
+    }
+
+    /// 'completeopt' as the buffer sees it: its own value, else the global one.
+    pub(super) fn effective_completeopt(&self) -> String {
+        let local = &self.buf.opts.local_completeopt;
+        if local.is_empty() { self.global_opts.completeopt.clone() } else { local.clone() }
     }
 
     /// 'path' as the buffer sees it: its own value, else the global one.
@@ -1464,6 +1475,14 @@ impl Editor {
                 Scope::Global => {}
             }
         }
+        // 'completeopt' is global-local as 'path'.
+        if set_names.contains(&"completeopt") {
+            match scope {
+                Scope::Local => self.buf.opts.local_completeopt = self.buf.opts.completeopt.clone(),
+                Scope::Both => self.buf.opts.local_completeopt.clear(),
+                Scope::Global => {}
+            }
+        }
         self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"));
         if unset_so {
             self.win.opts.scrolloff = None;
@@ -1532,11 +1551,20 @@ impl Editor {
             self.enforce_win_size();
         }
         if !local {
+            // `:set` of an option with a local value computes the new value from the local one and gives it to both: the global
+            // value is the result, not what the same `+=` makes of the global one (`:setglobal` works on the global one).
+            let from = (scope == Scope::Both).then(|| self.buf.opts.clone());
+            let names = set_names.clone();
             self.on_global(|g| {
                 // `opt<` copies the global value to the local one: for the global options it changes nothing.
                 let same = g.clone();
                 let _ = g.set_all_from(&args, Some(&same), SetCtx::default());
                 g.first_error = None;
+                if let Some(from) = from {
+                    for n in names.iter().filter(|n| matches!(**n, "path" | "completeopt" | "iskeyword" | "complete")) {
+                        from.copy_text(n, g);
+                    }
+                }
             });
         }
         self.share_global();

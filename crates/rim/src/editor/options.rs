@@ -42,6 +42,14 @@ pub(super) struct Options {
     /// it has none.
     pub path: String,
     pub local_path: String,
+    /// `'completeopt'` (global-local as 'path'): the global value in `Editor.global_opts`, in `buf.opts` the one the buffer sees
+    /// (`opts_in`); `local_completeopt` is the buffer's own, empty when it has none.
+    pub completeopt: String,
+    pub local_completeopt: String,
+    /// `'complete'` (buffer, with a global value as 'tabstop'): where Ctrl-N and Ctrl-P look for matches.
+    pub complete: String,
+    /// `'infercase'` (buffer): a match takes the case of what was typed.
+    pub infercase: bool,
     /// `'suffixesadd'` (buffer): the suffixes tried on a name `findfile()` does not find.
     pub suffixesadd: String,
     /// `'iskeyword'` (buffer, with a global value as 'tabstop'): the chars a word is made of, and its table (`b_chartab`).
@@ -298,6 +306,10 @@ impl Default for Options {
             suffixes: ".bak,~,.o,.h,.info,.swp,.obj".into(),
             path: ".,,".into(),
             local_path: String::new(),
+            completeopt: "menu,popup".into(),
+            local_completeopt: String::new(),
+            complete: ".,w,b,u,t".into(),
+            infercase: false,
             suffixesadd: String::new(),
             iskeyword: super::wordclass::ISKEYWORD.into(),
             kw: super::wordclass::Chartab::default(),
@@ -499,6 +511,9 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("verbosefile", Some("vfile"), false),
     ("suffixes", Some("su"), false),
     ("path", Some("pa"), false),
+    ("complete", Some("cpt"), false),
+    ("completeopt", Some("cot"), false),
+    ("infercase", Some("inf"), true),
     ("suffixesadd", Some("sua"), false),
     ("splitbelow", Some("sb"), true),
     ("splitright", Some("spr"), true),
@@ -678,6 +693,13 @@ impl Options {
         to.eadirection = self.eadirection.clone();
         to.whichwrap = self.whichwrap.clone();
         (to.equalalways, to.winheight, to.winminheight, to.winwidth, to.winminwidth) = (self.equalalways, self.winheight, self.winminheight, self.winwidth, self.winminwidth);
+    }
+
+    /// The value of the String option `name` in `to`.
+    pub(super) fn copy_text(&self, name: &str, to: &mut Options) {
+        if let Some((_, v)) = self.show(name).split_once('=') {
+            let _ = to.set_text(name, v);
+        }
     }
 
     /// The value of option `name` (long or short name) for `&name` in an expression: a number
@@ -962,6 +984,7 @@ impl Options {
             "winfixwidth" => Some(&mut self.winfixwidth),
             "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
+            "infercase" => Some(&mut self.infercase),
             "smarttab" => Some(&mut self.smarttab),
             "startofline" => Some(&mut self.startofline),
             "hidden" => Some(&mut self.hidden),
@@ -1024,6 +1047,7 @@ impl Options {
             "fillchars" => format!("fillchars={}", self.fillchars),
             "foldclose" => format!("foldclose={}", self.foldclose),
             "expandtab" => on(self.expandtab, name),
+            "infercase" => on(self.infercase, name),
             "smarttab" => on(self.smarttab, name),
             "startofline" => on(self.startofline, name),
             "hidden" => on(self.hidden, name),
@@ -1095,6 +1119,8 @@ impl Options {
             "iskeyword" => format!("iskeyword={}", self.iskeyword),
             "suffixes" => format!("suffixes={}", self.suffixes),
             "path" => format!("path={}", self.path),
+            "complete" => format!("complete={}", self.complete),
+            "completeopt" => format!("completeopt={}", self.completeopt),
             "suffixesadd" => format!("suffixesadd={}", self.suffixesadd),
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
@@ -1308,6 +1334,18 @@ impl Options {
             "isfname" => self.isfname = super::script::isfname_table(value).is_some().then(|| value.to_string()).ok_or_else(invalid)?,
             "suffixes" => self.suffixes = value.to_string(),
             "path" => self.path = value.to_string(),
+            "complete" => {
+                did_set_complete(value)?;
+                self.complete = value.to_string();
+            }
+            // `did_set_completeopt`: the values of `opt_cot_values`.
+            "completeopt" => {
+                const VALUES: [&str; 11] = ["menu", "menuone", "longest", "preview", "popup", "noinsert", "noselect", "fuzzy", "nosort", "preinsert", "nearest"];
+                if !opt_strings_flags(value, &VALUES, true) {
+                    return Err(invalid());
+                }
+                self.completeopt = value.to_string();
+            }
             "suffixesadd" => self.suffixesadd = value.to_string(),
             // `did_set_iskeyword`: `buf_init_chartab` refuses a bad list and the option keeps its value.
             "iskeyword" => {
@@ -1497,6 +1535,7 @@ impl Options {
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
             src.path = src.local_path.clone();
+            src.completeopt = src.local_completeopt.clone();
             // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
             src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
         }
@@ -1637,6 +1676,12 @@ impl Options {
             // `:setglobal` shows the global value of an option that has a local one too.
             match global {
                 Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
+                // The local value of a global-local option: empty until it is set.
+                _ if scope == Scope::Local && matches!(name, "path" | "completeopt") => {
+                    let mut local = self.clone();
+                    (local.path, local.completeopt) = (local.local_path.clone(), local.local_completeopt.clone());
+                    shown.push(local.showoneopt(name));
+                }
                 _ => shown.push(self.showoneopt(name)),
             }
             if nextchar != b'?' && nextchar != 0 && !white(afterchar) {
@@ -1823,7 +1868,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
 
@@ -1869,6 +1914,48 @@ fn opt_strings_flags(val: &str, values: &[&str], list: bool) -> bool {
         }
     }
     true
+}
+
+/// `did_set_complete`: each item starts with a char of `.wbuksid]tUfFo`; one that is not `k`, `s` or `F` is that char alone, or
+/// followed by `^` and digits. (The functions of `F` and `o` are not looked up: `set_cpt_callbacks`.)
+fn did_set_complete(value: &str) -> Result<(), Cow<'static, str>> {
+    let c: Vec<char> = value.chars().collect();
+    let mut p = 0;
+    while p < c.len() {
+        // An escaped comma drops the backslash and the comma, the escape stays for the char after it (as the C loop does).
+        let (mut item, mut escape) = (Vec::new(), false);
+        while p < c.len() && (c[p] != ',' || escape) {
+            if c[p] == '\\' && c.get(p + 1) == Some(&',') {
+                escape = true;
+                p += 1;
+            } else {
+                escape = false;
+                item.push(c[p]);
+            }
+            p += 1;
+        }
+        let first = item.first().copied().unwrap_or('\0');
+        if first == '\0' || !".wbuksid]tUfFo".contains(first) {
+            return Err(format!("E539: Illegal character <{}>", if first == '\0' { "^@".into() } else { first.to_string() }).into());
+        }
+        let mut before = None;
+        if !"ksF".contains(first) && item.len() > 1 && item[1] != '^' {
+            before = Some(first);
+        } else if let Some(i) = item.iter().position(|&x| x == '^') {
+            // A number after `^`.
+            let t = &item[i + 1..];
+            if t.is_empty() || t.iter().any(|x| !x.is_ascii_digit()) {
+                before = Some('^');
+            }
+        }
+        if let Some(b) = before {
+            return Err(format!("E535: Illegal character after <{b}>").into());
+        }
+        while p < c.len() && matches!(c[p], ',' | ' ') {
+            p += 1;
+        }
+    }
+    Ok(())
 }
 
 /// `did_set_mousescroll`: `ver:N` and `hor:N`, each at most once, N digits only.
@@ -2066,6 +2153,7 @@ fn meta(name: &str) -> Meta {
         "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" => Meta { comma: true, nodup: true, expand: true, ..m },
+        "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },

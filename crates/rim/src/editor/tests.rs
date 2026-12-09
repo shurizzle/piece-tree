@@ -1889,8 +1889,8 @@ fn set_options() {
     assert_eq!(run("a", ":set all&\n:set\n").msg(), "--- Options ---");
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{}", "  ignorecase", "  shiftwidth=5", "  tabstop=3"));
     // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); a global-local
-    // option without a local value is listed empty (`path=`), as in Neovim.
-    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{:<20}{}", "  path=", "  shiftwidth=5", "  tabstop=3"));
+    // option without a local value is listed empty (`completeopt=`, `path=`), as in Neovim.
+    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{:<20}{:<20}{}", "  completeopt=", "  path=", "  shiftwidth=5", "  tabstop=3"));
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setglobal\n").msg(), format!("--- Global option values ---\n{:<20}{}", "  shiftwidth=5", "  tabstop=3"));
     // tabstop: display, Tab key and shifts.
     let mut e = run("\tx", ":set ts=2\n");

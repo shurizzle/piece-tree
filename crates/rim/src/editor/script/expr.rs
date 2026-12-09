@@ -966,6 +966,8 @@ impl Editor {
             Some(Value::Str(self.win.opts.fillchars.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("path") {
             Some(Value::Str(self.buf.opts.local_path.as_str().into()))
+        } else if scope_local && crate::editor::options::long(name) == Some("completeopt") {
+            Some(Value::Str(self.buf.opts.local_completeopt.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("statusline") {
             Some(Value::Str(self.win.opts.statusline.as_str().into()))
         } else {
