@@ -33,6 +33,7 @@ mod graphemes;
 mod highlight;
 mod hltable;
 mod inserttab;
+mod insexpand;
 mod intro;
 mod layout;
 mod literal;
@@ -676,6 +677,8 @@ pub struct Editor {
     /// Keys typed in the current insert session, replayed for a count (`3ix<Esc>`);
     /// the flag opens a new line before each repeat (`3o`).
     insert_keys: Vec<KeyEvent>,
+    /// The state of the Insert mode completion (the `compl_*` variables of `insexpand.c`).
+    compl: insexpand::Compl,
     /// The text of the last Insert mode, the `.` register.
     last_insert: Option<String>,
     /// The keys of the last Insert mode, to type them again (`:put .`).
@@ -1022,6 +1025,7 @@ impl Editor {
             last_change: None,
             replaying: false,
             insert_keys: Vec::new(),
+            compl: insexpand::Compl::default(),
             last_insert: None,
             last_insert_keys: None,
             insert_repeat: (1, false),
@@ -2884,6 +2888,8 @@ impl Editor {
         }
         self.insert_enter_au();
         self.mode = Mode::Insert;
+        // `ins_compl_clear`: nothing is left of a completion.
+        self.ins_compl_clear();
         // The operator that started Insert mode (`c`) is done.
         self.finish_op = false;
         self.may_trigger_modechanged();
@@ -4421,6 +4427,10 @@ impl Editor {
         if !moves && key.code != KeyCode::Escape && !(ctrl && key.code == KeyCode::Char('c')) {
             self.ins_edited = true;
         }
+        // Ctrl+N, Ctrl+P and what works on the matches while they are there.
+        if self.ins_compl_key(key) {
+            return;
+        }
         match key.code {
             // `Ctrl+C` ends Insert mode like Esc; typed, it also interrupts (`got_int`).
             KeyCode::Char('c') if ctrl => {
@@ -4446,9 +4456,30 @@ impl Editor {
                     graphemes::iter(&text).nth(col).map(str::to_string)
                 });
                 match copied {
-                    Some(s) => self.insert_typed(&s),
-                    // `ins_copychar`: no such line, or nothing at that column.
-                    None => self.vim_beep("copy"),
+                    Some(s) => {
+                        self.insert_typed(&s);
+                        // What `.` and a count repeat is the char (a space after `Ctrl+V`), not the key: the line above may be
+                        // another one then.
+                        let lit: Vec<KeyEvent> = s.chars().flat_map(|c| if c == ' ' { vec![KeyEvent::new(KeyCode::Char('v'), KeyModifiers::CONTROL), KeyEvent::from(KeyCode::Char(c))] } else { vec![KeyEvent::from(KeyCode::Char(c))] }).collect();
+                        if self.insert_keys.last() == Some(&key) {
+                            self.insert_keys.pop();
+                            self.insert_keys.extend(lit.iter().copied());
+                        }
+                        if !self.replaying && self.rec.last() == Some(&key) {
+                            self.rec.pop();
+                            self.rec.extend(lit);
+                        }
+                    }
+                    // `ins_copychar`: no such line, or nothing at that column: nothing is typed, nothing is repeated.
+                    None => {
+                        if self.insert_keys.last() == Some(&key) {
+                            self.insert_keys.pop();
+                        }
+                        if !self.replaying && self.rec.last() == Some(&key) {
+                            self.rec.pop();
+                        }
+                        self.vim_beep("copy")
+                    }
                 }
             }
             KeyCode::Char('\\' | '\x1c') if ctrl || key.code == KeyCode::Char('\x1c') => self.insert_pending = Some('\\'),
@@ -4470,10 +4501,11 @@ impl Editor {
                 self.may_trigger_modechanged();
                 self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
             }
-            // `Ctrl+Z` is not an Insert mode key in Neovim: it is typed as the character it is.
-            KeyCode::Char('z') if ctrl => {
+            // `Ctrl+Z` and `Ctrl+L` are not Insert mode keys in Neovim ('insertmode' is off): they are typed as the character
+            // they are.
+            KeyCode::Char(c @ ('z' | 'l')) if ctrl => {
                 let off = self.offset();
-                self.insert_typed("\x1a");
+                self.insert_typed(if c == 'z' { "\x1a" } else { "\x0c" });
                 self.set_dot(off);
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) && !mem::take(&mut self.char_pre_done) && let Some(res) = self.do_insert_char_pre(c) => {
@@ -4542,6 +4574,10 @@ impl Editor {
             KeyCode::Backspace if self.win.col > 0 && self.ins_bs_stops() => {}
             KeyCode::Backspace if self.replacing.is_some() => self.replace_bs(),
             KeyCode::Backspace => {
+                // `ins_bs`: joining with the line above when the Insert began on this line saves it too (`u_save(lnum - 2, lnum + 1)`).
+                if self.win.col == 0 && self.win.line > 0 && self.ins_start.is_none_or(|p| p.0 == self.win.line) {
+                    self.u_save_lines(self.win.line - 1, self.win.line);
+                }
                 let end = self.offset();
                 self.move_left();
                 let start = self.offset();
@@ -4551,6 +4587,10 @@ impl Editor {
             KeyCode::Delete if self.win.col >= self.line_chars(self.win.line) && (self.win.line + 1 >= self.line_count() || !self.buf.opts.can_bs("eol")) => self.vim_beep("backspace"),
             KeyCode::Delete => {
                 let start = self.offset();
+                // `ins_del`: joining with the next line saves it too (`do_join`).
+                if self.win.col >= self.line_chars(self.win.line) && self.win.line + 1 < self.line_count() {
+                    self.u_save_lines(self.win.line, self.win.line + 1);
+                }
                 if start < self.buf.doc.text().len() {
                     // At line end the next char is the `\n`.
                     let len = self.cluster_len((self.win.line, self.win.col)).max(1);
@@ -4747,6 +4787,7 @@ impl Editor {
         self.set_col(to);
     }
 
+
     /// Replace mode: `c` takes the place of the cluster under the cursor (is added at the line end).
     /// `replace_do_bs`: Backspace in Replace mode goes back over what was typed, putting back what it replaced.
     pub(super) fn replace_bs(&mut self) {
@@ -4780,7 +4821,7 @@ impl Editor {
     /// Enter: splits the line; the new one gets the indent before the cursor (autoindent).
     fn newline(&mut self) {
         let line = self.buf.doc.text().line(self.win.line);
-        let indent: String = graphemes::iter(&line).take(self.win.col).take_while(|g| g.chars().all(char::is_whitespace)).collect();
+        let indent: String = graphemes::iter(&line).take(self.win.col).take_while(|g| matches!(*g, " " | "\t")).collect();
         // `open_line` makes the indent again (`set_indent`) as 'expandtab' says, it does not copy it.
         let indent = if indent.is_empty() { indent } else { self.buf.opts.indent(self.buf.opts.indent_width(&indent)) };
         self.clear_auto_indent();
@@ -4879,7 +4920,7 @@ impl Editor {
         self.insert_repeat.0 = 1;
         let keys = mem::take(&mut self.insert_keys);
         self.last_insert_keys = Some(keys.clone());
-        self.last_insert = Some(keys.iter().filter_map(|k| match k.code { KeyCode::Char(c) => Some(c), KeyCode::Enter => Some('\n'), KeyCode::Tab => Some('\t'), _ => None }).collect());
+        self.last_insert = Some(keys.iter().filter_map(|k| match k.code { KeyCode::Char(c) if k.modifiers.contains(KeyModifiers::CONTROL) && c.is_ascii_alphabetic() => Some(((c as u8) & 0x1f) as char), KeyCode::Char(c) => Some(c), KeyCode::Enter => Some('\n'), KeyCode::Tab => Some('\t'), _ => None }).collect());
         let end = self.mark_off(end.0, end.1);
         self.set_op_marks(end, end);
         if let Some((l, c)) = self.ins_start {

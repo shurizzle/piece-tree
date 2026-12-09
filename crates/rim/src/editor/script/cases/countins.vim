@@ -765,3 +765,59 @@ redraw
 execute "normal! 30G"
 execute "normal! 8iab\<Esc>"
 echo line("w0") line(".") line("w$") winline()
+"---
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G0
+silent call feedkeys("A\<BS>\<BS>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G0
+silent call feedkeys("3A\<BS>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G0
+silent call feedkeys("3A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G0
+silent call feedkeys("2A\<BS>\<BS>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G0
+silent call feedkeys("3Ax\<BS>\<BS>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['abc', 'def'])
+normal! G0
+silent call feedkeys("3A\<BS>\<BS>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['abc', 'def'])
+normal! G0
+silent call feedkeys("3iX\<BS>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')
+"---
+call setline(1, ['abc', 'def'])
+normal! Gl
+silent call feedkeys("3i\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+normal! u
+echo string(getline(1,'$')) line('.') col('.')

@@ -22,6 +22,7 @@ Minimal vim-like terminal editor in `crates/rim/`. Purpose: exercise the library
 | `src/editor/layout.rs` | row layout of wrapped lines (`Rows`, `Layouts`) |
 | `src/editor/block.rs` | Visual block operators: `block_prep`, `op_yank`/`op_delete`/`op_replace`/`op_tilde`/`op_insert`/`op_change`/`shift_block` and the block branch of `do_put`, ported from Neovim |
 | `src/editor/words.rs` | `w b e W B E ge gE`: ports of `fwd_word`, `bck_word`, `end_word`, `bckend_word` |
+| `src/editor/insexpand.rs` | Insert mode completion (`insexpand.c`): Ctrl+N and Ctrl+P over the buffer, the list of matches and its leader, Ctrl+E, Ctrl+Y, Ctrl+L, and the redo of what it inserted |
 | `src/editor/wordclass.rs` | the word classes of Neovim (`utf_class_tab`) and the `'iskeyword'` table (`Chartab`, `parse_isopt`): `w`, `b`, `e`, `iw`, `aw`, `*`, `Ctrl+W` |
 | `src/editor/motion.rs` | cluster iterators, motions, finds, `%`, screen lines, marks, search over the text |
 | `src/editor/objects.rs` | text objects |
@@ -225,6 +226,7 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | Delete | delete at the cursor (at the end: before it) |
 | `Ctrl+W` | delete the word before the cursor (blanks, then a run of one class) |
 | `Ctrl+U` | delete everything before the cursor |
+| `Ctrl+N`, `Ctrl+P` | complete the keyword before the cursor with the next or previous word of the buffer that starts with it (`'complete'` `.`; the other items are not searched yet); typed again they go to the next match, and after the last one back to what was typed. `'completeopt'` `menu`/`menuone` make the keys below work on the list: Backspace and a keyword char keep the matches that start with what is before the cursor, `Ctrl+L` adds the next char of the shown match (when no match is inserted: `longest`, `noinsert`), `Ctrl+Y` (and Enter after `noinsert`) keeps the match, `Ctrl+E` goes back to what was typed. `longest` inserts only the start the matches share; `noinsert` selects without inserting; `noselect` does not select the first one. `'ignorecase'`, `'smartcase'`, `'infercase'` and `'iskeyword'` decide what matches and in which case it is inserted. The keys are not what `.` repeats: the text they made is (`ins_compl_fixRedoBufForLeader`) |
 | Insert | toggle overstrike |
 | `Ctrl+V`, `Ctrl+Q` | the next key as typed (`Ctrl+<letter>` as its control char, Enter as `\r`), or a code: decimal `065` (up to 255), `o101`, `x41`, `u20ac`, `U0001F600` |
 | `Ctrl+K <a><b>` | the digraph `ab`; `Ctrl+K <Space> c` is `c` with the high bit set |
