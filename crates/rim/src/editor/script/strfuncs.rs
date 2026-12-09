@@ -293,7 +293,7 @@ pub(super) fn f_keytrans(e: &mut Editor, a: &[Value]) -> Value {
     string(out)
 }
 
-/// `mb_get_class` with the default 'iskeyword': 0 blank, 1 punctuation, 2 word, 3 emoji, or the class of a script.
+/// `mb_get_class` of the current buffer: 0 blank, 1 punctuation, 2 word, 3 emoji, or the class of a script.
 pub(super) fn f_charclass(e: &mut Editor, a: &[Value]) -> Value {
     if !e.check_string_arg(a, 0) {
         return int(0);
@@ -303,7 +303,7 @@ pub(super) fn f_charclass(e: &mut Editor, a: &[Value]) -> Value {
         None => int(0),
         // A NL is the NUL of a string: a plain byte that is neither white nor a word char.
         Some('\n') => int(1),
-        Some(c) => int(i64::from(wordclass::class(c))),
+        Some(c) => int(i64::from(wordclass::class(c, &e.buf.opts.kw))),
     }
 }
 

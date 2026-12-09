@@ -491,7 +491,7 @@ impl Editor {
             return Ok(());
         }
         // An abbreviation has no blank in it, and when it ends in a keyword char all the others are of one kind (full-id, end-id).
-        if abbr && kind != MapKind::Unmap && !abbr_lhs_ok(&lhs) {
+        if abbr && kind != MapKind::Unmap && !abbr_lhs_ok(&lhs, &self.buf.opts.kw) {
             return Err("E474: Invalid argument".into());
         }
         let local_table = |e: &mut Self| match (abbr, buffer) {
@@ -595,7 +595,13 @@ impl Editor {
         }
         let msg = if abbr { "No abbreviation found" } else { "No mapping found" };
         if found && !rows.is_empty() {
-            self.info_rows(rows);
+            // `showmap` starts each row with a line break when `msg_col > 0 || msg_silent != 0`: after `msg_start` a silent
+            // listing (`execute()`, `:silent`) has the one of the first row too.
+            if self.scripts.msg_silent != 0 {
+                self.info_rows_split(format!("\n{rows}"), rows);
+            } else {
+                self.info_rows(rows);
+            }
         } else if found || self.message_filtered(msg) {
             // `msg_start` of `do_map` alone: every mapping, or the message, was left out by `:filter`.
             self.capture_msg("", false);
@@ -755,22 +761,22 @@ pub(super) fn abclear_mode(name: &str) -> Option<u16> {
 }
 
 /// Whether a char is one of a word (`vim_iswordc`).
-pub(super) fn is_word_key(k: MKey) -> bool {
-    k.mods == 0 && u32::try_from(k.code).ok().and_then(char::from_u32).is_some_and(|c| super::wordclass::class(c) >= 2)
+pub(super) fn is_word_key(k: MKey, kw: &super::wordclass::Chartab) -> bool {
+    k.mods == 0 && u32::try_from(k.code).ok().and_then(char::from_u32).is_some_and(|c| super::wordclass::iswordc(c, kw))
 }
 
 /// The rule of `do_map` for the left side of an abbreviation: no blank; when it ends in a keyword char, all the others are the
 /// same kind as the first.
-fn abbr_lhs_ok(keys: &[MKey]) -> bool {
+fn abbr_lhs_ok(keys: &[MKey], kw: &super::wordclass::Chartab) -> bool {
     // No blank, no control char and no key that is no char.
     if keys.iter().any(|k| k.code <= i32::from(b' ') || k.mods != 0) {
         return false;
     }
     let Some((last, rest)) = keys.split_last() else { return true };
-    if !is_word_key(*last) {
+    if !is_word_key(*last, kw) {
         return true;
     }
-    rest.first().is_none_or(|f| rest.iter().all(|k| is_word_key(*k) == is_word_key(*f)))
+    rest.first().is_none_or(|f| rest.iter().all(|k| is_word_key(*k, kw) == is_word_key(*f, kw)))
 }
 
 impl Editor {

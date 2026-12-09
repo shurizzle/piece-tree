@@ -207,7 +207,8 @@ pub(super) fn f_setbufvar(e: &mut Editor, a: &[Value]) -> Value {
     e.with_buffer(id, |e| {
         if let Some(opt) = name.strip_prefix('&') {
             // `set_option_from_tv`: the errors are given as `:let &opt =` gives them.
-            match e.let_option(opt, '=', &value) {
+            // (`set_option_from_tv` of `f_setbufvar` sets the local value: `OPT_LOCAL`.)
+            match e.with_local_scope(|e| e.let_option(opt, '=', &value)) {
                 Ok(Some(m)) if !m.is_empty() => e.error(m),
                 Err(m) if !m.is_empty() => e.error(m),
                 _ => {}

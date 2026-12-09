@@ -733,7 +733,7 @@ impl Editor {
             q += char_at(s, q);
         }
         if at(s, q) != b'"' {
-            return Err(format!("E114: Missing quote: {}", &s[start..]).into());
+            return Err(format!("E114: Missing quote: {}", self.tail(s, start)).into());
         }
         *p = q + 1;
         if !ev {
@@ -833,7 +833,7 @@ impl Editor {
             q += c.len_utf8();
         }
         if at(s, q) != b'\'' {
-            return Err(format!("E115: Missing quote: {}", &s[start..]).into());
+            return Err(format!("E115: Missing quote: {}", self.tail(s, start)).into());
         }
         *p = q + 1;
         Ok(if ev { Value::Str(out.into()) } else { Value::None })

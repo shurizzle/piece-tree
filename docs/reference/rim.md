@@ -22,7 +22,7 @@ Minimal vim-like terminal editor in `crates/rim/`. Purpose: exercise the library
 | `src/editor/layout.rs` | row layout of wrapped lines (`Rows`, `Layouts`) |
 | `src/editor/block.rs` | Visual block operators: `block_prep`, `op_yank`/`op_delete`/`op_replace`/`op_tilde`/`op_insert`/`op_change`/`shift_block` and the block branch of `do_put`, ported from Neovim |
 | `src/editor/words.rs` | `w b e W B E ge gE`: ports of `fwd_word`, `bck_word`, `end_word`, `bckend_word` |
-| `src/editor/wordclass.rs` | the word classes of Neovim (`utf_class_tab`): `w`, `b`, `e`, `iw`, `aw`, `*`, `Ctrl+W` |
+| `src/editor/wordclass.rs` | the word classes of Neovim (`utf_class_tab`) and the `'iskeyword'` table (`Chartab`, `parse_isopt`): `w`, `b`, `e`, `iw`, `aw`, `*`, `Ctrl+W` |
 | `src/editor/motion.rs` | cluster iterators, motions, finds, `%`, screen lines, marks, search over the text |
 | `src/editor/objects.rs` | text objects |
 | `src/editor/search.rs` | `Search` (pattern + compiled `piece_tree::Regex`), forward/backward wrap, matches inside a line |
@@ -452,6 +452,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `wildignore` | `wig` | | comma separated globs (`*.o,target/**`) that file completion, `glob()`, `globpath()` and `findfile()` leave out (their case matters, 'wildignorecase' is for completion) |
 | `path` | `pa` | `.,,` | (global-local) the directories `findfile()` and `finddir()` search: `.` the directory of the current file, an empty entry the current one, `*`, `**`/`**N` below, `;` then stop directories for a search upward |
 | `suffixesadd` | `sua` | | (buffer) suffixes `findfile()` tries on a name it does not find, comma separated |
+| `iskeyword` | `isk` | `@,48-57,_,192-255` | (buffer, with a global value as `tabstop`) the chars below U+0100 a word is made of: numbers, chars and ranges, `^` takes them out, `@` is the letters (`parse_isopt`, `Chartab` of `editor/wordclass.rs`); `w` `b` `e` `iw` `aw` `Ctrl+W`, `<cword>`, `charclass()`, abbreviations, `matchfuzzy()` and the mouse follow it. Search patterns (`\<`, `\>`, `\k`, `*`, `#`) do not: they are Rust's `\b` |
 | `wildignorecase` | `wic` | off | file completion ignores case |
 | `timeout` `ttimeout` | `to` | on | a mapping that is only started waits `timeoutlen` ms for its other keys (off: for the next key); `ttimeout`: a lone `ESC` waits `ttimeoutlen` ms to see if it starts a key (see [mappings.md](mappings.md), Input) |
 | `timeoutlen` `ttimeoutlen` | `tm` `ttm` | 1000, 50 | milliseconds a started mapping waits; how long a lone `ESC` waits (negative: `timeoutlen`) |

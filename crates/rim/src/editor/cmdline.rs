@@ -36,8 +36,8 @@ pub(super) enum ExprFrom {
 }
 
 /// Start of the word before `pos` (`Ctrl+W`): the blanks, then a run of one class.
-fn word_before(s: &str, pos: usize) -> usize {
-    let class_at = |p: usize| s[p..].chars().next().map_or(0, class);
+fn word_before(s: &str, pos: usize, kw: &super::wordclass::Chartab) -> usize {
+    let class_at = |p: usize| s[p..].chars().next().map_or(0, |c| class(c, kw));
     let mut p = pos;
     while p > 0 && class_at(graphemes::prev(s, p)) == 0 {
         p = graphemes::prev(s, p);
@@ -611,7 +611,8 @@ impl Editor {
                 self.line_cut(from..pos);
             }
             KeyCode::Char('w') if ctrl => {
-                let from = word_before(self.line_buf(), pos);
+                let kw = self.buf.opts.kw;
+                let from = word_before(self.line_buf(), pos, &kw);
                 self.line_cut(from..pos);
             }
             KeyCode::Char('u') if ctrl => self.line_cut(0..pos),

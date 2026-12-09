@@ -118,71 +118,7 @@ fn path_has_drive_letter(p: &str) -> bool {
 pub(in crate::editor) fn isfname_table(opt: &str) -> Option<[bool; 256]> {
     let mut tab = [false; 256];
     tab[0xA0..].fill(true);
-    let c: Vec<char> = opt.chars().collect();
-    let mut p = 0;
-    let num = |p: &mut usize| -> i64 {
-        let mut n: i64 = 0;
-        while c.get(*p).is_some_and(char::is_ascii_digit) {
-            n = n.saturating_mul(10).saturating_add(i64::from(c[*p] as u8 - b'0'));
-            *p += 1;
-        }
-        n
-    };
-    while p < c.len() {
-        let mut tilde = false;
-        if c[p] == '^' && p + 1 < c.len() {
-            tilde = true;
-            p += 1;
-        }
-        let mut lo = if c[p].is_ascii_digit() {
-            num(&mut p)
-        } else {
-            p += 1;
-            i64::from(c[p - 1] as u32)
-        };
-        let mut hi: i64 = -1;
-        if c.get(p) == Some(&'-') && p + 1 < c.len() {
-            p += 1;
-            hi = if c[p].is_ascii_digit() {
-                num(&mut p)
-            } else {
-                p += 1;
-                i64::from(c[p - 1] as u32)
-            };
-        }
-        if lo <= 0 || lo >= 256 || (hi < lo && hi != -1) || hi >= 256 || !(p >= c.len() || c[p] == ',') {
-            return None;
-        }
-        let trail = p < c.len() && c[p] == ',';
-        if trail {
-            p += 1;
-        }
-        while c.get(p) == Some(&' ') {
-            p += 1;
-        }
-        if trail && p >= c.len() {
-            return None;
-        }
-        let mut alpha = false;
-        if hi == -1 {
-            if lo == i64::from(b'@') {
-                (alpha, lo, hi) = (true, 1, 255);
-            } else {
-                hi = lo;
-            }
-        }
-        for ch in lo..=hi {
-            // `@`: the letters (`mb_islower`/`mb_isupper`).
-            let letter = || {
-                let chr = char::from_u32(ch as u32).unwrap_or('\0');
-                chr.is_ascii_alphabetic() || (ch >= 0x80 && (chr.to_uppercase().next() != Some(chr) || chr.to_lowercase().next() != Some(chr) || ch == 0xDF))
-            };
-            if !alpha || letter() {
-                tab[ch as usize] = !tilde;
-            }
-        }
-    }
-    Some(tab)
+    super::super::wordclass::parse_isopt(opt, &mut tab).then_some(tab)
 }
 
 /// `strtoimax` at `s[at..]`: skips white space, takes a sign and digits. The value (None when it does not fit) and the
@@ -606,7 +542,7 @@ impl Editor {
                     4 => FIND_IDENT | FIND_STRING | FIND_EVAL,
                     _ => FIND_STRING,
                 };
-                match find_ident_at(&line, self.line_byte(self.win.line, self.win.col), find) {
+                match find_ident_at(&line, self.line_byte(self.win.line, self.win.col), find, &self.buf.opts.kw) {
                     Some((b, e, _)) => result = line[b..e].to_string(),
                     None => return Vars::Emsg(if find & FIND_STRING != 0 { "E348: No string under cursor" } else { "E349: No identifier under cursor" }.to_string()),
                 }

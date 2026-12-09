@@ -4709,6 +4709,7 @@ impl Editor {
     /// At the line start they join the line to the one above, like Backspace.
     fn delete_before(&mut self, word: bool) {
         let (line, col) = (self.win.line, self.win.col);
+        let kw = self.buf.opts.kw;
         if col == 0 {
             let end = self.offset();
             self.move_left();
@@ -4719,14 +4720,14 @@ impl Editor {
             let mut it = self.bwd((line, col - 1)).take_while(|&((l, _), _)| l == line).peekable();
             let mut to = col;
             while let Some(&((_, c), ch)) = it.peek()
-                && class(ch) == 0
+                && class(ch, &kw) == 0
             {
                 (to, _) = (c, it.next());
             }
             if let Some(&(_, ch)) = it.peek() {
-                let cls = class(ch);
+                let cls = class(ch, &kw);
                 while let Some(&((_, c), ch)) = it.peek()
-                    && class(ch) == cls
+                    && class(ch, &kw) == cls
                 {
                     (to, _) = (c, it.next());
                 }

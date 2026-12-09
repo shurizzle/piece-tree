@@ -89,15 +89,122 @@ static EMOJI: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:\p{Extended_Pi
 /// First char above Latin-1 that is Extended_Pictographic (U+203C); a Regional_Indicator is U+1F1E6 and up.
 const FIRST_EMOJI: u32 = 0x203c;
 
-/// `utf_class` with the default `'iskeyword'` (`@,48-57,_,192-255`; the Latin-1 set was read back from Neovim: it has U+00B5).
-// shortcut: 'iskeyword' is not an option here, so a word is always that of the default, when someone needs `:set isk+=-`
-pub(super) fn class(c: char) -> u32 {
+/// The default of `'iskeyword'`.
+pub(super) const ISKEYWORD: &str = "@,48-57,_,192-255";
+
+/// `b_chartab` of `buf_init_chartab`: the chars below 0x100 that `'iskeyword'` makes keyword chars, as a bit set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Chartab([u64; 4]);
+
+impl Chartab {
+    /// The table of an `'iskeyword'` value; None where `parse_isopt` fails.
+    pub(super) fn parse(opt: &str) -> Option<Self> {
+        let mut tab = [false; 256];
+        parse_isopt(opt, &mut tab).then(|| {
+            let mut bits = [0u64; 4];
+            for (c, _) in tab.iter().enumerate().filter(|&(_, &on)| on) {
+                bits[c >> 6] |= 1 << (c & 63);
+            }
+            Self(bits)
+        })
+    }
+
+    /// `GET_CHARTAB_TAB`.
+    pub(super) fn has(&self, c: u32) -> bool {
+        c < 0x100 && self.0[(c >> 6) as usize] >> (c & 63) & 1 != 0
+    }
+}
+
+impl Default for Chartab {
+    fn default() -> Self {
+        Self::parse(ISKEYWORD).expect("the default 'iskeyword' is valid")
+    }
+}
+
+/// `parse_isopt`: sets, in `tab`, the chars a list of `'isident'`, `'iskeyword'`, `'isprint'` or `'isfname'` names (numbers,
+/// chars and ranges, `^` takes them out, `@` is the letters). False for a value Neovim refuses.
+pub(super) fn parse_isopt(opt: &str, tab: &mut [bool; 256]) -> bool {
+    let c: Vec<char> = opt.chars().collect();
+    let mut p = 0;
+    let num = |p: &mut usize| -> i64 {
+        let mut n: i64 = 0;
+        while c.get(*p).is_some_and(char::is_ascii_digit) {
+            n = n.saturating_mul(10).saturating_add(i64::from(c[*p] as u8 - b'0'));
+            *p += 1;
+        }
+        n
+    };
+    while p < c.len() {
+        let mut tilde = false;
+        if c[p] == '^' && p + 1 < c.len() {
+            tilde = true;
+            p += 1;
+        }
+        let mut lo = if c[p].is_ascii_digit() {
+            num(&mut p)
+        } else {
+            p += 1;
+            i64::from(c[p - 1] as u32)
+        };
+        let mut hi: i64 = -1;
+        if c.get(p) == Some(&'-') && p + 1 < c.len() {
+            p += 1;
+            hi = if c[p].is_ascii_digit() {
+                num(&mut p)
+            } else {
+                p += 1;
+                i64::from(c[p - 1] as u32)
+            };
+        }
+        if lo <= 0 || lo >= 256 || (hi < lo && hi != -1) || hi >= 256 || !(p >= c.len() || c[p] == ',') {
+            return false;
+        }
+        let trail = p < c.len() && c[p] == ',';
+        if trail {
+            p += 1;
+        }
+        while c.get(p) == Some(&' ') {
+            p += 1;
+        }
+        if trail && p >= c.len() {
+            return false;
+        }
+        let mut alpha = false;
+        if hi == -1 {
+            if lo == i64::from(b'@') {
+                (alpha, lo, hi) = (true, 1, 255);
+            } else {
+                hi = lo;
+            }
+        }
+        for ch in lo..=hi {
+            // `@`: the letters (`mb_islower`/`mb_isupper`).
+            let letter = || {
+                let chr = char::from_u32(ch as u32).unwrap_or('\0');
+                chr.is_ascii_alphabetic() || (ch >= 0x80 && (chr.to_uppercase().next() != Some(chr) || chr.to_lowercase().next() != Some(chr) || ch == 0xDF))
+            };
+            if !alpha || letter() {
+                tab[ch as usize] = !tilde;
+            }
+        }
+    }
+    true
+}
+
+/// `vim_iswordc_tab`: a keyword char of `'iskeyword'` (above Latin-1 the class decides).
+pub(super) fn iswordc(c: char, tab: &Chartab) -> bool {
+    let n = u32::from(c);
+    if n >= 0x100 { class(c, tab) >= 2 } else { n > 0 && tab.has(n) }
+}
+
+/// `utf_class_tab` (`utf_class_buf` of the buffer whose table is `tab`).
+pub(super) fn class(c: char, tab: &Chartab) -> u32 {
     let c = u32::from(c);
     if c < 0x100 {
         return match c {
             // A line break reads as blank (the iterators of rim see it as a char; Neovim has the NUL that ends the line).
             0 | 0x09 | 0x0a | 0x20 | 0xa0 => 0,
-            0x30..=0x39 | 0x41..=0x5a | 0x5f | 0x61..=0x7a | 0xb5 | 0xc0..=0xff => 2,
+            _ if tab.has(c) => 2,
             _ => 1,
         };
     }
@@ -113,7 +220,12 @@ pub(super) fn class(c: char) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::class;
+    use super::{Chartab, class as class_of, iswordc, parse_isopt};
+
+    fn class(c: char) -> u32 {
+        static TAB: std::sync::LazyLock<Chartab> = std::sync::LazyLock::new(Chartab::default);
+        class_of(c, &TAB)
+    }
 
     /// Where the data differs on purpose: emoji that the Unicode version of `regex-syntax` has and the `utf8proc` of Neovim does
     /// not (class 3 here, 2 there; the reserved pictographic blocks too), and the skin tone modifiers, which Neovim's probe takes
@@ -152,5 +264,27 @@ mod tests {
     fn latin1_and_the_numbers_of_the_scripts() {
         assert_eq!([class(' '), class('\t'), class('\u{a0}'), class('\u{b5}'), class('\u{aa}'), class('\u{d7}'), class('.')], [0, 0, 0, 2, 1, 2, 1]);
         assert_eq!([class('日'), class('ひ'), class('カ'), class('한'), class('😀'), class('🇮'), class('⠁'), class('\u{3000}')], [0x4e00, 0x3040, 0x30a0, 0xac00, 3, 3, 0x2800, 0]);
+    }
+
+    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[test]
+    fn iskeyword_values() {
+        let tab = |v: &str| Chartab::parse(v).expect(v);
+        let isk = tab("@,48-57,_,192-255,-");
+        assert!(iswordc('-', &isk) && iswordc('a', &isk) && !iswordc('.', &isk));
+        // `^` takes chars out, `@-@` is the char `@`, a number is a char code.
+        let isk = tab("@,^a,48-57,@-@,45");
+        assert!(!iswordc('a', &isk) && iswordc('b', &isk) && iswordc('@', &isk) && iswordc('-', &isk) && !iswordc('_', &isk));
+        // A char of 'iskeyword' can be a blank for `iswordc`, never for `class`.
+        let isk = tab("32");
+        assert!(iswordc(' ', &isk) && class_of(' ', &isk) == 0);
+        assert!(!iswordc('\0', &isk));
+        for bad in ["300", "a-", "9-1", ",,", "a,", "0", "256", "a b"] {
+            assert!(Chartab::parse(bad).is_none(), "{bad}");
+        }
+        let mut t = [false; 256];
+        assert!(parse_isopt("", &mut t) && !t.iter().any(|&b| b));
+        assert_eq!(Chartab::default(), tab("@,48-57,_,192-255"));
+        assert!(Chartab::default().has(0xb5) && !Chartab::default().has(0x100));
     }
 }

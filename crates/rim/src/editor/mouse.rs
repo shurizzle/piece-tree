@@ -456,10 +456,11 @@ impl Editor {
             return 0;
         }
         let c = self.char_at(p);
+        let kw = &self.buf.opts.kw;
         match c {
-            _ if !c.is_ascii() => super::wordclass::class(c),
+            _ if !c.is_ascii() => super::wordclass::class(c, kw),
             ' ' | '\t' => 0,
-            c if c.is_ascii_alphanumeric() || c == '_' => 2,
+            c if super::wordclass::iswordc(c, kw) => 2,
             '-' | '+' | '*' | '/' | '%' | '<' | '>' | '&' | '|' | '^' | '!' | '=' => 1,
             c => c as u32,
         }
@@ -529,7 +530,7 @@ impl Editor {
             while matches!(self.gch_at(end), ' ' | '\t') && self.inc_cur(&mut end) >= 0 {}
             let cursor = (self.win.line, self.win.col);
             // (`vim_iswordc`: a word char of 'iskeyword'.)
-            let wordc = end.1 < self.line_chars(end.0) && super::wordclass::class(self.char_at(end)) >= 2;
+            let wordc = end.1 < self.line_chars(end.0) && super::wordclass::iswordc(self.char_at(end), &self.buf.opts.kw);
             let found = if !wordc && cursor == self.anchor { self.findmatch_cursor() } else { None };
             match found {
                 Some((p, linewise)) => {

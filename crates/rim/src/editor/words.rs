@@ -17,7 +17,7 @@ impl Editor {
         match self.char_at(p) {
             ' ' | '\t' => 0,
             ch => {
-                let c = wordclass::class(ch);
+                let c = wordclass::class(ch, &self.buf.opts.kw);
                 if big && c != 0 { 1 } else { c }
             }
         }

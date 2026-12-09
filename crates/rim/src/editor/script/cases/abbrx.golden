@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 ['XYZ '] n 
 "---
@@ -2167,3 +2167,61 @@ Vim(let):E121: Undefined variable: EX
 
 Vim(quit):E37: No write since last change
 [''] n 
+"\n\ni  ab            xyz"
+"---
+
+"\n\ni  cd            q\ni  ab            xyz"
+"---
+
+["\n\ni  a             b", "\n\ni  ab            xyz", "\n\ni  ab            xyz", "\n\nNo abbreviation found"]
+"---
+
+["\n\nNo abbreviation found", "\n\nNo mapping found", "\n\nNo abbreviation found", "\n\nNo abbreviation found"]
+"---
+
+["\n\ni  ab            xyz", "\n\ni  ab            xyz\n\nNo mapping found"]
+"---
+
+["\n\n!  cd            q\nc  ab            xyz", "\n\n!  cd            q\nc  ab            xyz", "\n\n!  cd            q"]
+"---
+
+"Vim(echo):E115: Missing quote: 'foo "
+"---
+
+"Vim(echo):E115: Missing quote: 'foo  "
+"---
+
+"Vim(let):E115: Missing quote: 'foo "
+"---
+
+Error in {file}:
+line    1:
+E115: Missing quote: 'foo 
+"---
+
+Error in {file}:
+line    1:
+E115: Missing quote: 'foo  
+"---
+
+Error in {file}:
+line    1:
+E114: Missing quote: "foo 
+"---
+
+Error in {file}:
+line    1:
+E115: Missing quote: 'foo 
+"---
+
+Error in {file}:
+line    1:
+E114: Missing quote: "foo 
+"---
+
+Error in {file}:
+line    1:
+E115: Missing quote: 'foo \ 
+"---
+
+"\nError in {file}:\nline    1:\nE115: Missing quote: 'foo "

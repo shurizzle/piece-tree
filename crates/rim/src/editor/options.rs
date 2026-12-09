@@ -44,6 +44,9 @@ pub(super) struct Options {
     pub local_path: String,
     /// `'suffixesadd'` (buffer): the suffixes tried on a name `findfile()` does not find.
     pub suffixesadd: String,
+    /// `'iskeyword'` (buffer, with a global value as 'tabstop'): the chars a word is made of, and its table (`b_chartab`).
+    pub iskeyword: String,
+    pub kw: super::wordclass::Chartab,
     /// `'splitbelow'` and `'splitright'` (global): where a new window goes, and which neighbour a closed one gives its room to.
     pub splitbelow: bool,
     pub splitright: bool,
@@ -296,6 +299,8 @@ impl Default for Options {
             path: ".,,".into(),
             local_path: String::new(),
             suffixesadd: String::new(),
+            iskeyword: super::wordclass::ISKEYWORD.into(),
+            kw: super::wordclass::Chartab::default(),
             splitbelow: false,
             splitright: false,
             softtabstop: 0,
@@ -488,6 +493,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("readonly", Some("ro"), true),
     ("bufhidden", Some("bh"), false),
     ("isfname", Some("isf"), false),
+    ("iskeyword", Some("isk"), false),
     ("shell", Some("sh"), false),
     ("runtimepath", Some("rtp"), false),
     ("verbosefile", Some("vfile"), false),
@@ -609,7 +615,7 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
 }
 
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
-const STR_DIGITS: &[&str] = &["vartabstop", "varsofttabstop", "foldcolumn", "foldexpr"];
+const STR_DIGITS: &[&str] = &["vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword"];
 
 impl Options {
     /// `can_bs`: Backspace may delete over `what` (`indent`, `eol`, `start`, `nostop`).
@@ -1086,6 +1092,7 @@ impl Options {
             "verbosefile" => format!("verbosefile={}", self.verbosefile),
             "bufhidden" => format!("bufhidden={}", self.bufhidden),
             "isfname" => format!("isfname={}", self.isfname),
+            "iskeyword" => format!("iskeyword={}", self.iskeyword),
             "suffixes" => format!("suffixes={}", self.suffixes),
             "path" => format!("path={}", self.path),
             "suffixesadd" => format!("suffixesadd={}", self.suffixesadd),
@@ -1302,6 +1309,11 @@ impl Options {
             "suffixes" => self.suffixes = value.to_string(),
             "path" => self.path = value.to_string(),
             "suffixesadd" => self.suffixesadd = value.to_string(),
+            // `did_set_iskeyword`: `buf_init_chartab` refuses a bad list and the option keeps its value.
+            "iskeyword" => {
+                self.kw = super::wordclass::Chartab::parse(value).ok_or_else(invalid)?;
+                self.iskeyword = value.to_string();
+            }
             "viewdir" => self.viewdir = value.to_string(),
             "undodir" => self.undodir = value.to_string(),
             "directory" => self.directory = value.to_string(),
@@ -1811,7 +1823,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword"
     )
 }
 
@@ -2045,7 +2057,7 @@ fn meta(name: &str) -> Meta {
         "foldmarker" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "foldopen" | "foldclose" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "fillchars" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "isfname" => Meta { comma: true, nodup: true, ..m },
+        "isfname" | "iskeyword" => Meta { comma: true, nodup: true, ..m },
         "shell" => Meta { expand: true, ..m },
         "verbosefile" => Meta { expand: true, ..m },
         "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },

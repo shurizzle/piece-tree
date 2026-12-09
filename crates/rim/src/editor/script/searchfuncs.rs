@@ -886,7 +886,7 @@ fn is_ident(line: &[u8], offset: usize) -> bool {
 /// file, outside comments, before the cursor line; the cursor goes there. False (the cursor stays) when there is none.
 fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool {
     // `\V\<name\>` for a keyword, `\Vname` else; 'smartcase' is off.
-    let word = name.chars().next().is_some_and(|c| super::super::wordclass::class(c) >= 2);
+    let word = name.chars().next().is_some_and(|c| super::super::wordclass::iswordc(c, &e.buf.opts.kw));
     let esc = regex::escape(name);
     let pat = if word { format!(r"\<{esc}\>") } else { esc };
     let Ok(p) = Pat::new(e, &pat, false) else { return false };

@@ -482,7 +482,8 @@ impl Editor {
         };
         let plain = !ev.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
         let ctrl_rsb = (matches!(ev.code, KeyCode::Char(']' | '5')) && ev.modifiers.contains(KeyModifiers::CONTROL)) || ev.code == KeyCode::Char('\x1d');
-        let keyword = |c: char| super::wordclass::class(c) >= 2;
+        let kw = self.buf.opts.kw;
+        let keyword = |c: char| super::wordclass::iswordc(c, &kw);
         // What ends a word: a char that is not a keyword one; in Insert mode also `<Esc>`, `<CR>`, `<Tab>` and `Ctrl+O`; `Ctrl+]` always.
         let printable = match ev.code {
             KeyCode::Char(c) if plain && c >= ' ' => !keyword(c),

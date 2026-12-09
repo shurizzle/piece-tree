@@ -5704,3 +5704,42 @@ normal gg
 try | cabbrev <expr> ab 'E'.'X'| catch | echo v:exception | endtry
 try | call feedkeys(":q\<CR>", "xt") | catch | echo v:exception | endtry
 echo getline(1,'$') mode() v:errmsg
+iabbrev ab xyz
+echo json_encode(execute('iabbrev'))
+"---
+iabbrev ab xyz
+iabbrev cd q
+echo json_encode(execute('iabbrev'))
+"---
+iabbrev ab xyz
+imap a b
+echo json_encode([execute('imap a'), execute('iabbrev ab'), execute('abbreviate'), execute('cabbrev')])
+"---
+echo json_encode([execute('iabbrev zz'), execute('imap zz'), execute('iabbrev'), execute('cabbrev')])
+"---
+iabbrev ab xyz
+echo json_encode([execute('silent iabbrev'), execute(['iabbrev', 'imap a'])])
+"---
+cabbrev ab xyz
+abbreviate cd q
+echo json_encode([execute('abbreviate'), execute('cabbrev'), execute('iabbrev')])
+"---
+try | execute "echo 'foo " | catch | echo json_encode(v:exception) | endtry
+"---
+try | execute "echo 'foo  " | catch | echo json_encode(v:exception) | endtry
+"---
+try | execute "let x = 'foo " | catch | echo json_encode(v:exception) | endtry
+"---
+call feedkeys(":echo 'foo \<CR>", 'xt')
+"---
+call feedkeys(":echo 'foo  \<CR>", 'xt')
+"---
+call feedkeys(":let x = \"foo \<CR>", 'xt')
+"---
+echo 'foo 
+"---
+echo "foo 
+"---
+echo 'foo \ 
+"---
+echo json_encode(execute("echo 'foo "))

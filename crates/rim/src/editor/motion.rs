@@ -134,7 +134,7 @@ impl Editor {
     /// matches it as a whole word). A word ends where the class of its chars changes (`日本語abc` is two).
     pub(super) fn word_under_cursor(&self) -> Option<(String, usize, bool)> {
         let line = self.buf.doc.text().line(self.win.line);
-        let (b, end, ident) = find_ident_at(&line, self.line_byte(self.win.line, self.win.col), FIND_IDENT | FIND_STRING)?;
+        let (b, end, ident) = find_ident_at(&line, self.line_byte(self.win.line, self.win.col), FIND_IDENT | FIND_STRING, &self.buf.opts.kw)?;
         Some((line[b..end].to_string(), graphemes::col_of(&line, b), ident))
     }
 
@@ -904,11 +904,11 @@ fn find_is_eval_item(line: &str, col: &mut usize, bn: &mut i32, backward: bool) 
 /// `find_ident_at_pos`: the text at or after byte `startb` of `line`: `(start, end, is_identifier)`. `FIND_IDENT` looks for an
 /// identifier first, `FIND_STRING` for any non-blank text after that, `FIND_EVAL` takes what a C expression is made of.
 /// None where Neovim gives `E348`/`E349` (`FIND_STRING` set or not).
-pub(super) fn find_ident_at(line: &str, startb: usize, find: u8) -> Option<(usize, usize, bool)> {
+pub(super) fn find_ident_at(line: &str, startb: usize, find: u8, kw: &super::wordclass::Chartab) -> Option<(usize, usize, bool)> {
     use super::wordclass::class;
     let eval = find & FIND_EVAL != 0;
     let at = |i: usize| line.as_bytes().get(i).copied().unwrap_or(0);
-    let cls = |b: usize| line.get(b..).and_then(|t| t.chars().next()).map_or(0, class);
+    let cls = |b: usize| line.get(b..).and_then(|t| t.chars().next()).map_or(0, |c| class(c, kw));
     let (mut col, mut this_class) = (0, 0);
     let mut bn;
     let mut i = if find & FIND_IDENT != 0 { 0 } else { 1 };
@@ -927,7 +927,7 @@ pub(super) fn find_ident_at(line: &str, startb: usize, find: u8) -> Option<(usiz
         }
         // 2. Back up to the start; the class of the char found decides.
         bn = i32::from(at(col) == b']');
-        this_class = if eval && at(col) == b']' { class('a') } else { cls(col) };
+        this_class = if eval && at(col) == b']' { class('a', kw) } else { cls(col) };
         while col > 0 && this_class != 0 {
             let mut prevcol = graphemes::prev(line, col);
             let prev_class = cls(prevcol);

@@ -59,8 +59,8 @@ fn has_match(needle: &[char], haystack: &[char]) -> bool {
 }
 
 /// `compute_bonus_codepoint`.
-fn bonus(last: char, c: char) -> f64 {
-    if c.is_ascii_alphanumeric() || wordclass::class(c) >= 2 {
+fn bonus(last: char, c: char, kw: &wordclass::Chartab) -> f64 {
+    if c.is_ascii_alphanumeric() || wordclass::iswordc(c, kw) {
         match last {
             '/' => return SCORE_MATCH_SLASH,
             '-' | '_' | ' ' => return SCORE_MATCH_WORD,
@@ -77,7 +77,7 @@ fn bonus(last: char, c: char) -> f64 {
 
 /// `match_positions`: the score of the best alignment of `needle` in `haystack` (which `has_match` found) and, in
 /// `positions`, the index of the character each needle char matched.
-fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32]) -> f64 {
+fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32], kw: &wordclass::Chartab) -> f64 {
     if needle.is_empty() {
         return f64::NEG_INFINITY;
     }
@@ -87,7 +87,7 @@ fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32]) ->
     let mut prev = '/';
     for &c in haystack.iter().take(MATCH_MAX_LEN) {
         lower_haystack.push(tolower(c));
-        match_bonus.push(bonus(prev, c));
+        match_bonus.push(bonus(prev, c, kw));
         prev = c;
     }
     let (n, m) = (lower_needle.len(), lower_haystack.len());
@@ -149,7 +149,7 @@ fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32]) ->
 
 /// `fuzzy_match`: the score of `pat` in `s` (each blank separated word of it, unless `matchseq`) and the positions
 /// matched; None when a word does not match.
-fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32]) -> Option<i32> {
+fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32], kw: &wordclass::Chartab) -> Option<i32> {
     let hay = chars(s);
     let words: Vec<&str> = if matchseq { vec![pat] } else { pat.split([' ', '\t']).filter(|w| !w.is_empty()).collect() };
     let mut out: i32 = 0;
@@ -159,7 +159,7 @@ fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32]) -> Opt
         if !has_match(&needle, &hay) {
             return None;
         }
-        let f = match_positions(&needle, &hay, &mut positions[num..]);
+        let f = match_positions(&needle, &hay, &mut positions[num..], kw);
         let score = if f == f64::NEG_INFINITY {
             i32::MIN + 1
         } else if f == f64::INFINITY {
@@ -202,6 +202,7 @@ enum By {
 }
 
 fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
+    let kw = e.buf.opts.kw;
     let name = if retmatchpos { "matchfuzzypos()" } else { "matchfuzzy()" };
     let Value::List(l) = &a[0] else {
         e.error(format!("E686: Argument of {name} must be a List"));
@@ -288,7 +289,7 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
             _ => None,
         };
         let Some(text) = text else { continue };
-        let Some(score) = fuzzy_match(&text, &pat, matchseq, &mut positions) else { continue };
+        let Some(score) = fuzzy_match(&text, &pat, matchseq, &mut positions, &kw) else { continue };
         // The positions of the chars of the pattern but its blanks (all of them with `matchseq`).
         let n = chars(&pat).into_iter().filter(|c| matchseq || !matches!(c, ' ' | '\t')).count().min(MATCH_MAX_LEN);
         found.push(Item { idx: found.len(), item, score, positions: positions[..n].to_vec(), text, startpos: positions[0] });
