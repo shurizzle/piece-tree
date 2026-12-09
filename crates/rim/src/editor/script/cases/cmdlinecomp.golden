@@ -1,0 +1,195 @@
+NVIM v0.12.7
+
+'au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'autocmd! BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'silent au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'g/x/ au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'doautocmd BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'doautoall BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'verbose au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'1,3au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'e | au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'au Buf' ['BufAdd', 'BufCreate', 'BufDelete', 'BufEnter', 'BufFilePost', 'BufFilePre', 'BufHidden', 'BufLeave', 'BufModifiedSet', 'BufNew', 'BufNewFile', 'BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre', 'BufUnload', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
+'au User' ['User']
+'au * Buf' []
+"---
+
+'au F' 1 1
+'au! F' 1 1
+'silent au F' 1 1
+'augroup F' 1 1
+'doautocmd F' 1 1
+'doautocmd Foo B' 0 1
+'au Foo BufR' 0 1
+'au Foo BufRead *.c e' 0 1
+"---
+
+'ech' 1
+'silent ech' 1
+'sil! ech' 1
+'vertical ech' 1
+'verbose ech' 1
+'1,3ech' 1
+'e | ech' 1
+'g/x/ech' 1
+'g/x/ g/y/ ech' 1
+'filter /x/ ech' 1
+'filter x ech' 1
+'keepjumps ech' 1
+'au BufRead * ech' 1
+'au BufRead * silent ech' 1
+'command Foo ech' 1
+'command -nargs=1 Foo ech' 1
+'windo ech' 1
+'argdo ech' 1
+'tab ech' 1
+'topleft ech' 1
+'bufdo ech' 1
+'e +ech' 1
+'e ++ech' 0
+"---
+
+'e a' ['aa', 'ab.txt']
+'silent e a' ['aa', 'ab.txt']
+'vertical e a' ['aa', 'ab.txt']
+'e|e a' ['aa', 'ab.txt']
+'e | e a' ['aa', 'ab.txt']
+'filter /x/ e a' ['aa', 'ab.txt']
+'au BufRead * e a' ['aa', 'ab.txt']
+'g/x/ e a' ['aa', 'ab.txt']
+'g/x/e a' ['aa', 'ab.txt']
+'1,3w a' ['aa', 'ab.txt']
+'w >> a' ['aa', 'ab.txt']
+'e +1 a' ['aa', 'ab.txt']
+'e ++ff=dos a' ['aa', 'ab.txt']
+'tabnew a' ['aa', 'ab.txt']
+'sp a' ['aa', 'ab.txt']
+'r a' ['aa', 'ab.txt']
+'e d' ['dd/']
+'cd d' ['dd/']
+'cd a' []
+'lcd d' ['dd/']
+'e ./a' ['./aa', './ab.txt']
+'e ./d' ['./dd/']
+'e dd/' []
+'e a b' ['b1']
+'e a\ b' []
+'e \ ' []
+'sav a' ['aa', 'ab.txt']
+'new a' ['aa', 'ab.txt']
+'edit! a' ['aa', 'ab.txt']
+'keepalt e a' ['aa', 'ab.txt']
+'noautocmd e a' ['aa', 'ab.txt']
+"---
+
+'CF a' ['aa']
+'silent CF a' ['aa']
+'CF x a' ['aa']
+'CB a' ['aa']
+'CM e ech' []
+'CH Nor' ['Normal', 'NormalFloat', 'NormalNC']
+'CE BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
+'CG nv' ['nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal']
+'CF a|e a' ['aa']
+'CF a | e a' ['aa']
+'CO nu' 1
+'CM ech' 1
+'silent CM ech' 1
+'CH Nor' 1
+"---
+
+'set nu' 1
+'setl nu' 1
+'silent set nu' 1
+'let &nu' 1
+'echo &nu' 1
+'hi Nor' 1
+'silent hi Nor' 1
+'hi link Nor' 1
+'hi link A Nor' 1
+'hi default link A Nor' 1
+'match Nor' 1
+'echohl Nor' 1
+'colorscheme def' 1
+'colo def' 1
+'silent colo def' 1
+'sign define Foo texthl=Nor' 1
+'sign define Foo linehl=Nor' 1
+'set ft=ru' 1
+'set bg=d' 1
+'set ff=u' 1
+'silent set bg=d' 1
+'silent set ft=ru' 1
+'1,3 set ff=u' 1
+'silent hi link A Nor' 1
+'silent colo def' 1
+'e | set bg=d' 1
+'vertical set ff=u' 1
+"---
+
+'b x' 2 ['x1', 'x2']
+'sb x' 2 ['x1', 'x2']
+'silent b x' 2 ['x1', 'x2']
+'bd x' 2 ['x1', 'x2']
+'bw x' 2 ['x1', 'x2']
+'b x1 x' 0 []
+'buffer x' 2 ['x1', 'x2']
+'bufdo b x' 2 ['x1', 'x2']
+'e|b x' 2 ['x1', 'x2']
+'vert sb x' 2 ['x1', 'x2']
+'sbuffer x' 2 ['x1', 'x2']
+'bunload x' 2 ['x1', 'x2']
+'diffget x' 0 []
+'pbuffer x' 2 ['x1', 'x2']
+"---
+
+'let g:' 1
+'let x = g:' 1
+'echo g:' 1
+'echo v:ver' 1
+'echo $HO' 1
+'let $HO' 1
+'unlet g:' 1
+'call str' 1
+'call strl' 1
+'call Foo' 0
+'silent call str' 1
+'echo str' 1
+'if str' 1
+'let &l' 1
+'echo &l:' 1
+'set shell=/b' 1
+'map <buffer> a' 0
+'abbreviate a' 0
+'history ' 1
+'messages ' 1
+'syntax ' 1
+'filetype ' 1
+'sign ' 1
+'sign define ' 1
+'sign place ' 1
+"---
+
+'set ts=' ['4']
+'set ts+=' ['4']
+'set ts-=' ['4']
+'set ts^=' ['4']
+'set ts:' ['4']
+'setl sw=' ['2']
+'setg so=' ['3']
+'set ts=4 sw=' ['2']
+'set sw=2 ts=' ['4']
+'silent set ts=' ['4']
+'1,3 set so=' ['3']
+'set bg=' ['light', 'dark']
+'set ts=4' []
+'set so=' ['3']
+'set nu=' []
+'set ff=' ['unix', 'dos', 'mac']
+'set shell=/bin/x\ y' []
+'let &ts=4' []
+'set shell=' ['/bin/a\ b']
+'set wildignore=' ['a\ b,c,d']
+'set wildignore+=' ['a\ b,c,d']
+'setl wildignore=' ['a\ b,c,d']
+'set wildignore=a' []

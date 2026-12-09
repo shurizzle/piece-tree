@@ -209,7 +209,71 @@ pub(super) fn fuzzy_filter(items: Vec<String>, token: &str) -> Vec<String> {
     filter(items, token, true, false, false)
 }
 
+/// The characters a file name has a backslash before on the command line (`PATH_ESC_CHARS`), and those of an argument of a shell command.
+const PATH_ESC: &str = " \t\n*?[{`$\\%#'\"|!<";
+const SHELL_ESC: &str = "();&>";
+
+/// `vim_strsave_fnameescape`: `name` as a word of the command line; a leading `+` would be the start of `+cmd`.
+fn escape_fname(name: &str, shell: bool) -> String {
+    let mut out = String::with_capacity(name.len());
+    for (i, c) in name.chars().enumerate() {
+        if PATH_ESC.contains(c) || (shell && SHELL_ESC.contains(c)) || (i == 0 && c == '+') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// `backslash_halve`: the name a word of file names stands for (`a\ b` is `a b`, `\$` is `$`).
+fn unescape_fname(word: &str) -> String {
+    let mut out = String::with_capacity(word.len());
+    let mut it = word.chars().peekable();
+    while let Some(c) = it.next() {
+        match it.peek() {
+            Some(&n) if c == '\\' && (PATH_ESC.contains(n) || SHELL_ESC.contains(n) || n == '+') => {
+                out.push(n);
+                it.next();
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 impl Editor {
+    /// `expand_shellcmd`: a word with no `/` is a command of `$PATH` (or a directory here), else a path.
+    fn shellcmd_candidates(&self, token: &str, start: usize) -> Cand {
+        if token.contains('/') || token.starts_with('~') {
+            return self.file_candidates(token, start);
+        }
+        let mut names: Vec<String> = std::env::var_os("PATH")
+            .map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
+            .unwrap_or_default()
+            .into_iter()
+            .flat_map(|d| fs::read_dir(d).into_iter().flatten().filter_map(Result::ok))
+            .filter(|e| e.metadata().is_ok_and(|m| m.is_file() && std::os::unix::fs::PermissionsExt::mode(&m.permissions()) & 0o111 != 0))
+            .filter_map(|e| e.file_name().into_string().ok())
+            .collect();
+        names.extend(self.file_candidates(token, start).items.into_iter().filter(|i| i.ends_with('/')));
+        names.sort();
+        names.dedup();
+        Cand { start, items: filter(names, token, self.fuzzy(), false, false) }
+    }
+
+    /// How a name chosen for the word at the end of `line` goes on the command line: see `Wild::escape`.
+    fn escape_of(&self, line: &str) -> Option<bool> {
+        if let Some(i) = &self.input_line {
+            return matches!(i.complete, Some(("file" | "dir" | "file_in_path" | "dir_in_path", _))).then_some(false);
+        }
+        let (ctx, base) = self.set_cmd_context_at(line);
+        if !matches!(ctx.kind, "file" | "dir" | "file_in_path" | "dir_in_path") {
+            return None;
+        }
+        let shell = line[base..ctx.start.min(line.len())].split([' ', '\t']).any(|w| w.starts_with('!') || super::script::cmdline::find_command(w) == Some("terminal"));
+        Some(shell)
+    }
+
     fn fuzzy(&self) -> bool {
         self.buf.opts.wildoptions.split(',').any(|o| o == "fuzzy")
     }
@@ -246,23 +310,29 @@ impl Editor {
 
     fn set_candidates(&self, token: &str, word: usize) -> Cand {
         let fuzzy = self.fuzzy();
-        if let Some((name, value)) = token.split_once('=') {
-            let name = name.trim_end_matches(['+', '-', '^']);
+        if let Some(at) = token.find(['=', ':']) {
+            let (name, value) = (token[..at].trim_end_matches(['+', '-', '^']), &token[at + 1..]);
             let all: Vec<&str> = match name {
                 "background" | "bg" => vec!["dark", "light"],
                 "buftype" | "bt" => vec!["acwrite", "help", "nofile", "nowrite", "prompt", "quickfix"],
                 "filetype" | "ft" => filetype::ALL.to_vec(),
                 "wildmode" | "wim" => MODE_WORDS.iter().copied().chain(["list:full", "list:longest", "longest:full"]).collect(),
                 "wildoptions" | "wop" => vec!["pum", "tagfile", "fuzzy"],
-                "laststatus" | "ls" => vec!["0", "1", "2", "3"],
                 "messagesopt" | "mopt" => vec!["hit-enter", "wait:", "history:"],
                 "fileformat" | "ff" => vec!["unix", "dos", "mac"],
-                _ => return Cand { start: word, items: Vec::new() },
+                _ => Vec::new(),
             };
             // The lists take the part after the last comma.
             let part_at = value.rfind(',').map_or(0, |i| i + 1);
-            let start = word + token.len() - value.len() + part_at;
-            let items = filter(all.into_iter().map(String::from), &value[part_at..], fuzzy, false, false);
+            let start = word + at + 1 + part_at;
+            let mut items = filter(all.into_iter().map(String::from), &value[part_at..], fuzzy, false, false);
+            // With nothing typed the first match is the value the option has now (`ExpandOldSetting`), a blank and a backslash escaped.
+            if value.is_empty()
+                && let Some(old) = options::long(name).and_then(|n| self.buf.opts.show(n).split_once('=').map(|(_, v)| v.to_string()))
+            {
+                items.retain(|i| *i != old);
+                items.insert(0, old.replace('\\', "\\\\").replace(' ', "\\ "));
+            }
             return Cand { start, items };
         }
         let mut names: Vec<String> = options::NAMES.iter().map(|n| n.0.to_string()).chain(["fileformat"].map(String::from)).collect();
@@ -310,13 +380,79 @@ impl Editor {
             // The buffer being edited is the latest one used.
             all.sort_by_key(|b| std::cmp::Reverse(if b.id == self.buf.id { u64::MAX } else { b.used }));
         }
-        let names = all.into_iter().map(|b| b.name()).collect::<Vec<_>>();
+        // A buffer with no name has nothing to match a word with.
+        let names = all.into_iter().filter(|b| token.is_empty() || b.path_name().is_some() || b.title.is_some()).map(|b| b.name()).collect::<Vec<_>>();
         Cand { start: word, items: filter(names, token, self.fuzzy(), true, true) }
     }
 
-    /// What the word before the cursor (the end of `line`) can become, or none when no command
-    /// takes anything there.
+    /// What the word before the cursor (the end of `line`) can become, or none when no command takes anything there: the list the
+    /// kind of `set_cmd_context` names (`ExpandFromContext`); what has no name of its own there (values of options, attributes of
+    /// `:highlight`, the menus) is the chain of `candidates_legacy`.
     pub(in crate::editor) fn candidates(&self, line: &str) -> Option<Cand> {
+        let (ctx, base) = self.set_cmd_context_at(line);
+        let start = ctx.start.min(line.len());
+        let token = &line[start..];
+        let fuzzy = self.fuzzy();
+        let by_kind = match ctx.kind {
+            "" | "menu" => None,
+            "command" => {
+                let names = ex::NAMES.iter().map(|n| n.to_string()).chain(self.ucmd_names()).collect::<Vec<_>>();
+                Some(Cand { start, items: filter(names, token, fuzzy, false, false) })
+            }
+            "shellcmd" => Some(self.shellcmd_candidates(token, start)),
+            "file" | "file_in_path" => Some(self.file_candidates(&unescape_fname(token), start)),
+            "dir" | "dir_in_path" => {
+                let mut c = self.file_candidates(&unescape_fname(token), start);
+                c.items.retain(|i| i.ends_with('/'));
+                Some(c)
+            }
+            "buffer" => Some(self.buffer_candidates(token, start)),
+            // There is no diff mode: no buffer is in it.
+            "diff_buffer" => Some(Cand { start, items: Vec::new() }),
+            // The groups complete with the events of `:autocmd` and `:doautocmd`.
+            "event" if line[..start].split([' ', '\t', '|']).any(|w| matches!(super::script::cmdline::find_command(w.trim_end_matches('!')), Some("autocmd" | "doautocmd" | "doautoall"))) => {
+                let mut items = self.expand_generic("augroup", token).unwrap_or_default();
+                items.extend(self.expand_generic("event", token).unwrap_or_default());
+                Some(Cand { start, items })
+            }
+            "option" => Some(self.set_candidates(token, start)),
+            // `:highlight` itself has words of its own (`clear`, `default`, `link`) and its attributes: the first chain.
+            "highlight" if line[base..start].split([' ', '\t']).any(|w| super::script::cmdline::find_command(w.trim_end_matches('!')) == Some("highlight")) => None,
+            "highlight" => Some(Cand { start, items: filter(self.hl_groups.group_names(), token, fuzzy, false, false) }),
+            "color" => Some(Cand { start, items: filter(self.color_scheme_names(), token, fuzzy, false, false) }),
+            // `custom,Func` calls a function: `ucmd_custom_candidates` does it, the line of a user command is `candidates_legacy`.
+            k if k.starts_with("custom,") || k.starts_with("customlist,") => None,
+            k => self.expand_generic(k, token).map(|items| Cand { start, items }).or_else(|| self.ucmd_kind_candidates(k, line, token, start)),
+        };
+        // A kind with nothing for the word may still be one the first chain knew (the file types rim has built in).
+        // The values of an option: the words of `:set`, `:setlocal` and `:setglobal` (the first chain knows `:set` only).
+        let cmd = line[base..].trim_start_matches(|c: char| !c.is_ascii_alphabetic());
+        let cmd = &cmd[..cmd.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(cmd.len())];
+        if by_kind.is_none() && ctx.kind.is_empty() && matches!(super::script::cmdline::find_command(cmd), Some("set" | "setlocal" | "setglobal")) && line.len() > base + cmd.len() {
+            let mut w = 0;
+            let b = line.as_bytes();
+            let mut i = base;
+            while i < b.len() {
+                match b[i] {
+                    b'\\' if i + 1 < b.len() => i += 2,
+                    b' ' | b'\t' => {
+                        i += 1;
+                        w = i;
+                    }
+                    _ => i += 1,
+                }
+            }
+            return Some(self.set_candidates(&line[w..], w));
+        }
+        match by_kind {
+            Some(c) if !c.items.is_empty() || ctx.kind != "filetype" => Some(c),
+            // The first chain knows the command, not the modifiers and the `|` before it.
+            _ => self.candidates_legacy(&line[base..]).map(|c| Cand { start: base + c.start, items: c.items }),
+        }
+    }
+
+    /// The chain of command names the first version of the completion used.
+    pub(in crate::editor) fn candidates_legacy(&self, line: &str) -> Option<Cand> {
         let start = line.find(|c: char| c.is_ascii_alphabetic())?;
         let rest = &line[start..];
         let Some(ws) = rest.find(char::is_whitespace) else {
@@ -398,7 +534,7 @@ impl Editor {
             // The new command's definition is a command line of its own.
             Some(i) => {
                 let q = line.len() - line[p + i..].trim_start_matches([' ', '\t']).len();
-                let c = self.candidates(&line[q..])?;
+                let c = self.candidates_legacy(&line[q..])?;
                 Some(Cand { start: q + c.start, items: c.items })
             }
         }
@@ -413,7 +549,7 @@ impl Editor {
         }
         let kind = uc.compl?;
         if kind == "command" {
-            let c = self.candidates(&line[arg_at..])?;
+            let c = self.candidates_legacy(&line[arg_at..])?;
             return Some(Cand { start: arg_at + c.start, items: c.items });
         }
         if let Some(items) = self.expand_generic(kind, token) {
@@ -435,7 +571,7 @@ impl Editor {
                 let (off, items) = self.menu_complete("menu", false, token, fuzzy, self.buf.opts.ignorecase)?;
                 Cand { start: at + off, items }
             }
-            "command" => self.candidates(token)?,
+            "command" => self.candidates_legacy(token)?,
             _ => return None,
         })
     }
@@ -483,6 +619,9 @@ pub(super) struct Wild {
     /// The menu is up, or the list of matches is printed.
     pub menu: bool,
     pub list: bool,
+    /// The names go on the line with a backslash before what the command line takes for something else: `Some(false)` file names,
+    /// `Some(true)` the arguments of a shell command; none for the other kinds.
+    escape: Option<bool>,
 }
 
 impl Wild {
@@ -498,6 +637,7 @@ impl Editor {
         let c = if self.input_line.is_some() { self.input_candidates(&line[..pos]) } else { self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.candidates(&line[..pos])) };
         let Some(c) = c.filter(|c| !c.items.is_empty()) else { return false };
         let typed = line[c.start..pos].to_string();
+        let escape = self.escape_of(&line[..pos]);
         self.wild = Some(Wild {
             items: c.items,
             sel: None,
@@ -509,6 +649,7 @@ impl Editor {
             step: 0,
             menu: false,
             list: false,
+            escape,
         });
         true
     }
@@ -532,7 +673,13 @@ impl Editor {
     /// Puts the word of the completion on the line, the cursor after it.
     pub(super) fn wild_apply(&mut self) {
         let Some(w) = &self.wild else { return };
-        let word = w.sel.map_or(w.word.as_str(), |i| w.items[i].as_str());
+        // A match goes on the line with its escapes; the word as it was typed (Esc, `Ctrl+E`) as it was.
+        let esc = |s: &str| w.escape.map_or_else(|| s.to_string(), |shell| escape_fname(s, shell));
+        let word = match w.sel {
+            Some(i) => esc(&w.items[i]),
+            None if w.word == w.typed => w.typed.clone(),
+            None => esc(&w.word),
+        };
         let (head, line) = (format!("{}{word}", w.before), format!("{}{word}{}", w.before, w.after));
         *self.line_buf() = line;
         self.line_pos = head.len();
@@ -698,6 +845,10 @@ impl Editor {
             || key.code == KeyCode::BackTab
             || (ctrl && key.code == KeyCode::Char('z'));
         if press {
+            // With nothing to complete the key is typed (a Tab is a Tab on the line).
+            if self.wild.is_none() && !self.start_wild() {
+                return false;
+            }
             self.wild_press(key.code == KeyCode::BackTab);
             return true;
         }

@@ -93,10 +93,15 @@ fn command_at(s: &str, p: usize) -> (Option<&'static str>, usize) {
 impl Editor {
     /// `set_cmd_context` for the command line `line` (up to the cursor).
     pub(in crate::editor) fn set_cmd_context(&self, line: &str) -> Ctx {
+        self.set_cmd_context_at(line).0
+    }
+
+    /// `set_cmd_context` and where the command it is about starts in `line` (after the modifiers and the `|` before it).
+    pub(in crate::editor) fn set_cmd_context_at(&self, line: &str) -> (Ctx, usize) {
         let mut base = 0;
         loop {
             match self.one_cmd_context(&line[base..]) {
-                Ok(ctx) => return Ctx { kind: ctx.kind, start: base + ctx.start },
+                Ok(ctx) => return (Ctx { kind: ctx.kind, start: base + ctx.start }, base),
                 Err(next) => base += next,
             }
         }

@@ -4410,7 +4410,10 @@ fn completion_sources() {
     assert_eq!(cand(&e, "sp"), Some((0, v(&["split"]))));
     assert_eq!(cand(&e, "%so").map(|c| c.1), Some(v(&["sort", "source"])));
     assert_eq!(cand(&e, "b").map(|c| c.1.len()), Some(7));
-    assert!(cand(&e, "").is_none() && cand(&e, "normal x").is_none() && cand(&e, "s/a").is_some_and(|c| c.1.is_empty()));
+    // An empty line completes the command names, as `getcompletion('', 'cmdline')` of Neovim does.
+    assert!(cand(&e, "").is_some_and(|c| c.1.len() > 50), "{:?}", cand(&e, "").map(|c| c.1.len()));
+    assert!(cand(&e, "normal x").is_none(), "{:?}", cand(&e, "normal x"));
+    assert!(cand(&e, "s/a").is_some_and(|c| c.1.is_empty()), "{:?}", cand(&e, "s/a"));
     // Files: sorted, directories end in `/`, hidden ones after a dot, `wildignore`, `wildignorecase`.
     assert_eq!(cand(&e, &format!("e {d}/a")), Some((2, vec![format!("{d}/ab.txt"), format!("{d}/ac.rs")])));
     assert_eq!(cand(&e, &format!("w! {d}/s")).map(|c| c.1), Some(vec![format!("{d}/sub/")]));
@@ -4447,7 +4450,8 @@ fn completion_sources() {
     assert!(cand(&e, "bd rim-test").unwrap().1.len() == 1);
     assert_eq!(cand(&e, "syntax o").map(|c| c.1), Some(v(&["on", "off"])));
     assert_eq!(cand(&e, "messages c").map(|c| c.1), Some(v(&["clear"])));
-    assert_eq!(cand(&e, "vertical r").map(|c| c.1), Some(v(&["resize"])));
+    // `:vertical` takes a command: its names complete, as in Neovim (`getcompletion('vertical r', 'cmdline')`).
+    assert_eq!(cand(&e, "vertical r").map(|c| c.1), Some(v(&["read", "redo", "retab"])));
     // Fuzzy matching, best first.
     feed(&mut e, ":set wop=fuzzy\n");
     assert_eq!(cand(&e, "sytx").map(|c| c.1.first().cloned()), Some(Some("syntax".into())));
@@ -9551,4 +9555,41 @@ fn a_click_answers_inputlist_as_in_neovim() {
             assert_eq!(e.eval_text("g:r").unwrap(), want.to_string(), "{list} row {row}");
         }
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn candidates_by_context_agree_with_the_first_chain() {
+    let e = ed("a");
+    let both = |l: &str| (e.candidates(l).map(|c| (c.start, c.items)), e.candidates_legacy(l).map(|c| (c.start, c.items)));
+    // Where the first chain knew the answer the context gives the same one.
+    for l in [
+        "sp", "%so", "b", "set nu", "set nonu", "set invw", "set bg=", "set wim=lo", "set ft=rus", "set winfixh", "hi Nor", "hi link ", "hi clear ", "hi Normal gui=bo",
+        "colo ", "syntax o", "messages c", "b ", "delc ", "command -n", "command -nargs=", "command -complete=fi", "menu F", "emenu ", "popup ", "e", "q",
+    ] {
+        let (new, old) = both(l);
+        assert_eq!(new, old, "{l:?}");
+    }
+    // Where it knows more: a command behind a modifier, a range or `|`, and an empty line.
+    assert_eq!(both("silent sp").0.map(|c| (c.0, c.1)), Some((7, vec!["split".to_string()])));
+    assert_eq!(both("1,3sp").0.map(|c| (c.0, c.1)), Some((3, vec!["split".to_string()])));
+    assert_eq!(both("e | sp").0.map(|c| (c.0, c.1)), Some((4, vec!["split".to_string()])));
+    assert!(both("").0.is_some() && both("").1.is_none());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn set_value_completes_to_the_value_it_has() {
+    // Recorded from Neovim 0.12.7: with nothing after the `=` the first match is the value the option has now.
+    let mut e = ed("");
+    let items = |e: &Editor, l: &str| e.candidates(l).map(|c| c.items).unwrap_or_default();
+    feed(&mut e, ":set ts=4 sw=2 bg=light\n");
+    assert_eq!(items(&e, "set ts="), ["4"]);
+    assert_eq!(items(&e, "set ts+="), ["4"]);
+    assert_eq!(items(&e, "set ts:"), ["4"]);
+    assert_eq!(items(&e, "set ts=4 sw="), ["2"]);
+    assert_eq!(items(&e, "silent set sw="), ["2"]);
+    assert_eq!(items(&e, "setl sw="), ["2"]);
+    assert!(items(&e, "set ts=4").is_empty() && items(&e, "set nu=").is_empty());
+    assert_eq!(items(&e, "set bg="), ["light", "dark"]);
 }

@@ -1,0 +1,56 @@
+NVIM v0.12.7
+
+'sp ace' ['e d1/sp\ ace', 'sp d1/sp\ ace', 'cd d1/sp\ aceD/', 'w >> d1/sp\ ace', 'r d1/sp\ ace', 'e +1 d1/sp\ ace', 'sil e d1/sp\ ace', '!ls d1/sp\ ace', '!echo d1/sp\ ace']
+'a$b' ['e d2/a\$b', 'sp d2/a\$b', 'cd d2/a\$bD/', 'w >> d2/a\$b', 'r d2/a\$b', 'e +1 d2/a\$b', 'sil e d2/a\$b', '!ls d2/a\$b', '!echo d2/a\$b']
+'a*b' ['e d3/a\*b', 'sp d3/a\*b', 'cd d3/a\*bD/', 'w >> d3/a\*b', 'r d3/a\*b', 'e +1 d3/a\*b', 'sil e d3/a\*b', '!ls d3/a\*b', '!echo d3/a\*b']
+'a?b' ['e d4/a\?b', 'sp d4/a\?b', 'cd d4/a\?bD/', 'w >> d4/a\?b', 'r d4/a\?b', 'e +1 d4/a\?b', 'sil e d4/a\?b', '!ls d4/a\?b', '!echo d4/a\?b']
+'a[b' ['e d5/a\[b', 'sp d5/a\[b', 'cd d5/a\[bD/', 'w >> d5/a\[b', 'r d5/a\[b', 'e +1 d5/a\[b', 'sil e d5/a\[b', '!ls d5/a\[b', '!echo d5/a\[b']
+'a{b' ['e d6/a\{b', 'sp d6/a\{b', 'cd d6/a\{bD/', 'w >> d6/a\{b', 'r d6/a\{b', 'e +1 d6/a\{b', 'sil e d6/a\{b', '!ls d6/a\{b', '!echo d6/a\{b']
+'a}b' ['e d7/a}b', 'sp d7/a}b', 'cd d7/a}bD/', 'w >> d7/a}b', 'r d7/a}b', 'e +1 d7/a}b', 'sil e d7/a}b', '!ls d7/a}b', '!echo d7/a}b']
+'a`b' ['e d8/a\`b', 'sp d8/a\`b', 'cd d8/a\`bD/', 'w >> d8/a\`b', 'r d8/a\`b', 'e +1 d8/a\`b', 'sil e d8/a\`b', '!ls d8/a\`b', '!echo d8/a\`b']
+'a%b' ['e d9/a\%b', 'sp d9/a\%b', 'cd d9/a\%bD/', 'w >> d9/a\%b', 'r d9/a\%b', 'e +1 d9/a\%b', 'sil e d9/a\%b', '!ls d9/a\%b', '!echo d9/a\%b']
+'a#b' ['e d10/a\#b', 'sp d10/a\#b', 'cd d10/a\#bD/', 'w >> d10/a\#b', 'r d10/a\#b', 'e +1 d10/a\#b', 'sil e d10/a\#b', '!ls d10/a\#b', '!echo d10/a\#b']
+'a''b' ['e d11/a\''b', 'sp d11/a\''b', 'cd d11/a\''bD/', 'w >> d11/a\''b', 'r d11/a\''b', 'e +1 d11/a\''b', 'sil e d11/a\''b', '!ls d11/a\''b', '!echo d11/a\''b']
+'a"b' ['e d12/a\"b', 'sp d12/a\"b', 'cd d12/a\"bD/', 'w >> d12/a\"b', 'r d12/a\"b', 'e +1 d12/a\"b', 'sil e d12/a\"b', '!ls d12/a\"b', '!echo d12/a\"b']
+'a|b' ['e d13/a\|b', 'sp d13/a\|b', 'cd d13/a\|bD/', 'w >> d13/a\|b', 'r d13/a\|b', 'e +1 d13/a\|b', 'sil e d13/a\|b', '!ls d13/a\|b', '!echo d13/a\|b']
+'a\\b' ['e d14/a\\\\b', 'sp d14/a\\\\b', 'cd d14/a\\\\bD/', 'w >> d14/a\\\\b', 'r d14/a\\\\b', 'e +1 d14/a\\\\b', 'sil e d14/a\\\\b', '!ls d14/a\\\\b', '!echo d14/a\\\\b']
+'a<b' ['e d15/a\<b', 'sp d15/a\<b', 'cd d15/a\<bD/', 'w >> d15/a\<b', 'r d15/a\<b', 'e +1 d15/a\<b', 'sil e d15/a\<b', '!ls d15/a\<b', '!echo d15/a\<b']
+'a>b' ['e d16/a>b', 'sp d16/a>b', 'cd d16/a>bD/', 'w >> d16/a>b', 'r d16/a>b', 'e +1 d16/a>b', 'sil e d16/a>b', '!ls d16/a\>b', '!echo d16/a\>b']
+'a!b' ['e d17/a\!b', 'sp d17/a\!b', 'cd d17/a\!bD/', 'w >> d17/a\!b', 'r d17/a\!b', 'e +1 d17/a\!b', 'sil e d17/a\!b', '!ls d17/a\!b', '!echo d17/a\!b']
+'a;b' ['e d18/a;b', 'sp d18/a;b', 'cd d18/a;bD/', 'w >> d18/a;b', 'r d18/a;b', 'e +1 d18/a;b', 'sil e d18/a;b', '!ls d18/a\;b', '!echo d18/a\;b']
+'a&b' ['e d19/a&b', 'sp d19/a&b', 'cd d19/a&bD/', 'w >> d19/a&b', 'r d19/a&b', 'e +1 d19/a&b', 'sil e d19/a&b', '!ls d19/a\&b', '!echo d19/a\&b']
+'a(b' ['e d20/a(b', 'sp d20/a(b', 'cd d20/a(bD/', 'w >> d20/a(b', 'r d20/a(b', 'e +1 d20/a(b', 'sil e d20/a(b', '!ls d20/a\(b', '!echo d20/a\(b']
+'a)b' ['e d21/a)b', 'sp d21/a)b', 'cd d21/a)bD/', 'w >> d21/a)b', 'r d21/a)b', 'e +1 d21/a)b', 'sil e d21/a)b', '!ls d21/a\)b', '!echo d21/a\)b']
+'a,b' ['e d22/a,b', 'sp d22/a,b', 'cd d22/a,bD/', 'w >> d22/a,b', 'r d22/a,b', 'e +1 d22/a,b', 'sil e d22/a,b', '!ls d22/a,b', '!echo d22/a,b']
+'a=b' ['e d23/a=b', 'sp d23/a=b', 'cd d23/a=bD/', 'w >> d23/a=b', 'r d23/a=b', 'e +1 d23/a=b', 'sil e d23/a=b', '!ls d23/a=b', '!echo d23/a=b']
+'~a' ['e d24/~a', 'sp d24/~a', 'cd d24/~aD/', 'w >> d24/~a', 'r d24/~a', 'e +1 d24/~a', 'sil e d24/~a', '!ls d24/~a', '!echo d24/~a']
+'+a' ['e d25/+a', 'sp d25/+a', 'cd d25/+aD/', 'w >> d25/+a', 'r d25/+a', 'e +1 d25/+a', 'sil e d25/+a', '!ls d25/+a', '!echo d25/+a']
+'-a' ['e d26/-a', 'sp d26/-a', 'cd d26/-aD/', 'w >> d26/-a', 'r d26/-a', 'e +1 d26/-a', 'sil e d26/-a', '!ls d26/-a', '!echo d26/-a']
+'@a' ['e d27/@a', 'sp d27/@a', 'cd d27/@aD/', 'w >> d27/@a', 'r d27/@a', 'e +1 d27/@a', 'sil e d27/@a', '!ls d27/@a', '!echo d27/@a']
+'a^b' ['e d28/a^b', 'sp d28/a^b', 'cd d28/a^bD/', 'w >> d28/a^b', 'r d28/a^b', 'e +1 d28/a^b', 'sil e d28/a^b', '!ls d28/a^b', '!echo d28/a^b']
+'a:b' ['e d29/a:b', 'sp d29/a:b', 'cd d29/a:bD/', 'w >> d29/a:b', 'r d29/a:b', 'e +1 d29/a:b', 'sil e d29/a:b', '!ls d29/a:b', '!echo d29/a:b']
+'  lead' ['e d30/\ \ lead', 'sp d30/\ \ lead', 'cd d30/\ \ leadD/', 'w >> d30/\ \ lead', 'r d30/\ \ lead', 'e +1 d30/\ \ lead', 'sil e d30/\ \ lead', '!ls d30/\ \ lead', '!echo d30/\ \ lead']
+'>a' ['e d31/>a', 'sp d31/>a', 'cd d31/>aD/', 'w >> d31/>a', 'r d31/>a', 'e +1 d31/>a', 'sil e d31/>a', '!ls d31/\>a', '!echo d31/\>a']
+'a b  c' ['e d32/a\ b\ \ c', 'sp d32/a\ b\ \ c', 'cd d32/a\ b\ \ cD/', 'w >> d32/a\ b\ \ c', 'r d32/a\ b\ \ c', 'e +1 d32/a\ b\ \ c', 'sil e d32/a\ b\ \ c', '!ls d32/a\ b\ \ c', '!echo d32/a\ b\ \ c']
+'a.b' ['e d33/a.b', 'sp d33/a.b', 'cd d33/a.bD/', 'w >> d33/a.b', 'r d33/a.b', 'e +1 d33/a.b', 'sil e d33/a.b', '!ls d33/a.b', '!echo d33/a.b']
+"---
+
+'set ts=4'
+'set sw=2'
+'set ts+=4'
+'set so=3'
+'set bg=light'
+'setl sw=2'
+'setg so=3'
+'silent set sw=2'
+'set ts=4 sw=2'
+'set sw=2 ts=4'
+'set nu=	'
+'set ts=4	'
+"---
+
+'set shell=/bin/a\ b'
+'set wildignore=a\ b,c,d'
+'set wildignore+=a\ b,c,d'
+'setl wildignore=a\ b,c,d'
+'set wildignore=a	'
