@@ -36,6 +36,8 @@ pub(super) struct Match {
     number: i32,
     /// `cp_in_match_array`: the item is in the pop-up menu.
     in_array: bool,
+    /// `cp_fname`: the name of the file or buffer the match comes from (not for the current buffer).
+    fname: Option<String>,
 }
 
 /// What the text before the cursor asks for (`compl_pattern`): `\<\k\k`, `\<{c}\k` and `\<{prefix}`.
@@ -59,6 +61,18 @@ struct Scan {
     cur_is_last: bool,
     found_all: bool,
     set_match_pos: bool,
+    /// The buffer that is searched (`ins_buf`), 0 before the first one.
+    ins_buf: usize,
+    /// The window `ins_compl_next_buf` is at for the `w` item (its `static wp`).
+    wp: Option<usize>,
+}
+
+/// What an item of 'complete' gives to search (`compl_type`): the words of a loaded buffer, or the words of a file (an unloaded
+/// buffer is read as a dictionary).
+enum Src {
+    Words,
+    /// The file to read and the name that is shown for it.
+    File(String, String),
 }
 
 /// The state of the completion (the `compl_*` variables of `insexpand.c`).
@@ -90,7 +104,8 @@ pub(super) struct Compl {
     /// `compl_match_array`: the items of the pop-up menu, as indexes of the list.
     array: Option<Vec<usize>>,
     selected: i32,
-    scanned: bool,
+    /// The buffers whose text was all looked at (`b_scanned`).
+    scanned: Vec<usize>,
     st: Scan,
     /// The message after the name of the mode (`edit_submode_extra`) and its highlight group.
     pub extra: Option<(String, &'static str)>,
@@ -373,12 +388,12 @@ impl Editor {
     }
 
     /// `ins_compl_add`: false when the match is in the list already (`NOTDONE`).
-    fn ins_compl_add(&mut self, s: &str, flags: u8, fwd: bool) -> bool {
+    fn ins_compl_add(&mut self, s: &str, flags: u8, fwd: bool, fname: Option<&str>) -> bool {
         if !self.compl.list.is_empty() && !self.compl.list.iter().enumerate().all(|(i, m)| self.compl.orig_at(i) || m.str != s) {
             return false;
         }
         self.ins_compl_del_pum();
-        let m = Match { str: s.into(), flags, number: if flags & CP_ORIGINAL_TEXT != 0 { 0 } else { -1 }, in_array: false };
+        let m = Match { str: s.into(), flags, number: if flags & CP_ORIGINAL_TEXT != 0 { 0 } else { -1 }, in_array: false, fname: fname.map(str::to_string) };
         let c = &mut self.compl;
         if c.list.is_empty() {
             c.list.push(m);
@@ -402,7 +417,7 @@ impl Editor {
 
     /// `ins_compl_add_infercase`: with 'ignorecase' and 'infercase' the case of the typed text is used for the start of the
     /// match and the case of the rest inferred.
-    fn ins_compl_add_infercase(&mut self, s: &str, icase: bool, cont_s_ipos: bool) -> bool {
+    fn ins_compl_add_infercase(&mut self, s: &str, icase: bool, cont_s_ipos: bool, fname: Option<&str>, dir: Option<bool>) -> bool {
         let mut text = s.to_string();
         if self.buf.opts.ignorecase && self.buf.opts.infercase && !s.is_empty() {
             text = self.ins_compl_infercase_gettext(s);
@@ -414,8 +429,8 @@ impl Editor {
         if icase {
             flags |= CP_ICASE;
         }
-        let fwd = self.compl.fwd;
-        self.ins_compl_add(&text, flags, fwd)
+        let fwd = dir.unwrap_or(self.compl.fwd);
+        self.ins_compl_add(&text, flags, fwd, fname)
     }
 
     /// `ins_compl_infercase_gettext`.
@@ -606,7 +621,7 @@ impl Editor {
         let flags = CP_ORIGINAL_TEXT | if self.buf.opts.ignorecase { CP_ICASE } else { 0 };
         let orig = self.compl.orig.clone();
         let fwd = self.compl.fwd;
-        self.ins_compl_add(&orig, flags, fwd)
+        self.ins_compl_add(&orig, flags, fwd, None)
     }
 
     /// `ins_compl_fixRedoBufForLeader`: what `.` repeats is the text that is there now: a Backspace for each char of the original
@@ -645,18 +660,20 @@ impl Editor {
 
     /// `ins_compl_get_next_word_or_line`: the word that starts at the match.
     fn ins_compl_next_word(&self, line: &str, col: usize) -> String {
+        // (`mb_get_class` is the class in the current buffer, also for a word of another one.)
         let kw = self.buf.opts.kw;
         let end = find_word_end(line, col, &kw);
         line[col..end].to_string()
     }
 
-    /// `searchit` for the pattern of the completion in the current buffer, from `pos` (`(line from 1, byte)`, line 0 is above the
+    /// `searchit` for the pattern of the completion in the buffer `buf`, from `pos` (`(line from 1, byte)`, line 0 is above the
     /// first one) in the direction of `fwd`, looking at 'wrapscan' as `ws`: the match found is the new `pos`. A match at `pos`
     /// itself is not taken.
-    fn compl_searchit(&self, pos: &mut (usize, usize), fwd: bool, ic: bool, ws: bool) -> bool {
-        let kw = self.buf.opts.kw;
-        let n = self.line_count();
-        let line_of = |l: usize| self.buf.doc.text().line(l - 1).to_string();
+    fn compl_searchit(&self, buf: usize, pos: &mut (usize, usize), fwd: bool, ic: bool, ws: bool) -> bool {
+        let Some(b) = self.buffer(buf) else { return false };
+        let kw = b.opts.kw;
+        let n = b.doc.text().line_count();
+        let line_of = |l: usize| b.doc.text().line(l - 1).to_string();
         let (start_l, start_c) = *pos;
         let start_char_len = if (1..=n).contains(&pos.0) {
             let ln = line_of(pos.0);
@@ -750,15 +767,22 @@ impl Editor {
     /// `get_next_default_completion`: the next word that matches, added to the list; false when there is none.
     fn get_next_default_completion(&mut self) -> bool {
         let fwd = self.compl.fwd;
+        let buf = self.compl.st.ins_buf;
+        let in_curbuf = buf == self.buf.id;
         let o = &self.buf.opts;
         // If 'infercase' is set, don't use 'smartcase' here.
-        let scs = o.smartcase && !o.infercase;
+        let inf = self.buffer(buf).is_some_and(|b| b.opts.infercase);
+        let scs = o.smartcase && !inf;
         let ic = o.ignorecase && !(scs && self.compl.pat.has_upper());
         let p_ic = o.ignorecase;
+        // Buffers other than curbuf are scanned from the beginning or the end but never from the middle, thus setting nowrapscan in
+        // this buffers is a good idea, on the other hand, we always set wrapscan for curbuf to avoid missing matches.
+        let ws = in_curbuf;
+        let fname = if in_curbuf { None } else { self.buffer(buf).and_then(|b| b.path_name()) };
         let mut looped_around = false;
         loop {
             let mut cur = if self.compl.st.cur_is_last { self.compl.st.last } else { self.compl.st.first };
-            let mut found = self.compl_searchit(&mut cur, fwd, ic, true);
+            let mut found = self.compl_searchit(buf, &mut cur, fwd, ic, ws);
             let st = &mut self.compl.st;
             if st.cur_is_last {
                 st.last = cur;
@@ -784,24 +808,102 @@ impl Editor {
             if !found {
                 break;
             }
-            let line = self.buf.doc.text().line(cur.0 - 1).to_string();
+            let line = self.buffer(buf).map_or_else(String::new, |b| b.doc.text().line(cur.0 - 1).to_string());
             let word = self.ins_compl_next_word(&line, cur.1);
-            if self.ins_compl_add_infercase(&word, p_ic, false) {
+            if self.ins_compl_add_infercase(&word, p_ic, false, fname.as_deref(), None) {
                 return true;
             }
         }
         false
     }
 
-    /// `process_next_cpt_value`: the next item of 'complete'. `Ok(true)` when it is searched, `Ok(false)` when there is nothing
-    /// more to do with it, `Err(())` at the end of the option.
-    fn process_next_cpt_value(&mut self, start: (usize, usize)) -> Result<bool, ()> {
+    /// `ins_compl_dictionaries` for one file (`DICT_EXACT`): the words that match the pattern, from each line of the file. A file that
+    /// cannot be read adds nothing.
+    fn ins_compl_files(&mut self, file: &str, name: &str) {
+        let Ok(bytes) = std::fs::read(file) else { return };
+        let text = String::from_utf8_lossy(&bytes);
+        let kw = self.buf.opts.kw;
+        let o = &self.buf.opts;
+        // If 'infercase' is set, don't use 'smartcase' here.
+        let scs = o.smartcase && !o.infercase;
+        let ic = o.ignorecase && !(scs && self.compl.pat.has_upper());
+        let p_ic = o.ignorecase;
+        // The first match goes where the direction says, the others after it (`dir BACKWARD then honor just once`).
+        let mut dir = self.compl.fwd;
+        let pat = self.compl.pat.clone();
+        for line in text.lines() {
+            let mut col = 0;
+            while let Some((start, _)) = pat.first_match_from(line, col, ic, &kw) {
+                let end = find_word_end(line, start, &kw);
+                if self.ins_compl_add_infercase(&line[start..end], p_ic, false, Some(name), Some(dir)) {
+                    dir = true;
+                }
+                if end >= line.len() {
+                    break;
+                }
+                col = end.max(start + 1);
+            }
+        }
+    }
+
+    /// `ins_compl_next_buf`: the buffer after `buf` that the item `flag` of 'complete' looks at and was not looked at yet: `w` the
+    /// buffers of the windows, `b` the loaded buffers, `u` the unloaded ones, `U` the unlisted ones. The current buffer when there
+    /// is none (or `buf` is the current one and a window follows).
+    fn ins_compl_next_buf(&mut self, buf: usize, flag: char) -> usize {
+        let cur = self.buf.id;
+        if flag == 'w' {
+            // just windows
+            let wins = self.win_list();
+            let mut wp = self.compl.st.wp.filter(|w| wins.contains(w));
+            if buf == cur || wp.is_none() {
+                // first call for this flag/expansion or window was closed
+                wp = Some(self.win.id);
+            }
+            let mut w = wp.unwrap_or(self.win.id);
+            loop {
+                // Move to next window (wrap to first window if at the end).
+                let i = wins.iter().position(|&x| x == w).map_or(0, |i| i + 1);
+                w = wins.get(i).copied().unwrap_or(wins[0]);
+                // Break if we're back at start or found an unscanned buffer.
+                if w == self.win.id || !self.compl.scanned.contains(&self.win_buf(w)) {
+                    break;
+                }
+            }
+            self.compl.st.wp = Some(w);
+            return self.win_buf(w);
+        }
+        // 'b' (just loaded buffers), 'u' (just non-loaded buffers) or 'U' (unlisted buffers).
+        let ids: Vec<usize> = self.all_buffers().iter().map(|b| b.id).collect();
+        let mut at = ids.iter().position(|&i| i == buf).unwrap_or(0);
+        loop {
+            // Move to next buffer (wrap to first buffer if at the end).
+            at = (at + 1) % ids.len();
+            let id = ids[at];
+            // Break if we're back at start buffer.
+            if id == cur {
+                return id;
+            }
+            let b = self.buffer(id).expect("a buffer of the list");
+            let skip = if flag == 'U' { b.listed } else { !b.listed || b.unloaded != (flag == 'u') };
+            // Break if we found a buffer that matches our criteria.
+            if !skip && !self.compl.scanned.contains(&id) {
+                return id;
+            }
+        }
+    }
+
+    /// `process_next_cpt_value`: the next item of 'complete': what to search for it, `None` when there is nothing to do with it (the
+    /// next one is looked at), `Err(())` at the end of the option.
+    fn process_next_cpt_value(&mut self, start: (usize, usize)) -> Result<Option<Src>, ()> {
         self.compl.st.found_all = false;
         let rest = &self.compl.st.e_cpt[self.compl.st.e_pos..];
         let skip = rest.len() - rest.trim_start_matches([',', ' ']).len();
         self.compl.st.e_pos += skip;
-        let rest = &self.compl.st.e_cpt[self.compl.st.e_pos..];
-        if rest.starts_with('.') && !self.compl.scanned {
+        let rest = self.compl.st.e_cpt[self.compl.st.e_pos..].to_string();
+        let flag = rest.chars().next();
+        let cur = self.buf.id;
+        if flag == Some('.') && !self.compl.scanned.contains(&cur) {
+            self.compl.st.ins_buf = cur;
             // Move the cursor back one character so that ^N can match the word immediately after the cursor.
             let mut first = start;
             if self.compl_dec(&mut first) < 0 {
@@ -813,24 +915,43 @@ impl Editor {
             (st.first, st.last) = (first, first);
             // Remember the first match so that the loop stops when we wrap and come back there a second time.
             st.set_match_pos = true;
-            Ok(true)
-        } else if rest.is_empty() {
-            Err(())
-        } else {
-            // In any case e_cpt is advanced to the next entry.
-            let adv = rest.find(',').map_or(rest.len(), |i| i + 1);
-            let st = &mut self.compl.st;
-            st.e_pos += adv;
-            st.found_all = true;
-            Ok(false)
+            return Ok(Some(Src::Words));
         }
+        if let Some(f @ ('b' | 'u' | 'w' | 'U')) = flag {
+            let buf = self.ins_compl_next_buf(self.compl.st.ins_buf, f);
+            self.compl.st.ins_buf = buf;
+            if buf != cur {
+                // Scan a buffer, but not the current one.
+                let b = self.buffer(buf).expect("a buffer");
+                if !b.unloaded {
+                    let n = b.doc.text().line_count();
+                    self.compl.started = true;
+                    let st = &mut self.compl.st;
+                    (st.first, st.last) = ((n + 1, 0), (0, 0));
+                    return Ok(Some(Src::Words));
+                }
+                // unloaded buffer, scan like dictionary
+                let file = b.path.as_ref().map(|p| (p.display().to_string(), b.path_name().unwrap_or_default()));
+                self.compl.st.found_all = true;
+                return Ok(file.map(|(f, n)| Src::File(f, n)));
+            }
+        }
+        if rest.is_empty() {
+            return Err(());
+        }
+        // In any case e_cpt is advanced to the next entry.
+        let adv = rest.find(',').map_or(rest.len(), |i| i + 1);
+        let st = &mut self.compl.st;
+        st.e_pos += adv;
+        st.found_all = true;
+        Ok(None)
     }
 
     /// `ins_compl_get_exp`: finds the matches. Returns the number of them, -1 when it is not known.
     fn ins_compl_get_exp(&mut self, ini: (usize, usize)) -> i32 {
         let start = (ini.0 + 1, ini.1);
         if !self.compl.started {
-            self.compl.scanned = false;
+            self.compl.scanned.clear();
             let cpt = self.buf.opts.complete.clone();
             // `strip_caret_numbers_in_place`.
             let cpt: String = cpt
@@ -853,27 +974,37 @@ impl Editor {
         loop {
             found_new_match = false;
             self.compl.st.set_match_pos = false;
-            let mut searchable = true;
+            let mut src = Src::Words;
             // For ^N/^P pick a new entry from e_cpt if compl_started is off, or if found_all says this entry is done.
             if !self.compl.started || self.compl.st.found_all {
                 match self.process_next_cpt_value(start) {
                     Err(()) => break,
-                    Ok(false) => {
-                        searchable = false;
-                    }
-                    Ok(true) => {}
+                    Ok(None) => continue,
+                    Ok(Some(s)) => src = s,
                 }
             }
-            if !searchable {
-                continue;
-            }
             // get the next set of completion matches
-            found_new_match = self.get_next_default_completion();
+            match &src {
+                Src::Words => {
+                    found_new_match = self.get_next_default_completion();
+                    if !found_new_match && self.compl.st.ins_buf == self.buf.id {
+                        self.compl.st.found_all = true;
+                    }
+                }
+                Src::File(f, n) => {
+                    self.ins_compl_files(f, n);
+                    // check if compl_curr_match has changed, (e.g. other type of expansion added something)
+                    found_new_match = self.compl.old != Some(self.compl.curr);
+                }
+            }
             if found_new_match {
                 self.compl.started = true;
             } else {
                 // Mark a buffer scanned when it has been scanned completely.
-                self.compl.scanned = true;
+                if matches!(src, Src::Words) {
+                    let b = self.compl.st.ins_buf;
+                    self.compl.scanned.push(b);
+                }
                 self.compl.started = false;
             }
             // For `^P` completion, reset `compl_curr_match` to the head to avoid mixing matches from different sources.
@@ -1068,62 +1199,74 @@ impl Editor {
             // Delete old text to be replaced, since we're still searching and don't want to match ourselves!
             self.ins_compl_delete(false);
         }
+        // Show the file name for the match (if any).
+        if self.compl.list[self.compl.shown].fname.is_some() {
+            self.ins_compl_show_filename();
+        }
         // Enter will select a match when the match wasn't inserted and the popup menu is visible.
         self.compl.enter_selects = if no_insert && !started && !self.compl.orig_at(self.compl.shown) { true } else { !insert_match && self.compl.array.is_some() };
         num_matches
     }
 
-    /// `ins_compl_update_sequence_numbers`: the matches that have no number get one, counting from the nearest one that has.
+    /// `ins_compl_show_filename`: show the file name for the completion match (if any). Truncate the file name to avoid a wait for
+    /// return.
+    fn ins_compl_show_filename(&mut self) {
+        use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+        let lead = "match in file";
+        let mut space = self.sc_col() as i64 - lead.width() as i64 - 2;
+        if space <= 0 {
+            return;
+        }
+        let Some(fname) = self.compl.list[self.compl.shown].fname.clone() else { return };
+        // We need the tail that fits: the text between "s" and "e" fits in "space".
+        let mut s = 0;
+        for (e, c) in fname.char_indices() {
+            space -= c.width().unwrap_or(0) as i64;
+            while space < 0 {
+                let Some(sc) = fname[s..].chars().next() else { break };
+                space += sc.width().unwrap_or(0) as i64;
+                s += sc.len_utf8();
+            }
+            let _ = e;
+        }
+        let text = format!("{lead} {}{}", if s > 0 { "<" } else { "" }, &fname[s..]);
+        // `msg_hist_off`: not in the history of messages.
+        self.capture_msg(&text, false);
+        if self.scripts.msg_silent == 0 {
+            let keep = self.buf.opts.msg_history;
+            self.msgs.show_with(super::messages::Level::Info, text, keep, false);
+        }
+    }
+
+    /// `ins_compl_update_sequence_numbers`: the matches that have no number get one, counting from the nearest one that has (or
+    /// from the first match).
     fn ins_compl_update_sequence_numbers(&mut self) {
         let c = &mut self.compl;
         let mut number = 0;
-        if c.fwd {
-            // Search backwards for the first valid (!= -1) number.
-            let mut m = c.prev(c.curr);
-            let mut found = None;
-            while let Some(i) = m {
-                if c.is_first(Some(i)) {
-                    break;
-                }
-                if c.list[i].number != -1 {
-                    number = c.list[i].number;
-                    found = Some(i);
-                    break;
-                }
-                m = c.prev(i);
+        // Search backwards (forwards for BACKWARD) for the first valid (!= -1) number. This should normally succeed already at the
+        // first loop cycle, so it's fast!
+        let step = |c: &Compl, i: usize, fwd: bool| if fwd { c.prev(i) } else { c.next(i) };
+        let mut m = step(c, c.curr, c.fwd);
+        while let Some(i) = m {
+            if c.is_first(Some(i)) {
+                break;
             }
-            if let Some(f) = found {
-                // go up and assign all numbers which are not assigned yet
-                let mut i = f + 1;
-                while i < c.list.len() && c.list[i].number == -1 {
-                    number += 1;
-                    c.list[i].number = number;
-                    i += 1;
-                }
+            if c.list[i].number != -1 {
+                number = c.list[i].number;
+                break;
             }
-        } else {
-            // Search forwards (upwards) for the first valid (!= -1) number.
-            let mut m = c.next(c.curr);
-            let mut found = None;
-            while let Some(i) = m {
-                if c.is_first(Some(i)) {
+            m = step(c, i, c.fwd);
+        }
+        // go up (down) and assign all numbers which are not assigned yet
+        if let Some(i) = m {
+            let mut j = step(c, i, !c.fwd);
+            while let Some(k) = j {
+                if c.list[k].number != -1 {
                     break;
                 }
-                if c.list[i].number != -1 {
-                    number = c.list[i].number;
-                    found = Some(i);
-                    break;
-                }
-                m = c.next(i);
-            }
-            if let Some(f) = found {
-                // go down and assign all numbers which are not assigned yet
-                let mut i = f;
-                while i > 0 && c.list[i - 1].number == -1 {
-                    i -= 1;
-                    number += 1;
-                    c.list[i].number = number;
-                }
+                number += 1;
+                c.list[k].number = number;
+                j = step(c, k, !c.fwd);
             }
         }
     }
@@ -1155,6 +1298,17 @@ impl Editor {
                     let text = if c.matches > 0 { format!("match {n} of {}", c.matches) } else { format!("match {n}") };
                     extra = Some((text, "ModeMsg"));
                 }
+            }
+        }
+        // Show a message about what (completion) mode we're in: with 'showmode' it is the mode line's.
+        if let Some((text, _)) = &extra
+            && !self.buf.opts.showmode
+        {
+            // `msg_hist_off`: not in the history of messages.
+            self.capture_msg(text, false);
+            if self.scripts.msg_silent == 0 {
+                let keep = self.buf.opts.msg_history;
+                self.msgs.show_with(super::messages::Level::Info, text.clone(), keep, false);
             }
         }
         self.compl.extra = extra;

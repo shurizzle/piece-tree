@@ -1057,6 +1057,8 @@ impl Editor {
 
     /// `var_redir_stop`: the text goes to the variable (`.=` on what the start put there).
     pub(super) fn close_redir(&mut self) {
+        // `ex_redir`: there is one redirection at a time, also the one a test started.
+        self.msgs.redir_closed = true;
         self.msgs.file_redir = None;
         if let Some((reg, append, text)) = self.msgs.reg_redir.take() {
             // `@A` and `@a>>` add to what the register holds.

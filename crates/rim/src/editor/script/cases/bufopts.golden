@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 Error in {file}:
 line    3:
@@ -233,3 +233,37 @@ line    2:          W10: Warning: Changing a readonly file
 Error in {file}:
 line    3:          W10: Warning: Changing a readonly file
 e
+"---
+
+1 1 1
+0 0 0 0
+1 1
+"---
+
+0 0
+nobuflisted
+nobuflisted
+1
+1
+"---
+
+0 0 [0]
+Error in {file}:
+line    5:
+E86: Buffer 2 does not exist
+0
+0 1
+"---
+
+0 0
+0 0
+0
+"---
+
+0
+Error in {file}:
+line    6:
+E94: No matching buffer for g:n
+1 
+  1 %a   "[No Name]"                    line 1
+"---

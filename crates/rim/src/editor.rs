@@ -4577,6 +4577,10 @@ impl Editor {
                 // `ins_bs`: joining with the line above when the Insert began on this line saves it too (`u_save(lnum - 2, lnum + 1)`).
                 if self.win.col == 0 && self.win.line > 0 && self.ins_start.is_none_or(|p| p.0 == self.win.line) {
                     self.u_save_lines(self.win.line - 1, self.win.line);
+                    // `Insstart` follows the join: the end of the line above.
+                    if self.ins_start.is_some() {
+                        self.ins_start = Some((self.win.line - 1, self.line_chars(self.win.line - 1)));
+                    }
                 }
                 let end = self.offset();
                 self.move_left();

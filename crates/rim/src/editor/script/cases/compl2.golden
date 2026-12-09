@@ -1,0 +1,8748 @@
+NVIM v0.12.7
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alphabet'] 2 8 1 1
+['alpha beta alp', 'alphabet', 'ZZphabet'] 3 8
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alphabet'] 2 8 1 1
+['alpha beta alp', 'alphabet', 'ZZphabet'] 3 8
+"---
+
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphabet'] 2 8 1 1
+['alpha beta alp', 'alphabet', 'ZZphabet'] 3 8
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alpin'] 2 5 1 1
+['alpha beta alp', 'alpin', 'ZZpin'] 3 5
+"---
+
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpin'] 2 5 1 1
+['alpha beta alp', 'alpin', 'ZZpin'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpin'] 2 5 1 1
+['alpha beta alp', 'alpin', 'ZZpin'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f2.txt
+match in file f2.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpin'] 2 5 1 1
+['alpha beta alp', 'alpin', 'ZZpin'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f2.txt
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f2.txt
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f2.txt
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f2.txt
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f2.txt
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpin'] 2 5 1 1
+['alpha beta alp', 'alpin', 'ZZpin'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpin'] 2 5 1 1
+['alpha beta alp', 'alpin', 'ZZpin'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpineb'] 2 7 1 1
+['alpha beta alp', 'alpineb', 'ZZpineb'] 3 7
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 2
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alfaa'] 2 5 1 2
+['alpha beta alp', 'alfaa', 'ZZfaa'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 2
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 2
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 2
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 2
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alderx'] 2 6 1 2
+['alpha beta alp', 'alderx', 'ZZderx'] 3 6
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 2
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 2
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'A'] 2 1 1 1
+['alpha beta alp', 'A', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpsx'] 2 5 1 1
+['alpha beta alp', 'Alpsx', 'ZZpsx'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'A'] 2 1 1 1
+['alpha beta alp', 'A', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpsx'] 2 5 1 1
+['alpha beta alp', 'Alpsx', 'ZZpsx'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpsa'] 2 5 1 1
+['alpha beta alp', 'Alpsa', 'ZZpsa'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Alpsa'] 2 5 1 1
+['alpha beta alp', 'Alpsa', 'ZZpsa'] 3 5
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpsx'] 2 5 1 1
+['alpha beta alp', 'Alpsx', 'ZZpsx'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpsa'] 2 5 1 1
+['alpha beta alp', 'Alpsa', 'ZZpsa'] 3 5
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本x'] 2 7 1 1
+['日本語 abc', '日本x', 'ZZ本x'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日本語 '] 2 10 1 1
+['日本語 abc', '日本語 ', 'ZZ本語 '] 3 9
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本x'] 2 7 1 1
+['日本語 abc', '日本x', 'ZZ本x'] 3 6
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本x'] 2 7 1 1
+['日本語 abc', '日本x', 'ZZ本x'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語x'] 2 10 1 1
+['日本語 abc', '日本語x', 'ZZ本語x'] 3 9
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語 '] 2 10 1 1
+['日本語 abc', '日本語 ', 'ZZ本語 '] 3 9
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語x'] 2 10 1 1
+['日本語 abc', '日本語x', 'ZZ本語x'] 3 9
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', ''] 2 1 1 1
+['日本語 abc', '', 'Z'] 3 1
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本語 '] 2 10 1 1
+['日本語 abc', '日本語 ', 'ZZ本語 '] 3 9
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語 '] 2 10 1 1
+['日本語 abc', '日本語 ', 'ZZ本語 '] 3 9
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日本語x'] 2 10 1 1
+['日本語 abc', '日本語x', 'ZZ本語x'] 3 9
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 2
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Alpsa'] 2 5 1 1
+['alpha beta alp', 'Alpsa', 'ZZpsa'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'a'] 2 1 1 2
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 2
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 2
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphabet'] 2 8 1 1
+['alpha beta alp', 'alphabet', 'ZZphabet'] 3 8
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpsx'] 2 5 1 1
+['alpha beta alp', 'Alpsx', 'ZZpsx'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alpha'] 2 5 1 1
+['alpha beta alp', 'Alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 2
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 2
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', ''] 2 1 1 1
+['日本語 abc', '', 'Z'] 3 1
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpx'] 2 4 1 1
+['alpha beta alp', 'alpx', 'ZZpx'] 3 4
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZp'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'A'] 2 1 1 1
+['alpha beta alp', 'A', 'Z'] 3 1
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alpinex'] 2 7 1 1
+['alpha beta alp', 'Alpinex', 'ZZpinex'] 3 7
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 2
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpinex'] 2 7 1 1
+['alpha beta alp', 'alpinex', 'ZZpinex'] 3 7
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'alpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語 '] 2 10 1 1
+['日本語 abc', '日本語 ', 'ZZ本語 '] 3 9
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alde'] 2 4 1 2
+['alpha beta alp', 'alde', 'ZZde'] 3 4
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'a'] 2 1 1 2
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'alp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f2.txt
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpx'] 2 4 1 1
+['alpha beta alp', 'alpx', 'ZZpx'] 3 4
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpx'] 2 4 1 1
+['alpha beta alp', 'alpx', 'ZZpx'] 3 4
+"---
+
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', ''] 2 1 1 1
+['日本語 abc', '', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+['alpha beta alp', 'Alpin'] 2 5 1 1
+['alpha beta alp', 'Alpin', 'ZZpin'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'a'] 2 1 1 2
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'A'] 2 1 1 1
+['alpha beta alp', 'A', 'Z'] 3 1
+"---
+
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match in file f1.txt
+match in file f1.txt
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 4
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+match 1 of 8
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+The only match
+Back at original
+The only match
+Back at original
+The only match
+Back at original
+The only match
+Back at original
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 3
+Back at original
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 8
+match 2 of 8
+match in file f1.txt
+match 3 of 8
+match in file f1.txt
+match 4 of 8
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match 1 of 7
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+The only match
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+The only match
+['日本語 abc', '日本語 '] 2 10 1 1
+['日本語 abc', '日本語 ', 'ZZ本語 '] 3 9
+"---
+
+match 1 of 2
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 9
+match 2 of 9
+match 3 of 9
+match 4 of 9
+match 5 of 9
+match 6 of 9
+match 7 of 9
+['alpha beta alp', 'alphabet'] 2 8 1 1
+['alpha beta alp', 'alphabet', 'ZZphabet'] 3 8
+"---
+
+match 1 of 4
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 4
+match 2 of 4
+match 3 of 4
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+match 2 of 7
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 3
+Back at original
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+The only match
+Back at original
+The only match
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+match 1 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match in file f2.txt
+match 1 of 8
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 4
+match 2 of 4
+match 3 of 4
+match 4 of 4
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 3
+match 2 of 3
+match 3 of 3
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+Back at original
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+Back at original
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+The only match
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 7
+match 2 of 7
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 8
+match 2 of 8
+match in file f1.txt
+match 3 of 8
+match in file f1.txt
+match 4 of 8
+match in file f1.txt
+match 5 of 8
+match in file f1.txt
+match 6 of 8
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+match in file f1.txt
+match 1 of 7
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match 1 of 9
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+The only match
+Back at original
+The only match
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+Pattern not found
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'Alp'] 2 3 1 1
+['alpha beta alp', 'Alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 9
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+match 1 of 3
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+['alpha beta alp', 'Alpha'] 2 5 1 1
+['alpha beta alp', 'Alpha', 'ZZpha'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+The only match
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+Back at original
+['alpha beta alp', 'a'] 2 1 1 2
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+The only match
+Back at original
+The only match
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+Pattern not found
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Back at original
+match in file f1.txt
+match 1 of 8
+match in file f1.txt
+match 2 of 8
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 9
+match 2 of 9
+match 3 of 9
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match 1 of 2
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+match 1 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 5
+match 2 of 5
+match 3 of 5
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Back at original
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+The only match
+Back at original
+The only match
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+The only match
+Back at original
+The only match
+Back at original
+The only match
+Back at original
+The only match
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+['alpha beta alp', 'alph'] 2 4 1 2
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+The only match
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 9
+match 2 of 9
+match 3 of 9
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+match 1 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 5
+match 2 of 5
+match 3 of 5
+match 4 of 5
+match 5 of 5
+Back at original
+match 1 of 5
+match 2 of 5
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 9
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+match 2 of 7
+match in file f1.txt
+match 3 of 7
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match 1 of 7
+match 2 of 7
+['alpha beta alp', 'alsoho'] 2 6 1 2
+['alpha beta alp', 'alsoho', 'ZZsoho'] 3 6
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['日本語 abc', '日本x'] 2 7 1 1
+['日本語 abc', '日本x', 'ZZ本x'] 3 6
+"---
+
+Pattern not found
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match 1 of 5
+Back at original
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+The only match
+Back at original
+The only match
+Back at original
+The only match
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 4
+match 2 of 4
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 3
+match 2 of 3
+match 3 of 3
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+match 1 of 3
+match 2 of 3
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 9
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 7
+match 2 of 7
+match in file f1.txt
+match 3 of 7
+match in file f1.txt
+match 4 of 7
+match in file f1.txt
+match 5 of 7
+match in file f1.txt
+match 6 of 7
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+Back at original
+The only match
+['alpha beta alp', 'Alps'] 2 4 1 1
+['alpha beta alp', 'Alps', 'ZZps'] 3 4
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+Back at original
+match in file f1.txt
+match 1 of 5
+match in file f1.txt
+match 2 of 5
+match in file f1.txt
+match 3 of 5
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+Back at original
+match 1 of 9
+match 2 of 9
+match 3 of 9
+match 4 of 9
+match 5 of 9
+['alpha beta alp', 'alfa'] 2 4 1 1
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 3
+match 2 of 3
+match 3 of 3
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+Back at original
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match 1 of 5
+match in file f1.txt
+match 2 of 5
+match in file f1.txt
+match 3 of 5
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+Back at original
+match in file f1.txt
+match 1 of 8
+match in file f1.txt
+match 2 of 8
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+Pattern not found
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+The only match
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Back at original
+['日本語 abc', '日x'] 2 4 1 1
+['日本語 abc', '日x', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match 1 of 7
+match in file f1.txt
+match 2 of 7
+match in file f1.txt
+match 3 of 7
+match in file f1.txt
+match 4 of 7
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+Back at original
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+The only match
+Back at original
+The only match
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match 1 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 4
+['alpha beta alp', 'alpha'] 2 5 1 2
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 4
+match 2 of 4
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+match 1 of 8
+match 2 of 8
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+match 2 of 7
+match 3 of 7
+['alpha beta alp', 'alder'] 2 5 1 2
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+The only match
+['alpha beta alp', 'Alpsx'] 2 5 1 1
+['alpha beta alp', 'Alpsx', 'ZZpsx'] 3 5
+"---
+
+match in file f1.txt
+match 1 of 7
+match in file f1.txt
+match 2 of 7
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 4
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match in file f1.txt
+match 1 of 8
+match in file f1.txt
+match 2 of 8
+match in file f1.txt
+match 3 of 8
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 4
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match 1 of 7
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alder', 'alphabetx'] 2 9 3 1
+['alder', 'alphabetx', 'ZZx'] 3 3
+"---
+
+match in file f1.txt
+match 1 of 7
+match in file f1.txt
+match 2 of 7
+match in file f1.txt
+match 3 of 7
+['alpha beta alp', 'also'] 2 4 1 1
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+Pattern not found
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'alpha'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+['alpha beta alp', 'alf'] 2 3 1 2
+['alpha beta alp', 'alf', 'ZZf'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alphax'] 2 6 1 1
+['alpha beta alp', 'alphax', 'ZZphax'] 3 6
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alder', 'alphabe'] 2 7 3 1
+['alder', 'alphabe', 'Z'] 3 1
+"---
+
+Pattern not found
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 7
+match 2 of 7
+match in file f1.txt
+match 3 of 7
+match in file f1.txt
+match 4 of 7
+match in file f1.txt
+match 5 of 7
+match in file f1.txt
+match 6 of 7
+['alpha beta alp', 'all'] 2 3 1 1
+['alpha beta alp', 'all', 'ZZl'] 3 3
+"---
+
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+match 1 of 8
+match 2 of 8
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 7
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+Pattern not found
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 7
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match 1 of 5
+match in file f1.txt
+match 2 of 5
+['alpha beta alp', 'alps'] 2 4 1 1
+['alpha beta alp', 'alps', 'ZZps'] 3 4
+"---
+
+match 1 of 2
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match 1 of 5
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 3
+match 2 of 3
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 9
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Back at original
+match 1 of 3
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 2
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+match 1 of 9
+['alpha beta alp', 'alpine'] 2 6 1 1
+['alpha beta alp', 'alpine', 'ZZpine'] 3 6
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'Al'] 2 2 1 1
+['alpha beta alp', 'Al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+['alpha beta alp', 'alx'] 2 3 1 1
+['alpha beta alp', 'alx', 'ZZx'] 3 3
+"---
+
+match 1 of 4
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 4
+match 2 of 4
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+Back at original
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 7
+match 2 of 7
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Back at original
+match 1 of 3
+match 2 of 3
+match 3 of 3
+['alpha beta alp', 'alp'] 2 3 1 2
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Back at original
+match 1 of 7
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'a'] 2 1 1 1
+['alpha beta alp', 'a', 'Z'] 3 1
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+Back at original
+match 1 of 2
+['alpha beta alp', 'alpha'] 2 5 1 1
+['alpha beta alp', 'alpha', 'ZZpha'] 3 5
+"---
+
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+['alpha beta alp', 'Alx'] 2 3 1 1
+['alpha beta alp', 'Alx', 'ZZx'] 3 3
+"---
+
+Pattern not found
+['alder', 'alphabet'] 2 8 3 1
+['alder', 'alphabet', 'ZZ'] 3 2
+"---
+
+Back at original
+The only match
+['日本語 abc', '日本語'] 2 7 1 1
+['日本語 abc', '日本語', 'ZZ本語'] 3 6
+"---
+
+Back at original
+['alpha beta alp', 'alpx'] 2 4 1 1
+['alpha beta alp', 'alpx', 'ZZpx'] 3 4
+"---
+
+match 1 of 4
+match 2 of 4
+match 3 of 4
+match 4 of 4
+['alpha beta alp', 'alder'] 2 5 1 1
+['alpha beta alp', 'alder', 'ZZder'] 3 5
+"---
+
+match 1 of 2
+Back at original
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match in file f1.txt
+match 1 of 2
+match in file f1.txt
+match 2 of 2
+Back at original
+match in file f1.txt
+match 1 of 2
+match in file f1.txt
+match 2 of 2
+Back at original
+match in file f1.txt
+match 1 of 2
+match in file f1.txt
+match 2 of 2
+['alpha beta alp', 'also'] 2 4 1 2
+['alpha beta alp', 'also', 'ZZso'] 3 4
+"---
+
+match 1 of 7
+Back at original
+['alpha beta alp', 'al'] 2 2 1 2
+['alpha beta alp', 'al', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 1 of 2
+match 2 of 2
+Back at original
+['日本語 abc', '日'] 2 1 1 1
+['日本語 abc', '日', 'ZZ'] 3 2
+"---
+
+match 1 of 2
+['alpha beta alp', 'alph'] 2 4 1 1
+['alpha beta alp', 'alph', 'ZZph'] 3 4
+"---
+
+Back at original
+match in file f1.txt
+match 1 of 7
+match in file f1.txt
+match 2 of 7
+match in file f1.txt
+match 3 of 7
+match in file f1.txt
+match 4 of 7
+match in file f1.txt
+match 5 of 7
+match 6 of 7
+match 7 of 7
+['alpha beta alp', 'alp'] 2 3 1 1
+['alpha beta alp', 'alp', 'ZZp'] 3 3
+"---
+
+Back at original
+match 1 of 2
+['日本語 abc', '日本'] 2 4 1 1
+['日本語 abc', '日本', 'ZZ本'] 3 3
+"---
+
+match 1 of 7
+match 2 of 7
+match 3 of 7
+['alpha beta alp', 'alfa'] 2 4 1 2
+['alpha beta alp', 'alfa', 'ZZfa'] 3 4
+"---
+
+match 1 of 2
+match 2 of 2
+['alpha beta alp', 'al'] 2 2 1 1
+['alpha beta alp', 'al', 'ZZ'] 3 2

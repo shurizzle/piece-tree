@@ -5861,7 +5861,7 @@ fn shortmess_is_a_flag_list() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn redir_collects_messages_into_a_variable() {
-    // Expected values come from Neovim 0.12.6 (`:redir` closes the oracle's own redirection, so they are not golden cases).
+    // Expected values come from Neovim 0.12.6 (`:redir` closes the oracle's own redirection, so what they print is not in a golden case: `cases/execute.vim` has the closing).
     let mut e = ed("a");
     assert_eq!(script(&mut e, &["redir => out", "echo 1", "echo 'two'", "redir END", "echo string(out)"]), "'\n1\ntwo'");
     assert_eq!(script(&mut e, &["redir => out", "echo 1", "redir END", "redir =>> out", "echon 'x'", "redir END", "echo string(out)"]), "'\n1x'");

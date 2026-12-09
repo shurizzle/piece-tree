@@ -396,6 +396,7 @@ impl Editor {
         let (modified, differs, dirty) = (self.buf.modified, self.buf.ff_differs(), self.buf.is_dirty());
         let o = &mut self.buf.opts;
         (o.modified, o.ff_changed, o.modified_set, o.dirty) = (modified, differs, false, dirty);
+        self.buf.opts.buflisted = self.buf.listed;
     }
 
     /// After an option was set: the document takes `opts.fileformat` (`did_set_fileformat`).
@@ -408,6 +409,8 @@ impl Editor {
         if eol != self.buf.doc.eol() {
             self.buf.doc.set_eol(eol);
         }
+        // `:set buflisted` and `:set nobuflisted`.
+        self.buf.listed = self.buf.opts.buflisted;
         // `:set modified` and `:set nomodified` (`did_set_modified`): `nomodified` is `save_file_ff()` too.
         if mem::take(&mut self.buf.opts.modified_set) {
             self.buf.modified = self.buf.opts.modified;

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 
 1
@@ -778,3 +778,24 @@ E121: Undefined variable: echo'
  Error in {file}:
 line    1:
 E492: Not an editor command: foo'
+"---
+
+before
+"---
+
+"---
+
+"---
+
+"---
+
+"---
+
+"---
+
+"---
+
+one
+"---
+
+"---

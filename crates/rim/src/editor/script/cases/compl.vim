@@ -20917,3 +20917,2103 @@ silent call feedkeys("3A\<C-N>\<BS>\<BS>x\<Esc>", 'xt')
 echo string(getline(1,'$')) line('.') col('.')
 normal! u
 echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-E>o\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("Aa\<C-N>\<C-E>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>\<C-Y>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Ao\<C-Y>\<BS>o\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A \<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-P>\<C-Y>\<C-P>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<BS>\<C-Y>\<BS>\<C-Y>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-E>\<BS> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>o\<C-E>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("Aa\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("Ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A \<C-P>\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-P> \<BS>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-E>\<C-E>\<C-P>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-N> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<C-Y>a\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-E>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-E>\<C-Y>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-E>a\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<C-E>  \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("Ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("Aa\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A \<C-Y>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-E>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N> \<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Aao\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Aa\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-E>\<BS>\<C-E>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P>\<BS>\<C-N>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A \<C-P>\<BS>\<C-Y> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("Aa\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("Ao\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-Y>o\<BS>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-P>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<BS> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-Y>\<C-Y>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("Ao\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Aao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-Y>ao\<C-E>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A \<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N> a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-E>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Aa\<C-N>\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-N>\<C-Y>ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("Ao\<C-Y> \<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-N> \<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P> \<C-N>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-E> \<C-E>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<BS>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-P>\<C-E>\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("Aa \<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<BS>\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<BS>\<BS>\<C-E>\<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<BS>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N>\<C-Y>\<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("Ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-E>a\<C-N> \<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-P>\<C-Y>a\<C-E>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-Y>\<C-P>\<C-P>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("Ao\<C-P>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A \<C-P>\<C-N>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("Ao\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<BS>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Ao\<BS>\<C-P>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("Aa\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Aa\<C-N>\<C-N>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Aa\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-E>\<C-E>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-Y>\<C-E>a\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("Ao\<C-N>\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Aa\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Aa\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<BS>\<BS>\<C-P>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("Aoaoo\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Aa\<C-N>ao\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A \<C-Y>\<C-P>\<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<BS>\<C-E>\<C-N>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N> \<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-P>\<C-E>\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>\<BS>\<BS> \<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("Aaa\<C-P>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<BS>\<C-N>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-N>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>a\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<C-N>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-E>ao\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A \<C-E>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>\<C-Y>a\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>o\<C-E>\<C-E>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<BS>\<BS>\<C-P>a\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("Aaa\<C-P>\<C-Y>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-P>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P> \<C-Y>\<C-N> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P>\<C-E>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-E>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<BS>\<C-N>\<C-P>o\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N>o \<C-N>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-E>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("Ao\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-E>\<C-Y> \<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A \<C-P>\<C-P> o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("Aao\<C-P>\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Ao\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<BS>\<C-Y>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>o\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("Ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>oo\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-N>\<BS>\<BS>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-E>\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Aa\<C-Y>a\<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-N> \<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("Aa\<BS>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<BS>o\<C-P>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("Aoa\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-N>o\<C-N>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<C-N> \<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-Y>\<C-Y>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P> \<BS>\<C-P> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A  \<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A \<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-Y>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-E>oo\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<BS>a\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<C-N>\<C-P>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-E>\<C-N>\<C-E>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>o\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-E> \<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A \<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<BS> \<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<BS> \<C-Y>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("Ao\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Aa \<C-P>\<C-N>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("Ao\<C-N>\<C-Y>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A oo\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Ao\<C-P>\<C-N>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-P>\<C-E>\<BS>a\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<BS>o\<C-P>\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P>a\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>oo\<C-E>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A \<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A \<C-P>\<C-N>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A o\<C-E>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("Aa o\<BS>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<BS>o\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-E> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("Ao\<BS>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>a\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-E>\<C-E>aa\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-E>\<C-N>\<C-N>\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>  \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("Aa\<C-N>\<C-E>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P> \<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-E>\<C-N>\<C-Y>\<BS>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A a\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-P>\<C-Y>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Ao\<C-Y>\<BS>\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-N>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-P>o \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("Ao\<C-Y>\<BS>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-P>\<C-N>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("Ao\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-Y>\<C-P>\<C-E>\<C-Y>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("Ao\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("Aoa\<C-E>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-N>\<C-E>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N> \<C-P> \<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<BS>\<C-N> a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("Ao\<BS>\<BS>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-N>\<C-Y>\<C-Y>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A o\<BS>o\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<C-E>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-Y> \<C-Y>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Aa\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<BS>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-E>\<BS> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>o\<C-P>\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A \<C-E>\<C-E> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("Aa\<C-Y>o\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("A\<C-Y>\<BS>\<C-N>a\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<C-P>\<BS>\<C-N> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-Y>o\<C-N> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<C-P>\<C-P>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("A\<C-E> o\<C-N>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-Y>\<BS>\<C-P>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['alpha beta', 'alpine alp', 'al'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-E>\<C-E>\<C-N>a\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A \<C-Y>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("Ao\<C-P>\<BS>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A \<C-E>\<C-N>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['x-y x-z', 'xy xz', 'x'])
+normal! G$
+call feedkeys("A\<C-N>o\<C-E> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-E>a\<C-P>\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-N>o\<BS>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("A\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['one two three', 'two', 't'])
+normal! G$
+call feedkeys("Aa\<C-E>\<C-E>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-Y>aa\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("Aa\<C-Y> o\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A a o\<BS>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['a b ab abc abcd', 'ab', 'a'])
+normal! G$
+call feedkeys("Aa\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>\<C-P>\<C-Y>\<C-N>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['日本語テスト 日本 abc', '日', '日本'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-E>\<C-Y>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=
+call setline(1, ['été étagère', 'é'])
+normal! G$
+call feedkeys("A\<BS>\<C-E>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<C-P>a\<C-E> \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=longest
+call setline(1, ['foo bar', 'foo'])
+normal! G$
+call feedkeys("A\<C-P>o\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-N>\<C-N>\<C-Y>\<C-P>\<C-P>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-N>o\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=menuone
+call setline(1, ['hello hello', 'hell hel'])
+normal! G$
+call feedkeys("A\<C-P>\<C-P>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set ic
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<BS>\<C-N> aa\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'])
+normal! G$
+call feedkeys("Aoo\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'])
+normal! G$
+call feedkeys("A\<C-N>a \<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['', 'fo'])
+normal! G$
+call feedkeys("A\<BS>\<C-N>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+" none
+call setline(1, ['Hello hello HELLO', 'hel', 'He'])
+normal! G$
+call feedkeys("A\<C-E>a\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')
+"---
+set noshowmode
+set cot=noinsert
+call setline(1, ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'])
+normal! G$
+call feedkeys("A\<C-Y>\<Esc>", 'xt')
+echo string(getline(1,'$')) line('.') col('.')

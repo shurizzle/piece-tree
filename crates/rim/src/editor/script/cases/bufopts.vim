@@ -208,3 +208,47 @@ e f.x | set readonly
 execute "normal! x"
 execute "normal! x"
 echo getline(1)
+"---
+echo &bl &l:bl buflisted(bufnr('%'))
+setlocal nobuflisted
+echo &bl &l:bl buflisted(bufnr('%')) len(getbufinfo({'buflisted': 1}))
+setlocal buflisted
+echo &bl buflisted(bufnr('%'))
+"---
+set nobl
+echo &bl buflisted(bufnr('%'))
+set bl?
+set nobl?
+set invbl
+echo &bl
+set bl&
+echo &bl
+"---
+enew
+setlocal nobuflisted
+buffer 1
+echo buflisted(1) buflisted(2) map(getbufinfo(), 'v:val.listed')
+buffer 2
+echo &bl
+let &l:bl = 1
+echo buflisted(2) &bl
+"---
+call setbufvar('%', '&buflisted', 0)
+echo &bl buflisted(bufnr('%'))
+echo getbufvar('%', '&bl') getbufvar('%', '&buflisted')
+echo getbufvar('%', '&')['buflisted']
+"---
+hide enew
+let g:n = bufnr('%')
+setlocal nobl
+buffer 1
+echo buflisted(g:n)
+buffer g:n
+set bl
+buffer 1
+echo buflisted(g:n) execute('ls')
+"---
+set bl
+set nobl
+redir => g:o | setlocal | redir END
+echo match(g:o, 'nobuflisted') >= 0

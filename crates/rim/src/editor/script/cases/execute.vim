@@ -350,3 +350,52 @@ echo string(execute(['echo 1', 'source /nonexistent']))
 echo string(execute("echo 'a'\techo 'b'"))
 "---
 echo string(execute(['echo 1', 'foo']))
+"---
+echo 'before'
+redir => g:o
+echo 'inside'
+redir END
+echo 'after' string(g:o)
+"---
+redir @a
+echo 'x'
+redir END
+echo 'after' string(getreg('a'))
+"---
+redir => g:o | echo 'a' | redir => g:p | echo 'b' | redir END
+echo string([g:o, g:p])
+"---
+redir => g:o
+echo 1
+redir @b
+echo 2
+redir END
+echo string(g:o) string(getreg('b'))
+"---
+let g:f = tempname()
+redir => g:o | echo 'q' | execute 'redir >' g:f | echo 'r' | redir END
+echo string(g:o) string(readfile(g:f))
+"---
+redir END
+echo 'only'
+"---
+redir => g:o | echo 'q' | redir =>> g:o | echo 'z' | redir END
+echo string(g:o)
+"---
+echo 'one'
+silent redir => g:o
+echo 'in'
+redir END
+echo string(g:o) 'two'
+"---
+redir => g:o
+echo 'x'
+redir > /nonexistent-dir/x
+echo 'y'
+redir END
+echo string(g:o)
+"---
+let g:o = 'old'
+redir => g:o | echo 'x' | redir END
+redir =>> g:o | echo 'y' | redir END
+echo string(g:o)

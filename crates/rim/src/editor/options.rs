@@ -74,6 +74,8 @@ pub(super) struct Options {
     /// and `!` work on), whether `'fileformat'` differs from when the file was read (shown as modified too), and whether
     /// the option was set.
     pub modified: bool,
+    /// `'buflisted'` (buffer): the buffer is in the list (`Buffer::listed`: set by `opts_in`, read back by `ff_out`).
+    pub buflisted: bool,
     pub ff_changed: bool,
     pub modified_set: bool,
     /// What `&modified` reads (`bufIsChanged`: a `nofile` buffer is never changed), the raw flag being `modified`.
@@ -319,6 +321,7 @@ impl Default for Options {
             undolevels: 1000,
             undoreload: 10000,
             modified: false,
+            buflisted: true,
             ff_changed: false,
             modified_set: false,
             dirty: false,
@@ -521,6 +524,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("undolevels", Some("ul"), false),
     ("undoreload", Some("ur"), false),
     ("modified", Some("mod"), true),
+    ("buflisted", Some("bl"), true),
     ("varsofttabstop", Some("vsts"), false),
     ("expandtab", Some("et"), true),
     ("shiftwidth", Some("sw"), false),
@@ -1012,6 +1016,7 @@ impl Options {
             "ttimeout" => Some(&mut self.ttimeout),
             "modeline" => Some(&mut self.modeline),
             "modified" => Some(&mut self.modified),
+            "buflisted" => Some(&mut self.buflisted),
             "endofline" => Some(&mut self.endofline),
             "fixendofline" => Some(&mut self.fixendofline),
             "binary" => Some(&mut self.binary),
@@ -1098,6 +1103,7 @@ impl Options {
             "imsearch" => format!("imsearch={}", self.imsearch),
             "modeline" => on(self.modeline, name),
             "modified" => on(self.dirty, name),
+            "buflisted" => on(self.buflisted, name),
             "endofline" => on(self.endofline, name),
             "fixendofline" => on(self.fixendofline, name),
             "binary" => on(self.binary, name),
@@ -1868,7 +1874,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
 

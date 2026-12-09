@@ -70,6 +70,8 @@ pub(super) struct Messages {
     pub wrote: bool,
     /// Everything shown while capturing, as `:redir` collects it (tests compare it with Neovim's).
     pub redir: Option<String>,
+    /// A `:redir` ended `redir` (there is one redirection at a time): what it has stays, nothing more is added.
+    pub redir_closed: bool,
     /// `:redir => var`: the name and what was shown since it started (`redir_ga`).
     pub var_redir: Option<(String, String)>,
     /// `:redir > file`: the file; `:redir @r`: the register, whether it appends, and what was shown (written when it ends).
@@ -228,7 +230,7 @@ impl Messages {
 
     /// `redirecting()`: something collects what is shown.
     pub fn redirecting(&self) -> bool {
-        self.redir.is_some() || self.var_redir.is_some() || self.file_redir.is_some() || self.reg_redir.is_some() || self.cap.is_some() || self.vfile.is_some()
+        (self.redir.is_some() && !self.redir_closed) || self.var_redir.is_some() || self.file_redir.is_some() || self.reg_redir.is_some() || self.cap.is_some() || self.vfile.is_some()
     }
 
     /// Adds a message to the capture: each starts on a new line, unless `append`.
@@ -239,7 +241,8 @@ impl Messages {
         // What a redirection to a file would get; a redirection to a variable gets the same text.
         // `redir_write`: a file redirection gets nothing while `execute()` captures (variables and registers do).
         let capturing = self.cap.is_some();
-        let mut r = if capturing { None } else { self.redir.take() };
+        let use_redir = !capturing && !self.redir_closed;
+        let mut r = if use_redir { self.redir.take() } else { None };
         let mut local = String::new();
         let sink = r.as_mut().unwrap_or(&mut local);
         let start = sink.len();
@@ -299,14 +302,14 @@ impl Messages {
         }
         if capturing && pads > 0 {
             let blanks = " ".repeat(pads);
-            if let Some(r) = &mut self.redir {
+            if let Some(r) = self.redir.as_mut().filter(|_| !self.redir_closed) {
                 r.push_str(&blanks);
             }
             if let Some(f) = &mut self.file_redir {
                 let _ = std::io::Write::write_all(f, blanks.as_bytes());
             }
         }
-        if !capturing {
+        if use_redir {
             self.redir = r;
         }
     }
@@ -459,7 +462,7 @@ impl Editor {
 
     /// `comp_col`: the column where the showcmd starts, and the ruler before it when there is no status line
     /// (rim's ruler is the one of the message row).
-    fn sc_col(&self) -> usize {
+    pub(super) fn sc_col(&self) -> usize {
         let mut leaves = Vec::new();
         self.split.leaves(&mut leaves);
         // `comp_col`: `last_stl_height(false) > 0`.

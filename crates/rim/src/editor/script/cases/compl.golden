@@ -9533,3 +9533,1297 @@ NVIM v0.12.7
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bxbxbx'] 3 10
 1 change; before #2  0 seconds ago
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+"---
+
+The only match
+Back at original
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+['été étagère', 'éo'] 2 3
+"---
+
+match 1 of 2
+['hello hello', 'hell hel'] 2 8
+"---
+
+match 1 of 2
+['hello hello', 'hell hell'] 2 9
+"---
+
+Pattern not found
+['a b ab abc abcd', 'ab', 'aaa'] 3 3
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+The only match
+The only match
+['Hello hello HELLO', 'hel', 'Hello'] 3 5
+"---
+
+['one two three', 'two', 'too'] 3 3
+"---
+
+['hello hello', 'hell hel l'] 2 10
+"---
+
+match 1 of 2
+match 2 of 2
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+Back at original
+Back at original
+The only match
+Back at original
+['one two three', 'two', 'tw'] 3 2
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foo'] 4 3
+"---
+
+['one two three', 'two', ' '] 3 1
+"---
+
+The only match
+Back at original
+['foo bar', 'foo '] 2 4
+"---
+
+match 1 of 3
+Pattern not found
+['a b ab abc abcd', 'ab', 'abo'] 3 3
+"---
+
+['Hello hello HELLO', 'hel', 'Hea'] 3 3
+"---
+
+match 1 of 2
+['hello hello', 'hell hello'] 2 10
+"---
+
+match 1 of 2
+match 2 of 2
+match 1 of 2
+match 2 of 2
+['été étagère', 'étagère'] 2 9
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+"---
+
+['a b ab abc abcd', 'ab', 'ao'] 3 2
+"---
+
+match 1 of 5
+Back at original
+match 1 of 5
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_ foo_'] 3 9
+"---
+
+match 1 of 2
+match 1 of 2
+match 2 of 2
+['hello hello', 'hell hello'] 2 10
+"---
+
+match 1 of 2
+match 1 of 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fooba'] 3 5
+"---
+
+match 1 of 2
+['été étagère', 'été '] 2 6
+"---
+
+match 1 of 2
+The only match
+['日本語テスト 日本 abc', '日', '日本語abc'] 3 12
+"---
+
+['日本語テスト 日本 abc', '日', '日'] 3 1
+"---
+
+['été étagère', 'ét'] 2 3
+"---
+
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+Pattern not found
+['x-y x-z', 'xy xz', 'xa'] 3 2
+"---
+
+['日本語テスト 日本 abc', '日', '日本o'] 3 7
+"---
+
+match 1 of 3
+match 2 of 3
+['a b ab abc abcd', 'ab', 'a  '] 3 3
+"---
+
+['', 'foo'] 2 3
+"---
+
+Pattern not found
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foa'] 4 3
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo a'] 4 4
+"---
+
+['été étagère', 'é é'] 2 4
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+"---
+
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+match 1 of 2
+['hello hello', 'hell hello a'] 2 12
+"---
+
+['日本語テスト 日本 abc', '日', '日本a'] 3 7
+"---
+
+Pattern not found
+['one two three', 'two', 'ta'] 3 2
+"---
+
+['日本語テスト 日本 abc', '日', ''] 3 1
+"---
+
+match 1 of 3
+match 1 of 3
+['alpha beta', 'alpine alp', 'al'] 3 2
+"---
+
+match 1 of 5
+['alpha beta', 'alpine alp', 'al al '] 3 6
+"---
+
+match 1 of 5
+match 2 of 5
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foo'] 4 3
+"---
+
+['hello hello', 'hell hela'] 2 9
+"---
+
+['', 'foo'] 2 3
+"---
+
+The only match
+['Hello hello HELLO', 'hel', 'Hello'] 3 5
+"---
+
+match 1 of 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+"---
+
+match 1 of 3
+match 2 of 3
+match 1 of 3
+match 2 of 3
+match 3 of 3
+['a b ab abc abcd', 'ab', 'abcd'] 3 4
+"---
+
+['Hello hello HELLO', 'hel', 'H '] 3 2
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+match 1 of 6
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'FOOT'] 4 4
+"---
+
+['foo bar', 'fooao'] 2 5
+"---
+
+Pattern not found
+['foo bar', 'foo ao'] 2 6
+"---
+
+Back at original
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo o'] 3 4
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar a'] 3 9
+"---
+
+match 1 of 3
+['a b ab abc abcd', 'ab', 'ab'] 3 2
+"---
+
+Pattern not found
+Pattern not found
+['one two three', 'two', 'tao'] 3 3
+"---
+
+match 1 of 2
+['été étagère', 'étéao'] 2 7
+"---
+
+['one two three', 'two', ''] 3 1
+"---
+
+match 1 of 3
+['x-y x-z', 'xy xz', 'xo  '] 3 4
+"---
+
+The only match
+match 1 of 4
+['Hello hello HELLO', 'hel', 'Hello Hello'] 3 11
+"---
+
+The only match
+match 1 of 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar foo_bara'] 3 16
+"---
+
+Back at original
+match 1 of 2
+['été étagère', 'étéa'] 2 6
+"---
+
+match 1 of 2
+match 2 of 2
+['one two three', 'two', 'three'] 3 5
+"---
+
+Back at original
+match 1 of 5
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_ foo_'] 3 9
+"---
+
+match 1 of 2
+['hello hello', 'hell he'] 2 7
+"---
+
+The only match
+The only match
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fobo'] 4 4
+"---
+
+['', 'foa '] 2 4
+"---
+
+Pattern not found
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+match 1 of 2
+['x-y x-z', 'xy xz', 'xy'] 3 2
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alp'] 3 3
+"---
+
+['alpha beta', 'alpine alp', 'al '] 3 3
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fa'] 4 2
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本語'] 3 7
+"---
+
+The only match
+Back at original
+The only match
+['foo bar', 'fo'] 2 2
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bara'] 3 8
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本語'] 3 7
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_o'] 3 5
+"---
+
+Pattern not found
+Back at original
+['Hello hello HELLO', 'hel', 'Hea '] 3 4
+"---
+
+The only match
+Back at original
+['one two three', 'two', 'tw'] 3 2
+"---
+
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+match 1 of 2
+Pattern not found
+['x-y x-z', 'xy xz', 'xza'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+"---
+
+['Hello hello HELLO', 'hel', 'Hel'] 3 3
+"---
+
+Back at original
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+match 1 of 2
+['one two three', 'two', 'two'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+match 1 of 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foobar'] 3 6
+"---
+
+match 1 of 4
+Back at original
+['日本語テスト 日本 abc', '日', '日本 '] 3 7
+"---
+
+Pattern not found
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_o'] 3 5
+"---
+
+The only match
+['Hello hello HELLO', 'hel', 'Hello'] 3 5
+"---
+
+['x-y x-z', 'xy xz', 'x'] 3 1
+"---
+
+Back at original
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'] 4 2
+"---
+
+Back at original
+['foo bar', 'fooa'] 2 4
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_a'] 3 5
+"---
+
+The only match
+Back at original
+['日本語テスト 日本 abc', '日', '日本a'] 3 7
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpha'] 3 5
+"---
+
+Back at original
+['a b ab abc abcd', 'ab', 'abo'] 3 3
+"---
+
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+"---
+
+Pattern not found
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_a'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+['', 'fooo'] 2 4
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo '] 3 3
+"---
+
+['one two three', 'two', 'ta'] 3 2
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo'] 3 3
+"---
+
+['alpha beta', 'alpine alp', 'alp'] 3 3
+"---
+
+Pattern not found
+['foo bar', 'fooab'] 2 5
+"---
+
+match 1 of 4
+match 2 of 4
+match 1 of 4
+['日本語テスト 日本 abc', '日', 'abc'] 3 3
+"---
+
+['x-y x-z', 'xy xz', 'xoaoo'] 3 5
+"---
+
+Pattern not found
+['foo bar', 'fooaaor'] 2 7
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpha'] 3 5
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpa'] 3 4
+"---
+
+match 1 of 2
+Back at original
+['x-y x-z', 'xy xz', 'xo'] 3 2
+"---
+
+The only match
+['', 'fo a'] 2 4
+"---
+
+Back at original
+match 1 of 3
+match 2 of 3
+['a b ab abc abcd', 'ab', 'abc'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+match 1 of 8
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foobar Foo'] 3 10
+"---
+
+match 1 of 2
+match 1 of 2
+Back at original
+['one two three', 'two', 't'] 3 1
+"---
+
+The only match
+Back at original
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fob'] 4 3
+"---
+
+Back at original
+['hello hello', 'hell he '] 2 8
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['x-y x-z', 'xy xz', 'xaa'] 3 3
+"---
+
+match 1 of 7
+match 5 of 7
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foo'] 4 3
+"---
+
+The only match
+['foo bar', 'fo'] 2 2
+"---
+
+The only match
+Back at original
+Back at original
+['foo bar', 'fooa'] 2 4
+"---
+
+match 1 of 5
+match 2 of 5
+match 1 of 5
+Back at original
+match 5 of 5
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foobar'] 4 6
+"---
+
+Back at original
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foao'] 4 4
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+match 1 of 5
+Back at original
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'] 4 2
+"---
+
+The only match
+['foo bar', 'foo'] 2 3
+"---
+
+['x-y x-z', 'xy xz', 'x '] 3 2
+"---
+
+The only match
+Back at original
+['', 'fo '] 2 3
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本o'] 3 7
+"---
+
+The only match
+Pattern not found
+['Hello hello HELLO', 'hel', 'Helloa'] 3 6
+"---
+
+match 1 of 4
+['Hello hello HELLO', 'hel', 'Helloo'] 3 6
+"---
+
+match 1 of 2
+match 2 of 2
+['hello hello', 'hell hell'] 2 9
+"---
+
+The only match
+Pattern not found
+['one two three', 'twoa'] 2 4
+"---
+
+match 1 of 5
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fob'] 4 3
+"---
+
+Pattern not found
+match 1 of 3
+['été étagère', 'éaa '] 2 5
+"---
+
+match 1 of 2
+['x-y x-z', 'xy xz', 'xza'] 3 3
+"---
+
+match 1 of 3
+Pattern not found
+['alpha beta', 'alpine alp', 'alp n '] 3 6
+"---
+
+match 1 of 3
+match 1 of 3
+Back at original
+['alpha beta', 'alpine alp', 'al'] 3 2
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_a'] 3 5
+"---
+
+match 1 of 3
+Back at original
+Back at original
+['a b ab abc abcd', 'ab', 'o'] 3 1
+"---
+
+The only match
+match 1 of 5
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_baro foo_bara'] 3 17
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foa'] 4 3
+"---
+
+Pattern not found
+['Hello hello HELLO', 'hel', 'Heo'] 3 3
+"---
+
+match 1 of 8
+match 2 of 8
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fob FOOT'] 4 8
+"---
+
+match 1 of 3
+match 2 of 3
+['hello hello', 'hell hel hell o'] 2 15
+"---
+
+Pattern not found
+Pattern not found
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_aoo'] 3 7
+"---
+
+Pattern not found
+Pattern not found
+['日本語テスト 日本 abc', '日', '日本o'] 3 7
+"---
+
+The only match
+Back at original
+['Hello hello HELLO', 'hel', 'He'] 3 2
+"---
+
+match 1 of 2
+match 2 of 2
+Pattern not found
+Pattern not found
+['x-y x-z', 'xy xz', 'xzo'] 3 3
+"---
+
+Back at original
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foo'] 3 3
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foo'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Pattern not found
+['one two three', 'two', 'threeoo'] 3 7
+"---
+
+The only match
+Back at original
+Back at original
+The only match
+['foo bar', 'foo'] 2 3
+"---
+
+match 1 of 3
+Back at original
+['a b ab abc abcd', 'ab', 'aba'] 3 3
+"---
+
+match 1 of 4
+['Hello hello HELLO', 'hel', 'hel'] 3 3
+"---
+
+['日本語テスト 日本 abc', '日', '日本aaa'] 3 9
+"---
+
+match 1 of 2
+match 1 of 2
+['x-y x-z', 'xy xz', 'xy xy'] 3 5
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+match 1 of 4
+['Hello hello HELLO', 'hel', 'Helloa'] 3 6
+"---
+
+['hello hello', 'hell hell'] 2 9
+"---
+
+The only match
+['one two three', 'two', 'onea'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+['日本語テスト 日本 abc', '日', '日本oa'] 3 8
+"---
+
+match 1 of 3
+Pattern not found
+['a b ab abc abcd', 'ab', 'aboa'] 3 4
+"---
+
+match 1 of 2
+Back at original
+match 2 of 2
+['été étagère', 'été'] 2 4
+"---
+
+The only match
+Back at original
+['foo bar', 'foo'] 2 3
+"---
+
+match 1 of 3
+match 1 of 3
+['alpha beta', 'alpine alp', 'alp '] 3 4
+"---
+
+match 1 of 5
+Back at original
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_  '] 3 6
+"---
+
+match 1 of 3
+match 2 of 3
+['hello hello', 'hell hel hell'] 2 13
+"---
+
+match 1 of 2
+['été étagère', 'éo'] 2 3
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'f'] 4 1
+"---
+
+['a b ab abc abcd', 'ab', 'a'] 3 1
+"---
+
+['Hello hello HELLO', 'hel', 'Helo'] 3 4
+"---
+
+Pattern not found
+Pattern not found
+['hello hello', 'hell heloo'] 2 10
+"---
+
+Back at original
+match 1 of 2
+Pattern not found
+['one two three', 'two', 'threa'] 3 5
+"---
+
+match 1 of 3
+Back at original
+match 3 of 3
+Back at original
+['a b ab abc abcd', 'ab', 'a'] 3 1
+"---
+
+Back at original
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bara'] 3 8
+"---
+
+Pattern not found
+Pattern not found
+['', 'foo'] 2 3
+"---
+
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+match 1 of 5
+match 2 of 5
+['alpha beta', 'alpine alp', 'al alp'] 3 6
+"---
+
+match 1 of 2
+['foo bar', 'foo foo'] 2 7
+"---
+
+match 1 of 8
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'F Foo'] 3 5
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'f bo'] 4 4
+"---
+
+Pattern not found
+['Hello hello HELLO', 'hel', 'Heo'] 3 3
+"---
+
+Back at original
+match 1 of 3
+['foo bar', 'fooa foo'] 2 8
+"---
+
+match 1 of 2
+['été étagère', 'é'] 2 1
+"---
+
+match 1 of 2
+match 1 of 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foo'] 3 3
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['', 'foo'] 2 3
+"---
+
+Pattern not found
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo oo'] 4 5
+"---
+
+['hello hello', 'hell he'] 2 7
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+Pattern not found
+['foo bar', 'fooo'] 2 4
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日'] 3 1
+"---
+
+match 1 of 2
+match 2 of 2
+match 1 of 2
+Back at original
+['hello hello', 'hell hel'] 2 8
+"---
+
+The only match
+Back at original
+['one two three', 'two', 'oo'] 3 2
+"---
+
+Back at original
+['hello hello', 'hell hell'] 2 9
+"---
+
+Back at original
+The only match
+['Hello hello HELLO', 'hel', 'Hello'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpa'] 3 4
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本語ooa'] 3 12
+"---
+
+The only match
+Back at original
+Back at original
+['foo bar', 'fo'] 2 2
+"---
+
+match 1 of 9
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo Foo'] 3 6
+"---
+
+match 1 of 9
+Back at original
+match 9 of 9
+match 8 of 9
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo foo'] 3 6
+"---
+
+['', 'fo o'] 2 4
+"---
+
+['été étagère', 'éa o'] 2 5
+"---
+
+match 1 of 2
+['été étagère', 'été'] 2 4
+"---
+
+Pattern not found
+['alpha beta', 'alpine alp', 'ao'] 3 2
+"---
+
+['one two three', 'two', 't '] 3 2
+"---
+
+['Hello hello HELLO', 'hel', 'He'] 3 2
+"---
+
+The only match
+Back at original
+Back at original
+Back at original
+['Hello hello HELLO', 'hel', 'Hea'] 3 3
+"---
+
+match 1 of 2
+['hello hello', 'hell helo'] 2 9
+"---
+
+Pattern not found
+['one two three', 'two', 'taa'] 3 3
+"---
+
+match 1 of 2
+match 2 of 2
+Back at original
+match 2 of 2
+['one two three', 'two', 'three'] 3 5
+"---
+
+Pattern not found
+Pattern not found
+['', 'fo  '] 2 4
+"---
+
+Pattern not found
+Pattern not found
+Pattern not found
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foa'] 4 3
+"---
+
+match 1 of 3
+match 1 of 4
+['alpha beta', 'alpine alp', 'alp alpha'] 3 9
+"---
+
+match 1 of 5
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fooba'] 4 5
+"---
+
+Pattern not found
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo a'] 4 4
+"---
+
+The only match
+['Hello hello HELLO', 'hel', 'Hello'] 3 5
+"---
+
+match 1 of 2
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本'] 3 4
+"---
+
+Pattern not found
+['one two three', 'two', 'too'] 3 3
+"---
+
+The only match
+['x-y x-z', 'xy xz', 'x'] 3 1
+"---
+
+['hello hello', 'hell hel '] 2 9
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpo '] 3 5
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_o'] 3 5
+"---
+
+match 1 of 2
+Back at original
+['one two three', 'two', 't'] 3 1
+"---
+
+Back at original
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foo'] 3 3
+"---
+
+match 1 of 7
+match 2 of 7
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'FOOT'] 4 4
+"---
+
+match 1 of 2
+['hello hello', 'hell hellla'] 2 11
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpha'] 3 5
+"---
+
+['', 'foo'] 2 3
+"---
+
+Pattern not found
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fooa'] 4 4
+"---
+
+Back at original
+Back at original
+match 1 of 2
+['x-y x-z', 'xy xz', 'xy'] 3 2
+"---
+
+The only match
+match 1 of 4
+match 1 of 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar foo_bar foo_bar'] 3 23
+"---
+
+Back at original
+['日本語テスト 日本 abc', '日', '日 a'] 3 5
+"---
+
+The only match
+['foo bar', 'fo'] 2 2
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+match 1 of 3
+match 1 of 3
+['a b ab abc abcd', 'ab', 'ab'] 3 2
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo o'] 3 4
+"---
+
+match 1 of 2
+Back at original
+['one two three', 'two', 't'] 3 1
+"---
+
+match 1 of 3
+match 2 of 3
+match 1 of 3
+match 2 of 3
+['a b ab abc abcd', 'ab', 'abc'] 3 3
+"---
+
+The only match
+Back at original
+['', 'fo '] 2 3
+"---
+
+Back at original
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+match 1 of 3
+['a b ab abc abcd', 'ab', 'ab'] 3 2
+"---
+
+match 1 of 5
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fob'] 4 3
+"---
+
+match 1 of 5
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foobar'] 4 6
+"---
+
+Pattern not found
+['one two three', 'two', 'ta'] 3 2
+"---
+
+match 1 of 3
+Back at original
+['日本語テスト 日本 abc', '日', '日'] 3 1
+"---
+
+['x-y x-z', 'xy xz', ' '] 3 1
+"---
+
+match 1 of 2
+Pattern not found
+['hello hello', 'hell helol'] 2 10
+"---
+
+['a b ab abc abcd', 'ab', 'a  '] 3 3
+"---
+
+['x-y x-z', 'xy xz', 'xa o'] 3 4
+"---
+
+Back at original
+['one two three', 'two', 't'] 3 1
+"---
+
+match 1 of 2
+Back at original
+['été étagère', 'étagèr '] 2 9
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本語'] 3 7
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fob'] 4 3
+"---
+
+Pattern not found
+['alpha beta', 'alpine alp', 'alpo '] 3 5
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'F'] 3 1
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo'] 4 2
+"---
+
+The only match
+Back at original
+The only match
+Back at original
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+['alpha beta', 'alpine alp', 'a'] 3 1
+"---
+
+Pattern not found
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fo o'] 4 4
+"---
+
+match 1 of 2
+['x-y x-z', 'xy xz', 'x'] 3 1
+"---
+
+match 1 of 3
+['alpha beta', 'alpine alp', 'alpha'] 3 5
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bara'] 3 8
+"---
+
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_ '] 3 5
+"---
+
+Pattern not found
+match 1 of 2
+['été étagère', 'été'] 2 4
+"---
+
+match 1 of 5
+match 2 of 5
+['Hello hello HELLO', 'hel', 'He hello'] 3 8
+"---
+
+match 1 of 3
+match 2 of 3
+['a b ab abc abcd', 'ab', 'abcd'] 3 4
+"---
+
+match 1 of 2
+['x-y x-z', 'xy xz', 'xyo '] 3 4
+"---
+
+Pattern not found
+['', 'fo'] 2 2
+"---
+
+match 1 of 8
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fooa'] 3 4
+"---
+
+match 1 of 3
+['a b ab abc abcd', 'ab', 'abo'] 3 3
+"---
+
+['été étagère', 'é '] 2 3
+"---
+
+Pattern not found
+['one two three', 'two', 'ta'] 3 2
+"---
+
+['hello hello', 'hell hellaa'] 2 11
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foa o'] 3 5
+"---
+
+['hello hello', 'hell hel a '] 2 11
+"---
+
+['hello hello', 'hell hel '] 2 9
+"---
+
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本語'] 3 7
+"---
+
+Pattern not found
+['a b ab abc abcd', 'ab', 'aa'] 3 2
+"---
+
+match 1 of 2
+Back at original
+match 1 of 2
+['hello hello', 'hell helloo'] 2 11
+"---
+
+Back at original
+match 1 of 2
+['日本語テスト 日本 abc', '日', '日本o'] 3 7
+"---
+
+Back at original
+['Hello hello HELLO', 'hel', 'Hello'] 3 5
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bar'] 3 7
+"---
+
+['été étagère', ''] 2 1
+"---
+
+Pattern not found
+['', 'foa '] 2 4
+"---
+
+Back at original
+['foo bar', 'fooo'] 2 4
+"---
+
+match 1 of 2
+match 2 of 2
+match 1 of 2
+match 2 of 2
+['hello hello', 'hell hello'] 2 10
+"---
+
+match 1 of 2
+Pattern not found
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fooo'] 3 4
+"---
+
+match 1 of 2
+match 2 of 2
+['hello hello', 'hell helloa'] 2 11
+"---
+
+match 1 of 8
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foo aa'] 3 6
+"---
+
+['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'fooo'] 4 4
+"---
+
+The only match
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_a '] 3 6
+"---
+
+Pattern not found
+['', 'f'] 2 1
+"---
+
+['Hello hello HELLO', 'hel', 'Hea'] 3 3
+"---
+
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2

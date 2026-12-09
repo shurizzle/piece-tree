@@ -141,7 +141,7 @@ impl Editor {
     }
 
     /// The buffer window `id` shows.
-    pub(super) fn win_buf(&self, id: usize) -> usize {
+    pub(in crate::editor) fn win_buf(&self, id: usize) -> usize {
         if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.buf) }
     }
 }
