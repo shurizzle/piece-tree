@@ -74,7 +74,7 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
 
 ## Not the same as Neovim
 
-- `CompleteChanged`, `CompleteDonePre`, `CompleteDone` and `TextChangedP` (`editor/insexpand.rs`) fire as in Neovim's Insert completion: `v:event` of the first has `completed_item`, `height`, `width`, `row`, `col`, `size` and `scrollbar` (the place the pop-up menu would have: `editor/pum.rs`), of the last `complete_word`, `complete_type` (`keyword` or `eval`) and `reason` (`accept`, `cancel`, `discard`); `TextChangedI` waits while the menu is up and `TextChangedP` runs instead. No menu is drawn yet (`docs/reference/limitations.md`).
+- `CompleteChanged`, `CompleteDonePre`, `CompleteDone` and `TextChangedP` (`editor/insexpand.rs`) fire as in Neovim's Insert completion: `v:event` of the first has `completed_item`, `height`, `width`, `row`, `col`, `size` and `scrollbar` (the place the pop-up menu would have: `editor/pum.rs`), of the last `complete_word`, `complete_type` (`keyword` or `eval`) and `reason` (`accept`, `cancel`, `discard`); `TextChangedI` waits while the menu is up and `TextChangedP` runs instead.
 
 - Events of what rim does not have never fire: `Tab*` (no tab pages), `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
   terminal, no jobs), `QuickFixCmd*`, `SpellFileMissing`, `SwapExists` (no swap

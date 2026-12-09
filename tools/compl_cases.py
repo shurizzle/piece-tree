@@ -302,7 +302,88 @@ def builtins():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins)):
+def screen():
+    """The corpus `compl5`: what the pop-up menu draws (text and which cells share a highlight) and the mode message, after each key."""
+    import random as rmod
+    rnd = rmod.Random(51)
+    N, P, E, Y, BS = r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<BS>"
+    HELP = [
+     "function! Cf(startoff) abort",
+     "  call complete(col('.') - a:startoff, g:items)",
+     "  return ''",
+     "endfunction",
+     "function! Dump() abort",
+     "  redraw",
+     "  let seen = {}",
+     "  let out = []",
+     "  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}",
+     "  let p = pum_getpos()",
+     "  if !empty(p)",
+     "    let c = float2nr(p.col)",
+     "    let s0 = c > 0 ? c - 1 : 0",
+     "    let e0 = s0 + float2nr(p.width) + (c > 0) + (p.scrollbar ? 1 : 0) - 1",
+     "    for r in range(float2nr(p.row) + 1, float2nr(p.row) + float2nr(p.height))",
+     "      let t = '' | let a = ''",
+     "      for k in range(s0 + 1, e0 + 1)",
+     "        let t .= screenstring(r, k)",
+     "        let a .= (k == e0 + 1 - (p.scrollbar ? 1 : 0) && screenstring(r, k) == '>') ? 'T' : Att(screenattr(r, k))",
+     "      endfor",
+     "      call add(out, t . '|' . a)",
+     "    endfor",
+     "  endif",
+     "  call add(g:all, out)",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "inoremap <F3> <C-R>=Cf(g:off)<CR>",
+     "inoremap <F5> <Cmd>call Cf(g:off)<CR>",
+    ]
+    ITEMS = [
+     "['aa', 'ab', 'ac']",
+     "[{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']",
+     "[{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]",
+     "map(range(30), '\"item\" . v:val')",
+     "map(range(12), '{\"word\": \"w\" . v:val, \"kind\": \"k\" . repeat(\"x\", v:val % 4), \"menu\": repeat(\"m\", v:val % 5)}')",
+     "[{'word': \"tab\\tword\", 'menu': \"a\\tb\"}, 'x']",
+     "['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']",
+     "[{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']",
+     "['al', 'alp', 'alps', 'alpine', 'alpha']",
+     "[{'word': 'one', 'menu': 'only menu'}]",
+     "['xa', 'xb', 'ya', 'yb', 'xc']",
+     "[{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]",
+    ]
+    OPTS = ["", "set ic", "set pumheight=3", "set pumheight=6", "set pumwidth=30", "set pumwidth=1", "set nu", "set cot=menuone", "set cot=menu,noselect", "set cot=menu,longest",
+            "set cot=menuone,noinsert", "set shm+=c", "set noshowmode", "set nowrap", "set ls=2"]
+    KEYS = [N, P, N + N, P + P, N * 3, N * 5, P * 4, N * 8, "a", "x", "l", "p", BS, E, Y, N + "a", N + BS, N * 4 + P * 2, "al", N + "\\<C-L>", r"\<Down>", r"\<Up>", r"\<PageDown>", r"\<PageUp>", r"\<Down>" * 4, r"\<Up>" * 3, r"\<PageDown>" * 2, N + r"\<PageDown>", r"\<PageDown>\<PageUp>"]
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def case(opt, lines, cursor, items, pre, keylist):
+        b = ["set nonu noru nosc"] + ([opt] if opt else []) + ["let g:all = []"] + HELP
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in lines), cursor, "let g:items = " + items, "let g:off = %d" % rnd.choice([0, 0, 0, 1, 2])]
+        seq = pre + "".join(k + r"\<F2>" for k in keylist)
+        b += ['silent call feedkeys("A%s\\<Esc>", \'xt\')' % seq, "echo g:all getline(1, '$') col('.')"]
+        cases.append("\n".join(b))
+    WORDS = ["alpha", "alpine", "alps", "alder", "Alpha", "ALPS", "algae", "almond", "alert", "alibi", "align", "alloy", "allow", "ally", "altar", "alter", "always", "alt", "al_x", "alphabetical_long_word_here"]
+    # complete() items under many options, cursor places and keys
+    for _ in range(330):
+        pad = rnd.choice([0, 0, 5, 20, 40, 60, 70, 74, 78])
+        top = rnd.choice([0, 0, 3, 10, 18, 21])
+        lines = [""] * top + [" " * pad + rnd.choice(["al", "x", "", "a"])]
+        cur = "normal! G"
+        sel = rnd.choice(["\\<F3>", "\\<F5>"])
+        case(rnd.choice(OPTS), lines, cur, rnd.choice(ITEMS), sel + r"\<F2>", [rnd.choice(KEYS) for _ in range(rnd.randint(1, 4))])
+    # keyword completion
+    for _ in range(330):
+        n = rnd.randint(3, 22)
+        words = rnd.sample(WORDS, min(n, len(WORDS)))
+        top = rnd.choice([0, 0, 2, 8, 15, 20])
+        pad = rnd.choice([0, 0, 10, 40, 66, 74])
+        lines = [" ".join(words[i:i + 4]) for i in range(0, len(words), 4)]
+        lines = lines + [""] * max(0, top - len(lines)) + [" " * pad + rnd.choice(["al", "a", "A", "AL", "alp"])]
+        case(rnd.choice(OPTS), lines, "normal! G", "[]", "", [N] + [rnd.choice(KEYS) for _ in range(rnd.randint(1, 4))])
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

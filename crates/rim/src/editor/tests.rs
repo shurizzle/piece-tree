@@ -4621,6 +4621,38 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn insert_completion_menu_and_mode_message() {
+    // What Neovim shows (checked against 0.12.7 by the `compl5` corpus for the menu; the message is `ins_compl_show_statusmsg`).
+    let mut e = ed("alpha alpine alps\nal");
+    e.frame(50, 8);
+    feed(&mut e, "G$a\x0e");
+    let f = e.frame(50, 8);
+    // The menu is below the cursor line, from the cell of the start of the word, one blank to its left; the selected item has its own
+    // style and the leader is over the match style.
+    assert_eq!(screen(&f)[2..5], ["~ alpha", "~ alpine", "~ alps"].map(String::from));
+    // The first cell is the blank before the menu; `al` of each word is the leader, `pha` the rest.
+    let cells = |row: &[Span]| row.iter().skip(1).map(|s| (s.text.clone(), s.style)).collect::<Vec<_>>();
+    assert_eq!(cells(&f.rows[2])[..2], [(" ".to_string(), Style::PmenuSel), ("al".to_string(), Style::PmenuMatchSel)]);
+    assert_eq!(cells(&f.rows[3])[..2], [(" ".to_string(), Style::Pmenu), ("al".to_string(), Style::PmenuMatch)]);
+    // The mode row says which completion it is and how far along (`'showmode'`).
+    let last = f.rows.last().unwrap();
+    assert_eq!(last[0].text, "-- Keyword completion (^N^P) ");
+    assert_eq!((last[0].style, last[1].text.as_str(), last[1].style), (Style::ModeMsg, "match 1 of 3", Style::Question));
+    // Back at the original text is a warning, no match is an error.
+    feed(&mut e, "\x10");
+    let f = e.frame(50, 8);
+    assert_eq!(f.rows.last().unwrap()[1].text, "Back at original");
+    assert_eq!(f.rows.last().unwrap()[1].style, Style::WarningMsg);
+    // The keys of the menu move in it without putting the match in the text.
+    feed(&mut e, "\x0e");
+    press(&mut e, KeyCode::Down);
+    let f = e.frame(50, 8);
+    assert_eq!(text(&e), "alpha alpine alps\nalpha");
+    assert_eq!(cells(&f.rows[3])[0], (" ".to_string(), Style::PmenuSel));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn popup_menu_scrolls_clamps_and_keeps_a_width() {
     let mut e = ed("a\nb");
     let tab = |e: &mut Editor| press(e, KeyCode::Tab);

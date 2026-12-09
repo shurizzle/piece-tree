@@ -122,7 +122,7 @@ pub(super) struct Compl {
     /// `CONT_S_IPOS`.
     cont_s_ipos: bool,
     /// `ctrl_x_mode == CTRL_X_EVAL`: the matches are the ones `complete()` gave.
-    eval: bool,
+    pub eval: bool,
     /// `trigger_complete_changed_event` is running (its `static recursive`).
     changed_recursive: bool,
     /// `compl_interrupted` and `compl_was_interrupted`: a typed key came while the matches were looked for (`complete_check()`).
@@ -179,7 +179,7 @@ impl Compl {
     }
 
     /// `ins_compl_leader`: the leader, else the original text.
-    fn leader_or_orig(&self) -> &str {
+    pub(super) fn leader_or_orig(&self) -> &str {
         self.leader.as_deref().unwrap_or(&self.orig)
     }
 
@@ -720,7 +720,21 @@ impl Editor {
 
     /// `ins_compl_key2dir`: backward for Ctrl+P.
     fn ins_compl_key2dir(key: KeyEvent) -> bool {
-        !ctrl_key(key, 'p')
+        !(ctrl_key(key, 'p') || matches!(key.code, KeyCode::PageUp | KeyCode::Up))
+    }
+
+    /// `ins_compl_pum_key`: a key that only works while the menu is shown, to move in it.
+    fn ins_compl_pum_key(&self, key: KeyEvent) -> bool {
+        self.pum_visible() && matches!(key.code, KeyCode::PageUp | KeyCode::PageDown | KeyCode::Up | KeyCode::Down)
+    }
+
+    /// `ins_compl_key2count`: one match for most keys, a page of the menu (less a few lines of context) for PageUp and PageDown.
+    fn ins_compl_key2count(&self, key: KeyEvent) -> i32 {
+        if self.ins_compl_pum_key(key) && matches!(key.code, KeyCode::PageUp | KeyCode::PageDown) {
+            let h = self.pum.height;
+            return if h > 3 { h - 2 } else { h };
+        }
+        1
     }
 
     /// `ins_compl_get_next_word_or_line`: the word that starts at the match.
@@ -1362,7 +1376,7 @@ impl Editor {
                 if c.list[c.curr].number != -1 {
                     let n = c.list[c.curr].number;
                     let text = if c.matches > 0 { format!("match {n} of {}", c.matches) } else { format!("match {n}") };
-                    extra = Some((text, "ModeMsg"));
+                    extra = Some((text, "Question"));
                 }
             }
         }
@@ -1382,11 +1396,13 @@ impl Editor {
 
     /// `ins_complete`: Do Insert mode completion for the key `key` (Ctrl+N or Ctrl+P). False when it failed.
     fn ins_complete(&mut self, key: KeyEvent, enable_pum: bool) -> bool {
-        self.ins_complete_dir(Self::ins_compl_key2dir(key), true, enable_pum)
+        // `ins_compl_use_match`: the keys of the menu only select the match.
+        let (count, insert) = (self.ins_compl_key2count(key), !self.ins_compl_pum_key(key));
+        self.ins_complete_dir(Self::ins_compl_key2dir(key), insert, count, enable_pum)
     }
 
     /// `ins_complete` for a direction: with `insert_match` the match is put in the text (the keys Up and Down only select it).
-    fn ins_complete_dir(&mut self, fwd: bool, insert_match: bool, enable_pum: bool) -> bool {
+    fn ins_complete_dir(&mut self, fwd: bool, insert_match: bool, count: i32, enable_pum: bool) -> bool {
         self.compl.fwd = fwd;
         if !self.compl.started {
             if !self.ins_compl_start() {
@@ -1398,7 +1414,9 @@ impl Editor {
         self.compl.shown = self.compl.curr;
         self.compl.shows_fwd = self.compl.fwd;
         // Find next match (and following matches).
-        let n = self.ins_compl_next(true, 1, insert_match);
+        self.validate_cursor();
+        let saved_view = (self.win.wrow, self.win.left);
+        let n = self.ins_compl_next(true, count, insert_match);
         if n > 1 {
             // all matches have been found
             self.compl.matches = n;
@@ -1411,11 +1429,21 @@ impl Editor {
         }
         // Show the popup menu, unless we got interrupted.
         if enable_pum && !self.compl.interrupted {
-            self.ins_compl_show_pum();
+            self.show_pum(saved_view);
         }
         self.compl.was_interrupted = self.compl.interrupted;
         self.compl.interrupted = false;
         true
+    }
+
+    /// `show_pum`: the menu is removed first when the cursor moved or the window scrolled, so that it is made again for the new place.
+    fn show_pum(&mut self, prev: (isize, usize)) {
+        self.validate_cursor();
+        if (self.win.wrow, self.win.left) != prev {
+            self.ins_compl_del_pum();
+        }
+        self.ins_compl_show_pum();
+        self.validate_cursor();
     }
 
     /// `pum_enough_matches`: two or more matches (one with 'completeopt' `menuone`) to show.
@@ -1772,7 +1800,7 @@ impl Editor {
             (self.compl.started, self.compl.matches, self.compl.enter_selects, self.compl.extra) = (false, 0, false, None);
         }
         let cpt_empty = self.buf.opts.complete.is_empty();
-        let n_or_p = ctrl_key(key, 'n') || ctrl_key(key, 'p');
+        let n_or_p = ctrl_key(key, 'n') || ctrl_key(key, 'p') || self.ins_compl_pum_key(key);
         if !self.compl.started && !n_or_p {
             return false;
         }
@@ -1867,16 +1895,16 @@ impl Editor {
         }
     }
 
-    /// `ins_compl_check_keys(0, true)` of `complete_check()`: a Ctrl+N or Ctrl+P that waits is taken and shows the next match, any
-    /// other key that was typed (but `Ctrl+R`) interrupts the search.
-    // shortcut: the keys of a pop-up menu (Up, Down, PageUp, PageDown) are no completion keys here, and a mapping that waits is a key
+    /// `ins_compl_check_keys(0, true)` of `complete_check()`: a Ctrl+N or Ctrl+P (or a key of the menu) that waits is taken and shows
+    /// the next match, any other key that was typed (but `Ctrl+R`) interrupts the search.
     pub(super) fn ins_compl_check_keys_func(&mut self) -> bool {
         let Some(front) = self.tb.front().cloned() else { return self.compl.interrupted };
         match front.ev {
-            Some(ev) if ctrl_key(ev, 'n') || ctrl_key(ev, 'p') => {
+            Some(ev) if ctrl_key(ev, 'n') || ctrl_key(ev, 'p') || self.ins_compl_pum_key(ev) => {
                 self.tb.pop_front();
                 self.compl.shows_fwd = Self::ins_compl_key2dir(ev);
-                self.ins_compl_next(false, 1, true);
+                let (count, insert) = (self.ins_compl_key2count(ev), !matches!(ev.code, KeyCode::Up | KeyCode::Down));
+                self.ins_compl_next(false, count, insert);
             }
             Some(ev) if front.typed && !ctrl_key(ev, 'r') => self.compl.interrupted = true,
             None if front.typed => self.compl.interrupted = true,
@@ -1977,19 +2005,21 @@ impl Editor {
         self.compl.started = true;
         self.compl.used_match = true;
         self.compl.curr = 0;
+        self.validate_cursor();
+        let saved_view = (self.win.wrow, self.win.left);
         let select = !(no_select || longest);
         if no_insert || !select {
             // `K_DOWN`, `K_UP`: the match is selected, not inserted.
-            self.ins_complete_dir(true, false, false);
+            self.ins_complete_dir(true, false, 1, false);
             if !select {
-                self.ins_complete_dir(false, false, false);
+                self.ins_complete_dir(false, false, 1, false);
             }
         } else {
-            self.ins_complete_dir(true, true, false);
+            self.ins_complete_dir(true, true, 1, false);
         }
         self.compl.enter_selects = no_insert;
         // Lazily show the popup menu.
-        self.ins_compl_show_pum();
+        self.show_pum(saved_view);
         self.may_trigger_modechanged();
     }
 

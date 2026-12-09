@@ -1118,6 +1118,15 @@ impl Editor {
         self.validate_cursor();
         self.update_topline();
         self.comp_botline();
+        // No terminal to draw on (a script run headless): the screen is made in memory, for `screenstring()` and `screenattr()`.
+        if self.headless {
+            let size = (80, 24);
+            if self.shown.size != size {
+                self.shown.reset(size);
+            }
+            let f = self.frame(80, 24);
+            let _ = super::render::draw(&f, &mut self.shown, &mut std::io::sink());
+        }
     }
 
     /// `win_set_inner_size` for every window whose size is not what it was in `before` (rects, and whether they had a status row):

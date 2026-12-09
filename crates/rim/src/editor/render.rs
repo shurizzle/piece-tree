@@ -71,6 +71,18 @@ pub enum Style {
     PmenuSel,
     PmenuSbar,
     PmenuThumb,
+    /// The kind and the extra text of an item of the completion menu, and the leader inside a word (`PmenuKind`, `PmenuExtra`, `PmenuMatch`, and
+    /// their `Sel` forms), each already over `Pmenu` as `pum_redraw` combines them.
+    /// `PmenuSel` as the group itself, for the `>` that marks a cut item (`win_hl_attr(HLF_PSI)`).
+    PmenuSelRaw,
+    PmenuKind,
+    PmenuKindSel,
+    PmenuExtra,
+    PmenuExtraSel,
+    PmenuMatch,
+    PmenuMatchSel,
+    /// The match count after the name of a completion mode (`Question`, `HLF_R`).
+    Question,
     WildMenu,
     /// The rows past the last line of a window (`EndOfBuffer`).
     EndOfBuffer,
@@ -101,6 +113,14 @@ impl Style {
             Style::PmenuSel => 16,
             Style::PmenuSbar => 17,
             Style::PmenuThumb => 18,
+            Style::PmenuSelRaw => 31,
+            Style::PmenuKind => 24,
+            Style::PmenuKindSel => 25,
+            Style::PmenuExtra => 26,
+            Style::PmenuExtraSel => 27,
+            Style::PmenuMatch => 28,
+            Style::PmenuMatchSel => 29,
+            Style::Question => 30,
             Style::WildMenu => 19,
             Style::EndOfBuffer => 23,
             Style::Syntax(_) => u64::MAX,
@@ -1295,6 +1315,13 @@ impl Editor {
         for (y, x, spans) in wild {
             overlay(&mut rows[y], x, spans);
         }
+        let compl = self.compl_pum_draw();
+        quiet &= compl.is_empty();
+        for (y, x, spans) in compl {
+            if let Some(row) = rows.get_mut(y) {
+                overlay(row, x, spans);
+            }
+        }
         // The pop-up menu is over everything but the cursor.
         let popup = self.popup_draw(rows.len());
         quiet &= popup.is_empty();
@@ -1391,7 +1418,7 @@ impl Editor {
     /// recording register, with the pending keys and the cursor position on the right.
     fn message_row(&mut self, w: usize, has_status: bool) -> Vec<Span> {
         let o = &self.buf.opts;
-        let (style, left) = if self.msgs.text().is_empty() {
+        let (style, left, sub) = if self.msgs.text().is_empty() {
             let mode = match self.mode {
                 Mode::Insert if self.replacing.is_some() => "-- REPLACE --",
                 Mode::Insert => "-- INSERT --",
@@ -1401,10 +1428,27 @@ impl Editor {
                 _ => "",
             };
             let rec = self.recording.map_or_else(String::new, |r| format!("recording @{r}"));
-            // `showmode()`: `'showmode'` is for the mode, the recording shows without it (`do_mode || reg_recording != 0`).
-            (Style::ModeMsg, format!("{}{rec}", if o.showmode { mode } else { "" }))
+            // `showmode()` with `edit_submode`: "--", the name of the completion mode and what `ins_compl_show_statusmsg` says after it,
+            // without the closing " --" (`'shortmess'` `c` leaves the name out).
+            if o.showmode && self.compl.started && !self.compl.eval && !o.shortmess.contains('c') && matches!(self.mode, Mode::Insert) {
+                let mut left = "-- Keyword completion (^N^P)".to_string();
+                let mut tail = None;
+                if let Some((text, group)) = &self.compl.extra {
+                    left.push(' ');
+                    let st = match *group {
+                        "ErrorMsg" => Style::ErrorMsg,
+                        "WarningMsg" => Style::WarningMsg,
+                        "Question" => Style::Question,
+                        _ => Style::ModeMsg,
+                    };
+                    tail = Some((text.clone(), st));
+                }
+                (Style::ModeMsg, left, tail)
+            } else {
+                (Style::ModeMsg, format!("{}{rec}", if o.showmode { mode } else { "" }), None)
+            }
         } else {
-            (msg_style(self.msgs.level()), msg_cells(self.msgs.text()))
+            (msg_style(self.msgs.level()), msg_cells(self.msgs.text()), None)
         };
         // The pending keys and the ruler go where `comp_col` puts them, when the message leaves room.
         let (sc_col, _) = self.comp_col(w, has_status);
@@ -1417,7 +1461,7 @@ impl Editor {
             right.push(r);
         }
         let mut spans = Vec::new();
-        let lw = str_width(&left);
+        let lw = str_width(&left) + sub.as_ref().map_or(0, |(t, _)| str_width(t));
         let mut at = lw;
         let mut tail = Vec::new();
         for (col, sp) in right {
@@ -1429,7 +1473,18 @@ impl Editor {
             at = col + sp.iter().map(|s| str_width(&s.text)).sum::<usize>();
             tail.extend(sp);
         }
-        if tail.is_empty() {
+        if let Some((text, st)) = sub {
+            // The name of the completion mode and what follows it, in their own groups.
+            let mut row = self.msg_line_spans(&left, style);
+            row.push(Span { style: st, text });
+            if tail.is_empty() {
+                let have = str_width(&left) + row.last().map_or(0, |s| str_width(&s.text));
+                row = take_cols(&row, 0, w);
+                row.push(Span { style, text: " ".repeat(w.saturating_sub(have)) });
+            }
+            spans.extend(row);
+            spans.extend(tail);
+        } else if tail.is_empty() {
             spans.extend(self.msg_line_spans(&fit(&left, w), style));
         } else {
             spans.extend(self.msg_line_spans(&left, style));

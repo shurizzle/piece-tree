@@ -4646,12 +4646,21 @@ impl Editor {
                 }
             }
             // `cursor_up`, `cursor_down` fail on the first and the last line: nothing moves.
-            KeyCode::Up if self.win.line > 0 => self.move_vertical(-1),
-            KeyCode::Down if self.win.line + 1 < self.line_count() => self.move_vertical(1),
-            KeyCode::PageUp if self.win.line > 0 => self.move_vertical(-(self.win.rows as isize)),
-            KeyCode::PageDown if self.win.line + 1 < self.line_count() => self.move_vertical(self.win.rows as isize),
-            // `cursor_up`, `cursor_down` and the pages failed.
-            KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown => self.vim_beep("cursor"),
+            KeyCode::Up if !key.modifiers.contains(KeyModifiers::SHIFT) && self.win.line > 0 => self.move_vertical(-1),
+            KeyCode::Down if !key.modifiers.contains(KeyModifiers::SHIFT) && self.win.line + 1 < self.line_count() => self.move_vertical(1),
+            // `ins_pageup`, `ins_pagedown` (and `<S-Up>`, `<S-Down>`): a page by `pagescroll()`, a beep when nothing moved.
+            KeyCode::PageUp | KeyCode::PageDown | KeyCode::Up | KeyCode::Down
+                if matches!(key.code, KeyCode::PageUp | KeyCode::PageDown) || key.modifiers.contains(KeyModifiers::SHIFT) =>
+            {
+                if !(self.mode == Mode::Insert && self.insert_repeat.0 > 1) {
+                    self.update_curswant();
+                }
+                if !self.pagescroll(matches!(key.code, KeyCode::PageDown | KeyCode::Down), 1, false) {
+                    self.vim_beep("cursor");
+                }
+            }
+            // `cursor_up` and `cursor_down` failed.
+            KeyCode::Up | KeyCode::Down => self.vim_beep("cursor"),
             KeyCode::Home => self.set_col(0),
             KeyCode::End => self.set_col(self.line_chars(self.win.line)),
             _ => {}
