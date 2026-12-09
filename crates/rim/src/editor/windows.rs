@@ -2,7 +2,7 @@
 
 use std::{cell::RefCell, mem};
 
-use super::script::cmdline::{WSP_ABOVE, WSP_BELOW, WSP_BOT, WSP_TOP};
+use super::script::cmdline::{WSP_ABOVE, WSP_BELOW, WSP_BOT, WSP_TOP, WSP_VERT};
 use super::{Editor, MatchCache, Mode, buffers::{Buffer, Mark}, ex, layout, options::WinOpts};
 
 /// One view of a buffer: cursor and scroll state.
@@ -1100,6 +1100,8 @@ impl Editor {
         }
         let gutter = self.gutter();
         self.win.text_w = w.saturating_sub(gutter).max(1);
+        // The text width has the columns in front of the text taken off: `fdc_sync` must not take them off again.
+        self.win.fdc_seen = self.lead_cols();
     }
 
     /// `:redraw`: the current window is drawn, so its cursor cell is known.
@@ -1176,6 +1178,7 @@ impl Editor {
         let gutter = self.gutter_cols(self.line_count(), h);
         let before_rows = self.win.rows;
         (self.win.text_w, self.win.rows) = (w.saturating_sub(gutter).max(1), h);
+        self.win.fdc_seen = self.lead_cols();
         if before_rows != h {
             self.comp_scroll();
         }
@@ -1385,7 +1388,7 @@ impl Editor {
         let aw = self.win.id;
         let last = *self.window_ids().last().expect("a window");
         self.park_and_take(last);
-        if !self.split_window(row) {
+        if !self.split_window(row, 0) {
             self.park_and_take(aw);
             return false;
         }
@@ -1421,7 +1424,7 @@ impl Editor {
     }
 
     /// `:sp`/`:vs`: a new window on the current buffer and cursor, before the current one.
-    pub(super) fn split_window(&mut self, row: bool) -> bool {
+    pub(super) fn split_window(&mut self, row: bool, size: usize) -> bool {
         if self.check_split_disallowed() {
             return false;
         }
@@ -1432,11 +1435,14 @@ impl Editor {
         (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
         self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
         (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
+        // `flags |= cmdmod.cmod_split`: `:vertical` makes any split a side by side one.
         let flags = self.scripts.cmod_split;
+        let row = row || flags & WSP_VERT != 0;
+        let flags = flags & !WSP_VERT;
         if flags & (WSP_TOP | WSP_BOT) != 0 {
-            return self.split_toplevel(row, flags, None, None, 0);
+            return self.split_toplevel(row, flags, None, None, size);
         }
-        self.split_ins(row, flags, None, 0)
+        self.split_ins(row, flags, None, size)
     }
 
     /// `win_split_ins` beside the current window: a new window made like it, or `moving`, a window taken out of the layout
@@ -1552,9 +1558,23 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
-        // shortcut: 'winheight'/'winwidth' are not set to `size` while the window is entered, upgrade when a size is seen to change
-        self.win_enter_ext(wid, is_new);
+        self.win_enter_sized(wid, is_new, row, size);
         true
+    }
+
+    /// `win_split_ins`: with a size given, 'winwidth' (vertical) or 'winheight' is that size while the new window is entered, so it
+    /// is not made bigger.
+    fn win_enter_sized(&mut self, id: usize, is_new: bool, vertical: bool, size: usize) {
+        let saved = (self.buf.opts.winwidth, self.buf.opts.winheight);
+        if size != 0 {
+            if vertical {
+                self.buf.opts.winwidth = size as _;
+            } else {
+                self.buf.opts.winheight = size as _;
+            }
+        }
+        self.win_enter_ext(id, is_new);
+        (self.buf.opts.winwidth, self.buf.opts.winheight) = saved;
     }
 
     /// `win_split_ins` with `WSP_TOP` or `WSP_BOT`: a window on the far side of the whole layout, full width (`vertical` false) or
@@ -1666,7 +1686,7 @@ impl Editor {
             self.layout_cur = None;
         }
         if moving.is_none() {
-            self.win_enter_ext(id, true);
+            self.win_enter_sized(id, true, vertical, size);
         }
         true
     }
@@ -2372,7 +2392,7 @@ impl Editor {
                 Ok(())
             }
             's' => {
-                self.split_window(false);
+                self.split_window(false, count.unwrap_or(0));
                 Ok(())
             }
             // `win_splitmove`: the window goes to the top, bottom, left or right of the whole layout.
@@ -2387,7 +2407,7 @@ impl Editor {
                 Ok(())
             }
             'v' => {
-                self.split_window(true);
+                self.split_window(true, count.unwrap_or(0));
                 Ok(())
             }
             _ => Ok(()),

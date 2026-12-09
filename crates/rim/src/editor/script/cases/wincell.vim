@@ -16256,3 +16256,1515 @@ execute "normal! G"
 wincmd b
 wincmd t
 echo winnr("j") winnr("l")
+"---
+
+
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+
+vsplit
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number
+vsplit
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set number signcolumn=yes
+vsplit
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set signcolumn=yes:2
+vsplit
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 33), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 34), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 35), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 36), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 37), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 38), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 39), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 40), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 41), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 73), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 74), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 75), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 76), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set foldcolumn=2
+vsplit
+call setline(1, [repeat('x', 77), 'b'])
+call cursor(2, 1)
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
+silent call feedkeys("A\<F2>\<Esc>", 'xt')
+echo g:r

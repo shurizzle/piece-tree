@@ -301,7 +301,11 @@ impl Editor {
             self.search_op = None;
         }
         if matches!(self.mode, Mode::Expr(_)) {
+            let from_line = matches!(self.expr_from, Some(ExprFrom::Line { .. }));
             self.expr_restore(None);
+            if !from_line {
+                self.may_trigger_modechanged();
+            }
         } else {
             self.mode = Mode::Normal;
         }
@@ -378,6 +382,15 @@ impl Editor {
             }
         };
         self.new_cmdpos = None;
+        // The expression runs back in the mode the `=` line was opened from (`State = save_State`, `may_trigger_modechanged`).
+        match self.expr_from {
+            Some(ExprFrom::Insert { .. }) => self.mode = Mode::Insert,
+            Some(ExprFrom::Normal) => self.mode = Mode::Normal,
+            _ => {}
+        }
+        if parent.is_none() {
+            self.may_trigger_modechanged();
+        }
         let value = self.eval_text(src);
         if let Some(pos) = parent {
             let mode = mem::replace(&mut self.mode, Mode::Normal);

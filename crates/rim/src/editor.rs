@@ -34,6 +34,7 @@ mod highlight;
 mod hltable;
 mod inserttab;
 mod insexpand;
+mod pum;
 mod intro;
 mod layout;
 mod literal;
@@ -679,6 +680,8 @@ pub struct Editor {
     insert_keys: Vec<KeyEvent>,
     /// The state of the Insert mode completion (the `compl_*` variables of `insexpand.c`).
     compl: insexpand::Compl,
+    /// The pop-up menu of Insert mode completion (`pum_*` of `popupmenu.c`).
+    pum: pum::Pum,
     /// The text of the last Insert mode, the `.` register.
     last_insert: Option<String>,
     /// The keys of the last Insert mode, to type them again (`:put .`).
@@ -1025,7 +1028,8 @@ impl Editor {
             last_change: None,
             replaying: false,
             insert_keys: Vec::new(),
-            compl: insexpand::Compl::default(),
+            compl: insexpand::Compl::new(),
+            pum: pum::Pum::default(),
             last_insert: None,
             last_insert_keys: None,
             insert_repeat: (1, false),

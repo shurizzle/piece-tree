@@ -104,6 +104,8 @@ pub(super) struct Buffer {
     /// `b_last_changedtick` and `b_last_changedtick_i`: the tick `TextChanged` and `TextChangedI` last saw.
     pub last_changedtick: u64,
     pub last_changedtick_i: u64,
+    /// `b_last_changedtick_pum`: the tick `TextChangedP` last saw.
+    pub last_changedtick_pum: u64,
     /// `b_start_ffc` (`save_file_ff`): the line ending when the file was read or written; a different one is a change too
     /// (`file_ff_differs`).
     pub start_eol: LineEnding,
@@ -179,6 +181,7 @@ impl Buffer {
             ro_locked: 0,
             last_changedtick: 2,
             last_changedtick_i: 2,
+            last_changedtick_pum: 2,
             start_eol: doc.eol(),
             start_endofline: opts.endofline,
             loaded: doc.text().clone(),
@@ -1081,7 +1084,7 @@ impl Editor {
             }
             return false;
         };
-        if split && !self.split_window(false) {
+        if split && !self.split_window(false, 0) {
             return false;
         }
         // Going to the current buffer: nothing to do.

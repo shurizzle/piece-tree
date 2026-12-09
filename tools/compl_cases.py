@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the cases of the `compl` corpus (Insert mode completion with Ctrl+N and Ctrl+P) to stdout.
 
-Usage: python3 -I tools/compl_cases.py > crates/rim/src/editor/script/cases/compl.vim
+Usage: python3 -I tools/compl_cases.py [multi|pum|builtins] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4}.vim
 Then record Neovim's answers: python3 -I tools/vimscript_oracle.py crates/rim/src/editor/script/cases/compl.vim
 
 Each case sets a few lines, types keys in Insert mode with `feedkeys()` (a sequence of Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y, Ctrl+L,
@@ -142,7 +142,168 @@ for k in range(300):
     cases.append("\n".join(["set noshowmode", opt if opt else '" none', "call setline(1, %s)" % ("[" + ", ".join("'" + l.replace("'", "''") + "'" for l in lines) + "]"), "normal! G$", 'call feedkeys("A%s\\<Esc>", \'xt\')' % sq, "echo string(getline(1,'$')) line('.') col('.')"]))
 
 
-if len(sys.argv) > 1 and sys.argv[1] == "multi":
-    sys.stdout.write('\n"---\n'.join(multi()) + "\n")
-    sys.exit(0)
+
+def pum():
+    """The corpus `compl3`: where the pop-up menu goes (`pum_getpos()`, `CompleteChanged`) for text of many shapes and windows."""
+    import random as rmod
+    rnd = rmod.Random(31)
+    N, P, E, Y, BS, CR = r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<BS>", r"\<CR>"
+    HELP = ["function! S(d) abort", "  return join(map(sort(keys(a:d)), 'v:val . \"=\" . string(a:d[v:val])'), ',')", "endfunction"]
+    MAP = "inoremap <F2> <Cmd>let g:r = [pumvisible(), S(pum_getpos()), S(complete_info(['mode', 'pum_visible', 'selected'])), state('a'), mode(1), S(v:completed_item)]<CR>"
+    def words(n, prefix="wo"):
+        return " ".join(prefix + chr(97 + i // 26) + chr(97 + i % 26) for i in range(n))
+    def lines(nwords, nlines, long=False):
+        out = []
+        for i in range(nlines):
+            out.append(("filler line %d " % i) + (words(nwords) if i == 0 else ""))
+        return out
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    cases = []
+    def show(keys):
+        return "\n".join(HELP + [MAP])
+    def case(opts, text, win, cursor, keys, extra=""):
+        body = list(opts) + HELP + [MAP, "call setline(1, [%s])" % ", ".join(q(l) for l in text)] + win + [cursor]
+        body += ['silent call feedkeys("A%s\\<F2>%s\\<Esc>", \'xt\')' % (keys, extra), "echo g:r"]
+        cases.append("\n".join(body))
+    nwords = [1, 2, 3, 12, 30]
+    opts_list = [[], ["set pumheight=3"], ["set pumheight=5"], ["set pumwidth=30"], ["set number"], ["set signcolumn=yes"], ["set cot=menuone"], ["set cot=menu,noselect"], ["set cot=menu,noinsert"], ["set cot=menu,longest"], ["set cot=", ""], ["set number signcolumn=yes pumwidth=25"], ["set nowrap"], ["set cmdheight=3"], ["set laststatus=2"], ["set cot=menuone,noselect pumheight=4"]]
+    wins = [[], ["vsplit"], ["split"], ["vsplit", "split"], ["split", "resize 10"], ["vsplit", "vertical resize 30"], ["tabnew", "tabprevious"] if False else []]
+    seqs = [N, N+N, P, P+P, N+N+N+N+N, N+N+N+N+N+N+N+N+N+N+N+N, P+P+P+P+P+P+P, N+P+N, N+BS, "x"]
+    for _ in range(700):
+        nw = rnd.choice(nwords)
+        nl = rnd.choice([3, 10, 20, 30, 60])
+        text = lines(nw, nl)
+        text.append("wo")
+        row = rnd.choice([1, 2, nl // 2 + 1, nl, nl + 1]); row = min(row, len(text))
+        opts = rnd.choice(opts_list)
+        win = rnd.choice(wins)
+        keys = "wo" if False else rnd.choice(seqs)
+        cur = "call cursor(%d, 1)" % len(text)
+        if rnd.random() < 0.5:
+            cur = "normal! gg%dG" % row
+        case(opts, text, win, cur, ("wo" if rnd.random() < 0.0 else "") + keys)
+    return cases
+
+
+
+def builtins():
+    """The corpus `compl4`: `complete()`, `complete_add()`, `complete_check()`, `complete_info()`, `v:completed_item`, the events of the completion and `state()`/`mode()`."""
+    import random as rmod
+    rnd = rmod.Random(41)
+    N, P, E, Y, BS, CR, SP = r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<BS>", r"\<CR>", " "
+    HELP = [
+     "function! S(d) abort",
+     "  return join(map(sort(keys(a:d)), 'v:val . \"=\" . (type(a:d[v:val]) == v:t_dict ? \"{\" . S(a:d[v:val]) . \"}\" : string(a:d[v:val]))'), ',')",
+     "endfunction",
+     "function! Cf(startoff) abort",
+     "  call complete(col('.') - a:startoff, g:items)",
+     "  return ''",
+     "endfunction",
+    ]
+    INFO = "let g:r = [pumvisible(), S(complete_info(['mode', 'pum_visible', 'selected'])), map(get(complete_info(['items']), 'items', []), 'S(v:val)'), S(v:completed_item), state('a'), mode(1)]"
+    MAPS = ["inoremap <F2> <Cmd>%s<CR>" % INFO, "inoremap <F3> <C-R>=Cf(g:off)<CR>", "inoremap <F5> <Cmd>call Cf(g:off)<CR>", "inoremap <F4> <Cmd>let g:add = [complete_add('x'), complete_add({'word': 'y', 'kind': 'k'}), complete_add({}), complete_add(''), complete_add({'word': 'x'}), complete_add({'word': '', 'empty': 1})]<CR>", "inoremap <F6> <Cmd>let g:cc = complete_check()<CR>"]
+    ITEMS = [
+     "['aa', 'ab', 'ac']",
+     "[{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm', 'info': 'i', 'user_data': {'x': 1}}, 'bb']",
+     "['aa', 'aa', 'bb']",
+     "[{'word': 'aa', 'dup': 1}, 'aa', 'ab']",
+     "[{'word': ''}, {'word': '', 'empty': 1}, 'x']",
+     "[{'abbr': 'no word'}, 'ok']",
+     "[{'word': 'Ab', 'icase': 1}, 'Ac', 'ad']",
+     "[1, 2, 3]",
+     "[{'word': 'aa', 'equal': 1}, 'ab', 'xyz']",
+     "map(range(30), '\"item\" . v:val')",
+     "[]",
+     "['one']",
+     "[{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b']",
+     "[{'word': 'aa', 'user_data': [1, 2]}, {'word': 'ab', 'user_data': 'str'}, {'word': 'ac', 'user_data': 5}]",
+     "['xa', 'xb', 'ya', 'yb']",
+    ]
+    OPTS = ["", "set ic", "set cot=menuone", "set cot=menu,noinsert", "set cot=menu,noselect", "set cot=menu,longest", "set cot=", "set cot=menuone,noselect", "set cot=menu,noinsert,noselect", "set ic scs"]
+    OFFS = [0, 1, 2, 3, -3, 10]
+    AFTER = ["", N, P, N+N, P+P, "a", "x", BS, CR, E, Y, SP, N+Y, N+E, N+"x", N+N+N+N, "\\<F3>", "\\<F3>"+N]
+    EVENTS = ["autocmd CompleteChanged * call add(g:ev, 'CC:' . S(v:event))",
+              "autocmd CompleteDonePre * call add(g:ev, 'DP:' . S(complete_info(['mode', 'selected', 'pum_visible'])) . '|' . S(v:completed_item))",
+              "autocmd CompleteDone * call add(g:ev, 'D:' . S(v:event) . '|' . S(v:completed_item))",
+              "autocmd TextChangedP * call add(g:ev, 'TP')",
+              "autocmd TextChangedI * call add(g:ev, 'TI')",
+              ]
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def case(opt, items, off, prefix, keys, evs, text=("alpha", "al")):
+        # An item with info opens a floating preview window with the default 'completeopt' (`popup`), which rim does not have.
+        if "'info'" in items and "popup" not in opt and opt != "set cot=" and "cot" not in opt:
+            opt = "set cot=menu,menuone"
+        b = ([opt] if opt else []) + ["let g:ev = []"] + HELP + MAPS + evs
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in text), "normal! G", "let g:items = " + items, "let g:off = %d" % off]
+        b += ['silent call feedkeys("A%s%s\\<F2>\\<Esc>", \'xt\')' % (prefix, keys), "echo g:r g:ev", "echo getline(1, '$') col('.')"]
+        cases.append("\n".join(b))
+    # complete() through <C-R>=
+    NOMODE = EVENTS
+    MODEEV = "autocmd ModeChanged * call add(g:ev, 'M:' . v:event.old_mode . '>' . v:event.new_mode . '|' . mode(1))"
+    for _ in range(300):
+        case(rnd.choice(OPTS), rnd.choice(ITEMS), rnd.choice(OFFS), "", "\\<F3>" + rnd.choice(AFTER), [] if rnd.random() < 0.6 else rnd.sample(NOMODE, rnd.randint(1, 4)))
+    for _ in range(300):
+        case(rnd.choice(OPTS), rnd.choice(ITEMS), rnd.choice(OFFS), "", "\\<F5>" + rnd.choice(AFTER), [] if rnd.random() < 0.5 else rnd.sample(NOMODE, rnd.randint(1, 4)))
+    # keyword completion with events
+    for _ in range(300):
+        case(rnd.choice(OPTS), "[]", 0, "", rnd.choice(AFTER[1:]) + rnd.choice(AFTER), rnd.sample(EVENTS, rnd.randint(1, 5)), text=("alpha alpine alps alder", "al"))
+    # ModeChanged: `ic` and back.
+    for _ in range(150):
+        kb = rnd.choice(AFTER[1:]) + rnd.choice(AFTER[1:8])
+        b = ([rnd.choice(OPTS)] if rnd.random() < 0.7 else []) + ["let g:ev = []"] + HELP + [MODEEV] + ["call setline(1, ['alpha alpine alps alder', 'al'])", "normal! G", 'silent call feedkeys("A%s\\<Esc>", \'xt\')' % kb.replace("\\<F4>", "").replace("\\<F3>", ""), "echo g:ev getline(1, '$')"]
+        cases.append("\n".join([x for x in b if x]))
+    # complete_add and complete_check in Insert mode, with and without completion
+    for _ in range(60):
+        # (Neovim 0.12.7 crashes on a Backspace after `complete_add()` during a keyword completion.)
+        case(rnd.choice(OPTS), rnd.choice(ITEMS), 0, "", rnd.choice([N, "\\<F5>"]) + "\\<F4>" + rnd.choice([x for x in AFTER if x not in (BS, "\\<F3>", "\\<F3>" + N)]), [])
+        cases[-1] = cases[-1].replace("echo g:r g:ev", "echo g:r g:ev g:add")
+    # complete_check(): a key that was typed interrupts, Ctrl+N and Ctrl+P that wait go on with the matches
+    for _ in range(80):
+        pre = rnd.choice(["", N, N+N, P, "a"])
+        nxt = rnd.choice(["a", " ", "x", N, P, N+N, E, BS, "\\<Esc>a", "-"])
+        b = ["let g:cc = -1"] + HELP + MAPS + ["call setline(1, ['alpha alpine alps alder', 'al'])", "normal! G", 'silent call feedkeys("A%s\\<F6>%s\\<F2>\\<Esc>", \'xt\')' % (pre, nxt), "echo g:cc g:r getline(1, '$') col('.')"]
+        cases.append("\n".join(b))
+    # errors and arguments
+    misc = [
+     "echo complete(1, ['a'])",
+     "call complete(1, ['a'])",
+     "echo S(complete_info())",
+     "echo S(complete_info(['mode', 'pum_visible', 'selected', 'items', 'matches', 'completed', 'preinserted_text']))",
+     "echo complete_info('mode')",
+     "echo complete_info([])",
+     "echo complete_info(['nothing'])",
+     "echo pumvisible() pum_getpos()",
+     "echo pumvisible(1)",
+     "echo complete_check()",
+     "echo complete_add('a')",
+     "echo v:completed_item",
+     "inoremap <F3> <C-R>=complete(col('.'), 5)<CR>\ncall feedkeys('A\\<F3>\\<Esc>', 'xt')\necho getline(1)",
+     "inoremap <F3> <C-R>=complete('x', [])<CR>\ncall feedkeys('A\\<F3>\\<Esc>', 'xt')\necho getline(1)",
+     "inoremap <F3> <C-R>=complete(-1, ['a'])<CR>\ncall feedkeys('A\\<F3>\\<Esc>', 'xt')\necho getline(1)",
+     "inoremap <F3> <C-R>=complete(0, ['a'])<CR>\ncall feedkeys('A\\<F3>\\<Esc>', 'xt')\necho getline(1)",
+     "inoremap <F3> <Cmd>call complete(1, [{'word': 'x'}, [1], 'y'])<CR>\ncall feedkeys('A\\<F3>\\<Esc>', 'xt')\necho getline(1) v:errmsg",
+    ]
+    for m in misc:
+        cases.append("call setline(1, ['ab'])\nnormal! G$\n" + m)
+    # ModeChanged around `<C-R>=`, `<Cmd>` and the `=` line: the expression runs in the mode it was typed in.
+    CR_ = r"\<CR>"
+    ES = r"\<Esc>"
+    for pre in ("", N, N+N, "a"):
+        for keys in (r"\<C-R>=string(mode(1))" + CR_, r"\<C-R>=1+1" + CR_, r"\<C-R>=1" + ES + ES, r"\<C-R>=" + ES,
+                     r"\<F3>", r"\<F5>", r"\<F3>" + N, r"\<C-R>=Cf(0)" + CR_ + N):
+            b = ["let g:ev = []"] + HELP + MAPS + [MODEEV, "call setline(1, ['alpha alpine alps alder', 'al'])", "normal! G", "let g:items = ['aa', 'ab']", "let g:off = 0",
+                 'silent call feedkeys("A%s%s\\<Esc>", \'xt\')' % (pre, keys), "echo g:ev getline(1, '$') col('.')"]
+            cases.append("\n".join(b))
+    for keys in (r'"=5' + CR_ + "p", r'"=5' + ES, r'"=string(mode(1))' + CR_ + "p",
+                 r'i\<C-O>"=5' + CR_ + "p" + ES):
+        b = ["let g:ev = []", MODEEV, "call setline(1, ['alpha', 'al'])", "normal! G", 'silent call feedkeys("%s", \'xt\')' % keys, "echo g:ev getline(1, '$') col('.')"]
+        cases.append("\n".join(b))
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins)):
+    if len(sys.argv) > 1 and sys.argv[1] == mode:
+        sys.stdout.write('\n"---\n'.join(fn()) + "\n")
+        sys.exit(0)
 sys.stdout.write('\n"---\n'.join(cases) + "\n")

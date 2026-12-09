@@ -290,6 +290,12 @@ const FUNCS: &[Func] = &[
     func("setcmdpos", 1, 1, super::charfuncs::f_setcmdpos),
     func("wildtrigger", 0, 0, super::charfuncs::f_wildtrigger),
     func("wildmenumode", 0, 0, super::charfuncs::f_wildmenumode),
+    func("complete", 2, 2, super::complfuncs::f_complete),
+    func("complete_add", 1, 1, super::complfuncs::f_complete_add),
+    func("complete_check", 0, 0, super::complfuncs::f_complete_check),
+    func("complete_info", 0, 1, super::complfuncs::f_complete_info),
+    func("pumvisible", 0, 0, super::complfuncs::f_pumvisible),
+    func("pum_getpos", 0, 0, super::complfuncs::f_pum_getpos),
     func("getcmdwintype", 0, 0, super::charfuncs::f_getcmdwintype),
     func("reg_executing", 0, 0, super::statefuncs::f_reg_executing),
     func("eventhandler", 0, 0, super::statefuncs::f_eventhandler),
@@ -520,7 +526,7 @@ impl Editor {
     }
 
     /// `tv_get_number`: 0 after an error (only `tv_get_number_chk` without an error flag gives -1).
-    pub(super) fn nr(&mut self, v: &Value) -> i64 {
+    pub(in crate::editor) fn nr(&mut self, v: &Value) -> i64 {
         self.nr_chk(v).unwrap_or(0)
     }
 

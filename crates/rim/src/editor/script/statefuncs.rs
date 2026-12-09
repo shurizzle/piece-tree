@@ -25,7 +25,7 @@ pub(super) fn f_reg_executing(e: &mut Editor, _: &[Value]) -> Value {
 }
 
 /// `state([what])`: the chars of what is busy, those of `what` only when given.
-// shortcut: no 'a' (Insert completion) and no 'c' (callbacks of timers and jobs): rim has neither, upgrade when it has
+// shortcut: no 'c' (callbacks of timers and jobs): rim has none, upgrade when it has
 pub(super) fn f_state(e: &mut Editor, a: &[Value]) -> Value {
     // `tv_get_string`: after a type error the include is empty.
     let include = a.first().map(|v| e.str_chk(v).unwrap_or_default());
@@ -40,6 +40,7 @@ pub(super) fn f_state(e: &mut Editor, a: &[Value]) -> Value {
     // `op_pending()`: before the main loop there is no `current_oap`.
     add('o', !e.scripts.started || !e.pending.is_empty());
     add('x', e.au.busy);
+    add('a', e.ins_compl_active());
     add('S', !e.was_safe);
     add('s', e.msgs.scrolled);
     string(out)

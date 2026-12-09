@@ -36,6 +36,7 @@ mod keycodes;
 pub(in crate::editor) mod mapfuncs;
 mod menufuncs;
 mod charfuncs;
+mod complfuncs;
 mod cmdctx;
 mod cmdctx_table;
 mod inputfuncs;

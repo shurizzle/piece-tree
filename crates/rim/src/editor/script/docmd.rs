@@ -281,6 +281,8 @@ pub(in crate::editor) struct State {
     pub sandbox: u32,
     /// `cmdmod.cmod_split` of the command being run (`cmdline::WSP_*`).
     pub cmod_split: u8,
+    /// `eap->line2` of `:{N}split`, `:{N}new` and their `v` forms, when there is a count: the size `win_split()` gets (0: half).
+    pub ea_size: usize,
     /// `emsg_noredir`: an error under `:silent!` is not written to a redirection either (`execute()`).
     pub emsg_noredir: bool,
     /// The Lists `execute()` runs line by line: the List and the index of the next item (`GetListLineCookie`), kept in `for_watch` like a `:for` does.
@@ -1429,13 +1431,15 @@ impl Editor {
                 }
                 _ if skip => Ok(()),
                 _ => {
-                    // `:vertical` changes the commands that split a window; on any other it does nothing.
-                    let prefix = if mods.vertical && matches!(long, "split" | "new" | "resize") { "vertical " } else { "" };
-                    let text = format!("{prefix}{range_text}{}{}", &s[range_len..head_len], expanded.as_deref().unwrap_or(&arg));
+                    if matches!(long, "split" | "vsplit" | "new" | "vnew") && range.addr_count > 0 {
+                        self.scripts.ea_size = range.line2.max(1) as usize;
+                    }
+                    let text = format!("{range_text}{}{}", &s[range_len..head_len], expanded.as_deref().unwrap_or(&arg));
                     self.scripts.arg_rest = arg_in.get(arg.trim_end_matches([' ', '\t']).len()..).unwrap_or("").to_string();
                     if !self.command_one(&text) {
                         self.scripts.quitting = true;
                     }
+                    self.scripts.ea_size = 0;
                     if std::mem::take(&mut self.scripts.drop_next) {
                         next = None;
                     }

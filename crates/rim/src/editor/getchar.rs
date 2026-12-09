@@ -672,6 +672,8 @@ impl Editor {
                 }
                 let outer = mem::replace(&mut self.mapped_exec, true);
                 let one = self.insert_one.is_some();
+                // `insert_execute` gets the key of the command: `ins_compl_init_get_longest()` comes before `ins_compl_prep()` ignores it.
+                self.ins_compl_init_get_longest();
                 let go = self.command(&text);
                 self.mapped_exec = outer;
                 // A command of `CTRL-O` that is a `<Cmd>` ends it too.

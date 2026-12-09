@@ -940,15 +940,15 @@ impl Editor {
             _ if abbr(n, "defe", "defer") => self.call_cmd(r, a, true),
             _ if abbr(n, "redi", "redir") => self.redir_cmd(bang, a),
             _ if abbr(n, "dig", "digraphs") => self.digraphs_cmd(a, bang),
-            _ if abbr(n, "res", "resize") => self.resize_cmd(false, a),
-            _ if abbr(n, "vert", "vertical") => self.vertical_cmd(a),
+            _ if abbr(n, "res", "resize") => self.resize_cmd(self.scripts.cmod_split & script::cmdline::WSP_VERT != 0, a),
             _ if abbr(n, "ene", "enew") => {
                 let hide = self.buf_hide();
                 self.enew(bang, hide, false)
             }
             _ if abbr(n, "new", "new") || abbr(n, "vne", "vnew") => {
                 let old = self.win.id;
-                if self.split_window(n.starts_with('v')) {
+                let size = std::mem::take(&mut self.scripts.ea_size);
+                if self.split_window(n.starts_with('v'), size) {
                     let r = if a.is_empty() { self.enew(bang, true, true) } else { self.edit_file(a, bang, false) };
                     self.old_window_alt(old, a);
                     r
@@ -958,7 +958,8 @@ impl Editor {
             }
             _ if abbr(n, "sp", "split") || abbr(n, "vs", "vsplit") => {
                 let old = self.win.id;
-                if self.split_window(n.starts_with('v')) {
+                let size = std::mem::take(&mut self.scripts.ea_size);
+                if self.split_window(n.starts_with('v'), size) {
                     let r = if a.is_empty() {
                         // `do_exedit` without a file: `check_arg_idx(curwin)` for the new window.
                         self.check_arg_idx();
@@ -1293,30 +1294,6 @@ impl Editor {
         };
         self.resize_window(width, how);
         Ok(())
-    }
-
-    /// `:vert[ical] {resize | split | new}`.
-    fn vertical_cmd(&mut self, arg: &str) -> Result<(), String> {
-        let (sub, rest) = arg.split_once(char::is_whitespace).map_or((arg, ""), |(s, r)| (s, r.trim()));
-        match sub {
-            _ if abbr(sub, "res", "resize") => self.resize_cmd(true, rest),
-            _ if self.cmdwin_refuses() => Ok(()),
-            _ if abbr(sub, "sp", "split") => {
-                // The modifier leaves the file name to be expanded here.
-                let rest = &self.expand_filename(rest, true, false)?;
-                if !self.split_window(true) {
-                    return Ok(());
-                }
-                if rest.is_empty() { Ok(()) } else { self.edit_file(rest, false, false) }
-            }
-            _ if abbr(sub, "new", "new") => {
-                if !self.split_window(true) {
-                    return Ok(());
-                }
-                self.enew(false, true, true)
-            }
-            _ => Err(format!("E492: Not an editor command: vertical {arg}")),
-        }
     }
 
     /// `:set`: the options of the buffer and the global values new buffers start from.

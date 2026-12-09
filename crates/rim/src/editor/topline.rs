@@ -902,7 +902,7 @@ impl Editor {
     }
 
     /// `validate_cheight`: `w_cline_height` is worked out when it is not valid.
-    fn validate_cheight(&mut self) {
+    pub(super) fn validate_cheight(&mut self) {
         self.check_cursor_moved();
         if self.win.view.valid & VALID_CHEIGHT == 0 {
             // `plines_win_full(.., limit_winheight)`: the rows scrolled off the top line count.

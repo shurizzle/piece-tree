@@ -14,12 +14,15 @@ use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::{
     Editor, Mode,
+    pum::PumItem,
+    script::{Value, auevents},
     wordclass::{Chartab, class, iswordc},
 };
 
 const CP_ORIGINAL_TEXT: u8 = 1;
 const CP_ICASE: u8 = 2;
 const CP_CONT_S_IPOS: u8 = 4;
+const CP_EQUAL: u8 = 8;
 
 const COT_MENU: u8 = 1;
 const COT_MENUONE: u8 = 2;
@@ -38,6 +41,13 @@ pub(super) struct Match {
     in_array: bool,
     /// `cp_fname`: the name of the file or buffer the match comes from (not for the current buffer).
     fname: Option<String>,
+    /// `cp_text`: what a pop-up menu shows instead of the word, its kind, its menu text and the text of its preview.
+    abbr: Option<String>,
+    kind: Option<String>,
+    menu: Option<String>,
+    info: Option<String>,
+    /// `cp_user_data`: what `complete()` gave (none: the empty string).
+    user_data: Option<Value>,
 }
 
 /// What the text before the cursor asks for (`compl_pattern`): `\<\k\k`, `\<{c}\k` and `\<{prefix}`.
@@ -111,12 +121,24 @@ pub(super) struct Compl {
     pub extra: Option<(String, &'static str)>,
     /// `CONT_S_IPOS`.
     cont_s_ipos: bool,
+    /// `ctrl_x_mode == CTRL_X_EVAL`: the matches are the ones `complete()` gave.
+    eval: bool,
+    /// `trigger_complete_changed_event` is running (its `static recursive`).
+    changed_recursive: bool,
+    /// `compl_interrupted` and `compl_was_interrupted`: a typed key came while the matches were looked for (`complete_check()`).
+    interrupted: bool,
+    was_interrupted: bool,
     /// The key being handled was put in `insert_keys` and in `rec` (what `.` repeats) by the caller.
     key_pushed: bool,
     key_in_rec: bool,
 }
 
 impl Compl {
+    /// The state at the start: the direction is forward (`static Direction compl_direction = FORWARD`).
+    pub(super) fn new() -> Self {
+        Self { fwd: true, shows_fwd: true, selected: -1, ..Self::default() }
+    }
+
     fn next(&self, i: usize) -> Option<usize> {
         if i + 1 < self.list.len() {
             Some(i + 1)
@@ -325,9 +347,14 @@ impl Editor {
         self.cot() & (COT_MENU | COT_MENUONE) != 0
     }
 
-    /// `pum_visible`.
-    pub(super) fn pum_visible(&self) -> bool {
-        self.compl.array.is_some()
+    /// `stop_arrow`: the first change of an insertion saves the line for undo (the keys of Insert mode did it before they came here,
+    /// a `<Cmd>` mapping did not).
+    fn compl_stop_arrow(&mut self) {
+        if self.arrow_used {
+            self.stop_arrow();
+        } else if std::mem::take(&mut self.ins_need_undo) {
+            self.u_save_cursor();
+        }
     }
 
     /// The byte of the cursor in its line.
@@ -359,6 +386,10 @@ impl Editor {
 
     /// `ins_compl_del_pum`.
     fn ins_compl_del_pum(&mut self) {
+        if self.compl.array.is_none() {
+            return;
+        }
+        self.pum_undisplay();
         self.compl.array = None;
     }
 
@@ -366,6 +397,11 @@ impl Editor {
     fn ins_compl_free(&mut self) {
         self.compl.pat = Pat::TwoKw;
         self.compl.leader = None;
+        if self.compl.list.is_empty() {
+            return;
+        }
+        self.ins_compl_del_pum();
+        self.pum_clear();
         self.compl.list.clear();
         self.compl.cyclic = false;
         self.compl.array = None;
@@ -376,8 +412,14 @@ impl Editor {
 
     /// `ins_compl_clear`: when Insert mode starts.
     pub(super) fn ins_compl_clear(&mut self) {
-        self.compl = Compl::default();
+        // `compl_direction` is not cleared: it is forward until a key says otherwise.
+        // (the list and the pop-up menu of an earlier completion go: `complete()` clears and frees one after the other.)
+        self.ins_compl_free();
+        let (fwd, shows_fwd) = (self.compl.fwd, self.compl.shows_fwd);
+        self.compl = Compl { fwd, shows_fwd, ..Compl::default() };
         self.compl.selected = -1;
+        // clear v:completed_item
+        self.set_completed_item(None);
     }
 
     /// `ins_compl_restart`: the matches are searched again.
@@ -389,17 +431,30 @@ impl Editor {
 
     /// `ins_compl_add`: false when the match is in the list already (`NOTDONE`).
     fn ins_compl_add(&mut self, s: &str, flags: u8, fwd: bool, fname: Option<&str>) -> bool {
-        if !self.compl.list.is_empty() && !self.compl.list.iter().enumerate().all(|(i, m)| self.compl.orig_at(i) || m.str != s) {
+        let m = Match { str: s.into(), flags, number: if flags & CP_ORIGINAL_TEXT != 0 { 0 } else { -1 }, fname: fname.map(str::to_string), ..Match::default() };
+        self.ins_compl_add_match(m, fwd, false)
+    }
+
+    /// `ins_compl_add` of a whole match; `adup` takes it also when it is in the list.
+    fn ins_compl_add_match(&mut self, m: Match, fwd: bool, adup: bool) -> bool {
+        let flags = m.flags;
+        // If the same match is already present, don't add it.
+        if !adup && !self.compl.list.is_empty() && !self.compl.list.iter().enumerate().all(|(i, x)| self.compl.orig_at(i) || x.str != m.str) {
             return false;
         }
+        // Remove any popup menu before changing the list of matches.
         self.ins_compl_del_pum();
-        let m = Match { str: s.into(), flags, number: if flags & CP_ORIGINAL_TEXT != 0 { 0 } else { -1 }, in_array: false, fname: fname.map(str::to_string) };
         let c = &mut self.compl;
         if c.list.is_empty() {
             c.list.push(m);
             c.curr = 0;
         } else if fwd {
             let at = c.curr + 1;
+            c.insert_at(at, m);
+            c.curr = at;
+        } else if c.cyclic && c.curr == 0 {
+            // Before the first match of a circle is the end of it: the first match stays the first.
+            let at = c.list.len();
             c.insert_at(at, m);
             c.curr = at;
         } else {
@@ -541,9 +596,7 @@ impl Editor {
         let col = self.compl.col + orig_col;
         let cur = self.compl_cur_byte();
         if cur > col {
-            if self.arrow_used {
-                self.stop_arrow();
-            }
+            self.compl_stop_arrow();
             let start = self.line_byte_to_offset(col);
             let end = self.offset();
             self.edit_delete(start..end);
@@ -566,13 +619,27 @@ impl Editor {
             self.ins_compl_insert_bytes(&s[len..]);
         }
         self.compl.used_match = !self.compl.orig_at(self.compl.shown);
-        let word = self.compl.list[self.compl.shown].str.clone();
-        self.set_completed_item(Some(&word));
+        let shown = self.compl.shown;
+        self.set_completed_item(Some(shown));
     }
 
-    /// `v:completed_item`: the match that was inserted, an empty Dictionary when there is none.
-    fn set_completed_item(&mut self, _word: Option<&str>) {
-        // shortcut: set with the items of `complete()`, when `v:completed_item` is needed
+    /// `ins_compl_dict_alloc`: the items of the Dictionary that tells about match `i`.
+    fn ins_compl_dict(&self, i: usize) -> Vec<(&'static str, Value)> {
+        let m = &self.compl.list[i];
+        let s = |o: &Option<String>| Value::Str(o.clone().unwrap_or_default().into());
+        vec![("word", Value::Str(m.str.clone().into())), ("abbr", s(&m.abbr)), ("menu", s(&m.menu)), ("kind", s(&m.kind)), ("info", s(&m.info)), ("user_data", m.user_data.clone().unwrap_or_else(|| Value::Str("".into())))]
+    }
+
+    /// `v:completed_item`: the match that was inserted, an empty Dictionary when there is none (`set_vim_var_dict`).
+    fn set_completed_item(&mut self, i: Option<usize>) {
+        use super::script::value::{DI_FIX, DI_RO, DictItem, Lock};
+        let items = i.map(|i| self.ins_compl_dict(i)).unwrap_or_default();
+        let Value::Dict(d) = Value::dict(Default::default()) else { unreachable!() };
+        d.borrow_mut().lock = Lock::Fixed;
+        for (k, v) in items {
+            d.borrow_mut().map.insert(k.into(), DictItem { tv: v, lock: Lock::Unlocked, flags: DI_RO | DI_FIX });
+        }
+        self.vim_vars.borrow_mut().insert("completed_item".into(), Value::Dict(d));
     }
 
     /// `get_normal_compl_info`: the column, the length and the pattern of the word before the cursor.
@@ -605,9 +672,7 @@ impl Editor {
 
     /// `ins_compl_start`: the first time Ctrl+N or Ctrl+P is typed in a row.
     fn ins_compl_start(&mut self) -> bool {
-        if self.arrow_used {
-            self.stop_arrow();
-        }
+        self.compl_stop_arrow();
         let line = self.compl_cur_line();
         let curs_col = self.compl_cur_byte();
         self.compl.pending = 0;
@@ -1031,6 +1096,7 @@ impl Editor {
             let c = &mut self.compl;
             c.curr = if c.fwd { c.next(old) } else { c.prev(old) }.unwrap_or(old);
         }
+        self.may_trigger_modechanged();
         match_count
     }
 
@@ -1316,18 +1382,23 @@ impl Editor {
 
     /// `ins_complete`: Do Insert mode completion for the key `key` (Ctrl+N or Ctrl+P). False when it failed.
     fn ins_complete(&mut self, key: KeyEvent, enable_pum: bool) -> bool {
-        self.compl.fwd = Self::ins_compl_key2dir(key);
+        self.ins_complete_dir(Self::ins_compl_key2dir(key), true, enable_pum)
+    }
+
+    /// `ins_complete` for a direction: with `insert_match` the match is put in the text (the keys Up and Down only select it).
+    fn ins_complete_dir(&mut self, fwd: bool, insert_match: bool, enable_pum: bool) -> bool {
+        self.compl.fwd = fwd;
         if !self.compl.started {
             if !self.ins_compl_start() {
                 return false;
             }
-        } else if self.arrow_used {
-            self.stop_arrow();
+        } else if insert_match {
+            self.compl_stop_arrow();
         }
         self.compl.shown = self.compl.curr;
         self.compl.shows_fwd = self.compl.fwd;
         // Find next match (and following matches).
-        let n = self.ins_compl_next(true, 1, true);
+        let n = self.ins_compl_next(true, 1, insert_match);
         if n > 1 {
             // all matches have been found
             self.compl.matches = n;
@@ -1338,10 +1409,12 @@ impl Editor {
         if !self.buf.opts.shortmess('c') {
             self.ins_compl_show_statusmsg();
         }
-        // Show the popup menu.
-        if enable_pum {
+        // Show the popup menu, unless we got interrupted.
+        if enable_pum && !self.compl.interrupted {
             self.ins_compl_show_pum();
         }
+        self.compl.was_interrupted = self.compl.interrupted;
+        self.compl.interrupted = false;
         true
     }
 
@@ -1428,14 +1501,49 @@ impl Editor {
             // popup menu already exists, only need to find the current item.
             self.compl.array.as_ref().and_then(|a| a.iter().position(|&i| i == self.compl.shown)).map_or(-1, |p| p as i32)
         };
-        if self.compl.array.is_none() {
+        let Some(array) = self.compl.array.clone() else {
+            if self.compl.started {
+                self.trigger_complete_changed_event(cur);
+            }
             return;
-        }
+        };
         self.compl.selected = cur;
+        let items = array
+            .iter()
+            .map(|&i| {
+                let m = &self.compl.list[i];
+                PumItem { text: m.abbr.clone().unwrap_or_else(|| m.str.clone()), kind: m.kind.clone(), extra: m.menu.clone().or_else(|| m.fname.clone()), info: m.info.clone() }
+            })
+            .collect();
+        let col = self.compl.col;
+        self.pum_display(items, cur, col);
         // After adding leader, set the current match to shown match.
         if self.compl.started && self.compl.curr != self.compl.shown {
             self.compl.curr = self.compl.shown;
         }
+        self.trigger_complete_changed_event(cur);
+    }
+
+    /// `trigger_complete_changed_event`: `CompleteChanged` with `v:event` telling the item `cur` and the menu.
+    fn trigger_complete_changed_event(&mut self, cur: i32) {
+        if self.compl.changed_recursive || !self.au.has_event(auevents::EVENT_COMPLETECHANGED) {
+            return;
+        }
+        let item = if cur < 0 { Vec::new() } else { self.ins_compl_dict(self.compl.curr) };
+        let mut d = super::script::value::DictMap::new();
+        for (k, v) in item {
+            d.insert(k.into(), v);
+        }
+        let mut items = vec![("completed_item", Value::dict(d))];
+        items.extend(self.pum_event_info());
+        self.compl.changed_recursive = true;
+        self.scripts.textlock += 1;
+        self.with_v_event(items, |e| {
+            let id = e.buf.id;
+            e.apply_autocmds(auevents::EVENT_COMPLETECHANGED, None, None, false, Some(id));
+        });
+        self.scripts.textlock -= 1;
+        self.compl.changed_recursive = false;
     }
 
     /// `ins_compl_set_original_text`: the first match, the original text, is `s`.
@@ -1481,11 +1589,11 @@ impl Editor {
         let p_off = line[..cur].char_indices().next_back().map_or(0, |(i, _)| i);
         let (col, length) = (self.compl.col as i64, self.compl.length as i64);
         // Stop completion when the whole word was deleted. Respect the 'backspace' option.
-        if (p_off as i64) - col <= 0 || (!self.buf.opts.can_bs("start") && (p_off as i64) - col - length < 0) {
+        if (p_off as i64) - col <= 0 || self.compl.eval || (!self.buf.opts.can_bs("start") && (p_off as i64) - col - length < 0) {
             return true;
         }
         // Deleted more than what was used to find matches or didn't finish finding all matches: need to look for matches all over again.
-        if cur <= self.compl.col + self.compl.length {
+        if cur <= self.compl.col + self.compl.length || self.compl.was_interrupted {
             self.ins_compl_restart();
         }
         let line = self.compl_cur_line();
@@ -1500,10 +1608,12 @@ impl Editor {
 
     /// `ins_compl_addleader`: one character is added to the leader. It may reduce the number of matches.
     fn ins_compl_addleader(&mut self, c: char) {
-        if self.arrow_used {
-            self.stop_arrow();
-        }
+        self.compl_stop_arrow();
         self.insert(c.encode_utf8(&mut [0; 4]));
+        // If we didn't complete finding matches we must search again.
+        if self.compl.was_interrupted {
+            self.ins_compl_restart();
+        }
         let line = self.compl_cur_line();
         let cur = self.compl_cur_byte();
         self.compl.leader = Some(line[self.compl.col..cur].to_string());
@@ -1547,8 +1657,8 @@ impl Editor {
         iswordc(c, &self.buf.opts.kw)
     }
 
-    /// `ins_compl_stop`: the completion is over; true when the key is not to be inserted.
-    fn ins_compl_stop(&mut self, key: KeyEvent, mut retval: bool) -> bool {
+    /// `ins_compl_stop`: the completion is over; true when the key is not to be inserted. `prev_eval`: the mode when the key came.
+    fn ins_compl_stop(&mut self, key: KeyEvent, mut retval: bool, prev_eval: bool) -> bool {
         let ctrl_e = ctrl_key(key, 'e');
         // Get here when we have finished typing a sequence of ^N and ^P or other completion characters. Free up memory that was
         // used, and make sure we can redo the insert.
@@ -1588,32 +1698,65 @@ impl Editor {
             }
             retval = true;
         }
-        let _ = word;
+        // Trigger the CompleteDonePre event to give scripts a chance to act upon the completion before clearing the info, and
+        // restore ctrl_x_mode, so that complete_info() can be used.
+        self.compl.eval = prev_eval;
+        self.ins_apply_autocmds(auevents::EVENT_COMPLETEDONEPRE);
         self.ins_compl_free();
         self.compl.started = false;
         self.compl.matches = 0;
+        self.compl.eval = false;
         self.compl.enter_selects = false;
         self.compl.extra = None;
         self.compl.ins_end_col = 0;
+        // Trigger the CompleteDone event to give scripts a chance to act upon the end of completion.
+        self.do_autocmd_completedone(key, prev_eval, word.as_deref());
         retval
+    }
+
+    /// `do_autocmd_completedone`: `CompleteDone` with `v:event` telling the word, the mode and why the completion ended.
+    fn do_autocmd_completedone(&mut self, key: KeyEvent, eval: bool, word: Option<&str>) {
+        if !self.au.has_event(auevents::EVENT_COMPLETEDONE) {
+            return;
+        }
+        let reason = if ctrl_key(key, 'y') || word.is_some() {
+            "accept"
+        } else if ctrl_key(key, 'e') {
+            "cancel"
+        } else {
+            "discard"
+        };
+        let items = vec![
+            ("complete_word", Value::Str(word.unwrap_or("").into())),
+            ("complete_type", Value::Str(if eval { "eval" } else { "keyword" }.into())),
+            ("reason", Value::Str(reason.into())),
+        ];
+        self.with_v_event(items, |e| {
+            e.ins_apply_autocmds(auevents::EVENT_COMPLETEDONE);
+        });
     }
 
     /// `ins_compl_prep`: Prepare for Insert mode completion, or stop it. Called just after typing a key in Insert mode. True when
     /// the key is not to be inserted.
     fn ins_compl_prep(&mut self, key: KeyEvent) -> bool {
         let mut retval = false;
+        let prev_eval = self.compl.eval;
         // Set "compl_get_longest" when finding the first matches.
-        if !self.compl.started {
+        if !self.compl.eval && !self.compl.started {
             self.compl.get_longest = self.cot() & COT_LONGEST != 0;
             self.compl.used_match = true;
         }
-        if self.compl.started {
+        let n_or_p = ctrl_key(key, 'n') || ctrl_key(key, 'p');
+        let pum_key = self.pum_visible() && matches!(key.code, KeyCode::PageUp | KeyCode::PageDown | KeyCode::Up | KeyCode::Down);
+        // We're already in CTRL-X mode (`complete()`), do we stay in it?
+        let finished = self.compl.eval && !n_or_p && !pum_key;
+        if self.compl.started || finished {
             // Show error message from attempted keyword completion (probably 'Pattern not found') until another key is hit.
-            let pum_key = self.pum_visible() && matches!(key.code, KeyCode::PageUp | KeyCode::PageDown | KeyCode::Up | KeyCode::Down);
-            if !ctrl_key(key, 'n') && !ctrl_key(key, 'p') && !ctrl_key(key, 'r') && !pum_key {
-                retval = self.ins_compl_stop(key, retval);
+            if (!self.compl.eval && !n_or_p && !ctrl_key(key, 'r') && !pum_key) || finished {
+                retval = self.ins_compl_stop(key, retval, prev_eval);
             }
         }
+        self.may_trigger_modechanged();
         retval
     }
 
@@ -1658,7 +1801,7 @@ impl Editor {
             // When no match was selected or it was edited.
             if !self.compl.used_match {
                 // CTRL-L: Add one character from the current match to "compl_leader".
-                if ctrl_key(key, 'l') {
+                if ctrl_key(key, 'l') && (!self.compl.eval || self.ins_compl_long_shown_match()) {
                     self.ins_compl_addfrommatch();
                     consume(self);
                     return true;
@@ -1677,9 +1820,7 @@ impl Editor {
                 }
                 // Pressing CTRL-Y selects the current match. When compl_enter_selects is set the Enter key does the same.
                 if ctrl_key(key, 'y') || (self.compl.enter_selects && key.code == KeyCode::Enter) {
-                    if self.arrow_used {
-                        self.stop_arrow();
-                    }
+                    self.compl_stop_arrow();
                     self.ins_compl_delete(false);
                     self.ins_compl_insert();
                 }
@@ -1697,6 +1838,252 @@ impl Editor {
             return true;
         }
         false
+    }
+}
+
+/// What `ins_compl_add_tv` made of one item of a List of `complete()`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Added {
+    Fail = 0,
+    Ok = 1,
+    NotDone = 2,
+}
+
+impl Editor {
+    /// `ins_compl_long_shown_match`: the shown match is longer than what is typed.
+    fn ins_compl_long_shown_match(&self) -> bool {
+        !self.compl.list.is_empty() && self.compl.list[self.compl.shown].str.len() > self.compl_cur_byte().saturating_sub(self.compl.col)
+    }
+
+    /// Insert mode, also while the expression of `Ctrl+R =` is evaluated (`State & MODE_INSERT`).
+    pub(super) fn in_insert_state(&self) -> bool {
+        self.mode == Mode::Insert || matches!(self.expr_from, Some(super::cmdline::ExprFrom::Insert { .. }))
+    }
+
+    /// `ins_compl_init_get_longest`: the next matches do not look for the longest text, unless a key of Insert mode says so.
+    pub(super) fn ins_compl_init_get_longest(&mut self) {
+        if self.mode == Mode::Insert {
+            self.compl.get_longest = false;
+        }
+    }
+
+    /// `ins_compl_check_keys(0, true)` of `complete_check()`: a Ctrl+N or Ctrl+P that waits is taken and shows the next match, any
+    /// other key that was typed (but `Ctrl+R`) interrupts the search.
+    // shortcut: the keys of a pop-up menu (Up, Down, PageUp, PageDown) are no completion keys here, and a mapping that waits is a key
+    pub(super) fn ins_compl_check_keys_func(&mut self) -> bool {
+        let Some(front) = self.tb.front().cloned() else { return self.compl.interrupted };
+        match front.ev {
+            Some(ev) if ctrl_key(ev, 'n') || ctrl_key(ev, 'p') => {
+                self.tb.pop_front();
+                self.compl.shows_fwd = Self::ins_compl_key2dir(ev);
+                self.ins_compl_next(false, 1, true);
+            }
+            Some(ev) if front.typed && !ctrl_key(ev, 'r') => self.compl.interrupted = true,
+            None if front.typed => self.compl.interrupted = true,
+            _ => {}
+        }
+        if self.compl.pending != 0 && self.cot() & COT_NOINSERT == 0 {
+            // Insert the first match immediately and advance compl_shown_match, before finding other matches.
+            let todo = self.compl.pending.abs();
+            self.compl.pending = 0;
+            self.ins_compl_next(false, todo, true);
+        }
+        self.compl.interrupted
+    }
+
+    /// `ins_compl_active`.
+    pub(super) fn ins_compl_active(&self) -> bool {
+        self.compl.started
+    }
+
+    /// `ins_compl_add_tv`: a match from an item of the List of `complete()` or `complete_add()`: a word, or a Dictionary with
+    /// `word`, `abbr`, `menu`, `kind`, `info`, `user_data`, `icase`, `dup`, `empty` and `equal`.
+    pub(super) fn ins_compl_add_tv(&mut self, tv: &Value, dir: Option<bool>) -> Added {
+        let fwd = dir.unwrap_or(self.compl.fwd);
+        let mut m = Match { number: -1, ..Match::default() };
+        let (mut dup, mut empty) = (false, false);
+        let word = if let Value::Dict(d) = tv {
+            let get = |k: &str| d.borrow().map.get(k).map(|i| i.tv.clone());
+            let text = |e: &mut Self, k: &str| get(k).map(|v| e.tv_str(&v));
+            let word = text(self, "word");
+            // `tv_dict_get_string(.., save)`: an empty string is no text.
+            let some = |o: Option<String>| o.filter(|s| !s.is_empty());
+            m.abbr = some(text(self, "abbr"));
+            m.menu = some(text(self, "menu"));
+            m.kind = some(text(self, "kind"));
+            m.info = some(text(self, "info"));
+            m.user_data = get("user_data");
+            if get("icase").is_some_and(|v| self.nr(&v) != 0) {
+                m.flags |= CP_ICASE;
+            }
+            dup = get("dup").is_some_and(|v| self.nr(&v) != 0);
+            empty = get("empty").is_some_and(|v| self.nr(&v) != 0);
+            if get("equal").is_some_and(|v| self.nr(&v) != 0) {
+                m.flags |= CP_EQUAL;
+            }
+            word
+        } else {
+            self.str_chk(tv)
+        };
+        let Some(word) = word else { return Added::Fail };
+        if !empty && word.is_empty() {
+            return Added::Fail;
+        }
+        m.str = word;
+        if self.ins_compl_add_match(m, fwd, dup) { Added::Ok } else { Added::NotDone }
+    }
+
+    /// `ins_compl_add_list`: the items of the List, the first one in the direction of the completion and the rest after it.
+    fn ins_compl_add_list(&mut self, items: &[Value]) {
+        let mut dir = self.compl.fwd;
+        for it in items {
+            if self.ins_compl_add_tv(it, Some(dir)) == Added::Ok {
+                // If dir was BACKWARD then honor it just once.
+                dir = true;
+            } else if self.scripts.did_emsg {
+                break;
+            }
+        }
+    }
+
+    /// `set_completion`: `complete()` starts a completion of the text from byte `startcol` to the cursor with `items`.
+    pub(super) fn set_completion(&mut self, startcol: usize, items: &[Value]) {
+        let cot = self.cot();
+        let (longest, no_insert, no_select) = (cot & COT_LONGEST != 0, cot & COT_NOINSERT != 0, cot & COT_NOSELECT != 0);
+        // If already doing completions stop it.
+        if self.compl.eval {
+            self.ins_compl_prep(KeyEvent::from(KeyCode::Char(' ')));
+        }
+        self.ins_compl_clear();
+        self.ins_compl_free();
+        self.compl.get_longest = longest;
+        self.compl.fwd = true;
+        let cur = self.compl_cur_byte();
+        let startcol = startcol.min(cur);
+        self.compl.col = startcol;
+        self.compl.startpos = (self.win.line, startcol);
+        self.compl.length = cur - startcol;
+        // compl_pattern doesn't need to be set
+        let line = self.compl_cur_line();
+        self.compl.orig = line.get(startcol..cur).unwrap_or("").to_string();
+        let flags = CP_ORIGINAL_TEXT | if self.buf.opts.ignorecase { CP_ICASE } else { 0 };
+        let orig = self.compl.orig.clone();
+        if !self.ins_compl_add(&orig, flags, true, None) {
+            return;
+        }
+        self.compl.eval = true;
+        self.ins_compl_add_list(items);
+        self.compl.matches = self.ins_compl_make_cyclic();
+        self.compl.started = true;
+        self.compl.used_match = true;
+        self.compl.curr = 0;
+        let select = !(no_select || longest);
+        if no_insert || !select {
+            // `K_DOWN`, `K_UP`: the match is selected, not inserted.
+            self.ins_complete_dir(true, false, false);
+            if !select {
+                self.ins_complete_dir(false, false, false);
+            }
+        } else {
+            self.ins_complete_dir(true, true, false);
+        }
+        self.compl.enter_selects = no_insert;
+        // Lazily show the popup menu.
+        self.ins_compl_show_pum();
+        self.may_trigger_modechanged();
+    }
+
+    /// `ins_compl_mode`: the name of the kind of completion that is going on.
+    fn ins_compl_mode(&self) -> &'static str {
+        match (self.compl.started, self.compl.eval) {
+            (true, true) => "eval",
+            (true, false) => "keyword",
+            _ => "",
+        }
+    }
+
+    /// `fill_complete_info_dict`.
+    fn fill_complete_info_dict(&self, i: usize, add_match: bool) -> Value {
+        let mut d = super::script::value::DictMap::new();
+        let mut items = self.ins_compl_dict(i);
+        if add_match {
+            items.insert(5, ("match", Value::Bool(self.compl.list[i].in_array)));
+        }
+        for (k, v) in items {
+            d.insert(k.into(), v);
+        }
+        Value::dict(d)
+    }
+
+    /// `get_complete_info`: the answer of `complete_info()` for the items of `what` (all but `matches` and `completed` without it).
+    pub(super) fn get_complete_info(&mut self, what: Option<Vec<String>>) -> Value {
+        const MODE: u8 = 1;
+        const PUM_VISIBLE: u8 = 2;
+        const ITEMS: u8 = 4;
+        const SELECTED: u8 = 8;
+        const COMPLETED: u8 = 16;
+        const MATCHES: u8 = 32;
+        const PREINSERTED: u8 = 64;
+        let flag = match &what {
+            None => !(MATCHES | COMPLETED),
+            Some(w) => w.iter().fold(0, |f, k| {
+                f | match k.as_str() {
+                    "mode" => MODE,
+                    "pum_visible" => PUM_VISIBLE,
+                    "items" => ITEMS,
+                    "selected" => SELECTED,
+                    "completed" => COMPLETED,
+                    "matches" => MATCHES,
+                    "preinserted_text" => PREINSERTED,
+                    _ => 0,
+                }
+            }),
+        };
+        let mut d = super::script::value::DictMap::new();
+        if flag & MODE != 0 {
+            d.insert("mode".into(), Value::Str(self.ins_compl_mode().into()));
+        }
+        if flag & PUM_VISIBLE != 0 {
+            d.insert("pum_visible".into(), Value::Int(i64::from(self.pum_visible())));
+        }
+        if flag & PREINSERTED != 0 {
+            let line = self.compl_cur_line();
+            let (cur, end) = (self.compl_cur_byte(), self.compl.ins_end_col);
+            d.insert("preinserted_text".into(), Value::Str(if end > cur { line.get(cur..end).unwrap_or("") } else { "" }.into()));
+        }
+        if flag & (ITEMS | SELECTED | MATCHES | COMPLETED) != 0 {
+            let (has_items, has_matches, has_completed) = (flag & ITEMS != 0, flag & MATCHES != 0, flag & COMPLETED != 0);
+            if flag & SELECTED != 0 && !self.compl.list.is_empty() && self.compl.list[self.compl.curr].number == -1 {
+                self.ins_compl_update_sequence_numbers();
+            }
+            let mut list = Vec::new();
+            let mut selected_idx = -1;
+            let mut list_idx = 0;
+            for i in 0..self.compl.list.len() {
+                if self.compl.orig_at(i) {
+                    continue;
+                }
+                if has_items || (has_matches && self.compl.list[i].in_array) {
+                    list.push(self.fill_complete_info_dict(i, has_matches && has_items));
+                }
+                if self.compl.list[self.compl.curr].number == self.compl.list[i].number {
+                    selected_idx = list_idx;
+                }
+                if !has_matches || self.compl.list[i].in_array {
+                    list_idx += 1;
+                }
+            }
+            if has_items || has_matches {
+                d.insert((if has_matches && !has_items { "matches" } else { "items" }).into(), Value::list(list));
+            }
+            if flag & SELECTED != 0 {
+                d.insert("selected".into(), Value::Int(selected_idx));
+            }
+            if selected_idx != -1 && has_completed {
+                d.insert("completed".into(), self.fill_complete_info_dict(self.compl.curr, false));
+            }
+        }
+        Value::dict(d)
     }
 }
 

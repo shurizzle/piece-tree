@@ -920,14 +920,13 @@ impl Editor {
     }
 
     /// `get_mode` of `state.c`: what `mode(1)` gives and `ModeChanged` compares.
-    // shortcut: no Select mode, Ex mode, completion (`ic`, `ix`), hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`,
+    // shortcut: no Select mode, Ex mode, the wait for the key after Ctrl+X (`ix`), hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`,
     // `niV`) in rim, so their letters are never given; when rim gets them, add them here.
     pub(in crate::editor) fn get_mode(&self) -> String {
         use crate::editor::{Mode, VKind};
         match &self.mode {
             Mode::Confirm => "r?".into(),
-            Mode::Insert if self.replacing.is_some() => "R".into(),
-            Mode::Insert => "i".into(),
+            Mode::Insert => format!("{}{}", if self.replacing.is_some() { "R" } else { "i" }, if self.ins_compl_active() { "c" } else { "" }),
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => if self.line_over { "cr" } else { "c" }.into(),
             Mode::Visual(VKind::Char) => "v".into(),
             Mode::Visual(VKind::Line) => "V".into(),
@@ -1031,7 +1030,8 @@ impl Editor {
             self.ins_apply_autocmds(EVENT_CURSORMOVEDI);
             self.au.last_cursormoved = Some(self.cursor_au());
         }
-        if self.au.has_event(EVENT_TEXTCHANGEDI) && self.buf.last_changedtick_i != self.buf.changedtick {
+        let pum = self.pum_visible();
+        if self.au.has_event(EVENT_TEXTCHANGEDI) && self.buf.last_changedtick_i != self.buf.changedtick && !pum {
             let (id, tick) = (self.buf.id, self.buf.changedtick);
             self.apply_autocmds(EVENT_TEXTCHANGEDI, None, None, false, Some(id));
             self.buf.last_changedtick_i = self.buf.changedtick;
@@ -1039,9 +1039,18 @@ impl Editor {
                 self.u_save(self.win.line + 1, self.win.line + 2);
             }
         }
+        // `TextChangedP` while the pop-up menu is displayed: `TextChangedI` will be triggered when it closes.
+        if self.au.has_event(EVENT_TEXTCHANGEDP) && self.buf.last_changedtick_pum != self.buf.changedtick && pum {
+            let (id, tick) = (self.buf.id, self.buf.changedtick);
+            self.apply_autocmds(EVENT_TEXTCHANGEDP, None, None, false, Some(id));
+            self.buf.last_changedtick_pum = self.buf.changedtick;
+            if tick != self.buf.changedtick {
+                self.u_save(self.win.line + 1, self.win.line + 2);
+            }
+        }
         self.may_trigger_win_scrolled_resized();
-        self.bufmodifiedset_au(true);
-        self.may_trigger_safestate(true);
+        self.bufmodifiedset_au(!pum);
+        self.may_trigger_safestate(!self.ins_compl_active() && !pum);
     }
 
     /// What `WinScrolled` and `WinResized` look at in each window, in layout order: its id, 'eventignorewin', and its width, height,

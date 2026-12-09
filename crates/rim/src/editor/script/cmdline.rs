@@ -697,6 +697,8 @@ pub(in crate::editor) const WSP_TOP: u8 = 1;
 pub(in crate::editor) const WSP_BOT: u8 = 2;
 pub(in crate::editor) const WSP_ABOVE: u8 = 4;
 pub(in crate::editor) const WSP_BELOW: u8 = 8;
+/// `:vertical`: the commands that split a window split it side by side.
+pub(in crate::editor) const WSP_VERT: u8 = 16;
 
 /// `parse_command_modifiers`: what is left of `text` after the modifiers, or where the line goes on
 /// when it has no command (`Err`: a comment, an empty command, a newline).
@@ -784,7 +786,7 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
             }).or_else(|| check(start, "topleft", 2).inspect(|_| { mods.split = (mods.split & !WSP_BOT) | WSP_TOP; mods.split_all |= WSP_TOP; })),
             Some(b'u') => check(start, "unsilent", 3).inspect(|_| mods.unsilent = true),
             // The level of `:verbose` is `cmod_verbose`; rim has no 'verbose' messages.
-            Some(b'v') => check(start, "vertical", 4).inspect(|_| mods.vertical = true).or_else(|| {
+            Some(b'v') => check(start, "vertical", 4).inspect(|_| { mods.vertical = true; mods.split |= WSP_VERT; }).or_else(|| {
                 let n = check(p, "verbose", 4)?;
                 // `:{count}verbose`: the count is where the modifier starts, in front of the word.
                 let digits = text[start..].bytes().take_while(u8::is_ascii_digit).count();
