@@ -69,6 +69,7 @@ impl Editor {
     /// its top.
     pub(super) fn pos_at(&self, x: usize, row: usize) -> Pos {
         let gutter = self.gutter();
+        let x = self.rl_x(x);
         let cell = x.saturating_sub(gutter);
         let tabs = self.buf.opts.tabs();
         let (line, k) = self.step_rows(self.win.top, self.skip_rows(), true, row);
@@ -306,10 +307,15 @@ impl Editor {
         }
     }
 
+    /// `mouse_comp_pos`: a column of a 'rightleft' window is counted from its right edge.
+    fn rl_x(&self, x: usize) -> usize {
+        if self.win.opts.rightleft { (self.win.text_w + self.gutter()).saturating_sub(1).saturating_sub(x) } else { x }
+    }
+
     /// The virtual column (the cell) under the pointer, in the current window.
     pub(super) fn mouse_vcol(&self, x: usize, y: usize) -> usize {
         let Some((_, r, _)) = self.locate(x, y) else { return 0 };
-        let cell = (x - r.x).saturating_sub(self.gutter());
+        let cell = self.rl_x(x - r.x).saturating_sub(self.gutter());
         if !self.win.opts.wrap {
             return cell + self.win.left;
         }

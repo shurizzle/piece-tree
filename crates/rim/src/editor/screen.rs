@@ -152,9 +152,7 @@ impl Shown {
     }
 }
 
-/// What a span draws as attributes of the TUI: the group, with the cursor line's background (`line_bg`) where it has none. The colors
-/// the group does not have are the default ones (`Normal`), which the TUI fills in.
-fn resolve(style: Style, line_bg: bool, ui: &hl::Ui) -> HlAttrs {
+pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
     let st = match style {
         Style::Plain => hl::Style::default(),
         Style::CurrentNumber => ui.cursor_line_nr,
@@ -168,6 +166,7 @@ fn resolve(style: Style, line_bg: bool, ui: &hl::Ui) -> HlAttrs {
         Style::Substitute => ui.substitute,
         Style::CurSearch => ui.cur_search,
         Style::Syntax(st) => st,
+        Style::Dual(shown, other) => if hidden { other } else { shown },
         Style::Status => ui.status,
         Style::Split => ui.split,
         Style::ErrorMsg => ui.error_msg,
@@ -179,6 +178,10 @@ fn resolve(style: Style, line_bg: bool, ui: &hl::Ui) -> HlAttrs {
         Style::PmenuSbar => ui.pmenu_sbar,
         Style::PmenuThumb => ui.pmenu_thumb,
         Style::PmenuSelRaw => ui.pmenu_sel_raw,
+        Style::PmenuRaw => ui.pmenu,
+        Style::PmenuBorder => ui.pmenu_border,
+        Style::PmenuShadow => ui.pmenu_shadow,
+        Style::PmenuShadowThrough => ui.pmenu_shadow_through,
         Style::PmenuKind => ui.pmenu_kind,
         Style::PmenuKindSel => ui.pmenu_kind_sel,
         Style::PmenuExtra => ui.pmenu_extra,
@@ -188,9 +191,19 @@ fn resolve(style: Style, line_bg: bool, ui: &hl::Ui) -> HlAttrs {
         Style::Question => ui.question,
         Style::WildMenu => ui.wild_menu,
         Style::EndOfBuffer => ui.end_of_buffer,
+        Style::NonText => ui.non_text,
     };
     // A span's own background (matches) wins over the cursor line's.
-    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs }
+    st
+}
+
+/// What a span draws as attributes of the TUI: the group, with the cursor line's background (`line_bg`) where it has none. The colors
+/// the group does not have are the default ones (`Normal`), which the TUI fills in. `alt` is the other color plane (see `HlAttrs`).
+fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
+    let st = plane(style, ui, false);
+    let other = plane(style, alt, true);
+    // A span's own background (matches) wins over the cursor line's.
+    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other.bg.or(if line_bg { alt.cursor_line.bg } else { None }), other.attrs) }
 }
 
 /// The cells of `f`, rows shorter than the screen ending in blanks.
@@ -220,7 +233,7 @@ fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<Skip
                 }
             }
             let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y)) && f.cursor_cols.contains(&x);
-            let attr = tui.attr_id(resolve(s.style, line_bg, ui));
+            let attr = tui.attr_id(resolve(s.style, line_bg, ui, &f.ui_alt));
             if s.text.bytes().all(|b| (0x20..0x7f).contains(&b)) {
                 for b in s.text.bytes().take(w - x) {
                     row[x] = Cell { data: u32::from(b), attr };
@@ -343,11 +356,11 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         // `tui_grid_resize` and `tui_grid_clear`: what was on the screen is gone.
         shown.tui.grid_resize(w as i32, h as i32);
         shown.ui = None;
-        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs });
+        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default() });
         shown.tui.grid_clear();
         shown.shown.resize(w, h, BLANK);
     } else if shown.ui != Some(ui) {
-        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs });
+        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default() });
     }
     shown.ui = Some(ui);
     // The table of clusters starts again when it is large: with the screen cleared nothing refers to it.

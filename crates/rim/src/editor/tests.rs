@@ -4621,6 +4621,22 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn lines_and_columns_resize_the_screen_and_ask_the_terminal() {
+    let mut e = ed("a\nb");
+    e.set_size(80, 24);
+    e.frame(80, 24);
+    feed(&mut e, ":set lines=30 columns=100\n");
+    // A terminal is asked (`CSI 8 ; rows ; columns t`) and the screen has the size at once.
+    assert_eq!(e.resize_request, Some((100, 30)));
+    assert_eq!((e.buf.opts.lines, e.buf.opts.columns, e.term_rows, e.cols), (30, 100, 30, 100));
+    feed(&mut e, ":set columns=5\n");
+    assert_eq!(e.msg(), "E594: Need at least 12 columns: columns=5");
+    feed(&mut e, ":set lines=99999 columns=99999\n");
+    assert_eq!((e.buf.opts.lines, e.buf.opts.columns), (1000, 10000));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn insert_completion_menu_and_mode_message() {
     // What Neovim shows (checked against 0.12.7 by the `compl5` corpus for the menu; the message is `ins_compl_show_statusmsg`).
     let mut e = ed("alpha alpine alps\nal");
@@ -4668,7 +4684,7 @@ fn popup_menu_scrolls_clamps_and_keeps_a_width() {
     let f = e.frame(30, 10);
     assert_eq!(screen(&f)[6..9], ["~ set", "~ sort", "~ source"].map(String::from));
     // The scroll bar column has its thumb where the window is among the items: one of four rows down is still the first row of three.
-    let bar: Vec<Style> = f.rows[6..9].iter().map(|r| r.last().unwrap().style).collect();
+    let bar: Vec<Style> = f.rows[6..9].iter().map(|r| r.iter().map(|s| s.style).find(|st| matches!(st, Style::PmenuThumb | Style::PmenuSbar)).unwrap()).collect();
     assert_eq!(bar, [Style::PmenuThumb, Style::PmenuSbar, Style::PmenuSbar]);
     // The width is at least `pumwidth` and a long item widens it; the selected row has its own style.
     let row = &f.rows[8];
@@ -4811,6 +4827,28 @@ fn cedit_lastused_and_globs() {
     feed(&mut e, ":b 1\n");
     assert_eq!(order(&e), ["a.txt", "b.txt", "c.txt"]);
     fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_click_in_a_rightleft_window_counts_from_its_right_edge() {
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
+    let mut e = ed("hello world\nsecond line");
+    feed(&mut e, ":set rl nonu nornu\n");
+    e.frame(30, 8);
+    // `mouse_comp_pos`: the first char is at the right edge.
+    let t = std::time::Instant::now();
+    e.mouse(ev(K::Down(B::Left), 29, 0), t);
+    e.mouse(ev(K::Up(B::Left), 29, 0), t);
+    assert_eq!(pos(&e), (0, 0));
+    e.mouse(ev(K::Down(B::Left), 25, 1), t + std::time::Duration::from_secs(2));
+    e.mouse(ev(K::Up(B::Left), 25, 1), t + std::time::Duration::from_secs(2));
+    assert_eq!(pos(&e), (1, 4));
+    // The row is drawn from the right: what is typed shows there, and the cursor is mirrored with it.
+    let f = e.frame(30, 8);
+    assert_eq!(screen(&f)[0], format!("{}dlrow olleh", " ".repeat(19)));
+    assert_eq!(e.frame(30, 8).cursor.0, 25);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -6894,11 +6932,13 @@ fn rows_past_the_last_line_show_eob_at_column_zero() {
     let mut e = ed("one\ntwo");
     script(&mut e, &["set nu fdc=2 scl=yes"]);
     let row = |e: &mut Editor, n: usize| e.frame(24, 5).rows[n].clone();
-    assert_eq!(row(&mut e, 2), vec![Span { style: Style::EndOfBuffer, text: "~".into() }]);
+    // The whole row has the style of the `~` (the cells after it are cleared with it).
+    let pad = |c: &str, w: usize| vec![Span { style: Style::EndOfBuffer, text: format!("{c}{}", " ".repeat(w - 1)) }];
+    assert_eq!(row(&mut e, 2), pad("~", 24));
     script(&mut e, &["set fcs=eob:\\ "]);
-    assert_eq!(row(&mut e, 2), vec![Span { style: Style::EndOfBuffer, text: " ".into() }]);
+    assert_eq!(row(&mut e, 2), pad(" ", 24));
     script(&mut e, &["setlocal fcs=eob:x"]);
-    assert_eq!(row(&mut e, 3), vec![Span { style: Style::EndOfBuffer, text: "x".into() }]);
+    assert_eq!(row(&mut e, 3), pad("x", 24));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
@@ -7646,7 +7686,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
         seed ^= seed << 17;
         (seed % n as u64) as usize
     };
-    let style = |k: usize| hl::Style { fg: Some(hl::Color::Ansi(k as u8)), bg: None, attrs: hl::Attrs::default() };
+    let style = |k: usize| hl::Style { fg: Some(hl::Color::Ansi(k as u8)), ..Default::default() };
     let tabs = graphemes::Tabs { ts: 8, vts: &[] };
     for _ in 0..20_000 {
         let len = next(60);
@@ -9629,4 +9669,19 @@ fn set_value_completes_to_the_value_it_has() {
     assert!(items(&e, "set ve=b").is_empty() && items(&e, "set ve=").is_empty());
     let wim = items(&e, "set wim=");
     assert!(wim.contains(&"longest".to_string()) && !wim.contains(&"noselect".to_string()), "{wim:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_search_line_is_drawn_from_the_right_with_rightleftcmd() {
+    let mut e = ed("a\n");
+    feed(&mut e, ":set rl\n/foo");
+    let f = e.frame(30, 6);
+    assert_eq!(f.rows.last().unwrap().iter().map(|s| s.text.as_str()).collect::<String>(), format!("{}oof/", " ".repeat(26)));
+    assert_eq!(f.cursor.0, 25);
+    // Left moves toward the end of the line; `:` is not mirrored.
+    feed(&mut e, "\x1b[D");
+    feed(&mut e, "\x1b:abc");
+    let f = e.frame(30, 6);
+    assert!(f.rows.last().unwrap().iter().map(|s| s.text.as_str()).collect::<String>().starts_with(":abc"));
 }

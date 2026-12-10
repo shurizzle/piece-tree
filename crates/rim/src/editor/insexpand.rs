@@ -46,6 +46,9 @@ pub(super) struct Match {
     kind: Option<String>,
     menu: Option<String>,
     info: Option<String>,
+    /// `cp_user_abbr_hlattr`, `cp_user_kind_hlattr`: the groups (`abbr_hlgroup`, `kind_hlgroup`) the word and the kind are drawn over.
+    abbr_hl: Option<String>,
+    kind_hl: Option<String>,
     /// `cp_user_data`: what `complete()` gave (none: the empty string).
     user_data: Option<Value>,
 }
@@ -1473,7 +1476,7 @@ impl Editor {
             c.list[idx].in_array = false;
             let leader = c.leader.clone();
             // Apply 'smartcase' behavior during normal mode.
-            if !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
+            if !c.eval && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
                 c.list[idx].flags &= !CP_ICASE;
             }
             if !c.orig_at(idx) && leader.as_deref().is_none_or(|l| c.equal(idx, l)) {
@@ -1540,7 +1543,7 @@ impl Editor {
             .iter()
             .map(|&i| {
                 let m = &self.compl.list[i];
-                PumItem { text: m.abbr.clone().unwrap_or_else(|| m.str.clone()), kind: m.kind.clone(), extra: m.menu.clone().or_else(|| m.fname.clone()), info: m.info.clone() }
+                PumItem { text: m.abbr.clone().unwrap_or_else(|| m.str.clone()), kind: m.kind.clone(), extra: m.menu.clone().or_else(|| m.fname.clone()), info: m.info.clone(), abbr_hl: m.abbr_hl.clone(), kind_hl: m.kind_hl.clone() }
             })
             .collect();
         let col = self.compl.col;
@@ -1940,6 +1943,8 @@ impl Editor {
             m.menu = some(text(self, "menu"));
             m.kind = some(text(self, "kind"));
             m.info = some(text(self, "info"));
+            m.abbr_hl = some(text(self, "abbr_hlgroup"));
+            m.kind_hl = some(text(self, "kind_hlgroup"));
             m.user_data = get("user_data");
             if get("icase").is_some_and(|v| self.nr(&v) != 0) {
                 m.flags |= CP_ICASE;

@@ -146,7 +146,7 @@ mod tests {
         assert_eq!(version.trim_start_matches('~').trim(), format!("RIM v{}", env!("CARGO_PKG_VERSION")));
         assert!(text(&f.rows[row + 9]).contains("type  :q<Enter>"));
         // The rows past the intro are the window's.
-        assert_eq!(text(&f.rows[row + 13]), "~");
+        assert_eq!(text(&f.rows[row + 13]).trim_end(), "~");
         assert!(f.rows.iter().all(|r| str_width(&text(r)) <= 80));
     }
 
@@ -156,10 +156,10 @@ mod tests {
         let mut e = intro_ed();
         assert!(text(&e.frame(80, 24).rows[6]).contains('┌'));
         feed(&mut e, "ix\x1b");
-        assert_eq!(text(&e.frame(80, 24).rows[6]), "~");
+        assert_eq!(text(&e.frame(80, 24).rows[6]).trim_end(), "~");
         feed(&mut e, "u");
         assert!(e.buf.doc.text().is_empty());
-        assert_eq!(text(&e.frame(80, 24).rows[6]), "~");
+        assert_eq!(text(&e.frame(80, 24).rows[6]).trim_end(), "~");
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic")]

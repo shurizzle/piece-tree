@@ -1120,11 +1120,11 @@ impl Editor {
         self.comp_botline();
         // No terminal to draw on (a script run headless): the screen is made in memory, for `screenstring()` and `screenattr()`.
         if self.headless {
-            let size = (80, 24);
+            let size = (self.cols as u16, self.term_rows as u16);
             if self.shown.size != size {
                 self.shown.reset(size);
             }
-            let f = self.frame(80, 24);
+            let f = self.frame(self.cols, self.term_rows);
             let _ = super::render::draw(&f, &mut self.shown, &mut std::io::sink());
         }
     }

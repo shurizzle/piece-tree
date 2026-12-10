@@ -321,12 +321,18 @@ def screen():
      "  if !empty(p)",
      "    let c = float2nr(p.col)",
      "    let s0 = c > 0 ? c - 1 : 0",
-     "    let e0 = s0 + float2nr(p.width) + (c > 0) + (p.scrollbar ? 1 : 0) - 1",
-     "    for r in range(float2nr(p.row) + 1, float2nr(p.row) + float2nr(p.height))",
+     "    let rl = &rl",
+     "    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)",
+     "    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1",
+     "    if rl",
+     "      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)",
+     "      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)",
+     "    endif",
+     "    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))",
      "      let t = '' | let a = ''",
-     "      for k in range(s0 + 1, e0 + 1)",
+     "      for k in range(s0 + 1, min([80, e0 + 1]))",
      "        let t .= screenstring(r, k)",
-     "        let a .= (k == e0 + 1 - (p.scrollbar ? 1 : 0) && screenstring(r, k) == '>') ? 'T' : Att(screenattr(r, k))",
+     "        let a .= Att(screenattr(r, k))",
      "      endfor",
      "      call add(out, t . '|' . a)",
      "    endfor",
@@ -380,6 +386,40 @@ def screen():
         lines = [" ".join(words[i:i + 4]) for i in range(0, len(words), 4)]
         lines = lines + [""] * max(0, top - len(lines)) + [" " * pad + rnd.choice(["al", "a", "A", "AL", "alp"])]
         case(rnd.choice(OPTS), lines, "normal! G", "[]", "", [N] + [rnd.choice(KEYS) for _ in range(rnd.randint(1, 4))])
+    # the options of the menu: 'completeitemalign', 'pumborder', 'pummaxwidth', and the groups of an item
+    HLI = ["[{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]",
+           "map(range(14), '{\"word\": \"al\" . v:val, \"abbr_hlgroup\": v:val % 3 == 0 ? \"PumA\" : \"\", \"kind\": \"k\", \"kind_hlgroup\": \"PumK\"}')"]
+    BORDERS = ["", "single", "double", "rounded", "solid", "bold", "shadow", "none", "+,-,+,|,+,-,+,|", "a,b,c,d,e,f,g,h"]
+    CIA = ["abbr,kind,menu", "kind,abbr,menu", "menu,kind,abbr", "abbr,menu,kind", "kind,menu,abbr", "menu,abbr,kind"]
+    MOPTS = ["set cia=%s" % c for c in CIA] + ["set pumborder=%s" % b for b in BORDERS if b] + ["set pmw=%d" % n for n in (3, 8, 12, 20)] + ["set pmw=12 pw=5", "set pmw=0"]
+    def mcase(opts, lines, items, keylist, extra=()):
+        b = ["set nonu noru nosc"] + list(opts) + ["hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000", "hi PumK ctermfg=4 cterm=underline guibg=#00ff00", "let g:all = []"] + HELP
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in lines), "normal! G", "let g:items = " + items, "let g:off = %d" % rnd.choice([0, 0, 1, 2])]
+        b += ['silent call feedkeys("A\\<F3>\\<F2>%s\\<Esc>", \'xt\')' % "".join(k + r"\<F2>" for k in keylist), "echo g:all getline(1, '$') col('.')"]
+        cases.append("\n".join(b))
+    for _ in range(260):
+        pad = rnd.choice([0, 0, 5, 20, 40, 60, 70, 74, 78])
+        top = rnd.choice([0, 0, 3, 10, 18, 21])
+        lines = [""] * top + [" " * pad + rnd.choice(["al", "x", "", "a"])]
+        opts = rnd.sample(MOPTS, rnd.randint(1, 3)) + ([rnd.choice(["set pumheight=4", "set pumwidth=25", "set pumwidth=1", "set nu"])] if rnd.random() < 0.3 else [])
+        mcase(opts, lines, rnd.choice(ITEMS + HLI + HLI), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
+    # 'pumblend', with and without RGB colors, with the borders (a blank cell of the menu shows the text under it)
+    for _ in range(140):
+        pad = rnd.choice([5, 20, 40, 60, 70, 74])
+        top = rnd.choice([0, 0, 3, 10])
+        opts = ["set pumblend=%d" % rnd.choice([5, 10, 30, 50, 80, 100])] + ([rnd.choice(["set tgc", "set tgc", "set notgc"])] if rnd.random() < 0.6 else []) + ([rnd.choice(["set pumborder=single", "set pumborder=shadow", "set pumborder=solid", "set pmw=10"])] if rnd.random() < 0.5 else [])
+        # (A cell of a shadow lets the text under it through: that char is not reproduced, so there is none under a shadow.)
+        lines = ([] if any("shadow" in o for o in opts) else ["alpha beta gamma delta " * 3] * 2) + [""] * top + [" " * pad + rnd.choice(["al", "x", "a"])]
+        # (A menu that reaches the last rows of the screen is over the status line: what Neovim blends there is not reproduced.)
+        mcase(opts, lines, rnd.choice([i for i in ITEMS + HLI if "range(30)" not in i]), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
+    # the menu of a 'rightleft' window: from the cell of the word to the left, the scroll bar on its left
+    for _ in range(200):
+        pad = rnd.choice([0, 0, 5, 20, 40, 60, 70, 74, 78])
+        top = rnd.choice([0, 0, 3, 10, 18, 21])
+        lines = [""] * top + [" " * pad + rnd.choice(["al", "x", "", "a"])]
+        opts = ["set rl"] + rnd.sample(["set pumheight=4", "set pumwidth=25", "set pumwidth=1", "set nu", "set cot=menuone,noinsert", "set pmw=10", "set cia=kind,abbr,menu", "set nowrap"], rnd.randint(0, 2))
+        # (A list with an item too wide for the menu is drawn with other cells by Neovim when it is mirrored: not looked at.)
+        mcase(opts, lines, rnd.choice([i for i in ITEMS + HLI if "日本語日本語" not in i]), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
     return cases
 
 

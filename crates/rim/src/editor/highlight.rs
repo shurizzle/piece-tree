@@ -25,17 +25,30 @@ impl Attrs {
     pub const STRIKETHROUGH: Attrs = Attrs(16);
     pub const REVERSE: Attrs = Attrs(32);
 
+    /// The attributes without `a`.
+    pub fn without(self, a: Attrs) -> Attrs {
+        Attrs(self.0 & !a.0)
+    }
+
     pub fn has(self, a: Attrs) -> bool {
         self.0 & a.0 != 0
     }
 }
 
 /// What a group draws: colors and attributes, after links and the `termguicolors` choice.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Style {
     pub fg: Option<Color>,
     pub bg: Option<Color>,
     pub attrs: Attrs,
+    /// `blend=`: how much of what is under the cells shows through (0 to 100); -1 when the group does not say.
+    pub blend: i16,
+}
+
+impl Default for Style {
+    fn default() -> Style {
+        Style { fg: None, bg: None, attrs: Attrs::default(), blend: -1 }
+    }
 }
 
 impl Style {
@@ -45,7 +58,7 @@ impl Style {
     pub fn combine(self, prim: Style) -> Style {
         let under = Attrs::UNDERLINE.0 | Attrs::UNDERCURL.0;
         let base = if prim.attrs.0 & under != 0 { self.attrs.0 & !under } else { self.attrs.0 };
-        Style { fg: prim.fg.or(self.fg), bg: prim.bg.or(self.bg), attrs: Attrs(base | prim.attrs.0) }
+        Style { fg: prim.fg.or(self.fg), bg: prim.bg.or(self.bg), attrs: Attrs(base | prim.attrs.0), blend: if prim.blend >= 0 { prim.blend } else { self.blend } }
     }
 }
 
@@ -255,7 +268,7 @@ impl HlGroup {
             HL_UNDERCURL => attrs |= 8,
             _ => {}
         }
-        Style { fg: gfg.or_else(|| cterm_color(self.cterm_fg)), bg: gbg.or_else(|| cterm_color(self.cterm_bg)), attrs: Attrs(attrs) }
+        Style { fg: gfg.or_else(|| cterm_color(self.cterm_fg)), bg: gbg.or_else(|| cterm_color(self.cterm_bg)), attrs: Attrs(attrs), blend: self.blend.clamp(-1, 100) as i16 }
     }
 }
 
@@ -1189,6 +1202,9 @@ pub struct Ui {
     pub pmenu_sbar: Style,
     pub pmenu_thumb: Style,
     pub pmenu_sel_raw: Style,
+    pub pmenu_border: Style,
+    pub pmenu_shadow: Style,
+    pub pmenu_shadow_through: Style,
     pub pmenu_kind: Style,
     pub pmenu_kind_sel: Style,
     pub pmenu_extra: Style,
@@ -1198,6 +1214,7 @@ pub struct Ui {
     pub question: Style,
     pub wild_menu: Style,
     pub end_of_buffer: Style,
+    pub non_text: Style,
 }
 
 impl Ui {
@@ -1226,6 +1243,9 @@ impl Ui {
             // `pum_redraw`: every part is over `Pmenu` (`hl_combine_attr(HLF_PNI, ..)`).
             pmenu_sel: s("Pmenu").combine(s("PmenuSel")),
             pmenu_sel_raw: s("PmenuSel"),
+            pmenu_border: s("PmenuBorder"),
+            pmenu_shadow: s("PmenuShadow"),
+            pmenu_shadow_through: s("PmenuShadowThrough"),
             pmenu_kind: s("Pmenu").combine(s("PmenuKind")),
             pmenu_kind_sel: s("Pmenu").combine(s("PmenuKindSel")),
             pmenu_extra: s("Pmenu").combine(s("PmenuExtra")),
@@ -1237,6 +1257,7 @@ impl Ui {
             pmenu_thumb: s("PmenuThumb"),
             wild_menu: s("WildMenu"),
             end_of_buffer: s("EndOfBuffer"),
+            non_text: s("NonText"),
         }
     }
 }

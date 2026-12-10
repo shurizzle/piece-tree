@@ -246,6 +246,10 @@ impl Editor {
         self.buf.opts.completeopt = self.effective_completeopt();
         self.ff_in();
         self.win_in();
+        // `min_rows_for_all_tabpages`: the windows and the command line need these rows.
+        let mut min = 0;
+        let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
+        self.buf.opts.min_rows = (min + isize::from(self.buf.opts.cmdheight > 0)).max(2) as usize;
     }
 
     /// The window-local options of the window are in `buf.opts` (`scrolloff`: the local value, else the global one).
@@ -304,6 +308,11 @@ impl Editor {
         }
         if sidescrolloff {
             new.sidescrolloff = local.then_some(self.buf.opts.sidescrolloff);
+        }
+        // 'showbreak' is global-local as well.
+        new.showbreak = self.win.opts.showbreak.clone();
+        if named.contains(&"showbreak") {
+            new.showbreak = if local { self.buf.opts.showbreak.clone() } else { String::new() };
         }
         // 'statusline' is global-local like 'fillchars': `:set` clears the window's own value, `:setlocal` gives it one.
         new.statusline = self.win.opts.statusline.clone();
@@ -1471,12 +1480,17 @@ impl Editor {
             self.win.opts.sidescrolloff = None;
         }
         // `changed_window_setting`: the virtual column worked out for the cursor is not right when what a Tab or a char takes changed.
-        if ["tabstop", "vartabstop", "list", "wrap", "listchars"].iter().any(|n| super::options::Options::names(&args, n)) {
+        if ["tabstop", "vartabstop", "list", "wrap", "listchars", "showbreak"].iter().any(|n| super::options::Options::names(&args, n)) {
             self.win.view.valid &= !super::topline::VALID_VIRTCOL;
         }
         // `did_set_laststatus`: the bottom windows get or lose their status row.
         if self.screen_drawn && old_ls != self.buf.opts.laststatus {
             self.laststatus_changed(&old_rects, &old_below, old_ls);
+        }
+        // `did_set_lines_or_columns`: the screen gets the size.
+        if err.is_none() && (super::options::Options::names(&args, "lines") || super::options::Options::names(&args, "columns")) {
+            let (w, h) = (self.buf.opts.columns, self.buf.opts.lines);
+            self.screen_resize(w, h);
         }
         // `did_set_cmdheight`: the windows give their rows to the command line.
         if super::options::Options::names(&args, "cmdheight") && self.buf.opts.cmdheight != old_ch {

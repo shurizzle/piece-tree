@@ -398,6 +398,8 @@ pub struct Editor {
     unflat_status: isize,
     /// Columns of the terminal as the last frame had them (80 before the first): where a message is cut to fit the row.
     cols: usize,
+    /// A size `'lines'`/`'columns'` asked of the terminal (`CSI 8 ; rows ; columns t`), written by the next frame.
+    resize_request: Option<(usize, usize)>,
     cursor_cell: (usize, usize),
     /// `prevwin`: the window the current one was entered from (`Ctrl+W p`, `winnr('#')`).
     prevwin: Option<usize>,
@@ -884,6 +886,7 @@ impl Editor {
             unflat_root: false,
             unflat_status: 0,
             cols: 80,
+            resize_request: None,
             cursor_cell: (0, 0),
             prevwin: None,
             prev_dir: None,
@@ -2058,7 +2061,11 @@ impl Editor {
             Mode::Normal => self.normal_key(key),
             Mode::Insert => self.insert_key(key),
             Mode::Visual(kind) => self.visual_key(key, kind),
-            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => self.line_key(key),
+            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => {
+                // 'rightleftcmd' `search`: Left and Right of the `/` line move the other way, when typed.
+                let key = if self.rl_search_line() && self.key_typed && matches!(key.code, KeyCode::Left | KeyCode::Right) { Self::rl_invert(key) } else { key };
+                self.line_key(key)
+            }
             Mode::Confirm => self.confirm_key(key),
         }
         // `'<` and `'>` are set when Visual mode ends (`end_visual_mode`): while it goes on they are what they were.
@@ -2162,7 +2169,39 @@ impl Editor {
         false
     }
 
+    /// The command line of `/` and `?` is drawn from the right: a 'rightleft' window and `'rightleftcmd'` `search`.
+    pub(super) fn rl_search_line(&self) -> bool {
+        matches!(self.mode, Mode::Search(_)) && self.win.opts.rightleft && self.win.opts.rightleftcmd == "search"
+    }
+
+    /// `normal_invert_horizontal`: with 'rightleft' the keys that move or shift one way do the other, when they were typed.
+    fn rl_invert(key: KeyEvent) -> KeyEvent {
+        let code = match key.code {
+            KeyCode::Char('h') => KeyCode::Char('l'),
+            KeyCode::Char('l') => KeyCode::Char('h'),
+            KeyCode::Char('<') => KeyCode::Char('>'),
+            KeyCode::Char('>') => KeyCode::Char('<'),
+            KeyCode::Left => KeyCode::Right,
+            KeyCode::Right => KeyCode::Left,
+            c => c,
+        };
+        KeyEvent { code, ..key }
+    }
+
+    /// Whether the next key of a Normal mode command is the command itself (not the argument of `f`, `r`, `"`...; after a count, a register or
+    /// an operator it is).
+    fn rl_command_position(&self) -> bool {
+        let s = parse::strip_counts(&self.pending);
+        let mut t = s.as_str();
+        while let Some(r) = t.strip_prefix('"') {
+            t = r.get(r.chars().next().map_or(0, char::len_utf8)..).unwrap_or("");
+        }
+        let t = t.trim_end_matches(['v', 'V', '\x16']);
+        matches!(t, "" | "d" | "c" | "y" | "<" | ">" | "!" | "=" | "gu" | "gU" | "g~" | "gq" | "gw" | "g?" | "g@" | "zf")
+    }
+
     fn normal_key(&mut self, key: KeyEvent) {
+        let key = if self.win.opts.rightleft && self.key_typed && self.rl_command_position() { Self::rl_invert(key) } else { key };
         if key.code == KeyCode::Escape {
             // `nv_esc`: Esc with nothing to cancel beeps.
             if self.pending.is_empty() {
@@ -3808,6 +3847,7 @@ impl Editor {
     }
 
     fn visual_key(&mut self, key: KeyEvent, kind: VKind) {
+        let key = if self.win.opts.rightleft && self.key_typed && self.rl_command_position() { Self::rl_invert(key) } else { key };
         // `<`/`>`: the selection's start and end, kept after leaving Visual (vim); `gv` restores it.
         let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
         let (sa, sb) = (self.offset_of(a), self.offset_of(b));
@@ -4374,6 +4414,8 @@ impl Editor {
     }
 
     fn insert_key_inner(&mut self, key: KeyEvent) {
+        // `insert_execute`: with 'rightleft' Left and Right (and with Shift or Control) go the other way.
+        let key = if self.win.opts.rightleft && matches!(key.code, KeyCode::Left | KeyCode::Right) { KeyEvent { code: if key.code == KeyCode::Left { KeyCode::Right } else { KeyCode::Left }, ..key } } else { key };
         // The batch ended without its next char (a mapping took it): what it inserted is told now.
         if !matches!(key.code, KeyCode::Char(_)) || key.modifiers.contains(KeyModifiers::CONTROL) {
             self.flush_held_splice();

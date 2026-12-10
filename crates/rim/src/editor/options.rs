@@ -20,6 +20,9 @@ pub(super) struct Options {
     /// `'winfixheight'` and `'winfixwidth'`: the window keeps its height or width when the others are laid out.
     pub winfixheight: bool,
     pub winfixwidth: bool,
+    /// `'rightleft'`: the window is drawn from its right edge; `'rightleftcmd'` (`search`) does that to the command line of `/` and `?`.
+    pub rightleft: bool,
+    pub rightleftcmd: String,
     /// Long lines continue on the next screen rows instead of scrolling sideways.
     pub wrap: bool,
     /// Tab display width, and the width Tab inserts.
@@ -114,6 +117,11 @@ pub(super) struct Options {
     pub scroll: usize,
     pub win_height: usize,
     pub term_rows: usize,
+    /// `'lines'` and `'columns'`: the size of the screen (what was set, then what `screen_resize` made of it); `min_rows` is the fewest
+    /// rows the windows and the command line need (`min_rows_for_all_tabpages`), looked up before each `:set`.
+    pub lines: usize,
+    pub columns: usize,
+    pub min_rows: usize,
     /// Changes of more lines than this are reported (`'report'`).
     pub report: usize,
     /// The most matches `searchcount()` counts (`'maxsearchcount'`, 1 to 9999).
@@ -238,6 +246,13 @@ pub(super) struct Options {
     /// Rows of the popup menu at most (0: as many as fit) and its least width.
     pub pumheight: i64,
     pub pumwidth: i64,
+    /// `'pummaxwidth'`, `'pumblend'`, `'pumborder'` and `'completeitemalign'` (the order of the parts of an item, as `cia_flags`: 0 is
+    /// the default one).
+    pub pummaxwidth: i64,
+    pub pumblend: i64,
+    pub pumborder: String,
+    pub completeitemalign: String,
+    pub cia_flags: u32,
     /// Key on the command line that opens the command-line window (empty: none).
     pub cedit: String,
     /// Windows: every split or close evens the sizes out (`equalalways`); the least rows and columns
@@ -280,6 +295,9 @@ pub(super) struct Options {
     pub fillchars: String,
     /// The window's own 'fillchars' (scratch, for the `:setlocal` listing).
     pub local_fillchars: String,
+    /// 'showbreak', global-local as 'fillchars': the one the window sees in `buf.opts`, its own in `local_showbreak`.
+    pub showbreak: String,
+    pub local_showbreak: String,
     nobin_modeline: bool,
 }
 
@@ -292,6 +310,8 @@ impl Default for Options {
             cursorline: false,
             winfixheight: false,
             winfixwidth: false,
+            rightleft: false,
+            rightleftcmd: "search".into(),
             wrap: true,
             tabstop: 8,
             vartabstop: String::new(),
@@ -391,6 +411,9 @@ impl Default for Options {
             inccommand: "nosplit".into(),
             redrawtime: 2000,
             cmdheight: 1,
+            lines: 24,
+            columns: 80,
+            min_rows: 3,
             wildmenu: true,
             wildmode: "full".into(),
             wildoptions: "pum,tagfile".into(),
@@ -415,6 +438,11 @@ impl Default for Options {
             wildcharm: 0,
             pumheight: 0,
             pumwidth: 15,
+            pummaxwidth: 0,
+            pumblend: 0,
+            pumborder: String::new(),
+            completeitemalign: "abbr,kind,menu".into(),
+            cia_flags: 0,
             cedit: "\u{6}".into(),
             mouse: "nvi".into(),
             mousescroll: "ver:3,hor:6".into(),
@@ -436,6 +464,8 @@ impl Default for Options {
             foldopen: "block,hor,mark,percent,quickfix,search,tag,undo".into(),
             fillchars: String::new(),
             local_fillchars: String::new(),
+            showbreak: String::new(),
+            local_showbreak: String::new(),
             foldclose: String::new(),
             foldlevelstart: -1,
             nobin_modeline: true,
@@ -494,11 +524,14 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("statuscolumn", Some("stc"), false),
     ("foldopen", Some("fdo"), false),
     ("fillchars", Some("fcs"), false),
+    ("showbreak", Some("sbr"), false),
     ("foldclose", Some("fcl"), false),
     ("cursorline", Some("cul"), true),
     ("wrap", None, true),
     ("winfixheight", Some("wfh"), true),
     ("winfixwidth", Some("wfw"), true),
+    ("rightleft", Some("rl"), true),
+    ("rightleftcmd", Some("rlc"), false),
     ("tabstop", Some("ts"), false),
     ("vartabstop", Some("vts"), false),
     ("smarttab", Some("sta"), true),
@@ -574,6 +607,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("inccommand", Some("icm"), false),
     ("redrawtime", Some("rdt"), false),
     ("cmdheight", Some("ch"), false),
+    ("lines", None, false),
+    ("columns", Some("co"), false),
     ("messagesopt", Some("mopt"), false),
     ("guicursor", Some("gcr"), false),
     ("shortmess", Some("shm"), false),
@@ -603,6 +638,10 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("wildcharm", Some("wcm"), false),
     ("pumheight", Some("ph"), false),
     ("pumwidth", Some("pw"), false),
+    ("pummaxwidth", Some("pmw"), false),
+    ("pumblend", Some("pb"), false),
+    ("pumborder", None, false),
+    ("completeitemalign", Some("cia"), false),
     ("cedit", None, false),
     ("mouse", None, false),
     ("mousescroll", None, false),
@@ -678,6 +717,7 @@ impl Options {
         to.cmdwinheight = self.cmdwinheight;
         (to.inccommand, to.redrawtime) = (self.inccommand.clone(), self.redrawtime);
         to.cmdheight = self.cmdheight;
+        (to.lines, to.columns) = (self.lines, self.columns);
         (to.sidescroll, to.scrolljump, to.window, to.window_set) = (self.sidescroll, self.scrolljump, self.window, self.window_set);
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
@@ -691,6 +731,8 @@ impl Options {
         to.updatetime = self.updatetime;
         (to.iminsert, to.imsearch) = (self.iminsert, self.imsearch);
         (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
+        (to.pummaxwidth, to.pumblend, to.pumborder) = (self.pummaxwidth, self.pumblend, self.pumborder.clone());
+        (to.completeitemalign, to.cia_flags) = (self.completeitemalign.clone(), self.cia_flags);
         (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
         to.cedit = self.cedit.clone();
         (to.mouse, to.mousescroll) = (self.mouse.clone(), self.mousescroll.clone());
@@ -740,7 +782,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll", "rightleft", "rightleftcmd"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -763,6 +805,13 @@ impl Options {
 
     /// `validate_num_option` then the value; an invalid `'scrolljump'` or `'scroll'` is given its default after the error.
     fn set_checked(&mut self, name: &str, n: i64) -> Result<(), Cow<'static, str>> {
+        // `check_num_option_bounds`: a screen that is too small for the windows (or the columns of the smallest screen) is refused.
+        if name == "lines" && n < self.min_rows as i64 {
+            return Err(format!("E593: Need at least {} lines", self.min_rows).into());
+        }
+        if name == "columns" && n < 12 {
+            return Err("E594: Need at least 12 columns".into());
+        }
         match self.validate_num(name, n) {
             Ok(n) => self.set_value(name, &n.to_string()),
             Err(m) => {
@@ -986,6 +1035,7 @@ impl Options {
             "wrap" => Some(&mut self.wrap),
             "winfixheight" => Some(&mut self.winfixheight),
             "winfixwidth" => Some(&mut self.winfixwidth),
+            "rightleft" => Some(&mut self.rightleft),
             "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
             "infercase" => Some(&mut self.infercase),
@@ -1034,6 +1084,8 @@ impl Options {
             "wrap" => on(self.wrap, name),
             "winfixheight" => on(self.winfixheight, name),
             "winfixwidth" => on(self.winfixwidth, name),
+            "rightleft" => on(self.rightleft, name),
+            "rightleftcmd" => format!("rightleftcmd={}", self.rightleftcmd),
             "foldenable" => on(self.fold.enable, name),
             "foldlevel" => format!("foldlevel={}", self.fold.level),
             "foldlevelstart" => format!("foldlevelstart={}", self.foldlevelstart),
@@ -1050,6 +1102,7 @@ impl Options {
             "eventignorewin" => format!("eventignorewin={}", self.fold.eventignorewin),
             "foldopen" => format!("foldopen={}", self.foldopen),
             "fillchars" => format!("fillchars={}", self.fillchars),
+            "showbreak" => format!("showbreak={}", self.showbreak),
             "foldclose" => format!("foldclose={}", self.foldclose),
             "expandtab" => on(self.expandtab, name),
             "infercase" => on(self.infercase, name),
@@ -1136,12 +1189,18 @@ impl Options {
             "wildcharm" => format!("wildcharm={}", key_name(self.wildcharm)),
             "pumheight" => format!("pumheight={}", self.pumheight),
             "pumwidth" => format!("pumwidth={}", self.pumwidth),
+            "pummaxwidth" => format!("pummaxwidth={}", self.pummaxwidth),
+            "pumblend" => format!("pumblend={}", self.pumblend),
+            "pumborder" => format!("pumborder={}", self.pumborder),
+            "completeitemalign" => format!("completeitemalign={}", self.completeitemalign),
             "cedit" => format!("cedit={}", self.cedit),
             "laststatus" => format!("laststatus={}", self.laststatus),
             "cmdwinheight" => format!("cmdwinheight={}", self.cmdwinheight),
             "inccommand" => format!("inccommand={}", self.inccommand),
             "redrawtime" => format!("redrawtime={}", self.redrawtime),
             "cmdheight" => format!("cmdheight={}", self.cmdheight),
+            "lines" => format!("lines={}", self.lines),
+            "columns" => format!("columns={}", self.columns),
             "buftype" => format!("buftype={}", self.buftype),
             "messagesopt" => format!("messagesopt={}", self.mopt),
             "guicursor" => format!("guicursor={}", self.guicursor),
@@ -1479,6 +1538,14 @@ impl Options {
                 let ok = ["auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7", "auto:8", "auto:9", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
                 self.fold.column = opt_strings_flags(value, &ok, false).then(|| value.to_string()).ok_or_else(invalid)?;
             }
+            // `did_set_showbreak`: every char takes one cell and is printable.
+            "showbreak" => {
+                if value.chars().any(|c| c.is_control() || super::render::str_width(&c.to_string()) != 1) {
+                    self.touched.pop();
+                    return Err("E595: 'showbreak' contains unprintable or wide character".into());
+                }
+                self.showbreak = value.to_string();
+            }
             "fillchars" => {
                 // A value that is refused leaves the window's own one alone (`win_out` looks at `touched`).
                 if let Err(e) = check_fillchars(value) {
@@ -1507,11 +1574,38 @@ impl Options {
             "iminsert" => self.iminsert = value.parse().ok().filter(|n| (0..=1).contains(n)).ok_or_else(invalid)?,
             "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
+            "rightleftcmd" => self.rightleftcmd = (value.is_empty() || opt_strings_flags(value, &["search"], false)).then(|| value.to_string()).ok_or_else(invalid)?,
+            "pummaxwidth" => self.pummaxwidth = value.parse().map_err(|_| invalid())?,
+            // `check_num_option_bounds`: 'pumblend' is kept between 0 and 100.
+            "pumblend" => self.pumblend = value.parse::<i64>().map_err(|_| invalid())?.clamp(0, 100),
+            "pumborder" => {
+                parse_border(value).ok_or_else(invalid)?;
+                self.pumborder = value.to_string();
+            }
+            // `did_set_completeitemalign`: "abbr", "kind" and "menu", once each.
+            "completeitemalign" => {
+                let mut flags = 0;
+                let mut seen = [false; 3];
+                let mut count = 0;
+                for part in value.split(',').filter(|p| !p.is_empty()) {
+                    let i = ["abbr", "kind", "menu"].iter().position(|n| *n == part).ok_or_else(invalid)?;
+                    if count >= 3 || seen[i] {
+                        return Err(invalid());
+                    }
+                    (seen[i], count, flags) = (true, count + 1, flags * 10 + i as u32);
+                }
+                if count != 3 {
+                    return Err(invalid());
+                }
+                (self.completeitemalign, self.cia_flags) = (value.to_string(), flags);
+            }
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
             "inccommand" if !matches!(value, "" | "nosplit" | "split") => return Err(invalid()),
             "inccommand" => self.inccommand = value.to_string(),
             "redrawtime" => self.redrawtime = value.parse().map_err(|_| invalid())?,
             "cmdheight" => self.cmdheight = value.parse().map_err(|_| invalid())?,
+            "lines" => self.lines = value.parse().map_err(|_| invalid())?,
+            "columns" => self.columns = value.parse().map_err(|_| invalid())?,
             "busy" => self.busy = value.parse().map_err(|_| invalid())?,
             // `opt_bt_values`; `terminal` is for a buffer that is one (`did_set_buftype`), and rim has none.
             "buftype" => {
@@ -1540,6 +1634,7 @@ impl Options {
         let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
+            src.showbreak = src.local_showbreak.clone();
             src.path = src.local_path.clone();
             src.completeopt = src.local_completeopt.clone();
             // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
@@ -1683,9 +1778,9 @@ impl Options {
             match global {
                 Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
                 // The local value of a global-local option: empty until it is set.
-                _ if scope == Scope::Local && matches!(name, "path" | "completeopt") => {
+                _ if scope == Scope::Local && matches!(name, "path" | "completeopt" | "showbreak") => {
                     let mut local = self.clone();
-                    (local.path, local.completeopt) = (local.local_path.clone(), local.local_completeopt.clone());
+                    (local.path, local.completeopt, local.showbreak) = (local.local_path.clone(), local.local_completeopt.clone(), local.local_showbreak.clone());
                     shown.push(local.showoneopt(name));
                 }
                 _ => shown.push(self.showoneopt(name)),
@@ -1872,9 +1967,9 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
 
@@ -2526,6 +2621,8 @@ pub struct WinOpts {
     pub smoothscroll: bool,
     pub winfixheight: bool,
     pub winfixwidth: bool,
+    pub rightleft: bool,
+    pub rightleftcmd: String,
     pub scrolloff: Option<usize>,
     /// `'sidescrolloff'`, global-local as `'scrolloff'`.
     pub sidescrolloff: Option<usize>,
@@ -2535,6 +2632,8 @@ pub struct WinOpts {
     pub fillchars: String,
     /// 'statusline' of the window (`w_p_stl`), global-local: empty follows the global value.
     pub statusline: String,
+    /// 'showbreak' of the window (`w_p_sbr`), global-local: empty follows the global value, `NONE` is none.
+    pub showbreak: String,
     /// The fold options (`wo_fen`...).
     pub fold: FoldOpts,
 }
@@ -2542,14 +2641,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -2604,17 +2703,26 @@ impl WinOpts {
         if has("winfixwidth") {
             self.winfixwidth = from.winfixwidth;
         }
+        if has("rightleft") {
+            self.rightleft = from.rightleft;
+        }
+        if has("rightleftcmd") {
+            self.rightleftcmd.clone_from(&from.rightleftcmd);
+        }
     }
 
     /// Fills the scratch fields of `o`; `scrolloff`, `sidescrolloff` and `fillchars` are the local value or else the one of `global`.
     pub fn store(&self, o: &mut Options, global: &Options) {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
         (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
+        (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
         o.smoothscroll = self.smoothscroll;
         o.scrolloff = self.scrolloff.unwrap_or(global.scrolloff);
         o.sidescrolloff = self.sidescrolloff.unwrap_or(global.sidescrolloff);
         o.local_fillchars = self.fillchars.clone();
         o.fillchars = if self.fillchars.is_empty() { global.fillchars.clone() } else { self.fillchars.clone() };
+        o.local_showbreak = self.showbreak.clone();
+        o.showbreak = if self.showbreak.is_empty() { global.showbreak.clone() } else { self.showbreak.clone() };
         o.local_statusline = self.statusline.clone();
         o.statusline = if self.statusline.is_empty() { global.statusline.clone() } else { self.statusline.clone() };
         o.scroll = self.scroll;
@@ -2809,4 +2917,45 @@ mod tests {
         o.touched.clear();
         assert_eq!(o, Options::default());
     }
+}
+
+/// The characters of a border (`parse_border_style`): top left corner, top, top right, right, bottom right, bottom, bottom left, left; an
+/// empty one is not drawn. `shadow` has the blended `PmenuShadow` right and below.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Border {
+    pub chars: [&'static str; 8],
+    pub custom: Option<[String; 8]>,
+    pub shadow: bool,
+}
+
+impl Border {
+    /// The chars, as strings.
+    pub fn chars(&self) -> [String; 8] {
+        self.custom.clone().unwrap_or_else(|| self.chars.map(String::from))
+    }
+}
+
+/// `parse_winborder`: a style name (`none` or empty is no border) or eight one-cell chars separated by commas, with no corner missing
+/// between two edges.
+pub(super) fn parse_border(s: &str) -> Option<Option<Border>> {
+    const NAMED: [(&str, [&str; 8], bool); 6] = [
+        ("double", ["╔", "═", "╗", "║", "╝", "═", "╚", "║"], false),
+        ("single", ["┌", "─", "┐", "│", "┘", "─", "└", "│"], false),
+        ("shadow", ["", "", " ", " ", " ", " ", "", ""], true),
+        ("rounded", ["╭", "─", "╮", "│", "╯", "─", "╰", "│"], false),
+        ("solid", [" "; 8], false),
+        ("bold", ["┏", "━", "┓", "┃", "┛", "━", "┗", "┃"], false),
+    ];
+    if s.contains(',') {
+        let parts: Vec<&str> = s.split(',').collect();
+        if parts.len() != 8 || parts.iter().any(|p| p.is_empty() || super::render::str_width(p) > 1) {
+            return None;
+        }
+        let chars: [String; 8] = std::array::from_fn(|i| parts[i].to_string());
+        return Some(Some(Border { chars: [""; 8], custom: Some(chars), shadow: false }));
+    }
+    if s.is_empty() || s == "none" {
+        return Some(None);
+    }
+    NAMED.iter().find(|(n, ..)| *n == s).map(|&(_, chars, shadow)| Some(Border { chars, custom: None, shadow }))
 }

@@ -21,6 +21,8 @@ SETUPS = [
     "set nonu nowrap laststatus=2|normal! 4G90|",
     "set nu signcolumn=yes foldcolumn=2 laststatus=2",
     "set nonu laststatus=0",
+    "set rl nonu laststatus=2",
+    "set rl nu laststatus=2|vsplit",
 ]
 CELLS = [(0, 0), (0, 3), (0, 10), (1, 1), (1, 2), (1, 5), (1, 9), (2, 1), (2, 2), (2, 3), (2, 7), (3, 50), (4, 10), (4, 25), (5, 1),
          (6, 0), (8, 3), (12, 0), (21, 5), (22, 5), (22, 79), (23, 5), (5, 40), (5, 39), (11, 30), (11, 41), (10, 5), (-1, -1)]

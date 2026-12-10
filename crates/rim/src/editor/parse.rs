@@ -289,6 +289,11 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
         KeyCode::Enter => '\r',
         // Ctrl+H and Backspace are the same key in Normal mode (`nv_ctrlh`).
         KeyCode::Backspace => '\x08',
+        // `K_S_LEFT` is `b`, `K_C_LEFT` is `B`, `K_S_RIGHT` is `w`, `K_C_RIGHT` is `W` (`nv_bck_word`, `nv_wordcmd`).
+        KeyCode::Left if key.modifiers.contains(KeyModifiers::SHIFT) => 'b',
+        KeyCode::Left if key.modifiers.contains(KeyModifiers::CONTROL) => 'B',
+        KeyCode::Right if key.modifiers.contains(KeyModifiers::SHIFT) => 'w',
+        KeyCode::Right if key.modifiers.contains(KeyModifiers::CONTROL) => 'W',
         KeyCode::Left => 'h',
         KeyCode::Down => 'j',
         KeyCode::Up => 'k',

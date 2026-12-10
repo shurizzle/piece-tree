@@ -452,14 +452,46 @@ impl Tabs<'_> {
 pub(super) struct Wrap {
     pub first: usize,
     pub rest: usize,
+    /// The cells of 'showbreak': at the start of each row after the first. They are part of the virtual columns of the line.
+    pub sbr: usize,
 }
 
 impl Wrap {
     /// A window that does not wrap: a line is one row.
-    pub const NONE: Wrap = Wrap { first: usize::MAX, rest: usize::MAX };
+    pub const NONE: Wrap = Wrap { first: usize::MAX, rest: usize::MAX, sbr: 0 };
 
     pub const fn new(first: usize, rest: usize) -> Wrap {
-        Wrap { first, rest }
+        Wrap { first, rest, sbr: 0 }
+    }
+
+    /// With the cells of 'showbreak' at the start of the rows after the first.
+    pub const fn with_sbr(self, sbr: usize) -> Wrap {
+        Wrap { sbr, ..self }
+    }
+
+    /// `charsize_regular` for 'showbreak': for a cluster of `size` cells at virtual column `vcol`, the cells of the text of
+    /// 'showbreak' it skips because it starts in them (`head_prev`), and the ones that fall inside it where it goes over the end
+    /// of a row (`head_mid`, once for each row it reaches).
+    pub fn sbr_extra(self, vcol: usize, size: usize) -> (usize, usize) {
+        if self.sbr == 0 || self.is_none() || size == 0 {
+            return (0, 0);
+        }
+        let s = self.sbr;
+        // The place of the cluster in its row, and the width of the row.
+        let (shift, wcol, width) = if vcol >= self.first {
+            let wcol = (vcol - self.first) % self.rest;
+            if wcol < s { (s - wcol, s, self.rest) } else { (0, wcol, self.rest) }
+        } else {
+            (0, vcol, self.first)
+        };
+        let mut mid = 0;
+        if wcol + size > width {
+            // (`prev_rem` is negative when 'showbreak' is wider than the row.)
+            let prev_rem = width as i64 - wcol as i64;
+            let room = self.rest.saturating_sub(s).max(1) as i64;
+            mid = ((size as i64 - prev_rem + room - 1) / room) as usize * s;
+        }
+        (shift, mid)
     }
 
     pub fn is_none(self) -> bool {
@@ -499,7 +531,7 @@ impl Wrap {
 
 impl From<usize> for Wrap {
     fn from(w: usize) -> Wrap {
-        Wrap { first: w, rest: w }
+        Wrap { first: w, rest: w, sbr: 0 }
     }
 }
 
@@ -529,10 +561,12 @@ pub(super) struct Cell {
     /// Bytes of the cluster in the line.
     pub a: usize,
     pub e: usize,
-    /// Virtual column before the cluster, its cells (the head included) and its head.
+    /// Virtual column before the cluster, its cells (the head included), its head and the cells of the head that are the `>` a wide char
+    /// leaves at the end of a row (the rest of the head are cells of 'showbreak').
     pub vcol: usize,
     pub cells: usize,
     pub head: usize,
+    pub filler: usize,
 }
 
 impl Cell {
@@ -565,6 +599,18 @@ pub(super) fn cells<'a>(s: &'a str, from: usize, vcol: usize, tabs: Tabs<'a>, w:
     Cells { s, spans: Spans { s, i: from, limit: s.ceil_char_boundary(limit.min(s.len())) }, run: 0..0, vcol, tabs, w }
 }
 
+impl Cells<'_> {
+    /// The cluster `a..e` of `cells` cells (and `filler` of them the `>` of a wide char at the end of a row) at the current column,
+    /// with what 'showbreak' adds (`Wrap::sbr_extra`).
+    #[inline]
+    fn place(&mut self, a: usize, e: usize, cells: usize, filler: usize) -> Cell {
+        let (shift, mid) = self.w.sbr_extra(self.vcol, cells);
+        let c = Cell { a, e, vcol: self.vcol, cells: cells + shift + mid, head: filler + shift + if filler > 0 { mid } else { 0 }, filler };
+        self.vcol += c.cells;
+        c
+    }
+}
+
 impl Iterator for Cells<'_> {
     type Item = Cell;
 
@@ -573,21 +619,17 @@ impl Iterator for Cells<'_> {
         if self.run.start >= self.run.end {
             let (a, e, _, run) = self.spans.next()?;
             if !run {
-                let (cells, head) = size(&self.s[a..e], self.vcol, self.tabs, self.w);
-                let c = Cell { a, e, vcol: self.vcol, cells, head };
-                self.vcol += cells;
-                return Some(c);
+                let (cells, filler) = size(&self.s[a..e], self.vcol, self.tabs, self.w);
+                return Some(self.place(a, e, cells, filler));
             }
             self.run = a..e;
         }
         let a = self.run.start;
         let ch = self.s[a..].chars().next().expect("a char");
         let e = a + ch.len_utf8();
-        let (cells, head) = if ch == '\t' { (self.tabs.pad(self.vcol), 0) } else { fit(cell_width(ch, self.tabs.ts).max(1), self.vcol, self.w) };
+        let (cells, filler) = if ch == '\t' { (self.tabs.pad(self.vcol), 0) } else { fit(cell_width(ch, self.tabs.ts).max(1), self.vcol, self.w) };
         self.run.start = e;
-        let c = Cell { a, e, vcol: self.vcol, cells, head };
-        self.vcol += cells;
-        Some(c)
+        Some(self.place(a, e, cells, filler))
     }
 }
 
@@ -598,7 +640,7 @@ pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, us
     for (a, e, n, run) in spans(s) {
         let r = &s[a..e];
         // ASCII without a Tab: a cell per char, nothing to look at.
-        if run && n == r.len() && memchr::memchr(b'\t', r.as_bytes()).is_none() {
+        if run && w.sbr == 0 && n == r.len() && memchr::memchr(b'\t', r.as_bytes()).is_none() {
             if left < n {
                 return (vcol + left, vcol + left + 1);
             }

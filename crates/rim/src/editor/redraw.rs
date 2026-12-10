@@ -100,12 +100,13 @@ pub(super) struct TextRow {
     pub matches: Vec<(Range<usize>, super::render::Style)>,
 }
 
-/// The options the text of a row depends on, besides the geometry: tabs and 'cpoptions' `n`.
+/// The options the text of a row depends on, besides the geometry: tabs, 'cpoptions' `n` and 'showbreak'.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TextSig {
     pub ts: usize,
     pub vts: Vec<usize>,
     pub cpo_n: bool,
+    pub sbr: String,
 }
 
 /// What a window's rows were the last time, to know which are the very cells the terminal shows now: a hash of the spans of the gutter and
@@ -468,7 +469,7 @@ mod tests {
     #[test]
     fn rows_hash_alike_only_when_their_spans_are_alike() {
         let sp = |style: Style, t: &str| Span { style, text: t.into() };
-        let st = |n: u8| Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(n)), bg: None, attrs: Attrs::default() });
+        let st = |n: u8| Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(n)), bg: None, attrs: Attrs::default(), blend: -1 });
         let base = [sp(Style::Number, "  12 "), sp(st(1), "let x = 1;"), sp(Style::Plain, "  ")];
         assert_eq!(row_hash(&base), row_hash(&base.clone()));
         let mut seen = std::collections::HashSet::from([row_hash(&base)]);
@@ -480,9 +481,9 @@ mod tests {
             vec![sp(Style::Number, "  12 "), sp(st(1), "let x = 1;"), sp(Style::Plain, "   ")],
             vec![sp(Style::Number, "  12 "), sp(st(1), "let x = "), sp(st(1), "1;"), sp(Style::Plain, "  ")],
             vec![sp(Style::Number, "  12 "), sp(st(1), "let x = 1;")],
-            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Rgb(0, 0, 1)), bg: None, attrs: Attrs::default() }), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(1)), bg: Some(hl::Color::Ansi(1)), attrs: Attrs::default() }), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(1)), bg: None, attrs: Attrs::BOLD }), "let x = 1;"), sp(Style::Plain, "  ")],
+            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Rgb(0, 0, 1)), bg: None, attrs: Attrs::default(), blend: -1 }), "let x = 1;"), sp(Style::Plain, "  ")],
+            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(1)), bg: Some(hl::Color::Ansi(1)), attrs: Attrs::default(), blend: -1 }), "let x = 1;"), sp(Style::Plain, "  ")],
+            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(1)), bg: None, attrs: Attrs::BOLD, blend: -1 }), "let x = 1;"), sp(Style::Plain, "  ")],
             vec![],
             vec![sp(Style::Plain, "")],
         ];

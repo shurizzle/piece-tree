@@ -75,8 +75,8 @@ fn the_cursor_takes_the_cheapest_way() {
 #[test]
 fn attributes_are_set_and_reset_by_what_differs() {
     let mut tui = xterm();
-    let bold = tui.attr_id(HlAttrs { fg: Some(hl::Color::Ansi(214)), bg: None, attrs: Attrs::BOLD });
-    let plain = tui.attr_id(HlAttrs { fg: Some(hl::Color::Rgb(1, 2, 3)), bg: Some(hl::Color::Ansi(3)), attrs: Attrs::default() });
+    let bold = tui.attr_id(HlAttrs { fg: Some(hl::Color::Ansi(214)), bg: None, attrs: Attrs::BOLD, hidden: Default::default() });
+    let plain = tui.attr_id(HlAttrs { fg: Some(hl::Color::Rgb(1, 2, 3)), bg: Some(hl::Color::Ansi(3)), attrs: Attrs::default(), hidden: Default::default() });
     line(&mut tui, 0, 1, "a", bold);
     assert_eq!(tui.take(), "\x1b[C\x1b[1m\x1b[38;5;214ma");
     // The same attributes again print nothing but the cell.
@@ -84,7 +84,7 @@ fn attributes_are_set_and_reset_by_what_differs() {
     assert_eq!(tui.take(), "b");
     line(&mut tui, 0, 3, "c", plain);
     assert_eq!(tui.take(), "\x1b(B\x1b[m\x1b[38;2;1;2;3m\x1b[43mc");
-    let undercurl = tui.attr_id(HlAttrs { fg: None, bg: None, attrs: Attrs::UNDERCURL });
+    let undercurl = tui.attr_id(HlAttrs { fg: None, bg: None, attrs: Attrs::UNDERCURL, hidden: Default::default() });
     line(&mut tui, 0, 4, "d", undercurl);
     // Without `Smulx` an undercurl is a plain underline.
     assert_eq!(tui.take(), "\x1b(B\x1b[m\x1b[4md");
@@ -94,7 +94,7 @@ fn attributes_are_set_and_reset_by_what_differs() {
 #[test]
 fn default_colors_are_used_where_an_attribute_has_none() {
     let mut tui = xterm();
-    tui.default_colors_set(HlAttrs { fg: Some(hl::Color::Ansi(7)), bg: Some(hl::Color::Ansi(17)), attrs: Attrs::default() });
+    tui.default_colors_set(HlAttrs { fg: Some(hl::Color::Ansi(7)), bg: Some(hl::Color::Ansi(17)), attrs: Attrs::default(), hidden: Default::default() });
     // The whole grid is drawn again at the next flush; only the colors are looked at here.
     tui.take();
     line(&mut tui, 0, 1, "a", 0);
@@ -125,7 +125,7 @@ fn a_terminal_without_bce_does_not_clear_with_a_background() {
     let env = Env { term: "tmux-256color".into(), ..Env::default() };
     let mut tui = Tui::new(Caps::builtin_for(&env));
     tui.grid_resize(10, 5);
-    let blue = tui.attr_id(HlAttrs { fg: None, bg: Some(hl::Color::Ansi(4)), attrs: Attrs::default() });
+    let blue = tui.attr_id(HlAttrs { fg: None, bg: Some(hl::Color::Ansi(4)), attrs: Attrs::default(), hidden: Default::default() });
     tui.raw_line(0, 0..0, (10, blue), &[], &[]);
     let out = tui.take();
     assert!(out.contains("\x1b[44m") && out.ends_with("          ") && !out.contains("\x1b[K"), "{out:?}");

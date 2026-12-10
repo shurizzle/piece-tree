@@ -1,0 +1,149 @@
+NVIM v0.12.7
+
+30 100 29 28 100 ['leaf', 1000]
+"---
+
+30 80 29 28 ['leaf', 1000]
+"---
+
+24 100 23 100
+"---
+
+Error in {file}:
+line    1:
+E593: Need at least 3 lines: lines=1
+24 E593: Need at least 3 lines: lines=1
+"---
+
+Error in {file}:
+line    1:
+E594: Need at least 12 columns: columns=3
+80 E594: Need at least 12 columns: columns=3
+"---
+
+Error in {file}:
+line    1:
+E594: Need at least 12 columns: columns=11
+80 E594: Need at least 12 columns: columns=11
+"---
+
+12 12
+"---
+
+3 1 2
+"---
+
+Error in {file}:
+line    1:
+E593: Need at least 3 lines: lines=2
+24 E593: Need at least 3 lines: lines=2
+"---
+
+Error in {file}:
+line    2:
+E593: Need at least 5 lines: lines=4
+24 E593: Need at least 5 lines: lines=4 ['col', [['leaf', 1001], ['leaf', 1000]]]
+"---
+
+5  ['col', [['leaf', 1001], ['leaf', 1000]]] [1, 1]
+"---
+
+40 [11, 26]
+"---
+
+40 [38, 1]
+"---
+
+120 [40, 79]
+"---
+
+1000 10000 998 10000
+"---
+
+1000 999
+"---
+
+24 80
+"---
+
+20 5
+"---
+
+40 5
+"---
+
+30 26 3
+"---
+
+5 
+"---
+
+  lines=30
+  columns=80
+"---
+
+  lines=30
+	Last set from {file} line 1
+  columns=90
+	Last set from {file} line 1
+"---
+
+2
+"---
+
+[[31, 80], [31, 91]]
+"---
+
+['row', [['leaf', 1000], ['leaf', 1001]]] [39, 20]
+"---
+
+8 50 57
+"---
+
+10
+"---
+
+28 30
+"---
+
+29 30
+"---
+
+[11, 6]
+"---
+
+24 80 80
+70
+"---
+
+28 80 1
+"---
+
+29 1 14
+"---
+
+29
+"---
+
+70
+"---
+
+Error in {file}:
+line    1:
+E521: Number required after =: lines=abc
+24 E521: Number required after =: lines=abc
+"---
+
+Error in {file}:
+line    1:
+E593: Need at least 3 lines: lines=-5
+24 E593: Need at least 3 lines: lines=-5
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: invlines
+E474: Invalid argument: invlines
+"---
+
+24

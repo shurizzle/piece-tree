@@ -38,6 +38,9 @@ pub struct HlAttrs {
     pub fg: Option<hl::Color>,
     pub bg: Option<hl::Color>,
     pub attrs: Attrs,
+    /// Not drawn: what the same group is in the other color plane (the colors of `termguicolors` when it is off, the `cterm` ones when
+    /// it is on). Neovim keeps both in an attribute, and two cells have one id of `screenattr()` only when both planes are the same.
+    pub hidden: (Option<hl::Color>, Option<hl::Color>, Attrs),
 }
 
 /// The cells the terminal shows, and where its cursor is (`row` is -1 when that is not known).

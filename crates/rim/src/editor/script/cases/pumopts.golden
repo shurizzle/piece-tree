@@ -1,0 +1,243 @@
+NVIM v0.12.7
+
+abbr,kind,menu 
+  completeitemalign=abbr,kind,menu
+"---
+
+kind,abbr,menu 
+  completeitemalign=kind,abbr,menu
+"---
+
+menu,kind,abbr 
+  completeitemalign=menu,kind,abbr
+"---
+
+abbr,menu,kind 
+  completeitemalign=abbr,menu,kind
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=abbr,kind
+abbr,kind,menu E474: Invalid argument: cia=abbr,kind
+  completeitemalign=abbr,kind,menu
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=abbr,kind,menu,abbr
+abbr,kind,menu E474: Invalid argument: cia=abbr,kind,menu,abbr
+  completeitemalign=abbr,kind,menu
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=abbr,abbr,menu
+abbr,kind,menu E474: Invalid argument: cia=abbr,abbr,menu
+  completeitemalign=abbr,kind,menu
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=abbr,kind,foo
+abbr,kind,menu E474: Invalid argument: cia=abbr,kind,foo
+  completeitemalign=abbr,kind,menu
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=
+abbr,kind,menu E474: Invalid argument: cia=
+  completeitemalign=abbr,kind,menu
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=abbr 
+abbr,kind,menu E474: Invalid argument: cia=abbr 
+  completeitemalign=abbr,kind,menu
+"---
+
+abbr,kind,menu, 
+  completeitemalign=abbr,kind,menu,
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: cia=Abbr,kind,menu
+abbr,kind,menu E474: Invalid argument: cia=Abbr,kind,menu
+  completeitemalign=abbr,kind,menu
+"---
+
+abbr,kind,menu 
+"---
+
+menu,kind,abbr
+"---
+
+kind,menu,abbr
+  completeitemalign=kind,menu,abbr
+"---
+
+single 
+  pumborder=single
+"---
+
+double 
+  pumborder=double
+"---
+
+rounded 
+  pumborder=rounded
+"---
+
+solid 
+  pumborder=solid
+"---
+
+bold 
+  pumborder=bold
+"---
+
+shadow 
+  pumborder=shadow
+"---
+
+none 
+  pumborder=none
+"---
+
+ 
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=foo
+ E474: Invalid argument: pumborder=foo
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=+,-,+,
+ E474: Invalid argument: pumborder=+,-,+,
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=+,-,+,
+ E474: Invalid argument: pumborder=+,-,+,
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=+,-,+,
+ E474: Invalid argument: pumborder=+,-,+,
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=ab,-,+,
+ E474: Invalid argument: pumborder=ab,-,+,
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=+,,+,
+ E474: Invalid argument: pumborder=+,,+,
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=Single
+ E474: Invalid argument: pumborder=Single
+  pumborder=
+"---
+
+Error in {file}:
+line    1:
+E474: Invalid argument: pumborder=single,
+ E474: Invalid argument: pumborder=single,
+  pumborder=
+"---
+
+
+"---
+
+0 
+  pumblend=0
+"---
+
+10 
+  pumblend=10
+"---
+
+50 
+  pumblend=50
+"---
+
+100 
+  pumblend=100
+"---
+
+100 
+  pumblend=100
+"---
+
+100 
+  pumblend=100
+"---
+
+0 
+  pumblend=0
+"---
+
+Error in {file}:
+line    1:
+E521: Number required after =: pumblend=abc
+0 E521: Number required after =: pumblend=abc
+  pumblend=0
+"---
+
+0 
+  pummaxwidth=0
+"---
+
+5 
+  pummaxwidth=5
+"---
+
+20 
+  pummaxwidth=20
+"---
+
+-1 
+  pummaxwidth=-1
+"---
+
+Error in {file}:
+line    1:
+E521: Number required after =: pummaxwidth=abc
+0 E521: Number required after =: pummaxwidth=abc
+  pummaxwidth=0
+"---
+
+30 12 30 12
+"---
+
+7
+"---
+
+['pumblend', 'pumborder'] ['completeitemalign'] ['pummaxwidth']
+"---
+
+['kind,abbr,menu']
+"---
+
+['double', 'single', 'shadow', 'rounded', 'solid', 'bold', 'none']

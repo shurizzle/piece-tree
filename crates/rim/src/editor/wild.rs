@@ -344,6 +344,8 @@ impl Editor {
             // With nothing typed the first match is the value the option has now (`ExpandOldSetting`), a blank and a backslash escaped.
             if value.is_empty()
                 && let Some(old) = options::long(name).and_then(|n| self.buf.opts.show(n).split_once('=').map(|(_, v)| v.to_string()))
+                // (An option with a list of values has no old value to show when it is empty.)
+                && (!old.is_empty() || lists.is_none())
             {
                 items.retain(|i| *i != old);
                 items.insert(0, old.replace('\\', "\\\\").replace(' ', "\\ "));

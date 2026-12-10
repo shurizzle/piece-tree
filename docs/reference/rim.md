@@ -441,6 +441,8 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `eadirection` | `ead` | both | `both`, `ver` or `hor`: which sizes `'equalalways'` makes equal |
 | `smoothscroll` | `sms` | off | scroll by screen rows in a window that wraps (`skipcol`); `Ctrl+F/B/D/U` use it for the time of a page |
 | `cpoptions` | `cpo` | `aABceFs_` | flag list (only `_`, `F`... are read; `n` is stored but not used for the wrapped rows) |
+| `lines` | | 24 | rows of the screen; `:set lines=N` resizes it (`screen_resize`: at least what the windows and the command line need, `E593`, at most 1000; `VimResized`); a terminal is asked with `CSI 8 ; rows ; columns t` and the next frame takes the size it really has |
+| `columns` | `co` | 80 | columns of the screen, as `'lines'` (at least 12, `E594`; at most 10000) |
 | `cmdheight` | `ch` | 1 | rows of the command line (grows for the layout, 0 is treated as 1); `'numberwidth'` is the width of the number column |
 | `compactat` | | 10000 | after 1 s without keys (`main`: `event::poll`, once per quiet period), `Editor::idle` runs `:compact` when the text has more pieces than this, in Normal mode between commands; 0 disables it |
 | `whichwrap` | `ww` | `b,s` | keys that cross a line boundary: `b` Backspace and Ctrl+H, `s` Space, `h`, `l`, `<` and `>` the arrow keys (Normal and Visual), `[` and `]` the arrow keys of Insert and Replace mode, `~` the `~` command |
@@ -474,7 +476,13 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `wildchar` | `wc` | `<Tab>` | key that completes (`<Tab>`, `<S-Tab>`, `<C-x>`, `<Esc>`, `<CR>`, `<Space>` or a number) |
 | `wildcharm` | `wcm` | | a key that completes also in macros (`Ctrl-Z` always does, as in Neovim) |
 | `pumheight` | `ph` | 0 | rows of the popup menu at most (0: as many as fit) |
+| `rightleft` `rightleftcmd` | `rl` `rlc` | off, `search` | window-local: the window is drawn from its right edge (`render.rs` `mirror_row`; digits of the number column reversed; `<`/`>` marks swapped; the cursor mirrored); `h` `l` `<` `>` and the arrows typed in Normal mode do the other way, as Left and Right in Insert; a click counts from the right (`mouse.rs` `rl_x`); the Insert completion menu is mirrored (`pum.rs` `rl`); `'rightleftcmd'` `search` draws the `/` and `?` line from the right (`rl_search_line`). `virtcol()`, `wincol()` and `screenpos()` are not mirrored, as Neovim |
+| `showbreak` | `sbr` | | text drawn (`NonText`) at the start of each row of a wrapped line after the first; its cells are part of the virtual columns of the line (`virtcol()`, `wincol()`, `screenpos()`), `NONE` in the window's own value is none, global-local as `'fillchars'`; one cell per char (`E595`) |
 | `pumwidth` | `pw` | 15 | least width of the popup menu |
+| `pummaxwidth` | `pmw` | 0 | most width of the popup menu (0: none; it takes precedence over `'pumwidth'`) |
+| `pumblend` | `pb` | 0 | how much of what is under the popup menu shows through (0 to 100, as `blend=` of a group; the groups with `blend=` of their own keep it) |
+| `pumborder` | | `` | border of the Insert completion menu: `single`, `double`, `rounded`, `solid`, `bold`, `shadow` (blended right and bottom), `none`, or eight one-cell chars separated by commas; `PmenuBorder` |
+| `completeitemalign` | `cia` | `abbr,kind,menu` | the order of the parts of an item of the Insert completion menu: all three, in any order |
 | `winfixheight` `winfixwidth` | `wfh` `wfw` | off | window-local: the window keeps the height / width it has now when others are laid out |
 | `cedit` | | `<C-F>` | key on the command line that opens the command-line window (empty: none) |
 | `hidden` | `hid` | on | a buffer that leaves its last window stays loaded; off: it is unloaded (its text and undo go; read again when entered) and a changed one refuses to leave (`E37`); `:hide cmd` runs a command with it on. No `'bufhidden'` |

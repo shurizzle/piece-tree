@@ -1,13 +1,14 @@
 //! The pop-up menu of Insert mode completion (`popupmenu.c`): where it goes and how big it is (`pum_display`; `pum_getpos()`, the
 //! `CompleteChanged` event and `pumvisible()` read what it worked out) and how it is drawn (`pum_redraw`: `compl_pum_draw`).
 //!
-//! shortcut: only the menu of Insert mode (the command line one has `wild.rs`), without `'pumborder'`, `'pumblend'`,
-//! `'pummaxwidth'`, `'rightleft'`, `'completeitemalign'`, the `hlgroup`s of an item (`abbr_hlgroup`, `kind_hlgroup`), the preview
-//! window of `'completeopt'` `preview`/`popup` and a menu of an external UI, when someone needs them: `docs/reference/limitations.md`
+//! shortcut: only the menu of Insert mode (the command line one has `wild.rs`), without `'rightleft'`, the preview window of
+//! `'completeopt'` `preview`/`popup` and a menu of an external UI, when someone needs them: `docs/reference/limitations.md`
 
 use super::{
     Editor, Mode, graphemes,
+    highlight as hl,
     render::{Span, Style, str_width},
+    screen::plane,
     script::Value,
 };
 
@@ -20,6 +21,9 @@ pub(super) struct PumItem {
     /// The text of the preview window of 'completeopt' `preview` and `popup`, which rim does not have.
     #[allow(dead_code)]
     pub info: Option<String>,
+    /// `pum_user_abbr_hlattr`, `pum_user_kind_hlattr`: the groups of the item's own highlights.
+    pub abbr_hl: Option<String>,
+    pub kind_hl: Option<String>,
 }
 
 /// The `static` variables of `popupmenu.c`.
@@ -45,6 +49,9 @@ pub(super) struct Pum {
     pub col: i32,
     /// `pum_above`: the menu is above the cursor line.
     pub above: bool,
+    /// `pum_rl`: the window is 'rightleft', so is the menu; `win_end` is the column after the window (`W_ENDCOL`).
+    pub rl: bool,
+    pub win_end: i32,
 }
 
 /// `PUM_DEF_HEIGHT`.
@@ -89,7 +96,7 @@ impl Editor {
     }
 
     /// `pum_compute_vertical_placement` for a window: `pum_row` and `pum_height`.
-    fn pum_compute_vertical_placement(&mut self, size: i32, pum_win_row: i32, above_row: i32, below_row: i32) {
+    fn pum_compute_vertical_placement(&mut self, size: i32, pum_win_row: i32, above_row: i32, below_row: i32, border: i32) {
         let p_ph = i32::try_from(self.buf.opts.pumheight).unwrap_or(0);
         let cmdline_row = self.screen.h as i32;
         // Figure out the size and position of the pum.
@@ -99,7 +106,7 @@ impl Editor {
         }
         let row;
         // Put the pum below "pum_win_row" if possible. If there are few lines decide on where there is more room.
-        if pum_win_row + 2 >= below_row - height && pum_win_row - above_row > (below_row - above_row) / 2 {
+        if pum_win_row + 2 + border >= below_row - height && pum_win_row - above_row > (below_row - above_row) / 2 {
             // pum above "pum_win_row"
             self.pum.above = true;
             // Leave two lines of context if possible.
@@ -116,6 +123,13 @@ impl Editor {
                 r += h - p_ph;
                 h = p_ph;
             }
+            if border > 0 && border + r + h >= pum_win_row {
+                if r < 2 {
+                    h -= border;
+                } else {
+                    r -= border;
+                }
+            }
             (row, height) = (r, h);
         } else {
             // pum below "pum_win_row"
@@ -129,8 +143,10 @@ impl Editor {
             if p_ph > 0 && height > p_ph {
                 height = p_ph;
             }
+            if row + height + border >= cmdline_row {
+                height -= border;
+            }
         }
-        let _ = cmdline_row;
         // If there is a preview window above avoid drawing over it: there is none here.
         (self.pum.row, self.pum.height) = (row, height);
     }
@@ -138,9 +154,15 @@ impl Editor {
     /// `set_pum_width_aligned_with_cursor`: `pum_width` for `width`, true when it fits in `available`.
     fn set_pum_width_aligned_with_cursor(&mut self, mut width: i32, available: i32) -> bool {
         let p_pw = i32::try_from(self.buf.opts.pumwidth).unwrap_or(15);
+        let p_pmw = i32::try_from(self.buf.opts.pummaxwidth).unwrap_or(0);
         let mut end_padding = true;
         if width < p_pw {
             width = p_pw;
+            end_padding = false;
+        }
+        // 'pummaxwidth' takes precedence over 'pumwidth'.
+        if p_pmw > 0 && width > p_pmw {
+            width = p_pmw;
             end_padding = false;
         }
         self.pum.width = width + i32::from(end_padding && width >= p_pw);
@@ -148,11 +170,12 @@ impl Editor {
     }
 
     /// `pum_compute_horizontal_placement`: `pum_col` and `pum_width`.
-    fn pum_compute_horizontal_placement(&mut self, cursor_col: i32) {
+    fn pum_compute_horizontal_placement(&mut self, cursor_col: i32, border: i32) {
         let p_pw = i32::try_from(self.buf.opts.pumwidth).unwrap_or(15);
         let max_col = (self.screen.w as i32).max(0);
         let desired = self.pum.base_width + self.pum.kind_width + self.pum.extra_width;
-        let mut available = max_col - cursor_col - self.pum.scrollbar;
+        let rl = self.pum.rl;
+        let mut available = if rl { cursor_col - self.pum.scrollbar + 1 - border } else { max_col - cursor_col - self.pum.scrollbar - border };
         // Align pum with "cursor_col".
         self.pum.col = cursor_col;
         if self.set_pum_width_aligned_with_cursor(desired, available) {
@@ -164,16 +187,29 @@ impl Editor {
             return;
         }
         // Truncated pum is no longer aligned with "cursor_col".
-        available += cursor_col;
+        if rl {
+            available = max_col - self.pum.scrollbar - border;
+        } else {
+            available += cursor_col;
+        }
         if available > p_pw {
             // Truncate beyond 'pum_width'.
             self.pum.width = p_pw + 1;
-            self.pum.col = max_col - self.pum.width - self.pum.scrollbar;
+            self.pum.col = if rl { self.pum.width + self.pum.scrollbar + border } else { max_col - self.pum.width - self.pum.scrollbar - border };
             return;
         }
         // Not enough room anywhere, use what we have.
-        self.pum.col = 0;
-        self.pum.width = max_col - self.pum.scrollbar;
+        self.pum.col = if rl { max_col - 1 } else { 0 };
+        self.pum.width = max_col - self.pum.scrollbar - border;
+    }
+
+    /// `pum_border_width`: nothing for no border, one for the right and bottom of a shadow, two for the others.
+    pub(super) fn pum_border_width(&self) -> i32 {
+        match self.buf.opts.pumborder.as_str() {
+            "" | "none" => 0,
+            "shadow" => 1,
+            _ => 2,
+        }
     }
 
     /// `pum_set_selected` without the preview window: the first item that is shown follows the selected one. False: the window
@@ -240,13 +276,19 @@ impl Editor {
         let view_height = self.win.rows as i32;
         // Mark the pum as visible already here.
         self.pum.visible = true;
-        let (pum_win_row, cursor_col) = (wrow + wy, wcol + wx);
+        // `pum_rl`: with 'rightleft' the menu is anchored to the cell the word starts in, counted from the right edge of the window.
+        let view_width = rect.map_or(self.screen.w as i32, |r| r.w as i32);
+        self.pum.rl = self.win.opts.rightleft;
+        self.pum.win_end = wx + view_width;
+        let cursor_col = if self.pum.rl { wx + view_width - wcol - 1 } else { wcol + wx };
+        let pum_win_row = wrow + wy;
         let (above_row, below_row) = (0, (self.screen.h as i32).max(wy + view_height));
         let size = i32::try_from(items.len()).unwrap_or(i32::MAX);
         // Figure out the vertical size and position of the pum.
-        self.pum_compute_vertical_placement(size, pum_win_row, above_row, below_row);
+        let border = self.pum_border_width();
+        self.pum_compute_vertical_placement(size, pum_win_row, above_row, below_row, border);
         // don't display when we only have room for one line
-        if self.pum.height < 1 || (self.pum.height == 1 && size > 1) {
+        if border == 0 && (self.pum.height < 1 || (self.pum.height == 1 && size > 1)) {
             self.set_col(keep);
             self.validate_cursor();
             return;
@@ -258,7 +300,7 @@ impl Editor {
         // if there are more items than room we need a scrollbar
         self.pum.scrollbar = i32::from(self.pum.height < size);
         // Figure out the horizontal size and position of the pum.
-        self.pum_compute_horizontal_placement(cursor_col);
+        self.pum_compute_horizontal_placement(cursor_col, border);
         self.pum_set_selected(selected);
         // `pum_redraw` keeps the first item it shows inside the list.
         self.pum.first = self.pum.first.min((self.pum.size - self.pum.height).max(0));
@@ -282,15 +324,44 @@ impl Editor {
         ]
     }
 
+    /// The resolved style of a style of the menu, to combine an item's own highlight over it.
+    fn pum_base_style(ui: &hl::Ui, s: Style) -> hl::Style {
+        match s {
+            Style::Pmenu | Style::PmenuRaw => ui.pmenu,
+            Style::PmenuSel => ui.pmenu_sel,
+            Style::PmenuKind => ui.pmenu_kind,
+            Style::PmenuKindSel => ui.pmenu_kind_sel,
+            Style::PmenuExtra => ui.pmenu_extra,
+            Style::PmenuExtraSel => ui.pmenu_extra_sel,
+            Style::PmenuMatch => ui.pmenu_match,
+            Style::PmenuMatchSel => ui.pmenu_match_sel,
+            _ => hl::Style::default(),
+        }
+    }
+
     /// `pum_redraw` for Insert mode: the rows of the menu as `(screen row, column, spans)`, to lay over the screen.
     pub(super) fn compl_pum_draw(&self) -> Vec<(usize, usize, Vec<Span>)> {
         let p = &self.pum;
-        if !p.visible || !matches!(self.mode, Mode::Insert) || p.height < 1 {
+        let border_w = self.pum_border_width();
+        if !p.visible || !matches!(self.mode, Mode::Insert) || (p.height < 1 && border_w == 0) {
             return Vec::new();
         }
-        let (width, height, size) = (p.width.max(0) as usize, p.height as usize, p.size.max(1) as usize);
-        // The column left of the menu is a blank when there is room, the scrollbar is one more column on the right.
-        let col_off = usize::from(p.col > 0);
+        let o = &self.buf.opts;
+        let border = super::options::parse_border(&o.pumborder).flatten();
+        let shadow = border.as_ref().is_some_and(|b| b.shadow);
+        let (width, height, size) = (p.width.max(0) as usize, p.height.max(0) as usize, p.size.max(1) as usize);
+        // The column left of the menu is a blank when there is room; a border is one more column on each side (none on the left of a
+        // shadow), the scroll bar is one more on the right (the right border's, with a border).
+        let extra_space = if p.rl { p.col < p.win_end - 1 } else { p.col > 0 };
+        let mut col_off = usize::from(extra_space);
+        // With 'rightleft' the grid is the row mirrored: the menu ends at the cell of the word (and one more for the blank), the scroll bar
+        // is on its left.
+        let left = if p.rl { (p.col - (width as i32 - 1) - p.scrollbar).max(0) as usize } else { (p.col.max(0) as usize).saturating_sub(col_off) };
+        let drawn_border = border.is_some() && !shadow;
+        if drawn_border {
+            col_off += 1;
+        }
+        let chars: Vec<String> = border.as_ref().map(|b| b.chars().to_vec()).unwrap_or_default();
         let scroll_range = (size - height.min(size)) as i64;
         let first = i64::from(p.first).min(scroll_range).max(0);
         let (thumb_pos, thumb_height) = if p.scrollbar != 0 && scroll_range > 0 {
@@ -300,32 +371,71 @@ impl Editor {
             (0, 1)
         };
         // `pum_compute_text_attrs`: the leader inside the word, unless the match groups look like the plain ones.
-        let env = self.buf.opts.env();
+        let env = o.env();
+        let ui = hl::Ui::new(&self.hl_groups, env);
+        let env_alt = hl::Env { gui: !env.gui, ..env };
+        let ui_alt = hl::Ui::new(&self.hl_groups, env_alt);
         let leader = self.compl.leader_or_orig();
-
         let plain = |g: &str| self.hl_groups.style(g, env);
         let matching = !leader.is_empty() && (plain("PmenuMatch") != plain("Pmenu") || plain("PmenuMatchSel") != plain("PmenuSel"));
+        // An item's own group (`abbr_hlgroup`, `kind_hlgroup`), in both color planes; a group that is not there or sets nothing is none.
+        let user = |name: &Option<String>| {
+            let n = name.as_deref()?;
+            let (a, b) = (plain(n)?, self.hl_groups.style(n, env_alt).unwrap_or_default());
+            (a != hl::Style::default() || b != hl::Style::default()).then_some((a, b))
+        };
+        let over = |s: Style, u: (hl::Style, hl::Style)| Style::Dual(Self::pum_base_style(&ui, s).combine(u.0), Self::pum_base_style(&ui_alt, s).combine(u.1));
+        // `pum_align_order`: the order of the parts (`'completeitemalign'`).
+        let order: [usize; 3] = if o.cia_flags == 0 { [0, 1, 2] } else { [(o.cia_flags / 100) as usize, (o.cia_flags / 10 % 10) as usize, (o.cia_flags % 10) as usize] };
+        let widths = [p.base_width.max(0) as usize, p.kind_width.max(0) as usize, p.extra_width.max(0) as usize];
+        let basic_width = widths[order[0]];
+        let last_isabbr = order[2] == 0;
+        let (top, border_attr_row) = (usize::from(drawn_border), Style::PmenuBorder);
         let mut out = Vec::new();
+        let y0 = p.row.max(0) as usize;
+        let total = width + usize::from(extra_space) + if drawn_border { 2 } else if p.scrollbar != 0 { 1 } else { 0 };
+        let put = |row: &mut Cells, c: &str, st: Style| {
+            if !c.is_empty() {
+                row.put(c, st);
+            }
+        };
+        // The top border.
+        if drawn_border {
+            let mut row = Cells::default();
+            put(&mut row, &chars[0], border_attr_row);
+            for _ in 0..total.saturating_sub(2) {
+                put(&mut row, &chars[1], border_attr_row);
+            }
+            put(&mut row, &chars[2], border_attr_row);
+            out.push((y0, left, row.spans()));
+        }
         for i in 0..height {
             let idx = first as usize + i;
             let Some(item) = p.items.get(idx) else { break };
             let sel = i64::from(p.selected) == idx as i64;
             let (word, kind, extra) = if sel { (Style::PmenuSel, Style::PmenuKindSel, Style::PmenuExtraSel) } else { (Style::Pmenu, Style::PmenuKind, Style::PmenuExtra) };
+            let styles = [word, kind, extra];
             let mut row = Cells::default();
-            if col_off == 1 {
+            if drawn_border {
+                put(&mut row, &chars[7], border_attr_row);
+            }
+            if extra_space {
                 row.put(" ", word);
             }
-            let parts: [(Option<&str>, Style); 3] = [(Some(item.text.as_str()), word), (item.kind.as_deref(), kind), (item.extra.as_deref(), extra)];
-            let (base, kind_w, extra_w) = (p.base_width.max(0) as usize, p.kind_width.max(0) as usize, p.extra_width.max(0) as usize);
-            let _ = extra_w;
+            let parts = [Some(item.text.as_str()), item.kind.as_deref(), item.extra.as_deref()];
             let (mut totwidth, mut need_trunc, mut orig) = (0usize, false, word);
-            for (j, (text, style)) in parts.iter().enumerate() {
-                orig = *style;
-                let next_isempty = j + 1 >= 3 || parts[j + 1].0.is_none();
+            for j in 0..3 {
+                let t = order[j];
+                let (text, style) = (parts[t], styles[t]);
+                orig = style;
+                let next_isempty = j + 1 >= 3 || parts[order[j + 1]].is_none();
+                // `pum_user_attr_combine`: the item's own group over the part (the word and the kind).
+                let user_style = if t == 0 { user(&item.abbr_hl) } else if t == 1 { user(&item.kind_hl) } else { None };
+                let own = user_style.map(|u| over(style, u));
                 if let Some(text) = text {
                     let mut segs = text.split('\t').peekable();
                     while let Some(seg) = segs.next() {
-                        // The text up to a char that does not fit after `totwidth` (only the first part has no room problem).
+                        // The text up to a char that does not fit after `totwidth`.
                         let mut take = String::new();
                         let mut cut = false;
                         for c in seg.chars() {
@@ -342,7 +452,7 @@ impl Editor {
                             need_trunc = true;
                         }
                         // The leader is looked for in the whole text; what is cut off the end is not drawn.
-                        let marks = if j == 0 && matching { Some(match_styles(&st, sel, leader)) } else { None };
+                        let marks = if t == 0 && matching { Some(match_styles(&st, sel, leader)) } else { None };
                         let avail = if need_trunc { width.saturating_sub(totwidth) } else { usize::MAX };
                         let mut shown = 0;
                         for (n, c) in st.chars().enumerate() {
@@ -351,33 +461,70 @@ impl Editor {
                                 break;
                             }
                             shown += gw;
-                            row.put(&c.to_string(), marks.as_ref().map_or(*style, |m| m[n]));
+                            let mut s = marks.as_ref().map_or(style, |m| m[n]);
+                            if let Some(u) = user_style {
+                                s = over(s, u);
+                            }
+                            row.put(&c.to_string(), if marks.is_none() { own.unwrap_or(style) } else { s });
                         }
                         if cut || segs.peek().is_none() {
                             break;
                         }
                         // A Tab is two spaces.
-                        row.put("  ", *style);
+                        row.put("  ", own.unwrap_or(style));
                         totwidth += 2;
                     }
                 }
-                let n = if j > 0 { kind_w + 1 } else { 1 };
-                if j == 2 || (next_isempty && (j == 1 || (j == 0 && parts[2].0.is_none()))) || base + n >= width {
+                let n = if j > 0 { widths[order[1]] + usize::from(!last_isabbr) } else { usize::from(order[j] == 0) };
+                if j == 2 || (next_isempty && (j == 1 || (j == 0 && parts[order[j + 2]].is_none()))) || basic_width + n >= width {
                     break;
                 }
-                row.fill_to(col_off + base + n, orig);
-                totwidth = base + n;
+                row.fill_to(col_off + basic_width + n, style);
+                totwidth = basic_width + n;
             }
             row.fill_to(col_off + width, orig);
             row.clip(col_off + width);
             if need_trunc {
-                row.truncate_mark(if sel { Style::PmenuSelRaw } else { Style::Pmenu });
+                row.truncate_mark(if sel { Style::PmenuSelRaw } else { Style::PmenuRaw }, if p.rl { '<' } else { '>' });
             }
             if p.scrollbar != 0 {
                 let thumb = (i as i64) >= thumb_pos && (i as i64) < thumb_pos + thumb_height;
-                row.put(" ", if thumb { Style::PmenuThumb } else { Style::PmenuSbar });
+                if thumb {
+                    row.put(" ", Style::PmenuThumb);
+                } else if drawn_border {
+                    put(&mut row, &chars[3], border_attr_row);
+                } else {
+                    row.put(" ", Style::PmenuSbar);
+                }
+            } else if drawn_border {
+                put(&mut row, &chars[3], border_attr_row);
             }
-            out.push((p.row.max(0) as usize + i, (p.col.max(0) as usize).saturating_sub(col_off), row.spans()));
+            if shadow {
+                // The shadow is blended with what is under it: the first row's cell lets it through.
+                row.put(" ", if i == 0 { Style::PmenuShadowThrough } else { Style::PmenuShadow });
+            }
+            if p.rl {
+                row.0.reverse();
+            }
+            out.push((y0 + top + i, left, row.spans()));
+        }
+        // The bottom border, or the shadow below the menu.
+        if drawn_border {
+            let mut row = Cells::default();
+            put(&mut row, &chars[6], border_attr_row);
+            for _ in 0..total.saturating_sub(2) {
+                put(&mut row, &chars[5], border_attr_row);
+            }
+            put(&mut row, &chars[4], border_attr_row);
+            out.push((y0 + 1 + height, left, row.spans()));
+        } else if shadow {
+            // The first cell of the row is not drawn by the menu (an empty char): the cell under it shows as a blank, blended but not through.
+            let mut row = Cells::default();
+            row.put("\u{1}", Style::PmenuShadowThrough);
+            for _ in 0..total {
+                row.put(" ", Style::PmenuShadow);
+            }
+            out.push((y0 + height, left, row.spans()));
         }
         out
     }
@@ -453,13 +600,13 @@ impl Cells {
     }
 
     /// The `>` of 'fillchars' `trunc` in the last cell; a wide char cut by it becomes a blank.
-    fn truncate_mark(&mut self, style: Style) {
+    fn truncate_mark(&mut self, style: Style, mark: char) {
         if let Some((s, st)) = self.0.pop()
             && str_width(&s) == 2
         {
             self.0.push((" ".into(), st));
         }
-        self.0.push((">".into(), style));
+        self.0.push((mark.to_string(), style));
     }
 
     fn spans(self) -> Vec<Span> {
@@ -469,6 +616,170 @@ impl Cells {
                 Some(l) if l.style == style => l.text.push_str(&s),
                 _ => out.push(Span { style, text: s }),
             }
+        }
+        out
+    }
+}
+
+// `hl_blend_attrs`: what a cell of the menu looks like over the cell under it, when its group has `blend=` (or 'pumblend' says so).
+
+/// An xterm color as `hl_cterm2rgb_color` gives it (`nr` is the number as Neovim stores it: one more than the index).
+fn cterm2rgb(nr: usize) -> i32 {
+    const ANSI: [(i32, i32, i32); 16] = [
+        (0, 0, 0), (224, 0, 0), (0, 224, 0), (224, 224, 0), (0, 0, 224), (224, 0, 224), (0, 224, 224), (224, 224, 224),
+        (128, 128, 128), (255, 64, 64), (64, 255, 64), (255, 255, 64), (64, 64, 255), (255, 64, 255), (64, 255, 255), (255, 255, 255),
+    ];
+    const CUBE: [i32; 6] = [0x00, 0x5F, 0x87, 0xAF, 0xD7, 0xFF];
+    let (r, g, b) = if nr < 16 {
+        ANSI[nr]
+    } else if nr < 232 {
+        let i = nr - 16;
+        (CUBE[i / 36 % 6], CUBE[i / 6 % 6], CUBE[i % 6])
+    } else if nr < 256 {
+        let v = 0x08 + 10 * (nr as i32 - 232);
+        (v, v, v)
+    } else {
+        (0, 0, 0)
+    };
+    (r << 16) + (g << 8) + b
+}
+
+/// `hl_rgb2cterm_color`.
+fn rgb2cterm(rgb: i32) -> i32 {
+    let (r, g, b) = ((rgb >> 16) & 0xff, (rgb >> 8) & 0xff, rgb & 0xff);
+    (r * 6 / 256) * 36 + (g * 6 / 256) * 6 + (b * 6 / 256)
+}
+
+/// `rgb_blend`: `ratio` percent of `a`, the rest of `b`.
+fn rgb_blend(ratio: i32, a: i32, b: i32) -> i32 {
+    let mix = |sh: u32| ((ratio * ((a >> sh) & 0xff) + (100 - ratio) * ((b >> sh) & 0xff)) / 100) << sh;
+    mix(16) + mix(8) + mix(0)
+}
+
+fn color_rgb(c: hl::Color) -> i32 {
+    match c {
+        hl::Color::Rgb(r, g, b) => (i32::from(r) << 16) + (i32::from(g) << 8) + i32::from(b),
+        // The colors of the terminal, as the xterm table has them (not Neovim's stored number).
+        hl::Color::Ansi(n) => cterm2rgb(usize::from(n)),
+    }
+}
+
+fn rgb_color(v: i32) -> hl::Color {
+    hl::Color::Rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
+}
+
+/// The colors of a style as `get_colors_force` makes them: never unset, and reverse is gone (the colors are swapped).
+fn forced(s: hl::Style, normal: hl::Style) -> (i32, i32, hl::Attrs) {
+    let fg = s.fg.or(normal.fg).map_or(0xffffff, color_rgb);
+    let bg = s.bg.or(normal.bg).map_or(0, color_rgb);
+    if s.attrs.has(hl::Attrs::REVERSE) { (bg, fg, s.attrs.without(hl::Attrs::REVERSE)) } else { (fg, bg, s.attrs) }
+}
+
+/// `hl_blend_attrs` for one color plane: `rgb` is the plane of RGB colors, else the `cterm` one.
+fn blend_plane(ratio: i32, back: hl::Style, front: hl::Style, through: bool, rgb: bool, normal: hl::Style) -> hl::Style {
+    if rgb {
+        let (bfg, bbg, battrs) = forced(back, normal);
+        let (ffg, fbg, fattrs) = forced(front, normal);
+        let (fg, attrs) = if through { (rgb_blend(ratio, bfg, fbg), battrs) } else { (rgb_blend(ratio / 2, bfg, ffg), fattrs) };
+        // Both unset, or all of the layer under it, keeps the background unset.
+        let bg = if (ratio == 100 && back.bg.is_none()) || (back.bg.is_none() && front.bg.is_none()) { None } else { Some(rgb_color(rgb_blend(ratio, bbg, fbg))) };
+        hl::Style { fg: Some(rgb_color(fg)), bg, attrs, blend: -1 }
+    } else if through {
+        // `cterm_blend` takes the number Neovim stores (the index plus one, none is 0).
+        let stored = |c: Option<hl::Color>| match c {
+            Some(hl::Color::Ansi(n)) => usize::from(n) + 1,
+            _ => 0,
+        };
+        let v = rgb2cterm(rgb_blend(ratio, cterm2rgb(stored(back.fg)), cterm2rgb(stored(front.bg))));
+        hl::Style { fg: (v > 0).then(|| hl::Color::Ansi((v - 1) as u8)), bg: front.bg, attrs: back.attrs, blend: -1 }
+    } else {
+        hl::Style { blend: -1, ..front }
+    }
+}
+
+impl Editor {
+    /// The menu rows over the screen rows `rows`, with the cells that have a `blend` taking what is under them: a blank one shows
+    /// the text under it (`compose_line`).
+    pub(super) fn blend_pum(&self, rows: &[Vec<Span>], pum: Vec<(usize, usize, Vec<Span>)>) -> Vec<(usize, usize, Vec<Span>)> {
+        let o = &self.buf.opts;
+        let border = super::options::parse_border(&o.pumborder).flatten();
+        if o.pumblend <= 0 && !border.as_ref().is_some_and(|b| b.shadow) {
+            return pum;
+        }
+        let env = o.env();
+        let env_alt = hl::Env { gui: !env.gui, ..env };
+        let (ui, ui_alt) = (hl::Ui::new(&self.hl_groups, env), hl::Ui::new(&self.hl_groups, env_alt));
+        // 'pumblend' is the blend of the groups of the menu that say none.
+        let pb = o.pumblend as i16;
+        let menu = |s: Style| !matches!(s, Style::PmenuBorder | Style::PmenuShadow | Style::PmenuShadowThrough | Style::Plain);
+        let cells_of = |row: &[Span]| -> Vec<(String, Style)> {
+            let mut v = Vec::new();
+            for s in row {
+                for g in graphemes::iter(&s.text) {
+                    v.push((g.to_string(), s.style));
+                    if graphemes::width(g, 1) == 2 {
+                        v.push((String::new(), s.style));
+                    }
+                }
+            }
+            v
+        };
+        let mut out = Vec::new();
+        for (y, x, spans) in pum {
+            let back = rows.get(y).map(|r| cells_of(r)).unwrap_or_default();
+            let mut cells: Vec<(String, Style)> = Vec::new();
+            let mut col = x;
+            for sp in &spans {
+                for g in graphemes::iter(&sp.text) {
+                    // (The marker of the cell the menu leaves empty is a control char, which would take two cells.)
+                    let w = if g == "\u{1}" { 1 } else { graphemes::width(g, 1).max(1) };
+                    let (mut fs, mut fh) = (plane(sp.style, &ui, false), plane(sp.style, &ui_alt, true));
+                    if fs.blend < 0 && menu(sp.style) && pb > 0 {
+                        (fs.blend, fh.blend) = (pb, pb);
+                    }
+                    let ratio = i32::from(fs.blend);
+                    // A cell past the end of the row's spans is a blank one.
+                    let blank = (" ".to_string(), Style::Plain);
+                            match Some(back.get(col).unwrap_or(&blank)) {
+                        Some((btext, bstyle)) if ratio > 0 => {
+                            let (bs, bh) = (plane(*bstyle, &ui, false), plane(*bstyle, &ui_alt, true));
+                            let through = matches!(sp.style, Style::PmenuShadow | Style::PmenuShadowThrough) && g == " " && !btext.is_empty();
+                            // The cell the menu leaves empty shows as a blank with the highlight of the cell under it.
+                            if g == "\u{1}" {
+                                cells.push((" ".to_string(), *bstyle));
+                                col += w;
+                                continue;
+                            }
+                            // All of the layer under it: nothing of the front is left.
+                            if through && ratio >= 100 {
+                                cells.push((btext.clone(), *bstyle));
+                                col += w;
+                                if w == 2 {
+                                    cells.push((String::new(), *bstyle));
+                                }
+                                continue;
+                            }
+                            let (shown_rgb, hidden_rgb) = (env.gui, !env.gui);
+                            let shown = blend_plane(ratio, bs, fs, through, shown_rgb, ui.normal);
+                            let hidden = blend_plane(ratio, bh, fh, through, hidden_rgb, ui_alt.normal);
+                            cells.push((if through { btext.clone() } else { g.to_string() }, Style::Dual(shown, hidden)));
+                        }
+                        _ => cells.push((g.to_string(), sp.style)),
+                    }
+                    if w == 2 {
+                        cells.push((String::new(), sp.style));
+                    }
+                    col += w;
+                }
+            }
+            let mut merged: Vec<Span> = Vec::new();
+            for (t, st) in cells {
+                match merged.last_mut() {
+                    Some(l) if l.style == st => l.text.push_str(&t),
+                    _ => merged.push(Span { style: st, text: t }),
+                }
+            }
+            out.push((y, x, merged));
         }
         out
     }

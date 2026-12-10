@@ -58,6 +58,8 @@ pub enum Style {
     CurSearch,
     /// Syntax highlight: what the capture's group draws.
     Syntax(hl::Style),
+    /// A group of the menu with an item's own group over it, in the colors that are drawn and in the other color plane.
+    Dual(hl::Style, hl::Style),
     /// The `StatusLine` of the wildmenu row, and the `│` between windows (`VertSplit`).
     Status,
     Split,
@@ -75,6 +77,12 @@ pub enum Style {
     /// their `Sel` forms), each already over `Pmenu` as `pum_redraw` combines them.
     /// `PmenuSel` as the group itself, for the `>` that marks a cut item (`win_hl_attr(HLF_PSI)`).
     PmenuSelRaw,
+    /// `Pmenu` as the group itself (the `>` of a cut item) and `PmenuBorder` (the chars of the border).
+    PmenuRaw,
+    PmenuBorder,
+    /// `PmenuShadow` and `PmenuShadowThrough`: the right and the bottom of the `shadow` border, which show what is under them.
+    PmenuShadow,
+    PmenuShadowThrough,
     PmenuKind,
     PmenuKindSel,
     PmenuExtra,
@@ -86,6 +94,8 @@ pub enum Style {
     WildMenu,
     /// The rows past the last line of a window (`EndOfBuffer`).
     EndOfBuffer,
+    /// The text of 'showbreak' (`NonText`).
+    NonText,
 }
 
 impl Style {
@@ -114,6 +124,10 @@ impl Style {
             Style::PmenuSbar => 17,
             Style::PmenuThumb => 18,
             Style::PmenuSelRaw => 31,
+            Style::PmenuRaw => 32,
+            Style::PmenuBorder => 33,
+            Style::PmenuShadow => 34,
+            Style::PmenuShadowThrough => 35,
             Style::PmenuKind => 24,
             Style::PmenuKindSel => 25,
             Style::PmenuExtra => 26,
@@ -123,7 +137,8 @@ impl Style {
             Style::Question => 30,
             Style::WildMenu => 19,
             Style::EndOfBuffer => 23,
-            Style::Syntax(_) => u64::MAX,
+            Style::NonText => 36,
+            Style::Syntax(_) | Style::Dual(..) => u64::MAX,
         }
     }
 }
@@ -149,6 +164,8 @@ pub struct Frame {
     pub cursor_cols: Range<usize>,
     /// The interface groups of `:highlight`, resolved.
     pub ui: hl::Ui,
+    /// The groups in the other color plane (`HlAttrs::hidden`).
+    pub ui_alt: hl::Ui,
     /// Text to copy to the system clipboard (OSC 52).
     pub clipboard: Option<String>,
     /// Columns of the screen.
@@ -423,7 +440,16 @@ impl Editor {
         // `win_col_off2`: with 'cpoptions' `n` and a number column the wrapped rows start under it.
         let o = &self.win.opts;
         let off2 = if (o.number || o.relativenumber) && self.buf.opts.cpoptions.contains('n') { self.gutter() } else { 0 };
-        super::graphemes::Wrap::new(self.win.text_w, self.win.text_w.saturating_add(off2))
+        super::graphemes::Wrap::new(self.win.text_w, self.win.text_w.saturating_add(off2)).with_sbr(self.sbr_text().chars().count())
+    }
+
+    /// `get_showbreak_value`: the 'showbreak' the window shows: its own, else the global one; `NONE` in the window's own is none.
+    pub(super) fn sbr_text(&self) -> String {
+        match self.win.opts.showbreak.as_str() {
+            "" => self.global_opts.showbreak.clone(),
+            "NONE" => String::new(),
+            own => own.to_string(),
+        }
     }
 
     /// Runs `f` on line `n` and its rows. The rows of the cursor line and of huge lines are kept between
@@ -643,6 +669,7 @@ impl Editor {
         let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts };
         let (kc, cx) = self.cursor_row();
         let ww = self.wrap_w();
+        let sbr_shown = self.sbr_text();
         // With 'cpoptions' `n` the rows after the first start under the number column.
         let under = |k: usize| wrap && k > 0 && ww.rest > ww.first;
         let block = if active { self.block_cells() } else { None };
@@ -738,7 +765,7 @@ impl Editor {
         let mut text_rows: Vec<Option<TextRow>> = Vec::new();
         let mut gutter_spans: Vec<usize> = Vec::new();
         let geometry = (text_w, self.win.rows, gutter, wrap, self.win.left);
-        let text_sig = TextSig { ts: self.buf.opts.tabstop, vts: vts.to_vec(), cpo_n: self.buf.opts.cpoptions.contains('n') };
+        let text_sig = TextSig { ts: self.buf.opts.tabstop, vts: vts.to_vec(), cpo_n: self.buf.opts.cpoptions.contains('n'), sbr: self.sbr_text() };
         // The text of a row is drawn again only with `'list'` off (its end depends on the row being the last one).
         let old_drawn = self.win.drawn.take();
         let index_for_scroll = old_drawn.as_ref().and_then(|d| d.index(geometry, self.buf.id, &text, &self.buf.redraw_log));
@@ -749,7 +776,10 @@ impl Editor {
         while rows.len() < self.win.rows {
             if n >= text.line_count() {
                 // `win_draw_end` without the margin: the char at column 0, before the fold, sign and number columns.
-                rows.push(vec![Span { style: Style::EndOfBuffer, text: self.fillchar("eob", FILL_EOB).to_string() }]);
+                // The whole row has the highlight of the `~`, as the cells after it are cleared with it.
+                let eob = self.fillchar("eob", FILL_EOB).to_string();
+                let pad = w.saturating_sub(str_width(&eob));
+                rows.push(vec![Span { style: Style::EndOfBuffer, text: format!("{eob}{}", " ".repeat(pad)) }]);
                 keys.push(None);
                 text_rows.push(None);
                 gutter_spans.push(0);
@@ -884,16 +914,21 @@ impl Editor {
                         spans.extend(self.sign_col_spans(rs.as_ref(), k == 0, n == self.win.line));
                     }
                     if !stc && num_w > 0 && !under(k) {
+                        // `use_cursor_line_nr`: the number of the cursor line is `CursorLineNr` with 'cursorline' only.
+                        let cul_nr = n == self.win.line && self.win.opts.cursorline;
                         if k == 0 {
-                            if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, n == self.win.line) {
+                            if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cul_nr) {
                                 spans.push(sp);
                             } else {
-                                let style = self.number_style(n == self.win.line, rs.as_ref());
+                                let style = self.number_style(cul_nr, rs.as_ref());
                                 let number = format!("{:>width$} ", self.shown_number(n, nu, rnu), width = num_w - 1);
+                                let number = if self.win.opts.rightleft { rl_digits(&number) } else { number };
                                 spans.push(Span { style, text: number });
                             }
                         } else {
-                            spans.push(Span { style: Style::Plain, text: " ".repeat(num_w) });
+                            // The blank under the number of a wrapped line has the highlight of the number (`win_line`).
+                            let style = self.number_style(cul_nr, rs.as_ref());
+                            spans.push(Span { style, text: " ".repeat(num_w) });
                         }
                     }
                     let last = r.done() && k + 1 == r.len();
@@ -917,7 +952,14 @@ impl Editor {
                             &t.spans
                         }
                         None => {
-                            fresh = row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), cells.is_none().then_some(&by_runs as &dyn Fn(usize) -> (Style, usize)), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list);
+                            let body = row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), cells.is_none().then_some(&by_runs as &dyn Fn(usize) -> (Style, usize)), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list);
+                            // A row after the first starts with 'showbreak', in `NonText`.
+                            fresh = if wrap && k > 0 && ww.sbr > 0 {
+                                let shown: String = sbr_shown.chars().take(ww.row_width(k)).collect();
+                                std::iter::once(Span { style: Style::NonText, text: shown }).chain(body).collect()
+                            } else {
+                                body
+                            };
                             &fresh
                         }
                     };
@@ -959,6 +1001,25 @@ impl Editor {
         debug_assert_eq!((keys.len(), text_rows.len(), gutter_spans.len()), (rows.len(), rows.len(), rows.len()));
         let scroll = index_for_scroll.as_ref().and_then(|ix| Drawn::scroll_from(ix, &keys));
         self.win.drawn = Some(Drawn { buf: self.buf.id, text: text.clone(), log_pos: self.buf.redraw_log.pos(), geometry, text_sig, keys, text_rows });
+        let edge = if self.win.opts.rightleft { "<" } else { ">" };
+        for r in &mut rows {
+            for sp in r.iter_mut().filter(|sp| sp.text.contains('\u{2}')) {
+                sp.text = sp.text.replace('\u{2}', edge);
+            }
+        }
+        if self.win.opts.rightleft {
+            // `grid_line_mirror`: every row is drawn from the right edge; what scrolls and the gutter are not looked at as they were.
+            let mut cursor = cursor;
+            let rows = rows.into_iter().map(|r| mirror_row(r, w)).collect::<Vec<_>>();
+            // `curs_columns`: the cursor of a double-wide char is on its left cell.
+            let wide = {
+                let c = self.char_at((self.win.line, self.win.col));
+                graphemes::width(&c.to_string(), 1) == 2 && !c.is_control()
+            };
+            cursor.0 = (w - 1).saturating_sub(cursor.0 + usize::from(wide));
+            let n = rows.len();
+            return Pane { rows, cursor, cursor_rows, gutter: 0, scroll: None, gutter_spans: vec![0; n] };
+        }
         Pane { rows, cursor, cursor_rows, gutter, scroll, gutter_spans }
     }
 
@@ -966,7 +1027,7 @@ impl Editor {
     fn set_term_rows(&mut self, h: usize) {
         self.term_rows = h;
         for o in [&mut self.buf.opts, &mut self.global_opts] {
-            o.term_rows = h;
+            (o.term_rows, o.lines) = (h, h);
             if o.window >= h || !o.window_set {
                 o.window = h.saturating_sub(1);
             }
@@ -982,10 +1043,15 @@ impl Editor {
         let area = Rect { x: 0, y: 0, w: w.max(1), h: h.saturating_sub(self.buf.opts.cmdheight).max(1) };
         self.screen_changed(area);
         (self.cols, self.screen_drawn) = (area.w, true);
+        (self.buf.opts.columns, self.global_opts.columns) = (area.w, area.w);
         let rects = self.win_rects();
         let status = 1usize;
         if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
-            self.win.rows = r.h.saturating_sub(status).max(1);
+            let rows = r.h.saturating_sub(status).max(1);
+            if rows != self.win.rows {
+                self.win.rows = rows;
+                self.comp_scroll();
+            }
             self.win.text_w = r.w.saturating_sub(self.gutter()).max(1);
         }
     }
@@ -1295,6 +1361,15 @@ impl Editor {
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
             let (row, x) = wrap_cursor(&input[..upto], w);
+            // 'rightleftcmd': a line that fits one row is drawn reversed from the right edge, the cursor with it (a longer one: as it is).
+            let rl = self.rl_search_line() && str_width(&input) < w;
+            let (x, input) = if rl {
+                let cells = str_width(&input[..upto]);
+                let text: String = graphemes::iter(&input).rev().collect();
+                (w - 1 - cells, format!("{}{text}", " ".repeat(w - str_width(&input))))
+            } else {
+                (x, input)
+            };
             let mut lines = wrap(&input, w);
             lines.resize(lines.len().max(row + 1), String::new());
             let n = lines.len();
@@ -1316,6 +1391,7 @@ impl Editor {
             overlay(&mut rows[y], x, spans);
         }
         let compl = self.compl_pum_draw();
+        let compl = self.blend_pum(&rows, compl);
         quiet &= compl.is_empty();
         for (y, x, spans) in compl {
             if let Some(row) = rows.get_mut(y) {
@@ -1408,6 +1484,7 @@ impl Editor {
             cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
             cursor_cols,
             ui: hl::Ui::new(&self.hl_groups, self.buf.opts.env()),
+            ui_alt: hl::Ui::new(&self.hl_groups, { let e = self.buf.opts.env(); hl::Env { gui: !e.gui, ..e } }),
             clipboard: self.regs.clipboard.take(),
             width: w,
             panes,
@@ -1622,7 +1699,27 @@ impl Editor {
         if matches!(self.mode, super::Mode::Normal | super::Mode::Visual(_)) {
             self.may_make_initial_scroll_size_snapshot();
         }
+        if let Some((w, h)) = self.resize_request.take() {
+            write!(out, "\x1b[8;{h};{w}t")?;
+        }
         draw(&f, &mut self.shown, out)
+    }
+
+    /// `screen_resize` for `'lines'` and `'columns'`: `check_screensize` keeps the size between what the windows need and 1000 rows,
+    /// 12 and 10000 columns; a terminal is asked for the size (it tells the real one by a resize), a script without one gets it.
+    pub(super) fn screen_resize(&mut self, w: usize, h: usize) {
+        let (w, h) = (w.clamp(12, 10000), h.clamp(self.buf.opts.min_rows, 1000));
+        if !self.headless {
+            self.resize_request = Some((w, h));
+        }
+        self.shown.reset((w as u16, h as u16));
+        let (cols, rows) = (self.cols, self.term_rows);
+        self.au.term_size.get_or_insert((cols, rows));
+        self.check_resized(w, h);
+        // The options show what the screen has now.
+        for o in [&mut self.buf.opts, &mut self.global_opts] {
+            (o.lines, o.columns) = (h, w);
+        }
     }
 
     /// The process was stopped and continued: the terminal was used by something else, so the next frame is written whole.
@@ -1781,6 +1878,7 @@ fn ascii_row_spans(line: &str, vcol0: usize, runs: &dyn Fn(usize) -> (Style, usi
 pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, runs: Option<&dyn Fn(usize) -> (Style, usize)>, left: usize, width: usize, tabs: graphemes::Tabs, wrap: graphemes::Wrap, last: bool, list: bool) -> Vec<Span> {
     if let Some(runs) = runs
         && !list
+        && wrap.sbr == 0
         && line.bytes().all(|b| (0x20..0x7f).contains(&b))
     {
         return ascii_row_spans(line, vcol0, runs, &style_at, left, left + width, last);
@@ -1788,6 +1886,8 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
     let mut spans: Vec<Span> = Vec::new();
     let (mut x, mut i) = (vcol0, 0);
     let right = left + width;
+    // The row after the first starts with the text of 'showbreak' (drawn by the caller); the cells of the text begin after it.
+    let left = if wrap.sbr > 0 && left > 0 && !wrap.is_none() { left + wrap.sbr.min(width) } else { left };
     // One cell or cluster at `x` of `cw` cells; false once past the right edge.
     let mut put = |i: usize, x0: usize, cw: usize, glyph: Glyph| {
         let x1 = x0 + cw;
@@ -1797,6 +1897,15 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
         let (start, end) = (x0.max(left), x1.min(right));
         if start >= end {
             return true;
+        }
+        // A wide char the right edge cuts is a `>` (`NonText`) in the last cell.
+        if cw == 2 && x0 >= left && x1 > right && matches!(glyph, Glyph::Char(_) | Glyph::Str(_)) {
+            if spans.last().is_none_or(|s| s.style != Style::NonText) {
+                spans.push(Span { style: Style::NonText, text: String::new() });
+            }
+            // (`\u{2}` is the `>` of the right edge, or the `<` of the left one that is the right edge of a 'rightleft' window.)
+            spans.last_mut().expect("just pushed").text.push('\u{2}');
+            return false;
         }
         if let Glyph::Trans(t) = &glyph {
             // `^A`, `<80>`: a cell of the text each, so a cut shows what is left of it.
@@ -1821,7 +1930,8 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
             }
             return true;
         }
-        let style = style_at(i, x0, x1);
+        // The `>` a wide char leaves at the end of a row is `NonText`.
+        let style = if matches!(glyph, Glyph::Filler) { Style::NonText } else { style_at(i, x0, x1) };
         if spans.last().is_none_or(|s| s.style != style) {
             spans.push(Span { style, text: String::new() });
         }
@@ -1851,7 +1961,7 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
             _ => Glyph::Str(g),
         };
         // A wide char that would start in the last cell of a row leaves a `>` there and is drawn on the next row.
-        if c.head > 0 && !put(i, c.vcol, c.head, Glyph::Filler) {
+        if c.filler > 0 && !put(i, c.vcol, c.filler, Glyph::Filler) {
             break;
         }
         if !put(i, c.start(), c.cells - c.head, glyph) {
@@ -1905,6 +2015,41 @@ fn take_cols(row: &[Span], from: usize, to: usize) -> Vec<Span> {
         }
     }
     out
+}
+
+/// `grid_line_mirror` of a row of `w` cells: the clusters in the other order, from the right edge; the row is cleared on the left.
+fn mirror_row(row: Vec<Span>, w: usize) -> Vec<Span> {
+    let mut cells: Vec<(String, Style, usize)> = Vec::new();
+    let mut used = 0;
+    for s in row {
+        for g in graphemes::iter(&s.text) {
+            let cw = graphemes::width(g, 1);
+            if used + cw > w {
+                break;
+            }
+            used += cw;
+            cells.push((g.to_string(), s.style, cw));
+        }
+    }
+    let mut out: Vec<Span> = Vec::new();
+    let mut push = |text: &str, style: Style| match out.last_mut() {
+        Some(l) if l.style == style => l.text.push_str(text),
+        _ => out.push(Span { style, text: text.to_string() }),
+    };
+    if used < w {
+        push(&" ".repeat(w - used), Style::Plain);
+    }
+    for (g, style, _) in cells.iter().rev() {
+        push(g, *style);
+    }
+    out
+}
+
+/// `rl_mirror_ascii` of the number of a line: its digits the other way round, as the row they are in is mirrored.
+fn rl_digits(s: &str) -> String {
+    let (lead, rest) = s.split_at(s.len() - s.trim_start().len());
+    let digits = rest.trim_end();
+    format!("{lead}{}{}", digits.chars().rev().collect::<String>(), &rest[digits.len()..])
 }
 
 /// Puts `spans` over the cells of `row` from column `x`.
