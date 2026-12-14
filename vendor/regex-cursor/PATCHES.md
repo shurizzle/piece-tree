@@ -35,7 +35,7 @@ that chunk starts past `span.end` the subtraction underflows (a panic in debug, 
 end in release that reads the chunk past the span). A chunk past the end of the span
 has no bytes to search: 0.
 
-**Repro**: any search with `Input::range(a..b)`, `b` short of the text's end, where a
-literal prefilter match sits near a chunk boundary close to `b`. The piece-tree test is
-`search::tests::find_iter_in_matches_regex_in_a_range` (its margin is 3 bytes in the
-tests, so the spans end everywhere).
+**Repro**: `é|🦀` over the chunks ` € `, `é `, `x` with the span `0..7` (it ends inside
+the second chunk, right after the `é`). The piece-tree test is
+`search::tests::a_span_that_ends_inside_a_piece_reads_no_chunk_past_it`;
+`Text::find_iter_in` makes such spans (it stops at the longest match past its range).

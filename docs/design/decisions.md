@@ -84,6 +84,7 @@ Each entry: decision, why, consequences. Ordered by importance.
 **Decision**: depend on well-known crates instead of hand-rolling.
 - `memchr`: byte scanning (`\r` detection and normalization, newline counts).
 - `triomphe`: `Arc` without a weak count, for nodes and chunks (D13).
+- `regex-syntax` (already under `regex-cursor`): the longest match of a pattern (`maximum_len`), which bounds `Text::find_iter_in`; the meta engine keeps its own properties private.
 - `parking_lot`: the house choice for any `Mutex`/`RwLock`. The crate currently has no locks (D11), so it is not a dependency right now.
 - Add others, such as `aho-corasick`, when a feature needs them.
 

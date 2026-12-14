@@ -462,9 +462,11 @@ pub struct Editor {
     /// (a cluster each) and how many printable ASCII (a cell each). `map_marks` carries it across an edit, so typing in a long line does not
     /// read its start again at each key.
     ascii_head: std::cell::RefCell<Option<(Text, usize, usize, usize)>>,
-    /// The screen size, window and window count the current window was last laid out for (`settle` or a frame): Insert mode settles
-    /// a key without a layout while they stay.
-    settled_shape: Option<(usize, usize, usize, usize)>,
+    /// What the size of the current window came from when it was last laid out (`settle` or a frame, `window_shape`): Insert mode
+    /// settles a key without a layout while it stays.
+    settled_shape: Option<render::WindowShape>,
+    /// What `insert_check` keeps between the keys of an insert (`InsertState`): see `topline::InsView`.
+    ins_view: topline::InsView,
     #[allow(clippy::type_complexity)]
     cmd_settled: Option<(Text, (usize, (usize, usize), (usize, isize, usize, i64), u8, (usize, usize)))>,
     /// `prevwin`: the window the current one was entered from (`Ctrl+W p`, `winnr('#')`).
@@ -974,6 +976,7 @@ impl Editor {
             ui_cache: None,
             cmd_settled: None,
             settled_shape: None,
+            ins_view: Default::default(),
             ascii_head: std::cell::RefCell::new(None),
             prevwin: None,
             prev_dir: None,
@@ -1825,6 +1828,8 @@ impl Editor {
     /// indexes of `before` follow them, others are dropped.
     fn map_marks(&mut self, before: &Text) {
         self.ascii_head_follow(before, self.buf.doc.last_edits(), self.buf.doc.text());
+        // `b_mod_set`: the buffer changed since the last redraw.
+        self.ins_view.mod_set |= !self.buf.doc.last_edits().is_empty();
         let Buffer { doc, cols, syntax, redraw_log, .. } = &mut self.buf;
         let (edits, text) = (doc.last_edits(), doc.text());
         if !edits.is_empty() {
@@ -4786,6 +4791,9 @@ impl Editor {
     }
 
     fn insert_key(&mut self, key: KeyEvent) {
+        // `s->did_backspace` of `insert_check`: the key was one of `ins_bs`.
+        let ctrl = |c: char| key.code == KeyCode::Char(c) && key.modifiers.contains(KeyModifiers::CONTROL);
+        self.ins_view.did_bs = key.code == KeyCode::Backspace || ctrl('h') || ctrl('w') || ctrl('u');
         self.insert_key_inner(key);
         // `ins_char`, `ins_eol`, `ins_bs`: when inserting or deleting something the cursor line must never be in a closed fold.
         if matches!(self.mode, Mode::Insert) && (matches!(key.code, KeyCode::Enter | KeyCode::Backspace) || (matches!(key.code, KeyCode::Char(_)) && !key.modifiers.contains(KeyModifiers::CONTROL))) {

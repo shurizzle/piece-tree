@@ -8007,9 +8007,60 @@ fn offsets_and_columns_read_in_place_are_those_of_the_line_read_whole() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn keys_typed_in_insert_mode_while_keys_wait_scroll_as_insert_check_does() {
+    // With keys waiting Neovim draws nothing and `insert_check` keeps the view: a char that wraps the cursor line on the last row of the
+    // window (with 'scrolloff', the last one it allows) scrolls it one line (`mincol`); a Backspace that joins the top line to the one
+    // above takes the cursor above `w_topline`, and `update_topline` scrolls back to it.
+    let text: String = (0..60).map(|i| format!("line {i}\n")).collect();
+    for setup in ["Gzb", "G", ":set so=2\n40Gzb", "45Gzb"] {
+        let mut e = ed(&text);
+        let _ = e.frame(70, 24);
+        feed(&mut e, setup);
+        let _ = e.frame(70, 24);
+        feed(&mut e, "A");
+        e.settle(70, 24);
+        let top = e.win.top;
+        // To one cell from the edge of the window: the cursor is still on the row.
+        for _ in 0..e.win.text_w - e.line_chars(e.win.line) - 1 {
+            feed(&mut e, "x");
+            e.settle(70, 24);
+        }
+        assert_eq!(e.win.top, top, "{setup:?}: nothing scrolls yet");
+        feed(&mut e, "y");
+        e.settle(70, 24);
+        assert_eq!(e.win.top, top + 1, "{setup:?}");
+        assert!(e.win.wrow < e.view_height(), "{setup:?}: the cursor is in the window");
+    }
+    let mut e = ed(&text);
+    let _ = e.frame(70, 24);
+    feed(&mut e, "20Gzt");
+    let _ = e.frame(70, 24);
+    feed(&mut e, "I");
+    e.settle(70, 24);
+    feed(&mut e, "\x7f");
+    e.settle(70, 24);
+    assert_eq!((e.win.line, e.win.top), (18, 18));
+    // A `<Cmd>` mapping that changes the size of the window's text: the settle of that key lays the window out as a frame does.
+    for cmd in ["set number!", "set cmdheight=3", "set laststatus=0", "set foldcolumn=2", "vsplit"] {
+        let mut e = ed(&text);
+        let _ = e.frame(70, 24);
+        feed(&mut e, &format!(":inoremap ; <Cmd>{cmd}<CR>\nA"));
+        let _ = e.frame(70, 24);
+        feed(&mut e, "x");
+        e.settle(70, 24);
+        feed(&mut e, ";");
+        e.settle(70, 24);
+        let settled = (e.win.text_w, e.win.rows);
+        let _ = e.frame(70, 24);
+        assert_eq!(settled, (e.win.text_w, e.win.rows), "{cmd}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn keys_typed_in_insert_mode_and_settled_leave_the_screen_a_frame_after_each_key_leaves() {
-    // In Insert mode `settle` makes only what `insert_check` makes (`update_topline`, `validate_cursor`): the top line, the scroll and the
-    // cursor after each key are those of an editor that draws every key, and so is the screen when it draws.
+    // In Insert mode `settle` makes only what `insert_check` makes (its `mincol` scroll, `update_topline`, `validate_cursor`): the cursor
+    // after each key is that of an editor that draws every key, and the top line, the scroll and the screen are when it draws.
     let text: String = (0..60).map(|i| format!("line {i} {}\n", "word ".repeat(i % 23 * 3))).collect();
     let setups = ["", "G", "Gk", "40Gzb", ":set nowrap\n", ":set nowrap sidescroll=1\nG", ":set nu\nG", ":set so=3\n30Gzt", ":set so=3\n30Gzb", ":set so=5\nG", ":set so=2\n30Gzbk", ":set list\nG", ":set showbreak=>> nu\nG", ":vsplit\nG", ":set sms\nG", ":set sms\n22Gzt\x05", ":set sms\n22Gzt\x05\x05", ":set sms\n:set so=0\n22Gzt\x05j"];
     let typed: Vec<String> = "A".chars().map(String::from)
@@ -8039,7 +8090,9 @@ fn keys_typed_in_insert_mode_and_settled_leave_the_screen_a_frame_after_each_key
                 if b.can_settle(70) && since < every {
                     light += usize::from(b.mode == Mode::Insert);
                     b.settle(70, 24);
-                    assert_eq!(at(&a), at(&b), "setup {setup:?} every {every} key {i} {k:?}");
+                    // (Between frames the view is `insert_check`'s: a line that grows below the window is scrolled into it by the
+                    // redraw, `win_update`, as Neovim does when the keys stop.)
+                    assert_eq!(at(&a).4..=at(&a).5, at(&b).4..=at(&b).5, "setup {setup:?} every {every} key {i} {k:?}");
                 } else {
                     since = 0;
                     let fb = b.frame(70, 24);
@@ -10261,5 +10314,6 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
     assert_eq!(row(1), "  below");
     assert_eq!(row(2), "1 second");
 }
+
 
 

@@ -1771,22 +1771,22 @@ impl Editor {
         // `insert_check` with keys waiting: `update_topline` and `validate_cursor`, nothing drawn and no row of the window counted from its
         // top (`win_update` does that when the keys stop). It needs the window's size from a layout of this screen and window; laying it
         // out at each typed key was four times Neovim's time to type (`feel_check`).
-        let shape = (w, h, self.win.id, self.windows.len());
-        if self.mode == Mode::Insert && self.insert_repeat.0 <= 1 && self.settled_shape == Some(shape) {
-            self.update_topline();
-            self.validate_cursor();
-            self.validate_cheight();
-            // The cursor line ends above the last row of the window: the window does not scroll for this key. A line that wraps at the bottom
-            // is scrolled by `insert_check` (`mincol`, not ported): it gets the layout. ('scrolloff' is a guard: `update_topline` keeps it
-            // already, no case of the test needs it.)
-            let v = &self.win.view;
-            if v.valid & super::topline::VALID_CROW != 0 && v.cline_row + v.cline_height + self.so_value() < self.view_height() {
-                return;
-            }
+        let shape = self.window_shape(w, h);
+        if self.mode != Mode::Insert {
+            self.ins_view.old_top = None;
+        } else if self.settled_shape == Some(shape) {
+            self.insert_check_view();
+            return;
         }
         self.settle_layout(w, h);
         self.cmd_settled = cmdline.then(|| (self.buf.doc.text().clone(), key(self)));
         self.settled_shape = Some(shape);
+    }
+
+    /// What the size of the current window's text comes from: the screen, the window and the split, and the columns before its text
+    /// (fold, sign and number columns). An option set on the way (`<Cmd>`, an autocommand) lays the windows out when it is set.
+    fn window_shape(&self, w: usize, h: usize) -> WindowShape {
+        (w, h, self.win.id, self.windows.len(), self.fdc_count() + self.sign_cells() + self.num_cols(self.line_count(), self.win.rows))
     }
 
     fn settle_layout(&mut self, w: usize, h: usize) {
@@ -1842,9 +1842,10 @@ impl Editor {
         let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
-        // shortcut: a `<Cmd>` mapping in Insert mode that changes the size of the window ('number', 'cmdheight', 'laststatus') is laid out
-        // by the next frame, not the next settle; stamp those options too if a view between keys ever needs them
-        self.settled_shape = Some((w, h, self.win.id, self.windows.len()));
+        self.settled_shape = Some(self.window_shape(w, h));
+        // `win_update` clears `b_mod_set`; `insert_check` left the top line it saw before this redraw.
+        self.ins_view.mod_set = false;
+        self.ins_view.old_top = (self.mode == Mode::Insert).then_some((self.win.top, self.win.topfill));
         // Set again by `syntax_lines` if a window still waits for a parse: a frame that does not ask for it needs no more.
         self.parse_pending = false;
         let (w, area, rects) = self.lay_out_screen(w, h);
@@ -3441,3 +3442,6 @@ fn wrap(s: &str, w: usize) -> Vec<String> {
     }
     out
 }
+
+/// See `Editor::window_shape`.
+pub(super) type WindowShape = (usize, usize, usize, usize, usize);

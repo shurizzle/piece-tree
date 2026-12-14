@@ -68,6 +68,16 @@ impl Default for View {
     }
 }
 
+/// What `insert_check` keeps between the keys of an insert: `s->old_topline` and `s->old_topfill` (none before the first key, as
+/// `insert_enter` makes `old_topfill` -1), `s->did_backspace` (the last key was one of `ins_bs`) and `b_mod_set` (the buffer changed
+/// since the last redraw).
+#[derive(Default)]
+pub(super) struct InsView {
+    pub old_top: Option<(usize, i64)>,
+    pub did_bs: bool,
+    pub mod_set: bool,
+}
+
 impl Editor {
     /// `get_sidescrolloff_value`.
     pub(super) fn siso_value(&self) -> isize {
@@ -1045,6 +1055,75 @@ impl Editor {
         if self.win.view.valid & (VALID_WROW | VALID_WCOL) != VALID_WROW | VALID_WCOL {
             self.curs_columns();
         }
+    }
+
+    /// `validate_cursor_col`: `w_wcol` from the virtual column of the cursor, without `update_topline` or the row.
+    fn validate_cursor_col(&mut self) {
+        self.check_cursor_moved();
+        if self.win.view.valid & VALID_WCOL != 0 {
+            return;
+        }
+        let off = self.gutter() as isize;
+        let mut col = self.cursor_vcols().2 as isize + off;
+        let (view_width, width) = (self.win.text_w as isize + off, self.widths().1);
+        if self.win.opts.wrap && col >= view_width && width > 0 {
+            col -= ((col - view_width) / width + 1) * width;
+        }
+        let left = self.win.left as isize;
+        self.win.wcol = if col > left { (col - left) as usize } else { 0 };
+        self.win.view.valid |= VALID_WCOL;
+    }
+
+    /// `tabstop_at(col, ts, vts, false)`: the size of the tab stop the column is in.
+    fn tabstop_at(&self, col: usize) -> isize {
+        let (ts, vts) = (self.buf.opts.tabstop, &self.buf.opts.vts_array);
+        let mut tabcol = 0;
+        for &t in vts.iter() {
+            tabcol += t;
+            if tabcol > col {
+                return t as isize;
+            }
+        }
+        // Past the last stop the last one repeats; no stops is 'tabstop'.
+        vts.last().map_or(ts, |&t| t) as isize
+    }
+
+    /// `insert_check` for the view, with keys waiting: a char inserted at the end of the last row the window has for the cursor (the
+    /// column went back, the line wrapped) scrolls it one line up, then `update_topline` and `validate_cursor`.
+    pub(super) fn insert_check_view(&mut self) {
+        let iv = &self.ins_view;
+        if iv.mod_set
+            && self.win.opts.wrap
+            && !self.sms_on()
+            && !iv.did_bs
+            && iv.old_top == Some((self.win.top, self.win.topfill))
+            && self.insert_repeat.0 <= 1
+        {
+            let mincol = self.win.wcol as isize;
+            self.validate_cursor_col();
+            // (The column went back at all before the size of a Tab is asked: at most keys it went on.)
+            if (self.win.wcol as isize) < mincol
+                && (self.win.wcol as isize) < mincol - self.tabstop_at(self.cursor_vcols().0)
+                && self.win.wrow == self.view_height() - 1 - self.so_value()
+                && (self.win.line != self.win.top || self.win.topfill > 0)
+            {
+                if self.win.topfill > 0 {
+                    self.win.topfill -= 1;
+                } else if let Some((_, last)) = self.has_folding(self.win.top as i64 + 1) {
+                    self.set_topline(last as isize + 1);
+                } else {
+                    self.set_topline(self.win.top as isize + 2);
+                }
+            }
+        }
+        if self.insert_repeat.0 <= 1 {
+            self.update_topline();
+        }
+        self.ins_view.did_bs = false;
+        if self.insert_repeat.0 <= 1 {
+            self.validate_cursor();
+        }
+        self.ins_view.old_top = Some((self.win.top, self.win.topfill));
     }
 
     /// `validate_cheight`: `w_cline_height` is worked out when it is not valid.

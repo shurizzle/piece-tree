@@ -9,6 +9,7 @@ import base64
 import fcntl
 import os
 import pty
+import re
 import select
 import shutil
 import struct
@@ -138,9 +139,9 @@ if os.geteuid() != 0:
 os.chmod(noperm, 0o644)
 send(b":set shortmess-=F\r:e " + home.encode() + b"\r")
 check("a directory says it is one", b"is a directory" in pump(0.6))
-# A control char is drawn as `^A`, as Neovim does.
+# A control char is drawn as `^A`, as Neovim does (in `SpecialKey`: the colors between the cells are left out).
 send(b":call setline(1, \"a\\x01b\")\r")
-check("a control char is drawn as ^A", b"a^Ab" in pump(0.6))
+check("a control char is drawn as ^A", b"a^Ab" in re.sub(rb"\x1b\[[0-9;:]*m|\x1b\(B", b"", pump(0.6)))
 # `:!cmd` shows what the command wrote; a focus report is taken (and does nothing).
 send(b"\x1b[I\x1b[O:!echo PTYBANG\r")
 check("`:!cmd` shows its output", b"PTYBANG" in pump(0.8))

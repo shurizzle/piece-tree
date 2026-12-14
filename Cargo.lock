@@ -481,6 +481,7 @@ dependencies = [
  "memchr",
  "regex",
  "regex-cursor",
+ "regex-syntax",
  "str_indices",
  "triomphe",
 ]

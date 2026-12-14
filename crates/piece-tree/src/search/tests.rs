@@ -246,6 +246,16 @@ fn literal_alternation_across_piece_boundaries() {
 }
 
 #[test]
+fn a_span_that_ends_inside_a_piece_reads_no_chunk_past_it() {
+    // Unpatched regex-cursor 0.1.5 underflows the end of the chunk here: its literal search reads on past the span to tell an
+    // ambiguous match apart (`get_chunk_end`, vendor/regex-cursor/PATCHES.md).
+    let t = Text::from("x").ins(0, "é ").ins(0, " € ");
+    assert_eq!(t.chunks().count(), 3);
+    let re = Regex::new("é|🦀").unwrap();
+    assert_eq!(re.0.find(regex_cursor::Input::new(t.cursor_at(0)).range(0..7)).map(|m| m.range()), Some(5..7));
+}
+
+#[test]
 fn invalid_pattern_is_an_error() {
     let err = Regex::new("(").err().expect("unclosed group");
     assert!(err.to_string().contains("unclosed group"), "{err}");
@@ -330,11 +340,15 @@ fn find_iter_in_matches_regex_in_a_range() {
             }
         }
     }
-    // A match the margin cuts is made whole from its start: greedy, over lines, and one that ends past the text the search looked at.
-    let t = Text::from("a b b b b b\nb b");
-    assert_eq!(t.find_iter_in(&Regex::new("a.*b").unwrap(), 0..1).collect::<Vec<_>>(), vec![0..11]);
-    assert_eq!(t.find_iter_in(&Regex::new(r"a[\s\S]*b").unwrap(), 0..1).collect::<Vec<_>>(), vec![0..15]);
-    assert_eq!(t.find_iter_in(&Regex::new("b").unwrap(), 0..4).collect::<Vec<_>>(), vec![2..3]);
+    // A pattern with a longest match is searched up to `range.end` plus that length: a match that starts in the range and ends past it
+    // is whole, look-around past the span still sees the text; greedy and multi-line patterns have no longest match and are searched to
+    // the end.
+    let t = Text::from("xxabbbbb foobar a b b b b b\nb b");
+    assert_eq!(t.find_iter_in(&Regex::new("ab{0,5}").unwrap(), 0..3).collect::<Vec<_>>(), vec![2..8]);
+    assert_eq!(t.find_iter_in(&Regex::new(r"\bfoo\b").unwrap(), 0..10).count(), 0);
+    assert_eq!(t.find_iter_in(&Regex::new("a.*b").unwrap(), 15..17).collect::<Vec<_>>(), vec![16..27]);
+    assert_eq!(t.find_iter_in(&Regex::new(r"a[\s\S]*b").unwrap(), 15..17).collect::<Vec<_>>(), vec![16..31]);
+    assert_eq!(t.find_iter_in(&Regex::new("b").unwrap(), 0..4).collect::<Vec<_>>(), vec![3..4]);
     let t = Text::from("ab");
     let (hi, lo) = (2, 1); // bindings: a literal reversed range trips clippy
     assert!(std::panic::catch_unwind(|| t.find_iter_in(&Regex::new("a").unwrap(), hi..lo).count()).is_err());
@@ -449,3 +463,4 @@ fn a_search_past_its_deadline_times_out_unless_it_had_its_answer() {
     let e = std::panic::catch_unwind(|| Text::new().find_from_until(&x, 1, past)).unwrap_err();
     assert!(e.downcast_ref::<String>().unwrap().contains("out of bounds"));
 }
+
