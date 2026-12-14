@@ -369,7 +369,7 @@ impl Editor {
 
     /// Highlighted ranges per line of `lines` (`search::visible_matches`), kept while the text, the
     /// pattern and the lines stay the same: scrolling aside, most frames only move the cursor.
-    fn matches_in(&self, re: &Rc<piece_tree::Regex>, lines: Range<usize>) -> Rc<Vec<Vec<Range<usize>>>> {
+    pub(super) fn matches_in(&self, re: &Rc<piece_tree::Regex>, lines: Range<usize>) -> Rc<Vec<Vec<Range<usize>>>> {
         let text = self.buf.doc.text();
         let mut cache = self.win.match_cache.borrow_mut();
         if let Some((t, r, l, m)) = &*cache
@@ -379,8 +379,14 @@ impl Editor {
         {
             return m.clone();
         }
-        let m = Rc::new(search::visible_matches(text, re, lines.clone()));
-        *cache = Some((text.clone(), re.clone(), lines, m.clone()));
+        let (m, how) = search::visible_matches(text, re, lines.clone(), self.hl_deadline.get());
+        let m = Rc::new(m);
+        // Only all the matches are kept: the next frame has its own time for the rest.
+        match how {
+            search::HlEnd::All => *cache = Some((text.clone(), re.clone(), lines, m.clone())),
+            search::HlEnd::Late => {}
+            search::HlEnd::TimedOut => self.hl_timed_out.set(true),
+        }
         m
     }
 
@@ -906,12 +912,14 @@ impl Editor {
         // shortcut: a match takes the place of the syntax colors instead of combining with them, as `Search` does here
         // Per window match: the ranges of each visible line, its style, drawn over the search.
         type WinMatch = (Vec<Vec<Range<usize>>>, Style, bool);
+        // (`init_search_hl`: each match of the window has `'redrawtime'` from the start of its redraw.)
+        let deadline = std::time::Instant::now() + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64);
         let win_matches: Vec<WinMatch> = self
             .win
             .matches
             .iter()
             .map(|m| {
-                let ranges = win_match_ranges(m, &text, visible.clone());
+                let ranges = win_match_ranges(m, &text, visible.clone(), deadline);
                 (ranges, self.both_planes(|e| self.hl_groups.style_of_id(m.hlg_id, e)), m.priority > 0)
             })
             .collect();
@@ -1841,6 +1849,8 @@ impl Editor {
         let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
+        // `start_search_hl`: 'hlsearch' has `'redrawtime'` for all the windows of this redraw.
+        self.hl_deadline.set(std::time::Instant::now() + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64));
         self.settled_shape = Some(self.window_shape(w, h));
         // `win_update` clears `b_mod_set`; `insert_check` left the top line it saw before this redraw.
         self.ins_view.mod_set = false;
@@ -2200,6 +2210,10 @@ impl Editor {
         // The rest of a command line taller than a row: 'cmdheight'.
         for _ in 1..self.buf.opts.cmdheight {
             rows.push(Vec::new());
+        }
+        // `next_search_hl`: a search of 'hlsearch' that ran past `'redrawtime'` stops it (`set_no_hlsearch(true)`, as `:nohlsearch`).
+        if self.hl_timed_out.take() {
+            self.set_no_hlsearch(true);
         }
         let (env, generation) = (self.buf.opts.env(), self.hl_groups.generation());
         let (ui, ui_alt) = match self.ui_cache {
@@ -3031,9 +3045,10 @@ fn items_tab_start(s: &str, i: usize) -> Option<usize> {
 }
 
 /// The cluster ranges per line of `lines` that the window match `m` (`matchadd()`, `:match`) covers.
-pub(super) fn win_match_ranges(m: &super::script::hlfuncs::MatchItem, text: &piece_tree::Text, lines: Range<usize>) -> Vec<Vec<Range<usize>>> {
+pub(super) fn win_match_ranges(m: &super::script::hlfuncs::MatchItem, text: &piece_tree::Text, lines: Range<usize>, deadline: std::time::Instant) -> Vec<Vec<Range<usize>>> {
     match &m.re {
-        Some(re) => search::visible_matches(text, re, lines),
+        // (A match whose search ran past the time stops for this redraw: `shl->rm.regprog = NULL` until `init_search_hl`.)
+        Some(re) => search::visible_matches(text, re, lines, deadline).0,
         None => {
             let count = text.line_count();
             let pos = m.pos.iter().take_while(|p| p.0 != 0).filter(|p| p.0 as usize <= count).map(|&(l, c, len)| {

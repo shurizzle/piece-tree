@@ -146,8 +146,10 @@ impl Editor {
             v.push((r.clone(), run));
         };
         let first = visible.start;
+        // (`init_search_hl`: the matches of the window have `'redrawtime'` from here.)
+        let deadline = std::time::Instant::now() + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64);
         let add_match = |lines: &mut Vec<Vec<(Range<usize>, Run)>>, m: &super::script::hlfuncs::MatchItem| {
-            for (i, ranges) in render::win_match_ranges(m, text, visible.clone()).iter().enumerate() {
+            for (i, ranges) in render::win_match_ranges(m, text, visible.clone(), deadline).iter().enumerate() {
                 for r in ranges {
                     let run = (m.hlg_id == conceal_id).then(|| (r.start, m.conceal.filter(|&c| c != '\0'), 0));
                     overlay(&mut lines[i], r, run);
@@ -161,7 +163,11 @@ impl Editor {
         if let Some(re) = self.highlight() {
             let (lo, hi) = (self.inc_is.first, self.inc_is.last);
             let in_range = |i: usize| !matches!(self.mode, Mode::Command(_)) || lo == 0 || (lo..=hi).contains(&(first + i + 1));
-            for (i, ranges) in search::visible_matches(text, &re, visible.clone()).iter().enumerate() {
+            let (found, how) = search::visible_matches(text, &re, visible.clone(), self.hl_deadline.get());
+            if how == search::HlEnd::TimedOut {
+                self.hl_timed_out.set(true);
+            }
+            for (i, ranges) in found.iter().enumerate() {
                 if in_range(i) {
                     for r in ranges {
                         overlay(&mut lines[i], r, None);

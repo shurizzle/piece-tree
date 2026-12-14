@@ -14,37 +14,37 @@ Reading hints (from the noise section of benchmarks.md): reads and loads repeat 
 
 | scenario | piece-tree | ropey 1.x | ropey 2 beta | SumTree (Zed rope) | best | lead |
 |---|---:|---:|---:|---:|---|---:|
-| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.2) | 0.3 (0.5) | piece-tree | 2.00x |
-| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.3) | 0.4 (0.5) | piece-tree | 2.00x |
-| line() random, loaded | **30.4 (34.3)** | 465 (520) | 769 (805) | 717 (765) | piece-tree | 15.29x |
-| typing 10k chars in 1MB | **12.9 (13.4)** | 135 (137) | 50.5 (51.2) | 11 680 (12 300) | piece-tree | 3.91x |
-| typing 10k, clone per key | **69.1 (83.2)** | 463 (652) | 478 (501) | 16 251 (24 017) | piece-tree | 6.69x |
-| line() all, after typing | **5.3 (5.5)** | 192 (196) | 233 (238) | 172 (178) | piece-tree | 32.51x |
-| line() 10x50 windows, typed | **5.8 (6.0)** | 198 (203) | 247 (253) | 198 (202) | piece-tree | 34.21x |
-| backspace 10k | **17.9 (18.6)** | 184 (192) | 75.5 (80.4) | 12 626 (13 282) | piece-tree | 4.22x |
-| offset_to_line random, typed | **12.7 (13.5)** | 113 (115) | 66.2 (68.3) | 42.9 (45.3) | piece-tree | 3.38x |
-| paste mid-piece 1k on 10MB | **355 (389)** | 1 066 (1 116) | 690 (744) | 18 293 (19 598) | piece-tree | 1.94x |
-| random edits 1k+1k on 10MB | **320 (371)** | 916 (1 071) | 657 (815) | 18 806 (20 195) | piece-tree | 2.05x |
-| line() all, after edits | **14.8 (15.2)** | 199 (202) | 258 (260) | 201 (205) | piece-tree | 13.47x |
-| batch 1k edits, one pass, 10MB | **95.1 (99.8)** | 707 (769) | 506 (529) | 6 409 (7 047) | piece-tree | 5.32x |
+| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.3 (0.3) | piece-tree | 2.00x |
+| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.3 (0.3) | 0.3 (0.5) | piece-tree | 3.00x |
+| line() random, loaded | **30.7 (32.8)** | 467 (529) | 703 (766) | 656 (744) | piece-tree | 15.20x |
+| typing 10k chars in 1MB | **13.0 (13.4)** | 136 (144) | 48.4 (51.2) | 11 899 (12 149) | piece-tree | 3.72x |
+| typing 10k, clone per key | **67.1 (80.3)** | 479 (741) | 479 (596) | 15 824 (36 670) | piece-tree | 7.14x |
+| line() all, after typing | **5.2 (5.4)** | 192 (195) | 232 (237) | 175 (177) | piece-tree | 33.65x |
+| line() 10x50 windows, typed | **5.7 (5.8)** | 197 (201) | 251 (254) | 194 (203) | piece-tree | 34.00x |
+| backspace 10k | **17.4 (18.2)** | 184 (191) | 76.2 (79.9) | 12 908 (13 307) | piece-tree | 4.38x |
+| offset_to_line random, typed | **12.7 (13.2)** | 114 (116) | 67.6 (69.7) | 43.4 (44.6) | piece-tree | 3.42x |
+| paste mid-piece 1k on 10MB | **344 (358)** | 1 115 (1 203) | 691 (924) | 18 450 (20 046) | piece-tree | 2.01x |
+| random edits 1k+1k on 10MB | **319 (338)** | 990 (1 247) | 608 (771) | 18 002 (20 492) | piece-tree | 1.91x |
+| line() all, after edits | **14.9 (15.4)** | 198 (200) | 256 (260) | 202 (208) | piece-tree | 13.31x |
+| batch 1k edits, one pass, 10MB | **92.7 (98.4)** | 714 (766) | 503 (525) | 6 313 (7 095) | piece-tree | 5.43x |
 
 ### Synthetic corpus, mimalloc as global allocator of the whole binary (3 runs)
 
 | scenario | piece-tree | ropey 1.x | ropey 2 beta | SumTree (Zed rope) | best | lead |
 |---|---:|---:|---:|---:|---|---:|
-| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.2) | 0.2 (0.3) | piece-tree | 2.00x |
-| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.3) | 0.3 (0.4) | piece-tree | 2.00x |
-| line() random, loaded | **31.2 (39.2)** | 487 (509) | 734 (805) | 660 (708) | piece-tree | 15.62x |
-| typing 10k chars in 1MB | **12.8 (13.7)** | 137 (149) | 48.0 (50.2) | 10 725 (10 983) | piece-tree | 3.75x |
-| typing 10k, clone per key | **50.0 (73.5)** | 497 (643) | 264 (474) | 13 361 (19 008) | piece-tree | 5.29x |
-| line() all, after typing | **5.4 (5.9)** | 196 (200) | 222 (225) | 172 (176) | piece-tree | 31.83x |
-| line() 10x50 windows, typed | **5.7 (5.9)** | 205 (211) | 244 (251) | 196 (200) | piece-tree | 34.46x |
-| backspace 10k | **18.0 (18.4)** | 182 (194) | 77.1 (79.8) | 11 788 (12 322) | piece-tree | 4.28x |
-| offset_to_line random, typed | **12.6 (13.6)** | 116 (117) | 67.8 (69.2) | 38.8 (39.9) | piece-tree | 3.08x |
-| paste mid-piece 1k on 10MB | **325 (359)** | 970 (1 104) | 678 (801) | 17 563 (18 997) | piece-tree | 2.09x |
-| random edits 1k+1k on 10MB | **307 (333)** | 949 (1 072) | 647 (787) | 17 608 (19 681) | piece-tree | 2.11x |
-| line() all, after edits | **15.9 (16.3)** | 203 (204) | 246 (247) | 200 (201) | piece-tree | 12.58x |
-| batch 1k edits, one pass, 10MB | **79.4 (87.3)** | 627 (648) | 469 (483) | 5 531 (5 912) | piece-tree | 5.91x |
+| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.2) | 0.2 (0.4) | piece-tree | 2.00x |
+| load 50MB from String (per byte) | **0.1 (0.2)** | 0.4 (0.4) | 0.2 (0.2) | 0.2 (0.4) | piece-tree | 2.00x |
+| line() random, loaded | **28.2 (35.8)** | 454 (534) | 749 (771) | 644 (681) | piece-tree | 16.09x |
+| typing 10k chars in 1MB | **12.6 (13.3)** | 137 (143) | 48.1 (49.7) | 10 757 (11 077) | piece-tree | 3.82x |
+| typing 10k, clone per key | **47.7 (65.4)** | 435 (627) | 261 (466) | 13 514 (17 449) | piece-tree | 5.47x |
+| line() all, after typing | **5.4 (5.6)** | 194 (204) | 224 (234) | 172 (178) | piece-tree | 31.83x |
+| line() 10x50 windows, typed | **5.6 (5.9)** | 201 (210) | 249 (254) | 195 (201) | piece-tree | 34.80x |
+| backspace 10k | **17.3 (17.9)** | 186 (192) | 77.2 (79.0) | 11 878 (12 247) | piece-tree | 4.46x |
+| offset_to_line random, typed | **12.7 (13.2)** | 116 (120) | 66.7 (70.2) | 38.4 (40.3) | piece-tree | 3.02x |
+| paste mid-piece 1k on 10MB | **321 (354)** | 1 011 (1 163) | 605 (845) | 17 107 (18 767) | piece-tree | 1.88x |
+| random edits 1k+1k on 10MB | **318 (330)** | 920 (1 143) | 700 (803) | 18 076 (18 760) | piece-tree | 2.20x |
+| line() all, after edits | **15.9 (16.2)** | 203 (208) | 245 (249) | 198 (205) | piece-tree | 12.48x |
+| batch 1k edits, one pass, 10MB | **82.3 (90.6)** | 634 (700) | 460 (628) | 5 195 (5 784) | piece-tree | 5.59x |
 
 ## Rust sources corpus
 
@@ -53,36 +53,36 @@ Reading hints (from the noise section of benchmarks.md): reads and loads repeat 
 | scenario | piece-tree | ropey 1.x | ropey 2 beta | SumTree (Zed rope) | best | lead |
 |---|---:|---:|---:|---:|---|---:|
 | load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.3 (0.4) | piece-tree | 2.00x |
-| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.3) | 0.4 (0.6) | piece-tree | 2.00x |
-| line() random, loaded | **31.0 (34.9)** | 478 (532) | 758 (784) | 707 (734) | piece-tree | 15.42x |
-| typing 10k chars in 1MB | **12.7 (13.0)** | 135 (139) | 50.2 (52.5) | 9 940 (10 180) | piece-tree | 3.95x |
-| typing 10k, clone per key | **64.7 (82.8)** | 497 (650) | 479 (518) | 14 055 (26 315) | piece-tree | 7.40x |
-| line() all, after typing | **5.2 (5.4)** | 173 (174) | 229 (232) | 149 (152) | piece-tree | 28.69x |
-| line() 10x50 windows, typed | **5.7 (5.8)** | 176 (183) | 245 (251) | 167 (177) | piece-tree | 29.30x |
-| backspace 10k | **17.4 (17.9)** | 192 (199) | 88.1 (91.0) | 10 958 (11 511) | piece-tree | 5.06x |
-| offset_to_line random, typed | **12.8 (13.1)** | 99.7 (103) | 65.7 (67.3) | 43.6 (46.6) | piece-tree | 3.41x |
-| paste mid-piece 1k on 10MB | **335 (370)** | 946 (1 187) | 692 (743) | 19 355 (21 221) | piece-tree | 2.07x |
-| random edits 1k+1k on 10MB | **328 (379)** | 924 (1 035) | 594 (757) | 19 388 (20 618) | piece-tree | 1.81x |
-| line() all, after edits | **14.1 (14.5)** | 184 (185) | 248 (249) | 178 (180) | piece-tree | 12.65x |
-| batch 1k edits, one pass, 10MB | **95.7 (99.2)** | 653 (677) | 504 (533) | 6 192 (6 928) | piece-tree | 5.27x |
+| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.3) | 0.4 (0.5) | piece-tree | 2.00x |
+| line() random, loaded | **29.0 (37.7)** | 455 (521) | 726 (799) | 652 (714) | piece-tree | 15.69x |
+| typing 10k chars in 1MB | **13.1 (13.2)** | 137 (140) | 50.7 (52.7) | 10 014 (10 182) | piece-tree | 3.87x |
+| typing 10k, clone per key | **65.8 (83.3)** | 502 (716) | 488 (584) | 13 505 (19 094) | piece-tree | 7.41x |
+| line() all, after typing | **5.3 (5.4)** | 172 (178) | 226 (234) | 148 (151) | piece-tree | 27.92x |
+| line() 10x50 windows, typed | **5.5 (5.8)** | 179 (184) | 246 (253) | 167 (177) | piece-tree | 30.38x |
+| backspace 10k | **17.3 (18.2)** | 192 (199) | 87.4 (89.1) | 11 000 (11 210) | piece-tree | 5.05x |
+| offset_to_line random, typed | **13.0 (13.5)** | 101 (104) | 66.6 (67.9) | 43.9 (45.1) | piece-tree | 3.38x |
+| paste mid-piece 1k on 10MB | **341 (368)** | 904 (1 077) | 721 (840) | 18 644 (20 590) | piece-tree | 2.12x |
+| random edits 1k+1k on 10MB | **320 (348)** | 924 (1 151) | 705 (862) | 18 090 (19 584) | piece-tree | 2.20x |
+| line() all, after edits | **14.1 (14.5)** | 184 (185) | 246 (248) | 176 (178) | piece-tree | 12.50x |
+| batch 1k edits, one pass, 10MB | **93.9 (98.9)** | 660 (712) | 502 (593) | 5 937 (6 692) | piece-tree | 5.35x |
 
 ### Rust sources corpus, mimalloc as global allocator of the whole binary (3 runs)
 
 | scenario | piece-tree | ropey 1.x | ropey 2 beta | SumTree (Zed rope) | best | lead |
 |---|---:|---:|---:|---:|---|---:|
-| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.3 (0.3) | piece-tree | 2.00x |
+| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.3 (0.4) | piece-tree | 2.00x |
 | load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.3) | 0.3 (0.4) | piece-tree | 2.00x |
-| line() random, loaded | **32.7 (40.7)** | 480 (511) | 732 (755) | 650 (702) | piece-tree | 14.69x |
-| typing 10k chars in 1MB | **12.9 (13.2)** | 134 (140) | 50.0 (50.7) | 9 153 (9 366) | piece-tree | 3.88x |
-| typing 10k, clone per key | **52.5 (66.4)** | 447 (626) | 260 (473) | 12 123 (17 545) | piece-tree | 4.96x |
-| line() all, after typing | **5.4 (5.5)** | 174 (178) | 219 (221) | 148 (154) | piece-tree | 27.43x |
-| line() 10x50 windows, typed | **5.5 (5.7)** | 178 (182) | 242 (247) | 170 (175) | piece-tree | 30.96x |
-| backspace 10k | **17.1 (17.9)** | 193 (196) | 87.1 (91.2) | 10 147 (10 708) | piece-tree | 5.09x |
-| offset_to_line random, typed | **12.7 (13.2)** | 99.7 (102) | 65.1 (67.6) | 40.1 (41.5) | piece-tree | 3.16x |
-| paste mid-piece 1k on 10MB | **337 (359)** | 901 (1 080) | 620 (714) | 17 439 (18 747) | piece-tree | 1.84x |
-| random edits 1k+1k on 10MB | **310 (331)** | 867 (1 011) | 639 (731) | 18 148 (19 666) | piece-tree | 2.06x |
-| line() all, after edits | **15.2 (15.6)** | 186 (187) | 236 (239) | 177 (179) | piece-tree | 11.67x |
-| batch 1k edits, one pass, 10MB | **85.0 (91.5)** | 592 (665) | 472 (501) | 5 395 (5 675) | piece-tree | 5.55x |
+| line() random, loaded | **27.9 (35.6)** | 477 (506) | 749 (802) | 667 (712) | piece-tree | 17.10x |
+| typing 10k chars in 1MB | **12.7 (13.3)** | 134 (139) | 50.5 (52.3) | 9 118 (9 523) | piece-tree | 3.98x |
+| typing 10k, clone per key | **59.5 (66.4)** | 442 (607) | 263 (500) | 11 640 (15 748) | piece-tree | 4.41x |
+| line() all, after typing | **5.3 (5.5)** | 174 (178) | 223 (230) | 149 (152) | piece-tree | 28.06x |
+| line() 10x50 windows, typed | **5.5 (5.7)** | 178 (184) | 238 (248) | 167 (175) | piece-tree | 30.40x |
+| backspace 10k | **17.1 (17.5)** | 191 (202) | 88.8 (91.5) | 10 087 (10 222) | piece-tree | 5.19x |
+| offset_to_line random, typed | **12.7 (13.2)** | 99.7 (101) | 66.5 (67.9) | 40.3 (41.8) | piece-tree | 3.17x |
+| paste mid-piece 1k on 10MB | **320 (365)** | 909 (954) | 650 (758) | 17 016 (18 591) | piece-tree | 2.03x |
+| random edits 1k+1k on 10MB | **308 (348)** | 907 (1 043) | 681 (751) | 18 067 (19 426) | piece-tree | 2.21x |
+| line() all, after edits | **15.1 (15.2)** | 186 (188) | 237 (239) | 176 (180) | piece-tree | 11.68x |
+| batch 1k edits, one pass, 10MB | **81.4 (88.8)** | 607 (671) | 468 (566) | 5 329 (6 006) | piece-tree | 5.75x |
 
 ## CJK corpus
 
@@ -90,34 +90,34 @@ Reading hints (from the noise section of benchmarks.md): reads and loads repeat 
 
 | scenario | piece-tree | ropey 1.x | ropey 2 beta | SumTree (Zed rope) | best | lead |
 |---|---:|---:|---:|---:|---|---:|
-| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.4 (0.5) | piece-tree | 2.00x |
-| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.3) | 0.4 (0.5) | piece-tree | 2.00x |
-| line() random, loaded | **28.0 (31.4)** | 496 (540) | 763 (802) | 710 (764) | piece-tree | 17.71x |
-| typing 10k chars in 1MB | **12.6 (13.0)** | 134 (139) | 46.6 (47.6) | 10 636 (11 019) | piece-tree | 3.70x |
-| typing 10k, clone per key | **65.8 (81.6)** | 600 (664) | 502 (588) | 14 692 (23 278) | piece-tree | 7.63x |
-| line() all, after typing | **5.4 (5.6)** | 193 (197) | 235 (242) | 183 (189) | piece-tree | 33.89x |
-| line() 10x50 windows, typed | **5.7 (6.0)** | 196 (201) | 251 (258) | 200 (222) | piece-tree | 34.39x |
-| backspace 10k | **17.3 (18.3)** | 175 (185) | 82.0 (82.5) | 11 590 (12 182) | piece-tree | 4.74x |
-| offset_to_line random, typed | **12.1 (12.5)** | 105 (107) | 66.6 (68.0) | 42.8 (44.4) | piece-tree | 3.54x |
-| paste mid-piece 1k on 10MB | **345 (363)** | 926 (1 203) | 730 (814) | 19 046 (21 797) | piece-tree | 2.12x |
-| random edits 1k+1k on 10MB | **317 (351)** | 952 (1 172) | 730 (792) | 18 925 (19 645) | piece-tree | 2.30x |
-| line() all, after edits | **16.1 (16.5)** | 206 (208) | 248 (250) | 216 (220) | piece-tree | 12.83x |
-| batch 1k edits, one pass, 10MB | **87.6 (92.7)** | 687 (782) | 516 (547) | 6 165 (6 606) | piece-tree | 5.89x |
+| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.3 (0.4) | piece-tree | 2.00x |
+| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.4) | 0.2 (0.3) | 0.4 (0.6) | piece-tree | 2.00x |
+| line() random, loaded | **27.6 (30.0)** | 462 (541) | 715 (819) | 673 (720) | piece-tree | 16.74x |
+| typing 10k chars in 1MB | **13.1 (13.3)** | 132 (140) | 48.1 (48.7) | 10 697 (11 007) | piece-tree | 3.67x |
+| typing 10k, clone per key | **66.1 (81.4)** | 619 (734) | 470 (485) | 13 988 (19 252) | piece-tree | 7.12x |
+| line() all, after typing | **5.3 (5.5)** | 194 (197) | 235 (239) | 184 (187) | piece-tree | 34.77x |
+| line() 10x50 windows, typed | **5.6 (5.9)** | 198 (202) | 253 (259) | 202 (212) | piece-tree | 35.39x |
+| backspace 10k | **17.1 (17.9)** | 176 (180) | 80.2 (83.0) | 11 625 (11 956) | piece-tree | 4.69x |
+| offset_to_line random, typed | **11.9 (12.4)** | 106 (109) | 66.0 (69.5) | 43.3 (44.8) | piece-tree | 3.64x |
+| paste mid-piece 1k on 10MB | **326 (342)** | 922 (1 102) | 703 (763) | 18 836 (20 826) | piece-tree | 2.16x |
+| random edits 1k+1k on 10MB | **322 (336)** | 853 (1 156) | 670 (782) | 18 713 (19 796) | piece-tree | 2.08x |
+| line() all, after edits | **16.4 (16.8)** | 205 (209) | 246 (250) | 216 (217) | piece-tree | 12.51x |
+| batch 1k edits, one pass, 10MB | **87.1 (94.4)** | 692 (725) | 522 (544) | 5 851 (6 642) | piece-tree | 6.00x |
 
 ### CJK corpus, mimalloc as global allocator of the whole binary (3 runs)
 
 | scenario | piece-tree | ropey 1.x | ropey 2 beta | SumTree (Zed rope) | best | lead |
 |---|---:|---:|---:|---:|---|---:|
-| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.2 (0.4) | piece-tree | 2.00x |
-| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.2 (0.4) | piece-tree | 2.00x |
-| line() random, loaded | **26.7 (29.4)** | 513 (530) | 748 (783) | 674 (720) | piece-tree | 19.21x |
-| typing 10k chars in 1MB | **12.6 (12.8)** | 135 (139) | 45.9 (47.1) | 9 545 (9 853) | piece-tree | 3.64x |
-| typing 10k, clone per key | **50.9 (63.6)** | 415 (591) | 263 (474) | 12 497 (16 690) | piece-tree | 5.17x |
-| line() all, after typing | **5.4 (5.5)** | 197 (200) | 228 (233) | 182 (187) | piece-tree | 33.72x |
-| line() 10x50 windows, typed | **5.6 (5.7)** | 200 (203) | 245 (252) | 205 (214) | piece-tree | 35.70x |
-| backspace 10k | **17.1 (17.6)** | 176 (180) | 78.6 (82.0) | 10 595 (11 190) | piece-tree | 4.60x |
-| offset_to_line random, typed | **11.8 (12.5)** | 105 (107) | 66.5 (68.6) | 38.2 (39.5) | piece-tree | 3.24x |
-| paste mid-piece 1k on 10MB | **315 (349)** | 972 (1 018) | 643 (697) | 17 566 (19 316) | piece-tree | 2.04x |
-| random edits 1k+1k on 10MB | **309 (348)** | 900 (1 056) | 628 (726) | 18 194 (19 320) | piece-tree | 2.03x |
-| line() all, after edits | **17.8 (18.2)** | 209 (210) | 238 (239) | 214 (216) | piece-tree | 11.75x |
-| batch 1k edits, one pass, 10MB | **74.0 (76.8)** | 634 (780) | 471 (562) | 5 323 (5 887) | piece-tree | 6.37x |
+| load 50MB from &str (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.3 (0.3) | piece-tree | 2.00x |
+| load 50MB from String (per byte) | **0.1 (0.1)** | 0.3 (0.3) | 0.2 (0.2) | 0.2 (0.3) | piece-tree | 2.00x |
+| line() random, loaded | **25.4 (34.2)** | 473 (553) | 705 (757) | 615 (675) | piece-tree | 18.63x |
+| typing 10k chars in 1MB | **12.8 (13.1)** | 136 (140) | 46.8 (48.1) | 9 563 (9 811) | piece-tree | 3.66x |
+| typing 10k, clone per key | **53.1 (63.8)** | 432 (595) | 253 (459) | 12 226 (16 138) | piece-tree | 4.76x |
+| line() all, after typing | **5.4 (5.6)** | 196 (198) | 226 (228) | 183 (188) | piece-tree | 33.83x |
+| line() 10x50 windows, typed | **5.7 (5.9)** | 199 (211) | 247 (254) | 208 (212) | piece-tree | 34.96x |
+| backspace 10k | **17.1 (17.3)** | 179 (185) | 79.5 (81.3) | 10 693 (11 137) | piece-tree | 4.65x |
+| offset_to_line random, typed | **11.8 (12.4)** | 106 (108) | 67.2 (68.6) | 38.2 (40.2) | piece-tree | 3.24x |
+| paste mid-piece 1k on 10MB | **311 (344)** | 904 (1 010) | 595 (701) | 17 512 (20 898) | piece-tree | 1.91x |
+| random edits 1k+1k on 10MB | **305 (316)** | 883 (985) | 605 (679) | 17 676 (19 904) | piece-tree | 1.99x |
+| line() all, after edits | **17.7 (18.3)** | 208 (212) | 234 (243) | 213 (216) | piece-tree | 11.72x |
+| batch 1k edits, one pass, 10MB | **74.3 (77.3)** | 633 (758) | 467 (506) | 5 095 (5 578) | piece-tree | 6.29x |

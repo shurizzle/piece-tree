@@ -138,12 +138,32 @@ pub(super) fn find_backward_until(text: &Text, re: &Regex, cur: usize, deadline:
 /// Non-empty matches starting in lines `lines` (from `Text::find_iter_in` over their bytes),
 /// cut into cluster column ranges per line: entry `i` is for line `lines.start + i`. Matches spanning line
 /// breaks are split at them.
-pub(super) fn visible_matches(text: &Text, re: &Regex, lines: Range<usize>) -> Vec<Vec<Range<usize>>> {
+/// The search is the one of a highlight with until `deadline` (`next_search_hl` with `'redrawtime'`): the matches found in time, and
+/// how it ended.
+pub(super) fn visible_matches(text: &Text, re: &Regex, lines: Range<usize>, deadline: std::time::Instant) -> (Vec<Vec<Range<usize>>>, HlEnd) {
     if lines.is_empty() {
-        return Vec::new();
+        return (Vec::new(), HlEnd::All);
     }
     let (start, end) = (text.line_to_offset(lines.start), text.line_end(lines.end - 1));
-    visible_ranges(text, text.find_iter_in(re, start..end), lines)
+    let mut timed_out = false;
+    let found: Vec<Range<usize>> = text.find_iter_in_until(re, start..end, deadline).map_while(|r| r.map_err(|_| timed_out = true).ok()).collect();
+    let how = if timed_out {
+        HlEnd::TimedOut
+    } else if std::time::Instant::now() >= deadline {
+        HlEnd::Late
+    } else {
+        HlEnd::All
+    };
+    (visible_ranges(text, found, lines), how)
+}
+
+/// How the search of a highlight ended: with all its matches, with the time gone between two searches (lines may be left out), or
+/// with a search that ran past the time (Neovim stops using the pattern: `set_no_hlsearch` for 'hlsearch').
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum HlEnd {
+    All,
+    Late,
+    TimedOut,
 }
 
 /// The byte ranges `ranges` (in order, none empty is drawn) as cluster columns per line of `lines`, split at line breaks.
@@ -275,15 +295,16 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn visible_matches_per_line() {
+        let visible_matches_far = |t: &Text, re: &Regex, lines: Range<usize>| visible_matches(t, re, lines, std::time::Instant::now() + std::time::Duration::from_secs(3600)).0;
         let re = |p| Regex::new(p).unwrap();
         let t = Text::from("日a日a\nfoo\nbar foo");
-        assert_eq!(visible_matches(&t, &re("a"), 0..3), [vec![1..2, 3..4], vec![], vec![1..2]]);
-        assert_eq!(visible_matches(&t, &re("x*"), 0..3), vec![Vec::<Range<usize>>::new(); 3]);
+        assert_eq!(visible_matches_far(&t, &re("a"), 0..3), [vec![1..2, 3..4], vec![], vec![1..2]]);
+        assert_eq!(visible_matches_far(&t, &re("x*"), 0..3), vec![Vec::<Range<usize>>::new(); 3]);
         // Spanning a line break: split per line; only the visible lines.
-        assert_eq!(visible_matches(&t, &re("o\nb"), 1..3), [vec![2..3], vec![0..1]]);
-        assert_eq!(visible_matches(&t, &re("a\nf"), 0..1), [vec![3..4]]);
-        assert_eq!(visible_matches(&t, &re(r"\bfoo\b"), 2..3), [vec![4..7]]);
-        assert!(visible_matches(&t, &re("a"), 1..1).is_empty());
-        assert_eq!(visible_matches(&t, &re("\n"), 0..2), vec![Vec::<Range<usize>>::new(); 2]);
+        assert_eq!(visible_matches_far(&t, &re("o\nb"), 1..3), [vec![2..3], vec![0..1]]);
+        assert_eq!(visible_matches_far(&t, &re("a\nf"), 0..1), [vec![3..4]]);
+        assert_eq!(visible_matches_far(&t, &re(r"\bfoo\b"), 2..3), [vec![4..7]]);
+        assert!(visible_matches_far(&t, &re("a"), 1..1).is_empty());
+        assert_eq!(visible_matches_far(&t, &re("\n"), 0..2), vec![Vec::<Range<usize>>::new(); 2]);
     }
 }

@@ -232,6 +232,13 @@ impl Editor {
     }
 
     /// The options of global scope are one value for every buffer, and for the buffers to come (`copy_global`).
+    /// `set_no_hlsearch`: 'hlsearch' highlights again (`false`), or not until a search or `:set hlsearch` (`true`, `:nohlsearch`);
+    /// `v:hlsearch` tells which, with the option.
+    pub(super) fn set_no_hlsearch(&mut self, flag: bool) {
+        (self.hl, self.noh_done) = (!flag, flag);
+        self.set_vim_var_nr("hlsearch", i64::from(!flag && self.buf.opts.hlsearch));
+    }
+
     pub(super) fn share_global(&mut self) {
         // Every option set (`:set`, `:let &opt`, `setbufvar()`...) ends here: what was worked out from the options is stale.
         self.opt_tick += 1;
@@ -268,7 +275,7 @@ impl Editor {
         let named = self.buf.opts.touched.clone();
         // `did_set_hlsearch`: setting or resetting 'hlsearch' turns the highlighting on again.
         if named.contains(&"hlsearch") {
-            self.noh_done = false;
+            self.set_no_hlsearch(false);
         }
         // `option_was_set(kOptBackground)`, and the groups get the colors of the background (`did_set_background`).
         if named.contains(&"background") {
@@ -1093,8 +1100,7 @@ impl Editor {
                 self.ex_match(id, a)
             }
             _ if abbr(n, "noh", "nohlsearch") => {
-                self.hl = false;
-                self.noh_done = true;
+                self.set_no_hlsearch(true);
                 Ok(())
             }
             _ if abbr(n, "mes", "messages") => self.messages_cmd(a),
@@ -2248,7 +2254,7 @@ impl Editor {
         };
         let search = self.ex_regex(&pat)?;
         self.last_sub = Some(super::substitute::LastSub { pat: pat.clone(), rep: self.last_sub.as_ref().map_or_else(String::new, |l| l.rep.clone()) });
-        self.hl = true;
+        self.set_no_hlsearch(false);
         if self.scripts.global_busy {
             // The cursor line only.
             let l = self.win.line;

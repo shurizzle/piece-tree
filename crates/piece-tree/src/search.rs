@@ -195,6 +195,9 @@ impl std::error::Error for TimedOut {}
 /// Bytes a search reads between two looks at the clock: about 0.1-0.3 ms of a regex scan.
 const WINDOW: usize = 256 * 1024;
 
+/// The time `find_iter_in` gives the anchored searches of each start of its range, before it searches with no end.
+const ANCHORED_TIME: std::time::Duration = std::time::Duration::from_millis(1);
+
 /// A [`TextCursor`] that gives its pieces in windows of at most `window` bytes and ends the text
 /// early once `deadline` has passed, so a search stops on time even inside one huge piece (a
 /// loaded file is one). Window `k` of a piece is `bound(k)..bound(k + 1)`, cut on char boundaries.
@@ -327,11 +330,26 @@ impl Text {
     /// start of the range is tried by an anchored search, as Vim tries each column, for 1 ms: a pattern
     /// whose anchored searches read far (`[\s\S]*?x`) is then searched with no end from the range's start.
     pub fn find_iter_in<'a>(&'a self, re: &'a Regex, range: Range<usize>) -> impl Iterator<Item = Range<usize>> + 'a {
-        self.find_iter_in_for(re, range, std::time::Duration::from_millis(1))
+        self.find_iter_in_core(re, range, ANCHORED_TIME, None, WINDOW, true).map_while(Result::ok)
+    }
+
+    /// [`Text::find_iter_in`] for a highlight that has until `deadline` (Neovim's `'redrawtime'` in
+    /// `next_search_hl`): once it passed between two matches the iteration ends; a search that runs past
+    /// it gives `Err(TimedOut)` and ends it (the clock is read every 256 KiB of text a search reads).
+    pub fn find_iter_in_until<'a>(&'a self, re: &'a Regex, range: Range<usize>, deadline: Instant) -> impl Iterator<Item = Result<Range<usize>, TimedOut>> + 'a {
+        self.find_iter_in_core(re, range, ANCHORED_TIME, Some(deadline), WINDOW, true)
     }
 
     /// `find_iter_in` with the time the anchored searches of a start each are given in all.
+    #[cfg(test)]
     pub(crate) fn find_iter_in_for<'a>(&'a self, re: &'a Regex, range: Range<usize>, budget: std::time::Duration) -> impl Iterator<Item = Range<usize>> + 'a {
+        self.find_iter_in_core(re, range, budget, None, WINDOW, true).map_while(Result::ok)
+    }
+
+    /// The searches read `window` bytes between two looks at the clock; `between`: the deadline is looked at between two searches
+    /// too (the tests leave it out to reach a search that times out).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn find_iter_in_core<'a>(&'a self, re: &'a Regex, range: Range<usize>, budget: std::time::Duration, deadline: Option<Instant>, window: usize, between: bool) -> impl Iterator<Item = Result<Range<usize>, TimedOut>> + 'a {
         assert!(range.start <= range.end && range.end <= self.len(), "invalid range {range:?}");
         let end = range.end;
         let line_end = if end < self.len() { self.line_end(self.offset_to_line(end)) } else { end };
@@ -339,53 +357,75 @@ impl Text {
             Some(n) => self.ceil_char_boundary(end.saturating_add(n).min(self.len())),
             None => line_end,
         };
+        let past = move || between && deadline.is_some_and(|d| Instant::now() >= d);
+        // (These searches end by the line of `range.end` or the longest match past it: the deadline is looked at between them.)
         let bounded = (re.1.is_some() || !re.2).then(|| {
             re.0.find_iter(Input::new(self.cursor_at(range.start)).range(range.start..bound))
                 .map(|m| m.range())
-                .take_while(move |m| m.start < end)
+                .take_while(move |m| m.start < end && !past())
+                .map(Ok)
         });
-        let find = move |at: usize, anchored: bool, to: usize| {
-            let mut input = Input::new(self.cursor_at(at)).range(at..to);
-            input.set_anchored(if anchored { Anchored::Yes } else { Anchored::No });
-            re.0.find(input).map(|m| m.range())
+        let find = move |at: usize, anchored: bool, to: usize| -> Result<Option<Range<usize>>, TimedOut> {
+            let anchored = if anchored { Anchored::Yes } else { Anchored::No };
+            let Some(d) = deadline else {
+                let mut input = Input::new(self.cursor_at(at)).range(at..to);
+                input.set_anchored(anchored);
+                return Ok(re.0.find(input).map(|m| m.range()));
+            };
+            let mut cursor = Until::at(self, at, window, d);
+            let mut input = Input::new(&mut cursor).range(at..to);
+            input.set_anchored(anchored);
+            let m = re.0.find(input).map(|m| m.range());
+            if cursor.timed_out { Err(TimedOut) } else { Ok(m) }
         };
         let (mut at, mut last_end) = (range.start, None);
-        let deadline = Instant::now() + budget;
+        let anchored_until = Instant::now() + budget;
         let lines = bounded.is_none().then(|| {
             std::iter::from_fn(move || {
-                while at < end {
-                    let m = match find(at, false, line_end) {
-                        // (A match that starts before the near one, or the near one.)
-                        Some(near) if near.start < end => find(at, false, self.len()).unwrap_or(near),
-                        // No match starts in the range and ends by the line end: one that goes past it, from the leftmost start, while
-                        // the time lasts; then the search with no end.
-                        _ => {
-                            let mut s = at;
-                            loop {
-                                if s >= end {
-                                    return None;
+                let mut step = || -> Result<Option<Range<usize>>, TimedOut> {
+                    while at < end && !past() {
+                        let m = match find(at, false, line_end)? {
+                            // (A match that starts before the near one, or the near one.)
+                            Some(near) if near.start < end => find(at, false, self.len())?.unwrap_or(near),
+                            // No match starts in the range and ends by the line end: one that goes past it, from the leftmost start,
+                            // while the time lasts; then the search with no end.
+                            _ => {
+                                let mut s = at;
+                                loop {
+                                    if s >= end {
+                                        return Ok(None);
+                                    }
+                                    if Instant::now() > anchored_until {
+                                        match find(at, false, self.len())? {
+                                            Some(m) if m.start < end => break m,
+                                            _ => return Ok(None),
+                                        }
+                                    }
+                                    if let Some(m) = find(s, true, self.len())? {
+                                        break m;
+                                    }
+                                    s = self.ceil_char_boundary(s + 1);
                                 }
-                                if Instant::now() > deadline {
-                                    break find(at, false, self.len()).filter(|m| m.start < end)?;
-                                }
-                                if let Some(m) = find(s, true, self.len()) {
-                                    break m;
-                                }
-                                s = self.ceil_char_boundary(s + 1);
                             }
+                        };
+                        // As `find_iter`: an empty match where the last match ended is skipped, and the search goes on after an empty one
+                        // (it starts before `end`, so a char follows it).
+                        let next = |off: usize| self.ceil_char_boundary(off + 1);
+                        if m.is_empty() && last_end == Some(m.start) {
+                            at = next(m.start);
+                            continue;
                         }
-                    };
-                    // As `find_iter`: an empty match where the last match ended is skipped, and the search goes on after an empty one (it
-                    // starts before `end`, so a char follows it).
-                    let next = |off: usize| self.ceil_char_boundary(off + 1);
-                    if m.is_empty() && last_end == Some(m.start) {
-                        at = next(m.start);
-                        continue;
+                        (at, last_end) = (if m.is_empty() { next(m.end) } else { m.end }, Some(m.end));
+                        return Ok(Some(m));
                     }
-                    (at, last_end) = (if m.is_empty() { next(m.end) } else { m.end }, Some(m.end));
-                    return Some(m);
+                    Ok(None)
+                };
+                let r = step().transpose();
+                // A search that timed out ends the iteration.
+                if matches!(r, Some(Err(_))) {
+                    at = end;
                 }
-                None
+                r
             })
         });
         bounded.into_iter().flatten().chain(lines.into_iter().flatten())

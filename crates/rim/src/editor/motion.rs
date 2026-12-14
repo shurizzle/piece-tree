@@ -781,7 +781,7 @@ impl Editor {
             self.error("E35: No previous regular expression");
             return None;
         };
-        self.hl = true;
+        self.set_no_hlsearch(false);
         // `SEARCH_END`: forward with an `e` offset, the end of a match has to be after the cursor.
         let end_fwd = forward && matches!(s.offset, search::Offset::End(_));
         // Repeating after an offset moved the cursor off the match: continue from the match.

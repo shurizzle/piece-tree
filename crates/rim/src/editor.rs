@@ -467,6 +467,10 @@ pub struct Editor {
     settled_shape: Option<render::WindowShape>,
     /// What `insert_check` keeps between the keys of an insert (`InsertState`): see `topline::InsView`.
     ins_view: topline::InsView,
+    /// `screen_search_hl.tm`: when the time of 'hlsearch' in this redraw ends (`start_search_hl`, `'redrawtime'`).
+    hl_deadline: std::cell::Cell<std::time::Instant>,
+    /// A search of 'hlsearch' ran past `hl_deadline`: the frame ends with `set_no_hlsearch` (`next_search_hl`).
+    hl_timed_out: std::cell::Cell<bool>,
     /// Counts the options set (`share_global`), for what keeps a result worked out from them.
     opt_tick: u64,
     #[allow(clippy::type_complexity)]
@@ -978,6 +982,8 @@ impl Editor {
             ui_cache: None,
             cmd_settled: None,
             opt_tick: 0,
+            hl_deadline: std::cell::Cell::new(std::time::Instant::now()),
+            hl_timed_out: std::cell::Cell::new(false),
             settled_shape: None,
             ins_view: Default::default(),
             ascii_head: std::cell::RefCell::new(None),

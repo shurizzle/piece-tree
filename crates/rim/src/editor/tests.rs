@@ -8007,6 +8007,49 @@ fn offsets_and_columns_read_in_place_are_those_of_the_line_read_whole() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn hlsearch_past_redrawtime_stops_and_a_search_that_timed_out_turns_it_off() {
+    // `next_search_hl`: with the time of the redraw gone no line is highlighted and nothing is kept for the next frame, 'hlsearch' stays;
+    // a search that ran past it turns 'hlsearch' off at the end of the frame, as `:nohlsearch`.
+    let text: String = (0..50).map(|i| format!("a word {i}\n")).collect();
+    let mut e = ed(&text);
+    feed(&mut e, ":set hlsearch\n/word\n");
+    let _ = e.frame(70, 24);
+    let re = e.highlight().expect("the pattern of 'hlsearch'");
+    *e.win.match_cache.borrow_mut() = None;
+    e.hl_deadline.set(std::time::Instant::now());
+    assert!(e.matches_in(&re, 0..10).iter().all(Vec::is_empty));
+    assert!(e.win.match_cache.borrow().is_none());
+    e.hl_deadline.set(std::time::Instant::now() + std::time::Duration::from_secs(3600));
+    assert!(e.matches_in(&re, 0..10).iter().all(|l| l.len() == 1));
+    assert!(e.win.match_cache.borrow().is_some());
+    assert!(e.hl);
+    e.hl_timed_out.set(true);
+    let _ = e.frame(70, 24);
+    assert!((!e.hl, e.noh_done) == (true, true) && e.highlight().is_none());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn v_hlsearch_follows_the_highlighting_as_neovim_sets_it() {
+    // `set_no_hlsearch` sets `v:hlsearch` (with the option), and setting it turns the highlighting on or off: the list Neovim 0.13
+    // gives for the same lines (`nvim --clean --headless`).
+    let mut e = ed("a word\nb word\n");
+    let lines = [
+        "let r = []", "call add(r, v:hlsearch)", "set hlsearch", "call add(r, v:hlsearch)", "let @/ = 'word'", "call add(r, v:hlsearch)",
+        "nohlsearch", "call add(r, v:hlsearch)", "normal! n", "call add(r, v:hlsearch)", "let v:hlsearch = 0", "call add(r, v:hlsearch)",
+        "set nohlsearch", "call add(r, v:hlsearch)", "set hlsearch", "call add(r, v:hlsearch)", "let v:hlsearch = 0", "s/word/WORD/",
+        "call add(r, v:hlsearch)", "nohlsearch", "call feedkeys(\"/b\\<CR>\", 'tx')", "call add(r, v:hlsearch)", "echo string(r)",
+    ];
+    assert_eq!(script(&mut e, &lines), "[1, 1, 1, 0, 1, 0, 0, 1, 1, 1]");
+    // And what it does: off, nothing is highlighted; on again, the pattern is.
+    let _ = script(&mut e, &["let v:hlsearch = 0"]);
+    assert!(e.highlight().is_none());
+    let _ = script(&mut e, &["let v:hlsearch = 1"]);
+    assert!(e.highlight().is_some());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn an_option_set_on_the_command_line_is_in_the_view_of_the_next_settle() {
     // A key on the command line settles nothing when nothing changed; an option set on the way (a `<Cmd>` mapping, `CmdlineChanged`)
     // changes the view: the settle after it leaves what a frame after it leaves.
@@ -10349,6 +10392,7 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
     assert_eq!(row(1), "  below");
     assert_eq!(row(2), "1 second");
 }
+
 
 
 

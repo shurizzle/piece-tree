@@ -256,6 +256,38 @@ fn a_span_that_ends_inside_a_piece_reads_no_chunk_past_it() {
 }
 
 #[test]
+fn a_highlight_search_stops_at_its_deadline() {
+    // `next_search_hl` with `'redrawtime'`: a deadline passed before a search ends the iteration with what was found; one that passes
+    // inside a search (the clock is read at each window of text) gives `TimedOut` and ends it.
+    let s: String = (0..400).map(|i| format!("line {i} with words\n")).collect();
+    let t = Text::from(s.as_str());
+    let (a, b) = (t.line_to_offset(100), t.line_to_offset(110));
+    let past = Instant::now();
+    let far = past + std::time::Duration::from_secs(3600);
+    let one = std::time::Duration::from_millis(1);
+    for p in ["line", r"l\w+", r"\s+x", r"(?s)zz.*qq"] {
+        let re = Regex::new(p).unwrap();
+        assert_eq!(t.find_iter_in_until(&re, a..b, past).count(), 0, "{p}");
+        let all: Vec<_> = t.find_iter_in(&re, a..b).collect();
+        assert_eq!(t.find_iter_in_core(&re, a..b, one, Some(far), 4, true).collect::<Result<Vec<_>, _>>(), Ok(all), "{p}");
+    }
+    // Inside a search: the patterns that read past the lines of the range, a window of 4 bytes, the deadline passed, no look between.
+    for (p, budget) in [(r"\s+x", one), (r"(?s)zz.*qq", one), (r"(?s)zz.*qq", std::time::Duration::ZERO), (r"\s+line", one)] {
+        let re = Regex::new(p).unwrap();
+        let got: Vec<_> = t.find_iter_in_core(&re, a..b, budget, Some(past), 4, false).collect();
+        assert_eq!(got, vec![Err(TimedOut)], "{p} {budget:?}");
+    }
+    // Each search of a pattern that goes over lines times out on its own: the one with no end after a near match, the one after the
+    // anchored searches, an anchored one (the first search, to the line end, fits in a window of 64 bytes and does not).
+    let t = Text::from(format!("ab\n{}", "x b ".repeat(200)).as_str());
+    for (p, budget) in [(r"(?s)a.*b", one), (r"(?s)zz.*qq", std::time::Duration::ZERO), (r"(?s)a.*qq", std::time::Duration::from_secs(3600))] {
+        let re = Regex::new(p).unwrap();
+        let got: Vec<_> = t.find_iter_in_core(&re, 0..1, budget, Some(past), 64, false).collect();
+        assert_eq!(got, vec![Err(TimedOut)], "{p} {budget:?}");
+    }
+}
+
+#[test]
 fn a_newline_in_a_match_is_seen_in_every_kind_of_pattern() {
     // `has_newline` decides how far past its range `find_iter_in` reads: each kind of node, with and without a `\n`.
     let has = |p: &str| Regex::new(p).unwrap().2;
@@ -349,11 +381,16 @@ fn find_iter_in_matches_regex_in_a_range() {
                 }
                 let got: Vec<_> = t.find_iter_in(&ours, r.clone()).collect();
                 assert_eq!(got, expected, "{p:?} in {r:?} of {s:?}");
-                // With no time for the anchored searches of each start, and with all of it.
+                // With no time for the anchored searches of each start, and with all of it; with a deadline far off, in windows of
+                // a few bytes.
                 for budget in [std::time::Duration::ZERO, std::time::Duration::MAX / 4] {
                     let got: Vec<_> = t.find_iter_in_for(&ours, r.clone(), budget).collect();
                     assert_eq!(got, expected, "{p:?} in {r:?} of {s:?}, {budget:?}");
+                    let far = Instant::now() + std::time::Duration::from_secs(3600);
+                    let got: Vec<_> = t.find_iter_in_core(&ours, r.clone(), budget, Some(far), 4, true).collect::<Result<_, _>>().unwrap();
+                    assert_eq!(got, expected, "{p:?} in {r:?} of {s:?}, {budget:?}, until");
                 }
+                assert_eq!(t.find_iter_in_until(&ours, r.clone(), Instant::now() + std::time::Duration::from_secs(3600)).collect::<Result<Vec<_>, _>>(), Ok(expected.clone()));
             }
         }
     }

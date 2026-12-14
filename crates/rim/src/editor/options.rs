@@ -229,7 +229,8 @@ pub(super) struct Options {
     pub cmdwinheight: usize,
     /// `inccommand`: the live preview of `:s` (`nosplit`, `split`, or none).
     pub inccommand: String,
-    /// `redrawtime`: milliseconds the 'inccommand' preview may take; past it 'inccommand' is emptied.
+    /// `redrawtime`: milliseconds the 'inccommand' preview may take (past it 'inccommand' is emptied), and the searches of 'hlsearch'
+    /// and of the window matches in one redraw (past it they stop; a search of 'hlsearch' that ran past it turns it off).
     pub redrawtime: usize,
     /// Rows of the command line (`cmdheight`); a window layout that does not fill the screen makes it taller.
     pub cmdheight: usize,

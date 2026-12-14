@@ -292,6 +292,11 @@ impl Editor {
                 sc = s.parent.clone();
             }
         }
+        // `set_var_const`: `v:hlsearch` turns the highlighting on or off (`Search.no_hlsearch`).
+        if scope == Scope::Vim && n == "hlsearch" {
+            let on = matches!(value, Value::Int(x) if x != 0);
+            (self.hl, self.noh_done) = (on, !on);
+        }
         let dict = self.vars(scope).clone();
         dict.borrow_mut().insert(n.into(), value);
         if is_const {

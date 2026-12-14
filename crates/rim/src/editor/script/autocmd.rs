@@ -1612,7 +1612,8 @@ impl Editor {
             if let (Some(l), Some(p)) = (self.last_sub.as_mut(), sub) {
                 l.pat = p;
             }
-            self.noh_done = noh;
+            // `restore_search_patterns`: `set_no_hlsearch(saved_spats_no_hlsearch)`.
+            self.set_no_hlsearch(noh);
         }
         self.au.au_cleanup();
         if retval && event == EVENT_FILETYPE {

@@ -371,7 +371,8 @@ impl Editor {
     /// A search pattern is stored: `save_re_pat` turns the highlighting on again.
     pub(super) fn set_last_search(&mut self, s: Option<super::search::Search>) {
         self.last_search = s;
-        self.noh_done = false;
+        // `save_re_pat`.
+        self.set_no_hlsearch(false);
     }
 
     /// `do_autocmd_focusgained`: the terminal window got or lost the focus.

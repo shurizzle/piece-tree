@@ -984,9 +984,8 @@ impl Editor {
         if reg == '/' {
             match self.new_search(&text) {
                 Ok(search) => {
+                    // (`set_last_search_pat` turns the highlighting on: `set_no_hlsearch(false)`.)
                     self.set_last_search(Some(search));
-                    // `set_last_search_pat` turns the highlighting on (`set_no_hlsearch(false)`).
-                    self.hl = true;
                 }
                 Err(e) => self.error(e),
             }
