@@ -23,3 +23,19 @@ before searching.
 `search::tests::literal_alternation_across_piece_boundaries`.
 
 Drop this vendored copy once upstream ships the fix.
+
+## A span that ends inside the haystack underflows the end of the chunk
+
+`src/input.rs`, `Input::get_chunk_end`: `self.span.end.saturating_sub(self.cursor.offset())`
+instead of `self.span.end - self.cursor.offset()`.
+
+**Bug**: `literal::disambiguate_match` calls `input.advance()` to read the bytes after
+an ambiguous prefilter match and moves to the next chunk whatever the span says; when
+that chunk starts past `span.end` the subtraction underflows (a panic in debug, a huge
+end in release that reads the chunk past the span). A chunk past the end of the span
+has no bytes to search: 0.
+
+**Repro**: any search with `Input::range(a..b)`, `b` short of the text's end, where a
+literal prefilter match sits near a chunk boundary close to `b`. The piece-tree test is
+`search::tests::find_iter_in_matches_regex_in_a_range` (its margin is 3 bytes in the
+tests, so the spans end everywhere).

@@ -136,7 +136,7 @@ impl<C: Cursor> Input<C> {
 
     #[inline(always)]
     pub fn get_chunk_end(&self) -> usize {
-        let end = self.span.end - self.cursor.offset();
+        let end = self.span.end.saturating_sub(self.cursor.offset());
         end.min(self.chunk().len())
     }
 

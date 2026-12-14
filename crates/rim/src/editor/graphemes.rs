@@ -172,13 +172,34 @@ fn run_chars(r: &str, ascii: bool) -> usize {
     if ascii { r.len() } else { str_indices::chars::count(r) }
 }
 
+/// Whether every byte of `b` is printable ASCII (a space to `~`): 32 bytes at a time with no early exit, which vectorizes, where a byte at
+/// a time cost each key typed at the end of a line of 3000 chars a scan of its start (`feel_check`).
+pub(super) fn printable_ascii(b: &[u8]) -> bool {
+    let (chunks, rest) = b.as_chunks::<32>();
+    let bad = |c: &[u8]| c.iter().fold(0u8, |m, &x| m | u8::from(x.wrapping_sub(b' ') > b'~' - b' '));
+    chunks.iter().all(|c| bad(c) == 0) && bad(rest) == 0
+}
+
+/// Whether each byte of `b` is a cluster: ASCII joins nothing but CR LF. Two vectorized passes, where `spans` lays the run out and counts its
+/// chars: the column of each key typed at the end of a line of 3000 chars was three times Neovim's time to type them (`feel_check`).
+pub(super) fn ascii_clusters(b: &[u8]) -> bool {
+    b.is_ascii() && memchr::memchr(b'\r', b).is_none()
+}
+
 /// Clusters in `s`.
 pub(super) fn count(s: &str) -> usize {
+    if ascii_clusters(s.as_bytes()) {
+        return s.len();
+    }
     spans(s).map(|(_, _, n, _)| n).sum()
 }
 
 /// Byte where cluster `col` of `s` starts; `s.len()` for `col` at or past the end.
 pub(super) fn byte_of(s: &str, mut col: usize) -> usize {
+    // Cluster `col` starts at byte `col` when the bytes up to it, and itself (which a mark could join to the one before), are ASCII.
+    if ascii_clusters(&s.as_bytes()[..s.len().min(col.saturating_add(1))]) {
+        return col.min(s.len());
+    }
     for (a, b, n, _) in spans(s) {
         if col < n {
             return a + run_byte(&s[a..b], n, col);
@@ -195,6 +216,10 @@ pub(super) fn col_of(s: &str, b: usize) -> usize {
 
 /// Column and start byte of the cluster holding byte `b` of `s`; `(count, len)` past the end.
 pub(super) fn locate(s: &str, b: usize) -> (usize, usize) {
+    let bytes = s.as_bytes();
+    if ascii_clusters(&bytes[..s.len().min(b.saturating_add(1))]) {
+        return if b < s.len() { (b, b) } else { (s.len(), s.len()) };
+    }
     let mut col = 0;
     for (start, end, n, run) in spans(s) {
         if end > b {
@@ -907,6 +932,11 @@ pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, us
 /// `cell_range` with the cells of inline virtual text at the cluster (left and right gravity) and whether the cluster is the end of the
 /// line (`getvcol`: `cur_text_width_left`, `cur_text_width_right`, `on_NUL`).
 pub(super) fn cell_range_inl(s: &str, col: usize, tabs: Tabs, w: Wrap, normal: bool) -> (usize, usize, usize, usize, bool) {
+    // Printable ASCII up to the char after `col` (which a mark or a variation selector would join to it): a cell per byte, in one vectorized
+    // pass where `spans` lays the run out and counts its chars (the cursor of each key typed at the end of a long line).
+    if tabs.inl.is_empty() && w.plain() && printable_ascii(&s.as_bytes()[..s.len().min(col.saturating_add(2))]) {
+        return if col < s.len() { (col, col + 1, 0, 0, false) } else { (s.len(), s.len() + 1, 0, 0, true) };
+    }
     let (mut vcol, mut left) = (0, col);
     for (a, e, n, run) in spans(s) {
         let r = &s[a..e];
@@ -1228,7 +1258,7 @@ pub(super) fn transchar(c: char) -> Option<String> {
 
 /// `transstr`: the text with each char as `transchar` draws it (printable ASCII is copied as it is, with no look at each char).
 pub(super) fn transstr(s: &str) -> String {
-    if s.bytes().all(|b| (b' '..=b'~').contains(&b)) {
+    if printable_ascii(s.as_bytes()) {
         return s.to_owned();
     }
     let mut out = String::with_capacity(s.len());
@@ -1297,6 +1327,103 @@ mod tests {
             assert_eq!(front, want, "{s:?}");
             let cells: usize = cells(&s, 0, 0, Tabs::every(4), Wrap::NONE, usize::MAX).map(|c| c.cells).sum();
             assert_eq!(screen_col(&s, starts.len(), Tabs::every(4), Wrap::NONE), cells, "{s:?}");
+        }
+    }
+
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn printable_ascii_is_a_space_to_a_tilde_in_every_place() {
+        for len in [0, 1, 31, 32, 33, 64, 70] {
+            let s = vec![b'a'; len];
+            assert!(printable_ascii(&s));
+            for at in 0..len {
+                for bad in [0x1f, 0x7f, 0x80, 0xff, 0x00] {
+                    let mut t = s.clone();
+                    t[at] = bad;
+                    assert!(!printable_ascii(&t), "len {len} at {at} {bad:#x}");
+                }
+                for good in *b" ~" {
+                    let mut t = s.clone();
+                    t[at] = good;
+                    assert!(printable_ascii(&t), "len {len} at {at} {good:#x}");
+                }
+            }
+        }
+    }
+
+    /// Mostly ASCII, where `count`, `byte_of` and `locate` take each byte for a cluster up to what they look at: a CR, a CR LF, a
+    /// control, a mark that joins the ASCII char before it, a wide char, at every place.
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn ascii_text_is_cut_into_clusters_as_unicode_segmentation_cuts_it() {
+        let mut seed = 5u64;
+        let mut rnd = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n
+        };
+        let odd = ["\r", "\r\n", "\n", "\u{1}", "\u{7f}", "\u{301}", "\u{65e5}", "\t"];
+        for len in 0..60 {
+            for _ in 0..12 {
+                let mut s: String = (0..len).map(|_| char::from(b'a' + rnd(26) as u8)).collect();
+                if len > 0 && rnd(4) != 0 {
+                    let at = rnd(len + 1);
+                    s.insert_str(at, odd[rnd(odd.len())]);
+                }
+                let starts: Vec<usize> = s.grapheme_indices(true).map(|(i, _)| i).collect();
+                assert_eq!(count(&s), starts.len(), "{s:?}");
+                for (col, &b) in starts.iter().enumerate() {
+                    assert_eq!(byte_of(&s, col), b, "{s:?} {col}");
+                    let end = starts.get(col + 1).copied().unwrap_or(s.len());
+                    for m in (b..end).filter(|&m| s.is_char_boundary(m)) {
+                        assert_eq!(locate(&s, m), (col, b), "{s:?} {m}");
+                    }
+                }
+                for past in [starts.len(), starts.len() + 1, usize::MAX] {
+                    assert_eq!(byte_of(&s, past), s.len(), "{s:?} {past}");
+                }
+                for past in [s.len(), s.len() + 1, usize::MAX] {
+                    assert_eq!(locate(&s, past), (starts.len(), s.len()), "{s:?} {past}");
+                }
+            }
+        }
+    }
+
+    /// The cells of the cursor in mostly ASCII text are those the layout of its clusters gives: a Tab, a control, a mark or a variation
+    /// selector after an ASCII char, a wide char, at every place; with and without 'showbreak'.
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn cursor_cells_of_ascii_text_are_those_of_its_clusters() {
+        let slow = |s: &str, col: usize, tabs: Tabs, w: Wrap, normal: bool| {
+            let (mut vcol, mut left) = (0, col);
+            for c in cells(s, 0, 0, tabs, w, usize::MAX) {
+                if left == 0 {
+                    return (if normal { c.cursor_start() } else { c.cursor_start_ins() }, c.end(), c.vleft, c.vright, false);
+                }
+                (vcol, left) = (c.end(), left - 1);
+            }
+            (vcol, vcol + 1, 0, 0, true)
+        };
+        let mut seed = 9u64;
+        let mut rnd = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n
+        };
+        let odd = ["\t", "\u{1}", "\u{7f}", "\u{301}", "\u{fe0f}", "\u{65e5}", "\r\n", "\u{200d}"];
+        for w in [Wrap::NONE, Wrap::new(7, 7), Wrap::new(7, 7).with_sbr(2)] {
+            for len in 0..40 {
+                for _ in 0..8 {
+                    let mut s: String = (0..len).map(|_| char::from(b' ' + rnd(95) as u8)).collect();
+                    if rnd(3) != 0 {
+                        let at = rnd(len + 1);
+                        s.insert_str(at, odd[rnd(odd.len())]);
+                    }
+                    for col in 0..=count(&s) + 1 {
+                        for normal in [false, true] {
+                            assert_eq!(cell_range_inl(&s, col, Tabs::every(4), w, normal), slow(&s, col, Tabs::every(4), w, normal), "{s:?} {col} {normal}");
+                        }
+                    }
+                }
+            }
         }
     }
 

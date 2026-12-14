@@ -152,6 +152,36 @@ The other cases did not move (inside ±8%). Neovim 0.13 is much faster than 0.12
 - **Left**: `hold j` ~3 ms over `before`: the cursor and the top line, which change at each key of a held `j` at the bottom of the window, go through `Layouts::cached`/`sync` and are laid out (kept out of the short-line test: their length is measured without reading them, an edited huge line spans pieces). `x u ^R` ~7 ms over: the other color plane of the status line (`stl_spans_of` made again in full, its text dropped) and the count from the top line in `window_rows_once`.
 - **Fixed on the way** (debug builds panicked, release was wrong in silence): `redraw::style_words` added 2 to `Style::group()`, which is `u64::MAX` for the styles that carry two highlights (`Dual`, `Virt`, `VisualOver`, `DecorUnder`, `DecorVisual`, `DecorOver`): in release they all hashed as `CurrentNumber`, so a row whose only change was such a style could be taken for the one the terminal had. They hash their kind, both highlights (with `blend`, which the words left out) and what they are over now; `rows_hash_alike_only_when_their_spans_are_alike` has them. And `in_left_text` in `window_rows_once` (`render.rs`) subtracted the heads of the rows in between past zero: the wrap made the test false in release, which the corpora say is right (true fails `virtinline`); `checked_sub` says so without the wrap. The 10 corpora that panicked in debug (`conceal`, `conceallines`, `display`, `extmark`, `linebreak`, `rightleft`, `showbreak`, `tsconceal`, `virtinline`, `virttext`) pass.
 
+## `rim` against Neovim 0.13 (2026-12-14)
+
+`RUNS=9 python3 -I tools/feel_check.py rim=target/release/rim "nvim=nvim --clean -n"`, working tree on `33b09e6`, M1 Pro, Neovim 0.13.0 (Homebrew; much faster than 0.12.7 above at typing and undo). Before this section Neovim was ahead in five cases; the "before" column is `33b09e6` (min of 21 runs for the short ones, `tools/feel_check.py` rounds to the ms).
+
+| case | before | now | nvim |
+|---|---|---|---|
+| hold j x4000 | 22 ms | 11 ms | 264 ms |
+| scroll ^E x2000 | 8 ms | 4 ms | 123 ms |
+| type 3000 chars | 23 ms (12.6 min of 21) | 3 ms (2.69) | 3 ms (2.83) |
+| type 3000 on the command line | 7 ms | 1 ms | 5 ms |
+| incsearch, no match, x1800 | 6 ms | 1 ms | 3 ms |
+| incsearch, /line 19999 | 2 ms (1.84) | 0 ms | 1 ms (1.05) |
+| x2000 u2000 ^R2000 | 135 ms | 45 ms | 55 ms |
+| :%norm Ax | 5062 ms | 4099 ms | 24869 ms |
+| paste 1 MiB | 76 ms | 106 ms | 152 ms |
+
+The other cases (and the long lines with `wrap`) are where they were or better; `paste 1 MiB` moves with the load of the machine (76-241 ms over a day, earlier in this file), Neovim's moved the same way in this run.
+
+- **Kept, each measured against the step before (min of 7-21 runs)**:
+  - `keep_msg` no longer needs a frame: `settle` forgets it as `update_screen` does. Each `u` and `^R` gives a message, so each one drew a frame: `x u ^R` 135 → 53 ms.
+  - Clusters of ASCII without a CR are a byte each: `graphemes::count`, `byte_of` and `locate` answer in one vectorized pass (`ascii_clusters`) where `spans` laid the run out; `cell_range_inl` answers a cell a byte for printable ASCII up to the char after the column (`printable_ascii`, 32 bytes at a time with no early exit). `type 3000` 19 → 13 ms.
+  - The size of the terminal is read after a SIGWINCH or a stop, not at each turn of the loop (an `ioctl` a key): ~1 ms of 13.
+  - On the command line `settle` returns when nothing it reads changed (`cmd_settled`: `getcmdline` lays nothing out at a key): `type 3000 on the command line` 7 → 1 ms, incsearch 6 → 3.
+  - In Insert mode `settle` is `insert_check` (`update_topline`, `validate_cursor`) while the screen and the window are those of the last layout and the cursor line ends above the last row: 12 → 8.7 ms. `common_prefix` finds the first byte that differs eight at a time (`Layouts::sync` of the cursor line): 8.7 → 5.7.
+  - The ASCII start of the cursor line is kept across the edits of typing (`ascii_head`, followed in `map_marks`): `offset_of`, `pos_of`, `vcols_at` and the rows of the cursor line answer without reading it (a line in several pieces was copied by each): 5.1 → 2.7 ms (Neovim 2.8). Its first measure of a line is vectorized (`head_lens`): byte by byte it took `wrap 50KB x200: j x150` from 3 to 10 ms and `^E x300` from 6 to 16.
+  - `Text::find_iter_in` stops each search 1 MiB past its range and makes each match whole with an anchored search (library, `FIND_IN_MARGIN`): the highlight of `/line 19999` read the 12 MB to their end at each frame (0.5 ms). It found a bug of regex-cursor (`get_chunk_end` underflows for a span that ends inside the haystack: `vendor/regex-cursor/PATCHES.md`). The cross-library tables were run again on macOS (`comparison-tables.md`; the harness has no `find_iter_in` case, every row moved inside the noise); `comparison-tables-linux.md` was not re-run.
+  - The screen is drawn before a search for 'incsearch' (`ui_flush` in Neovim's `may_do_incsearch_highlighting`): a pattern with no match took 5-9 ms to show its last char, the time of the search over the whole text; Neovim shows it first and searches after. `/Q` 5.4 → 0.35 ms (Neovim 0.7).
+- **Rejected / not done**: porting `insert_check`'s `mincol` scroll (a line that wraps at the last row of the window): the layout is made for that key instead, as before. The 'scrolloff' term of the Insert check fails no case of the test (`update_topline` keeps it already) and stays as a guard.
+- Tests: `keys_typed_in_insert_mode_and_settled_leave_the_screen_a_frame_after_each_key_leaves`, `the_start_of_the_cursor_line_kept_across_edits_is_what_the_line_has`, `offsets_and_columns_read_in_place_are_those_of_the_line_read_whole`, `cursor_cells_of_ascii_text_are_those_of_its_clusters`, `ascii_text_is_cut_into_clusters_as_unicode_segmentation_cuts_it`, `printable_ascii_is_a_space_to_a_tilde_in_every_place`, `the_common_prefix_is_where_the_first_byte_differs`, and in the library `find_iter_in_matches_regex_in_a_range` with a margin of 3 bytes under `cfg(test)`. Each guard was checked by a mutation that fails one of them (the `+1`/`+2` of the ASCII prefixes, the CR and the newline, each branch of `ascii_head_follow`, the `eol` cell, the last-row check, the anchored search).
+
 ## Regex search (`search.rs`)
 
 Load average ~2, minimum of 7 runs. "regex+copy" is `regex::Regex` on `Text::to_string()`, copy included: what a caller would do without the cursor.

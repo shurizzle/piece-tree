@@ -89,7 +89,7 @@ impl Editor {
         self.line_count() as isize
     }
 
-    fn view_height(&self) -> isize {
+    pub(super) fn view_height(&self) -> isize {
         self.win.rows as isize
     }
 

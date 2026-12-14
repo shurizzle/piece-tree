@@ -7941,7 +7941,10 @@ fn settling_after_each_key_leaves_the_view_that_a_frame_after_each_key_leaves() 
                     if b.can_settle(70) && since < every {
                         b.settle(70, 24);
                         settled += 1;
-                        assert_eq!(view_of(&a), view_of(&b), "setup {setup:?} every {every} round {round} after {k:?}");
+                        // (In Insert mode `settle` is `insert_check`: the top line, the cursor and the scroll; `w_botline` and the flags
+                        // are worked out by the next frame.)
+                        let n = if b.mode == Mode::Insert { 8 } else { 14 };
+                        assert_eq!(view_of(&a)[..n], view_of(&b)[..n], "setup {setup:?} every {every} round {round} after {k:?}");
                     } else {
                         since = 0;
                         let fb = b.frame(70, 24);
@@ -7958,6 +7961,96 @@ fn settling_after_each_key_leaves_the_view_that_a_frame_after_each_key_leaves() 
         }
     }
     assert!(settled > 1_500, "{settled} keys settled");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn offsets_and_columns_read_in_place_are_those_of_the_line_read_whole() {
+    // `offset_of` and `pos_of` read an ASCII start in place over the pieces; the answer is the one of the line read whole, for lines with
+    // a CR, a mark after an ASCII char, a wide char, at every place, cut into pieces by edits.
+    let odd = ["\r", "\u{301}", "\u{65e5}", "\t", "\r\n"];
+    let mut lines: Vec<String> = Vec::new();
+    for len in [0, 1, 2, 5, 9] {
+        lines.push("a".repeat(len));
+        for (k, o) in odd.iter().enumerate() {
+            for at in 0..=len {
+                let mut s = "b".repeat(len);
+                s.insert_str(at, o);
+                if k % 2 == 0 {
+                    s.push('c');
+                }
+                lines.push(s);
+            }
+        }
+    }
+    let src = lines.join("\n");
+    let mut e = ed(&src);
+    // Edits put the lines in pieces of their own.
+    feed(&mut e, "gg");
+    for i in 0..e.line_count() {
+        if i % 3 == 0 {
+            feed(&mut e, &format!("{}GIz\x1bx", i + 1));
+        }
+    }
+    let text = e.buf.doc.text().clone();
+    for line in 0..text.line_count() {
+        let whole = text.line(line).into_owned();
+        let start = text.line_to_offset(line);
+        for col in 0..graphemes::count(&whole) + 2 {
+            assert_eq!(e.offset_of((line, col)), start + graphemes::byte_of(&whole, col), "{whole:?} col {col}");
+        }
+        for b in (0..=whole.len()).filter(|&b| whole.is_char_boundary(b)) {
+            assert_eq!(e.pos_of(start + b), (line, graphemes::col_of(&whole, b)), "{whole:?} byte {b}");
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn keys_typed_in_insert_mode_and_settled_leave_the_screen_a_frame_after_each_key_leaves() {
+    // In Insert mode `settle` makes only what `insert_check` makes (`update_topline`, `validate_cursor`): the top line, the scroll and the
+    // cursor after each key are those of an editor that draws every key, and so is the screen when it draws.
+    let text: String = (0..60).map(|i| format!("line {i} {}\n", "word ".repeat(i % 23 * 3))).collect();
+    let setups = ["", "G", "Gk", "40Gzb", ":set nowrap\n", ":set nowrap sidescroll=1\nG", ":set nu\nG", ":set so=3\n30Gzt", ":set so=3\n30Gzb", ":set so=5\nG", ":set so=2\n30Gzbk", ":set list\nG", ":set showbreak=>> nu\nG", ":vsplit\nG", ":set sms\nG", ":set sms\n22Gzt\x05", ":set sms\n22Gzt\x05\x05", ":set sms\n:set so=0\n22Gzt\x05j"];
+    let typed: Vec<String> = "A".chars().map(String::from)
+        .chain((0..140).map(|i| ["x", "y ", "\t", "z"][i % 4].to_string()))
+        .chain(["\r", "a", "\r", "\r", "b", "\x7f", "\x7f", "\x7f", "\x17", "\x15", "\r", "q"].map(String::from))
+        .chain((0..30).map(|_| "\r".to_string()))
+        .chain((0..30).map(|_| "\x7f".to_string()))
+        .chain(["\x1b"].map(String::from))
+        .collect();
+    let mut light = 0;
+    for setup in setups {
+        for every in [4usize, usize::MAX] {
+            let (mut a, mut b) = (ed(&text), ed(&text));
+            // (A frame first: the window has its size for the scrolling of the setup.)
+            for e in [&mut a, &mut b] {
+                let _ = e.frame(70, 24);
+                feed(e, setup);
+                let _ = e.frame(70, 24);
+            }
+            let mut since = 0;
+            for (i, k) in typed.iter().enumerate() {
+                feed(&mut a, k);
+                feed(&mut b, k);
+                let fa = a.frame(70, 24);
+                since += 1;
+                let at = |e: &Editor| (e.win.top, e.win.top_sub, e.win.left, e.win.topfill, e.win.line, e.win.col);
+                if b.can_settle(70) && since < every {
+                    light += usize::from(b.mode == Mode::Insert);
+                    b.settle(70, 24);
+                    assert_eq!(at(&a), at(&b), "setup {setup:?} every {every} key {i} {k:?}");
+                } else {
+                    since = 0;
+                    let fb = b.frame(70, 24);
+                    assert_eq!(at(&a), at(&b), "setup {setup:?} every {every} key {i} {k:?}");
+                    assert_eq!(age_free(frame_rows(&fa)), age_free(frame_rows(&fb)), "setup {setup:?} every {every} key {i} {k:?}");
+                }
+            }
+            assert_eq!(a.buf.doc.text().to_string(), b.buf.doc.text().to_string(), "setup {setup:?}");
+        }
+    }
+    assert!(light > 2_000, "{light} keys settled in Insert mode");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -9239,19 +9332,66 @@ fn rows_of_a_short_ascii_line_are_those_of_its_layout() {
     // `height_to` answers one row for a printable ASCII line shorter than the first row without laying it out; around the edge of the row,
     // with the options that change the rows (the `eol` of 'list', 'showbreak', 'breakindent', 'cpoptions' `n` with a number column), a Tab
     // and a control char, the answer is the layout's.
-    let src: String = (0..=90).map(|n| format!("{}\n", "x".repeat(n))).collect::<String>() + "\tx\n\u{7}x\n";
-    for set in ["", "list", "list listchars=tab:>-,eol:$", "showbreak=>>", "breakindent", "number cpoptions+=n", "nowrap"] {
+    // The cursor line of printable ASCII (`ascii_head`) has its rows and cursor cells from its length: those are the layout's too, for lines
+    // of many rows.
+    let src: String = (0..=90).chain([119, 120, 121, 200]).map(|n| format!("{}\n", "x".repeat(n))).collect::<String>() + "\tx\n\u{7}x\nab\u{301}\n";
+    for set in ["", "list", "list listchars=tab:>-,eol:$", "showbreak=>>", "breakindent", "number cpoptions+=n", "nowrap", "linebreak"] {
         let mut e = ed(&src);
         feed(&mut e, &format!(":set wrap {set}\n"));
         e.frame(40, 24);
         for n in 1..e.line_count() {
-            for cap in [0, 1, 2, 24] {
-                *e.win.layout.borrow_mut() = Default::default();
-                let fast = e.height_to(n, cap);
-                *e.win.layout.borrow_mut() = Default::default();
-                let whole = if e.wrap_w().is_none() { 1 } else { e.with_rows(n, |l, r| r.height_to(l, cap)) };
-                assert_eq!(fast, whole, "set {set:?} line {n} cap {cap}");
+            for cursor in [false, true] {
+                // (Off the cursor line, or on it with nothing kept of its start.)
+                e.win.line = if cursor { n } else { 0 };
+                *e.ascii_head.borrow_mut() = None;
+                for cap in [0, 1, 2, 3, 24] {
+                    *e.win.layout.borrow_mut() = Default::default();
+                    let fast = e.height_to(n, cap);
+                    *e.win.layout.borrow_mut() = Default::default();
+                    let whole = if e.wrap_w().is_none() { 1 } else { e.with_rows(n, |l, r| r.height_to(l, cap)) };
+                    assert_eq!(fast, whole, "set {set:?} line {n} cap {cap} cursor {cursor}");
+                }
+                for col in [0, 1, 38, 39, 40, 41, 80, 119, 120, 199, 200, 201] {
+                    let fast = e.vcols_at((n, col));
+                    // The start read again (`ascii_head` says nothing).
+                    *e.ascii_head.borrow_mut() = Some((e.buf.doc.text().clone(), n, 0, 0));
+                    assert_eq!(fast, e.vcols_at((n, col)), "set {set:?} line {n} col {col} cursor {cursor}");
+                    *e.ascii_head.borrow_mut() = None;
+                }
             }
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_start_of_the_cursor_line_kept_across_edits_is_what_the_line_has() {
+    // `ascii_head` follows the edits of typing: what it says is true of the line after each key (its first bytes are ASCII without a CR,
+    // and printable), and typing ASCII keeps it whole.
+    let keys = ["a", "b", " ", "\t", "x", "\x16\r", "y", "\x7f", "\x7f", "\x7f", "é", "z", "\x17", "q", "\x15", "w", "\x1bhi", "k", "\x1b0i", "m", "\x1b$a", "n", "\r", "o", "\x7f", "p", "\x1bgg0vjy", "P", "\x1b0P", "i", "x"];
+    for start in ["", "hello world", "tab\there", "e\u{301}x", "a\rb"] {
+        let mut e = ed(&format!("{start}\nnext\n"));
+        feed(&mut e, "A");
+        let _ = e.ascii_head();
+        for k in keys {
+            feed(&mut e, k);
+            let (a, p) = e.ascii_head();
+            let line = e.buf.doc.text().line(e.win.line).into_owned();
+            let b = line.as_bytes();
+            assert!(a <= b.len() && b[..a].iter().all(|&x| x.is_ascii() && x != b'\r'), "{start:?} after {k:?}: {a} of {line:?}");
+            assert!(p <= b.len() && b[..p].iter().all(|&x| (b' '..=b'~').contains(&x)), "{start:?} after {k:?}: {p} of {line:?}");
+        }
+    }
+    // Typing ASCII in a line of ASCII, in it and at its end: the start kept is the whole line at every key, no key reads it again.
+    for start in ["5|i", "A"] {
+        let mut e = ed("some text here\n");
+        feed(&mut e, start);
+        let _ = e.ascii_head();
+        for k in "typed text ".chars() {
+            feed(&mut e, &k.to_string());
+            let kept = e.ascii_head.borrow().clone();
+            let len = e.buf.doc.text().line(0).len();
+            assert!(kept.as_ref().is_some_and(|(t, l, a, p)| t.ptr_eq(e.buf.doc.text()) && *l == 0 && *a == len && *p == len), "{start:?} after {k:?}");
         }
     }
 }
@@ -10121,4 +10261,5 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
     assert_eq!(row(1), "  below");
     assert_eq!(row(2), "1 second");
 }
+
 

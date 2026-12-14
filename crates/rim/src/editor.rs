@@ -90,7 +90,7 @@ use std::{
 };
 
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
-use piece_tree::{Document, LineEnding, Text};
+use piece_tree::{Document, Edit, LineEnding, Text};
 
 use objects::Obj;
 pub use getchar::{KeyReader, Sleeper};
@@ -250,6 +250,44 @@ fn case_fn(op: char) -> Option<fn(&str) -> String> {
         OP_ROT13 => Some(rot13),
         _ => None,
     }
+}
+
+/// How many bytes from the start of `chunks` are ASCII and neither a CR nor a newline, and how many are printable ASCII.
+fn head_lens<'a>(chunks: impl Iterator<Item = &'a str>) -> (usize, usize) {
+    // The first byte `bad` says yes to: 32 bytes at a time with no early exit (vectorized), then a byte at a time in the block that has
+    // it. A byte at a time made the start of a line of 50 KB cost 25 µs each time the cursor came to it (`feel_check`, `j x150`).
+    fn first(b: &[u8], bad: impl Fn(u8) -> bool) -> usize {
+        let mut at = 0;
+        for c in b.chunks(32) {
+            if c.iter().fold(false, |m, &x| m | bad(x)) {
+                return at + c.iter().position(|&x| bad(x)).unwrap_or(c.len());
+            }
+            at += c.len();
+        }
+        b.len()
+    }
+    let (mut a, mut p, mut a_done, mut p_done) = (0, 0, false, false);
+    for c in chunks {
+        let b = c.as_bytes();
+        if !a_done {
+            let k = first(b, |x| !x.is_ascii() || x == b'\r' || x == b'\n');
+            (a, a_done) = (a + k, k < b.len());
+        }
+        if !p_done {
+            let k = first(b, |x| !(b' '..=b'~').contains(&x));
+            (p, p_done) = (p + k, k < b.len());
+        }
+        if a_done && p_done {
+            break;
+        }
+    }
+    (a, p)
+}
+
+/// Whether bytes `range` of `text` are ASCII without a CR, each one a cluster: read in place, the pieces are not copied. (An end inside
+/// a char is not ASCII.)
+fn ascii_clusters_in(text: &Text, range: Range<usize>) -> bool {
+    text.floor_char_boundary(range.end) == range.end && text.chunks_in(range).all(|c| graphemes::ascii_clusters(c.as_bytes()))
 }
 
 /// Byte where cluster column `col` of `s` starts (`s.len()` past the end).
@@ -418,6 +456,17 @@ pub struct Editor {
     /// The interface groups of the last frame in the color plane shown and in the other, and the highlight generation and colors they were
     /// resolved for: two `Ui::new` a frame cost a held `u` 3% of its time.
     ui_cache: Option<(u64, highlight::Env, highlight::Ui, highlight::Ui)>,
+    /// What the last `settle` on the command line left: the text, the window, its cursor and scroll, the screen size and the validity of
+    /// the view. A key typed on the command line changes none of them, and laying the window out again for it gives what it gave.
+    /// The start of the cursor line (`ascii_head`): the text and line it was measured in, how many of its first bytes are ASCII without a CR
+    /// (a cluster each) and how many printable ASCII (a cell each). `map_marks` carries it across an edit, so typing in a long line does not
+    /// read its start again at each key.
+    ascii_head: std::cell::RefCell<Option<(Text, usize, usize, usize)>>,
+    /// The screen size, window and window count the current window was last laid out for (`settle` or a frame): Insert mode settles
+    /// a key without a layout while they stay.
+    settled_shape: Option<(usize, usize, usize, usize)>,
+    #[allow(clippy::type_complexity)]
+    cmd_settled: Option<(Text, (usize, (usize, usize), (usize, isize, usize, i64), u8, (usize, usize)))>,
     /// `prevwin`: the window the current one was entered from (`Ctrl+W p`, `winnr('#')`).
     prevwin: Option<usize>,
     /// The directory before the last `:cd` (`:cd -`).
@@ -742,6 +791,7 @@ pub struct Editor {
     key_reader: Option<getchar::KeyReader>,
     /// How `:sleep` waits while the loop runs.
     sleeper: Option<getchar::Sleeper>,
+    flusher: Option<getchar::Flusher>,
     /// `State == MODE_SHOWMATCH`: the cursor is on the match of a bracket just typed (`showmatch`).
     showing_match: bool,
     /// `VIsual_select_exclu_adj`: the cursor was moved one char on by `adjust_for_sel`.
@@ -922,6 +972,9 @@ impl Editor {
             cursor_cell: (0, 0),
             cursor_gutters: (0, 0),
             ui_cache: None,
+            cmd_settled: None,
+            settled_shape: None,
+            ascii_head: std::cell::RefCell::new(None),
             prevwin: None,
             prev_dir: None,
             globaldir: None,
@@ -1090,6 +1143,7 @@ impl Editor {
             last_mod: 0,
             key_reader: None,
             sleeper: None,
+            flusher: None,
             showing_match: false,
             sel_adj: false,
             macro_depth: 0,
@@ -1468,10 +1522,56 @@ impl Editor {
     }
 
     /// Byte offset of `(line, col)`; a column past the line end means the end.
+    /// How many of the first bytes of the cursor line are ASCII without a CR, and how many printable ASCII (`ascii_head` field): measured
+    /// in place when the text or the line is not the one kept.
+    pub(super) fn ascii_head(&self) -> (usize, usize) {
+        let (text, line) = (self.buf.doc.text(), self.win.line);
+        if let Some((t, l, a, p)) = &*self.ascii_head.borrow()
+            && *l == line
+            && t.ptr_eq(text)
+        {
+            return (*a, *p);
+        }
+        let (a, p) = head_lens(text.chunks_in(text.line_to_offset(line)..text.line_end(line)));
+        *self.ascii_head.borrow_mut() = Some((text.clone(), line, a, p));
+        (a, p)
+    }
+
+    /// `ascii_head` across one edit of the text `before` that made `after`: the bytes before the edit keep what they were, the ones it put
+    /// count when they are ASCII, and the ones after it when all it put did. An edit before the line, or several, forget it.
+    fn ascii_head_follow(&self, before: &Text, edits: &[Edit], after: &Text) {
+        let mut head = self.ascii_head.borrow_mut();
+        *head = match (head.take(), edits) {
+            (Some((t, line, a, p)), [e]) if t.ptr_eq(before) && e.start >= before.line_to_offset(line) && line < after.line_count() => {
+                let ls = before.line_to_offset(line);
+                let put = head_lens(after.chunks_in(e.start..e.start + e.new_len));
+                let follow = |len: usize, good: usize| {
+                    if e.start > ls + len {
+                        len
+                    } else if e.start + e.old_len <= ls + len && good == e.new_len {
+                        len - e.old_len + e.new_len
+                    } else {
+                        e.start - ls + good
+                    }
+                };
+                Some((after.clone(), line, follow(a, put.0), follow(p, put.1)))
+            }
+            _ => None,
+        };
+    }
+
     fn offset_of(&self, (line, col): Pos) -> usize {
         let text = self.buf.doc.text();
+        let start = text.line_to_offset(line);
+        // Cluster `col` is at byte `col` when the bytes up to it and itself are ASCII (see `graphemes::byte_of`): read in place, a line that
+        // spans pieces (the one being typed in) is not copied at each key.
+        let len = text.line_end(line) - start;
+        let n = len.min(col.saturating_add(1));
+        if (line == self.win.line && n <= self.ascii_head().0) || (len < graphemes::INDEXED && ascii_clusters_in(text, start..start + n)) {
+            return start + col.min(len);
+        }
         let b = self.with_index(line, |ix| ix.byte_of(col)).unwrap_or_else(|| byte_of_col(&text.line(line), col));
-        text.line_to_offset(line) + b
+        start + b
     }
 
     /// Byte of column `col` inside `line` (its length past the end).
@@ -1493,7 +1593,14 @@ impl Editor {
     fn pos_of(&self, off: usize) -> Pos {
         let text = self.buf.doc.text();
         let line = text.offset_to_line(off);
-        let b = off - text.line_to_offset(line);
+        let start = text.line_to_offset(line);
+        let b = off - start;
+        // As in `offset_of`: the column of byte `b` of an ASCII start is `b`, read in place.
+        let len = text.line_end(line) - start;
+        let n = len.min(b.saturating_add(1));
+        if (line == self.win.line && n <= self.ascii_head().0) || (len < graphemes::INDEXED && ascii_clusters_in(text, start..start + n)) {
+            return (line, b.min(len));
+        }
         (line, self.with_index(line, |ix| ix.col_of(b)).unwrap_or_else(|| graphemes::col_of(&text.line(line), b)))
     }
 
@@ -1717,6 +1824,7 @@ impl Editor {
     /// Moves every mark through the last `Document` call's edits, made to text `before`; the line
     /// indexes of `before` follow them, others are dropped.
     fn map_marks(&mut self, before: &Text) {
+        self.ascii_head_follow(before, self.buf.doc.last_edits(), self.buf.doc.text());
         let Buffer { doc, cols, syntax, redraw_log, .. } = &mut self.buf;
         let (edits, text) = (doc.last_edits(), doc.text());
         if !edits.is_empty() {

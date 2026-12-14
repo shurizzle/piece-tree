@@ -32,6 +32,9 @@ struct Shared {
     woke: bool,
     /// `SIGUSR1` came: the `Signal` autocommands run.
     usr1: bool,
+    /// SIGWINCH came (or the process continued after a stop) since the size was last read: reading it at every turn of the loop, an
+    /// `ioctl` for each key of a flood, was a tenth of the time of typing (`feel_check`).
+    resized: bool,
     quit: bool,
     err: Option<io::Error>,
 }
@@ -279,7 +282,7 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
     let handle = el.borrow().handle();
     let tty = add_tty(&handle)?;
-    add_signal(&handle, signal_hook::consts::SIGWINCH, |_| ())?;
+    add_signal(&handle, signal_hook::consts::SIGWINCH, |st| st.resized = true)?;
     add_signal(&handle, signal_hook::consts::SIGUSR1, |st| st.usr1 = true)?;
     // A write that ends wakes the loop, which takes its outcome (`Editor::poll_saves`): nothing polls for it.
     let (ping, ping_source) = calloop::ping::make_ping().map_err(io::Error::other)?;
@@ -289,10 +292,19 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     if let Tty::Thread(t) = &tty {
         THREAD.with(|slot| *slot.borrow_mut() = Some(Rc::clone(t)));
     }
-    let shared = Rc::new(RefCell::new(Shared { input: Input::default(), fed: false, woke: false, usr1: false, quit: false, err: None }));
+    let shared = Rc::new(RefCell::new(Shared { input: Input::default(), fed: false, woke: false, usr1: false, resized: true, quit: false, err: None }));
     let out = Rc::new(RefCell::new(out));
     editor.set_key_reader(key_reader(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
     editor.set_sleeper(sleeper(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
+    let (flush_out, flush_shared) = (Rc::clone(&out), Rc::clone(&shared));
+    editor.set_flusher(Box::new(move |editor: &mut Editor| {
+        // (Inside `render` the output is taken already: that frame comes right after the search.)
+        if let Ok(mut out) = flush_out.try_borrow_mut()
+            && let Err(e) = editor.render_flush(&mut *out)
+        {
+            flush_shared.borrow_mut().err = Some(e);
+        }
+    }));
     let mut idle = true;
     let mut quiet = false;
     // Frames drawn while input waits skip the syntax parse, but never for longer than `MAX_DEFER`: a flood of keys must not freeze the screen.
@@ -327,7 +339,9 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             let waiting = pasting || input_waiting(&shared.borrow(), &tty, &queued);
             // `screen_resize` (`VimResized`), then `normal_check`, `ins_redraw`: `CursorMoved`, `TextChanged`, `SafeState`... before the
             // screen is drawn.
-            if let Ok((w, h)) = crate::term::size() {
+            if mem::take(&mut shared.borrow_mut().resized)
+                && let Ok((w, h)) = crate::term::size()
+            {
                 editor.check_resized(w.into(), h.into());
             }
             editor.main_loop_check(waiting);
@@ -378,6 +392,8 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 editor.vim_suspend_resume(true);
                 // What was drawn is on the screen; the editor's own state is not touched while the process is stopped.
                 suspend()?;
+                // The terminal may have another size now: no SIGWINCH came to a stopped process.
+                shared.borrow_mut().resized = true;
                 editor.resumed();
             }
             // `:set mouse=` turns the terminal's mouse reporting on or off.

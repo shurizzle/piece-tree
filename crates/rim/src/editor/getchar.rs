@@ -105,6 +105,8 @@ pub type KeyReader = Box<dyn FnMut(&mut Editor, Option<Duration>, bool) -> Optio
 /// Runs the loop for a while (`:sleep`): it draws the screen first, runs what is scheduled, and ends early on `CTRL-C`, which it takes; the
 /// other keys stay where they are, for after.
 pub type Sleeper = Box<dyn FnMut(&mut Editor, Duration)>;
+/// `ui_flush` before a search that may take long: the screen as it is (the command line typed) is drawn.
+pub type Flusher = Box<dyn FnMut(&mut Editor)>;
 
 /// A key waiting to be given to a command.
 #[derive(Clone, Copy, Debug)]
@@ -880,6 +882,11 @@ impl Editor {
     /// How `:sleep` waits (the loop of `main`).
     pub fn set_sleeper(&mut self, sleep: Sleeper) {
         self.sleeper = Some(sleep);
+    }
+
+    /// How the screen is drawn before a search (the loop of `main`).
+    pub fn set_flusher(&mut self, flush: Flusher) {
+        self.flusher = Some(flush);
     }
 
     /// Where the terminal's keys come from for `get_key` (the loop of `main`).

@@ -268,7 +268,17 @@ fn common_prefix(a: &[u8], b: &[u8]) -> usize {
     while i < n {
         let end = (i + 4096).min(n);
         if a[i..end] != b[i..end] {
-            return i + a[i..end].iter().zip(&b[i..end]).take_while(|(x, y)| x == y).count();
+            // Eight bytes at a time to the first that differs: an insert near the end of a block found it a byte at a time, the cost of
+            // each key typed in a long line (`feel_check`).
+            let (wa, wb) = (a[i..end].as_chunks::<8>().0, b[i..end].as_chunks::<8>().0);
+            for (k, (x, y)) in wa.iter().zip(wb).enumerate() {
+                let d = u64::from_le_bytes(*x) ^ u64::from_le_bytes(*y);
+                if d != 0 {
+                    return i + k * 8 + d.trailing_zeros() as usize / 8;
+                }
+            }
+            let j = i + wa.len() * 8;
+            return j + a[j..end].iter().zip(&b[j..end]).take_while(|(x, y)| x == y).count();
         }
         i = end;
     }
@@ -282,4 +292,26 @@ pub(super) fn segments<'a>(line: &'a str, w: Wrap, tabs: Tabs) -> Vec<(usize, &'
     let mut rows = Rows::new(w, tabs);
     rows.extend(line, |_| false);
     (0..rows.len()).map(|k| rows.row(line, k)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::common_prefix;
+
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn the_common_prefix_is_where_the_first_byte_differs() {
+        // Around the edges of the words of 8 and of the blocks of 4096, and with one slice the prefix of the other.
+        for len in [0, 1, 7, 8, 9, 15, 16, 17, 4095, 4096, 4097, 8200] {
+            let a: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
+            assert_eq!(common_prefix(&a, &a), len);
+            for at in (0..len).filter(|&i| i < 20 || i % 8 == 0 || i % 8 == 7 || i + 20 > len || i % 4096 < 2) {
+                let mut b = a.clone();
+                b[at] ^= 0x80;
+                assert_eq!(common_prefix(&a, &b), at, "len {len} at {at}");
+                assert_eq!(common_prefix(&a[..at], &a), at, "len {len} at {at}");
+                assert_eq!(common_prefix(&b, &a[..at.max(1) - 1]), at.max(1) - 1, "len {len} at {at}");
+            }
+        }
+    }
 }

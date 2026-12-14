@@ -2,7 +2,7 @@
 
 use std::{ops::Range, ptr, time::Instant};
 
-use regex_cursor::{Cursor, Input, engines::meta, regex_automata::util::interpolate};
+use regex_cursor::{Cursor, Input, engines::meta, regex_automata::{Anchored, util::interpolate}};
 use triomphe::Arc;
 
 use crate::chunk::{Chunk, MAX_ADD_BYTES, count_lf};
@@ -10,6 +10,13 @@ use crate::eol::normalize;
 use crate::document::Edit;
 use crate::text::Text;
 use crate::tree::{self, Node, Piece};
+
+/// How far past its range [`Text::find_iter_in`] looks for the start of a match.
+#[cfg(not(test))]
+pub const FIND_IN_MARGIN: usize = 1 << 20;
+/// (A few bytes in the tests, so that their texts reach past it.)
+#[cfg(test)]
+pub const FIND_IN_MARGIN: usize = 3;
 
 /// A pattern that failed to compile, with `regex`'s error message.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -297,12 +304,36 @@ impl Text {
     /// Matches starting in `range`: leftmost, non-overlapping, searched from `range.start` with
     /// the text around still visible to look-around (`\b`, `^`). A match may end past
     /// `range.end`. For highlighting the visible part of a text.
+    ///
+    /// Each search stops [`FIND_IN_MARGIN`] bytes past `range.end`, and each match it finds is made whole by an anchored search from
+    /// its start with no end: highlighting the lines on a screen must not read the text to its end when the next match is far (a
+    /// pattern found in the last line of a text of megabytes did at every frame).
+    // shortcut: a match that starts in `range` and has no end before the margin is missed when a later start has one, upgrade
+    // with a search that reports how far it read
     pub fn find_iter_in<'a>(&'a self, re: &'a Regex, range: Range<usize>) -> impl Iterator<Item = Range<usize>> + 'a {
         assert!(range.start <= range.end && range.end <= self.len(), "invalid range {range:?}");
         let end = range.end;
-        re.0.find_iter(Input::new(self.cursor_at(range.start)).range(range.start..))
-            .map(|m| m.range())
-            .take_while(move |m| m.start < end)
+        let bound = self.ceil_char_boundary(end.saturating_add(FIND_IN_MARGIN).min(self.len()));
+        let (mut at, mut last_end) = (range.start, None);
+        std::iter::from_fn(move || {
+            while at < end {
+                let m = re.0.find(Input::new(self.cursor_at(at)).range(at..bound)).filter(|m| m.start() < end)?;
+                let mut whole = Input::new(self.cursor_at(m.start())).range(m.start()..);
+                whole.set_anchored(Anchored::Yes);
+                // (`m` is a match from its start: the anchored search finds one.)
+                let m = re.0.find(whole).unwrap_or(m).range();
+                // As `find_iter`: an empty match where the last match ended is skipped, and the search goes on after an empty one (it
+                // starts before `end`, so a char follows it).
+                let next = |off: usize| self.ceil_char_boundary(off + 1);
+                if m.is_empty() && last_end == Some(m.start) {
+                    at = next(m.start);
+                    continue;
+                }
+                (at, last_end) = (if m.is_empty() { next(m.end) } else { m.end }, Some(m.end));
+                return Some(m);
+            }
+            None
+        })
     }
 
     /// The match starting at the largest position before `off` where [`Text::find_from`] finds

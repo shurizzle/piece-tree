@@ -330,6 +330,11 @@ fn find_iter_in_matches_regex_in_a_range() {
             }
         }
     }
+    // A match the margin cuts is made whole from its start: greedy, over lines, and one that ends past the text the search looked at.
+    let t = Text::from("a b b b b b\nb b");
+    assert_eq!(t.find_iter_in(&Regex::new("a.*b").unwrap(), 0..1).collect::<Vec<_>>(), vec![0..11]);
+    assert_eq!(t.find_iter_in(&Regex::new(r"a[\s\S]*b").unwrap(), 0..1).collect::<Vec<_>>(), vec![0..15]);
+    assert_eq!(t.find_iter_in(&Regex::new("b").unwrap(), 0..4).collect::<Vec<_>>(), vec![2..3]);
     let t = Text::from("ab");
     let (hi, lo) = (2, 1); // bindings: a literal reversed range trips clippy
     assert!(std::panic::catch_unwind(|| t.find_iter_in(&Regex::new("a").unwrap(), hi..lo).count()).is_err());

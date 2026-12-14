@@ -591,7 +591,7 @@ impl Editor {
         if let Some(line) = &read
             && inl.is_empty()
             && line.len() < self.win.text_w
-            && line.bytes().all(|b| (b' '..=b'~').contains(&b))
+            && graphemes::printable_ascii(line.as_bytes())
         {
             return cap.min(1);
         }
@@ -612,6 +612,12 @@ impl Editor {
         let head_rows = |head: &str| Rows::new(w, tabs).height_to(head, cap.saturating_add(1)) > cap;
         if n == self.win.line || n == self.win.top {
             let (start, end) = (text.line_to_offset(n), text.line_end(n));
+            // A cursor line of printable ASCII (`ascii_head`, kept across the keys typed) has a cell a byte, and the `eol` of 'list' one more:
+            // its rows follow from its length, without reading it.
+            if n == self.win.line && inl.is_empty() && w.plain() && end - start <= self.ascii_head().1 {
+                let cells = end - start + usize::from(tabs.eol);
+                return (if cells == 0 { 1 } else { w.row_of(cells - 1) + 1 }).min(cap);
+            }
             if end - start >= HEAD_LINE {
                 while end - start > want {
                     if head_rows(&text.slice(start..text.floor_char_boundary(start + want))) {
@@ -663,8 +669,18 @@ impl Editor {
 
     /// `cursor_vcols` for the cursor at `(line, col)`.
     pub(super) fn vcols_at(&self, (l, col): (usize, usize)) -> (usize, usize, usize) {
-        let line = self.line_head(l, col);
         let inl = self.inline_of(l);
+        // The cursor line printable ASCII up to the char after `col` (`ascii_head`, kept across the keys typed): a cell per byte, as
+        // `cell_range_inl` says, without reading the line.
+        if l == self.win.line && inl.is_empty() && self.wrap_w().plain() {
+            let text = self.buf.doc.text();
+            let len = text.line_end(l) - text.line_to_offset(l);
+            if len.min(col.saturating_add(2)) <= self.ascii_head().1 {
+                let a = col.min(len);
+                return (a, a + 1, a);
+            }
+        }
+        let line = self.line_head(l, col);
         let normal = matches!(self.mode, Mode::Normal | Mode::Visual(_));
         let (a, e, vl, vr, on_nul) = graphemes::cell_range_inl(&line, col, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w(), normal);
         let on_tab = line[graphemes::byte_of(&line, col)..].starts_with('\t');
@@ -1737,6 +1753,43 @@ impl Editor {
     /// and `w_botline` (`normal_redraw` does this after every command, drawn or not). A loop that has input waiting calls this instead
     /// of `frame` and `draw`; the rows are made by the next frame, which the windows do not need to have had in between.
     pub fn settle(&mut self, w: usize, h: usize) {
+        // `update_screen` shows `keep_msg` and forgets it, drawn or not: the message stays the last one, the next frame shows it.
+        self.keep_msg = None;
+        // A key typed on the command line leaves the windows as they are (`getcmdline` makes no `update_topline` or `validate_cursor`):
+        // laying the window out again when nothing it reads changed gives what the last time gave. Counting its rows at each key of a
+        // typed search was half the time of the search (`feel_check`).
+        // shortcut: an option a `<Cmd>` mapping or a `CmdlineChanged` autocommand sets on the command line is laid out by the next frame, not
+        // the next settle; add the options to the stamp if a view between keys ever needs them
+        let cmdline = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_));
+        let key = |e: &Self| {
+            let (win, v) = (&e.win, &e.win.view);
+            (win.id, (win.line, win.col), (win.top, win.top_sub, win.left, win.topfill), v.valid, (w, h))
+        };
+        if cmdline && self.cmd_settled.as_ref().is_some_and(|(t, k)| t.ptr_eq(self.buf.doc.text()) && *k == key(self)) {
+            return;
+        }
+        // `insert_check` with keys waiting: `update_topline` and `validate_cursor`, nothing drawn and no row of the window counted from its
+        // top (`win_update` does that when the keys stop). It needs the window's size from a layout of this screen and window; laying it
+        // out at each typed key was four times Neovim's time to type (`feel_check`).
+        let shape = (w, h, self.win.id, self.windows.len());
+        if self.mode == Mode::Insert && self.insert_repeat.0 <= 1 && self.settled_shape == Some(shape) {
+            self.update_topline();
+            self.validate_cursor();
+            self.validate_cheight();
+            // The cursor line ends above the last row of the window: the window does not scroll for this key. A line that wraps at the bottom
+            // is scrolled by `insert_check` (`mincol`, not ported): it gets the layout. ('scrolloff' is a guard: `update_topline` keeps it
+            // already, no case of the test needs it.)
+            let v = &self.win.view;
+            if v.valid & super::topline::VALID_CROW != 0 && v.cline_row + v.cline_height + self.so_value() < self.view_height() {
+                return;
+            }
+        }
+        self.settle_layout(w, h);
+        self.cmd_settled = cmdline.then(|| (self.buf.doc.text().clone(), key(self)));
+        self.settled_shape = Some(shape);
+    }
+
+    fn settle_layout(&mut self, w: usize, h: usize) {
         let (_, _, rects) = self.lay_out_screen(w, h);
         if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
             let old = self.window_layout(r.w, r.h.saturating_sub(1).max(1), true).old_botline;
@@ -1754,7 +1807,6 @@ impl Editor {
         // `wild_draw` keeps where the menu items are (`menu_hit`) for the mouse: a frame left out would leave a click on the old places.
         !self.wild.as_ref().is_some_and(|wi| wi.menu || wi.list)
             && self.popup.is_none()
-            && self.keep_msg.is_none()
             && self.bell.is_none()
             && self.regs.clipboard.is_none()
             && self.host_request.is_none()
@@ -1790,6 +1842,9 @@ impl Editor {
         let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
+        // shortcut: a `<Cmd>` mapping in Insert mode that changes the size of the window ('number', 'cmdheight', 'laststatus') is laid out
+        // by the next frame, not the next settle; stamp those options too if a view between keys ever needs them
+        self.settled_shape = Some((w, h, self.win.id, self.windows.len()));
         // Set again by `syntax_lines` if a window still waits for a parse: a frame that does not ask for it needs no more.
         self.parse_pending = false;
         let (w, area, rects) = self.lay_out_screen(w, h);
@@ -2397,6 +2452,10 @@ impl Editor {
         if self.shown.size != (w, h) {
             self.shown.reset((w, h));
         }
+        // The search left for the last key is made by this frame: `ui_flush` first, the command line as typed (see `may_do_incsearch`).
+        if self.incsearch_postponed && matches!(self.mode, Mode::Search(_) | Mode::Command(_)) && !self.char_avail() && self.flusher.is_some() {
+            self.render_flush(out)?;
+        }
         let f = self.frame(w.into(), h.into());
         // `normal_check`: `WinScrolled` and `WinResized` start from the first screen.
         if matches!(self.mode, super::Mode::Normal | super::Mode::Visual(_)) {
@@ -2406,6 +2465,17 @@ impl Editor {
             write!(out, "\x1b[8;{h};{w}t")?;
         }
         draw(&f, &mut self.shown, out)
+    }
+
+    /// `ui_flush`: the screen as the state has it now, with no preview made for it (`frame_now`).
+    pub fn render_flush(&mut self, out: &mut impl Write) -> io::Result<()> {
+        let (w, h) = crate::term::size()?;
+        if self.shown.size != (w, h) {
+            self.shown.reset((w, h));
+        }
+        let f = self.frame_now(w.into(), h.into());
+        draw(&f, &mut self.shown, out)?;
+        out.flush()
     }
 
     /// `screen_resize` for `'lines'` and `'columns'`: `check_screensize` keeps the size between what the windows need and 1000 rows,

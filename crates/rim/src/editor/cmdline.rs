@@ -940,6 +940,14 @@ impl Editor {
     fn may_do_incsearch(&mut self, p: &IncPat) {
         let next_char = p.text.as_bytes().get(p.skip + p.len).copied();
         let use_last = p.len == 0 && p.skip > 0 && Some(p.text.as_bytes()[p.skip - 1]) == next_char;
+        // `ui_busy_start` and `ui_flush`: the command line as typed is on the screen before the search, which may read the whole text
+        // (a pattern with no match took 5 ms to show its last char where Neovim showed it at once, `feel_check`).
+        if (p.len != 0 || use_last)
+            && let Some(mut flush) = self.flusher.take()
+        {
+            flush(self);
+            self.flusher = Some(flush);
+        }
         let (first, last) = (self.inc_is.first, self.inc_is.last);
         let start = if first == 0 {
             self.inc_is.search_start
