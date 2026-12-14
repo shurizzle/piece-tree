@@ -4677,6 +4677,26 @@ fn insert_completion_menu_and_mode_message() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn preinserted_text_is_drawn_with_preinsert() {
+    // `ins_compl_col_range_attr`: what 'completeopt' `preinsert` put after the cursor has the group `PreInsert` (a link to `Added`).
+    let mut e = ed("foobar\nfo");
+    script(&mut e, &["set cot=menuone,preinsert"]);
+    feed(&mut e, "G$a\x0e");
+    assert_eq!(text(&e), "foobar\nfoobar");
+    assert_eq!(e.win.col, 2);
+    let f = e.frame(30, 8);
+    let added = e.both_planes(|env| e.hl_groups.style("Added", env).unwrap_or_default());
+    let rows: Vec<Vec<(String, Style)>> = f.rows.iter().map(|r| r.iter().map(|s| (s.text.clone(), s.style)).collect()).collect();
+    assert!(rows.iter().any(|r| r.iter().any(|(t, s)| t.starts_with("obar") && *s == added)), "{rows:?}");
+    // `ComplMatchIns` sets nothing by default: the text of a match is drawn as text.
+    feed(&mut e, "\x1bcc\x1bifo\x0e");
+    script(&mut e, &["set cot=menuone"]);
+    let f = e.frame(30, 8);
+    assert!(f.rows.iter().flatten().all(|s| s.style != added));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn ctrl_x_modes_name_themselves_on_the_mode_row() {
     // `showmode()` with `edit_submode` (a headless Neovim does not draw it: the `compl6` corpus checks the rest of these keys).
     let mode_row = |e: &mut Editor, w: usize| e.frame(w, 8).rows.last().unwrap().iter().map(|s| s.text.clone()).collect::<String>();

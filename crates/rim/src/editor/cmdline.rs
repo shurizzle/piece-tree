@@ -29,8 +29,8 @@ pub(super) struct InputLine {
 pub(super) enum ExprFrom {
     /// The command line or search it was started from, and the cursor in it.
     Line { mode: Mode, pos: usize },
-    /// An insert session (`Ctrl+R =`); the number of keys it had recorded before.
-    Insert { keys: usize },
+    /// An insert session (`Ctrl+R =`); the number of keys it had recorded before, and of the keys `.` repeats (none when replaying).
+    Insert { keys: usize, rec: Option<usize> },
     /// The register of the next Normal command (`"=`).
     Normal,
 }
@@ -330,7 +330,7 @@ impl Editor {
                 let pos = self.line_pos;
                 ExprFrom::Line { mode: mem::replace(&mut self.mode, Mode::Normal), pos }
             }
-            ExprFrom::Insert { .. } => ExprFrom::Insert { keys: self.insert_keys.len().saturating_sub(2) },
+            ExprFrom::Insert { .. } => ExprFrom::Insert { keys: self.insert_keys.len().saturating_sub(2), rec: (!self.replaying).then(|| self.rec.len().saturating_sub(2)) },
             ExprFrom::Normal => ExprFrom::Normal,
         });
         self.enter_line(Mode::Expr(String::new()));
@@ -356,8 +356,15 @@ impl Editor {
                 self.line_id += 1;
                 self.line_changed(matches!(self.mode, Mode::Search(_)));
             }
-            Some(ExprFrom::Insert { keys }) => {
+            Some(ExprFrom::Insert { keys, rec }) => {
                 self.mode = Mode::Insert;
+                // `insert_reg`: `.` repeats the value that went in (stuffed as typed), not `Ctrl+R =` and the expression.
+                if let Some(at) = rec {
+                    self.rec.truncate(at);
+                    if let Some(t) = &result {
+                        self.rec.extend(t.chars().map(|c| if c == '\n' { KeyCode::Enter.into() } else { KeyEvent::from(KeyCode::Char(c)) }));
+                    }
+                }
                 if let Some(t) = result {
                     // A repeated insert (`3i`) types the value, not the expression.
                     self.insert_keys.truncate(keys);

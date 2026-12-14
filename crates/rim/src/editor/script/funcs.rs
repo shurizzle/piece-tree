@@ -39,6 +39,7 @@ const FUNCS: &[Func] = &[
     func("abs", 1, 1, f_abs),
     func("and", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x & y)),
     func("or", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x | y)),
+    func("preinserted", 0, 0, super::complfuncs::f_preinserted),
     func("xor", 2, 2, |e, a| super::morefuncs::f_bitop(e, a, |x, y| x ^ y)),
     func("invert", 1, 1, super::morefuncs::f_invert),
     func("sha256", 1, 1, super::morefuncs::f_sha256),

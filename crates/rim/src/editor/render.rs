@@ -959,6 +959,10 @@ impl Editor {
             v
         };
         let ext_lines: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len()).map(ext_of).collect();
+        let compl_ins = self.ins_compl_col_range().filter(|(line, _, _)| active && *line < text.line_count()).map(|(line, r, g)| {
+            let base = text.line_to_offset(line);
+            (search::visible_ranges(&text, std::iter::once(base + r.start..base + r.end), visible.clone()), self.both_planes(|e| self.hl_groups.style(g, e).unwrap_or_default()))
+        });
         let matches: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len())
             .map(|i| {
                 let mut v: Vec<(Range<usize>, Style)> = ext_lines[i].clone();
@@ -998,6 +1002,10 @@ impl Editor {
                     ranges.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, *style));
                 }
                 subst.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, Style::Substitute));
+                // The text the completion inserted (`ins_compl_col_range_attr`).
+                if let Some((ranges, style)) = &compl_ins {
+                    ranges.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, *style));
+                }
                 v.sort_by_key(|(r, _)| r.start);
                 v
             })

@@ -696,6 +696,12 @@ impl Highlights {
         if id == 0 { Style::default() } else { self.groups[id - 1].style(env.gui) }
     }
 
+    /// `syn_name2attr(name) != 0`: group `name` sets something (a group without settings, or `NONE`, draws nothing of its own).
+    pub fn has_attr(&self, name: &str) -> bool {
+        let id = self.name2id(name);
+        id > 0 && self.groups[self.final_id(id) - 1].has_settings(false)
+    }
+
     /// What group `name` draws, `None` when there is no such group.
     pub fn style(&self, name: &str, env: Env) -> Option<Style> {
         let id = self.name2id(name);

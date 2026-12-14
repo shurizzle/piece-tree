@@ -64,3 +64,8 @@ pub(super) fn f_complete_info(e: &mut Editor, a: &[Value]) -> Value {
     };
     e.get_complete_info(what)
 }
+
+/// `preinserted()`: 1 when text of 'completeopt' `preinsert` is after the cursor.
+pub(super) fn f_preinserted(e: &mut Editor, _: &[Value]) -> Value {
+    int(i64::from(e.ins_compl_preinsert_effect()))
+}

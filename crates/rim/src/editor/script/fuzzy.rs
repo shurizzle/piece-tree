@@ -184,6 +184,12 @@ fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32], kw: &w
     (num != 0).then_some(out).filter(|&s| s != SCORE_NONE)
 }
 
+/// `fuzzy_match_str`: the score of `pat` in `s` as one sequence, None when it does not match (`FUZZY_SCORE_NONE`).
+pub(in crate::editor) fn fuzzy_match_str(s: &str, pat: &str, kw: &wordclass::Chartab) -> Option<i32> {
+    let mut positions = [0u32; MATCH_MAX_LEN];
+    fuzzy_match(s, pat, true, &mut positions, kw)
+}
+
 /// A match of `fuzzy_match_in_list`.
 struct Item {
     idx: usize,

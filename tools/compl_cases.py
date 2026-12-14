@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the cases of the `compl` corpus (Insert mode completion with Ctrl+N and Ctrl+P) to stdout.
 
-Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc|dict] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8,compl9}.vim
+Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc|dict|cotopts] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8,compl9,compl10}.vim
 Then record Neovim's answers: python3 -I tools/vimscript_oracle.py crates/rim/src/editor/script/cases/compl.vim
 
 Each case sets a few lines, types keys in Insert mode with `feedkeys()` (a sequence of Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y, Ctrl+L,
@@ -856,7 +856,86 @@ def dict_cases():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases)):
+def cotopts():
+    """The corpus `compl10`: the values `fuzzy`, `nosort`, `nearest` and `preinsert` of 'completeopt' with Ctrl+N, Ctrl+P, the modes of
+    Ctrl+X (lines, files, dictionaries) and `complete()`: the order of the items, the one selected, the text and the cursor after each
+    key, `preinserted()` and the `preinserted_text` of `complete_info()`."""
+    import random as rmod
+    rnd = rmod.Random(101)
+    X, N, P, E, Y, L, BS, CR = r"\<C-X>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<C-L>", r"\<BS>", r"\<CR>"
+    HELP = [
+     "function! Dump() abort",
+     "  let i = complete_info(['mode', 'selected', 'items', 'preinserted_text'])",
+     "  call add(g:all, [mode(1), i.selected, map(copy(i.items), 'v:val.word'), i.preinserted_text, preinserted(), pumvisible(), getline('.'), col('.')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "inoremap <F3> <C-R>=Cf()<CR>",
+     "function! Cf() abort",
+     "  call complete(col('.') - 2, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'])",
+     "  return ''",
+     "endfunction",
+     "call mkdir('fz/sub', 'p')",
+     "call writefile([], 'fz/foobar.txt')",
+     "call writefile([], 'fz/fbar.c')",
+     "call writefile([], 'fz/xyzfoo')",
+     "call writefile([], 'fz/sub/foo')",
+     "call writefile(['foobar fbx', 'xfooy', 'fabulous of'], 'fz/words')",
+    ]
+    TEXTS = {
+     "kw": ["foobar fizzbuzz fuzzy", "far food fbr", "", "xfoo foxtrot", "fb"],
+     "near": ["alpha", "alps", "", "alto", "al", "", "alpine", "alder"],
+     "case": ["FooBar fooBAR Fizz", "fb"],
+     "line": ["  foo bar baz", "fiddle bar", "  fob", "fb"],
+     "jp": ["日本語 日本酒 にほん", "日酒"],
+     "far": ["alpha", "", "", "", "", "", "", "", "", "almond", "x", "al", "x", "altogether"],
+    }
+    COTS = ["fuzzy", "fuzzy,menuone", "fuzzy,noinsert", "fuzzy,noselect", "fuzzy,nosort", "fuzzy,longest", "fuzzy,menuone,noinsert", "fuzzy,menuone,nosort,noselect",
+            "nearest", "nearest,menuone", "nearest,noselect", "nearest,longest", "nearest,fuzzy",
+            "preinsert", "preinsert,menuone", "preinsert,menuone,noselect", "preinsert,menuone,noinsert", "preinsert,menuone,longest", "preinsert,fuzzy,menuone", "menuone,preinsert,nearest"]
+    OPTS = ["", "", "set ic", "set ic scs", "set ic inf", "set noshowmode"]
+    AFTER = ["", "", N, P, N + N, P + P, BS, "o", "x", Y, E, CR, " ", L, N + Y, "\\<C-J>", "\\<Tab>"]
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def split(seq):
+        out, i = [], 0
+        while i < len(seq):
+            j = seq.index(">", i) + 1 if seq.startswith("\\<", i) else i + 1
+            out.append(seq[i:j]); i = j
+        return out
+    def case(opt, cot, text, keys, cursor="normal! G$", cmd="A", pre=()):
+        b = ["set nonu noru nosc"] + ([opt] if opt else []) + ["set cot=" + cot, "let g:all = []"] + HELP + list(pre)
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in text), cursor]
+        seq = "".join(k + r"\<F2>" for k in split(keys))
+        b += ['%s feedkeys("%s%s\\<Esc>", \'xt\')' % ("call" if "noshowmode" in opt else "silent call", cmd, seq), "echo g:all getline(1, '$') line('.') col('.')"]
+        b += ["call append(line('$'), 'ZZ')", "normal! G$.", "echo getline(1, '$')"]
+        cases.append("\n".join(b))
+    for cot in COTS:
+        for t in ["kw", "near", "case", "line"]:
+            for keys in [N, P, N + N, P + P, N + "o", N + BS]:
+                case("", cot, TEXTS[t], keys)
+    for _ in range(700):
+        t = rnd.choice(list(TEXTS))
+        cur = "normal! G$" if t != "far" else rnd.choice(["normal! G$", "normal! 12G$", "normal! 11G$"])
+        keys = rnd.choice([N, P, N + N, P + P, N + N + N, "o" + N, N + "o", N + "ox", N + BS + BS]) + rnd.choice(AFTER) + rnd.choice(AFTER)
+        case(rnd.choice(OPTS), rnd.choice(COTS), TEXTS[t], keys, cursor=cur, cmd=rnd.choice(["A", "A", "a"]))
+    # the modes of Ctrl+X: whole lines, file names, a dictionary, complete()
+    for _ in range(400):
+        mode = rnd.choice(["line", "file", "dict", "eval"])
+        cot = rnd.choice(COTS)
+        if mode == "line":
+            text, keys = TEXTS["line"], X + L + rnd.choice(["", L, N, P, L + L])
+        elif mode == "file":
+            text, keys = ["first", rnd.choice(["fz/fb", "fz/fo", "fz/", "fz/sub/f", "fz/xz", "fz/foobar"])], X + "\\<C-F>" + rnd.choice(["", N, P, "\\<C-F>"])
+        elif mode == "dict":
+            text, keys = ["first", rnd.choice(["fb", "fo", "fbs", "xy"])], X + "\\<C-K>" + rnd.choice(["", N, P, "\\<C-K>"])
+        else:
+            text, keys = ["first", rnd.choice(["fob", "fo", "xx fb"])], "\\<F3>" + rnd.choice(["", N, P, N + N])
+        pre = ["set dict=fz/words"] if mode == "dict" else []
+        case(rnd.choice(OPTS), cot, text, keys + rnd.choice(AFTER), pre=pre)
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

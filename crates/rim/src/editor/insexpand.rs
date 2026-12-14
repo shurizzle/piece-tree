@@ -10,7 +10,7 @@
 //! a word that continues the one completed before ("Adding", `compl_cont_status`).
 //!
 //! shortcut: the Ctrl+X modes of tags, included files, definitions and spelling find no match (rim has none of them), the pattern
-//! of Ctrl+X Ctrl+K and Ctrl+T is the text even where Neovim leaves `.`, `*`, `[` and `\` unquoted, there is no 'completeopt' `fuzzy`, `preinsert`, `nearest` or autocompletion,
+//! of Ctrl+X Ctrl+K and Ctrl+T is the text even where Neovim leaves `.`, `*`, `[` and `\` unquoted, there is no 'autocomplete',
 //! and `ins_compl_check_keys` never interrupts the search (Neovim does not check the typeahead for keys from `feedkeys()` and
 //! `:normal` either), when someone needs those: `docs/reference/limitations.md`
 
@@ -132,11 +132,15 @@ impl Cx {
 
 const LOCAL_MSG: &str = " Keyword Local completion (^N^P)";
 
-const COT_MENU: u8 = 1;
-const COT_MENUONE: u8 = 2;
-const COT_LONGEST: u8 = 4;
-const COT_NOINSERT: u8 = 8;
-const COT_NOSELECT: u8 = 16;
+const COT_MENU: u16 = 1;
+const COT_MENUONE: u16 = 2;
+const COT_LONGEST: u16 = 4;
+const COT_NOINSERT: u16 = 8;
+const COT_NOSELECT: u16 = 16;
+const COT_FUZZY: u16 = 32;
+const COT_NOSORT: u16 = 64;
+const COT_PREINSERT: u16 = 128;
+const COT_NEAREST: u16 = 256;
 
 /// One match (`compl_T`).
 #[derive(Clone, Debug, Default)]
@@ -161,6 +165,9 @@ pub(super) struct Match {
     user_data: Option<Value>,
     /// `cp_cpt_source_idx`: the item of 'complete' the match came from, -1 for none.
     src: i32,
+    /// `cp_score`: the score of a fuzzy match, or how far from the cursor line a match of 'completeopt' `nearest` is; None is
+    /// `FUZZY_SCORE_NONE`.
+    score: Option<i32>,
 }
 
 /// What the text before the cursor asks for (`compl_pattern`): `\<\k\k`, `\<{c}\k` and `\<{prefix}`.
@@ -277,6 +284,10 @@ pub(super) struct Compl {
     /// `cpt_sources_array` (empty: none) and `cpt_sources_index` (-1 out of the search of the items).
     sources: Vec<CptSource>,
     src_idx: i32,
+    /// `compl_autocomplete`: the completion was started by 'autocomplete'.
+    pub autocomplete: bool,
+    /// `compl_num_bests`: how many matches share the best fuzzy score (for `longest`).
+    num_bests: usize,
     /// `trigger_complete_changed_event` is running (its `static recursive`).
     changed_recursive: bool,
     /// `compl_interrupted` and `compl_was_interrupted`: a typed key came while the matches were looked for (`complete_check()`).
@@ -532,7 +543,7 @@ impl Pat {
 }
 
 /// The flags of 'completeopt' that matter here (`get_cot_flags`).
-fn cot_flags(opt: &str) -> u8 {
+fn cot_flags(opt: &str) -> u16 {
     opt.split(',').fold(0, |f, v| {
         f | match v {
             "menu" => COT_MENU,
@@ -540,6 +551,10 @@ fn cot_flags(opt: &str) -> u8 {
             "longest" => COT_LONGEST,
             "noinsert" => COT_NOINSERT,
             "noselect" => COT_NOSELECT,
+            "fuzzy" => COT_FUZZY,
+            "nosort" => COT_NOSORT,
+            "preinsert" => COT_PREINSERT,
+            "nearest" => COT_NEAREST,
             _ => 0,
         }
     })
@@ -575,8 +590,60 @@ fn isprintc(c: char) -> bool {
 }
 
 impl Editor {
-    fn cot(&self) -> u8 {
+    fn cot(&self) -> u16 {
         cot_flags(&self.effective_completeopt())
+    }
+
+    /// `cot_fuzzy`: 'completeopt' has `fuzzy`, not for a thesaurus.
+    fn cot_fuzzy(&self) -> bool {
+        self.cot() & COT_FUZZY != 0 && self.compl.mode != Cx::Thesaurus
+    }
+
+    /// `is_nearest_active`: the matches are sorted by how near the cursor they are.
+    fn is_nearest_active(&self) -> bool {
+        (self.compl.autocomplete || self.cot() & COT_NEAREST != 0) && !self.cot_fuzzy()
+    }
+
+    /// `ins_compl_has_preinsert`: 'completeopt' has `preinsert` and `menuone` without `fuzzy` (autocompletion: `preinsert` without
+    /// `fuzzy`, and not with 'ignorecase' without 'infercase').
+    fn ins_compl_has_preinsert(&self) -> bool {
+        let f = self.cot();
+        let o = &self.buf.opts;
+        if self.compl.autocomplete && o.ignorecase && !o.infercase {
+            return false;
+        }
+        if self.compl.autocomplete { f & (COT_PREINSERT | COT_FUZZY) == COT_PREINSERT } else { f & (COT_PREINSERT | COT_FUZZY | COT_MENUONE) == COT_PREINSERT | COT_MENUONE }
+    }
+
+    /// `ins_compl_preinsert_longest`: autocompletion that inserts the longest common text.
+    fn ins_compl_preinsert_longest(&self) -> bool {
+        self.compl.autocomplete && self.cot() & (COT_LONGEST | COT_PREINSERT | COT_FUZZY) == COT_LONGEST
+    }
+
+    /// `ins_compl_preinsert_effect`: text was inserted after the cursor (`preinsert`).
+    pub(super) fn ins_compl_preinsert_effect(&self) -> bool {
+        (self.ins_compl_has_preinsert() || self.ins_compl_preinsert_longest()) && self.compl_cur_byte() < self.compl.ins_end_col
+    }
+
+    /// `ins_compl_col_range_attr` for one line: the bytes of the line of the completion (in the window of the completion) that the text
+    /// it inserted takes, after the leader, and the group they are drawn with: `PreInsert` for `preinsert`, else `ComplMatchIns`; none
+    /// with `fuzzy` or when the group sets nothing.
+    // shortcut: a match of several lines is drawn as text, when rim inserts matches with line breaks as Neovim does.
+    pub(super) fn ins_compl_col_range(&self) -> Option<(usize, std::ops::Range<usize>, &'static str)> {
+        if !self.in_insert_state() || self.cot_fuzzy() || self.compl.list.is_empty() {
+            return None;
+        }
+        let group = if self.ins_compl_has_preinsert() || self.ins_compl_preinsert_longest() { "PreInsert" } else { "ComplMatchIns" };
+        if !self.hl_groups.has_attr(group) {
+            return None;
+        }
+        let start = self.compl.col + self.compl.leader_or_orig().len();
+        (start < self.compl.ins_end_col).then_some((self.compl.lnum, start..self.compl.ins_end_col, group))
+    }
+
+    /// `fuzzy_match_str` with the keyword chars of the buffer.
+    fn fuzzy_score(&self, s: &str, pat: &str) -> Option<i32> {
+        super::script::fuzzy::fuzzy_match_str(s, pat, &self.buf.opts.kw)
     }
 
     /// `pum_wanted`.
@@ -674,7 +741,13 @@ impl Editor {
 
     /// `ins_compl_add`: false when the match is in the list already (`NOTDONE`).
     fn ins_compl_add(&mut self, s: &str, flags: u8, fwd: bool, fname: Option<&str>) -> bool {
-        let m = Match { str: s.into(), flags, number: if flags & CP_ORIGINAL_TEXT != 0 { 0 } else { -1 }, fname: fname.map(str::to_string), ..Match::default() };
+        self.ins_compl_add_scored(s, flags, fwd, fname, None)
+    }
+
+    /// `ins_compl_add` with the score of a fuzzy match or of `nearest`.
+    fn ins_compl_add_scored(&mut self, s: &str, flags: u8, fwd: bool, fname: Option<&str>, score: Option<i32>) -> bool {
+        let m = Match {
+            score, str: s.into(), flags, number: if flags & CP_ORIGINAL_TEXT != 0 { 0 } else { -1 }, fname: fname.map(str::to_string), ..Match::default() };
         self.ins_compl_add_match(m, fwd, false)
     }
 
@@ -683,15 +756,31 @@ impl Editor {
         m.src = self.compl.src_idx;
         let flags = m.flags;
         // If the same match is already present, don't add it.
-        if !adup && !self.compl.list.is_empty() && !self.compl.list.iter().enumerate().all(|(i, x)| self.compl.orig_at(i) || x.str != m.str) {
+        if !adup && let Some(i) = (0..self.compl.list.len()).find(|&i| !self.compl.orig_at(i) && self.compl.list[i].str == m.str) {
+            // (the nearer place of a match of `nearest` counts)
+            if self.is_nearest_active()
+                && let Some(sc) = m.score
+                && sc > 0
+                && sc < self.compl.list[i].score.unwrap_or(i32::MIN)
+            {
+                self.compl.list[i].score = Some(sc);
+            }
             return false;
         }
+        let fuzzy_longest = self.cot_fuzzy() && m.score.is_some() && self.compl.get_longest;
+        let longest = !self.cot_fuzzy() && !self.ins_compl_preinsert_longest();
         // Remove any popup menu before changing the list of matches.
         self.ins_compl_del_pum();
         let c = &mut self.compl;
         if c.list.is_empty() {
             c.list.push(m);
             c.curr = 0;
+        } else if fuzzy_longest {
+            // The direction is ignored when using longest and fuzzy match, because matches are inserted and sorted by score.
+            let sc = m.score;
+            let at = (1..c.list.len()).find(|&i| c.list[i].score < sc).unwrap_or(c.list.len());
+            c.insert_at(at, m);
+            c.curr = at;
         } else if fwd {
             let at = c.curr + 1;
             c.insert_at(at, m);
@@ -707,7 +796,7 @@ impl Editor {
             c.curr = at;
         }
         // Find the longest common string if still doing that.
-        if c.get_longest && flags & CP_ORIGINAL_TEXT == 0 && c.mode != Cx::Thesaurus {
+        if c.get_longest && flags & CP_ORIGINAL_TEXT == 0 && longest && c.mode != Cx::Thesaurus {
             let i = c.curr;
             self.ins_compl_longest_match(i);
         }
@@ -717,6 +806,11 @@ impl Editor {
     /// `ins_compl_add_infercase`: with 'ignorecase' and 'infercase' the case of the typed text is used for the start of the
     /// match and the case of the rest inferred.
     fn ins_compl_add_infercase(&mut self, s: &str, icase: bool, cont_s_ipos: bool, fname: Option<&str>, dir: Option<bool>) -> bool {
+        self.ins_compl_add_infercase_scored(s, icase, cont_s_ipos, fname, dir, None)
+    }
+
+    /// `ins_compl_add_infercase` with the score of the match.
+    fn ins_compl_add_infercase_scored(&mut self, s: &str, icase: bool, cont_s_ipos: bool, fname: Option<&str>, dir: Option<bool>, score: Option<i32>) -> bool {
         let mut text = s.to_string();
         if self.buf.opts.ignorecase && self.buf.opts.infercase && !s.is_empty() {
             text = self.ins_compl_infercase_gettext(s);
@@ -729,7 +823,7 @@ impl Editor {
             flags |= CP_ICASE;
         }
         let fwd = dir.unwrap_or(self.compl.fwd);
-        self.ins_compl_add(&text, flags, fwd, fname)
+        self.ins_compl_add_scored(&text, flags, fwd, fname, score)
     }
 
     /// `ins_compl_infercase_gettext`.
@@ -838,7 +932,13 @@ impl Editor {
             }
         }
         // In insert mode: Delete the typed part.
-        let col = self.compl.col + if self.compl.cont_status & CONT_ADDING != 0 { self.compl.length } else { orig_col };
+        let mut col = self.compl.col + if self.compl.cont_status & CONT_ADDING != 0 { self.compl.length } else { orig_col };
+        // (`preinsert`: what is after the cursor goes, the leader stays.)
+        if self.ins_compl_preinsert_effect() {
+            col += self.compl.leader_or_orig().len();
+            let end = self.compl.ins_end_col;
+            self.compl_set_cur_byte(end);
+        }
         let cur = self.compl_cur_byte();
         if cur > col {
             self.compl_stop_arrow();
@@ -857,7 +957,9 @@ impl Editor {
     }
 
     /// `ins_compl_insert`: the shown match is inserted in place of the text.
-    fn ins_compl_insert(&mut self) {
+    fn ins_compl_insert(&mut self, move_cursor: bool) {
+        let preinsert = self.ins_compl_has_preinsert();
+        let leader_len = self.compl.leader_or_orig().len();
         let len = self.get_compl_len();
         let mut s = self.compl.list[self.compl.shown].str.clone();
         // Since completion sources may provide matches with varying start positions, insert only the portion of the match that
@@ -874,8 +976,13 @@ impl Editor {
         }
         if len < s.len() {
             self.ins_compl_insert_bytes(&s[len..]);
+            // `preinsert`: the cursor stays after the leader, the rest of the match after it.
+            if preinsert && move_cursor {
+                let b = self.compl_cur_byte().saturating_sub(s.len().saturating_sub(leader_len));
+                self.compl_set_cur_byte(b);
+            }
         }
-        self.compl.used_match = !self.compl.orig_at(self.compl.shown);
+        self.compl.used_match = !(self.compl.orig_at(self.compl.shown) || preinsert);
         let shown = self.compl.shown;
         self.set_completed_item(Some(shown));
     }
@@ -1521,6 +1628,8 @@ impl Editor {
             let local = self.compl.cont_status & CONT_LOCAL != 0;
             self.compl.submode = if local { Some(LOCAL_MSG.into()) } else { self.compl.mode.msg().map(str::to_string) };
         }
+        // (`-- Searching...` is shown, then the message is cleared.)
+        self.compl.extra = None;
         // If any of the original typed text has been changed we need to fix the redo buffer.
         self.ins_compl_fix_redo_buf_for_leader(None);
         // Always add completion for the original text.
@@ -1773,6 +1882,73 @@ impl Editor {
         Some((word, s_ipos))
     }
 
+    /// `search_for_fuzzy_match`: the next word (the next line for Ctrl+X Ctrl+L) of buffer `buf` from `pos` in the direction of `fwd`
+    /// that `pat` fuzzy matches, with its score; `pos` goes after it. The search ends where it started (`start` in the current buffer,
+    /// the last line in another one), or at the end without 'wrapscan' (`ws`).
+    fn search_for_fuzzy_match(&self, buf: usize, pos: &mut (usize, usize), pat: &str, fwd: bool, start: (usize, usize), ws: bool) -> Option<(String, i32)> {
+        let b = self.buffer(buf)?;
+        let n = b.doc.text().line_count() as i64;
+        let kw = self.buf.opts.kw;
+        let whole_line = self.compl.mode == Cx::WholeLine;
+        let circly_end = if buf == self.buf.id { (start.0 as i64, start.1) } else { (n, 0) };
+        let mut cur = (pos.0 as i64, pos.1);
+        let dir = if fwd { 1 } else { -1 };
+        if whole_line && start.0 != pos.0 {
+            cur.0 += dir;
+        }
+        let mut looped_around = false;
+        loop {
+            // Check if looped around and back to start position
+            if looped_around && if whole_line { cur.0 == circly_end.0 } else { cur == circly_end } {
+                return None;
+            }
+            if cur.0 >= 1 && cur.0 <= n {
+                let line = b.doc.text().line(cur.0 as usize - 1).to_string();
+                let from = if whole_line { 0 } else { cur.1.min(line.len()) };
+                if from < line.len() {
+                    if !whole_line {
+                        // `fuzzy_match_str_in_line`: the words of the line from the position, the first one that matches.
+                        let mut p = from;
+                        while p < line.len() {
+                            let start_w = find_word_start(&line, p, &kw);
+                            if start_w >= line.len() {
+                                break;
+                            }
+                            let end = find_word_end(&line, start_w, &kw);
+                            if let Some(sc) = self.fuzzy_score(&line[start_w..end], pat) {
+                                *pos = (cur.0 as usize, end);
+                                return Some((line[start_w..end].to_string(), sc));
+                            }
+                            p = end;
+                            while let Some(c) = line[p..].chars().next() {
+                                if iswordc(c, &kw) {
+                                    break;
+                                }
+                                p += c.len_utf8();
+                            }
+                        }
+                        if looped_around && cur.0 == circly_end.0 {
+                            return None;
+                        }
+                    } else if let Some(sc) = self.fuzzy_score(&line, pat) {
+                        *pos = (cur.0 as usize, cur.1);
+                        return Some((line, sc));
+                    }
+                }
+            }
+            // Move to the next line or previous line based on direction
+            cur.0 += dir;
+            if cur.0 > n || cur.0 < 1 {
+                if !ws {
+                    return None;
+                }
+                cur.0 = if fwd { 1 } else { n };
+                looped_around = true;
+            }
+            cur.1 = 0;
+        }
+    }
+
     /// `dec`: one char back, onto the end of the line above at the first column. -1 at the start of the buffer.
     fn compl_dec(&self, p: &mut (usize, usize)) -> i32 {
         if p.1 > 0 {
@@ -1806,11 +1982,21 @@ impl Editor {
         let fname = if in_curbuf { None } else { self.buffer(buf).and_then(|b| b.path_name()) };
         let exact_line = self.compl.mode.line_or_eval() || self.compl.cont_status & CONT_SOL != 0;
         let adding = self.compl.cont_status & CONT_ADDING != 0;
+        let in_fuzzy_collect = !adding && self.cot_fuzzy() && self.compl.length > 0;
+        let leader = self.compl.leader_or_orig().to_string();
         let mut looped_around = false;
+        let mut score: Option<i32> = None;
         loop {
             let mut cur = if self.compl.st.cur_is_last { self.compl.st.last } else { self.compl.st.first };
+            let mut fuzzy_word = None;
             // ctrl_x_mode_line_or_eval() || word-wise search that has added a word that was at the beginning of the line.
-            let mut found = if exact_line { self.search_for_exact_line(buf, &mut cur, fwd, p_ic, ws) } else { self.compl_searchit(buf, &mut cur, fwd, ic, ws) };
+            let mut found = if in_fuzzy_collect {
+                fuzzy_word = self.search_for_fuzzy_match(buf, &mut cur, &leader, fwd, start, ws);
+                if let Some((_, sc)) = &fuzzy_word {
+                    score = Some(*sc);
+                }
+                fuzzy_word.is_some()
+            } else if exact_line { self.search_for_exact_line(buf, &mut cur, fwd, p_ic, ws) } else { self.compl_searchit(buf, &mut cur, fwd, ic, ws) };
             let st = &mut self.compl.st;
             if st.cur_is_last {
                 st.last = cur;
@@ -1840,8 +2026,21 @@ impl Editor {
             if adding && in_curbuf && start == cur {
                 continue;
             }
-            let Some((word, s_ipos)) = self.ins_compl_get_next_word_or_line(buf, cur) else { continue };
-            if self.ins_compl_add_infercase(&word, p_ic, s_ipos, fname.as_deref(), None) {
+            let next = match fuzzy_word {
+                Some((w, _)) => Some((w, false)),
+                None => self.ins_compl_get_next_word_or_line(buf, cur),
+            };
+            let Some((word, s_ipos)) = next else { continue };
+            if self.ins_compl_has_preinsert() && word == self.compl.leader_or_orig() {
+                continue;
+            }
+            if self.is_nearest_active() && in_curbuf {
+                score = Some((cur.0 as i64 - (self.win.line as i64 + 1)).abs() as i32);
+            }
+            if self.ins_compl_add_infercase_scored(&word, p_ic, s_ipos, fname.as_deref(), None, score) {
+                if in_fuzzy_collect && self.compl.list.get(1).is_some_and(|m| m.score == score) {
+                    self.compl.num_bests += 1;
+                }
                 return true;
             }
         }
@@ -1894,7 +2093,38 @@ impl Editor {
         let ic = o.ignorecase && !(scs && self.compl.pat.has_upper());
         let p_ic = o.ignorecase;
         let pat = self.compl.pat.clone();
+        let leader = self.compl.leader_or_orig().to_string();
+        let fuzzy = self.cot_fuzzy() && !leader.is_empty();
         for line in text.lines() {
+            if fuzzy {
+                // The words (the lines for Ctrl+X Ctrl+L) that the leader fuzzy matches.
+                let mut p = 0;
+                while p < line.len() {
+                    let start_w = find_word_start(line, p, &kw);
+                    if start_w >= line.len() {
+                        break;
+                    }
+                    let end = find_word_end(line, start_w, &kw);
+                    if let Some(sc) = self.fuzzy_score(&line[start_w..end], &leader) {
+                        let end = if self.compl.mode.line_or_eval() { line.len() } else { end };
+                        // (The direction stays for every match here.)
+                        self.ins_compl_add_infercase_scored(&line[start_w..end], p_ic, false, Some(name), Some(*dir), Some(sc));
+                        if self.compl.get_longest && self.compl.mode == Cx::Normal && self.compl.list.get(1).is_some_and(|m| m.score == Some(sc)) {
+                            self.compl.num_bests += 1;
+                        }
+                        p = end;
+                    } else {
+                        p = end;
+                        while let Some(c) = line[p..].chars().next() {
+                            if iswordc(c, &kw) {
+                                break;
+                            }
+                            p += c.len_utf8();
+                        }
+                    }
+                }
+                continue;
+            }
             let mut col = 0;
             while let Some((start, _)) = pat.first_match_from(line, col, ic, &kw) {
                 let end = find_word_end(line, start, &kw);
@@ -2006,7 +2236,7 @@ impl Editor {
             self.compl.st.ins_buf = cur;
             let mut first = start;
             // Move the cursor back one character so that ^N can match the word immediately after the cursor.
-            if self.compl.mode == Cx::Normal && self.compl_dec(&mut first) < 0 {
+            if self.compl.mode == Cx::Normal && !self.cot_fuzzy() && self.compl_dec(&mut first) < 0 {
                 // Move the cursor to after the last character in the buffer, so that word at start of buffer is found correctly.
                 let last = self.line_count();
                 first = (last, self.buf.doc.text().line(last - 1).len());
@@ -2190,6 +2420,9 @@ impl Editor {
         if !found_new_match || !by_cpt {
             match_count = self.ins_compl_make_cyclic();
         }
+        if self.cot_fuzzy() && self.compl.get_longest && self.compl.num_bests > 0 {
+            self.fuzzy_longest_match();
+        }
         if let Some(old) = self.compl.old {
             // If several matches were added (FORWARD) or the search failed and has just been made cyclic then we have to move
             // compl_curr_match to the next or previous entry (if any).
@@ -2197,7 +2430,128 @@ impl Editor {
             c.curr = if c.fwd { c.next(old) } else { c.prev(old) }.unwrap_or(old);
         }
         self.may_trigger_modechanged();
+        if match_count > 0 && self.compl.mode != Cx::Spell {
+            if self.is_nearest_active() && !self.ins_compl_has_preinsert() {
+                self.sort_compl_match_list(|a, b| match (a.score, b.score) {
+                    (Some(x), Some(y)) => x.cmp(&y),
+                    _ => std::cmp::Ordering::Equal,
+                });
+            }
+            if self.cot_fuzzy() && !self.compl.leader_or_orig().is_empty() {
+                self.ins_compl_fuzzy_sort();
+            }
+        }
         match_count
+    }
+
+    /// `sort_compl_match_list`: the matches but the original text are sorted (`mergesort_list`: a stable bottom-up merge sort, the
+    /// comparison as it is: `nearest` takes a match with no score as equal to any); the indexes of the list follow their matches.
+    fn sort_compl_match_list(&mut self, cmp: impl Fn(&Match, &Match) -> std::cmp::Ordering) {
+        let c = &mut self.compl;
+        if c.list.len() < 3 {
+            return;
+        }
+        // The node that contains the leader stays: the first one forward, the last one backward.
+        let range = if c.shows_fwd { 1..c.list.len() } else { 0..c.list.len() - 1 };
+        let mut order: Vec<usize> = range.clone().collect();
+        let n = order.len();
+        let mut size = 1;
+        while size < n {
+            let mut merged = Vec::with_capacity(n);
+            let mut i = 0;
+            while i < n {
+                let (mid, end) = ((i + size).min(n), (i + 2 * size).min(n));
+                let (mut l, mut r) = (i, mid);
+                while l < mid || r < end {
+                    if r >= end || (l < mid && cmp(&c.list[order[l]], &c.list[order[r]]) != std::cmp::Ordering::Greater) {
+                        merged.push(order[l]);
+                        l += 1;
+                    } else {
+                        merged.push(order[r]);
+                        r += 1;
+                    }
+                }
+                i = end;
+            }
+            order = merged;
+            size *= 2;
+        }
+        let mut full: Vec<usize> = (0..c.list.len()).collect();
+        full.splice(range, order);
+        let mut new_of = vec![0; full.len()];
+        for (new, &old) in full.iter().enumerate() {
+            new_of[old] = new;
+        }
+        let mut old_list: Vec<Option<Match>> = std::mem::take(&mut c.list).into_iter().map(Some).collect();
+        c.list = full.iter().map(|&o| old_list[o].take().expect("each once")).collect();
+        c.curr = new_of[c.curr];
+        c.shown = new_of[c.shown];
+        c.old = c.old.map(|o| new_of[o]);
+        c.cyclic = true;
+    }
+
+    /// `set_fuzzy_score`: the score of each match with the leader (its own for a function of 'complete'), else with the original text.
+    fn set_fuzzy_score(&mut self) {
+        let use_leader = self.compl.leader.as_deref().is_some_and(|l| !l.is_empty());
+        if !use_leader && self.compl.orig.is_empty() {
+            return;
+        }
+        for i in 0..self.compl.list.len() {
+            let pat = if use_leader { self.leader_for(i).unwrap_or_default() } else { self.compl.orig.clone() };
+            self.compl.list[i].score = self.fuzzy_score(&self.compl.list[i].str.clone(), &pat);
+        }
+    }
+
+    /// `ins_compl_fuzzy_sort`: the matches are scored and sorted by score (not with `nosort`); with `noinsert` the first one is shown.
+    fn ins_compl_fuzzy_sort(&mut self) {
+        let f = self.cot();
+        self.set_fuzzy_score();
+        if f & COT_NOSORT == 0 {
+            self.sort_compl_match_list(|a, b| b.score.cmp(&a.score));
+            // Reset the shown item since sorting reorders items
+            if f & (COT_NOINSERT | COT_NOSELECT) == COT_NOINSERT {
+                let c = &mut self.compl;
+                let none_selected = c.shown == if c.shows_fwd { 0 } else { c.list.len() - 1 };
+                if !none_selected {
+                    c.shown = if !c.autocomplete && c.shows_fwd { 1.min(c.list.len() - 1) } else { 0 };
+                }
+            }
+        }
+    }
+
+    /// `fuzzy_longest_match`: with `longest` the text the matches with the best score share is inserted (when it starts with the leader).
+    fn fuzzy_longest_match(&mut self) {
+        let nb = std::mem::take(&mut self.compl.num_bests);
+        if nb == 0 {
+            return;
+        }
+        let c = &self.compl;
+        let more_candidates = c.list.len() > 2;
+        let first = if c.mode == Cx::WholeLine { 0 } else { 1 };
+        if nb == 1 {
+            // no more candidates insert the match str
+            if !more_candidates && let Some(m) = c.list.get(first) {
+                let s = m.str.clone();
+                self.ins_compl_longest_insert(&s);
+            }
+            return;
+        }
+        let bests: Vec<Vec<char>> = c.list.iter().skip(first).take(nb).map(|m| m.str.chars().collect()).collect();
+        let prefix = &bests[0];
+        let mut plen = prefix.len();
+        for m in &bests[1..] {
+            let j = prefix.iter().zip(m.iter()).take(plen).take_while(|(a, b)| a == b).count();
+            if j > 0 {
+                plen = j;
+            }
+        }
+        let prefix: String = prefix[..plen].iter().collect();
+        let leader = self.compl.leader_or_orig().to_string();
+        // skip non-consecutive prefixes
+        if !leader.is_empty() && !bests[0].iter().collect::<String>().starts_with(&leader) {
+            return;
+        }
+        self.ins_compl_longest_insert(&prefix);
     }
 
     /// `ins_compl_add_matches`: the first match goes where the direction says, the others after it.
@@ -2215,6 +2569,20 @@ impl Editor {
     /// gives them with `~` again.
     fn get_next_filename_completion(&mut self) {
         use super::script::expand::{EW_ADDSLASH, EW_DIR, EW_FILE, EW_SILENT};
+        let mut leader = self.compl.leader_or_orig().to_string();
+        let mut in_fuzzy_collect = self.cot_fuzzy() && !leader.is_empty();
+        let need_collect_bests = in_fuzzy_collect && self.compl.get_longest;
+        if in_fuzzy_collect {
+            // The directory of the leader is expanded, its last part is matched fuzzily with the names in it.
+            match leader.rfind('/') {
+                None => self.compl.pattern = "*".into(),
+                Some(i) if i + 1 == leader.len() => in_fuzzy_collect = false,
+                Some(i) => {
+                    self.compl.pattern = format!("{}*", &leader[..=i]);
+                    leader = leader[i + 1..].to_string();
+                }
+            }
+        }
         let pat = self.compl.pattern.clone();
         let Some(mut matches) = self.expand_wildcards(&[&pat], EW_FILE | EW_DIR | EW_ADDSLASH | EW_SILENT) else { return };
         // May change home directory back to "~" (`tilde_replace`).
@@ -2224,6 +2592,26 @@ impl Editor {
             }
         }
         let wic = self.buf.opts.wildignorecase;
+        if in_fuzzy_collect {
+            let mut scored: Vec<(usize, i32)> = matches.iter().enumerate().filter_map(|(i, m)| self.fuzzy_score(m, &leader).map(|sc| (i, sc))).collect();
+            // `compare_scores`: the best first, in the order of the names for a tie.
+            scored.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            let mut dir = self.compl.fwd;
+            let mut max_score = 0;
+            for (k, &(i, sc)) in scored.iter().enumerate() {
+                if self.ins_compl_add_scored(&matches[i], if wic { CP_ICASE } else { 0 }, dir, None, Some(sc)) {
+                    dir = true;
+                }
+                if need_collect_bests && (k == 0 || sc == max_score) {
+                    self.compl.num_bests += 1;
+                    max_score = sc;
+                }
+            }
+            if self.compl.num_bests > 0 && self.compl.get_longest {
+                self.fuzzy_longest_match();
+            }
+            return;
+        }
         self.ins_compl_add_matches(matches, wic);
     }
 
@@ -2378,7 +2766,7 @@ impl Editor {
                 found_end = false;
             }
             let c = &self.compl;
-            let hidden = !c.orig_at(c.shown) && self.leader_for(c.shown).is_some_and(|l| !c.equal(c.shown, &l));
+            let hidden = !c.orig_at(c.shown) && self.leader_for(c.shown).is_some_and(|l| !c.equal(c.shown, &l)) && !(self.cot_fuzzy() && c.list[c.shown].score.is_some());
             if hidden {
                 todo += 1;
             } else {
@@ -2404,11 +2792,12 @@ impl Editor {
         let mut num_matches = -1;
         let started = self.compl.started;
         let cot = self.cot();
-        let no_insert = cot & COT_NOINSERT != 0;
+        let no_insert = cot & COT_NOINSERT != 0 || (self.compl.autocomplete && !self.ins_compl_has_preinsert());
+        let preinsert = self.ins_compl_has_preinsert();
         if self.compl.list.is_empty() {
             return -1;
         }
-        if self.compl.leader.is_some() && !self.compl.orig_at(self.compl.shown) {
+        if self.compl.leader.is_some() && !self.compl.orig_at(self.compl.shown) && !self.cot_fuzzy() {
             // Update "compl_shown_match" to the actually shown match.
             self.ins_compl_update_shown_match();
         }
@@ -2427,14 +2816,14 @@ impl Editor {
             return -1;
         }
         // Insert the text of the new completion, or the compl_leader.
-        if no_insert && !started {
+        if no_insert && !started && !preinsert {
             let len = self.get_compl_len();
             let orig = self.compl.orig.clone();
             self.ins_compl_insert_bytes(orig.get(len..).unwrap_or(""));
             self.compl.used_match = false;
         } else if insert_match {
             if !self.compl.get_longest || self.compl.used_match {
-                self.ins_compl_insert();
+                self.ins_compl_insert(preinsert);
             } else {
                 let len = self.get_compl_len();
                 let leader = self.compl.leader.clone().unwrap_or_default();
@@ -2524,7 +2913,8 @@ impl Editor {
     /// `ins_compl_show_statusmsg`: what is told after the name of the mode.
     fn ins_compl_show_statusmsg(&mut self) {
         let c = &self.compl;
-        let mut extra: Option<(String, &'static str)> = None;
+        // (`edit_submode_extra` is cleared by a key of the completion, `ins_compl_prep`: a message still there stays.)
+        let mut extra: Option<(String, &'static str)> = c.extra.clone();
         // we found no match if the list has only the "compl_orig_text"-entry
         if c.is_first(c.next(0)) || c.list.len() == 1 {
             let hitend = c.cont_status & CONT_ADDING != 0 && c.length > 1;
@@ -2587,6 +2977,7 @@ impl Editor {
         }
         self.compl.shown = self.compl.curr;
         self.compl.shows_fwd = self.compl.fwd;
+        self.compl.num_bests = 0;
         // Find next match (and following matches).
         self.validate_cursor();
         let saved_view = (self.win.wrow, self.win.left);
@@ -2648,7 +3039,8 @@ impl Editor {
         if self.ins_compl_need_restart() {
             self.compl.leader = None;
         }
-        let no_select = self.cot() & COT_NOSELECT != 0;
+        let no_select = self.cot() & COT_NOSELECT != 0 || (self.compl.autocomplete && !self.ins_compl_has_preinsert());
+        let fz = self.cot_fuzzy();
         let p_inf = self.global_opts.infercase;
         let (ic, scs) = (self.buf.opts.ignorecase, self.buf.opts.smartcase);
         let leaders: Vec<Option<String>> = (0..self.compl.list.len()).map(|i| self.leader_for(i)).collect();
@@ -2669,7 +3061,7 @@ impl Editor {
             c.list[idx].in_array = false;
             let leader = leaders[idx].clone();
             // Apply 'smartcase' behavior during normal mode.
-            if c.mode == Cx::Normal && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
+            if c.mode == Cx::Normal && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) && !fz {
                 c.list[idx].flags &= !CP_ICASE;
             }
             // Limit number of items from each source if max_items is set.
@@ -2682,10 +3074,18 @@ impl Editor {
                 }
                 false
             };
-            if !c.orig_at(idx) && leader.as_deref().is_none_or(|l| c.equal(idx, l)) && !limited(c, &mut match_count) {
+            if !c.orig_at(idx) && (leader.as_deref().is_none_or(|l| c.equal(idx, l)) || (fz && c.list[idx].score.is_some())) && !limited(c, &mut match_count) {
                 array.push(idx);
                 c.list[idx].in_array = true;
-                if !shown_match_ok {
+                if fz {
+                    if i == 0 {
+                        shown_compl = Some(idx);
+                    }
+                    if !shown_match_ok && idx == c.shown {
+                        cur = i;
+                        shown_match_ok = true;
+                    }
+                } else if !shown_match_ok {
                     if idx == c.shown || did_find_shown_match {
                         // This item is the shown match or this is the first displayed item after the shown match.
                         c.shown = idx;
@@ -2699,7 +3099,7 @@ impl Editor {
                 }
                 i += 1;
             }
-            if idx == c.shown {
+            if idx == c.shown && !fz {
                 did_find_shown_match = true;
                 // When the original text is the shown match don't set compl_shown_match.
                 if c.orig_at(idx) {
@@ -2714,6 +3114,11 @@ impl Editor {
         }
         if array.is_empty() {
             return -1;
+        }
+        if fz && !no_select && !shown_match_ok && let Some(sc) = shown_compl {
+            c.shown = sc;
+            shown_match_ok = true;
+            cur = 0;
         }
         c.array = Some(array);
         if !shown_match_ok {
@@ -2802,6 +3207,9 @@ impl Editor {
             if self.is_cpt_func_refresh_always() {
                 self.cpt_compl_refresh();
             }
+            if self.cot_fuzzy() {
+                self.ins_compl_fuzzy_sort();
+            }
         } else {
             // Matches were cleared, need to search for them now. Set "compl_restarting" to avoid that the first match is inserted.
             self.compl.restarting = true;
@@ -2817,6 +3225,8 @@ impl Editor {
         // Don't let Enter select the original text when there is no popup menu.
         if self.compl.array.is_none() {
             self.compl.enter_selects = false;
+        } else if self.ins_compl_has_preinsert() && !self.compl.leader.as_deref().unwrap_or("").is_empty() {
+            self.ins_compl_insert(true);
         }
         // Don't let Enter select when use user function and refresh_always is set
         if matches!(self.compl.mode, Cx::Function | Cx::Omni) && self.compl.refresh_always {
@@ -2827,6 +3237,9 @@ impl Editor {
     /// `ins_compl_bs`: delete one character before the cursor and show the subset of the matches that match the word that is now
     /// before the cursor. True when the Backspace is to be done as always (the whole word was deleted).
     fn ins_compl_bs(&mut self) -> bool {
+        if self.ins_compl_preinsert_effect() {
+            self.ins_compl_delete(false);
+        }
         let line = self.compl_cur_line();
         let cur = self.compl_cur_byte();
         let p_off = line[..cur].char_indices().next_back().map_or(0, |(i, _)| i);
@@ -2851,6 +3264,9 @@ impl Editor {
 
     /// `ins_compl_addleader`: one character is added to the leader. It may reduce the number of matches.
     fn ins_compl_addleader(&mut self, c: char) {
+        if self.ins_compl_preinsert_effect() {
+            self.ins_compl_delete(false);
+        }
         self.compl_stop_arrow();
         self.insert(c.encode_utf8(&mut [0; 4]));
         // If we didn't complete finding matches we must search again.
@@ -3054,6 +3470,10 @@ impl Editor {
     /// `ins_compl_stop`: the completion is over; true when the key is not to be inserted. `prev_mode`: the mode when the key came.
     fn ins_compl_stop(&mut self, key: KeyEvent, prev_mode: Cx, mut retval: bool) -> bool {
         let ctrl_e = ctrl_key(key, 'e');
+        // Remove pre-inserted text when present.
+        if self.ins_compl_preinsert_effect() {
+            self.ins_compl_delete(false);
+        }
         // Get here when we have finished typing a sequence of ^N and ^P or other completion characters in CTRL-X mode. Free up
         // memory that was used, and make sure we can redo the insert.
         if !self.compl.list.is_empty() || self.compl.leader.is_some() || ctrl_e {
@@ -3369,7 +3789,10 @@ impl Editor {
                 if ctrl_key(key, 'y') || (self.compl.enter_selects && key.code == KeyCode::Enter) {
                     self.compl_stop_arrow();
                     self.ins_compl_delete(false);
-                    self.ins_compl_insert();
+                    self.ins_compl_insert(false);
+                } else if matches!(cchar(key), Some(' ' | '\t' | '\n' | '\0')) && self.ins_compl_preinsert_effect() {
+                    // Delete preinserted text when typing special chars
+                    self.ins_compl_delete(false);
                 }
             }
         }

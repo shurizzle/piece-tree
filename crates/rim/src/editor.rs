@@ -5172,7 +5172,7 @@ impl Editor {
         }
         let s = match (p, key.code) {
             ('r', KeyCode::Char('=')) if !ctrl => {
-                self.start_expr(cmdline::ExprFrom::Insert { keys: 0 });
+                self.start_expr(cmdline::ExprFrom::Insert { keys: 0, rec: None });
                 return;
             }
             ('r', KeyCode::Char(c)) if !ctrl => match self.reg(c) {

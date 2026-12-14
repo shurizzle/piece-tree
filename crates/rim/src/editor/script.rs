@@ -13,7 +13,7 @@ mod setreg;
 mod strfuncs;
 pub(in crate::editor) mod sysfuncs;
 pub(in crate::editor) mod hlfuncs;
-mod fuzzy;
+pub(in crate::editor) mod fuzzy;
 mod filesearch;
 mod statefuncs;
 mod miscfuncs;
