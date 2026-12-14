@@ -9,8 +9,8 @@
 //! Ctrl+X starts a mode of its own (`ctrl_x_mode`): whole lines, file names, command-line words, registers, the scroll keys, and
 //! a word that continues the one completed before ("Adding", `compl_cont_status`).
 //!
-//! shortcut: the Ctrl+X modes of tags, included files, definitions, spelling, 'dictionary' and 'thesaurus' find no match (rim has
-//! none of them), there is no 'completeopt' `fuzzy`, `preinsert`, `nearest` or autocompletion,
+//! shortcut: the Ctrl+X modes of tags, included files, definitions and spelling find no match (rim has none of them), the pattern
+//! of Ctrl+X Ctrl+K and Ctrl+T is the text even where Neovim leaves `.`, `*`, `[` and `\` unquoted, there is no 'completeopt' `fuzzy`, `preinsert`, `nearest` or autocompletion,
 //! and `ins_compl_check_keys` never interrupts the search (Neovim does not check the typeahead for keys from `feedkeys()` and
 //! `:normal` either), when someone needs those: `docs/reference/limitations.md`
 
@@ -207,6 +207,9 @@ enum Src {
     Mode(Cx),
     /// The function of an item `F` or `o` of 'complete' (`CTRL_X_FUNCTION` with `func_cb`).
     Func(Option<Value>),
+    /// The files of an item `k` or `s` of 'complete' (a thesaurus for `s`): the rest of the option from the file the item names, none for
+    /// the files of 'dictionary' or 'thesaurus' (`dict`, `DICT_FIRST`).
+    Dict(bool, Option<String>),
 }
 
 /// `cpt_source_T`: one item of 'complete' in a keyword completion.
@@ -466,6 +469,23 @@ impl Pat {
         }
     }
 
+    /// `compl_pattern` as the regexp Neovim builds (what a 'thesaurusfunc' gets for the item `s` of 'complete'): `quote_meta` of the text.
+    fn vim_pattern(&self) -> String {
+        let quote = |s: &str| s.chars().fold(String::new(), |mut o, c| {
+            if matches!(c, '.' | '*' | '[' | '~' | '\\' | '^' | '$') {
+                o.push('\\');
+            }
+            o.push(c);
+            o
+        });
+        match self {
+            Pat::TwoKw => "\\<\\k\\k".into(),
+            Pat::OneChar(c) => format!("\\<{}\\k", quote(&c.to_string())),
+            Pat::Prefix(s) => format!("\\<{}", quote(s)),
+            Pat::Text(s) | Pat::Line(s) => quote(s),
+        }
+    }
+
     /// The end of the match of the pattern at byte `p` of `line`, which `\<` and the table `kw` allow.
     fn match_at(&self, line: &str, p: usize, ic: bool, kw: &Chartab) -> Option<usize> {
         if !matches!(self, Pat::Text(_) | Pat::Line(_)) && !bow(line, p, kw) {
@@ -687,7 +707,7 @@ impl Editor {
             c.curr = at;
         }
         // Find the longest common string if still doing that.
-        if c.get_longest && flags & CP_ORIGINAL_TEXT == 0 {
+        if c.get_longest && flags & CP_ORIGINAL_TEXT == 0 && c.mode != Cx::Thesaurus {
             let i = c.curr;
             self.ins_compl_longest_match(i);
         }
@@ -986,6 +1006,10 @@ impl Editor {
     /// The Funcref of 'completefunc' (Ctrl+X Ctrl+U) or 'omnifunc' of the buffer, with the name of the option; none when it is empty.
     fn compl_func(&self) -> (Option<Value>, &'static str) {
         let o = &self.buf.opts;
+        // `get_insert_callback` of `CTRL_X_THESAURUS`: the buffer's own 'thesaurusfunc', else the global one.
+        if self.compl.mode == Cx::Thesaurus {
+            return (self.tsrfu_cb().filter(|_| !self.gl_value("thesaurusfunc").is_empty()), "thesaurusfunc");
+        }
         if self.compl.mode == Cx::Function { (o.cfu_cb.0.clone().filter(|_| !o.completefunc.is_empty()), "completefunc") } else { (o.ofu_cb.0.clone().filter(|_| !o.omnifunc.is_empty()), "omnifunc") }
     }
 
@@ -1024,7 +1048,16 @@ impl Editor {
     fn get_userdefined_compl_info(&mut self, curs_col: usize) -> bool {
         let (cb, name) = self.compl_func();
         let Some(cb) = cb else {
-            self.error(format!("E764: Option '{name}' is not set"));
+            // `get_complete_funcname`: an empty option is an error; a value with no Funcref (a `:set` that failed freed it) is a call
+            // that fails (-2).
+            let val = match name {
+                "completefunc" => self.buf.opts.completefunc.clone(),
+                "omnifunc" => self.buf.opts.omnifunc.clone(),
+                _ => self.gl_value("thesaurusfunc"),
+            };
+            if val.is_empty() {
+                self.error(format!("E764: Option '{name}' is not set"));
+            }
             return false;
         };
         let pos = (self.win.line, curs_col);
@@ -1353,10 +1386,29 @@ impl Editor {
         self.compl.was_interrupted || (matches!(self.compl.mode, Cx::Function | Cx::Omni) && self.compl.refresh_always)
     }
 
+    /// `thesaurus_func_complete`: Ctrl+X Ctrl+T with a 'thesaurusfunc'.
+    fn thesaurus_func_complete(&self, m: Cx) -> bool {
+        m == Cx::Thesaurus && !self.gl_value("thesaurusfunc").is_empty()
+    }
+
+    /// The value of a global-local option the buffer sees: its own, else the global one.
+    fn gl_value(&self, name: &str) -> String {
+        match self.buf.opts.gl_local(name) {
+            Some(l) if !l.is_empty() => l.to_string(),
+            _ => self.global_opts.clone().gl_pair(name).map(|(v, _)| v.clone()).unwrap_or_default(),
+        }
+    }
+
+    /// `get_insert_callback` of `CTRL_X_THESAURUS`: the buffer's own Funcref of 'thesaurusfunc', else the global one.
+    fn tsrfu_cb(&self) -> Option<Value> {
+        let o = &self.buf.opts;
+        if o.local_thesaurusfunc.is_empty() { self.global_opts.tsrfu_cb.0.clone() } else { o.tsrfu_cb.0.clone() }
+    }
+
     /// `compl_get_info`: the pattern, the column and the length of the text the mode completes; false when it failed.
     fn compl_get_info(&mut self, line: &str, startcol: usize, curs_col: usize) -> bool {
         let m = self.compl.mode;
-        if m == Cx::Normal || m == Cx::Register || m.want_ident() {
+        if m == Cx::Normal || m == Cx::Register || (m.want_ident() && !self.thesaurus_func_complete(m)) {
             self.get_normal_compl_info(line, startcol, curs_col);
         } else if m.line_or_eval() {
             self.get_wholeline_compl_info(line, curs_col);
@@ -1364,7 +1416,7 @@ impl Editor {
             self.get_filename_compl_info(line, startcol, curs_col);
         } else if m == Cx::Cmdline {
             self.get_cmdline_compl_info(line, curs_col);
-        } else if matches!(m, Cx::Function | Cx::Omni) {
+        } else if matches!(m, Cx::Function | Cx::Omni) || self.thesaurus_func_complete(m) {
             return self.get_userdefined_compl_info(curs_col);
         } else {
             // shortcut: no spelling in rim: the word before the cursor is completed with no suggestion, when rim gets 'spell'.
@@ -1796,9 +1848,43 @@ impl Editor {
         false
     }
 
-    /// `ins_compl_dictionaries` for one file (`DICT_EXACT`): the words that match the pattern, from each line of the file. A file that
-    /// cannot be read adds nothing.
-    fn ins_compl_files(&mut self, file: &str, name: &str) {
+    /// `get_next_dict_tsr_completion`: the matches of 'thesaurusfunc' (Ctrl+X Ctrl+T, the item `s` of 'complete'), else of the files of
+    /// 'dictionary' or 'thesaurus' (or the one an item `k{file}` or `s{file}` names).
+    fn get_next_dict_tsr_completion(&mut self, thesaurus: bool, dict: Option<String>) {
+        if thesaurus && !self.gl_value("thesaurusfunc").is_empty() {
+            let cb = self.tsrfu_cb();
+            // (The item `s` of 'complete' gives the function the pattern of the keyword completion.)
+            let base = if self.compl.mode == Cx::Thesaurus { self.compl.pattern.clone() } else { self.compl.pat.vim_pattern() };
+            self.expand_by_function(cb, &base);
+            return;
+        }
+        let first = dict.is_some();
+        let dicts = dict.unwrap_or_else(|| self.gl_value(if thesaurus { "thesaurus" } else { "dictionary" }));
+        self.ins_compl_dictionaries(&dicts, first, thesaurus);
+    }
+
+    /// `ins_compl_dictionaries`: the words of the files of the list `dicts` (each name with its wildcards expanded, none with a backtick)
+    /// that match the pattern; only the first file for `first` (`DICT_FIRST`).
+    fn ins_compl_dictionaries(&mut self, dicts: &str, first: bool, thesaurus: bool) {
+        use super::script::expand::{EW_FILE, EW_SILENT};
+        let mut dir = self.compl.fwd;
+        for name in Self::cpt_entries(dicts) {
+            if self.compl.interrupted {
+                break;
+            }
+            let files = if name.contains('`') { None } else { self.expand_wildcards(&[&name], EW_FILE | EW_SILENT) };
+            for f in files.unwrap_or_default() {
+                self.ins_compl_files(&f, &f, thesaurus, &mut dir);
+            }
+            if first {
+                break;
+            }
+        }
+    }
+
+    /// `ins_compl_files` for one file: the words that match the pattern in each line (for a thesaurus, at the first one, all the words of
+    /// the line). A file that cannot be read adds nothing. `dir` is the direction of the next match: backward only for the first.
+    fn ins_compl_files(&mut self, file: &str, name: &str, thesaurus: bool, dir: &mut bool) {
         let Ok(bytes) = std::fs::read(file) else { return };
         let text = String::from_utf8_lossy(&bytes);
         let kw = self.buf.opts.kw;
@@ -1807,22 +1893,56 @@ impl Editor {
         let scs = o.smartcase && !o.infercase;
         let ic = o.ignorecase && !(scs && self.compl.pat.has_upper());
         let p_ic = o.ignorecase;
-        // The first match goes where the direction says, the others after it (`dir BACKWARD then honor just once`).
-        let mut dir = self.compl.fwd;
         let pat = self.compl.pat.clone();
         for line in text.lines() {
             let mut col = 0;
             while let Some((start, _)) = pat.first_match_from(line, col, ic, &kw) {
                 let end = find_word_end(line, start, &kw);
-                if self.ins_compl_add_infercase(&line[start..end], p_ic, false, Some(name), Some(dir)) {
-                    dir = true;
+                let mut added = self.ins_compl_add_infercase(&line[start..end], p_ic, false, Some(name), Some(*dir));
+                if thesaurus {
+                    // For a thesaurus, add all the words in the line
+                    added = self.thesaurus_add_words_in_line(name, line, start, *dir);
                 }
-                if end >= line.len() {
+                if added {
+                    // if dir was BACKWARD then honor it just once
+                    *dir = true;
+                }
+                if thesaurus || end >= line.len() {
                     break;
                 }
                 col = end.max(start + 1);
             }
         }
+    }
+
+    /// `thesaurus_add_words_in_line`: the words of `line` but the one at `skip`, all in the direction `dir`; whether the last one was
+    /// added (true when there is none).
+    fn thesaurus_add_words_in_line(&mut self, fname: &str, line: &str, skip: usize, dir: bool) -> bool {
+        let kw = self.buf.opts.kw;
+        let p_ic = self.buf.opts.ignorecase;
+        let mut status = true;
+        let mut p = 0;
+        loop {
+            // Find start of the next word.  Skip white space and punctuation.
+            p = find_word_start(line, p, &kw);
+            if p >= line.len() {
+                break;
+            }
+            let wstart = p;
+            // Find end of the word. Japanese words may have characters in different classes, only separate words with single-byte
+            // non-word characters.
+            while let Some(c) = line[p..].chars().next() {
+                if c.is_ascii() && !iswordc(c, &kw) {
+                    break;
+                }
+                p += c.len_utf8();
+            }
+            // Add the word. Skip the regexp match.
+            if wstart != skip {
+                status = self.ins_compl_add_infercase(&line[wstart..p], p_ic, false, Some(fname), Some(dir));
+            }
+        }
+        status
     }
 
     /// `ins_compl_next_buf`: the buffer after `buf` that the item `flag` of 'complete' looks at and was not looked at yet: `w` the
@@ -1920,10 +2040,15 @@ impl Editor {
             return Err(());
         }
         // (For Ctrl+X Ctrl+L, and the items of rim that find nothing: tags, included files, 'dictionary'.)
-        let src = if !self.compl.mode.line_or_eval() && matches!(flag, Some('F' | 'o')) {
+        let src = if self.compl.mode.line_or_eval() {
+            None
+        } else if matches!(flag, Some('F' | 'o')) {
             let idx = self.compl.src_idx.max(0) as usize;
             let entry = Self::cpt_entries(&rest).into_iter().next().unwrap_or_default();
             self.cpt_callback(&entry, idx).map(Src::Func)
+        } else if let Some(f @ ('k' | 's')) = flag {
+            let dict = (rest.len() > 1 && !rest[1..].starts_with(',')).then(|| rest[1..].to_string());
+            Some(Src::Dict(f == 's', dict))
         } else {
             None
         };
@@ -1996,7 +2121,8 @@ impl Editor {
                 }
                 Src::File(f, n) => {
                     let (f, n) = (f.clone(), n.clone());
-                    self.ins_compl_files(&f, &n);
+                    let mut dir = self.compl.fwd;
+                    self.ins_compl_files(&f, &n, false, &mut dir);
                 }
                 Src::Mode(Cx::Files) => self.get_next_filename_completion(),
                 Src::Mode(Cx::Cmdline | Cx::CmdlineCtrlX) => self.get_next_cmdline_completion(),
@@ -2008,6 +2134,14 @@ impl Editor {
                 Src::Func(cb) => {
                     let cb = cb.clone();
                     self.get_cpt_func_completion_matches(cb);
+                }
+                Src::Dict(tsr, dict) => {
+                    let (tsr, dict) = (*tsr, dict.clone());
+                    self.get_next_dict_tsr_completion(tsr, dict);
+                }
+                Src::Mode(m @ (Cx::Dictionary | Cx::Thesaurus)) => {
+                    let tsr = *m == Cx::Thesaurus;
+                    self.get_next_dict_tsr_completion(tsr, None);
                 }
                 // `find_tags` with `TAG_VERBOSE`: rim reads no tags file.
                 Src::Mode(Cx::Tags) => self.error("E433: No tags file".to_string()),
@@ -2839,8 +2973,13 @@ impl Editor {
     }
 
     /// `check_compl_option`: 'dictionary' (`dict`) or 'thesaurus' can be used. rim has neither: the mode ends with an error.
-    // shortcut: no 'dictionary', 'thesaurus' or 'thesaurusfunc' in rim: always empty, when rim gets them.
+    // shortcut: no 'spell' in rim: an empty 'dictionary' is never "spell", when rim gets spelling.
     fn check_compl_option(&mut self, dict: bool) -> bool {
+        let (b, g) = (&self.buf.opts, &self.global_opts);
+        let empty = if dict { b.local_dictionary.is_empty() && g.dictionary.is_empty() } else { b.local_thesaurus.is_empty() && g.thesaurus.is_empty() && b.local_thesaurusfunc.is_empty() && g.thesaurusfunc.is_empty() };
+        if !empty {
+            return true;
+        }
         self.compl.mode = Cx::Normal;
         self.compl.submode = None;
         self.error(if dict { "'dictionary' option is empty" } else { "'thesaurus' option is empty" }.to_string());
@@ -3099,14 +3238,15 @@ impl Editor {
     }
 
     /// The values of 'completefunc' and 'omnifunc', local and global, before a `:set`.
-    pub(super) fn compl_funcs_save(&self) -> [String; 4] {
+    pub(super) fn compl_funcs_save(&self) -> [String; 7] {
         let (b, g) = (&self.buf.opts, &self.global_opts);
-        [b.completefunc.clone(), b.omnifunc.clone(), g.completefunc.clone(), g.omnifunc.clone()]
+        [b.completefunc.clone(), b.omnifunc.clone(), g.completefunc.clone(), g.omnifunc.clone(), b.thesaurusfunc.clone(), b.local_thesaurusfunc.clone(), g.thesaurusfunc.clone()]
     }
 
-    pub(super) fn compl_funcs_restore(&mut self, [bc, bo, gc, go]: [String; 4]) {
+    pub(super) fn compl_funcs_restore(&mut self, [bc, bo, gc, go, bt, bl, gt]: [String; 7]) {
         (self.buf.opts.completefunc, self.buf.opts.omnifunc) = (bc, bo);
         (self.global_opts.completefunc, self.global_opts.omnifunc) = (gc, go);
+        (self.buf.opts.thesaurusfunc, self.buf.opts.local_thesaurusfunc, self.global_opts.thesaurusfunc) = (bt, bl, gt);
     }
 
     /// `did_set_completefunc`, `did_set_omnifunc`: the Funcref of the new value, for the buffer (`:setlocal`), the global value
@@ -3127,6 +3267,23 @@ impl Editor {
             }
             if scope != Scope::Local {
                 set(&mut self.global_opts);
+            }
+        }
+        // `did_set_thesaurusfunc`: `:setlocal` makes the buffer's Funcref, `:set` and `:setglobal` the global one (`:set` drops the
+        // buffer's).
+        if names.contains(&"thesaurusfunc") {
+            let val = if scope == Scope::Local { self.buf.opts.local_thesaurusfunc.clone() } else { self.global_opts.thesaurusfunc.clone() };
+            let cb = self.option_set_callback_func(&val);
+            // when using :set, free the local callback (also when the value is wrong)
+            if scope == Scope::Both {
+                self.buf.opts.tsrfu_cb = super::options::OptCb::default();
+            }
+            let Ok(cb) = cb else { return false };
+            let cb = super::options::OptCb(cb);
+            if scope == Scope::Local {
+                self.buf.opts.tsrfu_cb = cb;
+            } else {
+                self.global_opts.tsrfu_cb = cb;
             }
         }
         true

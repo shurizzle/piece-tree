@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the cases of the `compl` corpus (Insert mode completion with Ctrl+N and Ctrl+P) to stdout.
 
-Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8}.vim
+Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc|dict] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8,compl9}.vim
 Then record Neovim's answers: python3 -I tools/vimscript_oracle.py crates/rim/src/editor/script/cases/compl.vim
 
 Each case sets a few lines, types keys in Insert mode with `feedkeys()` (a sequence of Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y, Ctrl+L,
@@ -759,7 +759,104 @@ def cptfunc():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc)):
+def dict_cases():
+    """The corpus `compl9`: 'dictionary', 'thesaurus' and 'thesaurusfunc': Ctrl+X Ctrl+K, Ctrl+X Ctrl+T, the items `k`, `k{file}`, `s`,
+    `s{file}` of 'complete', files with wildcards, missing files, several words of a thesaurus line, the case options, the empty options
+    (their errors), and the values of the options with `:set`, `:setlocal`, `:setglobal`."""
+    import random as rmod
+    rnd = rmod.Random(91)
+    X, N, P, E, Y, L, BS, CR = r"\<C-X>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<C-L>", r"\<BS>", r"\<CR>"
+    K, T = r"\<C-K>", r"\<C-T>"
+    HELP = [
+     "function! Dump() abort",
+     "  let i = complete_info(['mode', 'selected', 'items'])",
+     "  call add(g:all, [mode(1), i.mode, i.selected, map(copy(i.items), 'v:val.word . \"/\" . v:val.menu'), pumvisible(), getline('.'), col('.')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "function! TF(findstart, base) abort",
+     "  if a:findstart",
+     "    let line = getline('.')",
+     "    let start = col('.') - 1",
+     "    while start > 0 && line[start - 1] =~ '[a-zA-Z]'",
+     "      let start -= 1",
+     "    endwhile",
+     "    return start",
+     "  endif",
+     "  call add(g:log, 'TF:' . a:base)",
+     "  return [{'word': a:base . 'syn', 'menu': 'tf'}, 'other']",
+     "endfunction",
+     "call mkdir('dd', 'p')",
+     "call writefile(['alpha', 'alphabet', 'Alpine', 'beta', 'altogether always', 'gamma alpaca', 'ALTO'], 'dd/words.txt')",
+     "call writefile(['alpine', 'albatross', 'zeta'], 'dd/more.dic')",
+     "call writefile(['alto', 'alpha'], 'dd/dup.dic')",
+     "call writefile(['angry mad furious', 'alpha first beginning', 'big large huge', 'all every entire whole', 'alert awake, watchful'], 'dd/thes.txt')",
+     "call writefile(['also too likewise', 'alpha omega'], 'dd/thes2.txt')",
+    ]
+    # (The options take no wildcards (`E474`): the items `k{file}` of 'complete' have them.)
+    DICTS = ["dd/words.txt", "dd/more.dic", "dd/words.txt,dd/more.dic", "dd/dup.dic,dd/more.dic", "dd/nosuch.txt,dd/more.dic", "dd/more.dic,dd/words.txt", "dd/*.dic"]
+    THES = ["dd/thes.txt", "dd/thes2.txt", "dd/thes.txt,dd/thes2.txt", "dd/thes2.txt,dd/thes.txt", "dd/nosuch"]
+    TEXTS = [["first", "al"], ["first", "x al"], ["first", "Al"], ["first", "ALP"], ["first", "be"], ["first", ""], ["alpha in buffer", "alp"], ["first", "an"], ["first", "big"]]
+    OPTS = ["", "", "set cot=menuone", "set cot=longest", "set cot=menu,noinsert", "set cot=menu,noselect", "set ic", "set ic inf", "set ic scs", "set noshowmode"]
+    AFTER = ["", "", N, P, N + N, P + P, BS, "p", "x", Y, E, CR, L, N + Y]
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def split(seq):
+        out, i = [], 0
+        while i < len(seq):
+            j = seq.index(">", i) + 1 if seq.startswith("\\<", i) else i + 1
+            out.append(seq[i:j]); i = j
+        return out
+    # (After the error of an empty option a headless Neovim writes the mode message of the next completion where a redirection gets it:
+    # such a case is left out.)
+    def risky(sets, keys):
+        has = lambda o: any((" %s=" % o) in x and not x.endswith("=") and "*" not in x for x in sets)
+        return (K in keys and not has("dict")) or (T in keys and not (has("tsr") or has("tsrfu")))
+    def case(opt, sets, text, keys, cmd="A"):
+        if risky(sets, keys) and len(split(keys)) > 2:
+            return
+        b = ["set nonu noru nosc"] + ([opt] if opt else []) + ["let g:all = []", "let g:log = []"] + HELP + sets
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in text), "normal! G$"]
+        seq = "".join(k + r"\<F2>" for k in split(keys))
+        b += ['%s feedkeys("%s%s\\<Esc>", \'xt\')' % ("call" if "noshowmode" in opt else "silent call", cmd, seq), "echo g:all g:log getline(1, '$') col('.')"]
+        b += ["call append(line('$'), 'ZZ')", "normal! G$.", "echo getline(1, '$')"]
+        cases.append("\n".join(b))
+    # Ctrl+X Ctrl+K and Ctrl+X Ctrl+T over each value
+    for d in DICTS:
+        for keys in [X + K, X + K + N, X + K + P, X + K + K, X + K + "p", X + K + BS]:
+            case("", ["set dict=" + d], rnd.choice(TEXTS), keys)
+    for t in THES:
+        for keys in [X + T, X + T + N, X + T + P, X + T + N + N + N, X + T + T]:
+            case("", ["set tsr=" + t], rnd.choice(TEXTS), keys)
+    for _ in range(500):
+        sets = []
+        if rnd.random() < 0.8:
+            sets.append(rnd.choice(["set", "setlocal", "setglobal"]) + " dict=" + rnd.choice(DICTS))
+        if rnd.random() < 0.7:
+            sets.append(rnd.choice(["set", "setlocal", "setglobal"]) + " tsr=" + rnd.choice(THES))
+        if rnd.random() < 0.25:
+            sets.append(rnd.choice(["set", "setlocal", "setglobal"]) + " tsrfu=TF")
+        keys = rnd.choice([X + K, X + T, X + K + N, X + T + N, X + K + X + K, X + T + X + T, X + K + X + T]) + rnd.choice(AFTER)
+        case(rnd.choice(OPTS), sets, rnd.choice(TEXTS), keys, cmd=rnd.choice(["A", "A", "o", "i"]))
+    # the items k and s of 'complete'
+    CPTS = [".,k", "k", "k,.", "kdd/more.dic", "kdd/*.dic,.", ".,kdd/nosuch", "s", ".,s", "sdd/thes2.txt", "k,s", ".,k^2", "s^1,.", "kdd/words.txt^3"]
+    for _ in range(500):
+        sets = ["set cpt=" + rnd.choice(CPTS)]
+        if rnd.random() < 0.8:
+            sets.append("set dict=" + rnd.choice(DICTS))
+        if rnd.random() < 0.7:
+            sets.append("set tsr=" + rnd.choice(THES))
+        if rnd.random() < 0.2:
+            sets.append("set tsrfu=TF")
+        case(rnd.choice(OPTS), sets, rnd.choice(TEXTS), rnd.choice([N, P, N + N, P + P, N + N + N]) + rnd.choice(AFTER))
+    # the values of the options, the errors of empty ones, Ctrl+K and Ctrl+T outside the mode
+    for _ in range(150):
+        sets = [rnd.choice(["set", "setlocal", "setglobal"]) + " " + rnd.choice(["dict=dd/words.txt", "dict=", "tsr=dd/thes.txt", "tsr=", "tsrfu=TF", "tsrfu=", "tsrfu={a,\\ b\\ ->\\ TF(a,\\ b)}", "tsrfu=1x", "dict+=dd/more.dic", "dict^=dd/more.dic", "dict-=dd/words.txt"]) for _ in range(rnd.randint(1, 3))]
+        sets += ["echo &dict &l:dict &g:dict &tsr &l:tsr &g:tsr &tsrfu &l:tsrfu &g:tsrfu", rnd.choice(["new", "enew", ""]), "echo &dict &l:dict &tsr &tsrfu"]
+        case(rnd.choice(OPTS), [x for x in sets if x], rnd.choice(TEXTS), rnd.choice([X + K, X + T]))
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

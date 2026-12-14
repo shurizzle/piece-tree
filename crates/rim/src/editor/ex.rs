@@ -251,8 +251,12 @@ impl Editor {
     /// Before an option is read or set: the scratch fields of `buf.opts` that stand for the document and window.
     pub(super) fn opts_in(&mut self) {
         self.buf.opts.touched.clear();
-        self.buf.opts.path = self.effective_path();
-        self.buf.opts.completeopt = self.effective_completeopt();
+        for n in super::options::GLOBAL_LOCAL {
+            let g = self.global_opts.clone().gl_pair(n).map(|(v, _)| v.clone()).unwrap_or_default();
+            if let Some((v, l)) = self.buf.opts.gl_pair(n) {
+                *v = if l.is_empty() { g } else { l.clone() };
+            }
+        }
         self.ff_in();
         self.win_in();
         // `min_rows_for_all_tabpages`: the windows and the command line need these rows.
@@ -1430,8 +1434,10 @@ impl Editor {
     fn setglobal_one(&mut self, arg: &str) -> Result<(), String> {
         let r = self.with_global_scope(|e| e.set_cmd_one(arg, Scope::Global));
         // `opt<` of a global-local option drops the local value, also with `:setglobal` (the buffer's options came back).
-        if arg.strip_suffix('<').is_some_and(|n| super::options::long(n.trim()) == Some("completeopt")) {
-            self.buf.opts.local_completeopt.clear();
+        if let Some(n) = arg.strip_suffix('<').and_then(|n| super::options::long(n.trim())).filter(|n| *n != "path")
+            && let Some((_, l)) = self.buf.opts.gl_pair(n)
+        {
+            l.clear();
         }
         if let Some((olds, names)) = self.optset_pending.take() {
             self.options_after(olds, &names, Scope::Global, false);
@@ -1536,20 +1542,14 @@ impl Editor {
             self.error(m);
         }
         self.ff_out();
-        // 'path' is global-local: `:setlocal` gives the buffer its own value, `:set` clears it (`did_set_option`).
-        if set_names.contains(&"path") {
-            match scope {
-                Scope::Local => self.buf.opts.local_path = self.buf.opts.path.clone(),
-                Scope::Both => self.buf.opts.local_path.clear(),
-                Scope::Global => {}
-            }
-        }
-        // 'completeopt' is global-local as 'path'.
-        if set_names.contains(&"completeopt") {
-            match scope {
-                Scope::Local => self.buf.opts.local_completeopt = self.buf.opts.completeopt.clone(),
-                Scope::Both => self.buf.opts.local_completeopt.clear(),
-                Scope::Global => {}
+        // The global-local options: `:setlocal` gives the buffer its own value, `:set` clears it (`did_set_option`).
+        for n in super::options::GLOBAL_LOCAL.into_iter().filter(|n| set_names.contains(n)) {
+            if let Some((v, l)) = self.buf.opts.gl_pair(n) {
+                match scope {
+                    Scope::Local => *l = v.clone(),
+                    Scope::Both => l.clear(),
+                    Scope::Global => {}
+                }
             }
         }
         self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"));
@@ -1651,7 +1651,7 @@ impl Editor {
                 let _ = g.set_all_from(&args, Some(&same), SetCtx::default());
                 g.first_error = None;
                 if let Some(from) = from {
-                    for n in names.iter().filter(|n| matches!(**n, "path" | "completeopt" | "iskeyword" | "complete")) {
+                    for n in names.iter().filter(|n| super::options::GLOBAL_LOCAL.contains(n) || matches!(**n, "iskeyword" | "complete")) {
                         from.copy_text(n, g);
                     }
                 }

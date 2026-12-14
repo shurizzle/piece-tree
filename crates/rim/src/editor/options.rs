@@ -15,6 +15,44 @@ pub enum Background {
 #[derive(Clone, Default)]
 pub(super) struct OptCb(pub Option<super::script::Value>);
 
+/// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
+pub(super) const GLOBAL_LOCAL: [&str; 5] = ["path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc"];
+
+impl Options {
+    /// The value and the buffer's own value (`local_*`) of the global-local option `name` (of `GLOBAL_LOCAL`).
+    pub(super) fn gl_pair(&mut self, name: &str) -> Option<(&mut String, &mut String)> {
+        Some(match name {
+            "path" => (&mut self.path, &mut self.local_path),
+            "completeopt" => (&mut self.completeopt, &mut self.local_completeopt),
+            "dictionary" => (&mut self.dictionary, &mut self.local_dictionary),
+            "thesaurus" => (&mut self.thesaurus, &mut self.local_thesaurus),
+            "thesaurusfunc" => (&mut self.thesaurusfunc, &mut self.local_thesaurusfunc),
+            _ => return None,
+        })
+    }
+
+    /// The buffer's own value of the global-local option `name`.
+    pub(super) fn gl_local(&self, name: &str) -> Option<&str> {
+        Some(match name {
+            "path" => &self.local_path,
+            "completeopt" => &self.local_completeopt,
+            "dictionary" => &self.local_dictionary,
+            "thesaurus" => &self.local_thesaurus,
+            "thesaurusfunc" => &self.local_thesaurusfunc,
+            _ => return None,
+        })
+    }
+
+    /// The local values of the global-local options in place of their values (what `:setlocal` lists).
+    pub(super) fn gl_show_local(&mut self) {
+        for n in GLOBAL_LOCAL {
+            if let Some((v, l)) = self.gl_pair(n) {
+                *v = l.clone();
+            }
+        }
+    }
+}
+
 impl PartialEq for OptCb {
     fn eq(&self, _: &Self) -> bool {
         true
@@ -83,6 +121,16 @@ pub(super) struct Options {
     /// (`opts_in`); `local_completeopt` is the buffer's own, empty when it has none.
     pub completeopt: String,
     pub local_completeopt: String,
+    /// `'dictionary'`, `'thesaurus'` and `'thesaurusfunc'` (global-local as 'path'): the files of Ctrl+X Ctrl+K and Ctrl+X Ctrl+T and the
+    /// function of Ctrl+X Ctrl+T; `local_*` the buffer's own. `tsrfu_cb`: the Funcref of the value (`tsrfu_cb` of `global_opts`, the
+    /// buffer's `b_tsrfu_cb` here).
+    pub dictionary: String,
+    pub local_dictionary: String,
+    pub thesaurus: String,
+    pub local_thesaurus: String,
+    pub thesaurusfunc: String,
+    pub local_thesaurusfunc: String,
+    pub tsrfu_cb: OptCb,
     /// `'complete'` (buffer, with a global value as 'tabstop'): where Ctrl-N and Ctrl-P look for matches.
     pub complete: String,
     /// `'infercase'` (buffer): a match takes the case of what was typed.
@@ -398,6 +446,13 @@ impl Default for Options {
             local_path: String::new(),
             completeopt: "menu,popup".into(),
             local_completeopt: String::new(),
+            dictionary: String::new(),
+            local_dictionary: String::new(),
+            thesaurus: String::new(),
+            local_thesaurus: String::new(),
+            thesaurusfunc: String::new(),
+            local_thesaurusfunc: String::new(),
+            tsrfu_cb: OptCb::default(),
             complete: ".,w,b,u,t".into(),
             infercase: false,
             suffixesadd: String::new(),
@@ -643,6 +698,9 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("path", Some("pa"), false),
     ("complete", Some("cpt"), false),
     ("completeopt", Some("cot"), false),
+    ("dictionary", Some("dict"), false),
+    ("thesaurus", Some("tsr"), false),
+    ("thesaurusfunc", Some("tsrfu"), false),
     ("infercase", Some("inf"), true),
     ("suffixesadd", Some("sua"), false),
     ("splitbelow", Some("sb"), true),
@@ -1327,6 +1385,9 @@ impl Options {
             "path" => format!("path={}", self.path),
             "complete" => format!("complete={}", self.complete),
             "completeopt" => format!("completeopt={}", self.completeopt),
+            "dictionary" => format!("dictionary={}", self.dictionary),
+            "thesaurus" => format!("thesaurus={}", self.thesaurus),
+            "thesaurusfunc" => format!("thesaurusfunc={}", self.thesaurusfunc),
             "suffixesadd" => format!("suffixesadd={}", self.suffixesadd),
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
@@ -1582,6 +1643,11 @@ impl Options {
                 self.completeopt = value.to_string();
             }
             "suffixesadd" => self.suffixesadd = value.to_string(),
+            // `check_illegal_path_names` (`kOptFlagNDname`): no wildcards and no chars a file name seldom has.
+            "dictionary" | "thesaurus" if value.contains(['*', '?', '[', '|', ';', '&', '<', '>', '\r', '\n']) => return Err(invalid()),
+            "dictionary" => self.dictionary = value.to_string(),
+            "thesaurus" => self.thesaurus = value.to_string(),
+            "thesaurusfunc" => self.thesaurusfunc = value.to_string(),
             // `did_set_iskeyword`: `buf_init_chartab` refuses a bad list and the option keeps its value.
             "iskeyword" => {
                 self.kw = super::wordclass::Chartab::parse(value).ok_or_else(invalid)?;
@@ -1831,8 +1897,7 @@ impl Options {
             // (A window without its own 'listchars' has nothing to list, as with 'statusline'.)
             src.listchars = if src.local_listchars.is_empty() { DEFAULT_LISTCHARS.into() } else { src.local_listchars.clone() };
             src.showbreak = src.local_showbreak.clone();
-            src.path = src.local_path.clone();
-            src.completeopt = src.local_completeopt.clone();
+            src.gl_show_local();
             // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
             src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
         }
@@ -1976,9 +2041,10 @@ impl Options {
             match global {
                 Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
                 // The local value of a global-local option: empty until it is set.
-                _ if scope == Scope::Local && matches!(name, "path" | "completeopt" | "showbreak") => {
+                _ if scope == Scope::Local && (GLOBAL_LOCAL.contains(&name) || name == "showbreak") => {
                     let mut local = self.clone();
-                    (local.path, local.completeopt, local.showbreak) = (local.local_path.clone(), local.local_completeopt.clone(), local.local_showbreak.clone());
+                    local.gl_show_local();
+                    local.showbreak = local.local_showbreak.clone();
                     shown.push(local.showoneopt(name));
                 }
                 _ => shown.push(self.showoneopt(name)),
@@ -2167,7 +2233,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
 
@@ -2452,6 +2518,7 @@ fn meta(name: &str) -> Meta {
         "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" => Meta { comma: true, nodup: true, expand: true, ..m },
+        "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },

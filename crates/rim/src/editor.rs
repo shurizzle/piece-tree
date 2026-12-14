@@ -5190,6 +5190,8 @@ impl Editor {
                 (self.dig_first, self.insert_pending) = (Some(c), Some('K'));
                 return;
             }
+            // `ins_digraph`: a special key (or one with a modifier) is inserted as its name (`insert_special`).
+            ('k', code) if !matches!(code, KeyCode::Char(_)) && { let m = getchar::mkey_of(key); m.code < 0 || m.mods != 0 } => getchar::mkey_of(key).display(false, false),
             ('K', KeyCode::Char(c)) if !ctrl => match self.dig_first.take() {
                 Some(a) => digraphs::typed(&self.user_digraphs, a, c).to_string(),
                 None => return,

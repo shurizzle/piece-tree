@@ -583,13 +583,11 @@ impl Editor {
                 }
                 let old_funcs = self.compl_funcs_save();
                 let r = self.buf.opts.set_text(name, &s).err().map(String::from);
-                // 'path' is global-local: `&l:path` gives the buffer its own value, `&path` clears it (`&g:path` keeps it: the buffer's
-                // options come back after it).
-                if super::options::long(name) == Some("path") && r.is_none() {
-                    self.buf.opts.local_path = if self.opt_local { self.buf.opts.path.clone() } else { String::new() };
-                }
-                if super::options::long(name) == Some("completeopt") && r.is_none() {
-                    self.buf.opts.local_completeopt = if self.opt_local { self.buf.opts.completeopt.clone() } else { String::new() };
+                // The global-local options ('path'...): `&l:path` gives the buffer its own value, `&path` clears it (`&g:path` keeps
+                // it: the buffer's options come back after it).
+                let local = self.opt_local;
+                if r.is_none() && let Some((v, l)) = super::options::long(name).and_then(|n| self.buf.opts.gl_pair(n)) {
+                    *l = if local { v.clone() } else { String::new() };
                 }
                 self.win_out(self.opt_local, false, false);
                 // `tabstop_set` gives its message before the one of the option.
@@ -608,7 +606,7 @@ impl Editor {
                 if r.is_none() && long == "complete" {
                     self.set_cpt_callbacks(if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both });
                 }
-                if r.is_none() && matches!(long, "completefunc" | "omnifunc") {
+                if r.is_none() && matches!(long, "completefunc" | "omnifunc" | "thesaurusfunc") {
                     let scope = if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both };
                     if !self.did_set_compl_funcs(&[long], scope) {
                         self.compl_funcs_restore(old_funcs);
