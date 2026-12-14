@@ -2,7 +2,7 @@
 
 use std::{ops::Range, ptr, time::Instant};
 
-use regex_cursor::{Cursor, Input, engines::meta, regex_automata::util::interpolate};
+use regex_cursor::{Cursor, Input, engines::meta, regex_automata::{Anchored, util::interpolate}};
 use triomphe::Arc;
 
 use crate::chunk::{Chunk, MAX_ADD_BYTES, count_lf};
@@ -24,17 +24,34 @@ impl std::fmt::Display for RegexError {
 impl std::error::Error for RegexError {}
 
 /// A compiled regex for searching a [`Text`] (`regex-cursor`'s meta regex,
-/// with the vendored prefilter fix; see `vendor/regex-cursor/PATCHES.md`), and the
-/// longest match it can make, when there is one (`maximum_len` of its syntax).
-pub struct Regex(meta::Regex, Option<usize>);
+/// with the vendored prefilter fix; see `vendor/regex-cursor/PATCHES.md`), the
+/// longest match it can make when there is one (`maximum_len` of its syntax), and
+/// whether a match can hold a `\n` (it can go on past the end of its line).
+pub struct Regex(meta::Regex, Option<usize>, bool);
+
+/// Whether a match of `h` can hold a `\n`.
+fn has_newline(h: &regex_syntax::hir::Hir) -> bool {
+    use regex_syntax::hir::{Class, HirKind};
+    match h.kind() {
+        HirKind::Empty | HirKind::Look(_) => false,
+        HirKind::Literal(l) => l.0.contains(&b'\n'),
+        HirKind::Class(Class::Unicode(c)) => c.ranges().iter().any(|r| r.start() <= '\n' && '\n' <= r.end()),
+        HirKind::Class(Class::Bytes(c)) => c.ranges().iter().any(|r| r.start() <= b'\n' && b'\n' <= r.end()),
+        HirKind::Repetition(r) => has_newline(&r.sub),
+        HirKind::Capture(c) => has_newline(&c.sub),
+        HirKind::Concat(v) | HirKind::Alternation(v) => v.iter().any(has_newline),
+    }
+}
 
 impl Regex {
     pub fn new(pattern: &str) -> Result<Regex, RegexError> {
         // The meta engine parses with the default syntax too; its properties are not public.
-        let max_len = regex_syntax::parse(pattern).ok().and_then(|h| h.properties().maximum_len());
+        let hir = regex_syntax::parse(pattern).ok();
+        let max_len = hir.as_ref().and_then(|h| h.properties().maximum_len());
+        let lines = hir.as_ref().is_none_or(has_newline);
         meta::Regex::builder()
             .build(pattern)
-            .map(|re| Regex(re, max_len))
+            .map(|re| Regex(re, max_len, lines))
             // regex-cursor's error type is not nameable (private module), so keep its
             // message, including the causes where the details (e.g. the parse error) live.
             .map_err(|e| {
@@ -301,17 +318,77 @@ impl Text {
     /// the text around still visible to look-around (`\b`, `^`). A match may end past
     /// `range.end`. For highlighting the visible part of a text.
     ///
-    /// A pattern whose matches are at most `n` bytes long is searched up to `range.end + n`: no match that
-    /// starts in the range ends past it, and highlighting the lines on a screen does not read a text of
-    /// megabytes to its end when the next match is far (a pattern found in the last line of the text did at
-    /// every frame). A pattern with no longest match (`.*`) is searched to the end of the text.
+    /// The text read is about the range, not the text after it, as Neovim's highlight searches the lines it
+    /// draws (`next_search_hl`), and the matches are those of a search with no end: a pattern whose
+    /// matches are at most `n` bytes long is searched up to `range.end + n`; one whose matches cannot
+    /// hold a `\n` (`.*`, `\w+`) up to the end of the line `range.end` is in; one that can go on over
+    /// lines with no end (`\s+`, `(?s).*`) first to that line end too: a match found there starts after
+    /// any other, so a search with no end from the range's start stops by it, and when none is found each
+    /// start of the range is tried by an anchored search, as Vim tries each column, for 1 ms: a pattern
+    /// whose anchored searches read far (`[\s\S]*?x`) is then searched with no end from the range's start.
     pub fn find_iter_in<'a>(&'a self, re: &'a Regex, range: Range<usize>) -> impl Iterator<Item = Range<usize>> + 'a {
+        self.find_iter_in_for(re, range, std::time::Duration::from_millis(1))
+    }
+
+    /// `find_iter_in` with the time the anchored searches of a start each are given in all.
+    pub(crate) fn find_iter_in_for<'a>(&'a self, re: &'a Regex, range: Range<usize>, budget: std::time::Duration) -> impl Iterator<Item = Range<usize>> + 'a {
         assert!(range.start <= range.end && range.end <= self.len(), "invalid range {range:?}");
         let end = range.end;
-        let bound = re.1.map_or(self.len(), |n| self.ceil_char_boundary(end.saturating_add(n).min(self.len())));
-        re.0.find_iter(Input::new(self.cursor_at(range.start)).range(range.start..bound))
-            .map(|m| m.range())
-            .take_while(move |m| m.start < end)
+        let line_end = if end < self.len() { self.line_end(self.offset_to_line(end)) } else { end };
+        let bound = match re.1 {
+            Some(n) => self.ceil_char_boundary(end.saturating_add(n).min(self.len())),
+            None => line_end,
+        };
+        let bounded = (re.1.is_some() || !re.2).then(|| {
+            re.0.find_iter(Input::new(self.cursor_at(range.start)).range(range.start..bound))
+                .map(|m| m.range())
+                .take_while(move |m| m.start < end)
+        });
+        let find = move |at: usize, anchored: bool, to: usize| {
+            let mut input = Input::new(self.cursor_at(at)).range(at..to);
+            input.set_anchored(if anchored { Anchored::Yes } else { Anchored::No });
+            re.0.find(input).map(|m| m.range())
+        };
+        let (mut at, mut last_end) = (range.start, None);
+        let deadline = Instant::now() + budget;
+        let lines = bounded.is_none().then(|| {
+            std::iter::from_fn(move || {
+                while at < end {
+                    let m = match find(at, false, line_end) {
+                        // (A match that starts before the near one, or the near one.)
+                        Some(near) if near.start < end => find(at, false, self.len()).unwrap_or(near),
+                        // No match starts in the range and ends by the line end: one that goes past it, from the leftmost start, while
+                        // the time lasts; then the search with no end.
+                        _ => {
+                            let mut s = at;
+                            loop {
+                                if s >= end {
+                                    return None;
+                                }
+                                if Instant::now() > deadline {
+                                    break find(at, false, self.len()).filter(|m| m.start < end)?;
+                                }
+                                if let Some(m) = find(s, true, self.len()) {
+                                    break m;
+                                }
+                                s = self.ceil_char_boundary(s + 1);
+                            }
+                        }
+                    };
+                    // As `find_iter`: an empty match where the last match ended is skipped, and the search goes on after an empty one (it
+                    // starts before `end`, so a char follows it).
+                    let next = |off: usize| self.ceil_char_boundary(off + 1);
+                    if m.is_empty() && last_end == Some(m.start) {
+                        at = next(m.start);
+                        continue;
+                    }
+                    (at, last_end) = (if m.is_empty() { next(m.end) } else { m.end }, Some(m.end));
+                    return Some(m);
+                }
+                None
+            })
+        });
+        bounded.into_iter().flatten().chain(lines.into_iter().flatten())
     }
 
     /// The match starting at the largest position before `off` where [`Text::find_from`] finds

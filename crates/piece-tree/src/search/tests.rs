@@ -28,7 +28,7 @@ fn texts(rng: &mut Rng) -> Vec<(Text, String)> {
 
 const PATTERNS: &[&str] = &[
     "a", "bc", r"(?m)^\w+$", r"\bxyz\b", r"\p{L}+", "a*", "é|🦀", r"\n\n", ".", "(?s).", "(a)|(b)",
-    r"(?<w>\w)(\w)", "x(y)?z", "$", "^", r"(?m)$",
+    r"(?<w>\w)(\w)", "x(y)?z", "$", "^", r"(?m)$", r"\s+", r"(?s)a.*b", r"[\s\S]*?z", r"a\s*b|\s*",
 ];
 
 fn patterns() -> &'static [&'static str] {
@@ -256,6 +256,18 @@ fn a_span_that_ends_inside_a_piece_reads_no_chunk_past_it() {
 }
 
 #[test]
+fn a_newline_in_a_match_is_seen_in_every_kind_of_pattern() {
+    // `has_newline` decides how far past its range `find_iter_in` reads: each kind of node, with and without a `\n`.
+    let has = |p: &str| Regex::new(p).unwrap().2;
+    for p in [r"\n", r"a\nb", r"[\n-z]", r"(?-u:[\n-z])", r"\s", r"(?s).", r"(a\n)+", r"(?:b|\n)", r"x(?:y|\n)z", r"[^a]"] {
+        assert!(has(p), "{p}");
+    }
+    for p in ["", "a", "[a-z]", r"(?-u:[a-z])", ".", r"\b", "^$", r"(?m)^a$", "(ab)+", "a|b", r"[^a\n]", r"\w+"] {
+        assert!(!has(p), "{p}");
+    }
+}
+
+#[test]
 fn invalid_pattern_is_an_error() {
     let err = Regex::new("(").err().expect("unclosed group");
     assert!(err.to_string().contains("unclosed group"), "{err}");
@@ -337,6 +349,11 @@ fn find_iter_in_matches_regex_in_a_range() {
                 }
                 let got: Vec<_> = t.find_iter_in(&ours, r.clone()).collect();
                 assert_eq!(got, expected, "{p:?} in {r:?} of {s:?}");
+                // With no time for the anchored searches of each start, and with all of it.
+                for budget in [std::time::Duration::ZERO, std::time::Duration::MAX / 4] {
+                    let got: Vec<_> = t.find_iter_in_for(&ours, r.clone(), budget).collect();
+                    assert_eq!(got, expected, "{p:?} in {r:?} of {s:?}, {budget:?}");
+                }
             }
         }
     }
@@ -463,4 +480,5 @@ fn a_search_past_its_deadline_times_out_unless_it_had_its_answer() {
     let e = std::panic::catch_unwind(|| Text::new().find_from_until(&x, 1, past)).unwrap_err();
     assert!(e.downcast_ref::<String>().unwrap().contains("out of bounds"));
 }
+
 
