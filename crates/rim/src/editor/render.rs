@@ -1758,12 +1758,11 @@ impl Editor {
         // A key typed on the command line leaves the windows as they are (`getcmdline` makes no `update_topline` or `validate_cursor`):
         // laying the window out again when nothing it reads changed gives what the last time gave. Counting its rows at each key of a
         // typed search was half the time of the search (`feel_check`).
-        // shortcut: an option a `<Cmd>` mapping or a `CmdlineChanged` autocommand sets on the command line is laid out by the next frame, not
-        // the next settle; add the options to the stamp if a view between keys ever needs them
+        // (An option set on the way, by a `<Cmd>` mapping or a `CmdlineChanged` autocommand, counts in `opt_tick`.)
         let cmdline = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_));
         let key = |e: &Self| {
             let (win, v) = (&e.win, &e.win.view);
-            (win.id, (win.line, win.col), (win.top, win.top_sub, win.left, win.topfill), v.valid, (w, h))
+            (win.id, e.windows.len(), e.opt_tick, (win.line, win.col), (win.top, win.top_sub, win.left, win.topfill), v.valid, (w, h))
         };
         if cmdline && self.cmd_settled.as_ref().is_some_and(|(t, k)| t.ptr_eq(self.buf.doc.text()) && *k == key(self)) {
             return;

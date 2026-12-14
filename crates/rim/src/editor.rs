@@ -467,8 +467,10 @@ pub struct Editor {
     settled_shape: Option<render::WindowShape>,
     /// What `insert_check` keeps between the keys of an insert (`InsertState`): see `topline::InsView`.
     ins_view: topline::InsView,
+    /// Counts the options set (`share_global`), for what keeps a result worked out from them.
+    opt_tick: u64,
     #[allow(clippy::type_complexity)]
-    cmd_settled: Option<(Text, (usize, (usize, usize), (usize, isize, usize, i64), u8, (usize, usize)))>,
+    cmd_settled: Option<(Text, (usize, usize, u64, (usize, usize), (usize, isize, usize, i64), u8, (usize, usize)))>,
     /// `prevwin`: the window the current one was entered from (`Ctrl+W p`, `winnr('#')`).
     prevwin: Option<usize>,
     /// The directory before the last `:cd` (`:cd -`).
@@ -975,6 +977,7 @@ impl Editor {
             cursor_gutters: (0, 0),
             ui_cache: None,
             cmd_settled: None,
+            opt_tick: 0,
             settled_shape: None,
             ins_view: Default::default(),
             ascii_head: std::cell::RefCell::new(None),

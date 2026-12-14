@@ -233,6 +233,8 @@ impl Editor {
 
     /// The options of global scope are one value for every buffer, and for the buffers to come (`copy_global`).
     pub(super) fn share_global(&mut self) {
+        // Every option set (`:set`, `:let &opt`, `setbufvar()`...) ends here: what was worked out from the options is stale.
+        self.opt_tick += 1;
         self.buf.opts.copy_global(&mut self.global_opts);
         for b in &mut self.buffers {
             self.buf.opts.copy_global(&mut b.opts);

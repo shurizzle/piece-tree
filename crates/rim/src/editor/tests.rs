@@ -8007,6 +8007,41 @@ fn offsets_and_columns_read_in_place_are_those_of_the_line_read_whole() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn an_option_set_on_the_command_line_is_in_the_view_of_the_next_settle() {
+    // A key on the command line settles nothing when nothing changed; an option set on the way (a `<Cmd>` mapping, `CmdlineChanged`)
+    // changes the view: the settle after it leaves what a frame after it leaves.
+    let text: String = (0..80).map(|i| format!("line {i} {}\n", "word ".repeat(i % 30))).collect();
+    let setups = [
+        ":cnoremap ; <Cmd>set nonumber norelativenumber<CR>\n",
+        ":cnoremap ; <Cmd>set nowrap<CR>\n",
+        ":cnoremap ; <Cmd>set foldcolumn=4<CR>\n",
+        ":cnoremap ; <Cmd>set cmdheight=4<CR>\n",
+        ":cnoremap ; <Cmd>call setwinvar(0, '&number', 0)<CR>\n",
+        ":cnoremap ; <Cmd>let &l:scrolloff = 9<CR>\n",
+        ":autocmd CmdlineChanged * set nowrap\n",
+    ];
+    for setup in setups {
+        let (mut a, mut b) = (ed(&text), ed(&text));
+        for e in [&mut a, &mut b] {
+            let _ = e.frame(70, 24);
+            feed(e, &format!("{setup}50Gzb"));
+            let _ = e.frame(70, 24);
+        }
+        for k in [":", "a", ";", "b"] {
+            feed(&mut a, k);
+            feed(&mut b, k);
+            let _ = a.frame(70, 24);
+            b.settle(70, 24);
+            // (The `w_valid` flags that a change of the number column clears are worked out again by the frame as it draws, by the
+            // settle when they are asked: the values are the same.)
+            let (va, vb) = (view_of(&a), view_of(&b));
+            assert_eq!((&va[..8], &va[9..]), (&vb[..8], &vb[9..]), "{setup:?} after {k:?}");
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn keys_typed_in_insert_mode_while_keys_wait_scroll_as_insert_check_does() {
     // With keys waiting Neovim draws nothing and `insert_check` keeps the view: a char that wraps the cursor line on the last row of the
     // window (with 'scrolloff', the last one it allows) scrolls it one line (`mincol`); a Backspace that joins the top line to the one
