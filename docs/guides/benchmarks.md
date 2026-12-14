@@ -123,6 +123,23 @@ Kept: all four are inside the noise (+-8%). **Found and fixed on the way:** the 
 - **What is left over Neovim in the flood (56 against 39 ms)**: `settle` still costs ~175 µs a key, a copy of the line in `Layout::sync` / `Text::line` (a line that spans pieces is copied whole: limitations.md, "Long lines are read with `slice`"). Neovim does none of it while keys wait.
 - Tests: `the_cursor_cells_of_a_long_line_are_those_of_its_whole_text` (`vcols_at` and `line_head` against the whole line for tabs, wide chars, combining marks, emoji, lines of clusters of 61 bytes; `edit_col` against `col_of`), checked by hand to fail with a head without its margin and an edit column without the char after it.
 
+## `rim` after the port of Neovim's text layout (2026-12-14)
+
+`python3 -I tools/feel_check.py before=<copy>/rim now=target/release/rim "nvim=nvim --clean -n"`: "before" is `dcf0121` (before `d8b73ef` and `f74201f`) built in a worktree, "now" the working tree on `f74201f`, both `--release`, min of 7 runs, M1 Pro, load average ~3, Neovim 0.13.0 (Homebrew). `HEAD` is `f74201f` without the changes below (min of 9, load 3-10).
+
+| case | before | `HEAD` | now | nvim |
+|---|---|---|---|---|
+| hold j x4000 | 17 ms | 33 ms | 25 ms | 264 ms |
+| scroll ^E x2000 | 9 ms | 12 ms | 10 ms | 126 ms |
+| :%norm Ax | 5473 ms | 6159 ms | 5248 ms | over 25 s |
+| x2000 u2000 ^R2000 | 125 ms | 165 ms | 151 ms | 59 ms |
+
+The other cases did not move (inside ±8%). Neovim 0.13 is much faster than 0.12.7 above in `type 3000 chars` (3 ms against 88) and `x2000 u2000 ^R2000` (59 against 380): rim is now behind it there.
+
+- **Found** (`sample` of rim in the pty with the case in a loop, callees per iteration against `before`): `window_layout` clears `VALID_CROW` before `comp_botline`, so `settle` counts the rows of every line of the window from the top line at each key (as `win_update` does), where it counted from the cursor row; `settle` went from 0.6 to 12 samples an iteration of `j` x4000, all of it in `Editor::height_to` of short lines (`Rows::new`, `Rows::height_to`, `Layouts::cached`, `wrap_w_any`).
+- **Kept**: `Editor::height_to` answers one row for a line that is not the cursor or top line, has no inline virtual text, is printable ASCII and is shorter than the first row (not as long: the `eol` of 'list' takes a cell), without laying it out. `hold j` 33 → 25 ms, `^E` 12 → 10, `:%norm Ax` 6.2 → 5.2 s. `arabic_shape_row` looks for the lead bytes `0xD8`/`0xD9` (`memchr2`, exactly U+0600..=U+067F) instead of decoding every char of every row of each frame: part of `x u ^R` 165 → 151 ms. Test: `rows_of_a_short_ascii_line_are_those_of_its_layout` (lines of 0-90 chars at width 40, a Tab, a control char, with `list`, `eol`, 'showbreak', 'breakindent', `cpoptions` `n` with a number column and `nowrap`; it fails with `<=` for `<`).
+- **Left**: `hold j` is 8 ms over `before`: ~36 ns a line for the checks of `height_to` (`Layouts::cached`, `wrap_w_any`, `inline_of`), times 40 lines a key. `x u ^R` is 26 ms over: `status_line_spans` (35 → 43 samples an iteration, `build_stl_str_hl` and `stl_spans_of`), `highlight::Ui::new` at each frame, and the count from the top line in `window_rows_once`.
+
 ## Regex search (`search.rs`)
 
 Load average ~2, minimum of 7 runs. "regex+copy" is `regex::Regex` on `Text::to_string()`, copy included: what a caller would do without the cursor.

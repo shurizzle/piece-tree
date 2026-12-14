@@ -9235,6 +9235,29 @@ fn rows_of_a_long_line_counted_on_its_head_are_those_of_the_whole_line() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn rows_of_a_short_ascii_line_are_those_of_its_layout() {
+    // `height_to` answers one row for a printable ASCII line shorter than the first row without laying it out; around the edge of the row,
+    // with the options that change the rows (the `eol` of 'list', 'showbreak', 'breakindent', 'cpoptions' `n` with a number column), a Tab
+    // and a control char, the answer is the layout's.
+    let src: String = (0..=90).map(|n| format!("{}\n", "x".repeat(n))).collect::<String>() + "\tx\n\u{7}x\n";
+    for set in ["", "list", "list listchars=tab:>-,eol:$", "showbreak=>>", "breakindent", "number cpoptions+=n", "nowrap"] {
+        let mut e = ed(&src);
+        feed(&mut e, &format!(":set wrap {set}\n"));
+        e.frame(40, 24);
+        for n in 1..e.line_count() {
+            for cap in [0, 1, 2, 24] {
+                *e.win.layout.borrow_mut() = Default::default();
+                let fast = e.height_to(n, cap);
+                *e.win.layout.borrow_mut() = Default::default();
+                let whole = if e.wrap_w().is_none() { 1 } else { e.with_rows(n, |l, r| r.height_to(l, cap)) };
+                assert_eq!(fast, whole, "set {set:?} line {n} cap {cap}");
+            }
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn a_gutter_scrolled_alone_leaves_the_screen_the_frame_says() {
     // Some lines wrap, so rows are not lines.
     let text: String = (0..300).map(|i| format!("line {i} {}\n", if i % 9 == 0 { "long words go on and on ".repeat(5) } else { String::new() })).collect();

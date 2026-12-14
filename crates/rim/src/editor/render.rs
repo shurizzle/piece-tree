@@ -617,6 +617,11 @@ impl Editor {
                 want = want.saturating_mul(2);
             }
         }
+        // A short line of printable ASCII and no inline text is one row: `comp_botline` counts every line of the window from the top at each key,
+        // and laying each out cost a held `j` twice its time (`feel_check`). Shorter than the first row, not as long: the `eol` of 'list' takes a cell.
+        if inl.is_empty() && line.len() < w.first && line.bytes().all(|b| (b' '..=b'~').contains(&b)) {
+            return cap.min(1);
+        }
         self.rows_of(n, line, |l, r| r.height_to(l, cap))
     }
 
@@ -3111,8 +3116,8 @@ fn spans_of(cells: Vec<(String, Style)>) -> Vec<Span> {
 
 /// `line_do_arabic_shape` of a row that was not mirrored.
 fn arabic_shape_row(row: &mut Vec<Span>) {
-    // Quickly skip over text that has nothing in the block.
-    if !row.iter().any(|s| s.text.chars().any(|c| matches!(c as u32, 0x600..=0x67f))) {
+    // Quickly skip over text that has nothing in the block: U+0600..=U+067F are the chars whose UTF-8 lead byte is 0xD8 or 0xD9.
+    if !row.iter().any(|s| memchr::memchr2(0xd8, 0xd9, s.text.as_bytes()).is_some()) {
         return;
     }
     let mut cells = cells_of(row);
