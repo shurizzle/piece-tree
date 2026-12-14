@@ -110,6 +110,7 @@ pub(in crate::editor) use docmd::expand_env_opt;
 pub(in crate::editor) use keycodes::{ALT, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name, simplify_key, special_codes, special_key_name, special_key_name_mods, table_name, unsimplify_key};
 pub(in crate::editor) use funcs::bsd_qsort;
 pub(in crate::editor) use evalvars::{full_name, isfname_table, strtoimax};
+pub(in crate::editor) use shada::home_replace;
 pub(super) use value::{List, Lock, Value, str_to_int};
 
 type Res<T> = Result<T, String>;

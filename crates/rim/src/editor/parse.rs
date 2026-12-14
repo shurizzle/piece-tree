@@ -51,6 +51,15 @@ pub(super) fn is_bracket_motion(key: char, arg: Option<char>) -> bool {
     matches!((key, arg), ('[', Some('{' | '(' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']')) | (']', Some('}' | ')' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']')))
 }
 
+/// `nv_down` and `nv_up` of the command table: `Ctrl+N` and `Ctrl+J` are `j`, `Ctrl+P` is `k`.
+fn nv_alias(c: char) -> char {
+    match c {
+        '\x0e' | '\n' => 'j',
+        '\x10' => 'k',
+        c => c,
+    }
+}
+
 pub(super) fn is_motion(k: char) -> bool {
     MOTIONS.contains(k) || g_of(k).is_some_and(|c| G_MOTIONS.contains(c))
 }
@@ -142,7 +151,7 @@ pub(super) fn parse(s: &str) -> Parse {
     {
         return p;
     }
-    let Some(c) = it.next() else { return Parse::Incomplete };
+    let Some(c) = it.next().map(nv_alias) else { return Parse::Incomplete };
     let op = match c {
         'd' | 'c' | 'y' | '<' | '>' | '!' => Some(c),
         'g' => match it.peek() {
@@ -184,7 +193,7 @@ pub(super) fn parse(s: &str) -> Parse {
                 c2 = Some(c2.unwrap_or(1) * n);
             }
         }
-        let Some(m) = it.next() else { return Parse::Incomplete };
+        let Some(m) = it.next().map(nv_alias) else { return Parse::Incomplete };
         let key = if force.is_some() && (m == op || Some(m) == suffix || m == '_') {
             // `dv_`, `dvd`: `nv_lineop` as a motion; the type is forced afterwards.
             '_'

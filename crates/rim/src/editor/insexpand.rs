@@ -6,9 +6,13 @@
 //! `compl_first_match`, closed into a circle (`ins_compl_make_cyclic`) by `Compl::cyclic`. A match added backward goes before
 //! the current one, which is how the first item may become one that is not the original text.
 //!
-//! shortcut: only `'complete'` `.` (the current buffer) is searched, Ctrl+X modes do not exist, there is no 'completeopt'
-//! `fuzzy`, `preinsert`, `nearest` or autocompletion, and `ins_compl_check_keys` never interrupts the search (Neovim does not
-//! check the typeahead for keys from `feedkeys()` and `:normal` either), when someone needs those: `docs/reference/limitations.md`
+//! Ctrl+X starts a mode of its own (`ctrl_x_mode`): whole lines, file names, command-line words, registers, the scroll keys, and
+//! a word that continues the one completed before ("Adding", `compl_cont_status`).
+//!
+//! shortcut: the Ctrl+X modes of tags, included files, definitions, spelling, 'dictionary', 'thesaurus', 'completefunc' and
+//! 'omnifunc' find no match (rim has none of them), there is no 'completeopt' `fuzzy`, `preinsert`, `nearest` or autocompletion,
+//! and `ins_compl_check_keys` never interrupts the search (Neovim does not check the typeahead for keys from `feedkeys()` and
+//! `:normal` either), when someone needs those: `docs/reference/limitations.md`
 
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -23,6 +27,110 @@ const CP_ORIGINAL_TEXT: u8 = 1;
 const CP_ICASE: u8 = 2;
 const CP_CONT_S_IPOS: u8 = 4;
 const CP_EQUAL: u8 = 8;
+
+/// `compl_cont_status`: "normal" or "adding" expansion.
+const CONT_ADDING: u8 = 1;
+/// A Ctrl+X interrupted the current expansion; it is set only if `CONT_N_ADDS` is set.
+const CONT_INTRPT: u8 = 2 + 4;
+/// The next Ctrl+X will add-new or expand-current.
+const CONT_N_ADDS: u8 = 4;
+/// The next Ctrl+X will set the initial position: word-wise expansion goes to `CONT_SOL`.
+const CONT_S_IPOS: u8 = 8;
+/// The pattern includes the start of the line (word-wise expansion, not Ctrl+X Ctrl+L).
+const CONT_SOL: u8 = 16;
+/// Ctrl+X Ctrl+N and Ctrl+X Ctrl+P do a local expansion ('complete' is `.`).
+const CONT_LOCAL: u8 = 32;
+
+/// `ctrl_x_mode`: which Ctrl+X mode the completion is in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Cx {
+    /// Ctrl+N and Ctrl+P.
+    #[default]
+    Normal,
+    /// Ctrl+X was typed, the key after it says the mode.
+    NotDefinedYet,
+    Scroll,
+    WholeLine,
+    Files,
+    Tags,
+    PathPatterns,
+    PathDefines,
+    Finished,
+    Dictionary,
+    Thesaurus,
+    Cmdline,
+    Function,
+    Omni,
+    Spell,
+    /// `complete()`.
+    Eval,
+    /// Ctrl+X typed in the mode of Ctrl+X Ctrl+V.
+    CmdlineCtrlX,
+    Register,
+}
+
+impl Cx {
+    /// `CTRL_X_WANT_IDENT`: the mode completes an identifier.
+    fn want_ident(self) -> bool {
+        matches!(self, Cx::Tags | Cx::PathPatterns | Cx::PathDefines | Cx::Dictionary | Cx::Thesaurus)
+    }
+
+    /// `ctrl_x_msgs`: the name of the mode that `showmode()` shows.
+    fn msg(self) -> Option<&'static str> {
+        Some(match self {
+            Cx::Normal => " Keyword completion (^N^P)",
+            Cx::NotDefinedYet => " ^X mode (^]^D^E^F^I^K^L^N^O^P^Rs^U^V^Y)",
+            Cx::WholeLine => " Whole line completion (^L^N^P)",
+            Cx::Files => " File name completion (^F^N^P)",
+            Cx::Tags => " Tag completion (^]^N^P)",
+            Cx::PathPatterns => " Path pattern completion (^N^P)",
+            Cx::PathDefines => " Definition completion (^D^N^P)",
+            Cx::Dictionary => " Dictionary completion (^K^N^P)",
+            Cx::Thesaurus => " Thesaurus completion (^T^N^P)",
+            Cx::Cmdline | Cx::CmdlineCtrlX => " Command-line completion (^V^N^P)",
+            Cx::Function => " User defined completion (^U^N^P)",
+            Cx::Omni => " Omni completion (^O^N^P)",
+            Cx::Spell => " Spelling suggestion (^S^N^P)",
+            Cx::Register => " Register completion (^N^P)",
+            Cx::Scroll | Cx::Finished | Cx::Eval => return None,
+        })
+    }
+
+    /// `ctrl_x_mode_names`: what `complete_info()` and `CompleteDone` call the mode.
+    fn name(self) -> &'static str {
+        match self {
+            Cx::Normal => "keyword",
+            Cx::NotDefinedYet => "ctrl_x",
+            Cx::Scroll => "scroll",
+            Cx::WholeLine => "whole_line",
+            Cx::Files => "files",
+            Cx::Tags => "tags",
+            Cx::PathPatterns => "path_patterns",
+            Cx::PathDefines => "path_defines",
+            Cx::Finished => "unknown",
+            Cx::Dictionary => "dictionary",
+            Cx::Thesaurus => "thesaurus",
+            Cx::Cmdline | Cx::CmdlineCtrlX => "cmdline",
+            Cx::Function => "function",
+            Cx::Omni => "omni",
+            Cx::Spell => "spell",
+            Cx::Eval => "eval",
+            Cx::Register => "register",
+        }
+    }
+
+    /// `ctrl_x_mode_line_or_eval`.
+    fn line_or_eval(self) -> bool {
+        matches!(self, Cx::WholeLine | Cx::Eval)
+    }
+
+    /// `ctrl_x_mode_cmdline`.
+    fn cmdline(self) -> bool {
+        matches!(self, Cx::Cmdline | Cx::CmdlineCtrlX)
+    }
+}
+
+const LOCAL_MSG: &str = " Keyword Local completion (^N^P)";
 
 const COT_MENU: u8 = 1;
 const COT_MENUONE: u8 = 2;
@@ -60,6 +168,11 @@ enum Pat {
     TwoKw,
     OneChar(char),
     Prefix(String),
+    /// The text anywhere, also inside a word (the pattern of "Adding" when the text does not start a word).
+    Text(String),
+    /// A line that starts with the text after its indent (`search_for_exact_line`: Ctrl+X Ctrl+L and `CONT_SOL`); read as a
+    /// pattern of a file it is the text anywhere.
+    Line(String),
 }
 
 /// `ins_compl_next_state_T` (and the `static` of `ins_compl_get_exp`): where the search of the current source stands. The
@@ -74,7 +187,7 @@ struct Scan {
     cur_is_last: bool,
     found_all: bool,
     set_match_pos: bool,
-    /// The buffer that is searched (`ins_buf`), 0 before the first one.
+    /// The buffer that is searched (`ins_buf`), the current one at the start.
     ins_buf: usize,
     /// The window `ins_compl_next_buf` is at for the `w` item (its `static wp`).
     wp: Option<usize>,
@@ -86,6 +199,8 @@ enum Src {
     Words,
     /// The file to read and the name that is shown for it.
     File(String, String),
+    /// The mode of Ctrl+X that is not the one of 'complete' (`type` is `ctrl_x_mode`).
+    Mode(Cx),
 }
 
 /// The state of the completion (the `compl_*` variables of `insexpand.c`).
@@ -106,6 +221,8 @@ pub(super) struct Compl {
     length: usize,
     /// Line (from 0) and byte of the start of the text.
     startpos: (usize, usize),
+    /// `compl_lnum`: the line (from 0) the completion is in (the new one after "Adding" a line).
+    lnum: usize,
     pub orig: String,
     leader: Option<String>,
     pat: Pat,
@@ -122,10 +239,19 @@ pub(super) struct Compl {
     st: Scan,
     /// The message after the name of the mode (`edit_submode_extra`) and its highlight group.
     pub extra: Option<(String, &'static str)>,
-    /// `CONT_S_IPOS`.
-    cont_s_ipos: bool,
-    /// `ctrl_x_mode == CTRL_X_EVAL`: the matches are the ones `complete()` gave.
-    pub eval: bool,
+    /// `edit_submode`: the name of the mode that `showmode()` shows after `--`, and whether " Adding" goes before it
+    /// (`edit_submode_pre`).
+    pub submode: Option<String>,
+    pub submode_pre: bool,
+    /// `ctrl_x_mode`.
+    pub mode: Cx,
+    /// `compl_cont_status` and `compl_cont_mode`: how the next Ctrl+X goes on from this completion.
+    cont_status: u8,
+    cont_mode: Cx,
+    /// `compl_pattern` of Ctrl+X Ctrl+F: what `expand_wildcards` is given.
+    files_pat: String,
+    /// What `expand_cmdline` gives for Ctrl+X Ctrl+V (`compl_xp`).
+    cmd_items: Vec<String>,
     /// `trigger_complete_changed_event` is running (its `static recursive`).
     changed_recursive: bool,
     /// `compl_interrupted` and `compl_was_interrupted`: a typed key came while the matches were looked for (`complete_check()`).
@@ -250,6 +376,42 @@ fn bow(line: &str, p: usize, kw: &Chartab) -> bool {
     line[..p].chars().next_back().is_none_or(|prev| class(prev, kw) != this)
 }
 
+/// `find_word_start`: the first char at or after `p` that is a word char (of any class above 1).
+fn find_word_start(line: &str, mut p: usize, kw: &Chartab) -> usize {
+    while let Some(c) = line[p..].chars().next() {
+        if c == '\n' || class(c, kw) > 1 {
+            break;
+        }
+        p += c.len_utf8();
+    }
+    p
+}
+
+/// `vim_isIDc` of a byte with the default 'isident' (`@,48-57,_,192-255`).
+fn is_idc(b: u8) -> bool {
+    b.is_ascii_alphabetic() || b.is_ascii_digit() || b == b'_' || b >= 192
+}
+
+/// `addstar` for file names: a `*` is added, but not to `*`, `~` alone, a name with `$` in its tail or a `` ` ``; a name that
+/// ends in `$` loses it.
+fn addstar_files(fname: &str) -> String {
+    let mut s = fname.to_string();
+    let tail = s.rfind('/').map_or(0, |i| i + 1);
+    let mut ends_in_star = s.ends_with('*');
+    for b in s.as_bytes()[..s.len().saturating_sub(1)].iter().rev() {
+        if *b != b'\\' {
+            break;
+        }
+        ends_in_star = !ends_in_star;
+    }
+    if (!s.starts_with('~') || tail != 0) && !ends_in_star && !s[tail..].contains('$') && !s.contains('`') {
+        s.push('*');
+    } else if s.ends_with('$') {
+        s.pop();
+    }
+    s
+}
+
 /// `find_word_end`: just after the word that starts at `p`.
 fn find_word_end(line: &str, mut p: usize, kw: &Chartab) -> usize {
     let Some(first) = line[p..].chars().next() else { return p };
@@ -272,13 +434,13 @@ impl Pat {
         match self {
             Pat::TwoKw => false,
             Pat::OneChar(c) => is_upper(*c),
-            Pat::Prefix(s) => has_upper(s),
+            Pat::Prefix(s) | Pat::Text(s) | Pat::Line(s) => has_upper(s),
         }
     }
 
     /// The end of the match of the pattern at byte `p` of `line`, which `\<` and the table `kw` allow.
     fn match_at(&self, line: &str, p: usize, ic: bool, kw: &Chartab) -> Option<usize> {
-        if !bow(line, p, kw) {
+        if !matches!(self, Pat::Text(_) | Pat::Line(_)) && !bow(line, p, kw) {
             return None;
         }
         let eq = |a: char, b: char| a == b || (ic && lower(a) == lower(b));
@@ -293,7 +455,7 @@ impl Pat {
                 let (a, b) = (it.next()?, it.next()?);
                 (eq(a, *c) && iswordc(b, kw)).then(|| p + a.len_utf8() + b.len_utf8())
             }
-            Pat::Prefix(s) => {
+            Pat::Prefix(s) | Pat::Text(s) | Pat::Line(s) => {
                 let mut end = p;
                 let mut it = line[p..].chars();
                 for c in s.chars() {
@@ -335,9 +497,33 @@ fn cot_flags(opt: &str) -> u8 {
     })
 }
 
-/// The char and the Control modifier of a key: `Ctrl+N` is `(Char('n'), CONTROL)`.
+/// The char the key is for Insert mode: `Ctrl+N` is 0x0e, Tab is Ctrl+I; none for the keys that are no char.
+fn cchar(key: KeyEvent) -> Option<char> {
+    match key.code {
+        KeyCode::Char(c) if key.modifiers.contains(KeyModifiers::CONTROL) => match c.to_ascii_lowercase() {
+            c @ 'a'..='z' => Some(char::from(c as u8 - b'a' + 1)),
+            '[' => Some('\x1b'),
+            '\\' | '4' => Some('\x1c'),
+            ']' | '5' => Some('\x1d'),
+            '^' | '6' => Some('\x1e'),
+            '_' | '7' => Some('\x1f'),
+            _ => None,
+        },
+        KeyCode::Char(c) => Some(c),
+        KeyCode::Tab => Some('\t'),
+        _ => None,
+    }
+}
+
+/// The key is Ctrl and the letter `c`: `Ctrl+N` is `(Char('n'), CONTROL)`.
 fn ctrl_key(key: KeyEvent, c: char) -> bool {
-    key.code == KeyCode::Char(c) && key.modifiers.contains(KeyModifiers::CONTROL)
+    cchar(key) == Some(char::from(c as u8 & 0x1f))
+}
+
+/// `vim_isprintc` with the default 'isprint' (`@,161-255`).
+fn isprintc(c: char) -> bool {
+    let u = c as u32;
+    if u >= 0x100 { !c.is_control() } else { (0x20..0x7f).contains(&u) || u >= 0xa1 }
 }
 
 impl Editor {
@@ -418,8 +604,11 @@ impl Editor {
         // `compl_direction` is not cleared: it is forward until a key says otherwise.
         // (the list and the pop-up menu of an earlier completion go: `complete()` clears and frees one after the other.)
         self.ins_compl_free();
-        let (fwd, shows_fwd) = (self.compl.fwd, self.compl.shows_fwd);
-        self.compl = Compl { fwd, shows_fwd, ..Compl::default() };
+        // `ctrl_x_mode`, `compl_cont_mode` and `edit_submode` are not cleared either.
+        let c = &mut self.compl;
+        let (fwd, shows_fwd, mode, cont_mode) = (c.fwd, c.shows_fwd, c.mode, c.cont_mode);
+        let (submode, submode_pre) = (c.submode.take(), c.submode_pre);
+        self.compl = Compl { fwd, shows_fwd, mode, cont_mode, submode, submode_pre, ..Compl::default() };
         self.compl.selected = -1;
         // clear v:completed_item
         self.set_completed_item(None);
@@ -430,6 +619,8 @@ impl Editor {
         self.ins_compl_free();
         self.compl.started = false;
         self.compl.matches = 0;
+        self.compl.cont_status = 0;
+        self.compl.cont_mode = Cx::Normal;
     }
 
     /// `ins_compl_add`: false when the match is in the list already (`NOTDONE`).
@@ -596,7 +787,8 @@ impl Editor {
                 orig_col += a.len_utf8();
             }
         }
-        let col = self.compl.col + orig_col;
+        // In insert mode: Delete the typed part.
+        let col = self.compl.col + if self.compl.cont_status & CONT_ADDING != 0 { self.compl.length } else { orig_col };
         let cur = self.compl_cur_byte();
         if cur > col {
             self.compl_stop_arrow();
@@ -645,47 +837,229 @@ impl Editor {
         self.vim_vars.borrow_mut().insert("completed_item".into(), Value::Dict(d));
     }
 
-    /// `get_normal_compl_info`: the column, the length and the pattern of the word before the cursor.
-    fn get_normal_compl_info(&mut self, line: &str, curs_col: usize) {
+    /// `get_normal_compl_info`: the column, the length and the pattern of the word before the cursor; `startcol` is the cursor
+    /// column of a new expansion (an "Adding" one keeps the column it has).
+    fn get_normal_compl_info(&mut self, line: &str, startcol: usize, curs_col: usize) {
         let kw = self.buf.opts.kw;
-        let prev = line[..curs_col].chars().next_back();
-        match prev {
-            Some(c) if iswordc(c, &kw) => {
-                // Search the point of change class of multibyte character or not a word single byte character backward.
-                let mut start = curs_col - c.len_utf8();
-                let base = class(c, &kw);
-                while let Some(p) = line[..start].chars().next_back() {
-                    if class(p, &kw) != base {
-                        break;
-                    }
-                    start -= p.len_utf8();
+        let adding = self.compl.cont_status & CONT_ADDING != 0;
+        if self.compl.cont_status & CONT_SOL != 0 || self.compl.mode == Cx::PathDefines {
+            if !adding {
+                // (`vim_isIDc` of the bytes before the cursor.)
+                let b = line.as_bytes();
+                let mut s = startcol;
+                while s > 0 && is_idc(b[s - 1]) {
+                    s -= 1;
                 }
-                self.compl.col = start;
-                self.compl.length = curs_col - start;
-                self.compl.pat = if self.compl.length == 1 { Pat::OneChar(line[start..].chars().next().unwrap_or('\0')) } else { Pat::Prefix(line[start..curs_col].to_string()) };
+                while !line.is_char_boundary(s) {
+                    s += 1;
+                }
+                self.compl.col += s;
+                self.compl.length = curs_col.saturating_sub(s);
             }
-            _ => {
-                // Match any word of at least two chars.
-                self.compl.pat = Pat::TwoKw;
+            let (col, len) = (self.compl.col, self.compl.length);
+            self.compl.pat = Pat::Line(line.get(col..col + len).unwrap_or("").to_string());
+        } else if adding {
+            let (col, len) = (self.compl.col, self.compl.length);
+            let text = line.get(col..col + len).unwrap_or("").to_string();
+            let starts_word = line[col..].chars().next().is_some_and(|c| iswordc(c, &kw)) && !line[..col].chars().next_back().is_some_and(|c| iswordc(c, &kw));
+            self.compl.pat = if starts_word { Pat::Prefix(text) } else { Pat::Text(text) };
+        } else {
+            match line[..startcol].chars().next_back() {
+                Some(c) if iswordc(c, &kw) => {
+                    // Search the point of change class of multibyte character or not a word single byte character backward.
+                    let mut start = startcol - c.len_utf8();
+                    let base = class(c, &kw);
+                    while let Some(p) = line[..start].chars().next_back() {
+                        if class(p, &kw) != base {
+                            break;
+                        }
+                        start -= p.len_utf8();
+                    }
+                    self.compl.col += start;
+                    self.compl.length = curs_col - start;
+                    self.compl.pat = if self.compl.length == 1 { Pat::OneChar(line[start..].chars().next().unwrap_or('\0')) } else { Pat::Prefix(line[start..curs_col].to_string()) };
+                }
+                _ => {
+                    // Match any word of at least two chars.
+                    self.compl.pat = Pat::TwoKw;
+                    self.compl.col += curs_col;
+                    self.compl.length = 0;
+                }
+            }
+        }
+    }
+
+    /// `get_wholeline_compl_info`: the text from the indent to the cursor.
+    fn get_wholeline_compl_info(&mut self, line: &str, curs_col: usize) {
+        let col = line.len() - line.trim_start_matches([' ', '\t']).len();
+        // cursor in indent: empty pattern
+        let len = curs_col.saturating_sub(col);
+        self.compl.col = col;
+        self.compl.length = len;
+        self.compl.pat = Pat::Line(line[col..col + len].to_string());
+    }
+
+    /// `get_filename_compl_info`: the file name before the cursor, the chars of 'isfname' back from it.
+    fn get_filename_compl_info(&mut self, line: &str, mut startcol: usize, curs_col: usize) {
+        let tab = super::script::isfname_table(&self.buf.opts.isfname).unwrap_or([false; 256]);
+        let isfilec = |c: char| c as u32 >= 0x100 || tab[c as usize];
+        // Go back to just before the first filename character.
+        if startcol > 0 {
+            let prev = |p: usize| line[..p].char_indices().next_back().map_or(0, |(i, _)| i);
+            let at = |p: usize| line[p..].chars().next().unwrap_or('\0');
+            let mut p = prev(startcol);
+            while p > 0 && isfilec(at(p)) {
+                p = prev(p);
+            }
+            startcol = if p == 0 && isfilec(at(p)) { 0 } else { p + at(p).len_utf8() };
+        }
+        self.compl.col += startcol;
+        self.compl.length = curs_col - startcol;
+        self.compl.files_pat = addstar_files(&line[self.compl.col..curs_col]);
+    }
+
+    /// `get_cmdline_compl_info`: the line up to the cursor is a command line; what it completes starts where `set_cmd_context`
+    /// says (at the cursor when nothing is completed there).
+    fn get_cmdline_compl_info(&mut self, line: &str, curs_col: usize) {
+        match self.candidates(&line[..curs_col]) {
+            Some(c) => {
+                self.compl.col = c.start.min(curs_col);
+                self.compl.cmd_items = c.items;
+            }
+            None => {
+                // No completion possible, use an empty pattern to get a "pattern not found" message.
                 self.compl.col = curs_col;
-                self.compl.length = 0;
+                self.compl.cmd_items.clear();
             }
+        }
+        self.compl.length = curs_col - self.compl.col;
+    }
+
+    /// `get_userdefined_compl_info`: rim has no 'completefunc' and no 'omnifunc': `E764`.
+    fn get_userdefined_compl_info(&mut self) -> bool {
+        let name = if self.compl.mode == Cx::Function { "completefunc" } else { "omnifunc" };
+        self.error(format!("E764: Option '{name}' is not set"));
+        false
+    }
+
+    /// `compl_get_info`: the pattern, the column and the length of the text the mode completes; false when it failed.
+    fn compl_get_info(&mut self, line: &str, startcol: usize, curs_col: usize) -> bool {
+        let m = self.compl.mode;
+        if m == Cx::Normal || m == Cx::Register || m.want_ident() {
+            self.get_normal_compl_info(line, startcol, curs_col);
+        } else if m.line_or_eval() {
+            self.get_wholeline_compl_info(line, curs_col);
+        } else if m == Cx::Files {
+            self.get_filename_compl_info(line, startcol, curs_col);
+        } else if m == Cx::Cmdline {
+            self.get_cmdline_compl_info(line, curs_col);
+        } else if matches!(m, Cx::Function | Cx::Omni) {
+            return self.get_userdefined_compl_info();
+        } else {
+            // shortcut: no spelling in rim: the word before the cursor is completed with no suggestion, when rim gets 'spell'.
+            self.get_normal_compl_info(line, startcol, curs_col);
+        }
+        true
+    }
+
+    /// `ins_compl_continue_search`: the same mode of Ctrl+X was interrupted: the text from `compl_startpos` to the cursor is the
+    /// pattern that adds a new word (or line) after the one completed.
+    fn ins_compl_continue_search(&mut self, line: &str) {
+        // it is a continued search
+        self.compl.cont_status &= !CONT_INTRPT;
+        let m = self.compl.mode;
+        let cur = self.compl_cur_byte();
+        if matches!(m, Cx::Normal | Cx::PathPatterns | Cx::PathDefines) {
+            if self.compl.startpos.0 != self.win.line {
+                // line (probably) wrapped, set compl_startpos to the first non_blank in the line, if it is not a wordchar include it
+                // to get a better pattern, but then we don't want the "\\<" prefix, check it below.
+                let col = line.len() - line.trim_start_matches([' ', '\t']).len();
+                self.compl.col = col;
+                self.compl.startpos = (self.win.line, col);
+                self.compl.cont_status &= !CONT_SOL;
+            } else {
+                // S_IPOS was set when we inserted a word that was at the beginning of the line, which means that we'll go to SOL mode
+                // but first we need to redefine compl_startpos.
+                if self.compl.cont_status & CONT_S_IPOS != 0 {
+                    self.compl.cont_status |= CONT_SOL;
+                    let from = (self.compl.length + self.compl.startpos.1).min(line.len());
+                    self.compl.startpos.1 = line.len() - line[from..].trim_start_matches([' ', '\t']).len();
+                }
+                self.compl.col = self.compl.startpos.1;
+            }
+            self.compl.length = cur.saturating_sub(self.compl.col);
+            self.compl.cont_status |= CONT_ADDING | CONT_N_ADDS;
+            if self.compl.length < 1 {
+                self.compl.cont_status &= CONT_LOCAL;
+            }
+        } else if m.line_or_eval() || m == Cx::Register {
+            self.compl.cont_status = CONT_ADDING | CONT_N_ADDS;
+        } else {
+            self.compl.cont_status = 0;
         }
     }
 
     /// `ins_compl_start`: the first time Ctrl+N or Ctrl+P is typed in a row.
     fn ins_compl_start(&mut self) -> bool {
         self.compl_stop_arrow();
-        let line = self.compl_cur_line();
+        let mut line = self.compl_cur_line();
         let curs_col = self.compl_cur_byte();
         self.compl.pending = 0;
-        self.compl.startpos = (self.win.line, curs_col);
-        self.get_normal_compl_info(&line, curs_col);
-        self.compl.startpos.1 = self.compl.col;
+        self.compl.lnum = self.win.line;
+        if self.compl.cont_status & CONT_INTRPT == CONT_INTRPT && self.compl.cont_mode == self.compl.mode {
+            // this same ctrl-x_mode has been interrupted previously. Continue the completion.
+            self.ins_compl_continue_search(&line);
+        } else {
+            self.compl.cont_status &= CONT_LOCAL;
+        }
+        // column where searched text starts
+        let mut startcol = 0;
+        let c = &mut self.compl;
+        if c.cont_status & CONT_ADDING == 0 {
+            // normal expansion
+            c.cont_mode = c.mode;
+            if c.mode != Cx::Normal {
+                // Remove LOCAL if ctrl_x_mode != CTRL_X_NORMAL
+                c.cont_status = 0;
+            }
+            c.cont_status |= CONT_N_ADDS;
+            c.startpos = (self.win.line, curs_col);
+            startcol = curs_col;
+            c.col = 0;
+        }
+        // Work out completion pattern and original text -- webb
+        if !self.compl_get_info(&line, startcol, curs_col) {
+            return false;
+        }
+        let sm = !self.buf.opts.shortmess('c');
+        if self.compl.cont_status & CONT_ADDING != 0 {
+            if sm {
+                self.compl.submode_pre = true;
+            }
+            if self.compl.mode.line_or_eval() {
+                // Insert a new line, keep indentation but ignore 'comments'.
+                self.compl.startpos = (self.win.line, self.compl.col);
+                let com = std::mem::take(&mut self.buf.opts.comments);
+                self.newline();
+                self.buf.opts.comments = com;
+                self.compl_redo_insert(&[KeyEvent::from(KeyCode::Enter)]);
+                line = self.compl_cur_line();
+                self.compl.length = 0;
+                self.compl.col = self.compl_cur_byte();
+                self.compl.lnum = self.win.line;
+            }
+        } else {
+            self.compl.submode_pre = false;
+            self.compl.startpos.1 = self.compl.col;
+        }
+        if sm {
+            let local = self.compl.cont_status & CONT_LOCAL != 0;
+            self.compl.submode = if local { Some(LOCAL_MSG.into()) } else { self.compl.mode.msg().map(str::to_string) };
+        }
         // If any of the original typed text has been changed we need to fix the redo buffer.
         self.ins_compl_fix_redo_buf_for_leader(None);
         // Always add completion for the original text.
-        self.compl.orig = line[self.compl.col..self.compl.col + self.compl.length].to_string();
+        self.compl.orig = line.get(self.compl.col..self.compl.col + self.compl.length).unwrap_or("").to_string();
         let flags = CP_ORIGINAL_TEXT | if self.buf.opts.ignorecase { CP_ICASE } else { 0 };
         let orig = self.compl.orig.clone();
         let fwd = self.compl.fwd;
@@ -711,6 +1085,12 @@ impl Editor {
         }
         let mut keys: Vec<KeyEvent> = orig[len..].chars().map(|_| KeyEvent::from(KeyCode::Backspace)).collect();
         keys.extend(ptr[len..].chars().map(|c| KeyEvent::from(KeyCode::Char(c))));
+        self.compl_redo_insert(&keys);
+    }
+
+    /// Keys that `.` repeats for what the completion did, before the key being handled (`AppendToRedobuff`).
+    fn compl_redo_insert(&mut self, keys: &[KeyEvent]) {
+        let keys = keys.to_vec();
         let at = self.insert_keys.len() - usize::from(self.compl.key_pushed && !self.insert_keys.is_empty());
         if self.compl.key_in_rec {
             let at = self.rec.len() - 1;
@@ -721,9 +1101,9 @@ impl Editor {
         self.insert_keys.splice(at..at, keys);
     }
 
-    /// `ins_compl_key2dir`: backward for Ctrl+P.
+    /// `ins_compl_key2dir`: backward for Ctrl+P and Ctrl+L.
     fn ins_compl_key2dir(key: KeyEvent) -> bool {
-        !(ctrl_key(key, 'p') || matches!(key.code, KeyCode::PageUp | KeyCode::Up))
+        !(ctrl_key(key, 'p') || ctrl_key(key, 'l') || matches!(key.code, KeyCode::PageUp | KeyCode::Up))
     }
 
     /// `ins_compl_pum_key`: a key that only works while the menu is shown, to move in it.
@@ -738,14 +1118,6 @@ impl Editor {
             return if h > 3 { h - 2 } else { h };
         }
         1
-    }
-
-    /// `ins_compl_get_next_word_or_line`: the word that starts at the match.
-    fn ins_compl_next_word(&self, line: &str, col: usize) -> String {
-        // (`mb_get_class` is the class in the current buffer, also for a word of another one.)
-        let kw = self.buf.opts.kw;
-        let end = find_word_end(line, col, &kw);
-        line[col..end].to_string()
     }
 
     /// `searchit` for the pattern of the completion in the buffer `buf`, from `pos` (`(line from 1, byte)`, line 0 is above the
@@ -830,6 +1202,112 @@ impl Editor {
         false
     }
 
+    /// `search_for_exact_line`: the next line in the direction of `fwd` that starts, after its indent, with the text of the pattern
+    /// (the whole of it when "Adding" a line, empty lines then too); `pos` goes there.
+    fn search_for_exact_line(&self, buf: usize, pos: &mut (usize, usize), fwd: bool, ic: bool, ws: bool) -> bool {
+        let Some(b) = self.buffer(buf) else { return false };
+        let n = b.doc.text().line_count();
+        let Pat::Line(pat) = &self.compl.pat else { return false };
+        let adding_line = self.compl.cont_status & CONT_ADDING != 0 && self.compl.cont_status & CONT_SOL == 0;
+        let mut start = 0;
+        loop {
+            let mut l = pos.0 as i64 + if fwd { 1 } else { -1 };
+            if l < 1 {
+                if !ws {
+                    pos.0 = 1;
+                    break;
+                }
+                l = n as i64;
+            } else if l > n as i64 {
+                pos.0 = 1;
+                if !ws {
+                    break;
+                }
+                l = 1;
+            }
+            pos.0 = l as usize;
+            if pos.0 == start {
+                break;
+            }
+            if start == 0 {
+                start = pos.0;
+            }
+            let line = b.doc.text().line(pos.0 - 1).to_string();
+            let p = line.trim_start_matches([' ', '\t']);
+            pos.1 = line.len() - p.len();
+            // when adding lines the matching line may be empty but it is not ignored because we are interested in the next line
+            if adding_line {
+                if if ic { p.chars().map(lower).eq(pat.chars().map(lower)) } else { p == pat } {
+                    return true;
+                }
+            } else if !p.is_empty() && if ic { strnicmp(p, pat) } else { p.starts_with(pat.as_str()) } {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// `ins_compl_get_next_word_or_line`: what the match at `pos` of buffer `buf` adds: the word there, or for "Adding" the word
+    /// after the text (joined with the first word of the next line when the text ends the line), the whole next line for lines.
+    /// With it whether it came from the next line (`cont_s_ipos`).
+    fn ins_compl_get_next_word_or_line(&self, buf: usize, pos: (usize, usize)) -> Option<(String, bool)> {
+        let b = self.buffer(buf)?;
+        let n = b.doc.text().line_count();
+        let line_at = |l: usize| b.doc.text().line(l - 1).to_string();
+        let adding = self.compl.cont_status & CONT_ADDING != 0;
+        let kw = self.buf.opts.kw;
+        let len = self.compl.length;
+        if self.compl.mode.line_or_eval() {
+            let l = line_at(pos.0);
+            if !adding {
+                return Some((l[pos.1.min(l.len())..].to_string(), false));
+            }
+            if pos.0 >= n {
+                return None;
+            }
+            let next = line_at(pos.0 + 1);
+            // (rim has no 'paste': the indent always goes.)
+            let t = next.trim_start_matches([' ', '\t']);
+            return Some((t.to_string(), false));
+        }
+        let line = line_at(pos.0);
+        let ptr = &line[pos.1.min(line.len())..];
+        let mut tmp = 0;
+        if adding && len <= ptr.len() {
+            tmp = len;
+            // Skip if already inside a word.
+            if ptr.get(tmp..).and_then(|t| t.chars().next()).is_some_and(|c| class(c, &kw) >= 2) {
+                return None;
+            }
+            // Find start of next word.
+            tmp = find_word_start(ptr, tmp, &kw);
+        }
+        // Find end of this word.
+        let end = find_word_end(ptr, tmp, &kw);
+        let mut word = ptr[..end].to_string();
+        let mut s_ipos = false;
+        if adding && word.len() == len {
+            if pos.0 < n {
+                // Try next line, if any. the new word will be "join" as if the normal command "J" was used.
+                let next = line_at(pos.0 + 1);
+                let p = next.trim_start_matches([' ', '\t']);
+                let e = find_word_end(p, find_word_start(p, 0, &kw), &kw);
+                if e > 0 {
+                    // (rim has no 'joinspaces': no second space after a `.`, `?` or `!`.)
+                    if !p.starts_with(')') && !word.ends_with('\t') && !word.ends_with(' ') {
+                        word.push(' ');
+                    }
+                    word.push_str(&p[..e]);
+                    s_ipos = true;
+                }
+            }
+            if word.len() == len {
+                return None;
+            }
+        }
+        Some((word, s_ipos))
+    }
+
     /// `dec`: one char back, onto the end of the line above at the first column. -1 at the start of the buffer.
     fn compl_dec(&self, p: &mut (usize, usize)) -> i32 {
         if p.1 > 0 {
@@ -847,7 +1325,7 @@ impl Editor {
     }
 
     /// `get_next_default_completion`: the next word that matches, added to the list; false when there is none.
-    fn get_next_default_completion(&mut self) -> bool {
+    fn get_next_default_completion(&mut self, start: (usize, usize)) -> bool {
         let fwd = self.compl.fwd;
         let buf = self.compl.st.ins_buf;
         let in_curbuf = buf == self.buf.id;
@@ -861,10 +1339,13 @@ impl Editor {
         // this buffers is a good idea, on the other hand, we always set wrapscan for curbuf to avoid missing matches.
         let ws = in_curbuf;
         let fname = if in_curbuf { None } else { self.buffer(buf).and_then(|b| b.path_name()) };
+        let exact_line = self.compl.mode.line_or_eval() || self.compl.cont_status & CONT_SOL != 0;
+        let adding = self.compl.cont_status & CONT_ADDING != 0;
         let mut looped_around = false;
         loop {
             let mut cur = if self.compl.st.cur_is_last { self.compl.st.last } else { self.compl.st.first };
-            let mut found = self.compl_searchit(buf, &mut cur, fwd, ic, ws);
+            // ctrl_x_mode_line_or_eval() || word-wise search that has added a word that was at the beginning of the line.
+            let mut found = if exact_line { self.search_for_exact_line(buf, &mut cur, fwd, p_ic, ws) } else { self.compl_searchit(buf, &mut cur, fwd, ic, ws) };
             let st = &mut self.compl.st;
             if st.cur_is_last {
                 st.last = cur;
@@ -890,9 +1371,12 @@ impl Editor {
             if !found {
                 break;
             }
-            let line = self.buffer(buf).map_or_else(String::new, |b| b.doc.text().line(cur.0 - 1).to_string());
-            let word = self.ins_compl_next_word(&line, cur.1);
-            if self.ins_compl_add_infercase(&word, p_ic, false, fname.as_deref(), None) {
+            // when ADDING, the text before the cursor matches, skip it
+            if adding && in_curbuf && start == cur {
+                continue;
+            }
+            let Some((word, s_ipos)) = self.ins_compl_get_next_word_or_line(buf, cur) else { continue };
+            if self.ins_compl_add_infercase(&word, p_ic, s_ipos, fname.as_deref(), None) {
                 return true;
             }
         }
@@ -986,9 +1470,9 @@ impl Editor {
         let cur = self.buf.id;
         if flag == Some('.') && !self.compl.scanned.contains(&cur) {
             self.compl.st.ins_buf = cur;
-            // Move the cursor back one character so that ^N can match the word immediately after the cursor.
             let mut first = start;
-            if self.compl_dec(&mut first) < 0 {
+            // Move the cursor back one character so that ^N can match the word immediately after the cursor.
+            if self.compl.mode == Cx::Normal && self.compl_dec(&mut first) < 0 {
                 // Move the cursor to after the last character in the buffer, so that word at start of buffer is found correctly.
                 let last = self.line_count();
                 first = (last, self.buf.doc.text().line(last - 1).len());
@@ -1021,6 +1505,7 @@ impl Editor {
         if rest.is_empty() {
             return Err(());
         }
+        // (For Ctrl+X Ctrl+L, and the items of rim that find nothing: tags, included files, 'dictionary', functions.)
         // In any case e_cpt is advanced to the next entry.
         let adv = rest.find(',').map_or(rest.len(), |i| i + 1);
         let st = &mut self.compl.st;
@@ -1032,9 +1517,10 @@ impl Editor {
     /// `ins_compl_get_exp`: finds the matches. Returns the number of them, -1 when it is not known.
     fn ins_compl_get_exp(&mut self, ini: (usize, usize)) -> i32 {
         let start = (ini.0 + 1, ini.1);
+        let mode = self.compl.mode;
         if !self.compl.started {
             self.compl.scanned.clear();
-            let cpt = self.buf.opts.complete.clone();
+            let cpt = if self.compl.cont_status & CONT_LOCAL != 0 { ".".to_string() } else { self.buf.opts.complete.clone() };
             // `strip_caret_numbers_in_place`.
             let cpt: String = cpt
                 .split(',')
@@ -1044,21 +1530,24 @@ impl Editor {
                 })
                 .collect::<Vec<_>>()
                 .join(",");
+            let cur = self.buf.id;
             let st = &mut self.compl.st;
-            *st = Scan { e_cpt: cpt, e_pos: 0, ..Scan::default() };
+            *st = Scan { e_cpt: cpt, e_pos: 0, ins_buf: cur, ..Scan::default() };
             (st.last, st.first) = (start, start);
         }
         // Remember the last current match.
         self.compl.old = Some(self.compl.curr);
         self.compl.st.cur_is_last = self.compl.fwd;
+        let by_cpt = mode == Cx::Normal || mode.line_or_eval();
         let mut found_new_match;
+        let mut src = if by_cpt { Src::Words } else { Src::Mode(mode) };
         // For ^N/^P loop over all the flags/windows/buffers in 'complete'.
         loop {
             found_new_match = false;
             self.compl.st.set_match_pos = false;
-            let mut src = Src::Words;
-            // For ^N/^P pick a new entry from e_cpt if compl_started is off, or if found_all says this entry is done.
-            if !self.compl.started || self.compl.st.found_all {
+            // For ^N/^P pick a new entry from e_cpt if compl_started is off, or if found_all says this entry is done.  For ^X^L only
+            // use the entries from 'complete' that look in loaded buffers.
+            if by_cpt && (!self.compl.started || self.compl.st.found_all) {
                 match self.process_next_cpt_value(start) {
                     Err(()) => break,
                     Ok(None) => continue,
@@ -1068,18 +1557,34 @@ impl Editor {
             // get the next set of completion matches
             match &src {
                 Src::Words => {
-                    found_new_match = self.get_next_default_completion();
+                    found_new_match = self.get_next_default_completion(start);
                     if !found_new_match && self.compl.st.ins_buf == self.buf.id {
                         self.compl.st.found_all = true;
                     }
                 }
                 Src::File(f, n) => {
-                    self.ins_compl_files(f, n);
-                    // check if compl_curr_match has changed, (e.g. other type of expansion added something)
-                    found_new_match = self.compl.old != Some(self.compl.curr);
+                    let (f, n) = (f.clone(), n.clone());
+                    self.ins_compl_files(&f, &n);
                 }
+                Src::Mode(Cx::Files) => self.get_next_filename_completion(),
+                Src::Mode(Cx::Cmdline | Cx::CmdlineCtrlX) => self.get_next_cmdline_completion(),
+                Src::Mode(Cx::Register) => self.get_register_completion(),
+                // `find_tags` with `TAG_VERBOSE`: rim reads no tags file.
+                Src::Mode(Cx::Tags) => self.error("E433: No tags file".to_string()),
+                // shortcut: rim has no tags, include files, 'define', 'dictionary', 'thesaurus', spelling or completion functions: no match,
+                // when rim gets them.
+                Src::Mode(_) => {}
             }
-            if found_new_match {
+            // check if compl_curr_match has changed, (e.g. other type of expansion added something)
+            if !matches!(src, Src::Words) && self.compl.old != Some(self.compl.curr) {
+                found_new_match = true;
+            }
+            // break the loop for specialized modes (use 'complete' just for the generic ctrl_x_mode == CTRL_X_NORMAL) or when we've
+            // found a new match
+            if !by_cpt || found_new_match {
+                if !by_cpt {
+                    break;
+                }
                 self.compl.started = true;
             } else {
                 // Mark a buffer scanned when it has been scanned completely.
@@ -1098,13 +1603,13 @@ impl Editor {
         }
         self.compl.started = true;
         let st = &self.compl.st;
-        if st.e_pos >= st.e_cpt.len() {
+        if by_cpt && st.e_pos >= st.e_cpt.len() {
             // Got to end of 'complete'.
             found_new_match = false;
         }
         // total of matches, unknown
         let mut match_count = -1;
-        if !found_new_match {
+        if !found_new_match || !by_cpt {
             match_count = self.ins_compl_make_cyclic();
         }
         if let Some(old) = self.compl.old {
@@ -1115,6 +1620,86 @@ impl Editor {
         }
         self.may_trigger_modechanged();
         match_count
+    }
+
+    /// `ins_compl_add_matches`: the first match goes where the direction says, the others after it.
+    fn ins_compl_add_matches(&mut self, matches: Vec<String>, icase: bool) {
+        let mut dir = self.compl.fwd;
+        for m in matches {
+            if self.ins_compl_add(&m, if icase { CP_ICASE } else { 0 }, dir, None) {
+                // If dir was BACKWARD then honor it just once.
+                dir = true;
+            }
+        }
+    }
+
+    /// `get_next_filename_completion`: the files and directories (with a `/`) the pattern names; a pattern that starts with `~/`
+    /// gives them with `~` again.
+    fn get_next_filename_completion(&mut self) {
+        use super::script::expand::{EW_ADDSLASH, EW_DIR, EW_FILE, EW_SILENT};
+        let pat = self.compl.files_pat.clone();
+        let Some(mut matches) = self.expand_wildcards(&[&pat], EW_FILE | EW_DIR | EW_ADDSLASH | EW_SILENT) else { return };
+        // May change home directory back to "~" (`tilde_replace`).
+        if pat.starts_with("~/") {
+            for m in &mut matches {
+                *m = super::script::home_replace(m);
+            }
+        }
+        let wic = self.buf.opts.wildignorecase;
+        self.ins_compl_add_matches(matches, wic);
+    }
+
+    /// `get_next_cmdline_completion`: what the command line before the cursor completes to.
+    fn get_next_cmdline_completion(&mut self) {
+        let items = std::mem::take(&mut self.compl.cmd_items);
+        self.compl.cmd_items = items.clone();
+        self.ins_compl_add_matches(items, false);
+    }
+
+    /// `get_register_completion`: the words of the registers (`0`-`9`, `a`-`z`, `-`) that start with the text, or for "Adding" their
+    /// lines.
+    // shortcut: `*` and `+` give nothing (rim reads the clipboard only with an OSC 52 query, it has no provider to ask), when rim gets a
+    // clipboard provider.
+    fn get_register_completion(&mut self) {
+        let mut dir = self.compl.fwd;
+        let adding = self.compl.cont_status & CONT_ADDING != 0;
+        let ic = self.buf.opts.ignorecase;
+        let kw = self.buf.opts.kw;
+        let orig = self.compl.orig.clone();
+        // `STRNICMP`/`strncmp` over the bytes of the original text (ASCII case only).
+        let starts = |s: &str| s.len() >= orig.len() && if ic { s.as_bytes()[..orig.len()].eq_ignore_ascii_case(orig.as_bytes()) } else { s.as_bytes().starts_with(orig.as_bytes()) };
+        for name in ('0'..='9').chain('a'..='z').chain(['-']) {
+            let Some(reg) = self.regs.get(name).cloned() else { continue };
+            let body = if reg.kind == super::registers::RegKind::Line { reg.text.strip_suffix('\n').unwrap_or(&reg.text) } else { &reg.text };
+            for line in body.split('\n') {
+                if adding {
+                    if !line.is_empty() && starts(line) && self.ins_compl_add_infercase(line, ic, false, None, Some(dir)) {
+                        dir = true;
+                    }
+                    continue;
+                }
+                let mut p = 0;
+                while p < line.len() {
+                    let old_p = p;
+                    p = find_word_start(line, p, &kw);
+                    if p >= line.len() {
+                        break;
+                    }
+                    let mut end = find_word_end(line, p, &kw);
+                    if end <= p {
+                        end = p + line[p..].chars().next().map_or(1, char::len_utf8);
+                    }
+                    let w = &line[p..end];
+                    if !w.is_empty() && starts(w) && self.ins_compl_add_infercase(w, ic, false, None, Some(dir)) {
+                        dir = true;
+                    }
+                    p = end;
+                    if p <= old_p {
+                        p = old_p + line[old_p..].chars().next().map_or(1, char::len_utf8);
+                    }
+                }
+            }
+        }
     }
 
     /// `ins_compl_make_cyclic`: the end of the list is linked to the start; the number of matches (without the original text).
@@ -1360,12 +1945,13 @@ impl Editor {
         let mut extra: Option<(String, &'static str)> = None;
         // we found no match if the list has only the "compl_orig_text"-entry
         if c.is_first(c.next(0)) || c.list.len() == 1 {
-            extra = Some(("Pattern not found".into(), "ErrorMsg"));
+            let hitend = c.cont_status & CONT_ADDING != 0 && c.length > 1;
+            extra = Some((if hitend { "Hit end of paragraph" } else { "Pattern not found" }.into(), "ErrorMsg"));
         }
         if extra.is_none() {
             if c.orig_at(c.curr) {
                 extra = Some(("Back at original".into(), "WarningMsg"));
-            } else if c.cont_s_ipos {
+            } else if c.cont_status & CONT_S_IPOS != 0 {
                 extra = Some(("Word from other line".into(), ""));
             } else if c.next(c.curr) == c.prev(c.curr) {
                 extra = Some(("The only match".into(), ""));
@@ -1384,15 +1970,18 @@ impl Editor {
             }
         }
         // Show a message about what (completion) mode we're in: with 'showmode' it is the mode line's.
-        if let Some((text, _)) = &extra
-            && !self.buf.opts.showmode
-        {
-            // `msg_hist_off`: not in the history of messages.
-            self.capture_msg(text, false);
-            if self.scripts.msg_silent == 0 {
-                let keep = self.buf.opts.msg_history;
-                self.msgs.show_with(super::messages::Level::Info, text.clone(), keep, false);
+        if let Some((text, _)) = &extra {
+            if !self.buf.opts.showmode {
+                // `msg_hist_off`: not in the history of messages.
+                self.capture_msg(text, false);
+                if self.scripts.msg_silent == 0 {
+                    let keep = self.buf.opts.msg_history;
+                    self.msgs.show_with(super::messages::Level::Info, text.clone(), keep, false);
+                }
             }
+        } else {
+            // `msg_clr_cmdline`: necessary for "noshowmode"
+            self.msgs.clear();
         }
         self.compl.extra = extra;
     }
@@ -1426,6 +2015,21 @@ impl Editor {
         }
         self.compl.curr = self.compl.shown;
         self.compl.fwd = self.compl.shows_fwd;
+        // we found no match if the list has only the "compl_orig_text"-entry
+        let c = &mut self.compl;
+        if c.is_first(c.next(0)) || c.list.len() == 1 {
+            // remove N_ADDS flag, so next ^X<> won't try to go to ADDING mode, because we couldn't expand anything at first place,
+            // but if we used ^P, ^N, ^X^I or ^X^D we might want to add-expand a single-char-word (such as M in M'exico) if not tried
+            // already.  -- Acevedo
+            if c.length > 1 || c.cont_status & CONT_ADDING != 0 || !matches!(c.mode, Cx::Normal | Cx::PathPatterns | Cx::PathDefines) {
+                c.cont_status &= !CONT_N_ADDS;
+            }
+        }
+        if c.list[c.curr].flags & CP_CONT_S_IPOS != 0 {
+            c.cont_status |= CONT_S_IPOS;
+        } else {
+            c.cont_status &= !CONT_S_IPOS;
+        }
         // we found no match if the list has only the "compl_orig_text"-entry
         if !self.buf.opts.shortmess('c') {
             self.ins_compl_show_statusmsg();
@@ -1476,7 +2080,7 @@ impl Editor {
             c.list[idx].in_array = false;
             let leader = c.leader.clone();
             // Apply 'smartcase' behavior during normal mode.
-            if !c.eval && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
+            if c.mode == Cx::Normal && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
                 c.list[idx].flags &= !CP_ICASE;
             }
             if !c.orig_at(idx) && leader.as_deref().is_none_or(|l| c.equal(idx, l)) {
@@ -1620,7 +2224,7 @@ impl Editor {
         let p_off = line[..cur].char_indices().next_back().map_or(0, |(i, _)| i);
         let (col, length) = (self.compl.col as i64, self.compl.length as i64);
         // Stop completion when the whole word was deleted. Respect the 'backspace' option.
-        if (p_off as i64) - col <= 0 || self.compl.eval || (!self.buf.opts.can_bs("start") && (p_off as i64) - col - length < 0) {
+        if (p_off as i64) - col < 0 || ((p_off as i64) - col == 0 && self.compl.mode != Cx::Omni) || self.compl.mode == Cx::Eval || (!self.buf.opts.can_bs("start") && (p_off as i64) - col - length < 0) {
             return true;
         }
         // Deleted more than what was used to find matches or didn't finish finding all matches: need to look for matches all over again.
@@ -1685,14 +2289,160 @@ impl Editor {
 
     /// `ins_compl_accept_char`: the char is part of the item that is completed.
     fn ins_compl_accept_char(&self, c: char) -> bool {
-        iswordc(c, &self.buf.opts.kw)
+        let m = self.compl.mode;
+        if m.want_ident() {
+            // When expanding an identifier only accept identifier chars.
+            return (c as u32) < 0x100 && (c.is_ascii_alphanumeric() || c == '_' || c as u32 >= 192);
+        }
+        match m {
+            // When expanding file name only accept file name chars. But not path separators, so that "proto/<Tab>" expands files in
+            // "proto", not "proto/" as a whole
+            Cx::Files => {
+                let tab = super::script::isfname_table(&self.buf.opts.isfname).unwrap_or([false; 256]);
+                (c as u32 >= 0x100 || tab[c as usize]) && c != '/'
+            }
+            // Command line and Omni completion can work with just about any printable character, but do stop at white space.
+            Cx::Cmdline | Cx::CmdlineCtrlX | Cx::Omni => isprintc(c) && c != ' ' && c != '\t',
+            // For while line completion a space can be part of the line.
+            Cx::WholeLine => isprintc(c),
+            _ => iswordc(c, &self.buf.opts.kw),
+        }
     }
 
-    /// `ins_compl_stop`: the completion is over; true when the key is not to be inserted. `prev_eval`: the mode when the key came.
-    fn ins_compl_stop(&mut self, key: KeyEvent, mut retval: bool, prev_eval: bool) -> bool {
+    /// `ins_ctrl_x`: Ctrl+X typed in Insert mode: the key after it says the mode.
+    fn ins_ctrl_x(&mut self) {
+        let c = &mut self.compl;
+        if !c.mode.cmdline() {
+            // if the next ^X<> won't ADD nothing, then reset compl_cont_status
+            if c.cont_status & CONT_N_ADDS != 0 {
+                c.cont_status |= CONT_INTRPT;
+            } else {
+                c.cont_status = 0;
+            }
+            // We're not sure which CTRL-X mode it will be yet
+            c.mode = Cx::NotDefinedYet;
+            c.submode = Cx::NotDefinedYet.msg().map(str::to_string);
+            c.submode_pre = false;
+        } else {
+            // CTRL-X in CTRL-X CTRL-V mode behaves differently to make CTRL-X CTRL-V look like CTRL-N
+            c.mode = Cx::CmdlineCtrlX;
+        }
+        self.may_trigger_modechanged();
+    }
+
+    /// `vim_is_ctrl_x_key`: the key goes to or keeps the completion in the mode of Ctrl+X it is in.
+    fn vim_is_ctrl_x_key(&self, key: KeyEvent) -> bool {
+        let c = cchar(key);
+        let m = self.compl.mode;
+        // Always allow ^R - let its results then be checked
+        if c == Some('\x12') && m != Cx::Register {
+            return true;
+        }
+        // Accept <PageUp> and <PageDown> if the popup menu is visible.
+        if self.ins_compl_pum_key(key) {
+            return true;
+        }
+        let Some(c) = c else { return false };
+        let keys: &str = match m {
+            Cx::Normal => "\x0e\x10\x18",
+            Cx::NotDefinedYet | Cx::CmdlineCtrlX => "\x18\x19\x05\x0c\x06\x1d\x09\x04\x10\x0e\x14\x16\x11\x15\x0f\x13\x0bs\x1a\x12",
+            Cx::Scroll => "\x19\x05",
+            Cx::WholeLine => "\x0c\x10\x0e",
+            Cx::Files => "\x06\x10\x0e",
+            Cx::Dictionary => "\x0b\x10\x0e",
+            Cx::Thesaurus => "\x14\x10\x0e",
+            Cx::Tags => "\x1d\x10\x0e",
+            Cx::PathPatterns | Cx::Eval => "\x10\x0e",
+            Cx::PathDefines => "\x04\x10\x0e",
+            Cx::Cmdline => "\x16\x11\x10\x0e\x18",
+            Cx::Function => "\x15\x10\x0e",
+            Cx::Omni => "\x0f\x10\x0e",
+            Cx::Spell => "\x13\x10\x0e",
+            Cx::Register => "\x12\x10\x0e",
+            Cx::Finished => "",
+        };
+        keys.contains(c)
+    }
+
+    /// `check_compl_option`: 'dictionary' (`dict`) or 'thesaurus' can be used. rim has neither: the mode ends with an error.
+    // shortcut: no 'dictionary', 'thesaurus' or 'thesaurusfunc' in rim: always empty, when rim gets them.
+    fn check_compl_option(&mut self, dict: bool) -> bool {
+        self.compl.mode = Cx::Normal;
+        self.compl.submode = None;
+        self.error(if dict { "'dictionary' option is empty" } else { "'thesaurus' option is empty" }.to_string());
+        // (Neovim waits two seconds then, `msg_delay`.)
+        self.vim_beep("complete");
+        false
+    }
+
+    /// `set_ctrl_x_mode`: the key after Ctrl+X says the mode; true when it is not to be inserted (Ctrl+Z).
+    fn set_ctrl_x_mode(&mut self, key: KeyEvent) -> bool {
+        let mut retval = false;
+        let c = cchar(key).unwrap_or('\0');
+        let cm = &mut self.compl;
+        let mode = match c {
+            // scroll the window one line up or down
+            '\x05' | '\x19' => {
+                cm.submode = Some(" (insert) Scroll (^E/^Y)".into());
+                cm.submode_pre = false;
+                Cx::Scroll
+            }
+            '\x0c' => Cx::WholeLine,
+            '\x06' => Cx::Files,
+            '\x0b' => Cx::Dictionary,
+            // When CTRL-R is followed by '=', don't trigger register completion. This allows expressions like <C-R>=func()<CR> to work
+            // normally
+            '\x12' if self.peek_key.or_else(|| self.tb.front().and_then(|t| t.ev)).is_some_and(|k| k.code == KeyCode::Char('=') && !k.modifiers.contains(KeyModifiers::CONTROL)) => return false,
+            '\x12' => Cx::Register,
+            '\x14' => Cx::Thesaurus,
+            '\x15' => Cx::Function,
+            '\x0f' => Cx::Omni,
+            's' | '\x13' => Cx::Spell,
+            '\x1d' => Cx::Tags,
+            '\x09' => Cx::PathPatterns,
+            '\x04' => Cx::PathDefines,
+            '\x16' | '\x11' => Cx::Cmdline,
+            // stop completion
+            '\x1a' => {
+                cm.submode = None;
+                retval = true;
+                Cx::Normal
+            }
+            _ => {
+                if matches!(c, '\x10' | '\x0e') {
+                    // ^X^P means LOCAL expansion if nothing interrupted (eg we just started ^X mode, or there were enough ^X's to cancel
+                    // the previous mode, say ^X^F^X^X^P or ^P^X^X^X^P, see below) do normal expansion when interrupting a different mode
+                    // (say ^X^F^X^P or ^P^X^X^P, see below) nothing changes if interrupting mode 0, (eg, the flag doesn't change when
+                    // going to ADDING mode  -- Acevedo
+                    if cm.cont_status & CONT_INTRPT == 0 {
+                        cm.cont_status |= CONT_LOCAL;
+                    } else if cm.cont_mode != Cx::Normal {
+                        cm.cont_status &= !CONT_LOCAL;
+                    }
+                }
+                // If we have typed at least 2 ^X's... for modes != 0, we set compl_cont_status = 0 (eg, as if we had just started ^X
+                // mode). For mode 0, we set "compl_cont_mode" to an impossible value, in both cases ^X^X can be used to restart the same
+                // mode (avoiding ADDING mode).
+                if c == '\x18' {
+                    if cm.cont_mode != Cx::Normal {
+                        cm.cont_status = 0;
+                    } else {
+                        cm.cont_mode = Cx::NotDefinedYet;
+                    }
+                }
+                cm.submode = None;
+                Cx::Normal
+            }
+        };
+        self.compl.mode = mode;
+        retval
+    }
+
+    /// `ins_compl_stop`: the completion is over; true when the key is not to be inserted. `prev_mode`: the mode when the key came.
+    fn ins_compl_stop(&mut self, key: KeyEvent, prev_mode: Cx, mut retval: bool) -> bool {
         let ctrl_e = ctrl_key(key, 'e');
-        // Get here when we have finished typing a sequence of ^N and ^P or other completion characters. Free up memory that was
-        // used, and make sure we can redo the insert.
+        // Get here when we have finished typing a sequence of ^N and ^P or other completion characters in CTRL-X mode. Free up
+        // memory that was used, and make sure we can redo the insert.
         if !self.compl.list.is_empty() || self.compl.leader.is_some() || ctrl_e {
             // When using the longest match, edited the match or used CTRL-E then don't use the current match.
             let ptr = (!self.compl.list.is_empty() && self.compl.used_match && !ctrl_e).then(|| self.compl.list[self.compl.curr].str.clone());
@@ -1731,22 +2481,27 @@ impl Editor {
         }
         // Trigger the CompleteDonePre event to give scripts a chance to act upon the completion before clearing the info, and
         // restore ctrl_x_mode, so that complete_info() can be used.
-        self.compl.eval = prev_eval;
+        self.compl.mode = prev_mode;
         self.ins_apply_autocmds(auevents::EVENT_COMPLETEDONEPRE);
         self.ins_compl_free();
         self.compl.started = false;
         self.compl.matches = 0;
-        self.compl.eval = false;
+        if !self.buf.opts.shortmess('c') {
+            // `msg_clr_cmdline`: necessary for "noshowmode"
+            self.msgs.clear();
+        }
+        self.compl.mode = Cx::Normal;
         self.compl.enter_selects = false;
+        self.compl.submode = None;
         self.compl.extra = None;
         self.compl.ins_end_col = 0;
         // Trigger the CompleteDone event to give scripts a chance to act upon the end of completion.
-        self.do_autocmd_completedone(key, prev_eval, word.as_deref());
+        self.do_autocmd_completedone(key, prev_mode, word.as_deref());
         retval
     }
 
     /// `do_autocmd_completedone`: `CompleteDone` with `v:event` telling the word, the mode and why the completion ended.
-    fn do_autocmd_completedone(&mut self, key: KeyEvent, eval: bool, word: Option<&str>) {
+    fn do_autocmd_completedone(&mut self, key: KeyEvent, mode: Cx, word: Option<&str>) {
         if !self.au.has_event(auevents::EVENT_COMPLETEDONE) {
             return;
         }
@@ -1757,11 +2512,7 @@ impl Editor {
         } else {
             "discard"
         };
-        let items = vec![
-            ("complete_word", Value::Str(word.unwrap_or("").into())),
-            ("complete_type", Value::Str(if eval { "eval" } else { "keyword" }.into())),
-            ("reason", Value::Str(reason.into())),
-        ];
+        let items = vec![("complete_word", Value::Str(word.unwrap_or("").into())), ("complete_type", Value::Str(mode.name().into())), ("reason", Value::Str(reason.into()))];
         self.with_v_event(items, |e| {
             e.ins_apply_autocmds(auevents::EVENT_COMPLETEDONE);
         });
@@ -1771,24 +2522,71 @@ impl Editor {
     /// the key is not to be inserted.
     fn ins_compl_prep(&mut self, key: KeyEvent) -> bool {
         let mut retval = false;
-        let prev_eval = self.compl.eval;
+        let prev_mode = self.compl.mode;
+        // Forget any previous 'special' messages if this is actually a ^X mode key - bar ^R, in which case we wait to see what it
+        // gives us.
+        if !ctrl_key(key, 'r') && self.vim_is_ctrl_x_key(key) {
+            self.compl.extra = None;
+        }
+        if self.compl.mode == Cx::CmdlineCtrlX && !ctrl_key(key, 'x') {
+            if ctrl_key(key, 'v') || ctrl_key(key, 'q') || ctrl_key(key, 'z') || self.ins_compl_pum_key(key) || !self.vim_is_ctrl_x_key(key) {
+                // Not starting another completion mode.
+                self.compl.mode = Cx::Cmdline;
+                // CTRL-X CTRL-Z should stop completion without inserting anything
+                if ctrl_key(key, 'z') {
+                    retval = true;
+                }
+            } else {
+                self.compl.mode = Cx::Cmdline;
+                // Other CTRL-X keys first stop completion, then start another completion mode.
+                self.ins_compl_prep(KeyEvent::from(KeyCode::Char(' ')));
+                self.compl.mode = Cx::NotDefinedYet;
+            }
+        }
         // Set "compl_get_longest" when finding the first matches.
-        if !self.compl.eval && !self.compl.started {
+        let m = self.compl.mode;
+        if m == Cx::NotDefinedYet || (m == Cx::Normal && !self.compl.started) {
             self.compl.get_longest = self.cot() & COT_LONGEST != 0;
             self.compl.used_match = true;
         }
-        let n_or_p = ctrl_key(key, 'n') || ctrl_key(key, 'p');
-        let pum_key = self.pum_visible() && matches!(key.code, KeyCode::PageUp | KeyCode::PageDown | KeyCode::Up | KeyCode::Down);
-        // We're already in CTRL-X mode (`complete()`), do we stay in it?
-        let finished = self.compl.eval && !n_or_p && !pum_key;
-        if self.compl.started || finished {
-            // Show error message from attempted keyword completion (probably 'Pattern not found') until another key is hit.
-            if (!self.compl.eval && !n_or_p && !ctrl_key(key, 'r') && !pum_key) || finished {
-                retval = self.ins_compl_stop(key, retval, prev_eval);
+        if m == Cx::NotDefinedYet {
+            // We have just typed CTRL-X and aren't quite sure which CTRL-X mode it will be yet.  Now we decide.
+            retval = self.set_ctrl_x_mode(key);
+        } else if m != Cx::Normal {
+            // We're already in CTRL-X mode, do we stay in it?
+            if !self.vim_is_ctrl_x_key(key) {
+                self.compl.mode = if m == Cx::Scroll { Cx::Normal } else { Cx::Finished };
+                self.compl.submode = None;
+            }
+        }
+        let m = self.compl.mode;
+        if self.compl.started || m == Cx::Finished {
+            // Show error message from attempted keyword completion (probably 'Pattern not found') until another key is hit, then go
+            // back to showing what mode we are in.
+            let n_or_p = ctrl_key(key, 'n') || ctrl_key(key, 'p');
+            if (m == Cx::Normal && !n_or_p && !ctrl_key(key, 'r') && !self.ins_compl_pum_key(key)) || m == Cx::Finished {
+                retval = self.ins_compl_stop(key, prev_mode, retval);
             }
         }
         self.may_trigger_modechanged();
+        // reset continue_* if we left expansion-mode, if we stay they'll be (re)set properly in ins_complete()
+        if !self.vim_is_ctrl_x_key(key) {
+            self.compl.cont_status = 0;
+            self.compl.cont_mode = Cx::Normal;
+        }
         retval
+    }
+
+    /// `at_ins_compl_key`: the key is one of the mode of Ctrl+X (or Ctrl+N and Ctrl+P of a local expansion): no mapping takes it.
+    pub(super) fn at_ins_compl_key(&self, key: KeyEvent) -> bool {
+        (self.compl.mode != Cx::Normal && self.vim_is_ctrl_x_key(key)) || (self.compl.cont_status & CONT_LOCAL != 0 && (ctrl_key(key, 'n') || ctrl_key(key, 'p')))
+    }
+
+    /// `insert_do_complete`: a failed completion leaves no state for the next Ctrl+X.
+    fn insert_do_complete(&mut self, key: KeyEvent) {
+        if !self.ins_complete(key, true) {
+            self.compl.cont_status = 0;
+        }
     }
 
     /// What `insert_execute` does before a key of Insert mode is handled: the keys that work on the completion. True when the key
@@ -1798,23 +2596,23 @@ impl Editor {
             return false;
         }
         // A completion that the cursor left (a click, a mapping) is over: its list is not for this place.
-        if self.compl.started && (self.win.line != self.compl.startpos.0 || self.compl_cur_byte() < self.compl.col) {
+        if self.compl.started && (self.win.line != self.compl.lnum || self.compl_cur_byte() < self.compl.col) {
             self.ins_compl_free();
             (self.compl.started, self.compl.matches, self.compl.enter_selects, self.compl.extra) = (false, 0, false, None);
         }
-        let cpt_empty = self.buf.opts.complete.is_empty();
-        let n_or_p = ctrl_key(key, 'n') || ctrl_key(key, 'p') || self.ins_compl_pum_key(key);
-        if !self.compl.started && !n_or_p {
+        // Nothing of a completion goes on and the key starts none: `ins_compl_prep` would do nothing.
+        let c = &self.compl;
+        if !c.started && c.mode == Cx::Normal && c.cont_status == 0 && c.cont_mode == Cx::Normal && !(ctrl_key(key, 'n') || ctrl_key(key, 'p') || ctrl_key(key, 'x') || self.ins_compl_pum_key(key)) {
             return false;
         }
         self.compl.key_pushed = self.insert_keys.last() == Some(&key);
         self.compl.key_in_rec = !self.replaying && self.rec.last() == Some(&key);
         // The keys of the completion are not text that is typed: not in what `.` repeats.
         let consume = |e: &mut Self| {
-            if e.compl.key_pushed {
+            if std::mem::take(&mut e.compl.key_pushed) {
                 e.insert_keys.pop();
             }
-            if e.compl.key_in_rec {
+            if std::mem::take(&mut e.compl.key_in_rec) {
                 e.rec.pop();
             }
         };
@@ -1831,8 +2629,9 @@ impl Editor {
             }
             // When no match was selected or it was edited.
             if !self.compl.used_match {
-                // CTRL-L: Add one character from the current match to "compl_leader".
-                if ctrl_key(key, 'l') && (!self.compl.eval || self.ins_compl_long_shown_match()) {
+                // CTRL-L: Add one character from the current match to "compl_leader".  Except when at the original match and there is
+                // nothing to add, CTRL-L works like CTRL-P then.
+                if ctrl_key(key, 'l') && (!self.compl.mode.line_or_eval() || self.ins_compl_long_shown_match()) {
                     self.ins_compl_addfrommatch();
                     consume(self);
                     return true;
@@ -1863,12 +2662,57 @@ impl Editor {
             consume(self);
             return true;
         }
-        if n_or_p && !cpt_empty {
-            consume(self);
-            self.ins_complete(key, true);
-            return true;
+        let m = self.compl.mode;
+        let c = cchar(key);
+        let complete = |e: &mut Self| {
+            consume(e);
+            e.insert_do_complete(key);
+            true
+        };
+        match c {
+            Some('\x16' | '\x11') if m.cmdline() => complete(self),
+            Some('\x0f') if m == Cx::Omni => complete(self),
+            Some('\x12') if m == Cx::Register && !self.compl.started => complete(self),
+            Some('\x04') if m == Cx::PathDefines => complete(self),
+            Some('\x09') if m == Cx::PathPatterns => complete(self),
+            Some('\x15') if m == Cx::Function => complete(self),
+            Some(k @ ('\x14' | '\x0b')) if m == if k == '\x0b' { Cx::Dictionary } else { Cx::Thesaurus } => {
+                consume(self);
+                if self.check_compl_option(k == '\x0b') {
+                    self.insert_do_complete(key);
+                }
+                true
+            }
+            // Enter CTRL-X mode
+            Some('\x18') => {
+                consume(self);
+                self.ins_ctrl_x();
+                true
+            }
+            Some('\x1d') if m == Cx::Tags => complete(self),
+            Some('\x06') if m == Cx::Files => complete(self),
+            Some('s' | '\x13') if m == Cx::Spell => complete(self),
+            Some('\x0c') if m != Cx::WholeLine => false,
+            // if 'complete' is empty then plain ^P is no longer special, but it is under other ^X modes
+            Some('\x0c' | '\x0e' | '\x10') => {
+                if self.buf.opts.complete.is_empty() && matches!(m, Cx::Normal | Cx::WholeLine) && self.compl.cont_status & CONT_LOCAL == 0 {
+                    return false;
+                }
+                complete(self)
+            }
+            // `ins_ctrl_ey`: in the scroll mode Ctrl+Y and Ctrl+E scroll the window.
+            Some(k @ ('\x05' | '\x19')) if m == Cx::Scroll => {
+                consume(self);
+                if k == '\x19' {
+                    self.scrolldown_clamp();
+                } else {
+                    self.scrollup_clamp();
+                }
+                true
+            }
+            _ if self.ins_compl_pum_key(key) => complete(self),
+            _ => false,
         }
-        false
     }
 }
 
@@ -1984,7 +2828,7 @@ impl Editor {
         let cot = self.cot();
         let (longest, no_insert, no_select) = (cot & COT_LONGEST != 0, cot & COT_NOINSERT != 0, cot & COT_NOSELECT != 0);
         // If already doing completions stop it.
-        if self.compl.eval {
+        if self.compl.mode != Cx::Normal {
             self.ins_compl_prep(KeyEvent::from(KeyCode::Char(' ')));
         }
         self.ins_compl_clear();
@@ -1995,6 +2839,7 @@ impl Editor {
         let startcol = startcol.min(cur);
         self.compl.col = startcol;
         self.compl.startpos = (self.win.line, startcol);
+        self.compl.lnum = self.win.line;
         self.compl.length = cur - startcol;
         // compl_pattern doesn't need to be set
         let line = self.compl_cur_line();
@@ -2004,7 +2849,7 @@ impl Editor {
         if !self.ins_compl_add(&orig, flags, true, None) {
             return;
         }
-        self.compl.eval = true;
+        self.compl.mode = Cx::Eval;
         self.ins_compl_add_list(items);
         self.compl.matches = self.ins_compl_make_cyclic();
         self.compl.started = true;
@@ -2030,11 +2875,8 @@ impl Editor {
 
     /// `ins_compl_mode`: the name of the kind of completion that is going on.
     fn ins_compl_mode(&self) -> &'static str {
-        match (self.compl.started, self.compl.eval) {
-            (true, true) => "eval",
-            (true, false) => "keyword",
-            _ => "",
-        }
+        let m = self.compl.mode;
+        if m == Cx::NotDefinedYet || m == Cx::Scroll || self.compl.started { m.name() } else { "" }
     }
 
     /// `fill_complete_info_dict`.

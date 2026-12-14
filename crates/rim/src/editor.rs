@@ -4944,11 +4944,12 @@ impl Editor {
                 self.may_trigger_modechanged();
                 self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
             }
-            // `Ctrl+Z` and `Ctrl+L` are not Insert mode keys in Neovim ('insertmode' is off): they are typed as the character
+            // `Ctrl+Z` and `Ctrl+L` are not Insert mode keys in Neovim ('insertmode' is off), and `Ctrl+N`, `Ctrl+P` (an empty
+            // 'complete'), `Ctrl+F` and `Ctrl+S` are not outside their mode of Ctrl+X (`normalchar`): they are typed as the character
             // they are.
-            KeyCode::Char(c @ ('z' | 'l')) if ctrl => {
+            KeyCode::Char(c @ ('z' | 'l' | 'n' | 'p' | 'f' | 's')) if ctrl => {
                 let off = self.offset();
-                self.insert_typed(if c == 'z' { "\x1a" } else { "\x0c" });
+                self.insert_typed(&char::from(c as u8 - b'a' + 1).to_string());
                 self.set_dot(off);
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) && !mem::take(&mut self.char_pre_done) && let Some(res) = self.do_insert_char_pre(c) => {

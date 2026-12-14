@@ -362,6 +362,10 @@ impl Editor {
             return Front::Pass;
         }
         let Some(mode) = self.map_state() else { return Front::Pass };
+        // `at_ins_compl_key`: a key of the mode of Ctrl+X is not mapped.
+        if first.ev.is_some_and(|ev| self.at_ins_compl_key(ev)) {
+            return Front::Pass;
+        }
         // `no_zero_mapping`: a `0` that goes on a count is not a key to map.
         let no_zero = matches!(self.mode, Mode::Normal | Mode::Visual(_)) && {
             let run: String = self.pending.chars().rev().take_while(char::is_ascii_digit).collect();

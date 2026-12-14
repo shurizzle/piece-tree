@@ -4677,6 +4677,36 @@ fn insert_completion_menu_and_mode_message() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn ctrl_x_modes_name_themselves_on_the_mode_row() {
+    // `showmode()` with `edit_submode` (a headless Neovim does not draw it: the `compl6` corpus checks the rest of these keys).
+    let mode_row = |e: &mut Editor, w: usize| e.frame(w, 8).rows.last().unwrap().iter().map(|s| s.text.clone()).collect::<String>();
+    let mut e = ed("one\ntwo\nthree\no");
+    script(&mut e, &["set noru nosc"]);
+    feed(&mut e, "G$a\x18");
+    assert_eq!(mode_row(&mut e, 50).trim_end(), "-- ^X mode (^]^D^E^F^I^K^L^N^O^P^Rs^U^V^Y)");
+    // Too narrow for the name: only the dashes.
+    assert_eq!(mode_row(&mut e, 30).trim_end(), "--");
+    feed(&mut e, "\x0c");
+    assert_eq!(mode_row(&mut e, 60).trim_end(), "-- Whole line completion (^L^N^P) The only match");
+    assert_eq!(text(&e), "one\ntwo\nthree\none");
+    // Ctrl+X Ctrl+L again adds the line after the one completed.
+    feed(&mut e, "\x18\x0c");
+    assert_eq!(mode_row(&mut e, 60).trim_end(), "-- Adding Whole line completion (^L^N^P) The only match");
+    assert_eq!(text(&e), "one\ntwo\nthree\none\ntwo");
+    // Narrower: the message stays, the name goes.
+    assert_eq!(mode_row(&mut e, 40).trim_end(), "-- The only match");
+    feed(&mut e, "\x1b");
+    let mut e = ed("a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl");
+    script(&mut e, &["set noru nosc"]);
+    feed(&mut e, "Go\x18\x19");
+    assert_eq!(mode_row(&mut e, 50).trim_end(), "-- (insert) Scroll (^E/^Y)");
+    feed(&mut e, "\x1b0o\x18\x0e");
+    // Ctrl+X Ctrl+N looks in the current buffer only; no word of two chars here.
+    assert_eq!(mode_row(&mut e, 80).trim_end(), "-- Keyword Local completion (^N^P) Pattern not found");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn popup_menu_scrolls_clamps_and_keeps_a_width() {
     let mut e = ed("a\nb");
     let tab = |e: &mut Editor| press(e, KeyCode::Tab);
@@ -10392,7 +10422,3 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
     assert_eq!(row(1), "  below");
     assert_eq!(row(2), "1 second");
 }
-
-
-
-

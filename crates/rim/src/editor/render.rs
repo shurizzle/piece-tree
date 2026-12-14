@@ -2266,18 +2266,28 @@ impl Editor {
             let rec = self.recording.map_or_else(String::new, |r| format!("recording @{r}"));
             // `showmode()` with `edit_submode`: "--", the name of the completion mode and what `ins_compl_show_statusmsg` says after it,
             // without the closing " --" (`'shortmess'` `c` leaves the name out).
-            if o.showmode && self.compl.started && !self.compl.eval && !o.shortmess.contains('c') && matches!(self.mode, Mode::Insert) {
-                let mut left = "-- Keyword completion (^N^P)".to_string();
+            if let Some(submode) = self.compl.submode.as_deref().filter(|_| o.showmode && !o.shortmess.contains('c') && matches!(self.mode, Mode::Insert)) {
+                // These messages can get long, avoid a wrap in a narrow window. Prefer showing edit_submode_extra.
+                let mut left = "--".to_string();
                 let mut tail = None;
-                if let Some((text, group)) = &self.compl.extra {
-                    left.push(' ');
-                    let st = match *group {
-                        "ErrorMsg" => Style::ErrorMsg,
-                        "WarningMsg" => Style::WarningMsg,
-                        "Question" => Style::Question,
-                        _ => Style::ModeMsg,
-                    };
-                    tail = Some((text.clone(), st));
+                let pre = if self.compl.submode_pre { " Adding" } else { "" };
+                let mut length = w as isize - 3 - self.compl.extra.as_ref().map_or(0, |(t, _)| str_width(t) as isize);
+                if length > 0 {
+                    length -= str_width(pre) as isize;
+                    if length - str_width(submode) as isize > 0 {
+                        left.push_str(pre);
+                        left.push_str(submode);
+                    }
+                    if let Some((text, group)) = &self.compl.extra {
+                        left.push(' ');
+                        let st = match *group {
+                            "ErrorMsg" => Style::ErrorMsg,
+                            "WarningMsg" => Style::WarningMsg,
+                            "Question" => Style::Question,
+                            _ => Style::ModeMsg,
+                        };
+                        tail = Some((text.clone(), st));
+                    }
                 }
                 (Style::ModeMsg, left, tail)
             } else {

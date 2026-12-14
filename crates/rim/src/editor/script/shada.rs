@@ -340,7 +340,7 @@ fn readerr(what: &str, pos: usize, desc: &str) -> String {
 }
 
 /// `ignore_buf` of the buffers left out of the jump list and the buffer list.
-fn home_replace(p: &str) -> String {
+pub(in crate::editor) fn home_replace(p: &str) -> String {
     match std::env::var("HOME") {
         Ok(h) if !h.is_empty() && p.starts_with(&h) && (p.len() == h.len() || p[h.len()..].starts_with('/')) => format!("~{}", &p[h.len()..]),
         _ => p.to_string(),

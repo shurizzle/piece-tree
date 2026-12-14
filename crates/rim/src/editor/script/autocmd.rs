@@ -920,13 +920,20 @@ impl Editor {
     }
 
     /// `get_mode` of `state.c`: what `mode(1)` gives and `ModeChanged` compares.
-    // shortcut: no Ex mode, the wait for the key after Ctrl+X (`ix`), hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`,
-    // `niV`) in rim, so their letters are never given; when rim gets them, add them here.
+    // shortcut: no Ex mode, hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`, `niV`) in rim, so their letters are never
+    // given; when rim gets them, add them here.
     pub(in crate::editor) fn get_mode(&self) -> String {
         use crate::editor::{Mode, VKind};
         match &self.mode {
             Mode::Confirm => "r?".into(),
-            Mode::Insert => format!("{}{}", if self.replacing.is_some() { "R" } else { "i" }, if self.ins_compl_active() { "c" } else { "" }),
+            Mode::Insert => format!("{}{}", if self.replacing.is_some() { "R" } else { "i" }, if self.ins_compl_active() {
+                    "c"
+                } else if self.compl.mode == crate::editor::insexpand::Cx::NotDefinedYet {
+                    "x"
+                } else {
+                    ""
+                }
+            ),
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => if self.line_over { "cr" } else { "c" }.into(),
             // `CTRL-O` in Select mode: Visual mode for one command, then Select mode again (`restart_VIsual_select`): `vs`.
             Mode::Visual(kind) => format!(

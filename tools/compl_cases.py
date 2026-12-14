@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the cases of the `compl` corpus (Insert mode completion with Ctrl+N and Ctrl+P) to stdout.
 
-Usage: python3 -I tools/compl_cases.py [multi|pum|builtins] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4}.vim
+Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6}.vim
 Then record Neovim's answers: python3 -I tools/vimscript_oracle.py crates/rim/src/editor/script/cases/compl.vim
 
 Each case sets a few lines, types keys in Insert mode with `feedkeys()` (a sequence of Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y, Ctrl+L,
@@ -436,7 +436,130 @@ def screen():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen)):
+def ctrlx():
+    """The corpus `compl6`: the modes of Ctrl+X (whole lines, file names, command lines, registers, scrolling, Ctrl+Z, the local
+    keyword completion, "Adding" a word or a line after the one completed) and what `mode()` and `complete_info()` say
+    after each key (the mode message itself is in the unit tests: a headless Neovim does not draw it)."""
+    import random as rmod
+    rnd = rmod.Random(61)
+    X, N, P, E, Y, L, BS, CR = r"\<C-X>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<C-L>", r"\<BS>", r"\<CR>"
+    F, V, R, Z = r"\<C-F>", r"\<C-V>", r"\<C-R>", r"\<C-Z>"
+    HELP = [
+     "function! S(d) abort",
+     "  return join(map(sort(keys(a:d)), 'v:val . \"=\" . string(a:d[v:val])'), ',')",
+     "endfunction",
+     # (The mode message is not drawn by a redraw of a headless Neovim: the unit tests of rim check it.)
+     "function! Dump() abort",
+     "  call add(g:all, [mode(1), S(complete_info(['mode', 'selected'])), pumvisible(), line('w0')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     # (The registers `*` and `+` read the clipboard: an empty one.)
+     "let g:clipboard = {'name': 'none', 'copy': {'+': {l, t -> 0}, '*': {l, t -> 0}}, 'paste': {'+': {-> []}, '*': {-> []}}}",
+    ]
+    TEXTS = {
+     "lines": ["alpha beta", "  alpine line here", "alpha gamma", "\tal tab line", "other", "al"],
+     "words": ["foo bar baz", "foo qux", "foobar end", "fo"],
+     "join": ["start alpha", "beta gamma", "delta", "start"],
+     "sol": ["alpha", "beta gamma", "alpha delta", "al"],
+     "case": ["Alpha Beta", "ALPINE", "al"],
+     "empty": ["", "x"],
+     "para": ["one two", "", "one three", "one"],
+     "paren": ["call foo", ")bar baz", "call"],
+    }
+    OPTS = ["", "", "set ic", "set ic inf", "set cot=menuone", "set cot=longest", "set cot=menu,noinsert", "set cot=menu,noselect", "set noshowmode", "set shm+=c", "set cpt=", "set ic scs"]
+    AFTER = ["", "", "x", " ", BS, E, Y, CR, N, P, L]
+    SEQS = [
+     X + L, X + L + L, X + L + N, X + L + P, X + L + L + L, X + L + Y, X + L + E, X + L + X + L, X + L + X + L + X + L, X + L + BS,
+     X + N, X + P, X + N + N, X + N + X + N, N + X + N, N + X + X + N, X + N + X + P, P + X + P + X + P, N + X + N + X + N, X + P + X + P,
+     N + X + P, P + X + N, X + N + X + N + X + N, X + X + N, X + X + P, X + X + X + N,
+     X + Z, X + "a", X, X + X, X + N + Z, X + L + Z, X + E, X + Y, X + "\\<Esc>",
+     X + L + X + N, X + N + X + L, X + R, X + R + N, X + R + X + R, X + "\\<C-]>",
+    ]
+    # (Ctrl+X Ctrl+F of an empty name lists the current directory, which has other files in Neovim; after the error of Ctrl+X Ctrl+]
+    # a headless Neovim writes the mode message where a redirection gets it; with an empty 'complete' Ctrl+X Ctrl+L is typed as a char
+    # and a Ctrl+E after it deletes the lines above the cursor (a `compl_lnum` left from no completion: not copied).)
+    def fine(opt, keys):
+        return not ("\\<C-]>" in keys and keys.index("\\<C-]>") < len(keys) - 7) and not (opt == "set cpt=" and X + L in keys)
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def case(opt, text, keys, pre=(), cursor="normal! G$", cmd="A", dump=True):
+        b = ["set nonu noru nosc"] + ([opt] if opt else []) + ["let g:all = []"] + HELP + list(pre)
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in text), cursor]
+        seq = "".join(k + (r"\<F2>" if dump else "") for k in keys)
+        # With 'noshowmode' what is said after the mode name is a message: in what the redirection gets.
+        b += ['%s feedkeys("%s%s\\<Esc>", \'xt\')' % ("call" if "noshowmode" in opt else "silent call", cmd, seq), "echo g:all getline(1, '$') line('.') col('.')"]
+        b += ["call append(line('$'), 'ZZ')", "normal! G$.", "echo getline(1, '$') line('.') col('.')"]
+        cases.append("\n".join(b))
+    def split(seq):
+        out, i = [], 0
+        while i < len(seq):
+            if seq.startswith("\\<", i):
+                j = seq.index(">", i) + 1
+            else:
+                j = i + 1
+            out.append(seq[i:j]); i = j
+        return out
+    # every sequence over every text
+    for t in TEXTS:
+        for sq in SEQS:
+            case("", TEXTS[t], split(sq))
+    # random options and keys after the sequence
+    for _ in range(900):
+        t = rnd.choice(list(TEXTS)); sq = rnd.choice(SEQS) + rnd.choice(AFTER) + rnd.choice(AFTER); opt = rnd.choice(OPTS)
+        if fine(opt, sq):
+            case(opt, TEXTS[t], split(sq))
+    # whole lines from the middle of a line, the indent, an empty line
+    for _ in range(120):
+        t = rnd.choice(["lines", "para", "case"]); sq = rnd.choice([X + L, X + L + L, X + L + X + L, X + L + N + N, X + L + P + P])
+        case(rnd.choice(OPTS), TEXTS[t], split(sq), cursor=rnd.choice(["normal! 2G0", "normal! 2G$", "normal! 4G0", "normal! G0", "normal! 2G3|"]), cmd=rnd.choice(["i", "a", "A", "o", "O"]))
+    # the other buffers of 'complete' for Ctrl+X Ctrl+L and Ctrl+N after Ctrl+X Ctrl+N
+    for _ in range(150):
+        pre = ["set hidden", "call setline(1, ['alpha from other', 'alpine other line'])", "hide enew"]
+        sq = rnd.choice([X + L, X + L + L + L, X + N + N + N, N + N + N, X + L + X + L, X + P + P])
+        case(rnd.choice(OPTS + ["set cpt=.,b", "set cpt=b", "set cpt=w,b"]), TEXTS[rnd.choice(["lines", "words", "sol"])], split(sq), pre=pre)
+    # file names (no uppercase: the file system of macOS ignores case, and 'fileignorecase' is on there)
+    FILES = ["call mkdir('sub/alpine', 'p')", "call writefile([], 'sub/alpha.txt')", "call writefile([], 'sub/alps.c')", "call writefile([], 'sub/beta')", "call writefile([], 'sub/alpine/deep')"]
+    for _ in range(200):
+        pfx = rnd.choice(["sub/al", "sub/", "sub/alp", "sub/alpine/", "sub/b", "sub/x", "x sub/al", "(sub/al", "sub/alpine/d", "sub/alpine/", "sub/al", "x"])
+        sq = rnd.choice([X + F, X + F + F, X + F + N, X + F + P, X + F + F + F, X + F + "i", X + F + BS, X + F + E, X + F + Y, X + F + X + F, X + F + "/"])
+        case(rnd.choice(OPTS + ["set wic", "set wig=*.c"]), ["first", pfx], split(sq) + split(rnd.choice(AFTER)), pre=FILES)
+    # command lines
+    for _ in range(200):
+        # (Only command lines whose lists of rim are those of Neovim: the commands, functions, options and filetypes rim has are not all of
+        # them.)
+        line = rnd.choice(["set nonu", "set nu", "let g:x = str", "e sub/al", "au BufR", "hi Comm", "  sil e sub/al", "xyz", "au BufRead * set nu"])
+        sq = rnd.choice([X + V, X + V + V, X + V + N, X + V + P, X + V + X + V, X + V + X + N, X + V + X + L, X + V + Z, X + V + X + Z, X + V + "x", X + V + "\\<C-Q>"])
+        case(rnd.choice(OPTS), ["first", line], split(sq) + split(rnd.choice(AFTER)), pre=FILES)
+    # registers
+    REGS = ["call setreg('a', 'alphabet soup al')", "call setreg('b', ['alpine line', 'altogether here'], 'l')", "call setreg('-', 'aloud')", "call setreg('1', ['alpha', 'albeit'], 'l')", "call setreg('c', 'Alps ALTO', 'b')", "call setreg('0', 'xal alx')"]
+    for _ in range(200):
+        sq = rnd.choice([X + R, X + R + R, X + R + N, X + R + P, X + R + X + R, X + R + X + R + X + R, X + R + "a", X + R + E, X + R + "=1+1\\<CR>", X + R + "\\<C-Y>"])
+        case(rnd.choice(OPTS), ["first", rnd.choice(["al", "", "x al", "Al", "alp"])], split(sq) + split(rnd.choice(AFTER)), pre=rnd.sample(REGS, rnd.randint(0, len(REGS))))
+    # scrolling
+    for _ in range(150):
+        n = rnd.choice([1, 2, 5, 12, 30])
+        sq = X + "".join(rnd.choice([E, Y]) for _ in range(n))
+        text = ["line %d" % i for i in range(1, rnd.choice([5, 40, 100]))]
+        case(rnd.choice(["", "set so=3", "set so=0", "set wrap", "set nowrap", "set so=10"]), text, split(sq) + split(rnd.choice(["", "x", E, Y, N, X + E])), cursor=rnd.choice(["normal! 20Gzt", "normal! 20Gzz", "normal! 20Gzb", "normal! Gzb", "normal! gg"]))
+    # mappings of the keys of a Ctrl+X mode are not used then
+    for _ in range(60):
+        maps = rnd.sample(["inoremap <C-L> LL", "inoremap <C-N> NN", "inoremap <C-E> EE", "inoremap <C-F> FF", "inoremap <C-P> PP", "inoremap <C-R> RR"], rnd.randint(1, 3))
+        sq = rnd.choice(SEQS) + rnd.choice(AFTER); opt = rnd.choice(OPTS)
+        if fine(opt, sq):
+            case(opt, TEXTS[rnd.choice(list(TEXTS))], split(sq), pre=maps)
+    # the messages of completion functions and options rim does not have
+    for sq in [X + "\\<C-U>", X + "\\<C-O>", X + "\\<C-U>" + N, X + "\\<C-O>x"]:
+        case("", TEXTS["words"], split(sq))
+    # events and the mode name in them
+    EV = ["autocmd CompleteDone * call add(g:all, 'D:' . S(v:event))", "autocmd CompleteDonePre * call add(g:all, 'DP:' . S(complete_info(['mode'])))", "autocmd ModeChanged * call add(g:all, 'M:' . v:event.old_mode . '>' . v:event.new_mode)"]
+    for _ in range(150):
+        sq = rnd.choice(SEQS) + rnd.choice(AFTER); opt = rnd.choice(OPTS)
+        if fine(opt, sq):
+            case(opt, TEXTS[rnd.choice(list(TEXTS))], split(sq), pre=rnd.sample(EV, rnd.randint(1, 3)), dump=rnd.random() < 0.5)
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

@@ -735,6 +735,68 @@ impl Editor {
         }
     }
 
+    /// `scrolldown_clamp`: the window scrolls one line down (Ctrl+X Ctrl+Y), unless the cursor would go off the screen or past
+    /// 'scrolloff' lines from its end.
+    pub(super) fn scrolldown_clamp(&mut self) {
+        let top = self.win.top as isize + 1;
+        let can_fill = (self.win.topfill as isize) < self.win_fill(top);
+        if top <= 1 && !can_fill {
+            return;
+        }
+        // w_wrow needs to be valid
+        self.validate_cursor();
+        // Compute the row number of the last row of the cursor line and make sure it doesn't go off the screen.
+        let mut end_row = self.win.wrow + if can_fill { 1 } else { self.plines(top - 1) };
+        if self.win.opts.wrap && self.win.text_w != 0 {
+            self.validate_cheight();
+            let vc = self.validate_virtcol() as isize;
+            end_row += self.win.view.cline_height - 1 - vc / self.win.text_w as isize;
+        }
+        if end_row < self.view_height() - self.so_value() {
+            if can_fill {
+                self.win.topfill += 1;
+                self.check_topfill(true);
+            } else {
+                self.win.top -= 1;
+                self.win.topfill = 0;
+            }
+            if let Some((first, _)) = self.has_folding(self.win.top as i64 + 1) {
+                self.win.top = first as usize - 1;
+            }
+            // approximate w_botline
+            self.win.view.botline -= 1;
+            self.clear_valid(VALID_WROW | VALID_CROW | VALID_BOTLINE);
+        }
+    }
+
+    /// `scrollup_clamp`: the window scrolls one line up (Ctrl+X Ctrl+E), unless the cursor would go off the screen or before
+    /// 'scrolloff' lines from its start.
+    pub(super) fn scrollup_clamp(&mut self) {
+        if self.win.top as isize + 1 == self.nlines() && self.win.topfill == 0 {
+            return;
+        }
+        // w_wrow needs to be valid
+        self.validate_cursor();
+        // Compute the row number of the first row of the cursor line and make sure it doesn't go off the screen.
+        let mut start_row = self.win.wrow - self.plines(self.win.top as isize + 1) - self.win.topfill as isize;
+        if self.win.opts.wrap && self.win.text_w != 0 {
+            start_row -= self.validate_virtcol() as isize / self.win.text_w as isize;
+        }
+        if start_row >= self.so_value() {
+            if self.win.topfill > 0 {
+                self.win.topfill -= 1;
+            } else {
+                if let Some((_, last)) = self.has_folding(self.win.top as i64 + 1) {
+                    self.win.top = last as usize - 1;
+                }
+                self.win.top += 1;
+            }
+            // approximate w_botline
+            self.win.view.botline += 1;
+            self.clear_valid(VALID_WROW | VALID_CROW | VALID_BOTLINE);
+        }
+    }
+
     /// `scrollup` (not by fold): the top line goes down `line_count` lines (`line_count` screen lines with 'smoothscroll'); the cursor
     /// follows when it is left above it.
     pub(super) fn scrollup(&mut self, line_count: isize) {
