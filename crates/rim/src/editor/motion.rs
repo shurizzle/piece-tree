@@ -58,6 +58,8 @@ impl Iterator for BwdChars<'_> {
 #[derive(Clone, Copy)]
 pub(super) struct CharSearch {
     pub ch: Option<char>,
+    /// The composing chars that go with it.
+    pub tail: super::parse::Tail,
     pub forward: bool,
     pub until: bool,
 }
@@ -105,11 +107,11 @@ impl Editor {
     }
 
     /// `f`/`F`/`t`/`T` in the cursor line. Repeated `t`/`T` skip an adjacent match (vim default `cpo`).
-    fn find(&self, kind: char, ch: char, n: usize, repeat: bool) -> Option<(Pos, Kind)> {
+    fn find(&self, kind: char, ch: char, tail: &super::parse::Tail, n: usize, repeat: bool) -> Option<(Pos, Kind)> {
         let line = self.buf.doc.text().line(self.win.line);
         let skip = usize::from(repeat && matches!(kind, 't' | 'T'));
-        let mut buf = [0; 4];
-        let needle = ch.encode_utf8(&mut buf).as_bytes();
+        let needle: String = std::iter::once(ch).chain(tail.chars().iter().copied()).collect();
+        let needle = needle.as_bytes();
         // Byte searches (UTF-8 is self-synchronizing, so a hit is a char); columns are counted per hit.
         let hit = if matches!(kind, 'f' | 't') {
             let from = self.win.col + 1 + skip;
@@ -154,13 +156,16 @@ impl Editor {
     /// `linetabsize`: cells of the line, its end excluded.
     pub(super) fn linetabsize(&self, line: usize) -> usize {
         let s = self.buf.doc.text().line(line);
-        graphemes::cells(&s, 0, 0, self.buf.opts.tabs(), self.wrap_w(), usize::MAX).last().map_or(0, |c| c.end())
+        let inl = self.inline_of(line);
+        let end = graphemes::cells(&s, 0, 0, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w(), usize::MAX).last().map_or(0, |c| c.end());
+        // `win_linetabsize` counts the inline text at the end of the line too (the size of its NUL).
+        end + inl.iter().filter(|i| i.byte >= s.len()).map(|i| i.left + i.right).sum::<usize>()
     }
 
     /// `nv_screengo`: `dist` screen rows down or up from the cursor. The column wanted keeps the rows (it is a virtual
     /// column of the whole line, so `gj` then `gk` come back), and `$` sticks to the last column of a row. Returns
     /// the position reached and whether the cursor could move that far; the column wanted is left as Neovim does.
-    pub(super) fn screengo(&mut self, down: bool, dist: usize) -> ((usize, usize), bool) {
+    pub(super) fn screengo(&mut self, down: bool, dist: usize, skip_conceal: bool) -> ((usize, usize), bool) {
         // `width1` is the text width of the first row of a line, `width2` of the others (wider with 'cpoptions' `n` and a number
         // column). A column wanted that goes below 0 is clipped to 0.
         // Before the first frame the width is `usize::MAX`: a line is one huge row.
@@ -199,7 +204,7 @@ impl Editor {
                         ok = false;
                         break;
                     }
-                    line = self.cursor_up_inner(line, 1);
+                    line = self.cursor_up_inner(line, 1, skip_conceal);
                     linelen = self.linetabsize(line) as isize;
                     if linelen > w1 {
                         cs += ((linelen - w1 - 1) / w2 + 1) * w2;
@@ -212,7 +217,7 @@ impl Editor {
                     ok = false;
                     break;
                 }
-                line = self.cursor_down_inner(line, 1);
+                line = self.cursor_down_inner(line, 1, skip_conceal);
                 cs %= w2;
                 // Below the number column when the first row is the narrower one.
                 if cs >= w1 {
@@ -229,7 +234,11 @@ impl Editor {
         let mut col = self.coladvance(line, cs);
         if col > 0 && self.win.opts.wrap {
             // A char split at the end of the last row: advance a row, do not stay in it or move two.
-            let virtcol = self.vcols_at((line, col)).2;
+            let mut virtcol = self.vcols_at((line, col)).2;
+            // The cells of 'showbreak' in front of the char are not its column (`vim_strsize(get_showbreak_value())`).
+            if virtcol > w1 {
+                virtcol = virtcol.saturating_sub(self.sbr_text().chars().map(|c| graphemes::width(c.encode_utf8(&mut [0; 4]), 8)).sum::<usize>());
+            }
             let text = self.buf.doc.text().line(line);
             let c = text[graphemes::byte_of(&text, col)..].chars().next().map_or(0, |c| c as u32);
             if down && virtcol < cs && cs <= w1 && !super::messages::utf_printable(c) && c > 255 && col < graphemes::count(&text).saturating_sub(1) {
@@ -358,17 +367,17 @@ impl Editor {
             // `cursor_down` and `cursor_up` fail on the last and the first line, so `dj` there changes nothing.
             'j' if self.cursor_down_fails(line) => return None,
             'k' if line == 0 => return None,
-            'j' => vertical(self, self.cursor_down_inner(line, n)),
-            'k' => vertical(self, self.cursor_up_inner(line, n)),
+            'j' => vertical(self, self.cursor_down_inner(line, n, false)),
+            'k' => vertical(self, self.cursor_up_inner(line, n, false)),
             // `nv_down` and `nv_up` with `cap->arg`: `j` and `k` that end on the first non-blank (`beginline(BL_WHITE | BL_FIX)`).
             '+' | '\r' if self.cursor_down_fails(line) => return None,
             '-' if line == 0 => return None,
-            '+' | '\r' => first_fix(self, self.cursor_down_inner(line, n)),
-            '-' => first_fix(self, self.cursor_up_inner(line, n)),
+            '+' | '\r' => first_fix(self, self.cursor_down_inner(line, n, false)),
+            '-' => first_fix(self, self.cursor_up_inner(line, n, false)),
             // `nv_lineop` without an operator: `count - 1` lines down, the first non-blank.
             '_' if n > 1 && self.cursor_down_fails(line) => return None,
             '_' => {
-                let l = if n > 1 { self.cursor_down_inner(line, n - 1) } else { line };
+                let l = if n > 1 { self.cursor_down_inner(line, n - 1, false) } else { line };
                 // `nv_lineop`: a yank leaves the column alone, `d`, `<` and `>` (unless forced charwise or blockwise) go where the cursor
                 // wanted, the others to the first non-blank.
                 if op == Some('y') || (matches!(op, Some('d' | '<' | '>')) && !matches!(cmd.force, Some('v' | '\x16'))) {
@@ -386,7 +395,7 @@ impl Editor {
             }
             G_DOWN | G_UP => {
                 let inclusive = self.win.want_col == usize::MAX;
-                let (pos, ok) = self.screengo(key == G_DOWN, n);
+                let (pos, ok) = self.screengo(key == G_DOWN, n, false);
                 if !ok {
                     // The cursor has moved to the column wanted before the move failed.
                     (self.win.line, self.win.col) = pos;
@@ -450,12 +459,15 @@ impl Editor {
                         }
                         let mut c = self.coladvance(line, i);
                         // A char that got split at the end of the row does not go on to the next one.
-                        if c > 0 && self.vcols_at((line, c)).2 > i {
+                        let landed = self.vcols_at((line, c)).2;
+                        if c > 0 && landed > i {
+                            // (The column wanted was set before the cursor moved back: it stays the one of the char it landed on.)
+                            (self.win.want_col, self.win.want_set) = (landed, false);
                             c -= 1;
                         }
                         ((line, c), Kind::Inclusive)
                     } else {
-                        let (pos, ok) = self.screengo(true, n - 1);
+                        let (pos, ok) = self.screengo(true, n - 1, false);
                         if !ok {
                             // `clearopbeep`, but `<End>` still goes back over the blanks.
                             (self.win.line, self.win.col) = if key == G_END { self.g_end_back(pos) } else { pos };
@@ -469,8 +481,10 @@ impl Editor {
                     let i = self.win.left + self.win.text_w - 1;
                     let mut c = self.coladvance(l, i);
                     // The char that does not fit moves one back.
-                    let (a, e, _) = self.vcols_at((l, c));
-                    if c > 0 && e - a > 1 && e > self.win.left + self.win.text_w {
+                    // (`utf_ptr2cells` of the char: the inline text before it takes no part.)
+                    let (_, e, _) = self.vcols_at((l, c));
+                    let cw = { let t = self.buf.doc.text().line(l); let at = self.line_byte(l, c).min(t.len()); graphemes::iter(&t[at..]).next().map_or(1, |g| graphemes::width(g, self.buf.opts.tabstop)) };
+                    if c > 0 && cw > 1 && e > self.win.left + self.win.text_w {
                         c -= 1;
                     }
                     ((l, c), Kind::Inclusive)
@@ -621,11 +635,11 @@ impl Editor {
             }
             'f' | 'F' | 't' | 'T' => {
                 let ch = arg.expect("parse requires an argument");
-                self.last_find = CharSearch { ch: Some(ch), forward: matches!(key, 'f' | 't'), until: matches!(key, 't' | 'T') };
-                self.find(key, ch, n, false)?
+                self.last_find = CharSearch { ch: Some(ch), tail: cmd.tail, forward: matches!(key, 'f' | 't'), until: matches!(key, 't' | 'T') };
+                self.find(key, ch, &cmd.tail, n, false)?
             }
             ';' | ',' => {
-                let CharSearch { ch, forward, until } = self.last_find;
+                let CharSearch { ch, tail, forward, until } = self.last_find;
                 let k = match (forward == (key == ';'), until) {
                     (true, false) => 'f',
                     (false, false) => 'F',
@@ -633,7 +647,7 @@ impl Editor {
                     (false, true) => 'T',
                 };
                 let ch = ch?;
-                self.find(k, ch, n, true)?
+                self.find(k, ch, &tail, n, true)?
             }
             '|' => {
                 // `nv_pipe`: the column wanted is the one asked for, also when the line is shorter.

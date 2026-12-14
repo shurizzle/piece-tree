@@ -23,6 +23,22 @@ pub(super) struct Options {
     /// `'rightleft'`: the window is drawn from its right edge; `'rightleftcmd'` (`search`) does that to the command line of `/` and `?`.
     pub rightleft: bool,
     pub rightleftcmd: String,
+    /// `'linebreak'`: a long line wraps at a char of 'breakat'; `'breakindent'`: the rows after the first are indented as the line is,
+    /// `'breakindentopt'` says how (`shift:`, `min:`, `sbr`, `list:`, `column:`).
+    pub linebreak: bool,
+    pub breakindent: bool,
+    pub breakindentopt: String,
+    /// `'conceallevel'` (0 to 3) and `'concealcursor'` (`n`, `v`, `i`, `c`): how concealed text is shown and in which modes the cursor line is concealed too.
+    pub conceallevel: usize,
+    pub concealcursor: String,
+    /// `'arabic'`: Arabic as a second language (right to left, shaping, the keymap `arabic`).
+    pub arabic: bool,
+    /// 'arabicshape', 'termbidi' and 'delcombine' (global).
+    pub arabicshape: bool,
+    pub termbidi: bool,
+    pub delcombine: bool,
+    /// 'breakat' (global): the ASCII chars 'linebreak' may wrap at.
+    pub breakat: String,
     /// Long lines continue on the next screen rows instead of scrolling sideways.
     pub wrap: bool,
     /// Tab display width, and the width Tab inserts.
@@ -147,6 +163,8 @@ pub(super) struct Options {
     pub formatoptions: String,
     /// 'quoteescape': the chars that escape a quote for `i"`, `a'` (`find_next_quote`).
     pub quoteescape: String,
+    /// 'formatlistpat': the pattern of the header of a list item (`flp.rs`), which `breakindentopt=list:N` looks at.
+    pub formatlistpat: String,
     /// Windows get a status row: never (0), only with several windows (1), always (2).
     pub laststatus: i64,
     /// The message row shows the mode (`-- INSERT --`) and the pending keys.
@@ -159,12 +177,18 @@ pub(super) struct Options {
     pub backspace: String,
     /// 'mousemodel': what the right button does (`extend`, `popup`, `popup_setpos`).
     pub mousemodel: String,
+    /// 'selectmode' (global): what starts Select mode instead of Visual (`mouse`, `key`, `cmd`).
+    pub selectmode: String,
+    /// 'keymodel' (global): `startsel` and `stopsel` (shortcut: kept and listed, the shifted cursor keys do not start a selection).
+    pub keymodel: String,
     pub visualbell: bool,
     /// 'selection' (global): how far a Visual selection reaches.
     pub selection: Selection,
     pub matchtime: i64,
     /// 'matchpairs' (local to the buffer): `x:y` pairs, comma separated.
     pub matchpairs: String,
+    /// 'keymap' (local to the buffer): the keymap whose `:lmap`s the buffer has.
+    pub keymap: String,
     pub showcmd: bool,
     /// 'ruler' and 'rulerformat' (`ru_wid` is the width a leading `%99(` of the format gives, 0 without), 'showcmdloc': where the
     /// pending keys are shown (`last`, `statusline`, `tabline`).
@@ -286,6 +310,10 @@ pub(super) struct Options {
     nobin_expandtab: bool,
     /// The window-local fold options (`w_p_fen`...), scratch fields like the other window options.
     pub fold: FoldOpts,
+    /// 'encoding': always `utf-8`.
+    pub encoding: String,
+    /// 'display' (`lastline`, `truncate`, `uhex`, `msgsep`; global).
+    pub display: String,
     /// `'foldopen'`, `'foldclose'` and `'foldlevelstart'` (global).
     pub foldopen: String,
     pub foldclose: String,
@@ -295,6 +323,9 @@ pub(super) struct Options {
     pub fillchars: String,
     /// The window's own 'fillchars' (scratch, for the `:setlocal` listing).
     pub local_fillchars: String,
+    /// 'listchars', global-local as 'fillchars' (its own default is `tab:> ,trail:-,nbsp:+`).
+    pub listchars: String,
+    pub local_listchars: String,
     /// 'showbreak', global-local as 'fillchars': the one the window sees in `buf.opts`, its own in `local_showbreak`.
     pub showbreak: String,
     pub local_showbreak: String,
@@ -312,6 +343,16 @@ impl Default for Options {
             winfixwidth: false,
             rightleft: false,
             rightleftcmd: "search".into(),
+            linebreak: false,
+            arabic: false,
+            arabicshape: true,
+            termbidi: false,
+            delcombine: false,
+            breakindent: false,
+            breakindentopt: String::new(),
+            conceallevel: 0,
+            concealcursor: String::new(),
+            breakat: " \t!@*-+;:,./?".into(),
             wrap: true,
             tabstop: 8,
             vartabstop: String::new(),
@@ -376,16 +417,20 @@ impl Default for Options {
             comments: "s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:•".into(),
             formatoptions: "tcqj".into(),
             quoteescape: "\\".into(),
+            formatlistpat: DEFAULT_FORMATLISTPAT.into(),
             laststatus: 2,
             showmode: true,
             showmatch: false,
             belloff: "all".into(),
             backspace: "indent,eol,start".into(),
             mousemodel: "popup_setpos".into(),
+            selectmode: String::new(),
+            keymodel: String::new(),
             visualbell: false,
             selection: Selection::Inclusive,
             matchtime: 5,
             matchpairs: "(:),{:},[:]".into(),
+            keymap: String::new(),
             showcmd: true,
             ruler: true,
             rulerformat: String::new(),
@@ -461,9 +506,13 @@ impl Default for Options {
             binary: false,
             nobin_expandtab: true,
             fold: FoldOpts::default(),
+            display: "lastline".into(),
+            encoding: "utf-8".into(),
             foldopen: "block,hor,mark,percent,quickfix,search,tag,undo".into(),
             fillchars: String::new(),
             local_fillchars: String::new(),
+            listchars: DEFAULT_LISTCHARS.into(),
+            local_listchars: String::new(),
             showbreak: String::new(),
             local_showbreak: String::new(),
             foldclose: String::new(),
@@ -522,8 +571,11 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("foldcolumn", Some("fdc"), false),
     ("signcolumn", Some("scl"), false),
     ("statuscolumn", Some("stc"), false),
+    ("display", Some("dy"), false),
+    ("encoding", Some("enc"), false),
     ("foldopen", Some("fdo"), false),
     ("fillchars", Some("fcs"), false),
+    ("listchars", Some("lcs"), false),
     ("showbreak", Some("sbr"), false),
     ("foldclose", Some("fcl"), false),
     ("cursorline", Some("cul"), true),
@@ -532,6 +584,16 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("winfixwidth", Some("wfw"), true),
     ("rightleft", Some("rl"), true),
     ("rightleftcmd", Some("rlc"), false),
+    ("linebreak", Some("lbr"), true),
+    ("arabic", Some("arab"), true),
+    ("arabicshape", Some("arshape"), true),
+    ("termbidi", Some("tbidi"), true),
+    ("delcombine", Some("deco"), true),
+    ("breakindent", Some("bri"), true),
+    ("breakindentopt", Some("briopt"), false),
+    ("conceallevel", Some("cole"), false),
+    ("concealcursor", Some("cocu"), false),
+    ("breakat", Some("brk"), false),
     ("tabstop", Some("ts"), false),
     ("vartabstop", Some("vts"), false),
     ("smarttab", Some("sta"), true),
@@ -585,16 +647,20 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("comments", Some("com"), false),
     ("formatoptions", Some("fo"), false),
     ("quoteescape", Some("qe"), false),
+    ("formatlistpat", Some("flp"), false),
     ("laststatus", Some("ls"), false),
     ("showmode", Some("smd"), true),
     ("showmatch", Some("sm"), true),
     ("belloff", Some("bo"), false),
     ("backspace", Some("bs"), false),
     ("mousemodel", Some("mousem"), false),
+    ("selectmode", Some("slm"), false),
+    ("keymodel", Some("km"), false),
     ("visualbell", Some("vb"), true),
     ("selection", Some("sel"), false),
     ("matchtime", Some("mat"), false),
     ("matchpairs", Some("mps"), false),
+    ("keymap", Some("kmp"), false),
     ("showcmd", Some("sc"), true),
     ("ruler", Some("ru"), true),
     ("rulerformat", Some("ruf"), false),
@@ -702,6 +768,7 @@ impl Options {
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
         (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
         (to.belloff, to.visualbell, to.mousemodel, to.backspace) = (self.belloff.clone(), self.visualbell, self.mousemodel.clone(), self.backspace.clone());
+        (to.selectmode, to.keymodel) = (self.selectmode.clone(), self.keymodel.clone());
         (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (self.ruler, self.rulerformat.clone(), self.ru_wid, self.showcmdloc.clone());
         (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
         to.mopt = self.mopt.clone();
@@ -734,6 +801,9 @@ impl Options {
         (to.pummaxwidth, to.pumblend, to.pumborder) = (self.pummaxwidth, self.pumblend, self.pumborder.clone());
         (to.completeitemalign, to.cia_flags) = (self.completeitemalign.clone(), self.cia_flags);
         (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
+        to.display = self.display.clone();
+        (to.arabicshape, to.termbidi, to.delcombine) = (self.arabicshape, self.termbidi, self.delcombine);
+        to.breakat = self.breakat.clone();
         to.cedit = self.cedit.clone();
         (to.mouse, to.mousescroll) = (self.mouse.clone(), self.mousescroll.clone());
         to.eadirection = self.eadirection.clone();
@@ -782,7 +852,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll", "rightleft", "rightleftcmd"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -901,7 +971,7 @@ impl Options {
 
     /// `get_sw_value`: the size of a shift: 'shiftwidth', else 'tabstop' (the first stop of 'vartabstop').
     pub fn sw_value(&self) -> usize {
-        if self.shiftwidth != 0 { self.shiftwidth } else { self.tabs().at(0, false) }
+        if self.shiftwidth != 0 { self.shiftwidth } else { self.tabs_plain().at(0, false) }
     }
 
     /// `get_sts_value`: 'softtabstop', or the shift size when it is negative.
@@ -911,17 +981,29 @@ impl Options {
 
     /// The stops 'softtabstop' and 'varsofttabstop' make.
     pub fn sts_tabs(&self) -> super::graphemes::Tabs<'_> {
-        super::graphemes::Tabs { ts: self.sts_value(), vts: &self.vsts_array }
+        super::graphemes::Tabs { ts: self.sts_value(), vts: &self.vsts_array, ctrl: false, eol: false, inl: &[] }
     }
 
-    /// The tab stops of the buffer.
+    /// Whether 'display' has the flag `f`.
+    pub fn dy(&self, f: &str) -> bool {
+        self.display.split(',').any(|v| v == f)
+    }
+
+    /// The tab stops of the buffer, as the window shows them: with 'list' and no `tab:` in 'listchars' a Tab is the two cells of `^I`.
     pub fn tabs(&self) -> super::graphemes::Tabs<'_> {
-        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array }
+        let lcs = if self.list { parse_listchars(&self.listchars).ok() } else { None };
+        let (ctrl, eol) = lcs.map_or((false, false), |l| (l.tab.is_none(), l.eol.is_some()));
+        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl, eol, inl: &[] }
+    }
+
+    /// The tab stops of the buffer for what is typed and computed from the indent: they do not depend on 'list'.
+    pub fn tabs_plain(&self) -> super::graphemes::Tabs<'_> {
+        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl: false, eol: false, inl: &[] }
     }
 
     /// `indent_size_ts`: the cells of `blanks` (spaces and Tabs) from the start of a line.
     pub fn indent_width(&self, blanks: &str) -> usize {
-        let tabs = self.tabs();
+        let tabs = self.tabs_plain();
         blanks.bytes().fold(0, |col, b| col + if b == b'\t' { tabs.pad(col) } else { 1 })
     }
 
@@ -966,7 +1048,7 @@ impl Options {
         if self.expandtab {
             " ".repeat(width)
         } else {
-            let (tabs, spaces) = self.tabs().fromto(0, width);
+            let (tabs, spaces) = self.tabs_plain().fromto(0, width);
             format!("{}{}", "\t".repeat(tabs), " ".repeat(spaces))
         }
     }
@@ -1036,6 +1118,12 @@ impl Options {
             "winfixheight" => Some(&mut self.winfixheight),
             "winfixwidth" => Some(&mut self.winfixwidth),
             "rightleft" => Some(&mut self.rightleft),
+            "linebreak" => Some(&mut self.linebreak),
+            "arabic" => Some(&mut self.arabic),
+            "arabicshape" => Some(&mut self.arabicshape),
+            "termbidi" => Some(&mut self.termbidi),
+            "delcombine" => Some(&mut self.delcombine),
+            "breakindent" => Some(&mut self.breakindent),
             "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
             "infercase" => Some(&mut self.infercase),
@@ -1086,6 +1174,16 @@ impl Options {
             "winfixwidth" => on(self.winfixwidth, name),
             "rightleft" => on(self.rightleft, name),
             "rightleftcmd" => format!("rightleftcmd={}", self.rightleftcmd),
+            "linebreak" => on(self.linebreak, name),
+            "arabic" => on(self.arabic, name),
+            "arabicshape" => on(self.arabicshape, name),
+            "termbidi" => on(self.termbidi, name),
+            "delcombine" => on(self.delcombine, name),
+            "breakindent" => on(self.breakindent, name),
+            "breakindentopt" => format!("breakindentopt={}", self.breakindentopt),
+            "conceallevel" => format!("conceallevel={}", self.conceallevel),
+            "concealcursor" => format!("concealcursor={}", self.concealcursor),
+            "breakat" => format!("breakat={}", self.breakat),
             "foldenable" => on(self.fold.enable, name),
             "foldlevel" => format!("foldlevel={}", self.fold.level),
             "foldlevelstart" => format!("foldlevelstart={}", self.foldlevelstart),
@@ -1100,8 +1198,11 @@ impl Options {
             "signcolumn" => format!("signcolumn={}", self.fold.signcolumn),
             "statuscolumn" => format!("statuscolumn={}", self.fold.statuscolumn),
             "eventignorewin" => format!("eventignorewin={}", self.fold.eventignorewin),
+            "display" => format!("display={}", self.display),
+            "encoding" => format!("encoding={}", self.encoding),
             "foldopen" => format!("foldopen={}", self.foldopen),
             "fillchars" => format!("fillchars={}", self.fillchars),
+            "listchars" => format!("listchars={}", self.listchars),
             "showbreak" => format!("showbreak={}", self.showbreak),
             "foldclose" => format!("foldclose={}", self.foldclose),
             "expandtab" => on(self.expandtab, name),
@@ -1220,8 +1321,11 @@ impl Options {
             "belloff" => format!("belloff={}", self.belloff),
             "backspace" => format!("backspace={}", self.backspace),
             "mousemodel" => format!("mousemodel={}", self.mousemodel),
+            "selectmode" => format!("selectmode={}", self.selectmode),
+            "keymodel" => format!("keymodel={}", self.keymodel),
             "selection" => format!("selection={}", self.selection.name()),
             "matchpairs" => format!("matchpairs={}", self.matchpairs),
+            "keymap" => format!("keymap={}", self.keymap),
             "verbose" => format!("verbose={}", self.verbose),
             "background" => format!("background={}", if self.background == Background::Dark { "dark" } else { "light" }),
             "compactat" => format!("compactat={}", self.compactat),
@@ -1230,6 +1334,7 @@ impl Options {
             "comments" => format!("comments={}", self.comments),
             "formatoptions" => format!("formatoptions={}", self.formatoptions),
             "quoteescape" => format!("quoteescape={}", self.quoteescape),
+            "formatlistpat" => format!("formatlistpat={}", self.formatlistpat),
             _ => unreachable!("every option name of `long` is shown"),
         }
     }
@@ -1273,6 +1378,7 @@ impl Options {
             "compactat" => self.compactat = value.parse().map_err(|_| invalid())?,
             "commentstring" => self.commentstring = value.to_string(),
             "quoteescape" => self.quoteescape = value.to_string(),
+            "formatlistpat" => self.formatlistpat = value.to_string(),
             // `did_set_comments`: flags (`COM_ALL`, digits, `-`), a colon, then a string that is not empty. As in C, a flag error is
             // overwritten by `E525` when a comma follows the char after it.
             "comments" => {
@@ -1348,6 +1454,18 @@ impl Options {
                 }
                 self.mousemodel = value.to_string();
             }
+            // `did_set_selectmode`, `did_set_keymodel`: comma separated words of `opt_slm_values` and `opt_km_values`.
+            "selectmode" | "keymodel" => {
+                let allowed: &[&str] = if name == "selectmode" { &["mouse", "key", "cmd"] } else { &["startsel", "stopsel"] };
+                if !value.split(',').filter(|v| !v.is_empty()).all(|v| allowed.contains(&v)) {
+                    return Err(invalid());
+                }
+                if name == "selectmode" {
+                    self.selectmode = value.to_string();
+                } else {
+                    self.keymodel = value.to_string();
+                }
+            }
             // `did_set_belloff`: the values of `opt_bo_values`.
             "belloff" => {
                 const VALUES: [&str; 18] = ["all", "backspace", "cursor", "complete", "copy", "ctrlg", "error", "esc", "hangul", "insertmode", "lang", "mess", "showmatch", "operator", "register", "shell", "spell", "wildmode"];
@@ -1358,6 +1476,8 @@ impl Options {
             }
             "selection" => self.selection = Selection::parse(value).ok_or_else(invalid)?,
             // `did_set_matchpairs`: `x:y` pairs (each a char, a colon, a char) separated by commas.
+            // `did_set_keymap` loads the keymap after the assignment (`Editor::did_set_keymap`).
+            "keymap" => self.keymap = value.to_string(),
             "matchpairs" => {
                 let mut chars = value.chars().peekable();
                 while chars.peek().is_some() {
@@ -1554,10 +1674,24 @@ impl Options {
                 }
                 self.fillchars = value.to_string();
             }
+            "listchars" => {
+                if let Err(e) = parse_listchars(value) {
+                    self.touched.pop();
+                    return Err(e);
+                }
+                self.listchars = value.to_string();
+            }
             "foldopen" => {
                 let ok = ["all", "block", "hor", "mark", "percent", "quickfix", "search", "tag", "insert", "undo", "jump"];
                 self.foldopen = opt_strings_flags(value, &ok, true).then(|| value.to_string()).ok_or_else(invalid)?;
             }
+            // `enc_canonize`: UTF-8 is the only encoding there is.
+            "encoding" => {
+                if !matches!(value.to_ascii_lowercase().as_str(), "utf-8" | "utf8") {
+                    return Err(invalid());
+                }
+            }
+            "display" => self.display = opt_strings_flags(value, &["lastline", "truncate", "uhex", "msgsep"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "foldclose" => self.foldclose = opt_strings_flags(value, &["all"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "winheight" => self.winheight = value.parse().map_err(|_| invalid())?,
             "winwidth" => self.winwidth = value.parse().map_err(|_| invalid())?,
@@ -1574,6 +1708,16 @@ impl Options {
             "iminsert" => self.iminsert = value.parse().ok().filter(|n| (0..=1).contains(n)).ok_or_else(invalid)?,
             "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
+            "conceallevel" => self.conceallevel = value.parse().map_err(|_| invalid())?,
+            // `did_set_option_listflag` with `COCU_ALL`.
+            "concealcursor" => {
+                if let Some(c) = value.chars().find(|c| !"nvic".contains(*c)) {
+                    return Err(format!("E539: Illegal character <{c}>").into());
+                }
+                self.concealcursor = value.to_string();
+            }
+            "breakindentopt" => self.breakindentopt = briopt_check(value).map(|_| value.to_string()).ok_or_else(invalid)?,
+            "breakat" => self.breakat = value.to_string(),
             "rightleftcmd" => self.rightleftcmd = (value.is_empty() || opt_strings_flags(value, &["search"], false)).then(|| value.to_string()).ok_or_else(invalid)?,
             "pummaxwidth" => self.pummaxwidth = value.parse().map_err(|_| invalid())?,
             // `check_num_option_bounds`: 'pumblend' is kept between 0 and 100.
@@ -1634,6 +1778,8 @@ impl Options {
         let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
+            // (A window without its own 'listchars' has nothing to list, as with 'statusline'.)
+            src.listchars = if src.local_listchars.is_empty() { DEFAULT_LISTCHARS.into() } else { src.local_listchars.clone() };
             src.showbreak = src.local_showbreak.clone();
             src.path = src.local_path.clone();
             src.completeopt = src.local_completeopt.clone();
@@ -1700,6 +1846,8 @@ impl Options {
             "winminwidth" if n > win_w => Err(WINWIDTH),
             "cmdwinheight" if n < 1 => Err(POSITIVE),
             "cmdheight" if n < 0 => Err(POSITIVE),
+            "conceallevel" if n < 0 => Err(POSITIVE),
+            "conceallevel" if n > 3 => Err("E474: Invalid argument"),
             "numberwidth" if n < 1 => Err(POSITIVE),
             "numberwidth" if n > 20 => Err("E474: Invalid argument"),
             "tabstop" if n < 1 => Err(POSITIVE),
@@ -1967,8 +2115,8 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "matchpairs" | "buftype"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
@@ -2243,8 +2391,8 @@ fn meta(name: &str) -> Meta {
     match name {
         "vartabstop" | "varsofttabstop" | "mousescroll" => Meta { comma: true, ..m },
         "foldmarker" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "foldopen" | "foldclose" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "fillchars" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
+        "foldopen" | "foldclose" | "display" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "fillchars" | "listchars" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "isfname" | "iskeyword" => Meta { comma: true, nodup: true, ..m },
         "shell" => Meta { expand: true, ..m },
         "verbosefile" => Meta { expand: true, ..m },
@@ -2260,7 +2408,8 @@ fn meta(name: &str) -> Meta {
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
-        "shortmess" | "mouse" | "cpoptions" => Meta { flaglist: true, ..m },
+        "shortmess" | "mouse" | "cpoptions" | "breakat" | "concealcursor" => Meta { flaglist: true, ..m },
+        "breakindentopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "whichwrap" => Meta { comma: true, flaglist: true, ..m },
         "comments" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "formatoptions" => Meta { flaglist: true, ..m },
@@ -2623,6 +2772,12 @@ pub struct WinOpts {
     pub winfixwidth: bool,
     pub rightleft: bool,
     pub rightleftcmd: String,
+    pub linebreak: bool,
+    pub arabic: bool,
+    pub breakindent: bool,
+    pub breakindentopt: String,
+    pub conceallevel: usize,
+    pub concealcursor: String,
     pub scrolloff: Option<usize>,
     /// `'sidescrolloff'`, global-local as `'scrolloff'`.
     pub sidescrolloff: Option<usize>,
@@ -2630,6 +2785,8 @@ pub struct WinOpts {
     pub scroll: usize,
     /// `'fillchars'` of the window (`w_p_fcs`), global-local: empty follows the global value.
     pub fillchars: String,
+    /// `'listchars'` of the window (`w_p_lcs`), global-local likewise.
+    pub listchars: String,
     /// 'statusline' of the window (`w_p_stl`), global-local: empty follows the global value.
     pub statusline: String,
     /// 'showbreak' of the window (`w_p_sbr`), global-local: empty follows the global value, `NONE` is none.
@@ -2641,14 +2798,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -2709,6 +2866,24 @@ impl WinOpts {
         if has("rightleftcmd") {
             self.rightleftcmd.clone_from(&from.rightleftcmd);
         }
+        if has("linebreak") {
+            self.linebreak = from.linebreak;
+        }
+        if has("arabic") {
+            self.arabic = from.arabic;
+        }
+        if has("breakindent") {
+            self.breakindent = from.breakindent;
+        }
+        if has("breakindentopt") {
+            self.breakindentopt.clone_from(&from.breakindentopt);
+        }
+        if has("conceallevel") {
+            self.conceallevel = from.conceallevel;
+        }
+        if has("concealcursor") {
+            self.concealcursor.clone_from(&from.concealcursor);
+        }
     }
 
     /// Fills the scratch fields of `o`; `scrolloff`, `sidescrolloff` and `fillchars` are the local value or else the one of `global`.
@@ -2716,11 +2891,16 @@ impl WinOpts {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
         (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
+        (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
+        (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());
+        o.arabic = self.arabic;
         o.smoothscroll = self.smoothscroll;
         o.scrolloff = self.scrolloff.unwrap_or(global.scrolloff);
         o.sidescrolloff = self.sidescrolloff.unwrap_or(global.sidescrolloff);
         o.local_fillchars = self.fillchars.clone();
         o.fillchars = if self.fillchars.is_empty() { global.fillchars.clone() } else { self.fillchars.clone() };
+        o.local_listchars = self.listchars.clone();
+        o.listchars = if self.listchars.is_empty() { global.listchars.clone() } else { self.listchars.clone() };
         o.local_showbreak = self.showbreak.clone();
         o.showbreak = if self.showbreak.is_empty() { global.showbreak.clone() } else { self.showbreak.clone() };
         o.local_statusline = self.statusline.clone();
@@ -2803,6 +2983,162 @@ pub(in crate::editor) fn check_fillchars(value: &str) -> Result<(), Cow<'static,
         p = rest.strip_prefix(',').unwrap_or(rest);
     }
     Ok(())
+}
+
+/// 'breakindentopt' as `briopt_check` takes it apart.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Briopt {
+    pub shift: i32,
+    pub min: i32,
+    pub sbr: bool,
+    pub list: i32,
+    pub column: i32,
+}
+
+impl Default for Briopt {
+    fn default() -> Self {
+        Self { shift: 0, min: 20, sbr: false, list: 0, column: 0 }
+    }
+}
+
+/// `briopt_check`: `shift:N` (negative too), `min:N`, `sbr`, `list:N` and `column:N`, comma separated; none for a value that is not one.
+pub fn briopt_check(value: &str) -> Option<Briopt> {
+    let mut o = Briopt::default();
+    let mut p = value;
+    let digits = |p: &mut &str, neg: bool| -> Option<i32> {
+        let s = *p;
+        let (sign, s2) = if neg { s.strip_prefix('-').map_or((1, s), |r| (-1, r)) } else { (1, s) };
+        let n = s2.bytes().take_while(u8::is_ascii_digit).count();
+        if n == 0 {
+            return None;
+        }
+        let v: i64 = s2[..n].parse().ok()?;
+        *p = &s2[n..];
+        Some((v.min(i64::from(i32::MAX)) as i32) * sign)
+    };
+    while !p.is_empty() {
+        if let Some(r) = p.strip_prefix("shift:") {
+            p = r;
+            o.shift = digits(&mut p, true)?;
+        } else if let Some(r) = p.strip_prefix("min:") {
+            p = r;
+            o.min = digits(&mut p, false)?;
+        } else if let Some(r) = p.strip_prefix("sbr") {
+            p = r;
+            o.sbr = true;
+        } else if let Some(r) = p.strip_prefix("list:") {
+            p = r;
+            o.list = digits(&mut p, true).unwrap_or(0);
+        } else if let Some(r) = p.strip_prefix("column:") {
+            p = r;
+            o.column = digits(&mut p, true).unwrap_or(0);
+        }
+        if !(p.is_empty() || p.starts_with(',')) {
+            return None;
+        }
+        p = p.strip_prefix(',').unwrap_or(p);
+    }
+    Some(o)
+}
+
+/// The default 'listchars'.
+pub const DEFAULT_LISTCHARS: &str = "tab:> ,trail:-,nbsp:+";
+
+/// The default of 'formatlistpat'.
+pub const DEFAULT_FORMATLISTPAT: &str = "^\\s*\\d\\+[\\]:.)}\\t ]\\s*";
+
+/// 'listchars' as `set_chars_option` takes it apart (`lcs_chars`): an item that is not named is off.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ListChars {
+    pub eol: Option<char>,
+    pub ext: Option<char>,
+    pub nbsp: Option<char>,
+    pub prec: Option<char>,
+    pub space: Option<char>,
+    pub lead: Option<char>,
+    pub trail: Option<char>,
+    pub conceal: Option<char>,
+    /// `tab:` and `leadtab:`: the first char, the middle one and the optional last one.
+    pub tab: Option<(char, char, Option<char>)>,
+    pub leadtab: Option<(char, char, Option<char>)>,
+    pub multispace: Vec<char>,
+    pub leadmultispace: Vec<char>,
+}
+
+/// `set_chars_option` for 'listchars': the value in the form `name:chars` items, every char one cell wide.
+pub(in crate::editor) fn parse_listchars(value: &str) -> Result<ListChars, Cow<'static, str>> {
+    const NAMES: [&str; 12] = ["eol", "extends", "nbsp", "precedes", "space", "tab", "leadtab", "lead", "trail", "conceal", "multispace", "leadmultispace"];
+    let width_err = |n: &str| Cow::Owned(format!("E1512: Wrong character width for field \"{n}\""));
+    let count_err = |n: &str| Cow::Owned(format!("E1511: Wrong number of characters for field \"{n}\""));
+    // One char one cell wide.
+    let one = |s: &str, n: &str| -> Result<(char, usize), Cow<'static, str>> {
+        let (c, rest) = encoded_char(s).ok_or_else(|| width_err(n))?;
+        if super::render::cell_width(c, 1) != 1 {
+            return Err(width_err(n));
+        }
+        Ok((c, s.len() - rest.len()))
+    };
+    let mut out = ListChars::default();
+    let (mut has_tab, mut has_leadtab) = (false, false);
+    let mut p = value;
+    while !p.is_empty() {
+        let Some(name) = NAMES.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else {
+            return Err("E474: Invalid argument".into());
+        };
+        let mut s = &p[name.len() + 1..];
+        if matches!(*name, "multispace" | "leadmultispace") {
+            let mut list = Vec::new();
+            while !s.is_empty() && !s.starts_with(',') {
+                let (c, n) = one(s, name)?;
+                list.push(c);
+                s = &s[n..];
+            }
+            if list.is_empty() {
+                return Err(count_err(name));
+            }
+            // The last one named counts.
+            if *name == "multispace" { out.multispace = list } else { out.leadmultispace = list }
+            p = s.strip_prefix(',').unwrap_or(s);
+            continue;
+        }
+        if s.is_empty() {
+            return Err(count_err(name));
+        }
+        let (c1, n) = one(s, name)?;
+        s = &s[n..];
+        let (mut c2, mut c3) = (None, None);
+        if matches!(*name, "tab" | "leadtab") {
+            if s.is_empty() {
+                return Err(count_err(name));
+            }
+            let (c, n) = one(s, name)?;
+            (c2, s) = (Some(c), &s[n..]);
+            if !(s.is_empty() || s.starts_with(',')) {
+                let (c, n) = one(s, name)?;
+                (c3, s) = (Some(c), &s[n..]);
+            }
+        }
+        if !(s.is_empty() || s.starts_with(',')) {
+            return Err(count_err(name));
+        }
+        match *name {
+            "eol" => out.eol = Some(c1),
+            "extends" => out.ext = Some(c1),
+            "nbsp" => out.nbsp = Some(c1),
+            "precedes" => out.prec = Some(c1),
+            "space" => out.space = Some(c1),
+            "lead" => out.lead = Some(c1),
+            "trail" => out.trail = Some(c1),
+            "conceal" => out.conceal = Some(c1),
+            "tab" => (out.tab, has_tab) = (Some((c1, c2.expect("tab has a second char"), c3)), true),
+            _ => (out.leadtab, has_leadtab) = (Some((c1, c2.expect("leadtab has a second char"), c3)), true),
+        }
+        p = s.strip_prefix(',').unwrap_or(s);
+    }
+    if has_leadtab && !has_tab {
+        return Err("E1572: 'listchars' field \"leadtab\" requires \"tab\" to be specified".into());
+    }
+    Ok(out)
 }
 
 /// The char the 'fillchars' value `spec` gives for `item` (the last one named), or `default`.

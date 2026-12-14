@@ -286,3 +286,34 @@ fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Opti
     }
     out
 }
+
+/// The ranges the highlight query conceals over `range`, from `(#set! conceal "x")` (the char is the first of the value, none for `""`),
+/// with the index of the pattern: a later one wins where they overlap. A property with a capture (`(#set! @cap conceal "x")`) is for that
+/// capture, one without for every capture of the pattern whose name does not start with `_`.
+pub(super) fn conceals(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>) -> Vec<(Range<usize>, Option<char>, usize, String)> {
+    let q = &lang.highlights;
+    let conc: Vec<Option<(Option<usize>, Option<char>)>> = (0..q.pattern_count())
+        .map(|p| q.property_settings(p).iter().find(|s| &*s.key == "conceal").map(|s| (s.capture_id, s.value.as_deref().and_then(|v| v.chars().next()))))
+        .collect();
+    if conc.iter().all(Option::is_none) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut cursor = QueryCursor::new();
+    cursor.set_byte_range(range.clone());
+    let mut it = cursor.matches(q, tree.root_node(), Nodes(text));
+    while let Some(m) = it.next() {
+        let Some((cap, ch)) = conc[m.pattern_index] else { continue };
+        for c in m.captures() {
+            if cap.is_some_and(|id| id != c.index as usize) || (cap.is_none() && q.capture_names()[c.index as usize].starts_with('_')) {
+                continue;
+            }
+            let r = c.node.byte_range();
+            let (from, to) = (r.start.clamp(range.start, range.end), r.end.clamp(range.start, range.end));
+            if from < to {
+                out.push((from..to, ch, m.pattern_index, q.capture_names()[c.index as usize].to_string()));
+            }
+        }
+    }
+    out
+}

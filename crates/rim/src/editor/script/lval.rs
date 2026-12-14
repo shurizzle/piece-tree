@@ -983,7 +983,11 @@ impl Editor {
     pub(in crate::editor) fn write_reg_contents(&mut self, reg: char, text: String) {
         if reg == '/' {
             match self.new_search(&text) {
-                Ok(search) => self.set_last_search(Some(search)),
+                Ok(search) => {
+                    self.set_last_search(Some(search));
+                    // `set_last_search_pat` turns the highlighting on (`set_no_hlsearch(false)`).
+                    self.hl = true;
+                }
                 Err(e) => self.error(e),
             }
             return;

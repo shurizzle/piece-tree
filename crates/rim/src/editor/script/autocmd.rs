@@ -920,7 +920,7 @@ impl Editor {
     }
 
     /// `get_mode` of `state.c`: what `mode(1)` gives and `ModeChanged` compares.
-    // shortcut: no Select mode, Ex mode, the wait for the key after Ctrl+X (`ix`), hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`,
+    // shortcut: no Ex mode, the wait for the key after Ctrl+X (`ix`), hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`,
     // `niV`) in rim, so their letters are never given; when rim gets them, add them here.
     pub(in crate::editor) fn get_mode(&self) -> String {
         use crate::editor::{Mode, VKind};
@@ -928,9 +928,19 @@ impl Editor {
             Mode::Confirm => "r?".into(),
             Mode::Insert => format!("{}{}", if self.replacing.is_some() { "R" } else { "i" }, if self.ins_compl_active() { "c" } else { "" }),
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => if self.line_over { "cr" } else { "c" }.into(),
-            Mode::Visual(VKind::Char) => "v".into(),
-            Mode::Visual(VKind::Line) => "V".into(),
-            Mode::Visual(VKind::Block) => "\x16".into(),
+            // `CTRL-O` in Select mode: Visual mode for one command, then Select mode again (`restart_VIsual_select`): `vs`.
+            Mode::Visual(kind) => format!(
+                "{}{}",
+                match (kind, self.select) {
+                    (VKind::Char, false) => "v",
+                    (VKind::Line, false) => "V",
+                    (VKind::Block, false) => "\x16",
+                    (VKind::Char, true) => "s",
+                    (VKind::Line, true) => "S",
+                    (VKind::Block, true) => "\x13",
+                },
+                if !self.select && self.restart_select != 0 { "s" } else { "" }
+            ),
             Mode::Normal => {
                 let mut m = String::from("n");
                 if self.finish_op {
@@ -2002,6 +2012,10 @@ impl Editor {
 
     /// `BufEnter` and `BufWinEnter` of the current buffer.
     pub(in crate::editor) fn enter_after_read(&mut self) {
+        // `enter_buffer`: `keymap_init` comes before the events.
+        if std::mem::take(&mut self.buf.kmap_init) {
+            let _ = self.keymap_init();
+        }
         let id = self.buf.id;
         self.au_buf(EVENT_BUFENTER, id);
         self.au_buf(EVENT_BUFWINENTER, id);

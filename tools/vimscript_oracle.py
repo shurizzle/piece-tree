@@ -96,7 +96,8 @@ def run_case(nvim, script, typed=False, splices=False):
 
 
 def main():
-    nvim = "nvim"
+    # `NVIM=<path>` runs another build (the oracle is the 0.12.7 the corpora were recorded from).
+    nvim = os.environ.get("NVIM", "nvim")
     version = subprocess.run([nvim, "--version"], check=True, capture_output=True, text=True).stdout.splitlines()[0]
     files = [pathlib.Path(a) for a in sys.argv[1:]] or sorted(CASES.glob("*.vim"))
     for f in files:
@@ -106,6 +107,11 @@ def main():
             # rim's 'foldmethod' `syntax` is the tree-sitter folds of Neovim, which are an `expr` fold.
             # Its tree is parsed and its levels updated from the event loop: `sleep 40m` waits for that (rim runs the same callbacks in `:sleep`).
             scripts = [x.replace("fdm=syntax", "fdm=expr foldexpr=v:lua.vim.treesitter.foldexpr()") for x in scripts]
+        if f.name.startswith("tsconceal"):
+            # The query of cases/tsconceal.scm replaces the highlights of the Lua grammar, and the highlighter is started (rim does it for a filetype).
+            scm = (f.parent / "tsconceal.scm").resolve()
+            pre = "lua vim.treesitter.query.set('lua', 'highlights', table.concat(vim.fn.readfile('%s'), '\\n'))\n" % scm
+            scripts = [pre + x.replace("set ft=lua", "set ft=lua | lua vim.treesitter.start()") for x in scripts]
         # Each case runs in its own directory and Neovim process: all the cores work.
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
             outs = list(pool.map(lambda s: run_case(nvim, s, typed, f.name.startswith("splices")), scripts))

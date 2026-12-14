@@ -14,7 +14,7 @@ use super::{
     graphemes,
     highlight::{self as hl},
     registers::osc52,
-    render::{Frame, Style},
+    render::{Frame, Style, Top, Under},
     tui::{HlAttrs, Tui, caps::{Caps, Env}},
 };
 
@@ -152,6 +152,16 @@ impl Shown {
     }
 }
 
+fn under_style(u: Under) -> Style {
+    match u {
+        Under::Reverse => Style::Reverse,
+        Under::Match => Style::Match,
+        Under::IncSearch => Style::IncSearch,
+        Under::Substitute => Style::Substitute,
+        Under::CurSearch => Style::CurSearch,
+    }
+}
+
 pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
     let st = match style {
         Style::Plain => hl::Style::default(),
@@ -166,7 +176,16 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
         Style::Substitute => ui.substitute,
         Style::CurSearch => ui.cur_search,
         Style::Syntax(st) => st,
-        Style::Dual(shown, other) => if hidden { other } else { shown },
+        Style::Dual(shown, other) | Style::Virt(shown, other) => if hidden { other } else { shown },
+        Style::VisualOver(shown, other) => (if hidden { other } else { shown }).combine_gui(ui.visual),
+        // The group of a mark under a search match (and the Visual area): `hl_combine_attr(decor_attr, search_attr)`, the area on top.
+        Style::DecorUnder(shown, other, u) => (if hidden { other } else { shown }).combine_gui(plane(under_style(u), ui, hidden)),
+        Style::DecorVisual(shown, other, u) => (if hidden { other } else { shown }).combine_gui(plane(under_style(u), ui, hidden)).combine_gui(ui.visual),
+        Style::DecorOver(shown, other, top) => (if hidden { other } else { shown }).combine(match top {
+            Top::SpecialKey => ui.special_key,
+            Top::NonText => ui.non_text,
+            Top::Whitespace => ui.whitespace,
+        }),
         Style::Status => ui.status,
         Style::Split => ui.split,
         Style::ErrorMsg => ui.error_msg,
@@ -191,7 +210,28 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
         Style::Question => ui.question,
         Style::WildMenu => ui.wild_menu,
         Style::EndOfBuffer => ui.end_of_buffer,
-        Style::NonText => ui.non_text,
+        Style::NonText | Style::NonTextEdge => ui.non_text,
+        Style::SpecialKey => ui.special_key,
+        Style::Whitespace => ui.whitespace,
+        Style::Over(under, top) => {
+            let u = plane(
+                match under {
+                    Under::Reverse => Style::Reverse,
+                    Under::Match => Style::Match,
+                    Under::IncSearch => Style::IncSearch,
+                    Under::Substitute => Style::Substitute,
+                    Under::CurSearch => Style::CurSearch,
+                },
+                ui,
+                hidden,
+            );
+            let t = match top {
+                Top::SpecialKey => ui.special_key,
+                Top::NonText => ui.non_text,
+                Top::Whitespace => ui.whitespace,
+            };
+            u.combine(t)
+        }
     };
     // A span's own background (matches) wins over the cursor line's.
     st
@@ -232,8 +272,8 @@ fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<Skip
                     continue;
                 }
             }
-            let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y)) && f.cursor_cols.contains(&x);
-            let attr = tui.attr_id(resolve(s.style, line_bg, ui, &f.ui_alt));
+            let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y) && if y == r.start { f.cursor_cols.contains(&x) } else { f.cursor_cols_rest.contains(&x) });
+            let attr = tui.attr_id(resolve(s.style, line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)), ui, &f.ui_alt));
             if s.text.bytes().all(|b| (0x20..0x7f).contains(&b)) {
                 for b in s.text.bytes().take(w - x) {
                     row[x] = Cell { data: u32::from(b), attr };
@@ -480,5 +520,16 @@ mod tests {
         let two = [SkipRun { spans: 0..1, cols: 0..3 }, SkipRun { spans: 1..2, cols: 5..8 }];
         assert_eq!(found("XXXdYXXX", "XXXdZXXX", &two), vec![(4, 5)]);
         assert_eq!(found("XXXdeXXX", "XXXdeXXX", &two), vec![]);
+    }
+
+    #[cfg_attr(miri, ignore = "safe editor logic")]
+    #[test]
+    fn the_group_of_a_mark_under_a_search_match_and_the_selection_combines_in_order() {
+        // `hl_combine_attr(decor_attr, search_attr)`, then the Visual area on top.
+        let ui = hl::Ui::new(&hl::Highlights::default(), hl::Env::DARK);
+        let decor = hl::Style { fg: Some(hl::Color::Rgb(1, 2, 3)), bg: None, attrs: hl::Attrs::default(), blend: -1 };
+        let search = plane(Style::Match, &ui, false);
+        assert_eq!(plane(Style::DecorUnder(decor, decor, Under::Match), &ui, false), decor.combine_gui(search));
+        assert_eq!(plane(Style::DecorVisual(decor, decor, Under::Match), &ui, false), decor.combine_gui(search).combine_gui(ui.visual));
     }
 }

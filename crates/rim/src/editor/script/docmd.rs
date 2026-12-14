@@ -479,6 +479,11 @@ impl Editor {
         }
     }
 
+    /// `getline_equal(eap->ea_getline, eap->cookie, getsourceline)` for the command that is running.
+    pub(in crate::editor) fn ea_getline_is_source(&self) -> bool {
+        self.scripts.readers.len().checked_sub(1).is_some_and(|top| self.base_is_source(top))
+    }
+
     /// `getline_equal(.., getsourceline)`.
     fn base_is_source(&self, i: usize) -> bool {
         self.root_base(i).is_some_and(|r| matches!(self.scripts.readers[r].base, ReaderBase::Source))
@@ -1224,6 +1229,18 @@ impl Editor {
                 "endtry" => self.ex_endtry(cstack),
                 "throw" => {
                     self.ex_throw(cstack, skip, bare);
+                    Ok(())
+                }
+                "scriptencoding" if !skip => {
+                    // The conversion of a script that is not UTF-8 is not done: `'encoding'` is UTF-8 and so are the scripts rim reads.
+                    if !self.ea_getline_is_source() {
+                        errormsg = Some("E167: :scriptencoding used outside of a sourced file".into());
+                        break 'doend;
+                    }
+                    Ok(())
+                }
+                "loadkeymap" if !skip => {
+                    self.ex_loadkeymap();
                     Ok(())
                 }
                 "append" | "insert" | "change" if !skip => {

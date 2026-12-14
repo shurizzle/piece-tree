@@ -259,7 +259,7 @@ fn vim_mktempdir() -> Option<String> {
 }
 
 /// `vim_gettempdir`: made again when it went away.
-fn vim_gettempdir() -> Option<String> {
+pub(in crate::editor) fn vim_gettempdir() -> Option<String> {
     let mut t = TEMPDIR.lock();
     if t.0.as_ref().is_none_or(|d| !Path::new(d).is_dir()) {
         t.0 = vim_mktempdir();

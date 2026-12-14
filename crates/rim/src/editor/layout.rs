@@ -10,7 +10,7 @@ use piece_tree::Text;
 
 use std::rc::Rc;
 
-use super::graphemes::{self, Tabs, Wrap};
+use super::graphemes::{self, Inl, Tabs, Wrap};
 
 /// Where a row of a line starts: the first cluster with a cell in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +33,10 @@ pub(super) struct Rows {
     w: Wrap,
     ts: usize,
     vts: Rc<[usize]>,
+    ctrl: bool,
+    eol: bool,
+    /// The inline virtual text of the line.
+    inl: Vec<Inl>,
     /// The first is the start of the line.
     starts: Vec<RowStart>,
     /// Layout state: next byte and cluster to place, its virtual column, and the size of the next window of the
@@ -47,7 +51,7 @@ pub(super) struct Rows {
 impl Rows {
     pub fn new(w: Wrap, tabs: Tabs) -> Self {
         // Without a width limit a line is one row and there is nothing to lay out.
-        Self { w, ts: tabs.ts, vts: tabs.vts.into(), starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w.is_none() }
+        Self { w, ts: tabs.ts, vts: tabs.vts.into(), ctrl: tabs.ctrl, eol: tabs.eol, inl: tabs.inl.to_vec(), starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w.is_none() }
     }
 
     /// Rows found so far (all of them once `done`).
@@ -65,13 +69,28 @@ impl Rows {
     /// non-ASCII text costs the plain loop and a run after a lone accent is found again within 16 bytes.
     pub fn extend(&mut self, line: &str, stop: impl Fn(&[RowStart]) -> bool) {
         let (w, vts, bytes) = (self.w, Rc::clone(&self.vts), line.as_bytes());
-        let tabs = Tabs { ts: self.ts, vts: &vts };
+        let inl = std::mem::take(&mut self.inl);
+        let tabs = Tabs { ts: self.ts, vts: &vts, ctrl: self.ctrl, eol: self.eol, inl: &inl };
         let (mut b, mut i, mut x, mut window) = (self.b, self.i, self.x, self.window);
         while !self.done {
             if stop(&self.starts) {
                 break;
             }
             if b >= bytes.len() {
+                // The `eol` of 'listchars' is drawn in the cell after the text: in a row of its own when the text fills the last one.
+                if tabs.eol && !w.is_none() && w.row_of(x) >= self.starts.len() {
+                    self.starts.push(RowStart { col: i, b: bytes.len(), vcol: x, prev_end: bytes.len() });
+                }
+                // Inline virtual text at the end of the line takes cells of its own, and rows when it goes over the edge.
+                let (vl, vr) = tabs.virt_at(bytes.len());
+                if vl + vr > 0 && !w.is_none() {
+                    // ('showbreak' takes cells of the rows it goes over: `charsize_regular` of the cell after the text.)
+                    let (shift, mid) = w.sbr_extra(x, vl + vr);
+                    for m in self.starts.len()..=w.row_of(x + shift + mid + vl + vr - 1) {
+                        self.starts.push(RowStart { col: i, b: bytes.len(), vcol: x, prev_end: bytes.len() });
+                        let _ = m;
+                    }
+                }
                 self.done = true;
                 break;
             }
@@ -79,7 +98,7 @@ impl Rows {
             let mut end = b + 1;
             let room = room.min(64);
             let chunk = &bytes[b..b + room];
-            if w.sbr == 0 && chunk.iter().all(|b| (0x20..0x7f).contains(b)) {
+            if inl.is_empty() && w.plain() && chunk.iter().all(|b| (0x20..0x7f).contains(b)) {
                 // The last byte may start a cluster with a non-ASCII char after it (`e` + U+0301).
                 let room = if bytes.get(b + room).is_none_or(u8::is_ascii) { room } else { room - 1 };
                 if room > 0 {
@@ -106,6 +125,7 @@ impl Rows {
             }
         }
         (self.b, self.i, self.x, self.window) = (b, i, x, window);
+        self.inl = inl;
     }
 
     /// Lays out until the text of rows `0..=k` is known (or the line ended).
@@ -117,6 +137,11 @@ impl Rows {
     pub fn row<'a>(&self, line: &'a str, k: usize) -> (usize, &'a str) {
         let s = self.starts[k];
         (s.col, &line[s.b..self.starts.get(k + 1).map_or(line.len(), |n| n.prev_end)])
+    }
+
+    /// The byte of the line row `k` starts at.
+    pub fn row_byte(&self, k: usize) -> usize {
+        self.starts[k].b
     }
 
     /// Virtual column of the first cluster of row `k`.
@@ -162,7 +187,7 @@ impl Layout {
     /// The cached rows, when they already describe line `n` of `text` at width `w`.
     pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
         let hit = self.at.as_ref().is_some_and(|(t, l)| *l == n && t.ptr_eq(text));
-        let rows = self.rows.as_mut().filter(|r| hit && r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts)?;
+        let rows = self.rows.as_mut().filter(|r| hit && r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl)?;
         Some((&self.line, rows))
     }
 
@@ -171,8 +196,12 @@ impl Layout {
     /// with its rows.
     pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> (&str, &mut Rows) {
         let rows = match self.rows.take() {
-            Some(mut r) if r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts => {
-                if self.line != line {
+            Some(mut r) if r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl => {
+                // With 'linebreak' the cells of a blank depend on the word after it: an edit changes rows before it.
+                if self.line != line && w.lbr != 0 {
+                    line.clone_into(&mut self.line);
+                    r = Rows::new(w, tabs);
+                } else if self.line != line {
                     let mut common = common_prefix(self.line.as_bytes(), line.as_bytes());
                     while !(self.line.is_char_boundary(common) && line.is_char_boundary(common)) {
                         common -= 1;

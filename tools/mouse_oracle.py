@@ -14,12 +14,12 @@ CLIPBOARD = "let g:clipboard = {'name': 'oracle', 'copy': {'+': {l, t -> extend(
 DUMP = "%s <F5> <Cmd>call writefile([mode(), string(getpos('v')[1:2]), string(getpos('.')[1:2]), join(getline(1, '$'), '<Bar>'), @/], '%s')<CR>"
 
 
-def run(sel, model, events):
+def run(sel, model, events, rl=False):
     out = tempfile.mktemp().replace("%", "")
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp("nvim", ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a nonumber norelativenumber laststatus=0 selection=%s mousemodel=%s" % (sel, model), "-c", "call setline(1, %s)" % json.dumps(TEXT), "-c", "let @\"='xyz'", "-c", CLIPBOARD, "-c", DUMP % ("noremap", out), "-c", DUMP % ("noremap!", out)])
+        os.execvp(os.environ.get("NVIM", "nvim"), ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a nonumber norelativenumber laststatus=0 selection=%s mousemodel=%s%s" % (sel, model, " rightleft" if rl else ""), "-c", "call setline(1, %s)" % json.dumps(TEXT), "-c", "let @\"='xyz'", "-c", CLIPBOARD, "-c", DUMP % ("noremap", out), "-c", DUMP % ("noremap!", out)])
     import fcntl, signal, struct, termios
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 
@@ -142,30 +142,43 @@ for _ in range(380):
     elif end == "drag":
         ev += [("d", "l", 0, row, col), ("r", "l", 0, row, col)]
     scen.append((model, pre + ev))
-jobs = [(sel, model, ev) for sel in ["inclusive", "exclusive", "old"] for model, ev in scen if sel == "inclusive" or not any(e[0] == "n" or e[1] == "x" for e in ev)]
+jobs = [(sel, model, ev, False) for sel in ["inclusive", "exclusive", "old"] for model, ev in scen if sel == "inclusive" or not any(e[0] == "n" or e[1] == "x" for e in ev)]
+
+
+def mirrored(ev):
+    """The same events in a 'rightleft' window: a column is counted from the right edge of the screen."""
+    return [e if e[0] == "k" else (e[0], e[1], e[2], e[3], 79 - e[4]) for e in ev]
+
+
+# The same kinds of events with 'rightleft': a click and a drag at the mirrored places, the other buttons and the pop-up menu.
+random.seed(5)
+for sel in ["inclusive", "inclusive", "exclusive"]:
+    for model, ev in random.sample(scen, 260):
+        if not any(e[0] == "n" or e[1] == "x" for e in ev):
+            jobs.append((sel, model, mirrored(ev), True))
 
 
 def job(j):
-    sel, model, ev = j
+    sel, model, ev, rl = j
     # A pop-up menu makes the result depend on the timing of the pty at times: it is kept when two runs agree.
     need = 2 if model != "extend" and any(e[0] != "k" and e[1] == "r" for e in ev) else 1
     got = []
     for _ in range(6):
-        r = run(sel, model, ev)
+        r = run(sel, model, ev, rl)
         if r:
             got.append(r)
             if len(got) >= need and all(g == got[0] for g in got):
-                return (sel, model, ev, r)
+                return (sel, model, ev, rl, r)
             if len(got) > need:
                 break
-    return (sel, model, ev, None)
+    return (sel, model, ev, rl, None)
 
 
 if __name__ == "__main__":
     with ThreadPoolExecutor(6) as ex:
         res = list(ex.map(job, jobs))
     lines = []
-    for sel, model, ev, r in res:
+    for sel, model, ev, rl, r in res:
         if not r:
             continue
         # Not compared: a menu item that opens the help (`How-to disable mouse`), and what an Insert mode pop-up does with an item
@@ -175,6 +188,6 @@ if __name__ == "__main__":
         if "vim_diff" in r[3] or (insert and model != "extend" and executes):
             continue
         evs = ",".join(("k:" + e[1]) if e[0] == "k" else "%s%s:%d:%d:%d" % (e[0], e[1], e[3], e[4], e[2]) for e in ev)
-        lines.append("\t".join([sel, model, evs, r[0], r[1].strip("[]").replace(" ", ""), r[2].strip("[]").replace(" ", ""), r[3], r[4]]))
+        lines.append("\t".join([sel, model, evs, r[0], r[1].strip("[]").replace(" ", ""), r[2].strip("[]").replace(" ", ""), r[3], r[4]] + (["rl"] if rl else [])))
     open(sys.argv[1], "w").write("\n".join(lines) + "\n")
     print(len(lines))

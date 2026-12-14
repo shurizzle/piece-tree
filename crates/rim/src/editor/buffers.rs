@@ -48,6 +48,13 @@ pub(super) enum BufStart {
 pub(super) struct Buffer {
     /// Number shown by `:ls` and taken by `:b N`, never reused.
     pub id: usize,
+    /// `b_kmap_ga` and `KEYMAP_LOADED`: the `from` of the `:lmap`s `:loadkeymap` made.
+    pub kmap_from: Vec<String>,
+    pub kmap_loaded: bool,
+    /// `KEYMAP_INIT` of `b_kmap_state`: the keymap is still to be loaded, at the first `enter_buffer`.
+    pub kmap_init: bool,
+    /// The value of 'keymap' that was set last without an error.
+    pub kmap_name: String,
     /// `b_maphash`: the mappings made with `<buffer>`.
     pub maps: super::mapping::MapTable,
     /// The abbreviations made with `<buffer>`.
@@ -129,6 +136,9 @@ pub(super) struct Buffer {
     /// The signs placed in the buffer (extmarks of `sign.c`) and the last id of each group (`b_extmark_ns`).
     pub signs: Vec<super::sign::Sign>,
     pub sign_ids: std::collections::HashMap<Option<std::rc::Rc<str>>, u32>,
+    /// The marks of `nvim_buf_set_extmark()` and the last id of each namespace (`b_marktree`, `b_extmark_ns`).
+    pub extmarks: Vec<super::script::extmarkapi::Extmark>,
+    pub ext_ids: std::collections::HashMap<u32, u32>,
     pub change_idx: usize,
     /// The line `U` brings back (`b_u_line_ptr`, `b_u_line_lnum`, `b_u_line_colnr`).
     pub u_line: Option<ULine>,
@@ -171,6 +181,11 @@ impl Buffer {
         let doc_empty = doc.text().is_empty();
         Self {
             id,
+            kmap_from: Vec::new(),
+            kmap_loaded: false,
+            // `buf_copy_options`: a buffer made while 'keymap' has a global value loads it when it is entered (`KEYMAP_INIT`).
+            kmap_init: !opts.keymap.is_empty(),
+            kmap_name: String::new(),
             maps: Default::default(),
             abbrs: super::mapping::MapTable::flat(),
             ucmds: Vec::new(),
@@ -199,6 +214,8 @@ impl Buffer {
             changes: Vec::new(),
             signs: Vec::new(),
             sign_ids: std::collections::HashMap::new(),
+            extmarks: Vec::new(),
+            ext_ids: std::collections::HashMap::new(),
             change_idx: 0,
             new_change: false,
             u_line: None,
@@ -717,6 +734,10 @@ impl Editor {
         (self.win.line, self.win.col) = (0, 0);
         // `do_ecmd` ends with the buffer used now.
         self.buf.last_used = super::undo::now();
+        // `do_ecmd`: the keymap a global 'keymap' asks for.
+        if std::mem::take(&mut self.buf.kmap_init) {
+            let _ = self.keymap_init();
+        }
     }
 
     /// `:enew`: an empty buffer without a file in the current window (the current one when it is `curbuf_reusable`). `hide`:

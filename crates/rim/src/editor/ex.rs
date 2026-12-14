@@ -324,6 +324,10 @@ impl Editor {
         if named.contains(&"fillchars") {
             new.fillchars = if local { self.buf.opts.fillchars.clone() } else { String::new() };
         }
+        new.listchars = self.win.opts.listchars.clone();
+        if named.contains(&"listchars") {
+            new.listchars = if local { self.buf.opts.listchars.clone() } else { String::new() };
+        }
         if !local {
             // The global value of a window option is written for the options the command named.
             let touched = std::mem::take(&mut self.buf.opts.touched);
@@ -354,7 +358,7 @@ impl Editor {
         // worked out again.
         // `did_set_option` calls `check_redraw` for any option it sets, changed or not.
         let redraws = [
-            "number", "relativenumber", "numberwidth", "wrap", "list", "smoothscroll", "cpoptions", "foldenable", "foldlevel", "foldmethod", "foldminlines", "foldnestmax", "foldmarker", "foldignore", "foldexpr",
+            "number", "relativenumber", "numberwidth", "wrap", "list", "listchars", "fillchars", "linebreak", "breakindent", "breakindentopt", "breakat", "smoothscroll", "cpoptions", "foldenable", "foldlevel", "foldmethod", "foldminlines", "foldnestmax", "foldmarker", "foldignore", "foldexpr",
             "foldtext", "foldcolumn", "foldclose",
         ];
         // `did_set_option`: an option that redraws the windows or has `curswant` makes the wanted column be worked out again from the
@@ -760,42 +764,109 @@ enum Print {
     List,
 }
 
-/// `msg_prt_line`: a line as `:print` shows it. A Tab is blanks up to the next 'tabstop'; with `list` it is `>` and
-/// blanks (the default 'listchars' is `tab:> ,trail:-,nbsp:+`), a trailing blank is `-` and a no-break space `+`. A control
-/// character is `^X`; an empty line is one blank, else the next message would overwrite it.
-fn msg_prt_line(s: &str, list: bool, tabs: Tabs) -> String {
+/// `msg_prt_line`: a line as `:print` shows it, by the 'listchars' of the window (`lcs`) when `list` (or 'list') is set. A Tab is
+/// blanks up to the next 'tabstop', or the `tab:` chars; a control character is `^X`; an empty line is one blank, else the next
+/// message would overwrite it.
+fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options::ListChars) -> String {
+    let b = s.as_bytes();
+    let white = |c: u8| c == b' ' || c == b'\t';
+    let mut trail = None;
+    let mut lead = None;
+    if list {
+        if lcs.trail.is_some() {
+            let mut t = b.len();
+            while t > 0 && white(b[t - 1]) {
+                t -= 1;
+            }
+            trail = Some(t);
+        }
+        if lcs.lead.is_some() || !lcs.leadmultispace.is_empty() || lcs.leadtab.is_some() {
+            let l = b.iter().take_while(|&&c| white(c)).count();
+            // In a line full of blanks all of them are treated as trailing.
+            lead = (l < b.len()).then_some(l);
+        }
+    }
     let mut out = String::new();
-    if s.is_empty() {
+    if s.is_empty() && !(list && lcs.eol.is_some()) {
         out.push(' ');
     }
-    let trail = if list { s.trim_end_matches([' ', '\t']).len() } else { s.len() };
-    let mut col = 0;
-    for (i, c) in s.char_indices() {
-        match c {
-            '\t' => {
-                let pad = tabs.pad(col);
-                out.push(if list { '>' } else { ' ' });
-                out.extend(std::iter::repeat_n(' ', pad - 1));
-                col += pad;
+    let (mut i, mut col, mut multispace_pos) = (0usize, 0usize, 0usize);
+    // What a Tab or a control char still has to put: `n_extra` chars, the middle ones `sc_extra` (or the rest of `p_extra`), the last `sc_final`.
+    let (mut n_extra, mut sc_extra, mut sc_final, mut p_extra): (usize, Option<char>, Option<char>, Vec<char>) = (0, None, None, Vec::new());
+    loop {
+        let sc;
+        if n_extra > 0 {
+            n_extra -= 1;
+            sc = if n_extra == 0 && sc_final.is_some() {
+                sc_final
+            } else if sc_extra.is_some() {
+                sc_extra
+            } else {
+                (!p_extra.is_empty()).then(|| p_extra.remove(0))
+            };
+        } else if let Some(g) = graphemes::iter(&s[i.min(s.len())..]).next().filter(|g| g.len() > 1) {
+            let c = g.chars().next().unwrap_or(' ');
+            col += graphemes::width(c.encode_utf8(&mut [0; 4]), tabs.ts);
+            match lcs.nbsp {
+                Some(n) if list && (c == '\u{a0}' || c == '\u{202f}') => out.push(n),
+                _ => out.push_str(g),
             }
-            ' ' if list && i >= trail => {
-                out.push('-');
-                col += 1;
+            i += g.len();
+            continue;
+        } else {
+            let c = if i < b.len() { b[i] } else { 0 };
+            i += 1;
+            sc_extra = None;
+            sc_final = None;
+            let in_multispace = list && c == b' ' && (b.get(i) == Some(&b' ') || (col > 0 && i >= 2 && b[i - 2] == b' '));
+            if !in_multispace {
+                multispace_pos = 0;
             }
-            '\u{a0}' | '\u{202f}' if list => {
-                out.push('+');
-                col += 1;
+            let lead_here = lead.is_some_and(|l| i <= l);
+            let mut cur = if c == 0 { None } else { Some(c as char) };
+            if c == b'\t' && (!list || lcs.tab.is_some()) {
+                // Tab amount depends on the current column.
+                n_extra = tabs.pad(col) - 1;
+                if !list {
+                    cur = Some(' ');
+                    sc_extra = Some(' ');
+                } else {
+                    let (c1, c2, c3) = if lead_here { lcs.leadtab.or(lcs.tab) } else { lcs.tab }.unwrap_or((' ', ' ', None));
+                    cur = Some(if n_extra == 0 && c3.is_some() { c3.unwrap_or(c1) } else { c1 });
+                    sc_extra = Some(c2);
+                    sc_final = c3;
+                }
+            } else if c == 0 && list && lcs.eol.is_some() {
+                p_extra = Vec::new();
+                n_extra = 1;
+                cur = lcs.eol;
+                i -= 1;
+            } else if c != 0 && (c < 0x20 || c == 0x7f) {
+                n_extra = 1;
+                p_extra = vec![(c ^ 0x40) as char];
+                cur = Some('^');
+            } else if c == b' ' {
+                let mut rep = None;
+                if lead_here && in_multispace && !lcs.leadmultispace.is_empty() {
+                    rep = Some(lcs.leadmultispace[multispace_pos]);
+                    multispace_pos = (multispace_pos + 1) % lcs.leadmultispace.len();
+                } else if lead_here && lcs.lead.is_some() {
+                    rep = lcs.lead;
+                } else if trail.is_some_and(|t| i > t) {
+                    rep = lcs.trail;
+                } else if in_multispace && !lcs.multispace.is_empty() {
+                    rep = Some(lcs.multispace[multispace_pos]);
+                    multispace_pos = (multispace_pos + 1) % lcs.multispace.len();
+                } else if list && lcs.space.is_some() {
+                    rep = lcs.space;
+                }
+                cur = Some(rep.unwrap_or(' '));
             }
-            '\0'..='\x1f' | '\x7f' => {
-                out.push('^');
-                out.push((c as u8 ^ 0x40) as char);
-                col += 2;
-            }
-            c => {
-                out.push(c);
-                col += graphemes::width(c.encode_utf8(&mut [0; 4]), tabs.ts);
-            }
+            sc = cur;
         }
+        let Some(sc) = sc else { break };
+        out.push(sc);
+        col += 1;
     }
     out
 }
@@ -1488,6 +1559,22 @@ impl Editor {
             self.laststatus_changed(&old_rects, &old_below, old_ls);
         }
         // `did_set_lines_or_columns`: the screen gets the size.
+        // `did_set_keymap`: the keymap is loaded; `E544` when there is none.
+
+        // `did_set_keymap`: the keymap is loaded; `E544` when there is none. `did_set_arabic` sets the keymap and the other options.
+        if err.is_none() && super::options::Options::names(&args, "arabic") {
+            self.did_set_arabic();
+        }
+        if err.is_none() && super::options::Options::names(&args, "keymap") {
+            self.did_set_keymap();
+        }
+        if super::options::Options::names(&args, "arabicshape") || super::options::Options::names(&args, "termbidi") || super::options::Options::names(&args, "all") {
+            super::graphemes::set_arshape(self.buf.opts.arabicshape && !self.buf.opts.termbidi);
+        }
+        // `did_set_display`: the chars that are not printable are `<xx>` with `uhex`.
+        if super::options::Options::names(&args, "display") || super::options::Options::names(&args, "all") {
+            super::graphemes::set_uhex(self.buf.opts.dy("uhex"));
+        }
         if err.is_none() && (super::options::Options::names(&args, "lines") || super::options::Options::names(&args, "columns")) {
             let (w, h) = (self.buf.opts.columns, self.buf.opts.lines);
             self.screen_resize(w, h);
@@ -1633,7 +1720,8 @@ impl Editor {
             out = format!("{:>width$} ", l + 1);
         }
         let line = self.buf.doc.text().line(l);
-        out.push_str(&msg_prt_line(&line, list || self.buf.opts.list, self.buf.opts.tabs()));
+        let lcs = super::options::parse_listchars(&self.buf.opts.listchars).unwrap_or_default();
+        out.push_str(&msg_prt_line(&line, list || self.buf.opts.list, self.buf.opts.tabs(), &lcs));
         out
     }
 
@@ -3160,7 +3248,7 @@ impl Editor {
         // The widths are those of the stops now; the new text is made for the stops asked for, or those now when none were.
         let (ts, old_vts) = (self.buf.opts.tabstop, self.buf.opts.vts_array.clone());
         let new_vts = if given.is_empty() { old_vts.clone() } else { given.clone() };
-        let (old, new) = (Tabs { ts, vts: &old_vts }, Tabs { ts, vts: &new_vts });
+        let (old, new) = (Tabs { ts, vts: &old_vts, ctrl: false, eol: false, inl: &[] }, Tabs { ts, vts: &new_vts, ctrl: false, eol: false, inl: &[] });
         let mut first = None;
         let snap = self.buf.doc.text().clone();
         for (l, line) in super::lines_between(&snap, a, b) {
@@ -3268,30 +3356,31 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn print_line_text() {
+        let def = || super::super::options::parse_listchars(super::super::options::DEFAULT_LISTCHARS).unwrap();
         // The Tab is blanks up to 'tabstop', or `>` and blanks with `list`; the empty line is a blank.
-        assert_eq!(msg_prt_line("a\tb", false, Tabs::every(8)), "a       b");
-        assert_eq!(msg_prt_line("\tb", true, Tabs::every(8)), ">       b");
-        assert_eq!(msg_prt_line("", false, Tabs::every(8)), " ");
-        assert_eq!(msg_prt_line("x  \t", true, Tabs::every(4)), "x-->");
-        assert_eq!(msg_prt_line("a\u{a0}b\x01", true, Tabs::every(4)), "a+b^A");
-        assert_eq!(msg_prt_line("日\tx", false, Tabs::every(4)), "日  x");
+        assert_eq!(msg_prt_line("a\tb", false, Tabs::every(8), &def()), "a       b");
+        assert_eq!(msg_prt_line("\tb", true, Tabs::every(8), &def()), ">       b");
+        assert_eq!(msg_prt_line("", false, Tabs::every(8), &def()), " ");
+        assert_eq!(msg_prt_line("x  \t", true, Tabs::every(4), &def()), "x-->");
+        assert_eq!(msg_prt_line("a\u{a0}b\x01", true, Tabs::every(4), &def()), "a+b^A");
+        assert_eq!(msg_prt_line("日\tx", false, Tabs::every(4), &def()), "日  x");
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn retab_lines() {
-        assert_eq!(retab_line("\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8] }, false, false, false).0, "    x");
-        assert_eq!(retab_line("\t\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8] }, false, false, false).0, "\tx");
-        assert_eq!(retab_line("ab\t x\t", Tabs::every(2), Tabs { ts: 4, vts: &[4] }, false, false, false).0, "ab\t x\t");
-        assert_eq!(retab_line("\t\tx", Tabs::every(2), Tabs { ts: 4, vts: &[4] }, false, false, false).0, "\tx");
-        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4] }, false, false, false).0, "        x  y");
-        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4] }, true, false, false).0, "\t\tx  y");
-        assert_eq!(retab_line("x ", Tabs::every(4), Tabs { ts: 4, vts: &[4] }, true, false, false).0, "x ");
+        assert_eq!(retab_line("\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "    x");
+        assert_eq!(retab_line("\t\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "\tx");
+        assert_eq!(retab_line("ab\t x\t", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "ab\t x\t");
+        assert_eq!(retab_line("\t\tx", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "\tx");
+        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "        x  y");
+        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, true, false, false).0, "\t\tx  y");
+        assert_eq!(retab_line("x ", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, true, false, false).0, "x ");
         // Wide chars and clusters count their screen cells: `日` takes 2, `e` + U+0301 one.
-        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8] }, false, false, false).0, "日  x");
-        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 4, vts: &[4] }, false, true, false).0, "日  x");
-        assert_eq!(retab_line("e\u{301}\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8] }, false, true, false).0, "e\u{301}   x");
-        assert_eq!(retab_line("日本語  x", Tabs::every(4), Tabs { ts: 4, vts: &[4] }, true, false, false).0, "日本語\tx");
+        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "日  x");
+        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, true, false).0, "日  x");
+        assert_eq!(retab_line("e\u{301}\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, true, false).0, "e\u{301}   x");
+        assert_eq!(retab_line("日本語  x", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, true, false, false).0, "日本語\tx");
     }
 
     /// `LineMarks::map` against mapping every line through every edit.

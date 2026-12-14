@@ -11,7 +11,7 @@ use std::{
 use unicode_width::UnicodeWidthChar;
 
 use super::{
-    Editor, Mode, VKind, graphemes,
+    Editor, Mode, VKind, conceal::{self, ConcealRow}, drawflow, graphemes,
     highlight as hl,
     layout::{LONG_LINE, Rows},
     messages::Level,
@@ -24,6 +24,9 @@ use super::{
 
 pub(super) use super::screen::draw;
 pub(super) use super::screen::Shown;
+
+/// The `lastline:` item of `'fillchars'`.
+const FILL_LASTLINE: char = '@';
 
 /// The `fold:` item of `'fillchars'`.
 const FILL_FOLD: char = '\u{b7}';
@@ -60,6 +63,17 @@ pub enum Style {
     Syntax(hl::Style),
     /// A group of the menu with an item's own group over it, in the colors that are drawn and in the other color plane.
     Dual(hl::Style, hl::Style),
+    /// Virtual text drawn in `replace` mode: the colors of its group (or none) and not the background of 'cursorline'.
+    Virt(hl::Style, hl::Style),
+    /// A window match (its group in the plane shown and in the other) under a Visual area: `hl_combine_attr(match, Visual)` in both planes.
+    VisualOver(hl::Style, hl::Style),
+    /// The color of an extmark's `hl_group` (in the plane shown and in the other) under a search match, a substitution preview or an incsearch
+    /// match: `hl_combine_attr(decor_attr, search_attr)`.
+    DecorUnder(hl::Style, hl::Style, Under),
+    /// The same under a Visual area too.
+    DecorVisual(hl::Style, hl::Style, Under),
+    /// The group of a mark's `hl_group` under the group of a char drawn as cells of its own (`'listchars'`, `^A`): `hl_combine_attr(decor_attr, extra_attr)`.
+    DecorOver(hl::Style, hl::Style, Top),
     /// The `StatusLine` of the wildmenu row, and the `│` between windows (`VertSplit`).
     Status,
     Split,
@@ -96,6 +110,57 @@ pub enum Style {
     EndOfBuffer,
     /// The text of 'showbreak' (`NonText`).
     NonText,
+    /// The `>` or `<` a wide char cut by the edge of a row leaves (`MB_FILLER_CHAR`): `NonText`, without the background of the cursor line.
+    NonTextEdge,
+    /// `SpecialKey`: a control char shown as `^A` or `<80>`, a Tab with 'list' and no `tab:`.
+    SpecialKey,
+    /// `Whitespace`: the chars of 'listchars' that stand for a blank.
+    Whitespace,
+    /// The group of a char of 'listchars' or of a control char over a selection or a match (`hl_combine_attr(char_attr, extra_attr)` of
+    /// `win_line`): what the second sets wins, the rest is the first's.
+    Over(Under, Top),
+}
+
+/// What a char of 'listchars' is drawn over: the selection or a search match.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Under {
+    Reverse,
+    Match,
+    IncSearch,
+    Substitute,
+    CurSearch,
+}
+
+/// The group of such a char.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Top {
+    SpecialKey,
+    NonText,
+    Whitespace,
+}
+
+impl Under {
+    pub(super) fn of(style: Style) -> Option<Under> {
+        Some(match style {
+            Style::Reverse => Under::Reverse,
+            Style::Match => Under::Match,
+            Style::IncSearch => Under::IncSearch,
+            Style::Substitute => Under::Substitute,
+            Style::CurSearch => Under::CurSearch,
+            _ => return None,
+        })
+    }
+}
+
+impl Top {
+    pub(super) fn of(style: Style) -> Option<Top> {
+        Some(match style {
+            Style::SpecialKey => Top::SpecialKey,
+            Style::NonText => Top::NonText,
+            Style::Whitespace => Top::Whitespace,
+            _ => return None,
+        })
+    }
 }
 
 impl Style {
@@ -138,7 +203,11 @@ impl Style {
             Style::WildMenu => 19,
             Style::EndOfBuffer => 23,
             Style::NonText => 36,
-            Style::Syntax(_) | Style::Dual(..) => u64::MAX,
+            Style::NonTextEdge => 37,
+            Style::SpecialKey => 38,
+            Style::Whitespace => 39,
+            Style::Over(u, t) => 40 + (u as u64) * 4 + t as u64,
+            Style::Syntax(_) | Style::Dual(..) | Style::VisualOver(..) | Style::DecorUnder(..) | Style::DecorVisual(..) | Style::DecorOver(..) | Style::Virt(..) => u64::MAX,
         }
     }
 }
@@ -160,8 +229,9 @@ pub struct Frame {
     /// Rows drawn on the cursor line background (`cursorline`); padded to the full width so the
     /// background spans them.
     pub cursor_line: Option<Range<usize>>,
-    /// Columns of the current window, where `cursor_line` applies.
+    /// Columns of the current window, where `cursor_line` applies on its first row (past the gutter) and on the rows after it.
     pub cursor_cols: Range<usize>,
+    pub cursor_cols_rest: Range<usize>,
     /// The interface groups of `:highlight`, resolved.
     pub ui: hl::Ui,
     /// The groups in the other color plane (`HlAttrs::hidden`).
@@ -184,6 +254,8 @@ pub struct Frame {
 
 /// What `window_layout` worked out for a window: the text it shows, how wide its columns before the text and the text are.
 struct WinLayout {
+    /// `w_botline` as the window had it when this draw began: `win_update` compares what it finds with it.
+    old_botline: isize,
     w: usize,
     vts: Vec<usize>,
     text: piece_tree::Text,
@@ -250,13 +322,16 @@ impl Editor {
             return 0..0;
         }
         let len = self.line_chars(line);
+        // `win_line`: the cell past the end of the text is highlighted where the area starts (`vcol == fromcol`: the first cell of an empty
+        // line), and the `eol` of 'listchars' is drawn there, in the group of the area.
+        let past = if self.win.opts.list && super::options::parse_listchars(&self.buf.opts.listchars).is_ok_and(|l| l.eol.is_some()) { len + 1 } else { len.max(1) };
         match kind {
-            VKind::Line => 0..len + 1,
+            VKind::Line => 0..past,
             // Drawn by cells (`block_cells`).
             VKind::Block => 0..0,
             VKind::Char => {
                 let start = if line == a.0 { a.1 } else { 0 };
-                let mut end = if line == b.0 { b.1 + 1 } else { len + 1 };
+                let mut end = if line == b.0 { b.1 + 1 } else { past };
                 // `drawline.c`: a start on the NUL highlights that cell; with 'selection' exclusive the last cell is not part of the
                 // area, and nothing is highlighted in a last line where the area ends in column 0.
                 if line == a.0 && a.1 >= len {
@@ -273,8 +348,8 @@ impl Editor {
     /// `cursor_is_block_during_visual`: the cursor of Visual mode is a steady block, so the char under it is not highlighted: the cursor
     /// shows it (`noinvcur` of `drawline.c`). The cluster of the cursor line that has no highlight.
     fn selection_hole(&self, line: usize) -> Option<usize> {
-        let Mode::Visual(kind) = self.mode else { return None };
-        if kind == VKind::Block || line != self.win.line {
+        let Mode::Visual(_) = self.mode else { return None };
+        if line != self.win.line {
             return None;
         }
         let idx = if self.sel_exclusive() { super::cursor::VE } else { super::cursor::V };
@@ -283,7 +358,7 @@ impl Editor {
     }
 
     /// Pattern whose every match is highlighted: the one being typed (incsearch, with 'hlsearch'), else the last search (hlsearch).
-    fn highlight(&self) -> Option<Rc<piece_tree::Regex>> {
+    pub(super) fn highlight(&self) -> Option<Rc<piece_tree::Regex>> {
         match &self.mode {
             Mode::Search(_) | Mode::Command(_) if self.inc_search.is_some() => self.inc_search.as_ref().filter(|_| self.buf.opts.hlsearch).map(|s| s.re.clone()),
             Mode::Search(_) => None,
@@ -428,6 +503,13 @@ impl Editor {
         if !rnu || (nu && rel == 0) { line + 1 } else { rel.unsigned_abs() as usize }
     }
 
+    /// `get_line_number_str`: the number right-aligned in `width` cells and a blank; the absolute number of the cursor line with both
+    /// 'number' and 'relativenumber' is left-aligned.
+    fn number_text(&self, line: usize, nu: bool, rnu: bool, width: usize) -> String {
+        let num = self.shown_number(line, nu, rnu);
+        if nu && rnu && self.rel_lnum(line) == 0 { format!("{num:<width$} ") } else { format!("{num:>width$} ") }
+    }
+
     pub(super) fn wrap_w(&self) -> super::graphemes::Wrap {
         if !self.win.opts.wrap {
             return super::graphemes::Wrap::NONE;
@@ -437,10 +519,20 @@ impl Editor {
 
     /// `wrap_w` as if `'wrap'` were set (`plines_win_nofold` does not look at the option).
     pub(super) fn wrap_w_any(&self) -> super::graphemes::Wrap {
-        // `win_col_off2`: with 'cpoptions' `n` and a number column the wrapped rows start under it.
+        // `win_col_off2`: with 'cpoptions' `n` and a number column the wrapped rows start under it (the number column only, not the fold and
+        // sign columns before it).
         let o = &self.win.opts;
-        let off2 = if (o.number || o.relativenumber) && self.buf.opts.cpoptions.contains('n') { self.gutter() } else { 0 };
-        super::graphemes::Wrap::new(self.win.text_w, self.win.text_w.saturating_add(off2)).with_sbr(self.sbr_text().chars().count())
+        let off2 = if (o.number || o.relativenumber) && self.buf.opts.cpoptions.contains('n') { self.num_cols(self.line_count(), self.win.rows) } else { 0 };
+        let w = super::graphemes::Wrap::new(self.win.text_w, self.win.text_w.saturating_add(off2)).with_sbr(self.sbr_text().chars().count());
+        // 'linebreak' (the chars of 'breakat', ASCII) and 'breakindent' with the options of 'breakindentopt'.
+        let lbr = if o.linebreak { self.buf.opts.breakat.bytes().filter(u8::is_ascii).fold(0u128, |m, b| m | (1u128 << b)) } else { 0 };
+        let bri = o.breakindent.then(|| {
+            let b = super::options::briopt_check(&o.breakindentopt).unwrap_or_default();
+            // (Only a pattern that is looked at is compiled.)
+            let flp = if b.list != 0 { super::flp::id(&self.buf.opts.formatlistpat) } else { 0 };
+            super::graphemes::Bri { shift: b.shift, min: b.min, sbr: b.sbr, list: b.list, column: b.column, flp }
+        });
+        w.with_lbr(lbr).with_bri(bri)
     }
 
     /// `get_showbreak_value`: the 'showbreak' the window shows: its own, else the global one; `NONE` in the window's own is none.
@@ -455,7 +547,8 @@ impl Editor {
     /// Runs `f` on line `n` and its rows. The rows of the cursor line and of huge lines are kept between
     /// calls, so only what an edit changed is laid out again; `f` must not ask for rows again.
     pub(super) fn with_rows<R>(&self, n: usize, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
-        let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
+        let inl = self.inline_of(n);
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
         let text = self.buf.doc.text();
         if !w.is_none()
             && let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs)
@@ -467,7 +560,8 @@ impl Editor {
 
     /// `with_rows` for a line that is read already and has no cached rows.
     fn rows_of<R>(&self, n: usize, line: std::borrow::Cow<'_, str>, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
-        let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
+        let inl = self.inline_of(n);
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
         if !w.is_none() && (n == self.win.line || line.len() >= LONG_LINE) {
             let mut layouts = self.win.layout.borrow_mut();
             let (line, rows) = layouts.sync(&line, self.buf.doc.text(), n, w, tabs);
@@ -480,7 +574,12 @@ impl Editor {
     // shortcut: from 256 KB a line is counted on its head; below it the copy of the line costs less (5 µs at 50 KB) than the head laid out
     // again by each of the calls of a frame, which the cached layout answers once, tune it when a profile of such lines asks
     pub(super) fn height_to(&self, n: usize, cap: usize) -> usize {
-        let (w, tabs) = (self.wrap_w(), self.buf.opts.tabs());
+        // `plines_win_nofill`: a line a mark conceals takes no rows.
+        if self.decor_conceal_line(n, false) {
+            return 0;
+        }
+        let inl = self.inline_of(n);
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
         if w.is_none() {
             return 1;
         }
@@ -551,14 +650,18 @@ impl Editor {
     /// `cursor_vcols` for the cursor at `(line, col)`.
     pub(super) fn vcols_at(&self, (l, col): (usize, usize)) -> (usize, usize, usize) {
         let line = self.line_head(l, col);
-        let (a, e) = graphemes::cell_range(&line, col, self.buf.opts.tabs(), self.wrap_w());
+        let inl = self.inline_of(l);
+        let normal = matches!(self.mode, Mode::Normal | Mode::Visual(_));
+        let (a, e, vl, vr, on_nul) = graphemes::cell_range_inl(&line, col, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w(), normal);
         let on_tab = line[graphemes::byte_of(&line, col)..].starts_with('\t');
         let late = match self.mode {
             Mode::Normal => true,
             Mode::Visual(_) => (l, col) > self.anchor && !self.sel_exclusive(),
             _ => false,
         };
-        (a, e, if on_tab && late && !self.win.opts.list { e - 1 } else { a })
+        // `virt_text_cursor_off`: the cursor is after the inline text of the left gravity, and in Normal mode on a char after the other too.
+        let off = if !on_nul || !normal { vl } else { 0 } + if !on_nul && normal { vr } else { 0 };
+        (a, e, if on_tab && late && !self.win.opts.list { e - 1 } else { a + off })
     }
 
     /// Screen row of the cursor inside its line and its cell column inside that row.
@@ -610,6 +713,7 @@ impl Editor {
     /// `active` draws the selection and the cursor line.
     pub(super) fn window_rows(&mut self, w: usize, h: usize, active: bool) -> Pane {
         // A 'statuscolumn' that grew while the rows were made: the window is drawn again with its new width.
+        self.stuck_scrolled = false;
         for _ in 0..12 {
             self.stc_redraw = false;
             let pane = self.window_rows_once(w, h, active);
@@ -632,6 +736,7 @@ impl Editor {
             self.comp_scroll();
         }
         let vts = self.buf.opts.vts_array.clone();
+        let mut old_botline = 0;
 
         let text = self.buf.doc.text().clone();
         let wrap = self.win.opts.wrap;
@@ -642,6 +747,7 @@ impl Editor {
         let sc = self.sign_cells().min(w.saturating_sub(1 + fdc));
         let gutter = fdc + sc + self.num_cols(self.line_count(), self.win.rows);
         let num_w = gutter - fdc - sc;
+        self.cursor_gutters = (gutter, if wrap && self.wrap_w().rest > self.wrap_w().first { gutter - num_w } else { gutter });
         let stc = !self.win.opts.fold.statuscolumn.is_empty();
         self.win.fdc_seen = fdc + sc;
         let text_w = w.saturating_sub(gutter).max(1);
@@ -656,17 +762,53 @@ impl Editor {
             // `update_screen` works `w_botline` out.
             self.update_topline();
             self.validate_cursor();
+            // (`update_screen` does not work `w_botline` out: the field as it is, a scroll may have approximated it, is what `win_update` compares with.)
+            old_botline = self.win.view.botline;
+            // `win_update` counts the rows from the top line, not from the cursor row a scroll may have left stale (`w_cline_row`).
+            // (The row of the cursor line stays as it was: `win_update` does not touch `w_cline_row` for a line it does not draw.)
+            let saved = (self.win.view.valid, self.win.view.cline_row, self.win.view.cline_height);
+            self.win.view.valid &= !super::topline::VALID_CROW;
             self.comp_botline();
+            let cur = self.win.line;
+            if self.decor_conceal_line(cur, false) && self.win_fill(cur as isize + 1) == 0 {
+                let keep = super::topline::VALID_CROW | super::topline::VALID_CHEIGHT;
+                let v = &mut self.win.view;
+                (v.valid, v.cline_row, v.cline_height) = ((v.valid & !keep) | (saved.0 & keep), saved.1, saved.2);
+            }
+            // (`win_update` calls `set_empty_rows` for a last line that does not fit before it sets `w_botline`, so Neovim counts the filler lines of the line
+            // below with the old one: an ordering bug that rim does not copy.)
+            let (botline, nl) = (self.win.view.botline, text.line_count() as isize);
+            if botline > nl {
+                // The end of the buffer: `win_update` hands `set_empty_rows` the rows drawn, the filler lines under the last line too (and
+                // `win_line` of those returns one row too many when they reach the end of the window).
+                let h = self.win.rows as isize;
+                let done = h - self.win.view.empty_rows - self.win.view.filler_rows;
+                let fill = self.win_fill(botline);
+                let row = if done < h && fill > 0 && done + fill >= h { h + 1 } else { (done + fill).min(h) };
+                (self.win.view.empty_rows, self.win.view.filler_rows) = (0, 0);
+                self.set_empty_rows(row);
+            }
+            let (empty, filler) = (self.win.view.empty_rows, self.win.view.filler_rows);
+            let used = self.win.rows as isize - empty - filler;
+            if botline <= nl && used != 0 && used < self.win.rows as isize && botline as usize - 1 != self.win.top && self.win_fill(botline) < self.win.rows as isize - used {
+                self.set_empty_rows(used);
+            }
         } else {
             // `win_update`: a window that is not the current one shows from the top line it has (`mark_adjust` moves it).
             self.win.top = self.win.top.min(text.line_count().saturating_sub(1));
         }
-        WinLayout { w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w }
+        // `win_update`: the width of the number column changed (the first frame of a window is one: `w_nrwidth` starts at 0), so the cursor
+        // and the top line are worked out again (`changed_line_abv_curs_win`).
+        if self.win.nr_seen != num_w {
+            self.win.nr_seen = num_w;
+            self.win.view.valid &= !(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT | super::topline::VALID_TOPLINE);
+        }
+        WinLayout { old_botline, w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w }
     }
 
     fn window_rows_once(&mut self, w: usize, h: usize, active: bool) -> Pane {
-        let WinLayout { w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w } = self.window_layout(w, h, active);
-        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts };
+        let WinLayout { old_botline, w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w } = self.window_layout(w, h, active);
+        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: self.buf.opts.tabs().eol, inl: &[] };
         let (kc, cx) = self.cursor_row();
         let ww = self.wrap_w();
         let sbr_shown = self.sbr_text();
@@ -679,6 +821,10 @@ impl Editor {
         let visible = self.win.top..bot.min(text.line_count());
         let syntax = self.syntax_lines(visible.clone());
         let first = visible.start;
+        let conc = self.conceal_segments(&text, visible.clone());
+        let conceal_style = self.both_planes(|e| self.hl_groups.style_of_id(self.hl_groups.name2id_pub("Conceal"), e));
+        let conceal_level = self.win.opts.conceallevel;
+        let conceal_lcs = super::options::parse_listchars(&self.buf.opts.listchars).ok().and_then(|l| l.conceal);
         let all = hl.as_ref().map_or_else(Default::default, |re| self.matches_in(re, visible.clone()));
         // The preview of a `:g`, `:sort`... line highlights only in its range (`search_first_line`, `search_last_line`).
         let (lo, hi) = (self.inc_is.first, self.inc_is.last);
@@ -690,20 +836,37 @@ impl Editor {
         let cursearch = match (&hl, self.win.line.checked_sub(first)) {
             (Some(re), Some(i)) if !inc => {
                 let at = self.offset();
+                let col = self.win.col;
                 // The piece on the cursor line is clipped to it: the match it belongs to is searched again from where the pieces
-                // that run on from the lines above start, and drawn whole.
-                let piece = all.get(i).and_then(|m| m.iter().find(|r| r.start <= at && at < r.end)).cloned();
+                // that run on from the lines above start, and drawn whole. (`all` holds cluster columns per line.)
+                let piece = all.get(i).and_then(|m| m.iter().find(|r| r.start <= col && col < r.end)).cloned();
                 let start = piece.map(|p| {
-                    let (mut start, mut k) = (p.start, i);
-                    while k > 0 && start == text.line_to_offset(first + k) {
-                        match all.get(k - 1).and_then(|m| m.last()) {
-                            Some(q) if q.end >= text.line_end(first + k - 1) => (start, k) = (q.start, k - 1),
+                    let (mut line, mut col) = (first + i, p.start);
+                    while col == 0 && line > first {
+                        match all.get(line - first - 1).and_then(|m| m.last()) {
+                            Some(q) if q.end >= self.line_chars(line - 1) => (line, col) = (line - 1, q.start),
                             _ => break,
                         }
                     }
-                    start
+                    text.line_to_offset(line) + graphemes::byte_of(&text.line(line), col)
                 });
-                let m = start.and_then(|st| text.find_from(re, st)).filter(|m| m.start <= at && at < m.end);
+                // Matches that follow each other are walked until the one that holds the cursor (`next_search_hl` goes on from the end of each).
+                let m = start.and_then(|mut st| {
+                    loop {
+                        let m = text.find_from(re, st)?;
+                        if m.start > at {
+                            return None;
+                        }
+                        if at < m.end {
+                            return Some(m);
+                        }
+                        // (An empty match moves one byte on.)
+                        st = if m.end > m.start { m.end } else { m.end + 1 };
+                        if st > at {
+                            return None;
+                        }
+                    }
+                });
                 search::visible_ranges(&text, m, visible.clone())
             }
             _ => Vec::new(),
@@ -711,7 +874,6 @@ impl Editor {
         let subst = search::visible_ranges(&text, self.cmdpreview_hl.iter().filter(|(b, _)| *b == self.buf.id).map(|(_, r)| r.clone()), visible.clone());
         // The matches of the window (`matchadd()`, `:match`) by priority: those above 0 over the search ones (`update_search_hl`).
         // shortcut: a match takes the place of the syntax colors instead of combining with them, as `Search` does here
-        let env = self.buf.opts.env();
         // Per window match: the ranges of each visible line, its style, drawn over the search.
         type WinMatch = (Vec<Vec<Range<usize>>>, Style, bool);
         let win_matches: Vec<WinMatch> = self
@@ -719,53 +881,98 @@ impl Editor {
             .matches
             .iter()
             .map(|m| {
-                let ranges = match &m.re {
-                    Some(re) => search::visible_matches(&text, re, visible.clone()),
-                    None => {
-                        let lines = text.line_count();
-                        let pos = m.pos.iter().take_while(|p| p.0 != 0).filter(|p| p.0 as usize <= lines).map(|&(l, c, len)| {
-                            let (start, end) = (text.line_to_offset(l as usize - 1), text.line_end(l as usize - 1));
-                            if c == 0 { start..end } else { (start + c as usize - 1).min(end)..(start + (c - 1 + len) as usize).min(end) }
-                        });
-                        let mut pos: Vec<_> = pos.filter(|r| !r.is_empty()).collect();
-                        pos.sort_by_key(|r| r.start);
-                        search::visible_ranges(&text, pos, visible.clone())
-                    }
-                };
-                (ranges, Style::Syntax(self.hl_groups.style_of_id(m.hlg_id, env)), m.priority > 0)
+                let ranges = win_match_ranges(m, &text, visible.clone());
+                (ranges, self.both_planes(|e| self.hl_groups.style_of_id(m.hlg_id, e)), m.priority > 0)
             })
             .collect();
+        // The colors of the extmarks with a `hl_group`, by priority (a mark without an end colors nothing).
+        let ext_hl: Vec<(Vec<Vec<Range<usize>>>, Style)> = {
+            let mut marks: Vec<&super::script::extmarkapi::Extmark> = self.buf.extmarks.iter().filter(|m| m.hl != 0 && m.end.is_some() && !m.invalid).collect();
+            marks.sort_by_key(|m| (m.priority, m.ord[0]));
+            marks
+                .into_iter()
+                .filter_map(|m| {
+                    let end = m.end?;
+                    let at = |(row, col): (usize, usize)| if row >= text.line_count() { text.len() } else { (text.line_to_offset(row) + col).min(text.line_end(row)) };
+                    let (a, b) = (at((m.row, m.col)), at(end));
+                    (a < b).then(|| (search::visible_ranges(&text, std::iter::once(a..b), visible.clone()), self.both_planes(|e| self.hl_groups.style_of_id(m.hl, e))))
+                })
+                .collect()
+        };
         let overlay = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
             *v = mem::take(v).into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
             v.push((r.clone(), style));
         };
+        // The colors of the marks with a `hl_group` over each line: where they are under the matches and the search, the one of the higher priority over.
+        let ext_of = |i: usize| -> Vec<(Range<usize>, Style)> {
+            let mut v: Vec<(Range<usize>, Style)> = Vec::new();
+            for (ranges, style) in &ext_hl {
+                // Marks over each other combine their groups (`hl_combine_attr` in `decor_redraw_col`): the one of higher priority wins where both set.
+                for r in ranges.get(i).into_iter().flatten() {
+                    let under: Vec<(Range<usize>, Style)> = v.iter().filter(|(m, _)| m.start < r.end && r.start < m.end).cloned().collect();
+                    overlay(&mut v, r, *style);
+                    for (m, s0) in under {
+                        if let (Style::Dual(a0, b0), Style::Dual(a1, b1)) = (s0, *style) {
+                            overlay(&mut v, &(m.start.max(r.start)..m.end.min(r.end)), Style::Dual(a0.combine_gui(a1), b0.combine_gui(b1)));
+                        }
+                    }
+                }
+            }
+            v
+        };
+        let ext_lines: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len()).map(ext_of).collect();
         let matches: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len())
             .map(|i| {
-                let mut v: Vec<(Range<usize>, Style)> = Vec::new();
+                let mut v: Vec<(Range<usize>, Style)> = ext_lines[i].clone();
+                let ext_v = v.clone();
+                // A match over the range of a mark combines with it (`hl_combine_attr(decor_attr, search_attr)`).
+                let over_ext = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
+                    overlay(v, r, style);
+                    for (er, es) in &ext_v {
+                        let mid = er.start.max(r.start)..er.end.min(r.end);
+                        if mid.is_empty() {
+                            continue;
+                        }
+                        let under = match style {
+                            Style::Match => Some(Under::Match),
+                            Style::CurSearch => Some(Under::CurSearch),
+                            Style::IncSearch => Some(Under::IncSearch),
+                            Style::Substitute => Some(Under::Substitute),
+                            _ => None,
+                        };
+                        match (es, style, under) {
+                            (Style::Dual(e1, e2), Style::Dual(m1, m2), _) => overlay(v, &mid, Style::Dual(e1.combine_gui(m1), e2.combine_gui(m2))),
+                            (Style::Dual(e1, e2), _, Some(u)) => overlay(v, &mid, Style::DecorUnder(*e1, *e2, u)),
+                            _ => {}
+                        }
+                    }
+                };
                 for (ranges, style, _) in win_matches.iter().filter(|m| !m.2) {
-                    ranges.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, *style));
+                    ranges.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, *style));
                 }
                 if in_range(i) {
-                    all.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, Style::Match));
+                    all.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, Style::Match));
                 }
                 for (over, style) in [(&cursearch, Style::CurSearch), (&cur, Style::IncSearch)] {
-                    over.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, style));
+                    over.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, style));
                 }
                 for (ranges, style, _) in win_matches.iter().filter(|m| m.2) {
-                    ranges.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, *style));
+                    ranges.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, *style));
                 }
-                subst.get(i).into_iter().flatten().for_each(|r| overlay(&mut v, r, Style::Substitute));
+                subst.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, Style::Substitute));
                 v.sort_by_key(|(r, _)| r.start);
                 v
             })
             .collect();
+        // The lines whose rows come from the flow of hidden text.
+        let conc_drawn: std::cell::RefCell<Vec<usize>> = std::cell::RefCell::new(Vec::new());
         let mut rows: Vec<Vec<Span>> = Vec::new();
         // What each row shows, for the scroll the terminal is told and the rows drawn again as they were (`redraw.rs`).
         let mut keys: Vec<Option<RowKey>> = Vec::new();
         let mut text_rows: Vec<Option<TextRow>> = Vec::new();
         let mut gutter_spans: Vec<usize> = Vec::new();
         let geometry = (text_w, self.win.rows, gutter, wrap, self.win.left);
-        let text_sig = TextSig { ts: self.buf.opts.tabstop, vts: vts.to_vec(), cpo_n: self.buf.opts.cpoptions.contains('n'), sbr: self.sbr_text() };
+        let text_sig = TextSig { ts: self.buf.opts.tabstop, vts: vts.to_vec(), cpo_n: self.buf.opts.cpoptions.contains('n'), sbr: self.sbr_text(), lbr: self.win.opts.linebreak.then(|| self.buf.opts.breakat.clone()), bri: self.win.opts.breakindent.then(|| self.win.opts.breakindentopt.clone()) };
         // The text of a row is drawn again only with `'list'` off (its end depends on the row being the last one).
         let old_drawn = self.win.drawn.take();
         let index_for_scroll = old_drawn.as_ref().and_then(|d| d.index(geometry, self.buf.id, &text, &self.buf.redraw_log));
@@ -773,8 +980,31 @@ impl Editor {
         let mut cursor = (0, 0);
         let mut cursor_rows = 0..0;
         let mut n = self.win.top;
+        let mut last_fill_done = false;
+        // The first row of the last line when it does not fit (not the top line, which is shown as far as it goes): 'display' says what is
+        // drawn for it.
+        let mut cut: Option<usize> = None;
+        let mut conc_cursor: Option<(usize, usize)> = None;
+        let (mut stuck_at, mut stuck_top, mut stuck_line, mut stuck_wide): (Option<usize>, bool, usize, bool) = (None, false, 0, false);
         while rows.len() < self.win.rows {
             if n >= text.line_count() {
+                // The virtual lines under the last line (`win_get_fill` of the line after it).
+                if n == text.line_count() && !last_fill_done {
+                    last_fill_done = true;
+                    let fill = self.virt_fill(n);
+                    // (A window scrolled to the filler lines of the last line shows `w_topfill` of them, the last ones.)
+                    let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(fill.len()) } else { fill.len() };
+                    for vl in &fill[fill.len() - shown..] {
+                        if rows.len() >= self.win.rows {
+                            break;
+                        }
+                        rows.push(self.virt_line_row(vl, w, gutter, tabs));
+                        keys.push(None);
+                        text_rows.push(None);
+                        gutter_spans.push(0);
+                    }
+                    continue;
+                }
                 // `win_draw_end` without the margin: the char at column 0, before the fold, sign and number columns.
                 // The whole row has the highlight of the `~`, as the cells after it are cleared with it.
                 let eob = self.fillchar("eob", FILL_EOB).to_string();
@@ -784,6 +1014,28 @@ impl Editor {
                 text_rows.push(None);
                 gutter_spans.push(0);
                 continue;
+            }
+            // A line a mark conceals is not drawn (`win_update`).
+            if self.decor_conceal_line(n, false) {
+                n += 1;
+                continue;
+            }
+            // The virtual lines above the line, over the rows of its text. The top line shows `w_topfill` of them (the last ones).
+            {
+                let fill = self.virt_fill(n);
+                let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(fill.len()) } else { fill.len() };
+                for vl in &fill[fill.len() - shown..] {
+                    if rows.len() >= self.win.rows {
+                        break;
+                    }
+                    rows.push(self.virt_line_row(vl, w, gutter, tabs));
+                    keys.push(None);
+                    text_rows.push(None);
+                    gutter_spans.push(0);
+                }
+                if rows.len() >= self.win.rows {
+                    break;
+                }
             }
             // A closed fold is one row: its number, its text and the fill (`fold_line`).
             let (closed, info_here) = self.fold_and_info(n as i64 + 1);
@@ -807,12 +1059,12 @@ impl Editor {
                     spans.extend(self.sign_col_spans(rs.as_ref(), true, cursor_in));
                 }
                 if num_w > 0 {
-                    if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cursor_in) {
+                    if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cursor_in && self.win.opts.cursorline) {
                         spans.push(sp);
                     } else {
-                        let style = self.number_style(cursor_in, rs.as_ref());
+                        let style = self.number_style(cursor_in && self.win.opts.cursorline, rs.as_ref());
                         let shown = first as usize - 1;
-                        spans.push(Span { style, text: format!("{:>width$} ", self.shown_number(shown, nu, rnu), width = num_w - 1) });
+                        spans.push(Span { style, text: self.number_text(shown, nu, rnu, num_w - 1) });
                     }
                 }
                 }
@@ -822,12 +1074,15 @@ impl Editor {
                 let tabs = self.buf.opts.tabs();
                 let mut parts = if text.chunks.is_empty() { vec![(text.text, Style::Folded)] } else { text.chunks.into_iter().map(|(t, s)| (t, Style::Syntax(folded.combine(s)))).collect() };
                 let mut used = 0;
+                // A wide char that does not fit the last cell is a `>` (`MB_FILLER_CHAR`) there.
+                let mut edge = false;
                 'fit: for (chunk, _) in &mut parts {
                     let mut shown = String::new();
                     for g in graphemes::iter(chunk) {
                         let c = g.chars().next();
                         let cw = if c == Some('\t') { tabs.pad(used).min(text_w - used) } else { c.map_or(0, |c| cell_width(c, 1)) };
                         if used + cw > text_w {
+                            edge |= cw == 2 && used + 1 == text_w;
                             chunk.clear();
                             chunk.push_str(&shown);
                             continue 'fit;
@@ -843,6 +1098,10 @@ impl Editor {
                 }
                 for (shown, style) in parts {
                     spans.push(Span { style, text: shown });
+                }
+                if edge {
+                    spans.push(Span { style: Style::NonTextEdge, text: ">".into() });
+                    used += 1;
                 }
                 spans.push(Span { style: Style::Folded, text: self.fillchar("fold", FILL_FOLD).to_string().repeat(text_w - used) });
                 if active && cursor_in {
@@ -860,13 +1119,33 @@ impl Editor {
             let want = self.win.rows - rows.len();
             let sel = if active { self.selection(n) } else { 0..0 };
             let hole = if active { self.selection_hole(n) } else { None };
+            let hole_cell = hole.map(|_| self.cursor_vcols().2);
             let matches = matches.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
+            let ext_here = ext_lines.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
             let styles_rc = syntax.get(n - self.win.top);
             let syntax = styles_rc.map_or(&[][..], |s| &s[..]);
             let cells = block.as_ref().filter(|(lines, _)| lines.contains(&n)).map(|(_, c)| c.clone());
             let style_at = |i: usize, x0: usize, x1: usize| {
-                if (sel.contains(&i) && hole != Some(i)) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start) {
-                    Style::Reverse
+                // `MATCH_END`: asks whether a window match ends at the cluster `i` (answer `NonTextEdge`, which no text has), for the blanks
+                // 'linebreak' adds after it (`on_last_col`).
+                if (x0, x1) == DECOR_ONLY {
+                    let at = |v: &[(Range<usize>, Style)]| v.get(v.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).cloned();
+                    let here = at(matches);
+                    return if here.is_some() && here == at(ext_here) { Style::NonTextEdge } else { Style::Plain };
+                }
+                if (x0, x1) == MATCH_END {
+                    return if matches.get(matches.partition_point(|(r, _)| r.end <= i)).is_some_and(|(r, _)| r.start <= i && r.end == i + 1) { Style::NonTextEdge } else { Style::Plain };
+                }
+                // The cell the cursor is drawn on is not highlighted (`noinvcur`): of a char that is drawn as several cells (`^A`, a Tab), that one.
+                // (A query with no cell, `usize::MAX`, is the cell past the end of the line: the cursor hides it where it is.)
+                let not_hole = if x0 == usize::MAX { hole != Some(i) } else { !hole_cell.is_some_and(|c| c >= x0 && c < x1.max(x0 + 1)) };
+                if (sel.contains(&i) && not_hole) || (not_hole && cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
+                    // The colors of a window match under the area are in its cells too (`hl_combine_attr(search_attr, area_attr)`).
+                    match matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s) {
+                        Some(Style::Dual(a, b)) => Style::VisualOver(a, b),
+                        Some(Style::DecorUnder(a, b, u)) => Style::DecorVisual(a, b, u),
+                        _ => Style::Reverse,
+                    }
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
                     *s
                 } else {
@@ -892,36 +1171,163 @@ impl Editor {
                     }
                 }
             }
+            let lcs_parsed = self.win.opts.list.then(|| super::options::parse_listchars(&self.buf.opts.listchars).unwrap_or_default());
             let rs = self.row_signs(n);
-            let line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_pub(r.line_hl));
+            let line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_both(r.line_hl));
+            let mut cut_here = false;
+            // The virtual text of the marks of this line (`draw_virt_text`), and where the text of the last row ended (`eol_col`).
+            let mut vt_items = self.virt_text_items(n);
+            let mut vt_eol: Option<usize> = None;
+            // The inline virtual text of the line takes cells of the text: `cells` knows how many, and they are painted over blanks.
+            let inl_line = self.inline_of(n);
+            let inl_items = if inl_line.is_empty() { Vec::new() } else { self.inline_items(n) };
+            let inl_starts = if inl_items.is_empty() { Vec::new() } else { super::virttext::inline_starts(&self.buf.doc.text().line(n), &inl_items, graphemes::Tabs { inl: &inl_line, ..tabs }, ww) };
             self.with_rows(n, |s, r| {
+                let tabs = graphemes::Tabs { inl: &inl_line, ..tabs };
+                // 'breakindent' depends on the line.
+                let ww = ww.resolve(s, tabs);
                 r.ensure(s, skip + want - 1);
+                // A 'showbreak' as wide as the text of a row leaves no cell for it: `win_line` draws the first row, one row of 'showbreak' and then
+                // `@` in every row left of the window (the line "is too long for the window", `win_draw_end`).
+                if wrap && ww.head() > 0 && ww.head() >= ww.rest && r.len() > skip.max(1) + usize::from(skip == 0) && stuck_at.is_none() {
+                    stuck_at = Some(rows.len() + if skip == 0 { 2 } else { 1 });
+                    stuck_top = n == self.win.top;
+                    stuck_line = n;
+                }
+                // A wide char that does not fit the cell a row has after 'showbreak' is never placed: every row from where it would go is the
+                // 'showbreak' and the `>` it leaves (`win_line` goes to the next row with the same char).
+                if wrap
+                    && stuck_at.is_none()
+                    && ww.head() > 0
+                    && ww.rest > ww.head()
+                    && ww.rest - ww.head() < 2
+                    && ww.bri_cells == 0
+                    && let Some(c) = graphemes::cells(s, 0, 0, tabs, ww, usize::MAX).find(|c| !s[c.a..].starts_with(|ch: char| ch.is_ascii()) && graphemes::width(&s[c.a..c.e], tabs.ts) >= 2 && (c.vcol >= ww.first || c.filler > 0))
+                {
+                    // (The `>` of a wide char at the end of a row is in that row: the rows after it are the ones that repeat.)
+                    stuck_at = Some(rows.len() + (ww.row_of(c.vcol) + usize::from(c.filler > 0)).saturating_sub(skip));
+                    (stuck_top, stuck_line, stuck_wide) = (n == self.win.top, n, true);
+                }
                 if n == self.win.line {
                     let x = if wrap { cx.min(ww.row_width(kc) - 1) } else { cx.saturating_sub(self.win.left) };
-                    cursor = (if under(kc) { 0 } else { gutter } + x, (rows.len() + kc.saturating_sub(skip)).min(self.win.rows - 1));
+                    cursor = (if under(kc) { if stc { 0 } else { gutter - num_w } } else { gutter } + x, (rows.len() + kc.saturating_sub(skip)).min(self.win.rows - 1));
                 }
-                for k in skip..(skip + want).min(r.len()) {
-                    let (start, seg) = r.row(s, k);
+                let conc_line = conc.get(n.wrapping_sub(visible.start)).filter(|_| self.conceal_line_on(n, active)).map(Vec::as_slice);
+                // 'linebreak' Tabs in a narrow window with 'showbreak': the rows are the ones `win_line` draws (see `drawflow.rs`).
+                let emu = (wrap && skip == 0 && ww.first == ww.rest && ww.bri_cells == 0 && !self.win.opts.list && sel.start >= sel.end && cells.is_none() && drawflow::wanted(s, ww.rest, ww.sbr, ww.lbr))
+                    .then(|| drawflow::flow_rows(s, ww.rest, &sbr_shown, tabs, ww.lbr, want + 1));
+                // 'linebreak' sizes a Tab by `charsize_regular`, which `win_line` does not draw when that goes past the end of the row (`c0 == c` is
+                // false for a Tab): where the emitter has other rows than the sizes, it is the emitter. (shortcut: a line like that loses the
+                // colors of syntax, matches and the area, as in `drawflow::wanted`; upgrade when a corpus needs them.)
+                let emu = emu.or_else(|| {
+                    if !(wrap && skip == 0 && ww.first == ww.rest && ww.bri_cells == 0 && ww.lbr != 0 && tabs.inl.is_empty() && !self.win.opts.list && sel.start >= sel.end && cells.is_none() && s.contains('\t')) || s.bytes().any(|b| b < 32 && b != b'\t' || b == 127) {
+                        return None;
+                    }
+                    let flow = drawflow::flow_rows(s, ww.rest, &sbr_shown, tabs, ww.lbr, want + 1);
+                    r.ensure(s, want);
+                    (flow.len().min(want + 1) != r.len().min(want + 1)).then_some(flow)
+                });
+                // Hidden text ('conceallevel'): the rows are the ones `win_line` draws with its `boguscols` (see `conceal.rs`).
+                let want_vcol = if n == self.win.line { self.cursor_vcols().2 } else { usize::MAX };
+                let cflow = conc_line
+                    .filter(|c| !c.is_empty() && skip == 0 && if wrap { ww.first == ww.rest } else { true })
+                    .map(|segs| {
+                        let params = conceal::FlowParams { list_tab: self.win.opts.list, nowrap_lbr: !wrap && self.win.opts.linebreak, w: if wrap { ww.rest } else { text_w }, wrap, sbr: if wrap { &sbr_shown } else { "" }, bri: if wrap { (ww.bri_cells, ww.bri.is_some_and(|b| b.sbr)) } else { (0, false) }, tabs, lbr: if wrap { ww.lbr } else { 0 }, leftcol: if wrap { 0 } else { self.win.left }, eol: lcs_parsed.as_ref().is_some_and(|l| l.eol.is_some()), want_vcol, max_rows: want + 1 };
+                        conceal::conceal_flow(s, &params, &ConcealRow { segs, first: 0, level: conceal_level, lcs: conceal_lcs })
+                    });
+                if cflow.is_some() || conc_line.is_some_and(|c| !c.is_empty()) {
+                    conc_drawn.borrow_mut().push(n);
+                }
+                let nrows = cflow.as_ref().map(|f| f.rows.len()).or_else(|| emu.as_ref().map(Vec::len)).unwrap_or(r.len());
+                if let (Some(f), true) = (&cflow, n == self.win.line)
+                    && let Some((wr, wc)) = f.cursor
+                {
+                    cursor = (gutter + wc.min(w.saturating_sub(gutter + 1)), (rows.len() + wr).min(self.win.rows - 1));
+                    // `win_line` sets `w_wcol` and `w_wrow` of a concealed cursor line as it draws it.
+                    conc_cursor = Some(cursor);
+                }
+                for k in skip..(skip + want).min(nrows) {
+                    let (start, seg) = r.row(s, k.min(r.len().saturating_sub(1)));
+                    let lctx_flow = lcs_parsed.as_ref().map(|l| ListCtx::new(l, s, 0, !wrap));
+                // The decoration and the syntax color active at a break reach into the cells of 'breakindent' and 'showbreak' (`gap_decor_attr`): the
+                // colors of those cells; `forced` is the cluster before the break when the flow of hidden text knows it.
+                let gap_at = |k: usize, forced: Option<usize>| -> (Style, Style) {
+                                let gap = {
+                                    let kb = k.min(r.len().saturating_sub(1));
+                                    let first = r.row(s, kb).0;
+                                    // (A row that starts inside the inline text before a char has the char before it as its last one: the mark is not
+                                    // looked at until the char itself is.)
+                                    let in_left_text = r.row_vcol(kb) < ww.row_start(kb) && cluster_at(s, first).is_some_and(|c| ww.row_start(kb) - r.row_vcol(kb) - ww.head() * kb.saturating_sub(ww.row_of(r.row_vcol(kb))).saturating_sub(1) <= { let (l, r) = tabs.virt_at(c.start); l + r });
+                                    let prev = forced.unwrap_or(if r.row_vcol(kb) < ww.row_start(kb) && !in_left_text { first } else { first.saturating_sub(1) });
+                                    let li = n.wrapping_sub(visible.start);
+                                    let ext = ext_lines.get(li).and_then(|v| v.iter().find(|(rg, _)| rg.contains(&prev))).map(|(_, st)| *st);
+                                    let syn = syntax.get(prev).copied().flatten();
+                                    // A hidden char before the break leaves its conceal color (the capture's group, or `Conceal`) in `decor_attr`.
+                                    let conc_prev = conc_line.and_then(|segs| segs.iter().position(|sg| sg.range.contains(&prev) && sg.hl & conceal::TS_GROUP != 0).map(|mut j| { while segs[j].ch.is_none() && j > 0 && segs[j - 1].range.end >= segs[j].range.start { j -= 1; } &segs[j] })).map(|sg| if sg.hl == 0 { conceal_style } else if sg.hl & conceal::TS_GROUP != 0 { Style::Syntax(self.hl_groups.style_of_id(sg.hl & !conceal::TS_GROUP, self.buf.opts.env())) } else { self.both_planes(|e| self.hl_groups.style_of_id(sg.hl, e)) });
+                                    let (ext, syn) = if conc_prev.is_some() { (conc_prev, None) } else { (ext, syn) };
+                                    let g = match (ext, syn) {
+                                        (None, None) => Style::Plain,
+                                        (Some(e), None) => e,
+                                        (None, Some(st)) => Style::Syntax(st),
+                                        (Some(Style::Dual(a, b)), Some(st)) => Style::Dual(st.combine_gui(a), st.combine_gui(b)),
+                                        (Some(e), Some(_)) => e,
+                                    };
+                                    let line_deco = |st: super::highlight::Style| st.attrs.has(super::highlight::Attrs::UNDERLINE) || st.attrs.has(super::highlight::Attrs::UNDERCURL) || st.attrs.has(super::highlight::Attrs::STRIKETHROUGH);
+                                    match g {
+                                        Style::Dual(a, b) if line_deco(a) || line_deco(b) => Style::Plain,
+                                        Style::Syntax(st) if line_deco(st) => Style::Plain,
+                                        g => g,
+                                    }
+                                };
+                                let sbr_style = match (gap, self.both_planes(|e| self.hl_groups.style("NonText", e).unwrap_or_default())) {
+                                    (Style::Plain, _) => Style::NonText,
+                                    (Style::Dual(a, b), Style::Dual(na, nb)) => Style::Dual(a.combine_gui(na), b.combine_gui(nb)),
+                                    (Style::Syntax(st), Style::Dual(na, nb)) => Style::Dual(st.combine_gui(na), st.combine_gui(nb)),
+                                    _ => Style::NonText,
+                                };
+                                (gap, sbr_style)
+                };
+                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, &|i| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl)).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { Style::Syntax(self.hl_groups.style_of_id(h & !conceal::TS_GROUP, self.buf.opts.env())) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
+                    let emu_row = flow_row.or_else(|| emu.as_ref().map(|e| {
+                        let t = &e[k];
+                        let (head, body) = if k > 0 && !sbr_shown.is_empty() && t.starts_with(sbr_shown.as_str()) { t.split_at(sbr_shown.len()) } else { ("", t.as_str()) };
+                        let mut spans = Vec::new();
+                        if !head.is_empty() {
+                            spans.push(Span { style: Style::NonText, text: head.to_string() });
+                        }
+                        for (n, part) in body.split(drawflow::FILLER).enumerate() {
+                            if n > 0 {
+                                spans.push(Span { style: Style::NonText, text: ">".into() });
+                            }
+                            if !part.is_empty() {
+                                spans.push(Span { style: Style::Plain, text: part.to_string() });
+                            }
+                        }
+                        spans
+                    }));
                     let mut spans = Vec::new();
                     if stc {
                         if let Some(Some(cols)) = stc_cols.get(k - skip) {
                             spans.extend(cols.iter().map(|c| Span { style: c.style, text: c.text.clone() }));
                         }
-                    } else if fdc > 0 && !under(k) {
+                    } else if fdc > 0 {
                         spans.push(Span { style: self.fold_column_style(n == self.win.line), text: self.fold_column_text(n as i64 + 1, fdc) });
                     }
-                    if !stc && sc > 0 && !under(k) {
+                    if !stc && sc > 0 {
                         spans.extend(self.sign_col_spans(rs.as_ref(), k == 0, n == self.win.line));
                     }
                     if !stc && num_w > 0 && !under(k) {
                         // `use_cursor_line_nr`: the number of the cursor line is `CursorLineNr` with 'cursorline' only.
                         let cul_nr = n == self.win.line && self.win.opts.cursorline;
-                        if k == 0 {
+                        // `draw_lnum_col`: the number is on the first row drawn of the line, and on a scrolled top line only with both 'number' and
+                        // 'relativenumber' (its leading blanks are `-` then).
+                        if k == skip && (skip == 0 || (nu && rnu)) {
                             if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cul_nr) {
                                 spans.push(sp);
                             } else {
                                 let style = self.number_style(cul_nr, rs.as_ref());
-                                let number = format!("{:>width$} ", self.shown_number(n, nu, rnu), width = num_w - 1);
+                                let number = self.number_text(n, nu, rnu, num_w - 1);
+                                let number = if skip > 0 { format!("{}{}", "-".repeat(number.len() - number.trim_start_matches(' ').len()), number.trim_start_matches(' ')) } else { number };
                                 let number = if self.win.opts.rightleft { rl_digits(&number) } else { number };
                                 spans.push(Span { style, text: number });
                             }
@@ -934,12 +1340,14 @@ impl Editor {
                     let last = r.done() && k + 1 == r.len();
                     let (lo, wr) = if wrap { (ww.row_start(k), ww) } else { (self.win.left, graphemes::Wrap::NONE) };
                     let gut = spans.len();
+                    let lctx = lcs_parsed.as_ref().map(|l| ListCtx::new(l, s, r.row_byte(k.min(r.len().saturating_sub(1))), !wrap));
+                    let conceal_row = conc_line.filter(|c| !c.is_empty()).map(|segs| ConcealRow { segs, first: start, level: conceal_level, lcs: conceal_lcs });
                     let by_runs = |i: usize| {
                         let (style, end) = style_run(start + i, &sel, hole, matches, syntax);
                         (style, end.saturating_sub(start))
                     };
                     // A row of the text that is only the text, the colors and the matches of its line is drawn again as it was.
-                    let plain = sel.start >= sel.end && cells.is_none() && !self.win.opts.list;
+                    let plain = inl_line.is_empty() && sel.start >= sel.end && cells.is_none() && !self.win.opts.list && emu.is_none() && conceal_row.is_none() && cflow.is_none();
                     let reused = old.as_ref().filter(|_| plain).and_then(|(d, index)| {
                         let t = d.text_rows.get(*index.get(&(n, k as u16))?)?.as_ref()?;
                         (same_styles(t.styles.as_ref(), styles_rc) && t.matches == matches).then_some(t)
@@ -951,12 +1359,21 @@ impl Editor {
                             REUSED.with(|c| c.set(c.get() + 1));
                             &t.spans
                         }
+                        None if emu_row.is_some() => emu_row.as_deref().unwrap_or_default(),
                         None => {
-                            let body = row_spans(seg, r.row_vcol(k), |i, x0, x1| style_at(start + i, x0, x1), cells.is_none().then_some(&by_runs as &dyn Fn(usize) -> (Style, usize)), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, self.win.opts.list);
-                            // A row after the first starts with 'showbreak', in `NonText`.
-                            fresh = if wrap && k > 0 && ww.sbr > 0 {
-                                let shown: String = sbr_shown.chars().take(ww.row_width(k)).collect();
-                                std::iter::once(Span { style: Style::NonText, text: shown }).chain(body).collect()
+                            let body = row_spans(seg, s, r.row_byte(k.min(r.len().saturating_sub(1))), r.row_vcol(k.min(r.len().saturating_sub(1))), |i, x0, x1| style_at(start + i, x0, x1), cells.is_none().then_some(&by_runs as &dyn Fn(usize) -> (Style, usize)), lo, if wrap { ww.row_width(k) } else { text_w }, tabs, wr, last, lctx.as_ref(), self.win.opts.rightleft, conceal_row.as_ref());
+                            // A row after the first starts with the indent of 'breakindent' and the text of 'showbreak' (`NonText`), the
+                            // other way round with `sbr` in 'breakindentopt'.
+                            fresh = if wrap && k > 0 && ww.head() > 0 {
+                                // The decoration and the syntax color still active at the break reach into the cells of 'breakindent' and
+                                // 'showbreak' (`gap_decor_attr`: the `decor_attr` of the last char before it, unless it draws a line).
+                                let (gap, sbr_style) = gap_at(k, None);
+                                let indent = Span { style: gap, text: " ".repeat(ww.bri_cells) };
+                                let shown = Span { style: sbr_style, text: sbr_shown.clone() };
+                                let sbr_first = ww.bri.is_some_and(|b| b.sbr);
+                                let mut head: Vec<Span> = if sbr_first { vec![shown, indent] } else { vec![indent, shown] };
+                                head.retain(|s| !s.text.is_empty());
+                                take_cols(&head, 0, ww.row_width(k)).into_iter().chain(body).collect()
                             } else {
                                 body
                             };
@@ -965,18 +1382,73 @@ impl Editor {
                     };
                     text_rows.push(plain.then(|| TextRow { spans: text_spans.to_vec(), styles: styles_rc.cloned(), matches: matches.to_vec() }));
                     spans.extend_from_slice(text_spans);
+                    if !inl_items.is_empty() {
+                        r.ensure(s, k + 1);
+                        let kk = k.min(r.len().saturating_sub(1));
+                        let gut_cells: usize = spans[..gut].iter().map(|sp| str_width(&sp.text)).sum();
+                        let (lo, hi) = if wrap { (ww.row_start(kk), ww.row_start(kk).saturating_add(ww.row_width(kk))) } else { (self.win.left, self.win.left + w.saturating_sub(gut_cells)) };
+                        for (it, st) in inl_items.iter().zip(&inl_starts) {
+                            // What the char before the text has (`search_attr`, `decor_attr` are not worked out again before the char).
+                            let cl = self.line_col(n, it.byte);
+                            let prev = cl.checked_sub(1);
+                            let base = prev.map_or(Style::Plain, |p| style_at(p, usize::MAX - 1, usize::MAX));
+                            let from_match = prev.is_some_and(|p| win_matches.iter().any(|(rs, _, _)| rs.get(n.wrapping_sub(visible.start)).into_iter().flatten().any(|r| r.contains(&p))));
+                            // 'nowrap': the inline text at the end of a line that ends left of the window (`eol_v` is where the text ends).
+                            let eol_v = if wrap || it.byte < s.len() { None } else { Some(graphemes::cells(s, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).last().map_or(0, |c| c.end())) };
+                            // The start of `win_line` walks the text up to `w_leftcol`, and the end of the line counts the inline text there (`charsize` of the NUL): when that
+                            // is left of the window, the cells still to skip are the ones after the text, so in Normal mode the text is drawn from `e + width` (nothing of it
+                            // shows unless it is the rest of the skip); with the Visual area (or 'cursorcolumn', 'colorcolumn', 'virtualedit') `vcol` is set to `w_leftcol`
+                            // and the whole text is drawn from the first cell. When the text reaches the window it is cut as usual.
+                            let st = match eol_v {
+                                Some(e) if lo > 0 && e < lo => {
+                                    let t: usize = inl_items.iter().filter(|x| x.byte >= s.len()).map(|x| x.width()).sum();
+                                    if e + t > lo {
+                                        *st
+                                    } else if matches!(self.mode, Mode::Visual(_)) {
+                                        lo + (*st - e.min(*st))
+                                    } else {
+                                        *st + t
+                                    }
+                                }
+                                _ => *st,
+                            };
+                            super::virttext::paint_inline(&mut spans, it, &super::virttext::InlinePaint { start: st, lo, hi, base: gut_cells, wrap: if wrap { ww } else { graphemes::Wrap::NONE }, base_style: base, from_match });
+                        }
+                    }
+                    if !vt_items.is_empty() {
+                        r.ensure(s, k + 1);
+                        let kk = k.min(r.len().saturating_sub(1));
+                        let gut_cells: usize = spans[..gut].iter().map(|sp| str_width(&sp.text)).sum();
+                        // (The columns of the line itself: the cells of 'showbreak' and 'breakindent' are not in them.)
+                        let vcol_of_byte = |b: usize| self.vcols_at((n, self.line_col(n, b))).0;
+                        let (row_v, next_v) = (vcol_of_byte(r.row_byte(kk)), (kk + 1 < r.len()).then(|| vcol_of_byte(r.row_byte(kk + 1))));
+                        let head = if wrap && kk > 0 { ww.head() } else { 0 };
+                        let left = self.win.left;
+                        let cell_of = |b: usize| {
+                            let col = self.line_col(n, b);
+                            let v = self.vcols_at((n, col)).0;
+                            if wrap {
+                                (v >= row_v && next_v.is_none_or(|nv| v < nv)).then(|| gut_cells + head + (v - row_v))
+                            } else {
+                                // (An overlay whose char is left of the window starts at the first cell: `decor_init_draw_col` takes the cell the drawing is at.)
+                                Some(gut_cells + v.saturating_sub(left))
+                            }
+                        };
+                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, last, w, gutter: gut_cells, cell_of: &cell_of, tabs };
+                super::virttext::draw_virt_row(&mut spans, &mut vt_items, &mut vt_eol, &vrow);
+                    }
                     // `linehl` of a sign: the whole line gets the group, to the end of the window.
-                    if let Some(ls) = line_style {
+                    if let Some((ls, lh)) = line_style {
                         for sp in &mut spans[gut..] {
                             match sp.style {
-                                Style::Plain => sp.style = Style::Syntax(ls),
-                                Style::Syntax(st) => sp.style = Style::Syntax(ls.combine(st)),
+                                Style::Plain => sp.style = Style::Dual(ls, lh),
+                                Style::Syntax(st) => sp.style = Style::Dual(ls.combine(st), lh.combine(st)),
                                 _ => {}
                             }
                         }
                         let used: usize = spans.iter().map(|s| str_width(&s.text)).sum();
                         if used < w {
-                            spans.push(Span { style: Style::Syntax(ls), text: " ".repeat(w - used) });
+                            spans.push(Span { style: Style::Dual(ls, lh), text: " ".repeat(w - used) });
                         }
                     }
                     if active && n == self.win.line && self.win.opts.cursorline {
@@ -990,27 +1462,130 @@ impl Editor {
                     keys.push(Some((n, k as u16)));
                     gutter_spans.push(gut);
                 }
+                // More rows than the window has left.
+                if n != self.win.top && rows.len() >= self.win.rows {
+                    r.ensure(s, skip + want);
+                    cut_here = r.len() > skip + want;
+                }
             });
+            if cut_here {
+                cut = Some(first_row);
+            }
             if n == self.win.line {
                 cursor_rows = first_row..rows.len();
             }
             n += 1;
         }
 
+        if let (Some(c), true) = (conc_cursor, active) {
+            (self.win.wcol, self.win.wrow) = (c.0, c.1 as isize);
+            self.win.view.valid |= super::topline::VALID_WCOL | super::topline::VALID_WROW;
+        }
         // What scrolled since the window was drawn: the rows that show what they showed, moved.
         debug_assert_eq!((keys.len(), text_rows.len(), gutter_spans.len()), (rows.len(), rows.len(), rows.len()));
-        let scroll = index_for_scroll.as_ref().and_then(|ix| Drawn::scroll_from(ix, &keys));
-        self.win.drawn = Some(Drawn { buf: self.buf.id, text: text.clone(), log_pos: self.buf.redraw_log.pos(), geometry, text_sig, keys, text_rows });
-        let edge = if self.win.opts.rightleft { "<" } else { ">" };
-        for r in &mut rows {
-            for sp in r.iter_mut().filter(|sp| sp.text.contains('\u{2}')) {
-                sp.text = sp.text.replace('\u{2}', edge);
+        if let Some(at) = stuck_at.filter(|&at| at < self.win.rows) {
+            rows.truncate(at);
+            keys.truncate(at);
+            text_rows.truncate(at);
+            gutter_spans.truncate(at);
+            cursor_rows = cursor_rows.start.min(at)..cursor_rows.end.min(at);
+            while rows.len() < self.win.rows {
+                // (`win_draw_end` with the margin: the columns of the numbers stay blank, the `@` is in the first column of the text.)
+                // (With 'cpoptions' `n` the rows after the first start under the number column: nothing is left of the `@`.)
+                let g = if ww.rest > ww.first { 0 } else { gutter.min(w) };
+                let mut row = vec![Span { style: Style::Number, text: " ".repeat(g) }, Span { style: Style::NonText, text: "@".into() }];
+                row.push(Span { style: Style::NonText, text: " ".repeat(w.saturating_sub(g + 1)) });
+                if stuck_wide {
+                    // The cells of 'showbreak' and the `>` in the cell that is left.
+                    row = vec![Span { style: Style::Number, text: " ".repeat(g) }, Span { style: Style::NonText, text: format!("{sbr_shown}>") }];
+                }
+                rows.push(row);
+                keys.push(None);
+                text_rows.push(None);
+                gutter_spans.push(0);
             }
+            // 'display' `lastline`: the last row ends in `@@@`, when the line is not the top one of the window (that one "does not fit" and is left).
+            if self.buf.opts.dy("lastline") && !stuck_top && stuck_wide && let Some(last) = rows.last_mut() {
+                // (`grid_line_fill` writes the `@@@` over the row that is there: the cells of 'showbreak' and the `>` stay when they are left of it.)
+                let g = if ww.rest > ww.first { 0 } else { gutter.min(w) };
+                let tail = w.min(3);
+                let mut cells: Vec<char> = " ".repeat(g).chars().chain(sbr_shown.chars()).chain(std::iter::once('>')).collect();
+                cells.resize(w, ' ');
+                for c in &mut cells[w - tail..] {
+                    *c = '@';
+                }
+                *last = vec![Span { style: Style::NonText, text: cells.into_iter().collect() }];
+            } else if self.buf.opts.dy("lastline") && !stuck_top && let Some(last) = rows.last_mut() {
+                let tail = w.min(3);
+                *last = vec![Span { style: Style::NonText, text: format!("{}{}", "@".repeat(w - tail).chars().take(1).collect::<String>() + &" ".repeat((w - tail).saturating_sub(1)), "@".repeat(tail)) }];
+            }
+            cut = None;
+            // `win_update`: a line that did not fit is the bottom of the window (the one below the top line when that is it: "a single line that
+            // does not fit"), so a cursor below it scrolls the window at the next `update_topline`.
+            self.win.view.botline = if stuck_top { stuck_line + 2 } else { stuck_line + 1 } as _;
+            self.win.view.valid |= super::topline::VALID_BOTLINE | super::topline::VALID_BOTLINE_AP;
+            // (`win_update` sets `w_empty_rows` to 0 and `set_empty_rows` gives the rows from the line to the end of the window only for a line
+            // that is not the top one.)
+            self.win.view.empty_rows = if stuck_top { 0 } else { self.win.rows.saturating_sub(at.saturating_sub(2)) as isize };
+        }
+        // `win_update`: `w_botline` changed, so `w_topline` is checked once more and the window drawn again when it moved (`recursive`).
+        if active && self.win.view.botline != old_botline && !self.stuck_scrolled {
+            let top = self.win.top;
+            self.win.view.valid &= !super::topline::VALID_TOPLINE;
+            self.update_topline();
+            if self.win.top != top {
+                (self.stc_redraw, self.stuck_scrolled) = (true, true);
+            }
+        }
+        let scroll = index_for_scroll.as_ref().and_then(|ix| Drawn::scroll_from(ix, &keys));
+        // The rows 'display' draws over are not the text of the lines for the next frame.
+        let dy_none = !self.buf.opts.dy("lastline") && !self.buf.opts.dy("truncate");
+        let marker = self.skipcol() > 0 && !rows.is_empty() && self.sbr_text().is_empty() && !(self.win.opts.list && super::options::parse_listchars(&self.buf.opts.listchars).is_ok_and(|l| l.prec.is_some()));
+        if marker {
+            (keys[0], text_rows[0]) = (None, None);
+        }
+        if let Some(first) = cut {
+            for r in if dy_none { first..rows.len() } else { rows.len() - 1..rows.len() } {
+                (keys[r], text_rows[r]) = (None, None);
+            }
+        }
+        // The rows each line took in this draw (`wl_size` is `row - srow` of `win_line`: for a line with hidden wide chars that is not what `plines` counts).
+        let mut drawn_rows: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+        for k in keys.iter().flatten() {
+            if k.1 != FOLD && conc_drawn.borrow().contains(&k.0) {
+                *drawn_rows.entry(k.0).or_default() += 1;
+            }
+        }
+        self.save_wlines(&drawn_rows);
+        // `win_line` of the cursor line leaves `w_cline_row` and `w_cline_height` as it drew it (a line with hidden text takes more rows than `plines` says).
+        if self.win.line != self.win.top && conc_drawn.borrow().iter().any(|&l| l < self.win.line) {
+            let at: Vec<usize> = keys.iter().enumerate().filter(|(_, k)| k.is_some_and(|k| k.0 == self.win.line && k.1 != FOLD)).map(|(r, _)| r).collect();
+            if let (Some(&first), Some(&last)) = (at.first(), at.last()) {
+                let v = &mut self.win.view;
+                (v.cline_row, v.cline_height) = (first as isize, (last - first + 1) as isize);
+                v.valid |= super::topline::VALID_CHEIGHT | super::topline::VALID_CROW;
+            }
+        }
+        self.win.drawn = Some(Drawn { buf: self.buf.id, text: text.clone(), log_pos: self.buf.redraw_log.pos(), geometry, text_sig, keys, text_rows });
+        // (Neovim mirrors the cells of a 'rightleft' window, not the glyphs: the char cut at the end of the text is a `>` there too.)
+        for r in &mut rows {
+            for sp in r.iter_mut().filter(|sp| sp.text.contains(['\u{2}', '\u{3}'])) {
+                sp.text = sp.text.replace('\u{2}', ">").replace('\u{3}', "<");
+            }
+        }
+        let at_rows = cut.is_some() && dy_none;
+        if at_rows {
+            self.draw_cut_line(&mut rows, cut, w, fdc, sc, num_w);
         }
         if self.win.opts.rightleft {
             // `grid_line_mirror`: every row is drawn from the right edge; what scrolls and the gutter are not looked at as they were.
             let mut cursor = cursor;
-            let rows = rows.into_iter().map(|r| mirror_row(r, w)).collect::<Vec<_>>();
+            let shape = self.buf.opts.arabicshape && !self.buf.opts.termbidi;
+            let digits_stay = self.win.opts.number && self.win.opts.relativenumber;
+            let mut rows = rows.into_iter().enumerate().map(|(i, r)| mirror_row(r, w, shape, (marker && i == 0).then_some(digits_stay))).collect::<Vec<_>>();
+            if cut.is_some() && !at_rows {
+                self.draw_cut_line(&mut rows, cut, w, fdc, sc, num_w);
+            }
             // `curs_columns`: the cursor of a double-wide char is on its left cell.
             let wide = {
                 let c = self.char_at((self.win.line, self.win.col));
@@ -1020,7 +1595,72 @@ impl Editor {
             let n = rows.len();
             return Pane { rows, cursor, cursor_rows, gutter: 0, scroll: None, gutter_spans: vec![0; n] };
         }
+        if cut.is_some() && !at_rows {
+            self.draw_cut_line(&mut rows, cut, w, fdc, sc, num_w);
+        }
+        if marker {
+            skipcol_marker(&mut rows[0], w, self.win.opts.number && self.win.opts.relativenumber);
+        }
+        if self.buf.opts.arabicshape && !self.buf.opts.termbidi {
+            rows.iter_mut().for_each(arabic_shape_row);
+        }
         Pane { rows, cursor, cursor_rows, gutter, scroll, gutter_spans }
+    }
+
+    /// What 'display' makes of the last line of a window that does not fit (`win_update`): `truncate` has `@@@` in the last row and blanks
+    /// after them, `lastline` has them over its last cells (`@@@@` where that would split a wide char), and with neither the rows of the line
+    /// are blank (`win_draw_end`: the margin, an `@` and the rest of the row cleared).
+    #[allow(clippy::too_many_arguments)]
+    fn draw_cut_line(&self, rows: &mut [Vec<Span>], cut: Option<usize>, w: usize, fdc: usize, sc: usize, num_w: usize) {
+        let Some(first) = cut else { return };
+        let last = rows.len() - 1;
+        let at = |n: usize, c: &str| Span { style: Style::NonText, text: c.repeat(n) };
+        let fill = self.fillchar("lastline", FILL_LASTLINE).to_string();
+        if self.buf.opts.dy("truncate") {
+            rows[last] = vec![at(w.min(3), &fill), at(w.saturating_sub(3), " ")];
+        } else if self.buf.opts.dy("lastline") {
+            // A wide char the first of the `@` would split is a blank, and one more cell is `@`.
+            let mut x = 0;
+            let mut split = false;
+            for sp in &rows[last] {
+                for g in graphemes::iter(&sp.text) {
+                    let cw = graphemes::width(g, 1);
+                    split |= cw == 2 && x + 1 == w.saturating_sub(3);
+                    x += cw;
+                }
+            }
+            let width = if split { 4 } else { 3 }.min(w);
+            let mut row = take_cols(&rows[last], 0, w - width);
+            let used: usize = row.iter().map(|s| str_width(&s.text)).sum();
+            if used < w - width {
+                row.push(Span { style: Style::Plain, text: " ".repeat(w - width - used) });
+            }
+            row.push(at(width, &fill));
+            rows[last] = row;
+        } else {
+            for slot in &mut rows[first..] {
+                let mut row = Vec::new();
+                let mut used = 0;
+                if fdc > 0 {
+                    row.push(Span { style: self.fold_column_style(false), text: " ".repeat(fdc.min(w)) });
+                    used += fdc.min(w);
+                }
+                if sc > 0 {
+                    let sign = self.sign_col_spans(None, false, false);
+                    used += sign.iter().map(|s| str_width(&s.text)).sum::<usize>();
+                    row.extend(sign);
+                }
+                if num_w > 0 && !self.buf.opts.cpoptions.contains('n') {
+                    row.push(Span { style: Style::Number, text: " ".repeat(num_w.min(w.saturating_sub(used))) });
+                    used += num_w.min(w.saturating_sub(used));
+                }
+                if used < w {
+                    row.push(at(1, &fill));
+                    row.push(at(w - used - 1, " "));
+                }
+                *slot = row;
+            }
+        }
     }
 
     /// `Rows`: 'window' is the lines of the screen less one unless it was set (`set_shellsize`).
@@ -1085,7 +1725,12 @@ impl Editor {
     pub fn settle(&mut self, w: usize, h: usize) {
         let (_, _, rects) = self.lay_out_screen(w, h);
         if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
-            self.window_layout(r.w, r.h.saturating_sub(1).max(1), true);
+            let old = self.window_layout(r.w, r.h.saturating_sub(1).max(1), true).old_botline;
+            // The check of `w_topline` that `win_update` makes when `w_botline` changed.
+            if self.win.view.botline != old {
+                self.win.view.valid &= !super::topline::VALID_TOPLINE;
+                self.update_topline();
+            }
         }
     }
 
@@ -1151,7 +1796,7 @@ impl Editor {
         // horizontal separator instead of their status row (`global_stl_height`, `draw_hsep_win`).
         let global = self.buf.opts.laststatus == 3;
         let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
-        let (mut cursor, mut cursor_rows, mut cursor_cols) = ((0, 0), 0..0, 0..w);
+        let (mut cursor, mut cursor_rows, mut cursor_cols, mut cursor_cols_rest) = ((0, 0), 0..0, 0..w, 0..w);
         let mut panes = Vec::new();
         // Whether the gutter of a window can scroll alone: the terminal scrolls a range of columns (`DECSLRM`).
         let gcols = self.shown.tui.scrolls_columns();
@@ -1177,7 +1822,14 @@ impl Editor {
             if active {
                 cursor = (r.x + pane.cursor.0, r.y + pane.cursor.1);
                 cursor_rows = r.y + pane.cursor_rows.start..r.y + pane.cursor_rows.end;
-                cursor_cols = r.x..r.x + r.w;
+                // The gutter has its own highlights: the background of 'cursorline' is the text's.
+                let (g1, g2) = self.cursor_gutters;
+                let span = |g: usize| if self.win.opts.rightleft { r.x..(r.x + r.w).saturating_sub(g) } else { (r.x + g).min(r.x + r.w)..r.x + r.w };
+                (cursor_cols, cursor_cols_rest) = (span(g1), span(g2));
+                // The text of the cursor line is not highlighted while Visual mode is active: it is not clear what is selected then.
+                if matches!(self.mode, Mode::Visual(_)) {
+                    (cursor_cols, cursor_cols_rest) = (0..0, 0..0);
+                }
             }
             let cursor_rows_in_pane = pane.cursor_rows.clone();
             panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter, scroll: pane.scroll, gutter_shift: 0 });
@@ -1361,9 +2013,12 @@ impl Editor {
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
             let (row, x) = wrap_cursor(&input[..upto], w);
-            // 'rightleftcmd': a line that fits one row is drawn reversed from the right edge, the cursor with it (a longer one: as it is).
-            let rl = self.rl_search_line() && str_width(&input) < w;
-            let (x, input) = if rl {
+            // 'rightleftcmd': a line that fits one row is drawn reversed from the right edge, the cursor with it.
+            let rl = self.rl_search_line();
+            // (A line that does not fit one row is not drawn at all: the row stays blank, as it does in Neovim.)
+            let (x, input) = if rl && str_width(&input) >= w {
+                (0, String::new())
+            } else if rl {
                 let cells = str_width(&input[..upto]);
                 let text: String = graphemes::iter(&input).rev().collect();
                 (w - 1 - cells, format!("{}{text}", " ".repeat(w - str_width(&input))))
@@ -1381,6 +2036,11 @@ impl Editor {
         } else {
             (vec![self.message_row(w, cur_status)], cursor, in_mode)
         };
+        // The grid shapes every line it flushes (`line_do_arabic_shape`), also the command line and the messages.
+        let mut cmd_rows = cmd_rows;
+        if self.buf.opts.arabicshape && !self.buf.opts.termbidi {
+            cmd_rows.iter_mut().for_each(arabic_shape_row);
+        }
         // With 'cmdheight' 0 the command line and the messages are drawn over the last rows of the windows.
         rows.truncate(rows.len().saturating_sub(cmd_rows.len().saturating_sub(usize::from(self.buf.opts.cmdheight > 0))));
         let cmd_start = rows.len();
@@ -1391,7 +2051,7 @@ impl Editor {
             overlay(&mut rows[y], x, spans);
         }
         let compl = self.compl_pum_draw();
-        let compl = self.blend_pum(&rows, compl);
+        let compl = self.blend_pum(&rows, compl, self.win.opts.cursorline.then(|| (cursor_rows.clone(), cursor_cols.clone(), cursor_cols_rest.clone())));
         quiet &= compl.is_empty();
         for (y, x, spans) in compl {
             if let Some(row) = rows.get_mut(y) {
@@ -1483,6 +2143,7 @@ impl Editor {
             bell: self.bell.take(),
             cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
             cursor_cols,
+            cursor_cols_rest,
             ui: hl::Ui::new(&self.hl_groups, self.buf.opts.env()),
             ui_alt: hl::Ui::new(&self.hl_groups, { let e = self.buf.opts.env(); hl::Env { gui: !e.gui, ..e } }),
             clipboard: self.regs.clipboard.take(),
@@ -1496,13 +2157,19 @@ impl Editor {
     fn message_row(&mut self, w: usize, has_status: bool) -> Vec<Span> {
         let o = &self.buf.opts;
         let (style, left, sub) = if self.msgs.text().is_empty() {
+            // With the language mappings in use the name of the keymap follows the mode (`get_keymap_str`).
+            let lang = if self.win.opts.arabic { Some(" Arabic".to_string()) } else { self.keymap_label().map(|l| format!(" ({l})")) };
+            let lang = if matches!(self.mode, Mode::Insert) { lang.unwrap_or_default() } else { String::new() };
             let mode = match self.mode {
-                Mode::Insert if self.replacing.is_some() => "-- REPLACE --",
-                Mode::Insert => "-- INSERT --",
-                Mode::Visual(VKind::Char) => "-- VISUAL --",
-                Mode::Visual(VKind::Line) => "-- VISUAL LINE --",
-                Mode::Visual(VKind::Block) => "-- VISUAL BLOCK --",
-                _ => "",
+                Mode::Insert if self.replacing.is_some() => format!("-- REPLACE{lang} --"),
+                Mode::Insert => format!("-- INSERT{lang} --"),
+                Mode::Visual(VKind::Char) if self.select => "-- SELECT --".to_string(),
+                Mode::Visual(VKind::Line) if self.select => "-- SELECT LINE --".to_string(),
+                Mode::Visual(VKind::Block) if self.select => "-- SELECT BLOCK --".to_string(),
+                Mode::Visual(VKind::Char) => "-- VISUAL --".to_string(),
+                Mode::Visual(VKind::Line) => "-- VISUAL LINE --".to_string(),
+                Mode::Visual(VKind::Block) => "-- VISUAL BLOCK --".to_string(),
+                _ => String::new(),
             };
             let rec = self.recording.map_or_else(String::new, |r| format!("recording @{r}"));
             // `showmode()` with `edit_submode`: "--", the name of the completion mode and what `ins_compl_show_statusmsg` says after it,
@@ -1522,7 +2189,7 @@ impl Editor {
                 }
                 (Style::ModeMsg, left, tail)
             } else {
-                (Style::ModeMsg, format!("{}{rec}", if o.showmode { mode } else { "" }), None)
+                (Style::ModeMsg, format!("{}{rec}", if o.showmode { mode.as_str() } else { "" }), None)
             }
         } else {
             (msg_style(self.msgs.level()), msg_cells(self.msgs.text()), None)
@@ -1594,8 +2261,21 @@ impl Editor {
             .filter(|i| p.row + i < nrows)
             .map(|i| {
                 let text = &p.items[i];
-                let mut t = if str_width(text) > p.width { format!("{}>", fit(text, p.width.saturating_sub(1))) } else { fit(text, p.width) };
-                if p.col > 0 {
+                let cut = str_width(text) > p.width;
+                let mut t = if p.rl {
+                    // The text turned round, against the right edge; a cut item has the `<` on the left (`fcs_trunc`).
+                    let rev: String = if cut { format!("<{}", fit(text, p.width.saturating_sub(1)).chars().rev().collect::<String>()) } else { fit(text, p.width).chars().rev().collect() };
+                    let mut t = format!("{}{rev}", " ".repeat(p.width.saturating_sub(str_width(&rev))));
+                    if p.extra_space {
+                        t.push(' ');
+                    }
+                    t
+                } else if cut {
+                    format!("{}>", fit(text, p.width.saturating_sub(1)))
+                } else {
+                    fit(text, p.width)
+                };
+                if p.col > 0 && !p.rl {
                     t.insert(0, ' ');
                 }
                 let style = if p.sel == Some(i) { Style::PmenuSel } else { Style::Pmenu };
@@ -1787,7 +2467,7 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
     match c {
         '\t' => ts,
         // ASCII is one cell, control chars included (drawn as `?`).
-        c if c.is_ascii() => if c.is_ascii_control() { 2 } else { 1 },
+        c if c.is_ascii() => if c.is_ascii_control() { if graphemes::uhex() { 4 } else { 2 } } else { 1 },
         // `setcellwidths()` comes before the widths of Unicode (`utf_char2cells`).
         c if let Some(w) = graphemes::cell_override(c) => w,
         // The common wide chars (ideographs, kana, Hangul syllables) without the table lookup: it is
@@ -1805,7 +2485,16 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
 pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<hl::Style>]) -> (Style, usize) {
     // The cluster of the cursor (`hole`) is not in the selection.
     if sel.contains(&i) && hole != Some(i) {
-        return (Style::Reverse, hole.filter(|h| *h > i && sel.contains(h)).unwrap_or(sel.end));
+        // The colors of a window match under the area are in its cells too; the run ends where the match starts or ends.
+        let (style, limit) = match matches.get(matches.partition_point(|(r, _)| r.end <= i)) {
+            Some((r, Style::Dual(a, b))) if r.start <= i => (Style::VisualOver(*a, *b), r.end),
+            Some((r, Style::DecorUnder(a, b, u))) if r.start <= i => (Style::DecorVisual(*a, *b, *u), r.end),
+            Some((r, _)) if r.start <= i => (Style::Reverse, r.end),
+            Some((r, _)) => (Style::Reverse, r.start),
+            None => (Style::Reverse, usize::MAX),
+        };
+        let end = hole.filter(|h| *h > i && sel.contains(h)).unwrap_or(sel.end);
+        return (style, end.min(limit));
     }
     // The selection starts ahead.
     let mut end = if i < sel.start && sel.start < sel.end { sel.start } else { usize::MAX };
@@ -1870,15 +2559,22 @@ fn ascii_row_spans(line: &str, vcol0: usize, runs: &dyn Fn(usize) -> (Style, usi
     spans
 }
 
+/// The `style_at` query that asks whether a window match ends at a cluster.
+const MATCH_END: (usize, usize) = (usize::MAX - 1, usize::MAX - 2);
+/// The `style_at` query that asks whether the group of a cluster is the one of a mark's `hl_group` alone (answer `NonTextEdge`).
+const DECOR_ONLY: (usize, usize) = (usize::MAX - 3, usize::MAX - 4);
+
 /// Cells of `line` between screen columns `left` and `left + width`, styled per cluster.
 /// Tabs expand to spaces (`>` then spaces with `list`), control chars show as `?`, a cluster of no
 /// width (a lone combining mark) is drawn on a space, and a wide cluster cut by the edge shows as
 /// spaces.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, runs: Option<&dyn Fn(usize) -> (Style, usize)>, left: usize, width: usize, tabs: graphemes::Tabs, wrap: graphemes::Wrap, last: bool, list: bool) -> Vec<Span> {
+pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, style_at: impl Fn(usize, usize, usize) -> Style, runs: Option<&dyn Fn(usize) -> (Style, usize)>, left: usize, width: usize, tabs: graphemes::Tabs, wrap: graphemes::Wrap, last: bool, list: Option<&ListCtx>, rl: bool, conceal: Option<&ConcealRow>) -> Vec<Span> {
     if let Some(runs) = runs
-        && !list
-        && wrap.sbr == 0
+        && list.is_none()
+        && conceal.is_none()
+        && wrap.plain()
+        && tabs.inl.is_empty()
         && line.bytes().all(|b| (0x20..0x7f).contains(&b))
     {
         return ascii_row_spans(line, vcol0, runs, &style_at, left, left + width, last);
@@ -1886,8 +2582,9 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
     let mut spans: Vec<Span> = Vec::new();
     let (mut x, mut i) = (vcol0, 0);
     let right = left + width;
+    let left_edge = left;
     // The row after the first starts with the text of 'showbreak' (drawn by the caller); the cells of the text begin after it.
-    let left = if wrap.sbr > 0 && left > 0 && !wrap.is_none() { left + wrap.sbr.min(width) } else { left };
+    let left = if wrap.head() > 0 && left > 0 && !wrap.is_none() { left + wrap.head().min(width) } else { left };
     // One cell or cluster at `x` of `cw` cells; false once past the right edge.
     let mut put = |i: usize, x0: usize, cw: usize, glyph: Glyph| {
         let x1 = x0 + cw;
@@ -1900,38 +2597,59 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
         }
         // A wide char the right edge cuts is a `>` (`NonText`) in the last cell.
         if cw == 2 && x0 >= left && x1 > right && matches!(glyph, Glyph::Char(_) | Glyph::Str(_)) {
-            if spans.last().is_none_or(|s| s.style != Style::NonText) {
-                spans.push(Span { style: Style::NonText, text: String::new() });
+            if spans.last().is_none_or(|s| s.style != Style::NonTextEdge) {
+                spans.push(Span { style: Style::NonTextEdge, text: String::new() });
             }
-            // (`\u{2}` is the `>` of the right edge, or the `<` of the left one that is the right edge of a 'rightleft' window.)
+            // (`\u{2}` is the `>` of the end of the text, `\u{3}` the `<` of its start.)
             spans.last_mut().expect("just pushed").text.push('\u{2}');
             return false;
         }
-        if let Glyph::Trans(t) = &glyph {
-            // `^A`, `<80>`: a cell of the text each, so a cut shows what is left of it.
+        if let Glyph::Cells(t, over) = &glyph {
+            // `^A`, `<80>`, a Tab with 'list' (the chars of 'listchars'): a cell of the text each, so a cut shows what is left of it. The
+            // group of the chars wins over the highlight of the text, but for a selection or a match.
             for x in start..end {
-                let style = style_at(i, x, x + 1);
+                let base = style_at(i, x, x + 1);
+                let style = match over {
+                    Some(o) if matches!(base, Style::Plain | Style::Syntax(_)) => *o,
+                    Some(o) => match (Under::of(base), Top::of(*o)) {
+                        (Some(u), Some(t)) => Style::Over(u, t),
+                        (None, Some(t)) if matches!(base, Style::Dual(..)) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
+                            Style::Dual(a, b) => Style::DecorOver(a, b, t),
+                            _ => base,
+                        },
+                        _ => base,
+                    },
+                    None => base,
+                };
                 if spans.last().is_none_or(|s| s.style != style) {
                     spans.push(Span { style, text: String::new() });
                 }
-                spans.last_mut().expect("just pushed").text.push(t.chars().nth(x - x0).unwrap_or(' '));
+                // What is left of a char that a row ends in the middle of is drawn after the head of the next row (`n_extra` goes on after
+                // 'showbreak'): the cells of the head are not cells of the char.
+                let crossed = if wrap.is_none() { 0 } else { wrap.row_of(x).saturating_sub(wrap.row_of(x0)) };
+                let idx = (x - x0).saturating_sub(wrap.head() * crossed);
+                spans.last_mut().expect("just pushed").text.push(t.chars().nth(idx).unwrap_or(' '));
             }
             return true;
         }
         if let Glyph::Tab = glyph {
-            // A Tab is drawn cell by cell: a Visual block may cover only some of its cells. With `list` its first cell is
-            // `>`, even when the left edge cuts the tab.
+            // A Tab is drawn cell by cell: a Visual block may cover only some of its cells.
             for x in start..end {
                 let style = style_at(i, x, x + 1);
                 if spans.last().is_none_or(|s| s.style != style) {
                     spans.push(Span { style, text: String::new() });
                 }
-                spans.last_mut().expect("just pushed").text.push(if list && x == x0 { '>' } else { ' ' });
+                spans.last_mut().expect("just pushed").text.push(' ');
             }
             return true;
         }
+        // The left edge of a 'nowrap' window cuts a wide char: its visible half is a `<` (`\u{3}`, a `>` in a 'rightleft' window).
+        let cut_left = x0 < left && x1 - x0 == 2 && end - start == 1 && matches!(glyph, Glyph::Char(_) | Glyph::Str(_));
         // The `>` a wide char leaves at the end of a row is `NonText`.
-        let style = if matches!(glyph, Glyph::Filler) { Style::NonText } else { style_at(i, x0, x1) };
+        // (The `<` of the left edge has the group of the text with `space` in 'listchars': `win_line` does not give it the one of `NonText`
+        // then.)
+        let blanks_looked_at = list.is_some_and(|l| l.lcs.space.is_some());
+        let style = if matches!(glyph, Glyph::Filler) || (cut_left && !blanks_looked_at) { Style::NonTextEdge } else { style_at(i, x0, x1) };
         if spans.last().is_none_or(|s| s.style != style) {
             spans.push(Span { style, text: String::new() });
         }
@@ -1939,7 +2657,22 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
         let whole = start == x0 && end == x1;
         match glyph {
             Glyph::Filler => out.push('>'),
-            Glyph::Char(c) if whole => out.push(c),
+            _ if cut_left => out.push('\u{3}'),
+            // (A char of 'breakat' that 'linebreak' gave the cells up to the end of the row is followed by blanks.)
+            Glyph::Char(c) if start == x0 && end - start >= cell_width(c, tabs.ts) => {
+                out.push(c);
+                let blanks = (end - start).saturating_sub(cell_width(c, tabs.ts));
+                if blanks == 0 {
+                    return true;
+                }
+                // The blanks are not in a match that ends at the char (`on_last_col`), as the cells of `Item::TabCell`.
+                let next = style_at(i + 1, x1, x1 + 1);
+                if matches!(style, Style::Syntax(_) | Style::Dual(..) | Style::Match | Style::CurSearch | Style::IncSearch) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge && (next != style || style_at(i, MATCH_END.0, MATCH_END.1) == Style::NonTextEdge) {
+                    spans.push(Span { style: Style::Plain, text: " ".repeat(blanks) });
+                } else {
+                    out.extend(std::iter::repeat_n(' ', blanks));
+                }
+            }
             Glyph::Str(g) if whole => match g.chars().next() {
                 Some(c) if g.len() == c.len_utf8() && cell_width(c, tabs.ts) == 0 => {
                     out.push(' ');
@@ -1951,33 +2684,467 @@ pub(super) fn row_spans(line: &str, vcol0: usize, style_at: impl Fn(usize, usize
         }
         true
     };
-    for c in graphemes::cells(line, 0, vcol0, tabs, wrap, usize::MAX) {
-        let g = &line[c.a..c.e];
+    let mut more = false;
+    // `win_line` draws a Tab at the start of a row (after the 'breakindent' and 'showbreak' cells) with the padding of the column it is then
+    // at, not of the one `charsize_regular` counted: the text after it is where the drawing puts it (`drift`).
+    let mut drift: isize = 0;
+    // The cells come from the whole line: 'linebreak' looks at the word after a blank, and 'breakindent' at the start of the line.
+    let mut cluster_cells = graphemes::cells(whole, base, vcol0, tabs, wrap, base + line.len()).peekable();
+    // The clusters of the row: with text hidden the right edge is not reached where it would be, the clusters of the next row must not be drawn.
+    let row_clusters = conceal.map(|_| graphemes::count(line));
+    while let Some(c) = cluster_cells.next() {
+        if row_clusters.is_some_and(|n| i >= n) {
+            break;
+        }
+        let g = &whole[c.a..c.e];
         let mut chars = g.chars();
-        let glyph = match (chars.next(), chars.next()) {
+        let virt = c.vleft + c.vright;
+        let (mut cw, mut at) = if virt > 0 { (c.own, c.end() - c.own) } else { (c.cells - c.head, c.start()) };
+        // The cells of the inline virtual text before the char: blanks here, painted over by the caller.
+        // (With a `>` at the end of the row the char is on the next one: only the cells of the text are blanks here.)
+        if virt > 0 && !put(i, c.start(), if c.filler > 0 { virt } else { at - c.start() }, Glyph::Tab) {
+            more = true;
+            break;
+        }
+        if virt == 0 && c.a < whole.len() && whole.as_bytes()[c.a] == b'\t' && !tabs.ctrl && c.head > 0 && c.filler == 0 && wrap.at_row_start(c.vcol) {
+            // (The vcol is after the 'showbreak' text when the Tab comes right after it.)
+            let after_sbr = !wrap.bri.is_some_and(|b| b.sbr);
+            let drawn = tabs.pad(c.start().saturating_sub(if after_sbr { wrap.sbr } else { 0 }));
+            let counted = tabs.pad(c.vcol);
+            cw = (cw + drawn).saturating_sub(counted);
+        }
+        // (What is left of a 'nowrap' window is skipped before anything is hidden: its cells do not move the text after them.)
+        if let Some(cc) = conceal.filter(|_| c.end() > left_edge) {
+            let natural = (c.cells - c.head) as isize;
+            if let Some(replacement) = cc.conceal(i) {
+                // Hidden: nothing, or the replacement in the first cell of the run; the text after it moves left.
+                let here = (c.start() as isize + drift) as usize;
+                if let Some(r) = replacement {
+                    let rw = cell_width(r, tabs.ts).max(1);
+                    if !put(i, here, rw, Glyph::Char(r)) {
+                        more = true;
+                        break;
+                    }
+                    drift += rw as isize - natural;
+                } else {
+                    drift -= natural;
+                }
+                (x, i) = ((c.end() as isize + drift) as usize, i + 1);
+                more = cluster_cells.peek().is_some() || x > right;
+                continue;
+            }
+            // A Tab after hidden text has the cells that were hidden, so that the text after it stays where it was (`fix_for_boguscols`).
+            if drift < 0 && whole.as_bytes().get(c.a) == Some(&b'\t') && !tabs.ctrl {
+                cw += (-drift) as usize;
+            }
+        }
+        at = (at as isize + drift) as usize;
+        drift += cw as isize - (if virt > 0 { c.own } else { c.cells - c.head }) as isize;
+        let mut glyph = match (chars.next(), chars.next()) {
+            (Some('\t'), None) if tabs.ctrl => Glyph::Cells("^I".into(), Some(Style::SpecialKey)),
             (Some('\t'), None) => Glyph::Tab,
-            _ if g.chars().next().and_then(graphemes::transchar).is_some() => Glyph::Trans(g.chars().next().and_then(graphemes::transchar).expect("checked")),
+            // (In a 'rightleft' window the `<xx>` is written backwards, so that the row mirrored shows it as it is: `rl_mirror_ascii`.)
+            _ if g.chars().next().and_then(graphemes::transchar).is_some() => {
+                let t = g.chars().next().and_then(graphemes::transchar).expect("checked");
+                Glyph::Cells(if rl && t.starts_with('<') { t.chars().rev().collect() } else { t }, Some(Style::SpecialKey))
+            }
             (Some(ch), None) if cell_width(ch, tabs.ts) > 0 => Glyph::Char(ch),
             _ => Glyph::Str(g),
         };
+        if let Some(ctx) = list
+            && let Some(listed) = ctx.glyph(g, c.a - base, cw)
+        {
+            glyph = listed;
+        }
         // A wide char that would start in the last cell of a row leaves a `>` there and is drawn on the next row.
-        if c.filler > 0 && !put(i, c.vcol, c.filler, Glyph::Filler) {
+        if c.filler > 0 && (!put(i, (c.vcol as isize + drift) as usize + virt, c.filler, Glyph::Filler) || drift != 0) {
+            // (With hidden text before it the char would fit the row as drawn, but it is the first of the next one.)
+            more = true;
             break;
         }
-        if !put(i, c.start(), c.cells - c.head, glyph) {
+        // The cells 'linebreak' adds to a Tab go on as blanks of the text: only the cells up to the tabstop are the `tab` of 'listchars'.
+        let natural = if g == "\t" && !tabs.ctrl && wrap.lbr != 0 && c.head == 0 && virt == 0 && conceal.is_none() { tabs.pad(c.vcol).min(cw) } else { cw };
+        if natural < cw && let Glyph::Cells(t, over) = &glyph {
+            let head: String = t.chars().take(natural).collect();
+            if !put(i, at, natural, Glyph::Cells(head, *over)) || !put(i, at + natural, cw - natural, Glyph::Tab) {
+                more = true;
+                break;
+            }
+        } else if !put(i, at, cw, glyph) {
+            more = true;
             break;
         }
-        (x, i) = (c.end(), i + 1);
+        (x, i) = ((c.end() as isize + drift) as usize, i + 1);
+        // The last cell of the row is `extends` when there is more text, or an `eol` to show.
+        more = cluster_cells.peek().is_some() || (last && list.is_some_and(|l| l.lcs.eol.is_some()) && x >= right) || x > right;
     }
-    // The line break shows as one cell after the last row of the line when selected, or as `$` with `list`.
+    // Inline virtual text at the end of the line: blanks where it goes, painted over by the caller.
+    if last && !tabs.inl.is_empty() {
+        let (vl, vr) = tabs.virt_at(whole.len());
+        if vl + vr > 0 {
+            let end_v = graphemes::cells(whole, 0, 0, tabs, wrap, usize::MAX).last().map_or(0, |c| c.end());
+            put(i, end_v, vl + vr, Glyph::Tab);
+            x = x.max(end_v + vl + vr);
+        }
+    }
+    // The line break shows as one cell after the last row of the line when selected, or as the `eol` of 'listchars' with `list`.
     if last && x < right {
-        if list {
-            put(i, x, 1, Glyph::Str("$"));
+        if let Some(eol) = list.and_then(|l| l.lcs.eol) {
+            put(i, x, 1, Glyph::Cells(eol.to_string(), Some(Style::NonText)));
         } else if style_at(i, usize::MAX, usize::MAX) == Style::Reverse {
             put(i, x, 1, Glyph::Char(' '));
         }
     }
+    // 'nowrap': `precedes` stands for what is left of the window and `extends` for what is right of it (`win_line`).
+    if let Some(l) = list.filter(|l| l.nowrap) {
+        let used: usize = spans.iter().map(|s| str_width(&s.text)).sum();
+        if let (Some(c), true) = (l.lcs.prec, left > 0 && used > 0) {
+            replace_cell(&mut spans, 0, c);
+        }
+        // (Only a char that starts in the last cell is replaced: the right half of a wide char is not looked at.)
+        let wide_end = {
+            let mut x = 0;
+            let mut wide = false;
+            for sp in &spans {
+                for g in graphemes::iter(&sp.text) {
+                    let cw = graphemes::width(g, 1);
+                    wide |= cw == 2 && x + 2 == width;
+                    x += cw;
+                }
+            }
+            wide
+        };
+        if let (Some(c), true) = (l.lcs.ext, more && used >= width && width > 0 && !wide_end) {
+            replace_cell(&mut spans, width - 1, c);
+        }
+    }
     spans
+}
+
+/// The spans of a row `conceal::conceal_flow` made, colored by the cluster each cell belongs to.
+#[allow(clippy::too_many_arguments)]
+fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str, style_at: &dyn Fn(usize, usize, usize) -> Style, list: Option<&ListCtx>, tabs: graphemes::Tabs, rl: bool, conceal_style: &dyn Fn(usize) -> Style) -> Vec<Span> {
+    use conceal::Item;
+    let mut spans: Vec<Span> = Vec::new();
+    let mut push = |style: Style, text: &str| {
+        match spans.last_mut() {
+            Some(l) if l.style == style => l.text.push_str(text),
+            _ => spans.push(Span { style, text: text.to_string() }),
+        }
+    };
+    // A char drawn as cells of its own ('listchars', `^A`, `<80>`): the group of the chars wins over the text, but for a selection or a match.
+    let over_style = |i: usize, base: Style, over: Option<Style>| match over {
+        Some(o) if matches!(base, Style::Plain | Style::Syntax(_)) => o,
+        Some(o) => match (Under::of(base), Top::of(o)) {
+            (Some(u), Some(t)) => Style::Over(u, t),
+            (None, Some(t)) if style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
+                Style::Dual(a, b) => Style::DecorOver(a, b, t),
+                _ => base,
+            },
+            _ => base,
+        },
+        None => base,
+    };
+    let mut x = 0;
+    // The cells of the text itself (`wlv.vcol`), which the cursor cell and the area are in: hidden text does not move them.
+    let nat: Vec<usize> = graphemes::cells(s, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).map(|c| c.vcol).collect();
+    let nv = |i: usize, k: usize| nat.get(i).copied().unwrap_or(0) + k;
+    for it in items {
+        match it {
+            Item::Head(t) => {
+                push(gap.map_or(Style::NonText, |g| g.1), t);
+                x += str_width(t);
+            }
+            Item::Indent(n) => {
+                push(gap.map_or(Style::Plain, |g| g.0), &" ".repeat(*n));
+                x += n;
+            }
+            Item::Text(i, r) => {
+                let g = &s[r.clone()];
+                let glyph = (g == "\t" && tabs.ctrl).then(|| Glyph::Cells("^I".into(), Some(Style::SpecialKey))).or_else(|| list.and_then(|l| l.glyph(g, r.start, graphemes::width(g, tabs.ts)))).or_else(|| g.chars().next().and_then(graphemes::transchar).map(|t| Glyph::Cells(if rl && t.starts_with('<') { t.chars().rev().collect() } else { t }, Some(Style::SpecialKey))));
+                if let Some(Glyph::Cells(t, over)) = glyph {
+                    // (A char of 2 cells or more: the flow gives the others as `CtlCell`.)
+                    let n = 1;
+                    for ch in t.chars().take(n) {
+                        push(over_style(*i, style_at(*i, nv(*i, 0), nv(*i, 0) + 1), over), ch.encode_utf8(&mut [0; 4]));
+                        x += 1;
+                    }
+                } else {
+                    let cw = graphemes::width(g, tabs.ts).max(1);
+                    push(style_at(*i, nv(*i, 0), nv(*i, 0) + cw), g);
+                    x += cw;
+                }
+            }
+            Item::TabCell(i, k, n) => {
+                // The cells of a Tab (`n` of them, this is the `k`th), or the blanks 'linebreak' adds to a char (`n` is 0).
+                let at = items_tab_start(s, *i);
+                if *n > 0 && at.is_some_and(|b| s.as_bytes()[b] == b'\t') {
+                    let (ch, over) = match list.and_then(|l| l.glyph("\t", at.unwrap_or(0), *n)) {
+                        Some(Glyph::Cells(t, o)) => (t.chars().nth(*k).unwrap_or(' '), o),
+                        _ => (' ', None),
+                    };
+                    push(over_style(*i, style_at(*i, nv(*i, *k), nv(*i, *k) + 1), over), ch.encode_utf8(&mut [0; 4]));
+                } else {
+                    // The cells 'linebreak' adds after a blank: where the match ends at the blank they are not in it (`on_last_col`).
+                    let here = style_at(*i, nv(*i, 1), nv(*i, 2));
+                    let next = style_at(*i + 1, nv(*i + 1, 0), nv(*i + 1, 1));
+                    push(if matches!(here, Style::Syntax(_) | Style::Dual(..) | Style::Match | Style::CurSearch | Style::IncSearch) && style_at(*i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge && (next != here || style_at(*i, MATCH_END.0, MATCH_END.1) == Style::NonTextEdge) { Style::Plain } else { here }, " ");
+                }
+                x += 1;
+            }
+            Item::CtlCell(i, k) => {
+                let g = cluster_at(s, *i).map(|r| &s[r]).unwrap_or(" ");
+                let glyph = (g == "\t" && tabs.ctrl).then(|| Glyph::Cells("^I".into(), Some(Style::SpecialKey))).or_else(|| list.and_then(|l| l.glyph(g, cluster_at(s, *i).map_or(0, |r| r.start), graphemes::width(g, tabs.ts)))).or_else(|| g.chars().next().and_then(graphemes::transchar).map(|t| Glyph::Cells(if rl && t.starts_with('<') { t.chars().rev().collect() } else { t }, Some(Style::SpecialKey))));
+                let (ch, over) = match glyph {
+                    Some(Glyph::Cells(t, o)) => (t.chars().nth(*k).unwrap_or(' '), o),
+                    _ => (' ', None),
+                };
+                push(over_style(*i, style_at(*i, nv(*i, *k), nv(*i, *k) + 1), over), ch.encode_utf8(&mut [0; 4]));
+                x += 1;
+            }
+            Item::Repl(i, c) => {
+                // `win_line` gives the replacement the `Conceal` group alone (`wlv.char_attr = conceal_attr`, the group of the mark when it has one): not the selection or a match.
+                let cw = cell_width(*c, tabs.ts).max(1);
+                push(conceal_style(*i), c.encode_utf8(&mut [0; 4]));
+                x += cw;
+            }
+            Item::Filler => {
+                push(Style::NonTextEdge, ">");
+                x += 1;
+            }
+            Item::Left => {
+                push(Style::NonTextEdge, "\u{3}");
+                x += 1;
+            }
+            Item::Eol => {
+                if let Some(e) = list.and_then(|l| l.lcs.eol) {
+                    push(Style::NonText, e.encode_utf8(&mut [0; 4]));
+                }
+                x += 1;
+            }
+        }
+    }
+    spans
+}
+
+/// The byte range of the cluster number `i` of `s`.
+fn cluster_at(s: &str, i: usize) -> Option<Range<usize>> {
+    graphemes::cells(s, 0, 0, graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] }, graphemes::Wrap::NONE, usize::MAX).nth(i).map(|c| c.a..c.e)
+}
+
+/// The byte of the cluster number `i` of `s` (the clusters `graphemes::cells` gives), None past the end.
+fn items_tab_start(s: &str, i: usize) -> Option<usize> {
+    graphemes::cells(s, 0, 0, graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] }, graphemes::Wrap::NONE, usize::MAX).nth(i).map(|c| c.a)
+}
+
+/// The cluster ranges per line of `lines` that the window match `m` (`matchadd()`, `:match`) covers.
+pub(super) fn win_match_ranges(m: &super::script::hlfuncs::MatchItem, text: &piece_tree::Text, lines: Range<usize>) -> Vec<Vec<Range<usize>>> {
+    match &m.re {
+        Some(re) => search::visible_matches(text, re, lines),
+        None => {
+            let count = text.line_count();
+            let pos = m.pos.iter().take_while(|p| p.0 != 0).filter(|p| p.0 as usize <= count).map(|&(l, c, len)| {
+                let (start, end) = (text.line_to_offset(l as usize - 1), text.line_end(l as usize - 1));
+                if c == 0 { start..end } else { (start + c as usize - 1).min(end)..(start + (c - 1 + len) as usize).min(end) }
+            });
+            let mut pos: Vec<_> = pos.filter(|r| !r.is_empty()).collect();
+            pos.sort_by_key(|r| r.start);
+            search::visible_ranges(text, pos, lines)
+        }
+    }
+}
+
+/// What a row needs of the line to draw it with 'list': the chars of 'listchars' and where the leading and trailing blanks are.
+pub(super) struct ListCtx<'a> {
+    pub lcs: &'a super::options::ListChars,
+    whole: &'a str,
+    /// The byte of `whole` the text of the row starts at.
+    base: usize,
+    /// `leadcol` of `win_line`: one past the first byte that is not blank, 0 for no leading blanks to look at.
+    lead: usize,
+    /// `trailcol`: the byte the trailing blanks start at (`usize::MAX`: none to look at).
+    trail: usize,
+    /// 'nowrap': `extends` and `precedes` are drawn.
+    pub nowrap: bool,
+    /// `extra_check`: some item of 'listchars' stands for a blank or a no-break space; without one the blanks are not looked at.
+    extra: bool,
+}
+
+impl<'a> ListCtx<'a> {
+    pub fn new(lcs: &'a super::options::ListChars, whole: &'a str, base: usize, nowrap: bool) -> Self {
+        let white = |b: u8| b == b' ' || b == b'\t';
+        let b = whole.as_bytes();
+        let mut trail = usize::MAX;
+        if lcs.trail.is_some() {
+            trail = b.len();
+            while trail > 0 && white(b[trail - 1]) {
+                trail -= 1;
+            }
+        }
+        let mut lead = 0;
+        if lcs.lead.is_some() || !lcs.leadmultispace.is_empty() || lcs.leadtab.is_some() {
+            let n = b.iter().take_while(|&&c| white(c)).count();
+            // In a line full of blanks all of them are treated as trailing.
+            lead = if n == b.len() { 0 } else { n + 1 };
+        }
+        let extra = lcs.space.is_some() || !lcs.multispace.is_empty() || !lcs.leadmultispace.is_empty() || lcs.trail.is_some() || lcs.lead.is_some() || lcs.nbsp.is_some();
+        Self { lcs, whole, base, lead, trail, nowrap, extra }
+    }
+
+    /// The cells the cluster `g` at byte `a` of the row is drawn as, when 'listchars' says so: a Tab, a blank, a no-break space.
+    fn glyph(&self, g: &str, a: usize, cells: usize) -> Option<Glyph<'static>> {
+        let l = self.lcs;
+        let ws = Some(Style::Whitespace);
+        let pos = self.base + a;
+        let b = self.whole.as_bytes();
+        let ch = g.chars().next()?;
+        // `ptr` of `win_line` is past the char.
+        let end = pos + g.len();
+        if ch == '\t' && g.len() == 1 {
+            let (c1, c2, c3) = (self.lead != 0 && end < self.lead).then_some(l.leadtab).flatten().or(l.tab)?;
+            let mut t = String::new();
+            for k in 0..cells.max(1) {
+                t.push(if cells <= 1 { c3.unwrap_or(c1) } else if k == 0 { c1 } else if k + 1 == cells { c3.unwrap_or(c2) } else { c2 });
+            }
+            return Some(Glyph::Cells(t, ws));
+        }
+        if !self.extra {
+            return None;
+        }
+        if (ch == '\u{a0}' && g.len() == 2 || ch == '\u{202f}' && g.len() == 3) && let Some(n) = l.nbsp {
+            return Some(Glyph::Cells(n.to_string(), ws));
+        }
+        if ch != ' ' || g.len() != 1 {
+            return None;
+        }
+        let in_multispace = b.get(pos + 1) == Some(&b' ') || (pos > 0 && b[pos - 1] == b' ');
+        // The place in a run of blanks the 'multispace' items go by.
+        let run = || {
+            let mut s = pos;
+            while s > 0 && b[s - 1] == b' ' {
+                s -= 1;
+            }
+            pos - s
+        };
+        // An inner blank: `space`, or `multispace` for a run of them.
+        if (l.space.is_some() || (in_multispace && !l.multispace.is_empty())) && end >= self.lead && end <= self.trail {
+            let c = if in_multispace && !l.multispace.is_empty() { l.multispace[run() % l.multispace.len()] } else { l.space? };
+            return Some(Glyph::Cells(c.to_string(), ws));
+        }
+        // A leading or trailing blank.
+        if (self.trail != usize::MAX && end > self.trail) || (self.lead != 0 && end < self.lead) {
+            let c = if self.lead != 0 && in_multispace && end < self.lead && !l.leadmultispace.is_empty() {
+                Some(l.leadmultispace[run() % l.leadmultispace.len()])
+            } else if end > self.trail && l.trail.is_some() {
+                l.trail
+            } else if end < self.lead && l.lead.is_some() {
+                l.lead
+            } else if self.lead != 0 {
+                l.space
+            } else {
+                None
+            };
+            // (The group of 'listchars' is there even when the blank itself stays one.)
+            return Some(Glyph::Cells(c.unwrap_or(' ').to_string(), ws));
+        }
+        None
+    }
+}
+
+/// `line_do_arabic_shape` of the cells of a screen row (`'rightleft'` has mirrored it, a wide char is its cell and an empty one): the cells that
+/// hold Arabic letters take the forms of their place: a letter between the cell that follows it on the screen (the one before it in the text) and
+/// the one that comes before it on the screen.
+fn shape_cells(cells: &mut [(String, Style)]) {
+    let two = |c: &str| {
+        let mut it = c.chars();
+        (it.next().map_or(0, |c| c as u32), it.next().map_or(0, |c| c as u32))
+    };
+    // The first cell in the block (lead byte `0xD8` or `0xD9`).
+    let Some(start) = cells.iter().position(|(c, _)| c.chars().next().is_some_and(|c| matches!(c as u32, 0x600..=0x67f))) else { return };
+    let mut c0prev = 0;
+    let (mut c0, mut c1) = two(&cells[start].0);
+    for i in start..cells.len() {
+        let (c0next, c1next) = cells.get(i + 1).map_or((0, 0), |c| two(&c.0));
+        if c0 & 0xFF00 == 0x0600 {
+            let mut c1new = c1;
+            let c0new = super::arabic::shape(c0, &mut c1new, c0next, c1next, c0prev);
+            if c0new != c0 || c1new != c1 {
+                let cp_len = |c: u32| if c == 0 { 0 } else { char::from_u32(c).map_or(0, char::len_utf8) };
+                let skip = cp_len(c0) + cp_len(c1);
+                let mut new = String::new();
+                new.extend(char::from_u32(c0new));
+                if c1new != 0 {
+                    new.extend(char::from_u32(c1new));
+                }
+                new.push_str(&cells[i].0[skip..]);
+                cells[i].0 = new;
+            }
+        }
+        (c0prev, c0, c1) = (c0, c0next, c1next);
+    }
+}
+
+/// The cells of `row` (a wide char is its cell and an empty one) and back.
+fn cells_of(row: &[Span]) -> Vec<(String, Style)> {
+    let mut cells = Vec::new();
+    for sp in row {
+        for g in graphemes::iter(&sp.text) {
+            cells.push((g.to_string(), sp.style));
+            if graphemes::width(g, 1) == 2 {
+                cells.push((String::new(), sp.style));
+            }
+        }
+    }
+    cells
+}
+
+fn spans_of(cells: Vec<(String, Style)>) -> Vec<Span> {
+    let mut out: Vec<Span> = Vec::new();
+    for (t, st) in cells {
+        match out.last_mut() {
+            Some(l) if l.style == st => l.text.push_str(&t),
+            _ => out.push(Span { style: st, text: t }),
+        }
+    }
+    out
+}
+
+/// `line_do_arabic_shape` of a row that was not mirrored.
+fn arabic_shape_row(row: &mut Vec<Span>) {
+    // Quickly skip over text that has nothing in the block.
+    if !row.iter().any(|s| s.text.chars().any(|c| matches!(c as u32, 0x600..=0x67f))) {
+        return;
+    }
+    let mut cells = cells_of(row);
+    shape_cells(&mut cells);
+    *row = spans_of(cells);
+}
+
+/// `<<<` at the start of the first row when the top line is scrolled (`w_skipcol`), after the digits of the number with both 'number' and
+/// 'relativenumber', in `NonText`; the second half of a wide char it breaks is a blank.
+fn skipcol_marker(row: &mut Vec<Span>, w: usize, digits_stay: bool) {
+    let mut off = 0;
+    if digits_stay {
+        let text: String = row.iter().flat_map(|s| s.text.chars()).take(w).collect();
+        off = text.chars().take_while(char::is_ascii_digit).count();
+    }
+    if off >= w {
+        return;
+    }
+    let n = 3.min(w - off);
+    let mut out = take_cols(row, 0, off);
+    out.push(Span { style: Style::NonText, text: "<".repeat(n) });
+    out.extend(take_cols(row, off + n, w));
+    *row = out;
+}
+
+/// The cell `at` of `spans` is `c` in `NonText` (a cell of a wide char it cuts is a blank).
+fn replace_cell(spans: &mut Vec<Span>, at: usize, c: char) {
+    let total: usize = spans.iter().map(|s| str_width(&s.text)).sum();
+    let mut out = take_cols(spans, 0, at);
+    out.push(Span { style: Style::NonText, text: c.to_string() });
+    out.extend(take_cols(spans, at + 1, total));
+    *spans = out;
 }
 
 /// What `row_spans` draws for a cluster.
@@ -1987,23 +3154,28 @@ enum Glyph<'a> {
     Filler,
     Char(char),
     Str(&'a str),
-    /// A char drawn as text of its own (`transchar`).
-    Trans(String),
+    /// Text drawn a char per cell (`transchar`, 'listchars'), in the group the second field says.
+    Cells(String, Option<Style>),
 }
 
 /// Width of `s` as `fit` draws it (a tab as one cell, like a control char).
+/// The cells of a cluster of a span: the `\u{2}` and `\u{3}` that stand for the `>` and `<` of a wide char cut by an edge are one cell each.
+fn span_cw(g: &str) -> usize {
+    if g == "\u{2}" || g == "\u{3}" { 1 } else { graphemes::width(g, 1) }
+}
+
 pub(super) fn str_width(s: &str) -> usize {
     // ASCII, control chars and tabs included, is one cell per byte here.
-    if s.bytes().all(|b| (0x20..0x7f).contains(&b)) { s.len() } else { graphemes::iter(s).map(|g| graphemes::width(g, 1)).sum() }
+    if s.bytes().all(|b| (0x20..0x7f).contains(&b)) { s.len() } else { graphemes::iter(s).map(span_cw).sum() }
 }
 
 /// The spans of `row` between columns `from` and `to` (a wide cluster cut by an edge becomes spaces).
-fn take_cols(row: &[Span], from: usize, to: usize) -> Vec<Span> {
+pub(super) fn take_cols(row: &[Span], from: usize, to: usize) -> Vec<Span> {
     let (mut out, mut x) = (Vec::new(), 0);
     for s in row {
         let mut text = String::new();
         for g in graphemes::iter(&s.text) {
-            let cw = graphemes::width(g, 1);
+            let cw = span_cw(g);
             let (a, b) = (x.max(from), (x + cw).min(to));
             if a < b {
                 if b - a == cw { text.push_str(g) } else { text.push_str(&" ".repeat(b - a)) }
@@ -2018,7 +3190,7 @@ fn take_cols(row: &[Span], from: usize, to: usize) -> Vec<Span> {
 }
 
 /// `grid_line_mirror` of a row of `w` cells: the clusters in the other order, from the right edge; the row is cleared on the left.
-fn mirror_row(row: Vec<Span>, w: usize) -> Vec<Span> {
+fn mirror_row(row: Vec<Span>, w: usize, shape: bool, marker: Option<bool>) -> Vec<Span> {
     let mut cells: Vec<(String, Style, usize)> = Vec::new();
     let mut used = 0;
     for s in row {
@@ -2031,18 +3203,34 @@ fn mirror_row(row: Vec<Span>, w: usize) -> Vec<Span> {
             cells.push((g.to_string(), s.style, cw));
         }
     }
-    let mut out: Vec<Span> = Vec::new();
-    let mut push = |text: &str, style: Style| match out.last_mut() {
-        Some(l) if l.style == style => l.text.push_str(text),
-        _ => out.push(Span { style, text: text.to_string() }),
-    };
-    if used < w {
-        push(&" ".repeat(w - used), Style::Plain);
+    let mut out: Vec<(String, Style)> = (used..w).map(|_| (" ".to_string(), Style::Plain)).collect();
+    for (g, style, cw) in cells.into_iter().rev() {
+        out.push((g, style));
+        if cw == 2 {
+            out.push((String::new(), style));
+        }
     }
-    for (g, style, _) in cells.iter().rev() {
-        push(g, *style);
+    // `<<<` of a scrolled top line: in the cells of the row before they are shaped, as they are drawn (the digits of a number stay).
+    if let Some(digits_stay) = marker {
+        let off = if digits_stay { out.iter().take_while(|(c, _)| c.len() == 1 && c.as_bytes()[0].is_ascii_digit()).count() } else { 0 };
+        if off < w {
+            let n = 3.min(w - off);
+            for cell in &mut out[off..off + n] {
+                *cell = ("<".into(), Style::NonText);
+            }
+            // The second half of a wide char that the marker cut is a blank.
+            if let Some(next) = out.get_mut(off + n)
+                && next.0.is_empty()
+            {
+                *next = (" ".into(), next.1);
+            }
+        }
     }
-    out
+    // The cells are shaped as they are drawn, in the order they have on the screen.
+    if shape {
+        shape_cells(&mut out);
+    }
+    spans_of(out)
 }
 
 /// `rl_mirror_ascii` of the number of a line: its digits the other way round, as the row they are in is mirrored.

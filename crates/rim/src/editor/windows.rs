@@ -50,6 +50,8 @@ pub(super) struct Window {
     pub text_w: usize,
     /// The width of the fold column `text_w` was worked out with (`'foldcolumn'` `auto` follows the nesting of the folds).
     pub fdc_seen: usize,
+    /// `w_nrwidth`: the width of the number column the window was drawn with last (0 before the first frame).
+    pub nr_seen: usize,
     /// Rows of the cursor line and of recent huge lines, kept between frames (`wrap`).
     pub layout: RefCell<layout::Layouts>,
     /// Highlight matches of the last frame: text version, pattern, lines, result.
@@ -134,6 +136,7 @@ impl Window {
             rows: 1,
             text_w: usize::MAX,
             fdc_seen: 0,
+            nr_seen: 0,
             layout: RefCell::default(),
             match_cache: RefCell::default(),
             drawn: None,
@@ -1066,7 +1069,8 @@ impl Editor {
         }
         // `:e!` replaces the text without edits to map `off` through: clamp it to a char boundary.
         (self.win.line, self.win.col) = self.pos_of(self.mark_offset(self.win.off));
-        self.win.top = self.win.top.min(self.line_count() - 1);
+        // (The top line may be the one after the last when it shows only the filler lines of the last line, `zb`.)
+        self.win.top = self.win.top.min(self.line_count() - 1 + usize::from(self.win.topfill > 0));
         // Insert mode keeps a cursor past the line end (drawing the other windows swaps back).
         if self.mode != Mode::Insert {
             self.clamp_normal();
@@ -1115,9 +1119,12 @@ impl Editor {
         let h = r.h.saturating_sub(1usize);
         // `ex_redraw`: the cursor, the top line, then the screen (which works `w_botline` out).
         self.set_inner_size(r.w, h);
+        self.redraw_forced = true;
         self.validate_cursor();
         self.update_topline();
-        self.comp_botline();
+        self.redraw_forced = false;
+        // (`update_screen` does not work `w_botline` out: the field as it is, a scroll may have approximated it, is what `win_update`
+        // compares with; `window_layout` does the rest.)
         // No terminal to draw on (a script run headless): the screen is made in memory, for `screenstring()` and `screenattr()`.
         if self.headless {
             let size = (self.cols as u16, self.term_rows as u16);

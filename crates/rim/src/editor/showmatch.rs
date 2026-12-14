@@ -14,7 +14,8 @@ impl Editor {
         let Some(open) = self.buf.opts.matchpairs.split(',').find_map(|p| {
             let mut chars = p.chars();
             let (open, _, close) = (chars.next()?, chars.next()?, chars.next()?);
-            (close == c).then_some(open)
+            // With 'rightleft' the first char of a pair is the one that closes it.
+            if self.win.opts.rightleft { (open == c).then_some(open) } else { (close == c).then_some(open) }
         }) else {
             return;
         };

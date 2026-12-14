@@ -21,7 +21,8 @@ let rows = []
 for n in sort(keys(info))
   if info[n].type != 'string' || index(%s, n) >= 0 | continue | endif
   let all = getcompletion('set ' . n . '=', 'cmdline')
-  if len(all) < 2 | continue | endif
+  " `rightleftcmd` has the one value `search`: a list of one that is not the value an option has.
+  if len(all) < 2 && n !=# 'rightleftcmd' | continue | endif
   " The option emptied: the first match is then the empty old value and the rest is the list.
   let list = all
   let saved = eval('&' . n)
@@ -30,7 +31,7 @@ for n in sort(keys(info))
     let e = getcompletion('set ' . n . '=', 'cmdline')
     " Without the empty old value the list is the whole answer.
     let e = filter(copy(e), 'v:val !=# ""')
-    if len(e) >= 2
+    if len(e) >= 2 || n ==# 'rightleftcmd'
       let list = e
     endif
   catch

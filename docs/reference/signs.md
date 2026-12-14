@@ -31,6 +31,8 @@ A sign has right gravity, and goes with the line it is on:
 - `:move` moves the signs with the lines (`extmark_move_region`: `SignOp::Move`);
 - the splices of a change are kept in its undo header (`uh_extmark`: `Header::signs`); an undo applies them backwards, a redo forwards, so
   that a sign deleted with its line is not brought back (`no_undo`).
+  Before a delete the header also gets `SignOp::SavePos` for each key of an extmark the delete takes along (`extmark_splice_delete`); an undo
+  puts those keys back where they were and makes an invalidated mark valid again (`extmark_setraw`), a redo does nothing with them.
 
 Unloading a buffer keeps its signs; wiping it takes them.
 

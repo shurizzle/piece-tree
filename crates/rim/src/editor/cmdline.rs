@@ -267,6 +267,18 @@ impl Editor {
     /// Leaves the line without running it; `abort` is `v:event.abort` (`gotesc`: not for Backspace on an empty line).
     pub(super) fn line_leave(&mut self, c: &str, abort: bool) {
         self.cmdline_leave_au(c, abort);
+        // A line that is given up goes into its history all the same (`getcmdline_int` puts it there before it looks at `gotesc`).
+        if abort && self.input_line.is_none() && self.scripts.pending_here.is_none() && self.scripts.pending_append.is_none() && self.scripts.pending_func.is_none() {
+            let kept = match &self.mode {
+                Mode::Command(t) => Some((cmdhist::HIST_CMD, t.clone())),
+                Mode::Search(t) => Some((cmdhist::HIST_SEARCH, t.clone())),
+                Mode::Expr(t) => Some((cmdhist::HIST_EXPR, t.clone())),
+                _ => None,
+            };
+            if let Some((which, text)) = kept {
+                self.push_history(which, &text);
+            }
+        }
         self.line_leave_now();
     }
 

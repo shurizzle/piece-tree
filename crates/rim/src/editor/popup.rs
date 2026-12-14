@@ -31,6 +31,10 @@ pub(super) struct Popup {
     /// The columns of the whole menu, the space before the text included (`pum_left_col`, `pum_right_col`).
     pub left: usize,
     pub right: usize,
+    /// In a `'rightleft'` window the menu is drawn from its right edge, the text of an item turned round, and the space before the text is on
+    /// the right.
+    pub rl: bool,
+    pub extra_space: bool,
 }
 
 impl Popup {
@@ -123,12 +127,25 @@ impl Editor {
             (y - size, true)
         };
         let _ = above;
+        let rl = self.win.opts.rightleft;
+        if rl {
+            // `pum_position_at_mouse` with `pum_rl`: `col` is the right edge; the menu goes left of it.
+            let col = if x + 1 >= base || x + 1 > MIN_WIDTH { x } else { base.min(MIN_WIDTH) - 1 };
+            let width = (col + 1).min(base + 1);
+            // `pum_redraw`: a blank on the right of the text unless the menu ends at the right edge of the window.
+            let win_end = self.win_rects().iter().find(|(id, _)| *id == self.win.id).map_or(max_col, |(_, r)| r.x + r.w);
+            let extra_space = col + 1 < win_end;
+            let left = col + 1 - width;
+            let right = left + width + usize::from(extra_space);
+            self.popup = Some(Popup { menu, mode, items, sel: None, row, col, height, width, left, right, rl, extra_space });
+            return Ok(());
+        }
         let col = if max_col.saturating_sub(x) >= base || max_col.saturating_sub(x) > MIN_WIDTH { x } else { max_col.saturating_sub(base.min(MIN_WIDTH)) };
         let width = max_col.saturating_sub(col).min(base + 1);
         // A space before the text, unless it is in the first column.
         let left = col.saturating_sub(usize::from(col > 0));
         let right = left + width + usize::from(col > 0);
-        self.popup = Some(Popup { menu, mode, items, sel: None, row, col, height, width, left, right });
+        self.popup = Some(Popup { menu, mode, items, sel: None, row, col, height, width, left, right, rl, extra_space: col > 0 });
         Ok(())
     }
 

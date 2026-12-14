@@ -42,7 +42,7 @@ impl Editor {
         } else if vsts || sts != 0 {
             o.sts_tabs().pad(vcol)
         } else {
-            o.tabs().pad(vcol)
+            o.tabs_plain().pad(vcol)
         };
         // The first blank replaces a char in Replace mode; the others are inserted.
         if self.replacing.is_some() {
@@ -66,7 +66,7 @@ impl Editor {
     fn blanks_to_tabs(&mut self) {
         let (l, col) = (self.win.line, self.win.col);
         let line = self.buf.doc.text().line(l).into_owned();
-        let tabs = self.buf.opts.tabs();
+        let tabs = self.buf.opts.tabs_plain();
         let wrap = self.wrap_w();
         let cursor = graphemes::byte_of(&line, col);
         let mut first = cursor;
@@ -85,8 +85,12 @@ impl Editor {
         let (want, mut vcol) = (vcol_of(cursor), vcol_of(first));
         let mut out = line.as_bytes().to_vec();
         let (mut ptr, mut changed) = (first, None);
+        // The cells of a Tab, with what 'showbreak' and 'breakindent' add (`win_charsize` of a line that is the Tab: its indent).
+        let tab_wrap = wrap.resolve("\t", self.buf.opts.tabs());
         while ptr < out.len() && white(out[ptr]) {
-            let size = tabs.pad(vcol);
+            let pad = tabs.pad(vcol);
+            let (shift, mid) = tab_wrap.sbr_extra(vcol, pad);
+            let size = pad + shift + mid;
             if vcol + size > want {
                 break;
             }
@@ -109,10 +113,17 @@ impl Editor {
         }
         // The spaces that are needed stay; the rest of the blanks before the cursor goes.
         let mut kept = 0;
+        let rest_wrap = wrap.resolve(std::str::from_utf8(&out[ptr..]).unwrap_or(""), self.buf.opts.tabs());
         while vcol < want && ptr < out.len() && out[ptr] == b' ' {
-            vcol += 1;
+            let (shift, mid) = rest_wrap.sbr_extra(vcol, 1);
+            vcol += 1 + shift + mid;
             ptr += 1;
             kept += 1;
+        }
+        // Must have a char with 'showbreak' just before it.
+        if vcol > want && ptr > first {
+            ptr -= 1;
+            kept -= 1;
         }
         let start = self.buf.doc.text().line_to_offset(l);
         let run = std::str::from_utf8(&out[first..ptr]).expect("blanks");
@@ -158,7 +169,7 @@ impl Editor {
         }
         self.inserted_space = false;
         // The column of the cursor, and the start of the last run of blanks before it.
-        let tabs = o.tabs();
+        let tabs = o.tabs_plain();
         let (mut vcol, mut space_vcol, mut space_at, mut prev_space) = (0, 0, 0, false);
         for c in graphemes::cells(&line, 0, 0, tabs, graphemes::Wrap::NONE, cursor) {
             if c.a >= cursor {

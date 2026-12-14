@@ -1,0 +1,60 @@
+# Porting Neovim behaviour into `rim`
+
+How the Neovim 0.12.7 behaviour of `rim` was ported and checked, where the code is, what the random corpora recorded and which seeds were checked. The code and the corpora are the source of truth; [limitations](../reference/limitations.md) has the exact conditions of each known gap and the list of Neovim bugs `rim` does not copy.
+
+## The oracle
+
+- Neovim **0.12.7**. The `nvim` on the PATH may be newer (0.13.0 was): never record with it. The oracle tools read `NVIM=<path>` and `VIMRUNTIME=<runtime>`; build 0.12.7 from the source tag when the binary is missing.
+- Golden headers say which build recorded them (most are 0.12.6, the corpora of the layout slice are 0.12.7): `head -1 crates/rim/src/editor/script/cases/*.golden | sort | uniq -c`.
+- Keep the binary used for the goldens a plain build: when an instrumented build (`fprintf` in `drawline.c`) is needed, keep the original as `nvim.orig` and put it back afterwards.
+
+## Method
+
+1. A corpus of random cases is generated (`tools/wrap_cases.py <mode>`: `showbreak`, `rightleft`, `listchars`, `display`, `linebreak`, `arabic`, `conceal`, `extmark`, `conceallines`, `select`, `virttext`, `virtlines`, `virtinline`, `tsconceal`) and recorded from Neovim (`tools/vimscript_oracle.py <file.vim>`). `script/golden.rs` compares it (`RIM_GOLDEN_SHOW=1 cargo test --release -p rim <name>_cases` prints the differences). Other seeds are checked by changing the `random.Random(<seed>)` of the generator and recording into a scratch directory, never into the committed corpus.
+2. Pty corpora where a headless Neovim differs from a terminal: `tools/visual_oracle.py` (`visual.cases`), `tools/inline_mouse_oracle.py` (`inline_mouse.cases`), `tools/conceal_oracle.py` (`conceal.cases`), `tools/mouse_oracle.py`, `tools/mousepos_oracle.py`, `tools/conceal_mouse_oracle.py` (`conceal_mouse.cases`). `inline_mouse.cases` has clicks, drags and Alt-drags on lines with inline virtual text and virtual lines: `mode()`, `getpos('v')`, `getpos('.')`, the column wanted, `getmousepos()`, `line('w0')` and `topfill`; the test is `clicks_on_inline_text_go_where_neovim_puts_them`. Its setup ends with `redraw!`: Neovim keeps `w_leftcol` and the rows of a frame drawn before the marks otherwise.
+3. For layout problems: read the function of `drawline.c`, `plines.c` or `move.c` that decides, write it as a small Python emitter, check it against Neovim on a few hundred random cases (0 differences), then port it to Rust. `drawflow.rs` and `conceal.rs` (`conceal_flow`) are such ports of the loop of `win_line`. When the source does not settle a rule, probe a plain Neovim in a headless script (`screenstring()`, `screenattr()`, `winsaveview()`) with one variable changed at a time; an instrumented build (`fprintf` in `win_line`, `handle_inline_virtual_text`, `curs_rows`...) is the last resort.
+4. Never guess: if Neovim does something odd, record it and port it, unless it is a plain bug. A rule that Neovim itself marks (`TODO`, "ugly", "hack") or that two of its own functions disagree on (the cursor from `charsize_regular`, the drawing from `win_line`) is a candidate: read the source, show the contradiction, then document it under "Neovim bugs not copied" of `limitations.md` and list the cases in `KNOWN` of `golden.rs`.
+5. The generators end every step with `redraw!`: after some jumps or after the Visual area ends, Neovim's incremental `:redraw` leaves rows as an earlier frame drew them.
+
+Pitfalls: never rewrite a file with `open(p,'w').write(open(p).read())` (it empties it); `:set` trims trailing blanks of a value as Neovim does; after a long edit session run the whole suite, the corpora catch layout regressions in other options; a test inserted between an attribute and its function takes the attribute (Miri `ignore` lines).
+
+## Where the code is
+
+| What | File |
+|---|---|
+| Hidden text ('conceallevel'): runs, `conceal_flow`, cursor line, clicks | `crates/rim/src/editor/conceal.rs`, hooks in `render.rs` (`cflow`, `conc_row_spans`), `syntax/query.rs` (`conceals`) |
+| Rows of 'linebreak' Tabs with 'showbreak' (the loop of `win_line`), `Sizer` = `charsize_regular` | `drawflow.rs` |
+| Wide chars and 'showbreak' in narrow windows, `Cell.chead`, `sbr_cursor_extra` | `graphemes.rs`, `render.rs` (`stuck_*`) |
+| `w_botline`, the top line after a line that does not fit | `topline.rs`, `render.rs` (`old_botline`, `stuck_scrolled`) |
+| `gk`/`gj` with 'showbreak' | `motion.rs` (`screengo`) |
+| Inline virtual text at the end of a 'nowrap' line left of the window | `render.rs` (`eol_v`) |
+| Clicks and drags: filler rows, rows below the last line, scroll past the edge | `mouse.rs` (`comp_row`, `pos_at`, `mouse_vcol_rel`, `mouse_scroll_past_edge`, `mouse_extend`) |
+
+## What the corpora recorded
+
+- Extmarks (`script/extmarkapi.rs`): `hl_group`, `conceal`, `virt_text` (all positions, `hl_mode`), `virt_lines`, `conceal_lines`, undo of marks.
+- Tree-sitter conceal (`(#set! conceal "x")`): corpus `tsconceal` (Lua grammar, the query of `cases/tsconceal.scm`).
+- Select mode: corpus `select`.
+- `w_lines` keeps the rows the draw made of a line with hidden text, and the draw of the cursor line sets `w_cline_row` (`save_wlines`, `render.rs`). `winline()` and `curs_rows` read the `w_lines` of the last redraw on purpose: a cache that is valid until the window is drawn again.
+- A block operator runs with 'linebreak' off (`Editor::block_wrap`).
+- A press with Alt or Shift is the right button with `MOUSE_FOCUS`: the current window is kept whatever window is under the pointer, and a pointer below or above its rows scrolls it (`mouse_extend`, `mouse_scroll_past_edge`; the filler rows of virtual lines count in the scroll).
+- A press below the last line of a 'nowrap' window takes the number column off after adding `w_leftcol`, with no lower bound (`mouse_comp_pos`); a drag onto the cell of the press that is past the end of the line starts no Visual area; Alt or Shift presses on a status line start no area and their drags move no cursor (`mouse_on_status`); a drag onto the status row of the window is a row below its text and scrolls.
+- The list Tab after hidden text: the cells of a Tab that are the `tab` of 'listchars' are `n_attr` of `win_line` (`list_cells` in `conceal.rs`).
+- The inline text at the end of a line that ends left of a 'nowrap' window follows the start of `win_line`: the walk to `w_leftcol` counts the text too, so the cells still to skip come after it (Normal mode: the text starts at `e + width`), and with the Visual area the text is drawn whole from the first cell.
+- `win_linetabsize` counts the inline text at the end of the line (`linetabsize` in `motion.rs`: `gj` goes down to a row that has only that text).
+
+## Seeds checked
+
+The committed seed of each corpus passes (with the `KNOWN` list of `golden.rs`: `conceal` 44 and 60, `tsconceal` 17 cases, `virtinline` 378: the bugs of "Neovim bugs not copied"). Other seeds, in scratch:
+
+| Corpus | Seeds | Differences |
+|---|---|---|
+| `conceal` | 170-174, 176 | 1-8 per seed, every one at a line where the rules `rim` does not copy would fire (a wide char hidden or replaced at the last cell); with those rules switched on `rim` matched Neovim on all of them (checked by line of text, not by cell) |
+| `tsconceal` | 241-243 | 17-24 per seed, the same |
+| `virtinline` | 230-236 | case 211 of seed 232 (the `combine` leftover) and case 84 of seed 232 (the Tab after inline text, see `limitations.md`) |
+| `inline_mouse.cases` | 190-194 | 0 |
+
+## Not done
+
+- Out of scope on request: `:syntax` conceal, `E544` for non-UTF-8 keymaps, `:scriptencoding` conversion.
+- The search for Neovim bugs that `rim` copied was by keywords in comments and in the Neovim sources (`TODO`, "ugly", "hack"), not a line by line read of the whole diff: another one may be left.

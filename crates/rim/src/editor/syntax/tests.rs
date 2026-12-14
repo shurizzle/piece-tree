@@ -1020,3 +1020,20 @@ fn line_styles_are_per_cluster_and_the_ascii_path_gives_the_same() {
     assert_eq!(&*line_styles(&t, 0, 0, &bytes), &*line_styles(&t, 0, 0, &bytes[..]));
     assert_eq!(&*line_styles(&t, 2, 3, &bytes[3..]), &[st(8), st(9), st(10), st(11)]);
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_query_conceals_what_set_conceal_names() {
+    // `(#set! conceal "x")` for every capture of the pattern, `(#set! @cap conceal "")` for one; a name that starts with `_` is not concealed.
+    let q = "((string_literal) @s (#set! conceal \"+\"))\n((line_comment) @c (#set! @c conceal \"\"))\n((identifier) @_i (#set! conceal \"-\"))";
+    let lang = Rc::new(Lang::new("rust", tree_sitter_rust::LANGUAGE.into(), &Queries { highlights: q, ..Default::default() }).unwrap());
+    let (mut s, t) = (Syntax::new(lang), Text::from("let a = \"hi\"; // note"));
+    s.sync(&t, &mut |_| None);
+    assert_eq!(s.conceals(&t, 0..t.len()), [(8..12, Some('+'), "s".to_string()), (14..21, None, "c".to_string())]);
+    // Only what is asked for.
+    assert_eq!(s.conceals(&t, 0..9), [(8..9, Some('+'), "s".to_string())]);
+    // No `conceal` property in the query: nothing.
+    let (mut s, t) = (Syntax::new(rust()), Text::from("let a = 1;"));
+    s.sync(&t, &mut |_| None);
+    assert!(s.conceals(&t, 0..t.len()).is_empty());
+}

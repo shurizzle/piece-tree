@@ -409,9 +409,12 @@ impl Editor {
             put(&mut row, &chars[2], border_attr_row);
             out.push((y0, left, row.spans()));
         }
+        // The right halves of the wide chars the row before left in `linebuf`: `grid_line_puts` turns the cell before a char drawn over one into `>`.
+        let mut stale_zero: Vec<bool> = Vec::new();
         for i in 0..height {
             let idx = first as usize + i;
             let Some(item) = p.items.get(idx) else { break };
+            let mut abbr_cells: Vec<usize> = Vec::new();
             let sel = i64::from(p.selected) == idx as i64;
             let (word, kind, extra) = if sel { (Style::PmenuSel, Style::PmenuKindSel, Style::PmenuExtraSel) } else { (Style::Pmenu, Style::PmenuKind, Style::PmenuExtra) };
             let styles = [word, kind, extra];
@@ -465,6 +468,9 @@ impl Editor {
                             if let Some(u) = user_style {
                                 s = over(s, u);
                             }
+                            if marks.is_some() {
+                                abbr_cells.push(row.0.len());
+                            }
                             row.put(&c.to_string(), if marks.is_none() { own.unwrap_or(style) } else { s });
                         }
                         if cut || segs.peek().is_none() {
@@ -505,6 +511,23 @@ impl Editor {
             }
             if p.rl {
                 row.0.reverse();
+                let n = row.0.len();
+                let mut cols = Vec::with_capacity(n);
+                let mut at = 0;
+                for (s, _) in &row.0 {
+                    cols.push(at);
+                    at += str_width(s);
+                }
+                // Per char of the text, in the order it is drawn (the lowest column first): the first one has nothing written to its right.
+                if extra_space || drawn_border {
+                    for (k, &e) in abbr_cells.iter().rev().enumerate() {
+                        let r = n - 1 - e;
+                        if k >= 1 && r > 0 && stale_zero.get(cols[r]) == Some(&true) && str_width(&row.0[r - 1].0) == 1 {
+                            row.0[r - 1].0 = ">".into();
+                        }
+                    }
+                }
+                stale_zero = row.0.iter().flat_map(|(s, _)| if str_width(s) == 2 { vec![false, true] } else { vec![false] }).collect();
             }
             out.push((y0 + top + i, left, row.spans()));
         }
@@ -700,7 +723,7 @@ fn blend_plane(ratio: i32, back: hl::Style, front: hl::Style, through: bool, rgb
 impl Editor {
     /// The menu rows over the screen rows `rows`, with the cells that have a `blend` taking what is under them: a blank one shows
     /// the text under it (`compose_line`).
-    pub(super) fn blend_pum(&self, rows: &[Vec<Span>], pum: Vec<(usize, usize, Vec<Span>)>) -> Vec<(usize, usize, Vec<Span>)> {
+    pub(super) fn blend_pum(&self, rows: &[Vec<Span>], pum: Vec<(usize, usize, Vec<Span>)>, line: Option<(std::ops::Range<usize>, std::ops::Range<usize>, std::ops::Range<usize>)>) -> Vec<(usize, usize, Vec<Span>)> {
         let o = &self.buf.opts;
         let border = super::options::parse_border(&o.pumborder).flatten();
         if o.pumblend <= 0 && !border.as_ref().is_some_and(|b| b.shadow) {
@@ -725,51 +748,92 @@ impl Editor {
             v
         };
         let mut out = Vec::new();
+        let status_rows: Vec<usize> = if self.buf.opts.laststatus == 2 || !self.windows.is_empty() { self.win_rects().iter().map(|(_, r)| r.y + r.h.saturating_sub(1)).collect() } else { Vec::new() };
         for (y, x, spans) in pum {
-            let back = rows.get(y).map(|r| cells_of(r)).unwrap_or_default();
-            let mut cells: Vec<(String, Style)> = Vec::new();
-            let mut col = x;
+            // A menu over the status row of a window blends with the default cell there, not with the colors of the status line.
+        let back: Vec<(String, Style)> = rows.get(y).map(|r| cells_of(r)).unwrap_or_default();
+        let back = if status_rows.contains(&y) {
+                // (The colors of the row above, as far as the text goes: the status line is not what the menu blends with.)
+                let above = y.checked_sub(1).and_then(|r| rows.get(r)).map(|r| cells_of(r)).unwrap_or_default();
+                back.into_iter().enumerate().map(|(i, (t, _))| (t, above.get(i).map_or(Style::EndOfBuffer, |c| c.1))).collect()
+            } else {
+                back
+            };
+            // The front cells (grapheme, style, width) with the column each starts at.
+            let mut front: Vec<(usize, String, Style, usize)> = Vec::new();
+            let mut at = x;
             for sp in &spans {
                 for g in graphemes::iter(&sp.text) {
                     // (The marker of the cell the menu leaves empty is a control char, which would take two cells.)
                     let w = if g == "\u{1}" { 1 } else { graphemes::width(g, 1).max(1) };
-                    let (mut fs, mut fh) = (plane(sp.style, &ui, false), plane(sp.style, &ui_alt, true));
-                    if fs.blend < 0 && menu(sp.style) && pb > 0 {
-                        (fs.blend, fh.blend) = (pb, pb);
-                    }
-                    let ratio = i32::from(fs.blend);
-                    // A cell past the end of the row's spans is a blank one.
-                    let blank = (" ".to_string(), Style::Plain);
-                            match Some(back.get(col).unwrap_or(&blank)) {
-                        Some((btext, bstyle)) if ratio > 0 => {
-                            let (bs, bh) = (plane(*bstyle, &ui, false), plane(*bstyle, &ui_alt, true));
-                            let through = matches!(sp.style, Style::PmenuShadow | Style::PmenuShadowThrough) && g == " " && !btext.is_empty();
-                            // The cell the menu leaves empty shows as a blank with the highlight of the cell under it.
-                            if g == "\u{1}" {
-                                cells.push((" ".to_string(), *bstyle));
-                                col += w;
-                                continue;
-                            }
-                            // All of the layer under it: nothing of the front is left.
-                            if through && ratio >= 100 {
-                                cells.push((btext.clone(), *bstyle));
-                                col += w;
-                                if w == 2 {
-                                    cells.push((String::new(), *bstyle));
-                                }
-                                continue;
-                            }
-                            let (shown_rgb, hidden_rgb) = (env.gui, !env.gui);
-                            let shown = blend_plane(ratio, bs, fs, through, shown_rgb, ui.normal);
-                            let hidden = blend_plane(ratio, bh, fh, through, hidden_rgb, ui_alt.normal);
-                            cells.push((if through { btext.clone() } else { g.to_string() }, Style::Dual(shown, hidden)));
-                        }
-                        _ => cells.push((g.to_string(), sp.style)),
-                    }
+                    front.push((at, g.to_string(), sp.style, w));
+                    at += w;
+                }
+            }
+            let blank = (" ".to_string(), Style::Plain);
+            let mut cells: Vec<(String, Style)> = Vec::new();
+            let mut k = 0;
+            while k < front.len() {
+                let (col, g, style, w) = (front[k].0, front[k].1.as_str(), front[k].2, front[k].3);
+                k += 1;
+                let (mut fs, mut fh) = (plane(style, &ui, false), plane(style, &ui_alt, true));
+                if fs.blend < 0 && menu(style) && pb > 0 {
+                    (fs.blend, fh.blend) = (pb, pb);
+                }
+                let ratio = i32::from(fs.blend);
+                // A cell past the end of the row's spans is a blank one.
+                let (btext, bstyle) = back.get(col).unwrap_or(&blank);
+                if ratio <= 0 {
+                    cells.push((g.to_string(), style));
                     if w == 2 {
-                        cells.push((String::new(), sp.style));
+                        cells.push((String::new(), style));
                     }
-                    col += w;
+                    continue;
+                }
+                // The cell the menu leaves empty shows as a blank with the highlight of the cell under it.
+                if g == "\u{1}" {
+                    cells.push((" ".to_string(), *bstyle));
+                    continue;
+                }
+                let line_bg = line.as_ref().is_some_and(|(r, c, rest)| r.contains(&y) && if y == r.start { c.contains(&col) } else { rest.contains(&col) });
+                let under = |st: Style, ui: &hl::Ui, alt: bool| {
+                    let mut b = plane(st, ui, alt);
+                    if line_bg && b.bg.is_none() {
+                        b.bg = ui.cursor_line.bg;
+                    }
+                    b
+                };
+                let (bs, bh) = (under(*bstyle, &ui, false), under(*bstyle, &ui_alt, true));
+                // A blank (or U+2800) of a shadow over a cell that is not the second half of a wide char shows the cell under it; when
+                // that is a wide char the next front cell has to be blank too, and both go together.
+                let is_blank = |t: &str| t == " " || t == "\u{2800}";
+                let mut pair = false;
+                // (Neovim lets a blank cell through only where the menu draws a shadow: probed with `pumblend` over text, the blank cells of the
+                // menu itself stay blank.)
+                let mut through = is_blank(g) && !btext.is_empty() && matches!(style, Style::PmenuShadow | Style::PmenuShadowThrough);
+                if through && back.get(col + 1).is_some_and(|b| b.0.is_empty()) {
+                    pair = true;
+                    through = front.get(k).is_some_and(|n| n.0 == col + 1 && is_blank(&n.1));
+                }
+                if through && ratio >= 100 {
+                    cells.push((btext.clone(), *bstyle));
+                    if pair {
+                        cells.push((String::new(), *bstyle));
+                        k += 1;
+                    }
+                    continue;
+                }
+                let (shown_rgb, hidden_rgb) = (env.gui, !env.gui);
+                let shown = blend_plane(ratio, bs, fs, through, shown_rgb, ui.normal);
+                let hidden = blend_plane(ratio, bh, fh, through, hidden_rgb, ui_alt.normal);
+                cells.push((if through { btext.clone() } else { g.to_string() }, Style::Dual(shown, hidden)));
+                if w == 2 {
+                    cells.push((String::new(), Style::Dual(shown, hidden)));
+                }
+                if through && pair {
+                    // The second half of the wide char under it: the style of the cell next to it.
+                    cells.push((String::new(), Style::Dual(shown, hidden)));
+                    k += 1;
                 }
             }
             let mut merged: Vec<Span> = Vec::new();

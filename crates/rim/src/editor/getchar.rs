@@ -342,7 +342,7 @@ impl Editor {
             Mode::Normal if parse::op_pending(&self.pending) => Some(OP_PENDING),
             Mode::Normal => Some(NORMAL),
             Mode::Visual(_) if wants_char(&self.pending) || self.pending.ends_with(['i', 'a']) => lang_insert.then_some(LANGMAP),
-            Mode::Visual(_) => Some(VISUAL),
+            Mode::Visual(_) => Some(if self.select { super::mapping::SELECT } else { VISUAL }),
             Mode::Insert => Some(INSERT | if lang_insert { LANGMAP } else { 0 }),
             Mode::Search(_) => Some(CMDLINE | if lang_search { LANGMAP } else { 0 }),
             Mode::Command(_) => Some(CMDLINE | if self.cmd_lang { LANGMAP } else { 0 }),
@@ -608,6 +608,11 @@ impl Editor {
         for (i, t) in keys.into_iter().enumerate() {
             self.tb.insert(i, TKey { remap: if same && i < len { Remap::None } else { remap }, ..t });
         }
+    }
+
+    /// `ins_char_typebuf`: a char goes in front of the typeahead, as typed when the key that made it was.
+    pub(super) fn ins_char_typebuf(&mut self, ev: KeyEvent) {
+        self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: self.key_typed, mapped: false, paste: false });
     }
 
     /// `ins_typebuf` with `nottyped`: keys a menu item gives go in front of the typeahead, run when the command that is running is done.

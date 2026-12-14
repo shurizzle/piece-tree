@@ -418,8 +418,21 @@ def screen():
         top = rnd.choice([0, 0, 3, 10, 18, 21])
         lines = [""] * top + [" " * pad + rnd.choice(["al", "x", "", "a"])]
         opts = ["set rl"] + rnd.sample(["set pumheight=4", "set pumwidth=25", "set pumwidth=1", "set nu", "set cot=menuone,noinsert", "set pmw=10", "set cia=kind,abbr,menu", "set nowrap"], rnd.randint(0, 2))
-        # (A list with an item too wide for the menu is drawn with other cells by Neovim when it is mirrored: not looked at.)
-        mcase(opts, lines, rnd.choice([i for i in ITEMS + HLI if "日本語日本語" not in i]), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
+        mcase(opts, lines, rnd.choice(ITEMS + HLI), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
+    # a menu that blends over text (wide chars too), the cursor line, the `~` rows and the status line
+    for _ in range(220):
+        pad = rnd.choice([5, 20, 40, 60, 70, 74])
+        top = rnd.choice([0, 0, 3, 10, 14, 18, 21])
+        opts = ["set pumblend=%d" % rnd.choice([5, 30, 50, 80, 100]), rnd.choice(["set tgc", "set notgc"])] + rnd.sample(["set cursorline", "set laststatus=2", "set pumborder=shadow", "set pumborder=single", "set pmw=10", "set nu"], rnd.randint(0, 3))
+        text = rnd.choice(["alpha beta gamma delta " * 3, "日本語 wide 日本語 text 日本語 more " * 3, "a日b日c日d日e日f日g日h " * 4])
+        lines = [text] * rnd.choice([0, 1, 2, 3]) + [""] * top + [" " * pad + rnd.choice(["al", "x", "a"])]
+        # (A menu of many rows reaches the status line or the `~` rows past the text, which are not blended as Neovim does: no long lists.)
+        mcase(opts, lines, rnd.choice([i for i in ITEMS + HLI if "range(" not in i]), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
+    # a long menu that reaches the rows past the text and a status line, blended
+    for _ in range(120):
+        opts = ["set pumblend=%d" % rnd.choice([10, 30, 50, 100]), rnd.choice(["set tgc", "set notgc"]), rnd.choice(["set laststatus=1", "set laststatus=0", "set laststatus=2", "set laststatus=2", "set laststatus=2 | split"])] + rnd.sample(["set cursorline", "set pumborder=single", "set nu"], rnd.randint(0, 2))
+        lines = [rnd.choice(["alpha beta gamma delta " * 3, ""])] * rnd.choice([0, 1, 3]) + [""] * rnd.choice([10, 15, 18]) + [" " * rnd.choice([5, 30]) + "a"]
+        mcase(opts, lines, rnd.choice([i for i in ITEMS + HLI if "range(" in i]), [rnd.choice(KEYS) for _ in range(rnd.randint(1, 3))])
     return cases
 
 

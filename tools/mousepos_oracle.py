@@ -43,7 +43,7 @@ def run(setup, cell):
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp("nvim", ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a", "-c", "call setline(1, %s)" % json.dumps(TEXT),
+        os.execvp(os.environ.get("NVIM", "nvim"), ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a", "-c", "call setline(1, %s)" % json.dumps(TEXT),
                            "-c", setup, "-c", DUMP % (json.dumps(SPOS), out)])
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 

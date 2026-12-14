@@ -152,7 +152,7 @@ impl Iterator for Spans<'_> {
             self.i = j;
             return Some((i, j, n, true));
         }
-        let e = i + s[i..].graphemes(true).next().map_or(0, str::len);
+        let e = arabic_extend(s, i, i + s[i..].graphemes(true).next().map_or(0, str::len));
         self.i = e;
         Some((i, e, 1, false))
     }
@@ -217,7 +217,7 @@ pub(super) fn next(s: &str, b: usize) -> usize {
     if n > 0 && (b + n == bytes.len() || simple(bytes, b + n) > 0) {
         return b + n;
     }
-    b + s[b..].graphemes(true).next().map_or(0, str::len)
+    arabic_extend(s, b, b + s[b..].graphemes(true).next().map_or(0, str::len))
 }
 
 /// The last cluster boundary before byte `b` (a char boundary, `b > 0`): the start of the cluster
@@ -230,7 +230,39 @@ pub(super) fn prev(s: &str, b: usize) -> usize {
     if simple(bytes, a) == c && (a == 0 || simple(bytes, s.floor_char_boundary(a - 1)) > 0) {
         return a;
     }
-    GraphemeCursor::new(b, s.len(), true).prev_boundary(s, 0).ok().flatten().unwrap_or(0)
+    let p = GraphemeCursor::new(b, s.len(), true).prev_boundary(s, 0).ok().flatten().unwrap_or(0);
+    // A cluster that starts with an alef after a lone lam is the lam's (`arabic_combine`).
+    if ARSHAPE.get()
+        && p > 0
+        && s[p..].starts_with(is_alef)
+        && let Some(q) = GraphemeCursor::new(p, s.len(), true).prev_boundary(s, 0).ok().flatten()
+        && &s[q..p] == "\u{644}"
+    {
+        return q;
+    }
+    p
+}
+
+thread_local! {
+    /// 'arabicshape' with 'termbidi' off: a lam and the alef after it are one cluster (`arabic_maycombine`).
+    static ARSHAPE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+pub(super) fn set_arshape(on: bool) {
+    ARSHAPE.set(on);
+}
+
+/// The alefs a lam combines with (`arabic_maycombine`).
+fn is_alef(c: char) -> bool {
+    matches!(c, '\u{622}' | '\u{623}' | '\u{625}' | '\u{627}')
+}
+
+/// `arabic_combine`: the cluster `s[start..end]`, a lone lam, takes the cluster of the alef that follows it.
+fn arabic_extend(s: &str, start: usize, end: usize) -> usize {
+    if ARSHAPE.get() && &s[start..end] == "\u{644}" && s[end..].starts_with(is_alef) {
+        return end + s[end..].graphemes(true).next().map_or(0, str::len);
+    }
+    end
 }
 
 /// The clusters of `s` in order.
@@ -337,7 +369,7 @@ pub(super) fn width(g: &str, ts: usize) -> usize {
         // A char that is shown as `^A` or `<200b>` takes that many cells; what follows it adds none.
         (Some(c), Some(_)) if transchar(c).is_some() => cell_width(c, ts),
         // `utf_ptr2cells`: a cluster has the cells of its first char when the table of `setcellwidths()` names it.
-        (Some(c), Some(_)) => cell_override(c).unwrap_or_else(|| g.width().clamp(1, 2)),
+        (Some(c), Some(d)) => cell_override(c).unwrap_or_else(|| if c == '\u{644}' && is_alef(d) && ARSHAPE.get() { 1 } else { g.width().clamp(1, 2) }),
     }
 }
 
@@ -346,17 +378,43 @@ pub(super) fn width(g: &str, ts: usize) -> usize {
 pub(super) struct Tabs<'a> {
     pub ts: usize,
     pub vts: &'a [usize],
+    /// 'list' without a `tab:` in 'listchars': a Tab is shown as `^I`, two cells wherever it is.
+    pub ctrl: bool,
+    /// 'list' with an `eol` in 'listchars': the char after the end of the line takes a cell, so a line that fills its last row needs another.
+    pub eol: bool,
+    /// The inline virtual text of the line (`virt_text_pos` `inline`), sorted by byte: the cells it adds to the char at its byte.
+    pub inl: &'a [Inl],
+}
+
+/// Inline virtual text at byte `byte` of a line: `left` cells of marks with `right_gravity` false and `right` of the ones with it
+/// (`cur_text_width_left`, `cur_text_width_right` of `charsize_regular`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Inl {
+    pub byte: usize,
+    pub left: usize,
+    pub right: usize,
 }
 
 impl Tabs<'_> {
+    /// The inline cells before the char at byte `a` (`left`, `right`).
+    pub fn virt_at(&self, a: usize) -> (usize, usize) {
+        if self.inl.is_empty() {
+            return (0, 0);
+        }
+        self.inl.iter().filter(|i| i.byte == a).fold((0, 0), |(l, r), i| (l + i.left, r + i.right))
+    }
+
     /// Stops every `ts` columns.
     #[cfg(test)]
     pub fn every(ts: usize) -> Tabs<'static> {
-        Tabs { ts, vts: &[] }
+        Tabs { ts, vts: &[], ctrl: false, eol: false, inl: &[] }
     }
 
     /// `tabstop_padding`: the cells a Tab takes at virtual column `vcol`, up to the next stop.
     pub fn pad(&self, vcol: usize) -> usize {
+        if self.ctrl {
+            return 2;
+        }
         let Some(&last) = self.vts.last() else {
             let ts = self.ts.max(1);
             return ts - vcol % ts;
@@ -454,14 +512,80 @@ pub(super) struct Wrap {
     pub rest: usize,
     /// The cells of 'showbreak': at the start of each row after the first. They are part of the virtual columns of the line.
     pub sbr: usize,
+    /// 'linebreak' with the chars of 'breakat' (ASCII, a bit each): 0 for none.
+    pub lbr: u128,
+    /// 'breakindent': how much the rows after the first are indented (`briopt`), and the cells it gives this line (`bri_cells`, known once
+    /// the line is: `resolve`).
+    pub bri: Option<Bri>,
+    pub bri_cells: usize,
+    pub resolved: bool,
+}
+
+/// 'breakindentopt' and what the indent depends on besides the line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Bri {
+    pub shift: i32,
+    pub min: i32,
+    pub sbr: bool,
+    pub list: i32,
+    pub column: i32,
+    /// The pattern of 'formatlistpat' (`flp::id`).
+    pub flp: u32,
 }
 
 impl Wrap {
     /// A window that does not wrap: a line is one row.
-    pub const NONE: Wrap = Wrap { first: usize::MAX, rest: usize::MAX, sbr: 0 };
+    pub const NONE: Wrap = Wrap { first: usize::MAX, rest: usize::MAX, sbr: 0, lbr: 0, bri: None, bri_cells: 0, resolved: false };
 
     pub const fn new(first: usize, rest: usize) -> Wrap {
-        Wrap { first, rest, sbr: 0 }
+        Wrap { first, rest, ..Wrap::NONE }
+    }
+
+    /// Without 'showbreak', 'linebreak' and 'breakindent' the cells of a line follow from its chars alone (the fast paths).
+    pub const fn plain(self) -> bool {
+        self.sbr == 0 && self.lbr == 0 && self.bri.is_none()
+    }
+
+    /// The cells at the start of the rows after the first: 'showbreak' and 'breakindent'.
+    pub const fn head(self) -> usize {
+        self.sbr + self.bri_cells
+    }
+
+    pub fn is_break(self, b: u8) -> bool {
+        b < 128 && self.lbr & (1u128 << b) != 0
+    }
+
+    /// `get_breakindent_win`: the cells 'breakindent' adds to the rows after the first of `line`, given to the layout (once).
+    pub fn resolve(self, line: &str, tabs: Tabs) -> Wrap {
+        let Some(b) = self.bri.filter(|_| !self.resolved && !self.is_none()) else { return Wrap { resolved: true, ..self } };
+        let off2 = (self.rest - self.first) as i64;
+        let mut bri;
+        let mut list_extra = 0;
+        if b.column != 0 {
+            bri = i64::from(b.column);
+        } else {
+            let mut indent = if tabs.ctrl { indent_no_ts(line) } else { indent_ts(line, tabs) } as i64;
+            if b.list != 0
+                && let Some((start, end)) = super::flp::find(b.flp, line)
+            {
+                if b.list > 0 {
+                    list_extra = i64::from(b.list);
+                } else {
+                    indent = line[start..end].chars().fold(0, |x, c| x + if c == '\t' { tabs.pad(x as usize) as i64 } else { i64::from(cell_width(c, tabs.ts) as i32) });
+                }
+            }
+            bri = indent + i64::from(b.shift);
+        }
+        bri += off2;
+        if b.list > 0 && b.column == 0 {
+            bri += list_extra;
+        }
+        if b.sbr {
+            bri -= self.sbr as i64;
+        }
+        let eff = self.rest as i64;
+        bri = if bri < 0 { 0 } else if bri > eff - i64::from(b.min) { (eff - i64::from(b.min)).max(0) } else { bri };
+        Wrap { bri_cells: bri as usize, resolved: true, ..self }
     }
 
     /// With the cells of 'showbreak' at the start of the rows after the first.
@@ -469,14 +593,22 @@ impl Wrap {
         Wrap { sbr, ..self }
     }
 
+    pub const fn with_lbr(self, lbr: u128) -> Wrap {
+        Wrap { lbr, ..self }
+    }
+
+    pub const fn with_bri(self, bri: Option<Bri>) -> Wrap {
+        Wrap { bri, ..self }
+    }
+
     /// `charsize_regular` for 'showbreak': for a cluster of `size` cells at virtual column `vcol`, the cells of the text of
     /// 'showbreak' it skips because it starts in them (`head_prev`), and the ones that fall inside it where it goes over the end
     /// of a row (`head_mid`, once for each row it reaches).
     pub fn sbr_extra(self, vcol: usize, size: usize) -> (usize, usize) {
-        if self.sbr == 0 || self.is_none() || size == 0 {
+        if self.head() == 0 || self.is_none() || size == 0 {
             return (0, 0);
         }
-        let s = self.sbr;
+        let s = self.head();
         // The place of the cluster in its row, and the width of the row.
         let (shift, wcol, width) = if vcol >= self.first {
             let wcol = (vcol - self.first) % self.rest;
@@ -492,6 +624,35 @@ impl Wrap {
             mid = ((size as i64 - prev_rem + room - 1) / room) as usize * s;
         }
         (shift, mid)
+    }
+
+    /// The part of `head` that `getvcol` adds for a char that starts at or past the end of a row (`max_head_vcol` is -1 there, the cursor
+    /// asked for): `charsize_regular` counts the cells of 'showbreak' the cursor has to go over (`(1 + (off - prev_rem) / width) * head_mid`),
+    /// which is none when the char starts inside the row. `off` is the `>` a wide char leaves at the end of a row (`filler`).
+    pub fn sbr_cursor_extra(self, vcol: usize, size: usize, filler: usize) -> usize {
+        if self.head() == 0 || self.is_none() || size == 0 {
+            return 0;
+        }
+        let s = self.head();
+        let (shift, wcol, width) = if vcol >= self.first {
+            let wcol = (vcol - self.first) % self.rest;
+            if wcol < s { (s - wcol, s, self.rest) } else { (0, wcol, self.rest) }
+        } else {
+            (0, vcol, self.first)
+        };
+        let _ = shift;
+        if wcol + size <= width {
+            return 0;
+        }
+        let prev_rem = width as i64 - wcol as i64;
+        let off = filler as i64;
+        if off < prev_rem {
+            return 0;
+        }
+        let room = self.rest.saturating_sub(s).max(1) as i64;
+        let size = size as i64;
+        let n = if size > off { 1 + (off - prev_rem) / room } else { (off - prev_rem + room - 1) / room };
+        usize::try_from(n).unwrap_or(0) * s
     }
 
     pub fn is_none(self) -> bool {
@@ -517,6 +678,11 @@ impl Wrap {
         if k == 0 { self.first } else { self.rest }
     }
 
+    /// Whether `vcol` is the first cell of a row after the first.
+    pub fn at_row_start(self, vcol: usize) -> bool {
+        !self.is_none() && vcol >= self.first && (vcol - self.first).is_multiple_of(self.rest)
+    }
+
     /// Whether `vcol` is the last cell of a row (`in_win_border`).
     pub fn at_border(self, vcol: usize) -> bool {
         if self.is_none() || vcol + 1 < self.first {
@@ -531,7 +697,7 @@ impl Wrap {
 
 impl From<usize> for Wrap {
     fn from(w: usize) -> Wrap {
-        Wrap { first: w, rest: w, sbr: 0 }
+        Wrap { first: w, rest: w, ..Wrap::NONE }
     }
 }
 
@@ -567,12 +733,31 @@ pub(super) struct Cell {
     pub cells: usize,
     pub head: usize,
     pub filler: usize,
+    /// What `getvcol` adds to `head` when a char starts past the end of a row (`Wrap::sbr_cursor_extra`).
+    pub chead: isize,
+    /// The same when the cursor is not in Normal mode (it is before the inline text of the right gravity).
+    pub chead_ins: isize,
+    /// The cells of inline virtual text before the char (they are in `cells`): left and right gravity (`cur_text_width_left/right`).
+    pub vleft: usize,
+    pub vright: usize,
+    /// The cells of the char itself, without the inline text before it, 'showbreak' and the filler (what the char is drawn on, at the end).
+    pub own: usize,
 }
 
 impl Cell {
     /// First cell the cluster itself is drawn on.
     pub fn start(&self) -> usize {
         self.vcol + self.head
+    }
+
+    /// The column `getvcol` calls the start of the cluster: the cursor is put there.
+    pub fn cursor_start(&self) -> usize {
+        (self.vcol + self.head).saturating_add_signed(self.chead)
+    }
+
+    /// `cursor_start` when the cursor is not in Normal mode.
+    pub fn cursor_start_ins(&self) -> usize {
+        (self.vcol + self.head).saturating_add_signed(self.chead_ins)
     }
 
     /// Virtual column after it.
@@ -596,6 +781,7 @@ pub(super) struct Cells<'a> {
 /// (`usize::MAX` without `wrap`). Runs of simple chars are read up to byte `limit` only (a cluster may end past
 /// it), so a caller that stops early does not scan the rest of a long line.
 pub(super) fn cells<'a>(s: &'a str, from: usize, vcol: usize, tabs: Tabs<'a>, w: Wrap, limit: usize) -> Cells<'a> {
+    let w = w.resolve(s, tabs);
     Cells { s, spans: Spans { s, i: from, limit: s.ceil_char_boundary(limit.min(s.len())) }, run: 0..0, vcol, tabs, w }
 }
 
@@ -604,10 +790,78 @@ impl Cells<'_> {
     /// with what 'showbreak' adds (`Wrap::sbr_extra`).
     #[inline]
     fn place(&mut self, a: usize, e: usize, cells: usize, filler: usize) -> Cell {
+        let (vleft, vright) = self.tabs.virt_at(a);
+        let virt = vleft + vright;
+        // A wide char that comes after inline text is looked at where it is drawn: it may not fit the last cell of the row there.
+        let (cells, filler) = if virt > 0 && filler == 0 && cells == 2 && !self.s[a..e].is_ascii() { fit(cells, self.vcol + virt, self.w) } else { (cells, filler) };
+        // (A Tab starts after the text inserted before it: `charsize_regular` takes its padding again from there.)
+        let own = if virt > 0 && self.s.as_bytes().get(a) == Some(&b'\t') && !self.tabs.ctrl {
+            // (The cells of 'showbreak' of the rows the inline text goes over are in the column the Tab starts at.)
+            let (s0, m0) = self.w.sbr_extra(self.vcol, virt);
+            self.tabs.pad(self.vcol + s0 + virt + m0)
+        } else {
+            cells - filler
+        };
+        let cells = own + virt + filler;
         let (shift, mid) = self.w.sbr_extra(self.vcol, cells);
-        let c = Cell { a, e, vcol: self.vcol, cells: cells + shift + mid, head: filler + shift + if filler > 0 { mid } else { 0 }, filler };
+        let mut total = cells + shift + mid;
+        if self.w.lbr != 0 && e == a + 1 {
+            total = self.linebreak(a, total).unwrap_or(total);
+        }
+        // (A wide char with its `>` has the 'showbreak' of the rows it goes over in `head`; `getvcol` counts only the first one when the char
+        // does not fit a row after 'showbreak' either, hence a difference that is negative.)
+        // (`virt_text_cursor_off`: the cursor is after the inline text of the left gravity, and in Normal mode after the other too.)
+        let extra = |voff: usize| if filler > 0 { self.w.sbr_cursor_extra(self.vcol, cells, filler + voff) as isize - mid as isize } else { self.w.sbr_cursor_extra(self.vcol, cells, voff) as isize };
+        let (chead, chead_ins) = (extra(vleft + vright), extra(vleft));
+        let c = Cell { a, e, vcol: self.vcol, cells: total, head: if virt > 0 { shift } else { filler + shift + if filler > 0 { mid } else { 0 } }, filler, chead, chead_ins, vleft, vright, own };
         self.vcol += c.cells;
         c
+    }
+
+    /// The `'linebreak'` part of `charsize_regular`: a char of 'breakat' that is followed by one that is not (and is not in the blanks the
+    /// line starts with) takes the cells up to the end of the row when the word after it does not fit in the rest of the row.
+    fn linebreak(&self, a: usize, total: usize) -> Option<usize> {
+        self.linebreak_from(a, self.vcol, total)
+    }
+
+    /// The `need_lbr` part of `charsize_regular` for the char at byte `a`, at virtual column `vcol0`, with `total` cells so far.
+    fn linebreak_from(&self, a: usize, vcol0: usize, total: usize) -> Option<usize> {
+        let w = self.w;
+        let b = self.s.as_bytes();
+        if w.is_none() || w.first == 0 || !w.is_break(b[a]) || w.is_break(b.get(a + 1).copied().unwrap_or(0)) {
+            return None;
+        }
+        // 'linebreak' is only needed when not in leading whitespace.
+        let lead = b.iter().position(|&c| !w.is_break(c)).unwrap_or(b.len());
+        if a < lead {
+            return None;
+        }
+        let (vcol, first, off2) = (vcol0 as i64, w.first as i64, (w.rest - w.first) as i64);
+        let col_adj = total as i64 - 1;
+        let mut colmax = first - col_adj;
+        if vcol >= colmax {
+            colmax += col_adj;
+            let n = colmax + off2;
+            if n > 0 {
+                colmax += ((vcol + col_adj - colmax) / n + 1) * n - col_adj;
+            }
+        }
+        let (mut vcol2, mut pos) = (vcol, a);
+        loop {
+            let ps = b[pos];
+            pos += self.s[pos..].chars().next().map_or(1, char::len_utf8);
+            let c = b.get(pos).copied().unwrap_or(0);
+            if !(c != 0 && (w.is_break(c) || vcol2 == vcol || !w.is_break(ps))) {
+                return None;
+            }
+            // `win_chartabsize` of the char: the cells it has (a Tab its padding), nothing of 'showbreak' or 'linebreak'.
+            let ch = self.s[pos..].chars().next().unwrap_or('\0');
+            let cells = if ch == '\t' && !self.tabs.ctrl { self.tabs.pad(vcol2 as usize) } else if ch == '\t' { 2 } else { cell_width(ch, self.tabs.ts) };
+            vcol2 += cells as i64;
+            if vcol2 >= colmax {
+                return Some((colmax - vcol + col_adj).max(0) as usize);
+            }
+        }
     }
 }
 
@@ -633,28 +887,51 @@ impl Iterator for Cells<'_> {
     }
 }
 
+/// `indent_size_ts`: the cells of the blanks a line starts with.
+fn indent_ts(line: &str, tabs: Tabs) -> usize {
+    line.bytes().take_while(|&b| b == b' ' || b == b'\t').fold(0, |x, b| x + if b == b'\t' { tabs.pad(x) } else { 1 })
+}
+
+/// `indent_size_no_ts`: the same where a Tab is the two cells of `^I`.
+fn indent_no_ts(line: &str) -> usize {
+    line.bytes().take_while(|&b| b == b' ' || b == b'\t').map(|b| if b == b'\t' { 2 } else { 1 }).sum()
+}
+
 /// `(start, end)` virtual columns of the cells of the first cluster after `col` clusters of `s`
 /// (`getvcol`'s start and end + 1): past the last cluster the cell of the line end, one wide.
 pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, usize) {
+    let (a, e, ..) = cell_range_inl(s, col, tabs, w, true);
+    (a, e)
+}
+
+/// `cell_range` with the cells of inline virtual text at the cluster (left and right gravity) and whether the cluster is the end of the
+/// line (`getvcol`: `cur_text_width_left`, `cur_text_width_right`, `on_NUL`).
+pub(super) fn cell_range_inl(s: &str, col: usize, tabs: Tabs, w: Wrap, normal: bool) -> (usize, usize, usize, usize, bool) {
     let (mut vcol, mut left) = (0, col);
     for (a, e, n, run) in spans(s) {
         let r = &s[a..e];
         // ASCII without a Tab: a cell per char, nothing to look at.
-        if run && w.sbr == 0 && n == r.len() && memchr::memchr(b'\t', r.as_bytes()).is_none() {
+        if tabs.inl.is_empty() && run && w.plain() && n == r.len() && memchr::memchr(b'\t', r.as_bytes()).is_none() {
             if left < n {
-                return (vcol + left, vcol + left + 1);
+                return (vcol + left, vcol + left + 1, 0, 0, false);
             }
             (vcol, left) = (vcol + n, left - n);
             continue;
         }
-        for c in cells(r, 0, vcol, tabs, w, usize::MAX) {
+        // (From the whole line: 'linebreak' looks at the word after a blank, 'breakindent' at the start of the line.)
+        for c in cells(s, a, vcol, tabs, w, e) {
+            if c.a >= e {
+                break;
+            }
             if left == 0 {
-                return (c.start(), c.end());
+                return (if normal { c.cursor_start() } else { c.cursor_start_ins() }, c.end(), c.vleft, c.vright, false);
             }
             (vcol, left) = (c.end(), left - 1);
         }
     }
-    (vcol, vcol + 1)
+    // The cell of the line end, and the virtual text there.
+    let (vl, vr) = tabs.virt_at(s.len());
+    (vcol, vcol + 1 + vl + vr, vl, vr, true)
 }
 
 /// Index of the cluster of `s` (laid out from `vcol`) whose cells hold virtual column `target`; the cluster
@@ -662,6 +939,19 @@ pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, us
 pub(super) fn col_at_vcol(s: &str, vcol: usize, tabs: Tabs, w: Wrap, target: usize) -> usize {
     let mut n = 0;
     for c in cells(s, 0, vcol, tabs, w, usize::MAX) {
+        if c.end() > target {
+            return n;
+        }
+        n += 1;
+    }
+    n
+}
+
+/// `col_at_vcol` for the clusters of `s` from byte `from` on (a row of a line), laid out from `vcol`: the line is all of `s` so that
+/// 'linebreak' and 'breakindent' see it.
+pub(super) fn col_at_vcol_from(s: &str, from: usize, vcol: usize, tabs: Tabs, w: Wrap, target: usize) -> usize {
+    let mut n = 0;
+    for c in cells(s, from, vcol, tabs, w, usize::MAX) {
         if c.end() > target {
             return n;
         }
@@ -908,12 +1198,26 @@ pub(super) fn utf_printable(c: u32) -> bool {
     !matches!(c, 0x070f | 0x180b..=0x180e | 0x200b..=0x200f | 0x202a..=0x202e | 0x2060..=0x206f | 0xd800..=0xdfff | 0xfeff | 0xfff9..=0xfffb | 0xfffe..=0xffff)
 }
 
+thread_local! {
+    static UHEX: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// 'display' has `uhex`: the chars that are not printable are `<xx>`, not `^X`.
+pub(super) fn set_uhex(on: bool) {
+    UHEX.set(on);
+}
+
+pub(super) fn uhex() -> bool {
+    UHEX.get()
+}
+
 /// `transchar`: how a char that is not shown as it is gets drawn: `^A` for a control, `^?` for DEL, `<80>` for U+0080-U+009F
 /// and `<200b>` for the chars `utf_printable` refuses. Each char of the text is a cell. A Tab is not one of them (`size`).
 pub(super) fn transchar(c: char) -> Option<String> {
     let n = c as u32;
     match n {
         0x09 => None,
+        0..0x20 | 0x7f if UHEX.get() => Some(format!("<{n:02x}>")),
         0..0x20 => Some(format!("^{}", (n as u8 + b'@') as char)),
         0x7f => Some("^?".into()),
         0x80..0xa0 => Some(format!("<{n:02x}>")),
@@ -1100,12 +1404,12 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn tab_stops_of_a_list_and_every_ts() {
-        let t = Tabs { ts: 8, vts: &[4, 8] };
+        let t = Tabs { ts: 8, vts: &[4, 8], ctrl: false, eol: false, inl: &[] };
         // `tabstop_padding`: the list, then its last value over and over.
         let pads: Vec<usize> = [0, 3, 4, 11, 12, 13, 20].iter().map(|&c| t.pad(c)).collect();
         assert_eq!(pads, [4, 1, 8, 1, 8, 7, 8]);
         assert_eq!((Tabs::every(4).pad(0), Tabs::every(4).pad(3), Tabs::every(4).pad(4)), (4, 1, 4));
-        assert_eq!(Tabs { ts: 4, vts: &[3] }.pad(7), 2);
+        assert_eq!(Tabs { ts: 4, vts: &[3], ctrl: false, eol: false, inl: &[] }.pad(7), 2);
         // `tabstop_fromto` is the greedy fill with `pad`.
         let mut seed = 0x1234_5678_9abc_def0u64;
         let mut next = |n: u64| {
@@ -1114,7 +1418,7 @@ mod tests {
         };
         for _ in 0..3000 {
             let stops: Vec<usize> = (0..next(4)).map(|_| 1 + next(9)).collect();
-            let tabs = Tabs { ts: 1 + next(9), vts: &stops };
+            let tabs = Tabs { ts: 1 + next(9), vts: &stops, ctrl: false, eol: false, inl: &[] };
             let (start, end) = (next(40), 0);
             let end = start + next(60) + end;
             let (mut col, mut want) = (start, 0);

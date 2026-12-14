@@ -51,6 +51,13 @@ fn col_at_cell(seg: &str, vcol0: usize, cell: usize, tabs: graphemes::Tabs, w: g
 }
 
 impl Editor {
+    /// `vim_strchr(p_slm, 'm')` for `may_start_select('o')`: 'selectmode' has `mouse`.
+    fn mouse_select(&self) -> bool {
+        self.buf.opts.selectmode.split(',').any(|m| m == "mouse")
+    }
+}
+
+impl Editor {
     pub fn mouse_enabled(&self) -> bool {
         !self.buf.opts.mouse.is_empty()
     }
@@ -71,20 +78,33 @@ impl Editor {
         let gutter = self.gutter();
         let x = self.rl_x(x);
         let cell = x.saturating_sub(gutter);
-        let tabs = self.buf.opts.tabs();
-        let (line, k) = self.step_rows(self.win.top, self.skip_rows(), true, row);
+        let (line, k, below) = self.comp_row(row);
+        // A filler row above the line (`mouse_comp_pos` makes the row negative): the cells before the line, so the column of the first row less what the rows before it hold.
+        let (k, cell, left) = if k < 0 { (0, (cell as isize + k * self.win.text_w as isize + if self.win.opts.wrap { 0 } else { self.win.left as isize }).max(0) as usize, 0) } else { (k as usize, cell, self.win.left) };
+        // Hidden text moves the cells: the click goes to the char that is drawn in the cell.
+        // (A click below the last line is not on a drawn row: its cells have no vcol, and the column is the one of the cell.)
+        let on_text = !below;
+        if on_text && let Some(col) = self.conceal_click(line, if self.win.opts.wrap { k } else { 0 }, cell) {
+            return (line, col);
+        }
+        // (A click below the last line is on its first row: `mouse_comp_pos` does not add the rows past the end to the column.)
+        let k = if on_text { k } else { 0 };
+        let inl = self.inline_of(line);
+        let tabs = graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() };
         if self.win.opts.wrap {
             let col = self.with_rows(line, |text, rows| {
                 // A row of a line whose layout is cached is laid out only as far as it was asked for.
                 rows.ensure(text, k);
-                let (start, seg) = rows.row(text, k);
+                let (start, _) = rows.row(text, k);
                 let w = self.wrap_w();
-                start + col_at_cell(seg, rows.row_vcol(k), w.row_start(k) + cell, tabs, w)
+                start + graphemes::col_at_vcol_from(text, rows.row_byte(k), rows.row_vcol(k), tabs, w, w.row_start(k) + cell)
             });
             (line, col)
         } else {
             let text = self.buf.doc.text().line(line);
-            (line, col_at_cell(&text, 0, cell + self.win.left, tabs, graphemes::Wrap::NONE))
+            // Below the last line `mouse_comp_pos` takes the number column off after adding `w_leftcol`, with no lower bound before: a press in it is left of the cell.
+            let vcell = if below { (x as isize - gutter as isize + left as isize).max(0) as usize } else { cell + left };
+            (line, col_at_cell(&text, 0, vcell, tabs, graphemes::Wrap::NONE))
         }
     }
 
@@ -284,6 +304,7 @@ impl Editor {
         }
         let (line, col) = self.pos_at(x - r.x, y - r.y);
         (self.win.line, self.win.col, self.win.want_set) = (line, col, true);
+        self.mouse_want(x, y);
         if self.mode == Mode::Insert {
             self.win.col = col.min(self.line_chars(line));
         } else {
@@ -312,15 +333,136 @@ impl Editor {
         if self.win.opts.rightleft { (self.win.text_w + self.gutter()).saturating_sub(1).saturating_sub(x) } else { x }
     }
 
+    /// `jump_to_mouse`: the column wanted is the cell of the pointer (`w_curswant = col`), not the one of the char it landed on.
+    pub(super) fn mouse_want(&mut self, x: usize, y: usize) {
+        if let Some((id, r, Part::Text)) = self.locate(x, y)
+            && id == self.win.id
+        {
+            (self.win.want_col, self.win.want_set) = (self.mouse_vcol(x, y), false);
+            let _ = r;
+        }
+    }
+
     /// The virtual column (the cell) under the pointer, in the current window.
     pub(super) fn mouse_vcol(&self, x: usize, y: usize) -> usize {
         let Some((_, r, _)) = self.locate(x, y) else { return 0 };
-        let cell = self.rl_x(x - r.x).saturating_sub(self.gutter());
+        self.mouse_vcol_rel(x - r.x, y - r.y)
+    }
+
+    /// `jump_to_mouse` with `MOUSE_FOCUS`: a pointer above or below the rows of the window scrolls it by the rows outside (`w_topline`), and the
+    /// row used is the first or the last one. `row` is relative to the top of the window text, `rows` its height; returns the row to use.
+    /// `shortcut: the filler lines of virtual lines are not counted (`w_topfill`), upgrade with `win_get_fill`.`
+    pub(super) fn mouse_scroll_past_edge(&mut self, row: isize, rows: usize) -> usize {
+        let nl = self.line_count() as isize;
+        if row < 0 {
+            let (mut count, mut first) = (0isize, true);
+            while self.win.top > 0 {
+                let t = self.win.top as isize + 1;
+                // The filler lines of the top line that were scrolled off come back one row at a time (`w_topfill`).
+                count += if self.win.topfill < self.win_fill(t) as i64 { 1 } else { self.plines(t - 1) + self.win_fill(t - 1) };
+                if !first && count > -row {
+                    break;
+                }
+                first = false;
+                let start = self.has_folding(t as i64).map_or(t as i64, |(f, _)| f) as isize;
+                self.win.top = (start - 1) as usize;
+                if self.win.topfill < self.win_fill(start) as i64 {
+                    self.win.topfill += 1;
+                } else {
+                    self.win.top = (start as usize).saturating_sub(2);
+                    self.win.topfill = 0;
+                }
+            }
+            self.mouse_scrolled();
+            return 0;
+        }
+        if row >= rows as isize {
+            let (mut count, mut first) = (0isize, true);
+            while (self.win.top as isize) + 1 < nl {
+                let t = self.win.top as isize + 1;
+                count += if self.win.topfill > 0 { 1 } else { self.plines(t) + self.win_fill(t) };
+                if !first && count > row - rows as isize + 1 {
+                    break;
+                }
+                first = false;
+                if self.win.topfill > 0 {
+                    self.win.topfill -= 1;
+                } else {
+                    let end = self.has_folding(t as i64).map_or(t as i64, |(_, l)| l);
+                    if end as isize >= nl {
+                        break;
+                    }
+                    self.win.top = end as usize;
+                    self.win.topfill = self.win_fill(end as isize + 1) as i64;
+                }
+            }
+            self.mouse_scrolled();
+            return rows.saturating_sub(1);
+        }
+        row as usize
+    }
+
+    /// The window was scrolled by a pointer outside it: the rows above the cursor and the top row are not the ones it had.
+    fn mouse_scrolled(&mut self) {
+        self.win.top_sub = 0;
+        self.check_topfill(false);
+        self.win.view.valid &= !(super::topline::VALID_WROW | super::topline::VALID_CROW | super::topline::VALID_BOTLINE | super::topline::VALID_BOTLINE_AP);
+    }
+
+    /// `mouse_vcol` for the cell `x` of the current window and its row `row` (the cell may be past the right edge of the window, in a drag).
+    pub(super) fn mouse_vcol_rel(&self, x: usize, row: usize) -> usize {
+        let cell = self.rl_x(x).saturating_sub(self.gutter());
+        let (_, k, below) = self.comp_row(row);
+        if k < 0 {
+            return (cell as isize + k * self.win.text_w as isize + if self.win.opts.wrap { 0 } else { self.win.left as isize }).max(0) as usize;
+        }
         if !self.win.opts.wrap {
+            if below {
+                return (self.rl_x(x) as isize - self.gutter() as isize + self.win.left as isize).max(0) as usize;
+            }
             return cell + self.win.left;
         }
-        let (_, k) = self.step_rows(self.win.top, self.skip_rows(), true, y - r.y);
-        self.wrap_w().row_start(k) + cell
+        // (A click below the last line is on its first row.)
+        self.wrap_w().row_start(if below { 0 } else { k as usize }) + cell
+    }
+
+    /// Whether any extmark has virtual lines.
+    fn has_virt_fill(&self) -> bool {
+        self.buf.extmarks.iter().any(|m| m.vl.is_some())
+    }
+
+    /// `mouse_comp_pos`: the line under the window row `row`, the row of that line (negative on one of the filler lines above it) and whether the
+    /// row is below the last line.
+    fn comp_row(&self, row: usize) -> (usize, isize, bool) {
+        if !self.has_virt_fill() {
+            let (line, k) = self.step_rows(self.win.top, self.skip_rows(), true, row);
+            let below = row > 0 && (line, k) == self.step_rows(self.win.top, self.skip_rows(), true, row - 1);
+            return (line, k as isize, below);
+        }
+        let (mut r, mut line, mut first, mut below) = (row as isize, self.win.top, true, false);
+        while r > 0 {
+            // The filler lines are not part of the rows of the line.
+            r -= if first { self.win.topfill as isize } else { self.win_fill(line as isize + 1) };
+            let (n, last, folded) = self.plines_full(line as i64 + 1, false);
+            let mut count = n as isize - if folded { 0 } else { self.fill_rows(line as isize + 1) };
+            if first {
+                count -= self.skip_rows() as isize;
+            }
+            if count > r {
+                break;
+            }
+            if last as usize >= self.line_count() {
+                below = true;
+                break;
+            }
+            r -= count;
+            line = last as usize;
+            first = false;
+        }
+        if below {
+            return (line, 0, true);
+        }
+        (line, r + if first { self.skip_rows() as isize } else { 0 }, false)
     }
 
     /// `getmousepos()`: where the pointer was at the last mouse event (none yet: the top left cell), the window there and the text
@@ -336,13 +478,16 @@ impl Editor {
                     let lnum = e.pos_at(col, row).0;
                     let vcol = e.mouse_vcol(x, y);
                     let text = e.buf.doc.text().line(lnum);
-                    let tabs = e.buf.opts.tabs();
-                    // `vcol2col`: the char whose cells hold the column, the cells into it as `coladd`; past the end the NUL.
-                    let found = graphemes::cells(&text, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).find(|c| c.end() > vcol);
+                    let inl = e.inline_of(lnum);
+                    let tabs = graphemes::Tabs { inl: &inl, ..e.buf.opts.tabs() };
+                    let w = e.wrap_w();
+                    // `vcol2col`: the char whose cells hold the column (the inline text before it is part of its cells), the cells into it as
+                    // `coladd`; past the end the NUL.
+                    let found = graphemes::cells(&text, 0, 0, tabs, w, usize::MAX).find(|c| c.end() > vcol);
                     match found {
                         Some(c) => (lnum, c.a, vcol - c.vcol),
                         None => {
-                            let end = graphemes::cells(&text, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).last().map_or(0, |c| c.end());
+                            let end = graphemes::cells(&text, 0, 0, tabs, w, usize::MAX).last().map_or(0, |c| c.end());
                             (lnum, text.len(), vcol - end)
                         }
                     }
@@ -368,17 +513,45 @@ impl Editor {
         if !matches!(self.mode, Mode::Normal | Mode::Visual(_)) || !self.mouse_allows(flag) {
             return;
         }
-        let Some((line, col)) = self.mouse_text_pos(x, y) else { return };
+        if click {
+            self.mouse_on_status = false;
+        } else if self.mouse_on_status {
+            return;
+        }
+        // The pointer may be outside the window (past its right edge, in another window, below its text): `jump_to_mouse` with `MOUSE_FOCUS` keeps the
+        // window and its cell goes on as a position of this window.
+        let cur = self.win_rects().into_iter().find(|(i, _)| *i == self.win.id).map(|(_, r)| r);
+        let (rx, ry) = match (self.locate(x, y), cur) {
+            (Some((id, r, Part::Text)), _) if id == self.win.id => (x - r.x, y - r.y),
+            // (A drag onto the status row of this window is a row below its text: it scrolls.)
+            (Some((id, _, Part::Status)), Some(r)) if !click && id == self.win.id && !self.mouse_on_status => {
+                let rows = self.text_rows(r, self.window_ids().len());
+                (x.saturating_sub(r.x), r.y + self.mouse_scroll_past_edge(y as isize - r.y as isize, rows) - r.y)
+            }
+            (Some((_, _, Part::Status)), _) => {
+                self.mouse_on_status = click;
+                return;
+            }
+            (_, Some(r)) => {
+                let rows = self.text_rows(r, self.window_ids().len());
+                (x.saturating_sub(r.x), r.y + self.mouse_scroll_past_edge(y as isize - r.y as isize, rows) - r.y)
+            }
+            _ => return,
+        };
+        let (line, col) = self.pos_at(rx, ry);
         let old = (self.win.line, self.win.col);
         let area = (click && matches!(self.mode, Mode::Visual(_))).then(|| super::sorted(self.anchor, old));
         // The cursor goes to the pointer; past the end of the line on the last char unless Visual mode may be there.
         let len = self.line_chars(line);
         let past = self.buf.opts.selection != super::options::Selection::Old;
         (self.win.line, self.win.col, self.win.want_set) = (line, col.min(if past { len } else { len.saturating_sub(1) }), true);
+        (self.win.want_col, self.win.want_set) = (self.mouse_vcol_rel(rx, ry), false);
         let cursor = (self.win.line, self.win.col);
         if self.mode == Mode::Normal && (cursor != old || (x, y) != self.mouse_prev) {
             // (With Alt the area is a block: `do_mouse` at the end.)
             (self.anchor, self.mode) = (old, Mode::Visual(if alt { VKind::Block } else { VKind::Char }));
+            // `may_start_select('o')`: a drag starts Select mode when 'selectmode' has `mouse`.
+            self.select = self.mouse_select();
         }
         let Some((start, end)) = area else { return };
         if alt {
@@ -388,7 +561,7 @@ impl Editor {
             // In block mode the area is divided in four: the corner in the quarter of the pointer is the one that moves.
             let (left, right) = self.getvcols(start, end);
             // `w_curswant` is the column of the pointer (a cell of a wide char, not the start of the char).
-            let vcol = self.mouse_vcol(x, y);
+            let vcol = self.mouse_vcol_rel(rx, ry);
             let want_col = if vcol > (left + right) / 2 { left } else { right };
             let want_line = if cursor.0 >= (start.0 + end.0) / 2 { start.0 } else { end.0 };
             self.anchor = (want_line, self.coladvance(want_line, want_col));
@@ -426,6 +599,7 @@ impl Editor {
         let len = self.line_chars(line);
         let past_eol = col >= len && len > 0;
         (self.win.line, self.win.col, self.win.want_set) = (line, col.min(len.saturating_sub(1)), true);
+        self.mouse_want(x, y);
         // The middle button puts the selection register (`*`), which the clipboard holds.
         self.cur_reg = Some('*');
         self.put_cursend = true;
@@ -448,6 +622,7 @@ impl Editor {
         let len = self.line_chars(line);
         let insert = self.mode == Mode::Insert;
         (self.win.line, self.win.col, self.win.want_set) = (line, col.min(if self.visual_past() || insert { len } else { len.saturating_sub(1) }), true);
+        self.mouse_want(x, y);
         // In Insert mode the command is one `Ctrl+O` away (`stuffcharReadbuff(Ctrl_O)`).
         if insert {
             self.key_exec(crate::keys::KeyEvent::new(crate::keys::KeyCode::Char('o'), crate::keys::KeyModifiers::CONTROL));
@@ -522,6 +697,7 @@ impl Editor {
     fn multi_click(&mut self, count: usize) {
         if !matches!(self.mode, Mode::Visual(_)) {
             self.anchor = (self.win.line, self.win.col);
+            self.select = self.mouse_select();
         }
         self.mouse_orig = self.anchor;
         self.mode = Mode::Visual(match count {
@@ -567,23 +743,22 @@ impl Editor {
         match self.drag {
             Some(Drag::Select { id, rect, anchor, clicks, orig, cell }) if self.win.id == id => {
                 let text = self.text_rows(rect, self.window_ids().len());
-                let (cx, cy) = (x.clamp(rect.x, rect.x + rect.w - 1), y.clamp(rect.y, rect.y + text - 1));
-                let (mut line, col) = self.pos_at(cx - rect.x, cy - rect.y);
-                // Past the top or bottom edge the selection goes on a line.
-                if y < rect.y {
-                    line = line.saturating_sub(1);
-                } else if y >= rect.y + text {
-                    line = (line + 1).min(self.line_count() - 1);
-                }
+                // (The pointer may be past the right edge of the window: its cell goes on as a column of the text, `jump_to_mouse`.)
+                let (cx, cy) = (x.max(rect.x), rect.y + self.mouse_scroll_past_edge(y as isize - rect.y as isize, text));
+                let (line, col) = self.pos_at(cx - rect.x, cy - rect.y);
                 // With 'selection' old the cursor is not past the last char (`jump_to_mouse`).
                 let past = usize::from(self.buf.opts.selection != super::options::Selection::Old);
                 let col = col.min((self.line_chars(line) + past).saturating_sub(1));
                 // (A drag to another cell starts Visual mode even when the cursor stays, past the end of the line.)
-                if self.mode == Mode::Normal && ((line, col) != anchor || (x, y) != cell) && self.mouse_allows('n') {
+                // (The press put the cursor on a char of the line: a pointer past its end on the cell of the press is the same place.)
+                let moved = (line, col.min(self.line_chars(line).saturating_sub(1))) != anchor;
+                if self.mode == Mode::Normal && (moved || (x, y) != cell) && self.mouse_allows('n') {
                     (self.anchor, self.mode) = (anchor, Mode::Visual(VKind::Char));
+                    self.select = self.mouse_select();
                 }
                 if matches!(self.mode, Mode::Visual(_)) {
                     (self.win.line, self.win.col, self.win.want_set) = (line, col, true);
+                    (self.win.want_col, self.win.want_set) = (self.mouse_vcol_rel(cx - rect.x, cy - rect.y), false);
                     // After a double click a drag goes on by words.
                     if clicks == 2 {
                         self.mouse_extend_word(orig);

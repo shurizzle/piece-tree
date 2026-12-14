@@ -122,6 +122,9 @@ pub(super) enum SignOp {
     Unwhole { n: usize, by: By },
     /// `by`: the bytes of the first row, of the `n` rows, and of the row they go to.
     Move { start: usize, n: usize, new_row: usize, by: By },
+    /// `ExtmarkSavePos`: where a key of an extmark was before a delete took the text it was in; an undo puts it back (a redo does nothing: the
+    /// splice moves it again).
+    SavePos { ns: u32, id: u32, end: bool, pos: (usize, usize), invalidated: bool },
 }
 
 /// A splice as `on_bytes` has it: start, old extent, new extent, in bytes.
@@ -271,6 +274,7 @@ impl Buffer {
             SignOp::Whole { n, by } => [Some(((0, 0), (n, 0), (1, 0), by)), None],
             SignOp::Unwhole { n, by } => [Some(((0, 0), (1, 0), (n, 0), by)), None],
             SignOp::Move { start, n, new_row, by } => [Some(((start, 0), (n, 0), (0, 0), By::new(by.start, by.old, 0))), Some(((new_row, 0), (0, 0), (n, 0), By::new(by.new, 0, by.old)))],
+            SignOp::SavePos { .. } => [None, None],
         };
         for (start, old, new, by) in splices.into_iter().flatten() {
             #[cfg(test)]
@@ -280,10 +284,24 @@ impl Buffer {
             }
         }
         match op {
-            SignOp::Splice { start, old, new, .. } => self.signs_splice(start, old, new),
-            SignOp::Whole { n, .. } => self.signs_splice((0, 0), (n, 0), (0, 0)),
-            SignOp::Unwhole { n, .. } => self.signs_splice((0, 0), (0, 0), (n, 0)),
-            SignOp::Move { start, n, new_row, .. } => self.signs_move(start, n, new_row),
+            SignOp::Splice { start, old, new, .. } => {
+                self.signs_splice(start, old, new);
+                self.extmarks_splice(start, old, new);
+            }
+            SignOp::Whole { n, .. } => {
+                self.signs_splice((0, 0), (n, 0), (0, 0));
+                // (The buffer keeps one empty row: `on_bytes` has a splice to it.)
+                self.extmarks_splice((0, 0), (n, 0), (1, 0));
+            }
+            SignOp::Unwhole { n, .. } => {
+                self.signs_splice((0, 0), (0, 0), (n, 0));
+                self.extmarks_splice((0, 0), (1, 0), (n, 0));
+            }
+            SignOp::Move { start, n, new_row, .. } => {
+                self.signs_move(start, n, new_row);
+                self.extmarks_move(start, n, new_row);
+            }
+            SignOp::SavePos { ns, id, end, pos, invalidated } => self.ext_setraw(ns, id, end, pos, invalidated),
         }
     }
 
@@ -347,7 +365,21 @@ impl Editor {
 
     /// The splice of an edit is kept in the open undo header and applied to the signs (`extmark_splice_impl`).
     pub(super) fn sign_op(&mut self, op: SignOp) {
+        // `extmark_splice_delete`: the keys a delete takes along are saved in the undo header before the splice.
+        let deleted = match op {
+            SignOp::Splice { start, old, .. } if old != (0, 0) => Some((start, end_of(start, old))),
+            SignOp::Whole { n, .. } => Some(((0, 0), (n, 0))),
+            _ => None,
+        };
+        let saved = match (deleted, self.buf.undo.newhead) {
+            (Some((l, u)), Some(_)) => {
+                self.flush_held_splice();
+                self.buf.ext_savepos(l, u)
+            }
+            _ => Vec::new(),
+        };
         if let Some(h) = self.buf.undo.newhead.and_then(|n| self.buf.undo.headers.get_mut(n)) {
+            h.signs.extend(saved);
             // Small inserts within a line merge with each other, and so do small deletes (`extmark_splice_impl`).
             let merged = match (op, h.signs.last_mut()) {
                 (SignOp::Splice { start, old, new, by }, Some(SignOp::Splice { start: ls, old: lo, new: ln, by: lb })) if old.0 == 0 && new.0 == 0 && ls.0 == start.0 && lo.0 == 0 && ln.0 == 0 => {
@@ -408,10 +440,11 @@ impl Editor {
                     SignOp::Whole { n, by } => SignOp::Unwhole { n, by: by.rev() },
                     SignOp::Unwhole { n, by } => SignOp::Whole { n, by: by.rev() },
                     SignOp::Move { start, n, new_row, by } => SignOp::Move { start: new_row, n, new_row: start, by: By { start: by.new, old: by.old, new: by.start } },
+                    save @ SignOp::SavePos { .. } => save,
                 });
             }
         } else {
-            for op in ops {
+            for op in ops.into_iter().filter(|op| !matches!(op, SignOp::SavePos { .. })) {
                 self.buf.apply_sign_op(op);
             }
         }
@@ -1567,6 +1600,12 @@ impl Editor {
         Some(out)
     }
 
+    /// The style of a highlight group number in both color planes: the one the terminal shows, and the other.
+    pub(super) fn group_hl_both(&self, id: usize) -> Option<(super::highlight::Style, super::highlight::Style)> {
+        let env = self.buf.opts.env();
+        Some((self.group_hl_in(id, env)?, self.group_hl_in(id, super::highlight::Env { gui: !env.gui, ..env })?))
+    }
+
     pub(super) fn group_hl_pub(&self, id: usize) -> Option<super::highlight::Style> {
         self.group_hl(id)
     }
@@ -1575,38 +1614,50 @@ impl Editor {
     pub(super) fn number_style(&self, on_cursor: bool, rs: Option<&RowSigns>) -> super::render::Style {
         use super::render::Style;
         let plain = if on_cursor { Style::CurrentNumber } else { Style::Number };
-        let Some(num) = rs.filter(|r| r.num_hl != 0).and_then(|r| self.group_hl(r.num_hl)) else { return plain };
-        let base = self.hl_groups.style(if on_cursor { "CursorLineNr" } else { "LineNr" }, self.buf.opts.env()).unwrap_or_default();
-        Style::Syntax(base.combine(num))
+        let Some(id) = rs.filter(|r| r.num_hl != 0 && self.group_hl(r.num_hl).is_some()).map(|r| r.num_hl) else { return plain };
+        self.both_planes(|env| {
+            let base = self.hl_groups.style(if on_cursor { "CursorLineNr" } else { "LineNr" }, env).unwrap_or_default();
+            base.combine(self.group_hl_in(id, env).unwrap_or_default())
+        })
     }
 
     /// The style of a highlight group number, none for 0.
     fn group_hl(&self, id: usize) -> Option<super::highlight::Style> {
+        self.group_hl_in(id, self.buf.opts.env())
+    }
+
+    fn group_hl_in(&self, id: usize, env: super::highlight::Env) -> Option<super::highlight::Style> {
         let name = self.hl_groups.group_name(id as i64)?;
-        self.hl_groups.style(name, self.buf.opts.env())
+        self.hl_groups.style(name, env)
+    }
+
+    /// A style that is the same group in both color planes (the one the terminal shows and the other one): Neovim tells cells apart
+    /// by both, and `Style::Syntax` has only the first.
+    pub(super) fn both_planes(&self, f: impl Fn(super::highlight::Env) -> super::highlight::Style) -> super::render::Style {
+        let env = self.buf.opts.env();
+        super::render::Style::Dual(f(env), f(super::highlight::Env { gui: !env.gui, ..env }))
     }
 
     /// The sign column of a row: the signs of `rs` side by side, blanks where there is none, or all blanks for the rows after the first
     /// of a wrapped line (`draw_sign`). `SignColumn`, or `CursorLineSign` on the cursor line with 'cursorline'.
     pub(super) fn sign_col_spans(&self, rs: Option<&RowSigns>, first_row: bool, on_cursor: bool) -> Vec<super::render::Span> {
-        use super::render::{Span, Style};
+        use super::render::Span;
         let width = self.sign_width();
-        let env = self.buf.opts.env();
         let cul = on_cursor && self.win.opts.cursorline;
-        let base = self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
+        let base = |env| self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
         let mut out = Vec::new();
         for i in 0..width {
             match rs.filter(|_| first_row).and_then(|r| r.cells.get(i).map(|c| (r, c))) {
                 Some((r, &(text, hl))) => {
                     // `sign_cul_attr` on the cursor line, else the group of the text.
-                    let attr = if cul && r.cul_hl != 0 { self.group_hl(r.cul_hl) } else { self.group_hl(hl) }.unwrap_or_default();
+                    let id = if cul && r.cul_hl != 0 { r.cul_hl } else { hl };
                     let mut t = schar_str(text[0]);
                     if text[1] != 0 {
                         t.push_str(&schar_str(text[1]));
                     }
-                    out.push(Span { style: Style::Syntax(base.combine(attr)), text: t });
+                    out.push(Span { style: self.both_planes(|env| base(env).combine(self.group_hl_in(id, env).unwrap_or_default())), text: t });
                 }
-                None => out.push(Span { style: Style::Syntax(base), text: "  ".into() }),
+                None => out.push(Span { style: self.both_planes(base), text: "  ".into() }),
             }
         }
         out
@@ -1614,20 +1665,20 @@ impl Editor {
 
     /// 'signcolumn' `number` and a sign with text on the line: the number column holds the sign (`draw_sign` with `nrcol`).
     pub(super) fn sign_in_number(&self, rs: Option<&RowSigns>, num_w: usize, on_cursor: bool) -> Option<super::render::Span> {
-        use super::render::{Span, Style};
+        use super::render::Span;
         if self.scl_range().0 != -2 || num_w < 3 {
             return None;
         }
         let &(text, hl) = rs?.cells.first()?;
         let cul = on_cursor && self.win.opts.cursorline;
-        let base = self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, self.buf.opts.env()).unwrap_or_default();
+        let base = |env| self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
         let r = rs?;
-        let attr = if cul && r.cul_hl != 0 { self.group_hl(r.cul_hl) } else { self.group_hl(hl) }.unwrap_or_default();
+        let id = if cul && r.cul_hl != 0 { r.cul_hl } else { hl };
         let mut t = schar_str(text[0]);
         if text[1] != 0 {
             t.push_str(&schar_str(text[1]));
         }
-        Some(Span { style: Style::Syntax(base.combine(attr)), text: format!("{}{t} ", " ".repeat(num_w - 3)) })
+        Some(Span { style: self.both_planes(|env| base(env).combine(self.group_hl_in(id, env).unwrap_or_default())), text: format!("{}{t} ", " ".repeat(num_w - 3)) })
     }
 }
 

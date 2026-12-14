@@ -442,6 +442,11 @@ impl Editor {
         }
     }
 
+    /// `do_map` of a caller that does not report what failed (`keymap_unload` ignores the result).
+    pub(super) fn do_map_quiet(&mut self, kind: MapKind, arg: &str, mode: u16) {
+        let _ = self.do_map_inner(kind, arg, mode, false, false);
+    }
+
     /// `:abbreviate`, `:noreabbrev`, `:unabbreviate` and their mode variants: `do_map` with `is_abbrev`.
     pub(super) fn do_abbrev(&mut self, kind: MapKind, arg: &str, mode: u16) {
         if let Err(e) = self.do_map_inner(kind, arg, mode, false, true) {

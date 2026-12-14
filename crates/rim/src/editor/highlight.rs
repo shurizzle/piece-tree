@@ -62,6 +62,18 @@ impl Style {
     }
 }
 
+impl Style {
+    /// `combine` where a color that is only the `cterm` fallback of a plane drawn with `gui` colors (an `Ansi` one) does not take the place of
+    /// a `gui` one (an `Rgb` one) of `self`: `hl_combine_attr` keeps `rgb_fg_color` unless `prim` has an rgb one.
+    pub fn combine_gui(self, prim: Style) -> Style {
+        let keep = |s: Option<Color>, p: Option<Color>| match (s, p) {
+            (Some(Color::Rgb(..)), Some(Color::Ansi(_))) => s,
+            _ => p.or(s),
+        };
+        Style { fg: keep(self.fg, prim.fg), bg: keep(self.bg, prim.bg), ..self.combine(prim) }
+    }
+}
+
 /// How colors are chosen: the default group set (`background`) and `cterm` or `gui` values (`termguicolors`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Env {
@@ -714,6 +726,21 @@ impl Highlights {
         }
     }
 
+    /// The group a capture is drawn with: `@name`, else the one of the longest prefix that has one; 0 when there is none.
+    pub fn capture_group(&self, name: &str) -> usize {
+        let mut n = format!("@{name}");
+        loop {
+            let id = self.name2id(&n);
+            if id > 0 {
+                return id;
+            }
+            match n.rfind('.') {
+                Some(i) => n.truncate(i),
+                None => return 0,
+            }
+        }
+    }
+
     /// `:highlight[!] args`: what it shows (rows, each starting with a line break), or its message. `columns` is the width of the screen
     /// and `sourcing` is true while a script, a function or `:execute` runs.
     pub fn command(&mut self, args: &str, forceit: bool, columns: usize, sourcing: bool, sctx: (usize, usize), verbose: Option<&HashMap<usize, String>>) -> Result<String, String> {
@@ -1215,6 +1242,8 @@ pub struct Ui {
     pub wild_menu: Style,
     pub end_of_buffer: Style,
     pub non_text: Style,
+    pub special_key: Style,
+    pub whitespace: Style,
 }
 
 impl Ui {
@@ -1258,6 +1287,8 @@ impl Ui {
             wild_menu: s("WildMenu"),
             end_of_buffer: s("EndOfBuffer"),
             non_text: s("NonText"),
+            special_key: s("SpecialKey"),
+            whitespace: s("Whitespace"),
         }
     }
 }

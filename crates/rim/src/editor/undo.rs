@@ -7,10 +7,9 @@
 //! the loaded text. Line numbers are Neovim's: 1-based, `top` is the line above the first saved one (0 = none), `bot` the line
 //! below the last (`line_count + 1` = none, stored as 0 until the lines after are known).
 
-use std::{
-    mem,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::mem;
+#[cfg(not(miri))]
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use piece_tree::Text;
 

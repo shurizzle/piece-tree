@@ -25,7 +25,10 @@ const CWD_CORPORA: &[&str] = &["verbose", "colors", "system", "morefuncs", "wina
 pub(in crate::editor) static CWD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
 
 // `insarrow.typed`: `3iab<Down>`; `layout`: see limitations.md.
-const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("selection", &[]), ("selmot", &[]), ("selmoti", &[]), ("matchpct", &[]), ("brackets", &[]), ("seltag", &[]), ("region", &[]), ("selection2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[]), ("fold", &[]), ("fold2", &[]), ("fold3", &[]), ("fold4", &[]), ("fold5", &[]), ("fold6", &[]), ("fold7", &[]), ("fold8", &[]), ("fold9", &[]), ("comments", &[]), ("fold10", &[]), ("foldmark", &[]), ("lineops", &[]), ("sol", &[]), ("force", &[]), ("visfold", &[]), ("vput", &[]), ("objects", &[]), ("quotes", &[]), ("blockput", &[]), ("jumpstart", &[]), ("enter", &[]), ("diffput", &[]), ("fcs", &[]), ("fdtlist", &[]), ("foldts", &[]), ("fold11", &[]), ("foldts2", &[]), ("foldts3", &[2702, 3348]), ("splices", &[]), ("blob", &[]), ("blob2", &[]), ("blob3", &[]), ("blobargs", &[]), ("winargs", &[]), ("morefuncs", &[]), ("highlight", &[]), ("system", &[]), ("mpjson", &[]), ("colors", &[]), ("verbose", &[]), ("mkview", &[]), ("arglocal", &[]), ("sign", &[]), ("signedit", &[]), ("argidx", &[]), ("textoff", &[]), ("stlbuild", &[]), ("stlopt", &[]), ("readcmd", &[]), ("filter", &[]), ("menu", &[]), ("emsg", &[]), ("usercmd", &[]), ("usercmd.typed", &[]), ("cmdfilter", &[]), ("sandbox", &[]), ("autocmd", &[]), ("autocmd2", &[]), ("autocmd3", &[]), ("autocmd4", &[]), ("autocmd5", &[]), ("autocmd6", &[]), ("autocmd7", &[]), ("cmdexpand", &[]), ("autocmdapi", &[]), ("autocmd8", &[]), ("autocmd9", &[]), ("autocmd10", &[]), ("autocmd11", &[]), ("autocmd12", &[]), ("autocmd13", &[]), ("autocmd14", &[]), ("autocmd15", &[]), ("delmarks", &[]), ("autocmd16", &[]), ("textfuncs", &[16, 177]), ("searchfuncs", &[]), ("strfuncs", &[]), ("iskeyword", &[]), ("complopt", &[]), ("compl", &[]), ("compl2", &[]), ("compl3", &[]), ("compl4", &[]), ("splitcount", &[]), ("compl5", &[]), ("inspage", &[]), ("screenopts", &[]), ("pumopts", &[]), ("showbreak", &[]), ("rightleft", &[])];
+// Cases where Neovim has a bug that rim does not copy (docs/reference/limitations.md, "Neovim bugs not copied"): `conceal`, `tsconceal`: a hidden or replaced wide char at the
+// last cell of a row (`drawline.c`: the replacement is lost past the window, a hidden char is read again one byte on); `virtinline` 378 (and case 211 of seed 232): the leftover
+// `saved_search_attr_from_match` of a `combine` inline text.
+const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]), ("bar", &[]), ("let", &[]), ("funcs", &[]), ("expr", &[]), ("edge", &[]), ("args", &[]), ("mixed", &[]), ("extreme", &[]), ("triple", &[]), ("double", &[]), ("valid", &[]), ("sort", &[]), ("heredoc", &[]), ("heredoc.typed", &[]), ("function", &[]), ("function.typed", &[]), ("call", &[]), ("call2", &[]), ("call.typed", &[]), ("funcref", &[]), ("lambda", &[]), ("dictfunc", &[]), ("try", &[]), ("try2", &[]), ("execute", &[]), ("append", &[]), ("append.typed", &[]), ("excur", &[]), ("normcur", &[]), ("defer", &[]), ("lock", &[]), ("lock2", &[]), ("trycall", &[]), ("callname", &[]), ("const", &[]), ("const.typed", &[]), ("linecmd", &[]), ("limits", &[]), ("marks", &[]), ("motions", &[]), ("fmarks", &[]), ("putdot.typed", &[]), ("subg", &[]), ("sortretab", &[]), ("tabs", &[]), ("curswant", &[]), ("winview", &[]), ("vartabstop", &[]), ("smarttab", &[]), ("abort", &[]), ("fname", &[]), ("block", &[]), ("block2", &[]), ("block3", &[]), ("insarrow.typed", &[]), ("wordclass", &[]), ("cwempty", &[]), ("bigword", &[]), ("undo", &[]), ("undo2", &[]), ("undo.typed", &[]), ("typedstate.typed", &[]), ("marks2", &[]), ("jumps", &[]), ("winmarks", &[]), ("visual2", &[]), ("selection", &[]), ("selmot", &[]), ("selmoti", &[]), ("matchpct", &[]), ("brackets", &[]), ("seltag", &[]), ("region", &[]), ("selection2", &[]), ("undoline", &[]), ("bufarg", &[]), ("undolevels", &[]), ("undoflags", &[]), ("undosub", &[]), ("buffers", &[]), ("evalvars", &[]), ("evalvars2", &[]), ("buffuncs", &[]), ("buffers2", &[]), ("buffers3", &[]), ("buffers4", &[]), ("hidden", &[]), ("bufdel", &[]), ("windows", &[]), ("expandone", &[]), ("arglist", &[]), ("evalvars3", &[]), ("cmdarg", &[]), ("bufopts", &[]), ("escapes", &[]), ("readerr", &[]), ("bufline", &[]), ("bufinfo", &[]), ("tick", &[]), ("nul", &[]), ("bufvaropts", &[]), ("wincell", &[]), ("smoothscroll", &[]), ("cpon", &[]), ("lastst", &[]), ("lastst3", &[]), ("cmdheight0", &[]), ("splitmove", &[]), ("wheel", &[]), ("countins", &[]), ("inactive", &[]), ("scrolljump", &[]), ("editview", &[]), ("sidescroll", &[]), ("scroll", &[]), ("page", &[]), ("saveview", &[]), ("layout", &[]), ("topline", &[]), ("sfname", &[]), ("bufwin", &[]), ("match", &[]), ("changelist", &[]), ("setreg", &[]), ("setlocal", &[]), ("file", &[]), ("transchar", &[]), ("set", &[]), ("buftype", &[]), ("winfix", &[]), ("gscreen", &[]), ("wrapkeys", &[]), ("fold", &[]), ("fold2", &[]), ("fold3", &[]), ("fold4", &[]), ("fold5", &[]), ("fold6", &[]), ("fold7", &[]), ("fold8", &[]), ("fold9", &[]), ("comments", &[]), ("fold10", &[]), ("foldmark", &[]), ("lineops", &[]), ("sol", &[]), ("force", &[]), ("visfold", &[]), ("vput", &[]), ("objects", &[]), ("quotes", &[]), ("blockput", &[]), ("jumpstart", &[]), ("enter", &[]), ("diffput", &[]), ("fcs", &[]), ("fdtlist", &[]), ("foldts", &[]), ("fold11", &[]), ("foldts2", &[]), ("foldts3", &[2702, 3348]), ("splices", &[]), ("blob", &[]), ("blob2", &[]), ("blob3", &[]), ("blobargs", &[]), ("winargs", &[]), ("morefuncs", &[]), ("highlight", &[]), ("system", &[]), ("mpjson", &[]), ("colors", &[]), ("verbose", &[]), ("mkview", &[]), ("arglocal", &[]), ("sign", &[]), ("signedit", &[]), ("argidx", &[]), ("textoff", &[]), ("stlbuild", &[]), ("stlopt", &[]), ("readcmd", &[]), ("filter", &[]), ("menu", &[]), ("emsg", &[]), ("usercmd", &[]), ("usercmd.typed", &[]), ("cmdfilter", &[]), ("sandbox", &[]), ("autocmd", &[]), ("autocmd2", &[]), ("autocmd3", &[]), ("autocmd4", &[]), ("autocmd5", &[]), ("autocmd6", &[]), ("autocmd7", &[]), ("cmdexpand", &[]), ("autocmdapi", &[]), ("autocmd8", &[]), ("autocmd9", &[]), ("autocmd10", &[]), ("autocmd11", &[]), ("autocmd12", &[]), ("autocmd13", &[]), ("autocmd14", &[]), ("autocmd15", &[]), ("delmarks", &[]), ("autocmd16", &[]), ("textfuncs", &[16, 177]), ("searchfuncs", &[]), ("strfuncs", &[]), ("iskeyword", &[]), ("complopt", &[]), ("compl", &[]), ("compl2", &[]), ("compl3", &[]), ("compl4", &[]), ("splitcount", &[]), ("compl5", &[]), ("inspage", &[]), ("screenopts", &[]), ("pumopts", &[]), ("showbreak", &[]), ("rightleft", &[]), ("listchars", &[]), ("display", &[]), ("linebreak", &[]), ("keymap", &[]), ("arabic", &[]), ("conceal", &[44, 60]), ("extmark", &[]), ("conceallines", &[]), ("select", &[]), ("virttext", &[]), ("virtlines", &[]), ("virtinline", &[378]), ("tsconceal", &[8, 36, 44, 78, 79, 85, 108, 126, 134, 165, 189, 197, 198, 204, 215, 216, 248])];
 
 /// The lines of `s` in order.
 fn sorted_lines(s: &str) -> String {
@@ -125,6 +128,10 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
         let defaults = crate::editor::options::Options::default();
         let win = crate::editor::options::WinOpts::load(&defaults, None, None);
         (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
+        // The corpus `tsconceal` runs the Lua grammar with the query Neovim was given (`vim.treesitter.query.set()`).
+        if name == "tsconceal" {
+            e.set_highlights_query("lua", include_str!("cases/tsconceal.scm")).expect("the query compiles");
+        }
         // Neovim starts with one buffer, number 1, without a name.
         e.buf.path = None;
         // Neovim's headless window is 80 columns wide (no frame is drawn here, so the width a wrapped line needs is set by hand).
@@ -808,6 +815,36 @@ fn showbreak_cases_match_neovim() {
 #[test]
 fn rightleft_cases_match_neovim() {
     run("rightleft", include_str!("cases/rightleft.vim"), include_str!("cases/rightleft.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn listchars_cases_match_neovim() {
+    run("listchars", include_str!("cases/listchars.vim"), include_str!("cases/listchars.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn display_cases_match_neovim() {
+    run("display", include_str!("cases/display.vim"), include_str!("cases/display.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn linebreak_cases_match_neovim() {
+    run("linebreak", include_str!("cases/linebreak.vim"), include_str!("cases/linebreak.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn keymap_cases_match_neovim() {
+    run("keymap", include_str!("cases/keymap.vim"), include_str!("cases/keymap.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn arabic_cases_match_neovim() {
+    run("arabic", include_str!("cases/arabic.vim"), include_str!("cases/arabic.golden"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
@@ -1728,4 +1765,52 @@ fn compl3_cases_match_neovim() {
 #[test]
 fn compl4_cases_match_neovim() {
     run("compl4", include_str!("cases/compl4.vim"), include_str!("cases/compl4.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn conceal_cases_match_neovim() {
+    run("conceal", include_str!("cases/conceal.vim"), include_str!("cases/conceal.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn extmark_cases_match_neovim() {
+    run("extmark", include_str!("cases/extmark.vim"), include_str!("cases/extmark.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn tsconceal_cases_match_neovim() {
+    run("tsconceal", include_str!("cases/tsconceal.vim"), include_str!("cases/tsconceal.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn virtinline_cases_match_neovim() {
+    run("virtinline", include_str!("cases/virtinline.vim"), include_str!("cases/virtinline.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn virtlines_cases_match_neovim() {
+    run("virtlines", include_str!("cases/virtlines.vim"), include_str!("cases/virtlines.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn virttext_cases_match_neovim() {
+    run("virttext", include_str!("cases/virttext.vim"), include_str!("cases/virttext.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn select_cases_match_neovim() {
+    run("select", include_str!("cases/select.vim"), include_str!("cases/select.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn conceallines_cases_match_neovim() {
+    run("conceallines", include_str!("cases/conceallines.vim"), include_str!("cases/conceallines.golden"));
 }

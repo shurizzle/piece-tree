@@ -44,6 +44,7 @@ pub(super) const SET_LISTS: &[(&str, &str, bool, &[&str])] = &[
     ("nrformats", "nf", false, &["bin", "octal", "hex", "alpha", "unsigned", "blank"]),
     ("pumborder", "", false, &["double", "single", "shadow", "rounded", "solid", "bold", "none"]),
     ("redrawdebug", "rdb", false, &["compositor", "nothrottle", "invalid", "nodelta", "line", "flush"]),
+    ("rightleftcmd", "rlc", false, &["search"]),
     ("scrollopt", "sbo", false, &["ver", "hor", "jump"]),
     ("selection", "sel", false, &["inclusive", "exclusive", "old"]),
     ("selectmode", "slm", false, &["mouse", "key", "cmd"]),
@@ -82,6 +83,7 @@ mod tests {
         assert_eq!(list("fileformat").1, "ff");
         // What depends on the files of the machine is not there.
         assert!(SET_LISTS.iter().all(|(n, ..)| !matches!(*n, "filetype" | "syntax" | "keymap" | "winhighlight" | "complete")));
-        assert!(SET_LISTS.iter().all(|(_, _, _, items)| items.len() >= 2));
+        // Only `rightleftcmd` has a list of one.
+        assert!(SET_LISTS.iter().all(|(n, _, _, items)| items.len() >= 2 || *n == "rightleftcmd"));
     }
 }

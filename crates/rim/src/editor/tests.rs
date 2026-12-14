@@ -574,7 +574,7 @@ fn screen(f: &Frame) -> Vec<String> {
             let row: String = spans
                 .iter()
                 .map(|s| match s.style {
-                    Style::Reverse | Style::Status => format!("[{}]", s.text),
+                    Style::Reverse | Style::Over(super::render::Under::Reverse, _) | Style::Status => format!("[{}]", s.text),
                     Style::Match => format!("{{{}}}", s.text),
                     Style::IncSearch | Style::CurSearch => format!("{{!{}}}", s.text),
                     Style::Substitute => format!("{{={}}}", s.text),
@@ -623,7 +623,7 @@ fn frame_scrolls_vertically() {
 #[test]
 fn frame_highlights_the_visual_selection() {
     assert_eq!(snapshot("abcd", "lvl", 20, 2).0[0], "1 a[b]cd");
-    assert_eq!(snapshot("ab\ncd", "lvj", 20, 3).0[..2], ["1 a[b ]", "2 [c]d"]);
+    assert_eq!(snapshot("ab\ncd", "lvj", 20, 3).0[..2], ["1 a[b]", "2 [c]d"]);
     assert_eq!(snapshot("a\n\nb", "jV", 20, 4).0[..3], ["1 a", "2", "1 b"]);
 }
 
@@ -697,9 +697,11 @@ fn grapheme_clusters_are_one_column() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn options_list_case_hlsearch_and_scrolloff() {
-    // list: a tab is `>` then spaces, the line end `$`; a selected line end shows `$` reversed.
-    assert_eq!(snapshot("a\tb\nc", ":set list nonu nornu\n", 20, 3).0[..2], ["a>  b$", "c$"]);
-    assert_eq!(snapshot("ab\nc", ":set list nonu nornu\nV", 20, 3).0[0], "a[b$]");
+    // list: a tab is `>` then spaces (the default 'listchars' has no `eol`); a selected line end is a reversed blank.
+    assert_eq!(snapshot("a\tb\nc", ":set list nonu nornu\n", 20, 3).0[..2], ["a>  b", "c"]);
+    assert_eq!(snapshot("ab\nc", ":set list nonu nornu\nV", 20, 3).0[0], "a[b]");
+    assert_eq!(snapshot("a\tb\nc", ":set list lcs=eol:$,tab:>- nonu nornu\n", 20, 3).0[..2], ["a>--b$", "c$"]);
+    assert_eq!(snapshot("ab\nc", ":set list lcs=eol:$ nonu nornu\nV", 20, 3).0[0], "a[b][$]");
     // ignorecase, smartcase: `/`, `n`, `:s`, `:g`, `*`.
     assert_eq!(pos(&run("x Ab ab", ":set ic\n/ab\n")), (0, 2));
     assert_eq!(pos(&run("x ab Ab", ":set ic scs\n/Ab\n")), (0, 5));
@@ -990,7 +992,7 @@ fn frame_wraps_long_lines() {
     let (rows, cursor, _) = snapshot("abc日本", "", 6, 3);
     assert_eq!((rows[..2].to_vec(), cursor), (["1 abc>", "  日本"].map(String::from).to_vec(), (2, 0)));
     // Selected line break stays on the last row; an empty line is one row; the cursor line pads one row.
-    assert_eq!(snapshot("abcde\nf", "V", 6, 4).0[..3], ["1 a[bcd]", "  [e ]", "1 f"]);
+    assert_eq!(snapshot("abcde\nf", "V", 6, 4).0[..3], ["1 a[bcd]", "  [e]", "1 f"]);
     assert_eq!(snapshot("\nf", "", 6, 3).0[..2], ["1", "1 f"]);
     // Scrolls by screen rows: the cursor line must fit.
     let (rows, cursor, _) = snapshot("a\nbcdefgh\nk", "G", 6, 4);
@@ -1041,7 +1043,8 @@ fn wrap_screen_rows_motions_and_scroll() {
     }
     // A cursor line taller than the screen scrolls inside itself.
     let mut e = w("abcdefghijklmnop", "$", 3);
-    assert_eq!(screen(&e.frame(6, 3))[..2], ["  ijkl", "  mnop"]);
+    // (`<<<` marks the skipped part, after the digits of the number, which stay with both 'number' and 'relativenumber': `w_skipcol` is not 0.)
+    assert_eq!(screen(&e.frame(6, 3))[..2], ["1<<<kl", "  mnop"]);
     assert_eq!(e.frame(6, 3).cursor, (5, 1));
     feed(&mut e, "0");
     assert_eq!(screen(&e.frame(6, 3))[..2], ["1 abcd", "  efgh"]);
@@ -1057,11 +1060,11 @@ fn tabs_go_to_the_next_stop_and_over_the_edge_of_a_wrapped_row() {
     use std::time::Instant;
     // A Tab ends at the next multiple of 'tabstop', not `tabstop` cells on: `a` + Tab is 4 cells at ts=4, so `b` is in cell 4.
     let (rows, ..) = snapshot("a\tb", ":set ts=4 list nonu nornu\n", 20, 2);
-    assert_eq!(rows[0], "a>  b$");
+    assert_eq!(rows[0], "a>  b");
     // With 4 text cells and ts=8 the Tab in "abc\td" starts in the last cell of row 0, fills row 1 and ends there (checked
     // against Neovim: the text area of 8 cells shows `a`, a Tab to the edge, then the rest of the line on the next row).
     let (rows, cursor, _) = snapshot("abc\td", ":set ts=8 list\n3l", 6, 4);
-    assert_eq!(rows[..3], ["1 abc>", "", "  d$"]);
+    assert_eq!(rows[..3], ["1 abc>", "", "  d"]);
     // The cursor on a Tab is on its first cell with `list`, and in Normal mode without it on its last: row 1, last cell.
     assert_eq!(cursor, (5, 0));
     assert_eq!(snapshot("abc\td", ":set ts=8\n3l", 6, 4).1, (5, 1));
@@ -1106,7 +1109,7 @@ fn vartabstop_sets_the_stops_drawn_clicked_and_retabbed() {
     use std::time::Instant;
     // Stops at 2, 6 and then every 4: `a` + Tab fills 1 cell, `b` + Tab fills 3.
     let (rows, ..) = snapshot("a\tb\tc", ":set vts=2,4 list nonu nornu\n", 20, 2);
-    assert_eq!(rows[0], "a>b>  c$");
+    assert_eq!(rows[0], "a>b>  c");
     // A click on the third cell of the second Tab (cells 3 to 5) puts the cursor on it.
     let mut e = run("a\tb\tc", ":set vts=2,4 nonu nornu\n");
     e.frame(20, 3);
@@ -1149,10 +1152,10 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
     assert_eq!(text(&w("日本語日本語", "lcgjX")), "日X日本語");
     // Block selection with wrap: the columns on every line, `$` to the end of each line.
     let mut e = w("abcdefghij\nklmnopqrst", "\x16jl");
-    assert_eq!(screen(&e.frame(6, 8))[..6], ["1 [ab]cd", "  efgh", "  ij", "2 [kl]mn", "  opqr", "  st"]);
+    assert_eq!(screen(&e.frame(6, 8))[..6], ["1 [ab]cd", "  efgh", "  ij", "2 [k]lmn", "  opqr", "  st"]);
     let mut e = w("abcdefghij\nklmno", "\x16j$");
     assert_eq!(screen(&e.frame(6, 8))[..5], ["1 [abcd]", "  [efgh]", "  [ij]", "2 [klmn]", "  [o]"]);
-    // The cursorline background is set on every span of every row of the cursor line, and on no other.
+    // The cursorline background is set on every span of the text of every row of the cursor line (not the number column), and on no other.
     let mut e = w("abcdefghij\nx", "");
     let f = e.frame(6, 6);
     let mut out = Vec::new();
@@ -1161,7 +1164,7 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
     assert_eq!(f.cursor_line, Some(0..3));
     let mut term = Term::new(6, 6);
     term.write(&out);
-    assert!(term.bgs[..3].iter().all(|r| *r == [236; 6]) && term.bgs[3..].iter().flatten().all(|&b| b != 236), "{:?}", term.bgs);
+    assert!(term.bgs[..3].iter().all(|r| *r == [0, 0, 236, 236, 236, 236]) && term.bgs[3..].iter().flatten().all(|&b| b != 236), "{:?}", term.bgs);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1198,10 +1201,10 @@ fn cursor_line_is_padded_and_drawn_on_its_background() {
     let mut out = Vec::new();
     draw(&f, &mut Shown::default(), &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
-    // Every cell of the cursor row, and only those, gets the background.
+    // Every cell of the text of the cursor row, and only those, gets the background (the number has its own colors).
     let mut term = Term::new(10, 4);
     term.write(&out);
-    assert_eq!(term.bgs[1], [236; 10], "{out:?}");
+    assert_eq!(term.bgs[1], [0, 0, 236, 236, 236, 236, 236, 236, 236, 236], "{out:?}");
     assert!(term.bgs[0].iter().chain(&term.bgs[2]).all(|&b| b != 236), "{out:?}");
     // Line numbers: orange on the cursor line, grey elsewhere.
     assert_eq!(f.rows[1][0].style, Style::CurrentNumber);
@@ -1659,8 +1662,9 @@ fn autoindent() {
     // An indent left unused is removed.
     assert_eq!(text(&run("  a", "o\x1b")), "  a\n");
     assert_eq!(text(&run("  a", "A\n\nb\x1b")), "  a\n\n  b");
-    // Only the indent before the cursor is copied.
-    assert_eq!(text(&run("  ab", "0li\n\x1b")), " \n  ab");
+    // Only the indent before the cursor is copied, and the blanks the new line starts with go (`open_line`, 'autoindent').
+    assert_eq!(text(&run("  ab", "0li\n\x1b")), " \n ab");
+    assert_eq!(text(&run("a   b", "li\n\x1b")), "a\nb");
     assert_eq!(text(&run("  a", "3ox\x1b")), "  a\n  x\n  x\n  x");
     assert_eq!(text(&run("  a\nb", "Sx\x1b")), "  x\nb");
     assert_eq!(pos(&run("  a", "o\x1b")), (1, 0));
@@ -1772,7 +1776,7 @@ fn visual_block_in_screen_columns() {
     assert_eq!(text(&run("a\tb\nabcdefgh", "j5l\x16kIX\x1b")), "a\tbX\nabcdeXfgh");
     // The column wanted is cell 1: on 日 (cells 0-1) in the second line (checked against Neovim).
     assert_eq!(text(&run("ab\n日本", "l\x16jAX\x1b")), "abX\n日X本");
-    assert_eq!(snapshot("日本語\nabcdef", ":set nonu nornu\nl\x16j", 20, 3).0[..2], ["日[本]語", "ab[cd]ef"]);
+    assert_eq!(snapshot("日本語\nabcdef", ":set nonu nornu\nl\x16j", 20, 3).0[..2], ["日[本]語", "abc[d]ef"]);
     // A block pastes at the cursor's screen column, padding short lines.
     assert_eq!(text(&run("ab\ncd\n\tx\ny", "\x16jly2jlP")), "ab\ncd\n\tabx\ny   cd");
     // Visual r over a block of wide chars.
@@ -1826,7 +1830,7 @@ fn visual_block_other_operators_and_render() {
     assert_eq!(text(&run("a\nb", "\x16jJ")), "a b");
     let mut e = run("abc\ndef", "l\x16jl");
     let rows = screen(&e.frame(20, 3));
-    assert_eq!(rows[..2], ["1 a[bc]", "2 d[ef]"]);
+    assert_eq!(rows[..2], ["1 a[bc]", "2 d[e]f"]);
     assert!(rows[2].starts_with("-- VISUAL BLOCK --"));
     assert_eq!(run("a", "\x16v").mode, Mode::Visual(VKind::Char));
     assert_eq!(run("a", "v\x16").mode, Mode::Visual(VKind::Block));
@@ -1911,7 +1915,8 @@ fn set_options() {
     assert!(draw_out("").contains("\x1b[48;5;236m"));
     // The groups of Neovim have no terminal color for the cursor line, and `:hi clear` brings them back.
     assert!(!draw_out(":hi clear\n").contains("48;5;236"));
-    assert!(draw_out(":hi CursorLine ctermbg=17\n:hi CursorLineNr ctermfg=18\n").contains("\x1b[38;5;18m\x1b[48;5;17m"));
+    let both = draw_out(":hi CursorLine ctermbg=17\n:hi CursorLineNr ctermfg=18\n");
+    assert!(both.contains("\x1b[38;5;18m") && both.contains("\x1b[48;5;17m"));
     // Attributes, truecolor and `Normal`.
     assert!(draw_out(":hi CursorLineNr cterm=italic,underline\n").contains("\x1b[3m"));
     for (attrs, code) in [("bold", "1m"), ("italic", "3m"), ("underline", "4m"), ("undercurl", "4:3m"), ("strikethrough", "9m"), ("reverse", "7m")] {
@@ -2335,8 +2340,9 @@ fn highlight_cache_follows_text_pattern_and_view() {
     feed(&mut e, "0x");
     assert_eq!(screen(&e.frame(20, 4))[..2], ["1 {!b} a{b} a{b}", "1 x{b}"]);
     feed(&mut e, "/x\n");
-    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 b ab ab", "2 {x}b"]);
-    assert_eq!(screen(&e.frame(20, 2))[0], "2 {x}b");
+    // (The match the cursor is in is `CurSearch` on any line.)
+    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 b ab ab", "2 {!x}b"]);
+    assert_eq!(screen(&e.frame(20, 2))[0], "2 {!x}b");
     // Many matches on one line, with wide chars before them: columns stay exact.
     let mut e = run(&"日a".repeat(1000), "/a\n");
     assert_eq!(screen(&e.frame(12, 2))[0], "1 日{!a}日{a}日{a}>");
@@ -2842,7 +2848,7 @@ fn windows_split_move_and_close() {
     let f = e.frame(21, 7);
     // Recorded with Neovim (`lines=7`): the windows of the top row have 3 rows, the bottom one 1.
     assert_eq!(screen(&f)[..3], ["1 zero    │1 zero", "1 one     │1 one", "2 two     │2 two"]);
-    assert_eq!(f.cursor_cols, 0..10);
+    assert_eq!(f.cursor_cols, 2..10);
     feed(&mut e, "\x17l");
     assert_eq!(e.win.id, 1001);
     feed(&mut e, "\x17h3\x17w");
@@ -4037,8 +4043,9 @@ fn command_line_window_for_searches() {
     assert_eq!((line(&e), e.search_back), (("x".into(), 1), true));
     feed(&mut e, "\x1bG");
     // `q?` searches backward.
+    // (The `x` given up with Esc is in the history as well: `getcmdline_int` puts the line there before it looks at `gotesc`.)
     feed(&mut e, "q?kk\n");
-    assert_eq!((e.win.line, e.msg()), (1, ""));
+    assert_eq!((e.win.line, e.msg()), (2, ""));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -4385,7 +4392,8 @@ fn expression_register_from_the_command_line_insert_mode_and_normal_mode() {
     // The expressions have a history of their own (Up), apart from the command line's.
     feed(&mut e, ":zzz\n:\x12=");
     press(&mut e, KeyCode::Up);
-    assert!(matches!(&e.mode, Mode::Expr(s) if s == "1+"), "{:?}", e.mode);
+    // (`"=2` that Esc gave up is the newest entry.)
+    assert!(matches!(&e.mode, Mode::Expr(s) if s == "2"), "{:?}", e.mode);
     feed(&mut e, "\x1b\x1b");
     assert_eq!(e.mode, Mode::Normal);
     // A frame shows the `=` prompt and the cursor in it.
@@ -7023,7 +7031,7 @@ fn sign_in_the_number_column_and_highlights() {
     assert_eq!(sign_row(&f, 1).trim_end(), "A  two");
     assert_eq!(sign_row(&f, 2).trim_end(), " 3 three");
     // 'linehl' goes over the text of the line, and to the end of the window.
-    assert!(matches!(f.rows[1].last().map(|s| s.style), Some(super::render::Style::Syntax(_))));
+    assert!(matches!(f.rows[1].last().map(|s| s.style), Some(super::render::Style::Dual(..))));
     // `auto` keeps the number column and puts the sign column before it.
     script(&mut e, &["set scl=auto"]);
     assert_eq!(sign_row(&e.frame(14, 6), 1).trim_end(), "A 2 two");
@@ -7687,7 +7695,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
         (seed % n as u64) as usize
     };
     let style = |k: usize| hl::Style { fg: Some(hl::Color::Ansi(k as u8)), ..Default::default() };
-    let tabs = graphemes::Tabs { ts: 8, vts: &[] };
+    let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] };
     for _ in 0..20_000 {
         let len = next(60);
         let line: String = (0..len).map(|_| char::from(0x20 + next(0x5f) as u8)).collect();
@@ -7717,8 +7725,8 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
             }
         };
         let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax);
-        let by_clusters = row_spans(&line, vcol0, style_at, None, left, width, tabs, graphemes::Wrap::NONE, last, false);
-        let by_runs = row_spans(&line, vcol0, style_at, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, false);
+        let by_clusters = row_spans(&line, &line, 0, vcol0, style_at, None, left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
+        let by_runs = row_spans(&line, &line, 0, vcol0, style_at, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");
     }
 }
@@ -8787,7 +8795,9 @@ fn clicks_and_drags_select_as_neovim_does() {
         let mut e = ed(&text.join("\n"));
         // (The clipboard provider of the oracle holds nothing until something is copied.)
         e.set_clipboard_reader(|| Some(String::new()));
-        feed(&mut e, &format!(":set nonu nornu laststatus=0 mouse=a selection={} mousemodel={}\n:let @\"='xyz'\n", f[0], f[1]));
+        // (A ninth field `rl` is a 'rightleft' window: the columns are counted from the right edge.)
+        let rl = if f.get(8) == Some(&"rl") { " rightleft" } else { "" };
+        feed(&mut e, &format!(":set nonu nornu laststatus=0 mouse=a selection={} mousemodel={}{rl}\n:let @\"='xyz'\n", f[0], f[1]));
         e.frame(80, 24);
         let base = Instant::now();
         for (i, ev) in f[2].split(',').enumerate() {
@@ -9523,7 +9533,9 @@ fn window_matches_are_drawn_by_priority_around_the_search() {
     e.command("hi MyHi ctermfg=1 | hi MyLo ctermfg=2");
     e.command("call matchadd('MyHi', 'o b', 20) | call matchadd('MyLo', 'foo', 0) | call matchaddpos('MyHi', [[2, 2, 1]])");
     let env = e.buf.opts.env();
-    let (hi, lo) = (Style::Syntax(e.hl_groups.style("MyHi", env).unwrap()), Style::Syntax(e.hl_groups.style("MyLo", env).unwrap()));
+    let _ = env;
+    // (A match has its group in both color planes: Neovim tells the cells apart by both.)
+    let (hi, lo) = (e.both_planes(|env| e.hl_groups.style("MyHi", env).unwrap()), e.both_planes(|env| e.hl_groups.style("MyLo", env).unwrap()));
     let f = e.frame(30, 4);
     let spans = |row: usize| f.rows[row].iter().filter(|s| s.style != Style::Plain && !s.text.trim().is_empty()).map(|s| (s.text.clone(), s.style)).collect::<Vec<_>>();
     // The search is over the match of priority 0, under the one of priority 20.
@@ -9685,3 +9697,405 @@ fn the_search_line_is_drawn_from_the_right_with_rightleftcmd() {
     let f = e.frame(30, 6);
     assert!(f.rows.last().unwrap().iter().map(|s| s.text.as_str()).collect::<String>().starts_with(":abc"));
 }
+
+#[test]
+fn tmp_hist_debug() {
+    let mut e = ed("a\n");
+    script(&mut e, &["call feedkeys(\":foo\\<Esc>\", 'xt')", "call feedkeys(\"/bar\\<Esc>\", 'xt')", "let g:r = [histget(':'), histget('/')]"]);
+    let out = script(&mut e, &["echo g:r"]);
+    eprintln!("HIST {out:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_char_of_r_f_and_t_takes_the_lmap_of_the_keymap() {
+    // `normal_get_additional_char`: with 'iminsert' 1 the char of `r`, `f`, `F`, `t` and `T` is read with the `:lmap` mappings, and takes the
+    // composing chars that follow it: a lam and an alef are one cluster.
+    let run = |text: &str, map: &str, keys: &str| {
+        let mut e = ed(text);
+        feed(&mut e, &format!(":lmap b {map}\n:set iminsert=1\n"));
+        feed(&mut e, keys);
+        (e.buf.doc.text().line(0).to_string(), e.win.col)
+    };
+    assert_eq!(run("abc abc\n", "\u{438}", "rb"), ("\u{438}bc abc".to_string(), 0));
+    assert_eq!(run("abc abc\n", "\u{438}", "2rb"), ("\u{438}\u{438}c abc".to_string(), 1));
+    assert_eq!(run("abc abc\n", "\u{438}", "fb"), ("abc abc".to_string(), 0));
+    assert_eq!(run("x\u{438}c\n", "\u{438}", "fb"), ("x\u{438}c".to_string(), 1));
+    assert_eq!(run("x\u{438}c\n", "\u{438}", "tb"), ("x\u{438}c".to_string(), 0));
+    let laa = "\u{644}\u{627}";
+    assert_eq!(run("abc\n", laa, "rb"), (format!("{laa}bc"), 0));
+    assert_eq!(run("abc\n", laa, "2rb"), (format!("{laa}{laa}c"), 1));
+    assert_eq!(run(&format!("x{laa}y{laa}\n"), laa, "fb;"), (format!("x{laa}y{laa}"), 3));
+}
+
+/// The text of a field of `visual.cases`: `\\`, `\t`, `\n` and `\xNN` are escapes.
+fn unescape_case(s: &str) -> String {
+    let mut out = String::new();
+    let mut it = s.chars();
+    while let Some(c) = it.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match it.next() {
+            Some('t') => out.push('\t'),
+            Some('n') => out.push('\n'),
+            Some('x') => {
+                let h: String = it.by_ref().take(2).collect();
+                out.push(char::from(u8::from_str_radix(&h, 16).expect("two hex digits")));
+            }
+            Some(c) => out.push(c),
+            None => {}
+        }
+    }
+    out
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_visual_area_is_drawn_as_neovim_does() {
+    // `visual.cases` (`tools/visual_oracle.py`): what Neovim 0.12.7 shows in a pty after the keys of a Visual area, over the chars of 'listchars',
+    // control chars and Tabs: `screenstring()` and `screenattr()` of every cell of the window.
+    let win = include_str!("visual_win.vim");
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("visual.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (opts, lines, keys, rows): (Vec<String>, Vec<String>, String, Vec<String>) = (
+            f[0].split('\u{a6}').map(unescape_case).collect(),
+            f[1].split('\u{a6}').map(unescape_case).collect(),
+            unescape_case(f[2]),
+            f[3].split('\u{a6}').map(unescape_case).collect(),
+        );
+        let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        // The groups of Neovim, a window of 80 columns and 22 rows, a screen that was drawn (as the golden corpora start).
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.frame(80, 24);
+        let setup = format!("set nonu noru nosc\n{}\ncall setline(1, [{}])\n{win}\nnoremap <C-_> <Cmd>let g:d = Win()<CR>\n", opts.join("\n"), lines.iter().map(|l| q(l)).collect::<Vec<_>>().join(", "));
+        e.source_string("visual.vim", &setup);
+        e.frame(80, 24);
+        feed(&mut e, &format!("{keys}\x1f"));
+        let want = format!("[{}]", rows.iter().map(|r| q(r)).collect::<Vec<_>>().join(", "));
+        let got = script(&mut e, &["echo g:d"]);
+        n += 1;
+        if got != want {
+            // The first row that differs: its text and the attributes of both, with the cells that differ marked.
+            let g: Vec<&str> = got.trim_matches(['[', ']']).split("', '").map(|r| r.trim_matches('\'')).collect();
+            let at = g.iter().zip(&rows).position(|(a, b)| a != b).unwrap_or(0);
+            let (a, b) = (rows.get(at).cloned().unwrap_or_default(), g.get(at).copied().unwrap_or(""));
+            let (ta, aa) = a.rsplit_once('|').unwrap_or((&a, ""));
+            let ab = b.rsplit_once('|').map_or("", |x| x.1);
+            let cells: Vec<char> = ta.chars().collect();
+            let at_cells: Vec<String> = aa.chars().zip(ab.chars()).enumerate().filter(|(_, (x, y))| x != y).take(4).map(|(i, (x, y))| format!("{i}:{:?} nv{x} rim{y}", cells.get(i).copied().unwrap_or(' '))).collect();
+            if std::env::var("RIM_VISUAL_SHOW").is_ok_and(|v| v.parse() == Ok(bad.len())) {
+                eprintln!("SHOW {opts:?} {lines:?} {keys:?}");
+                for (a, b) in rows.iter().zip(&g) {
+                    eprintln!("SHOW  nv  {}\nSHOW  rim {}", a.replace('|', " |").chars().take(130).collect::<String>(), b.replace('|', " |").chars().take(130).collect::<String>());
+                }
+            }
+            bad.push(format!("{} {:?} {:?} row {at}: {}", opts.join(" | ").chars().take(70).collect::<String>(), lines.iter().map(|l| l.chars().take(14).collect::<String>()).collect::<Vec<_>>(), keys, at_cells.join(", ")));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn concealcursor_modes_draw_as_neovim_does() {
+    // `conceal.cases` (`tools/conceal_oracle.py`): what Neovim 0.12.7 shows in a pty after the keys of a mode, with hidden text and
+    // 'concealcursor': `screenstring()` and `screenattr()` of every cell of the window.
+    let win = include_str!("visual_win.vim");
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("conceal.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (opts, lines, keys, rows): (Vec<String>, Vec<String>, String, Vec<String>) = (
+            f[0].split('\u{a6}').map(unescape_case).collect(),
+            f[1].split('\u{a6}').map(unescape_case).collect(),
+            unescape_case(f[2]),
+            f[3].split('\u{a6}').map(unescape_case).collect(),
+        );
+        let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        // The groups of Neovim, a window of 80 columns and 22 rows, a screen that was drawn (as the golden corpora start).
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.frame(80, 24);
+        let setup = format!("set nonu noru nosc\n{}\ncall setline(1, [{}])\n{win}\nnoremap <C-_> <Cmd>let g:d = Win()<CR>\nnoremap! <C-_> <Cmd>let g:d = Win()<CR>\n", opts.join("\n"), lines.iter().map(|l| q(l)).collect::<Vec<_>>().join(", "));
+        e.source_string("conceal.vim", &setup);
+        e.frame(80, 24);
+        feed(&mut e, &format!("{keys}\x1f"));
+        let got = script(&mut e, &["echo g:d"]);
+        let want = format!("[{}]", rows.iter().map(|r| q(r)).collect::<Vec<_>>().join(", "));
+        n += 1;
+        if got != want {
+            // The first row that differs: its text and the attributes of both, with the cells that differ marked.
+            let g: Vec<&str> = got.trim_matches(['[', ']']).split("', '").map(|r| r.trim_matches('\'')).collect();
+            let at = g.iter().zip(&rows).position(|(a, b)| a != b).unwrap_or(0);
+            let (a, b) = (rows.get(at).cloned().unwrap_or_default(), g.get(at).copied().unwrap_or(""));
+            let (ta, aa) = a.rsplit_once('|').unwrap_or((&a, ""));
+            let ab = b.rsplit_once('|').map_or("", |x| x.1);
+            let cells: Vec<char> = ta.chars().collect();
+            let at_cells: Vec<String> = aa.chars().zip(ab.chars()).enumerate().filter(|(_, (x, y))| x != y).take(4).map(|(i, (x, y))| format!("{i}:{:?} nv{x} rim{y}", cells.get(i).copied().unwrap_or(' '))).collect();
+            if std::env::var("RIM_CONCEAL_SHOW").is_ok_and(|v| v.parse() == Ok(bad.len())) {
+                eprintln!("SHOW {opts:?} {lines:?} {keys:?}");
+                for (a, b) in rows.iter().zip(&g) {
+                    eprintln!("SHOW  nv  {}\nSHOW  rim {}", a.replace('|', " |").chars().take(130).collect::<String>(), b.replace('|', " |").chars().take(130).collect::<String>());
+                }
+            }
+            bad.push(format!("{} {:?} {:?} row {at}: {}", opts.join(" | ").chars().take(70).collect::<String>(), lines.iter().map(|l| l.chars().take(14).collect::<String>()).collect::<Vec<_>>(), keys, at_cells.join(", ")));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn the_cursor_line_is_concealed_in_the_modes_of_concealcursor() {
+    let text = |e: &mut Editor| e.frame(30, 4).rows[0].iter().map(|s| s.text.as_str()).collect::<String>().trim_start_matches(|c: char| c.is_ascii_digit() || c == ' ').trim_end().to_string();
+    let mut e = run("alpha beta gamma\nzzz", ":set cole=3 cocu=n\r:call matchadd('Conceal', 'beta ', 10)\r");
+    // Normal mode, and `n` in 'concealcursor': the cursor line is drawn concealed.
+    assert_eq!(text(&mut e), "alpha gamma");
+    // Insert mode is not in it.
+    let mut e = run("alpha beta gamma\nzzz", ":set cole=3 cocu=n\r:call matchadd('Conceal', 'beta ', 10)\ri");
+    assert_eq!(text(&mut e), "alpha beta gamma");
+    let mut e = run("alpha beta gamma\nzzz", ":set cole=3 cocu=ni\r:call matchadd('Conceal', 'beta ', 10)\ri");
+    assert_eq!(text(&mut e), "alpha gamma");
+    // Visual mode needs `v`; the lines of the Visual area are concealed with it only.
+    let mut e = run("alpha beta gamma\nzzz", ":set cole=3 cocu=n\r:call matchadd('Conceal', 'beta ', 10)\rv");
+    assert_eq!(text(&mut e), "alpha beta gamma");
+    let mut e = run("alpha beta gamma\nzzz", ":set cole=3 cocu=nv\r:call matchadd('Conceal', 'beta ', 10)\rv");
+    assert_eq!(text(&mut e), "alpha gamma");
+    // Without 'concealcursor' the cursor line shows everything, the others do not.
+    let mut e = run("zzz\nalpha beta gamma", ":set cole=3\r:call matchadd('Conceal', 'beta ', 10)\r");
+    let second = e.frame(30, 4).rows[1].iter().map(|s| s.text.as_str()).collect::<String>().trim_start_matches(|c: char| c.is_ascii_digit() || c == ' ').trim_end().to_string();
+    assert_eq!(second, "alpha gamma");
+    // 'conceallevel' 0 conceals nothing.
+    let mut e = run("alpha beta gamma", ":set cole=0 cocu=n\r:call matchadd('Conceal', 'beta ', 10)\r");
+    assert_eq!(text(&mut e), "alpha beta gamma");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_query_that_conceals_hides_text_on_the_lines_without_the_cursor() {
+    use super::syntax::{Lang, Queries};
+    let q = "((string_literal) @s (#set! @s conceal \"+\"))";
+    let lang = Rc::new(Lang::new("rust", tree_sitter_rust::LANGUAGE.into(), &Queries { highlights: q, ..Default::default() }).unwrap());
+    let mut e = ed("zzz\nlet a = \"hello\"; ok");
+    e.syntax_on = true;
+    e.buf.opts.filetype = "rust".into();
+    e.langs.insert("rust".into(), Some(lang));
+    e.command("set cole=2 cocu=");
+    let line = |e: &mut Editor, row: usize| e.frame(30, 4).rows[row].iter().map(|s| s.text.as_str()).collect::<String>().trim_start_matches(|c: char| c.is_ascii_digit() || c == ' ').trim_end().to_string();
+    // The cursor line shows everything (no 'concealcursor'), the other line shows `+` for the string.
+    assert_eq!(line(&mut e, 1), "let a = +; ok");
+    e.command("set cole=0");
+    assert_eq!(line(&mut e, 1), "let a = \"hello\"; ok");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_click_on_a_concealed_row_goes_to_the_char_drawn_there() {
+    let mut e = run("zzz\nalpha beta gamma", ":set cole=3\r:call matchadd('Conceal', 'beta ', 10)\r");
+    e.frame(30, 4);
+    let g = e.gutter();
+    // "alpha gamma" is drawn: the cell 6 is the `g` of gamma, the sixth char after the hidden five.
+    assert_eq!(e.pos_at(g + 6, 1), (1, 11));
+    assert_eq!(e.pos_at(g + 2, 1), (1, 2));
+    // The cursor line is not concealed without 'concealcursor': the cells are where the chars are.
+    assert_eq!(e.pos_at(g + 1, 0), (0, 1));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn clicks_on_concealed_text_go_where_neovim_puts_them() {
+    // `conceal_mouse.cases` (`tools/conceal_mouse_oracle.py`): `getpos('.')` of Neovim 0.12.7 after one left click on a window whose
+    // lines have hidden text (window matches with the `Conceal` group).
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use std::time::{Duration, Instant};
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("conceal_mouse.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (opts, lines): (Vec<String>, Vec<String>) = (f[0].split('\u{a6}').map(unescape_case).collect(), f[1].split('\u{a6}').map(unescape_case).collect());
+        let (row, col): (u16, u16) = (f[2].parse().unwrap(), f[3].parse().unwrap());
+        let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.frame(80, 24);
+        e.source_string("cm.vim", &format!("set nonu noru nosc mouse=a laststatus=0\n{}\ncall setline(1, [{}])\n", opts.join("\n"), lines.iter().map(|l| q(l)).collect::<Vec<_>>().join(", ")));
+        e.frame(80, 24);
+        let now = Instant::now();
+        e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: col, row, modifiers: KeyModifiers::NONE }, now);
+        e.mouse(MouseEvent { kind: MouseEventKind::Up(MouseButton::Left), column: col, row, modifiers: KeyModifiers::NONE }, now + Duration::from_millis(5));
+        let got = script(&mut e, &["echo getpos('.')[1:2]"]);
+        n += 1;
+        if got != f[4] {
+            bad.push(format!("{} {:?} click ({row},{col}): neovim {} rim {got}", opts.join(" | ").chars().take(80).collect::<String>(), lines.iter().map(|l| l.chars().take(12).collect::<String>()).collect::<Vec<_>>(), f[4]));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+/// Recorded from Neovim 0.12.7 (headless, `nowrap`, `number`, a window of 12 cells): where `w_leftcol` goes when the cursor is on a wide char after inline text.
+#[test]
+#[cfg_attr(miri, ignore = "safe layout logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+fn inline_text_before_the_cursor_scrolls_a_nowrap_window_as_neovim_does() {
+    for (w, want) in [(1, 0), (4, 0), (8, 4), (9, 5), (12, 8), (20, 16)] {
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.frame(80, 24);
+        let src = format!(
+            "set nonu noru nosc nosmd nowrap nu\nvsplit\nvertical resize 12\ncall setline(1, ['日本語 text ünï with wide', 'bbbbbbbbbbbbbbbbbbb'])\nlet ns = nvim_create_namespace('t')\ncall nvim_buf_set_extmark(0, ns, 0, 0, {{'virt_text': [['{}']], 'virt_text_pos': 'inline', 'strict': v:false}})\nnormal! gg0\nredraw!\n",
+            "x".repeat(w)
+        );
+        e.source_string("im.vim", &src);
+        e.frame(80, 24);
+        assert_eq!(script(&mut e, &["echo winsaveview().leftcol"]), want.to_string(), "{w} cells of inline text");
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+fn clicks_on_inline_text_go_where_neovim_puts_them() {
+    // `inline_mouse.cases` (`tools/inline_mouse_oracle.py`): `mode()`, `getpos('v')`, `getpos('.')` and the wanted column of Neovim 0.12.7 after a
+    // click, or a click and a drag, on lines with inline virtual text.
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use std::time::{Duration, Instant};
+    let (mut bad, mut n) = (Vec::new(), 0);
+    // Lines (0-based) known to differ (none): a click on a row of a line whose inline wide glyph at the end of a row makes `plines` and the drawn rows
+    // differ goes to the next line in Neovim (`mouse_comp_pos` counts with `plines`), a bug that rim does not copy (seed 191 of the oracle has one).
+    let known: [usize; 0] = [];
+    for (idx, line) in include_str!("inline_mouse.cases").lines().enumerate() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let setup: Vec<String> = f[0].split('\u{a6}').map(unescape_case).collect();
+        let lines: Vec<String> = f[1].split('\u{a6}').map(unescape_case).collect();
+        let (marks, opts): (Vec<&String>, Vec<&String>) = setup.iter().partition(|l| l.starts_with("call nvim_buf_set_extmark"));
+        let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.frame(80, 24);
+        let src = format!(
+            "set nonu noru nosc nosmd mouse=a laststatus=0\ncall setline(1, [{}])\n{}\nlet ns = nvim_create_namespace('t')\n{}\n",
+            lines.iter().map(|l| q(l)).collect::<Vec<_>>().join(", "),
+            opts.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n"),
+            marks.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n"),
+        );
+        e.source_string("im.vim", &src);
+        e.frame(80, 24);
+        let now = Instant::now();
+        let alt = f[2].ends_with(";alt");
+        for (i, ev) in f[2].trim_end_matches(";alt").split(',').enumerate() {
+            let p: Vec<&str> = ev.split(':').collect();
+            let (row, col): (u16, u16) = (p[1].parse().unwrap(), p[2].parse().unwrap());
+            let kind = match p[0] {
+                "p" => MouseEventKind::Down(MouseButton::Left),
+                "d" => MouseEventKind::Drag(MouseButton::Left),
+                _ => MouseEventKind::Up(MouseButton::Left),
+            };
+            e.mouse(MouseEvent { kind, column: col, row, modifiers: if alt { KeyModifiers::ALT } else { KeyModifiers::NONE } }, now + Duration::from_millis(5 * i as u64));
+            e.frame(80, 24);
+        }
+        let got = script(&mut e, &["echo mode() . ';' . string(getpos('v')[1:2]) . ';' . string(getpos('.')[1:2]) . ';' . getcurpos()[4] . ';' . getmousepos().line . ',' . getmousepos().column . ',' . getmousepos().coladd . ';' . line('w0') . ',' . winsaveview().topfill"]).replace("^V", "\u{16}");
+        n += 1;
+        if got != f[3] && std::env::var("INLDBG").is_ok() {
+            let fr = e.frame(80, 24);
+            for r in fr.rows.iter().take(10) {
+                eprintln!("ROW {}", r.iter().map(|s| s.text.as_str()).collect::<String>().chars().take(40).collect::<String>());
+            }
+            eprintln!("DBG {} => {}", f[2], script(&mut e, &["echo virtcol('.') . ' ' . virtcol('$') . ' ' . line('.') . ' ' . col('.') . ' ' . winline() . ' ' . wincol() . ' ' . getline('.')"]));
+        }
+        if known.contains(&idx) {
+            assert_ne!(got, f[3], "line {idx} of inline_mouse.cases matches now: remove it from `known`");
+            continue;
+        }
+        if got != f[3] {
+            bad.push(format!("{} {:?} events {}: neovim {} rim {got}", setup.join(" | ").chars().take(160).collect::<String>(), lines.iter().map(|l| l.chars().take(12).collect::<String>()).collect::<Vec<_>>(), f[2], f[3]));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn select_mode_shows_its_name_and_typed_text_replaces_the_area() {
+    let mut e = ed("alpha beta");
+    feed(&mut e, "gh");
+    let f = e.frame(30, 4);
+    let last: String = f.rows.last().map(|r| r.iter().map(|s| s.text.as_str()).collect()).unwrap_or_default();
+    assert!(last.contains("-- SELECT --"), "{last:?}");
+    assert_eq!(e.get_mode(), "s");
+    feed(&mut e, "\x07");
+    assert_eq!(e.get_mode(), "v");
+    feed(&mut e, "\x07");
+    feed(&mut e, "Z");
+    assert_eq!(e.buf.doc.text().to_string(), "Zlpha beta");
+    assert!(matches!(e.mode, Mode::Insert));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn a_drag_starts_select_mode_with_selectmode_mouse_and_a_shifted_key_with_keymodel() {
+    use crate::keys::{MouseButton as B, MouseEvent, MouseEventKind as K};
+    use std::time::{Duration, Instant};
+    let t0 = Instant::now();
+    let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
+    let mut e = ed("hello world\nsecond line");
+    e.command("set selectmode=mouse");
+    e.frame(30, 8);
+    e.mouse(ev(K::Down(B::Left), 3, 0), t0);
+    e.mouse(ev(K::Drag(B::Left), 8, 1), t0 + Duration::from_millis(1));
+    e.mouse(ev(K::Up(B::Left), 8, 1), t0 + Duration::from_millis(2));
+    assert_eq!(e.get_mode(), "s");
+    feed(&mut e, "\x1b");
+    // Without `mouse` the drag is Visual mode.
+    e.command("set selectmode=");
+    e.mouse(ev(K::Down(B::Left), 3, 0), t0 + Duration::from_millis(5000));
+    e.mouse(ev(K::Drag(B::Left), 8, 1), t0 + Duration::from_millis(5001));
+    e.mouse(ev(K::Up(B::Left), 8, 1), t0 + Duration::from_millis(5002));
+    assert_eq!(e.get_mode(), "v");
+    feed(&mut e, "\x1b");
+    // 'keymodel' `startsel`: Shift+Right starts a selection and moves as Right; `stopsel` ends it at the next unshifted key.
+    e.command("set keymodel=startsel,stopsel selectmode=key");
+    e.command("normal! gg0");
+    e.key(KeyEvent::new(KeyCode::Right, KeyModifiers::SHIFT));
+    assert_eq!((e.get_mode(), pos(&e)), ("s".to_string(), (0, 1)));
+    e.key(KeyEvent::new(KeyCode::Right, KeyModifiers::NONE));
+    assert_eq!((e.get_mode(), pos(&e)), ("n".to_string(), (0, 2)));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn virtual_text_and_lines_of_extmarks_are_drawn() {
+    let mut e = ed("alpha beta\nsecond");
+    e.command("let g:ns = nvim_create_namespace('t')");
+    e.command("call nvim_buf_set_extmark(0, g:ns, 0, 0, {'virt_text': [['XYZ', 'Todo']]})");
+    e.command("call nvim_buf_set_extmark(0, g:ns, 0, 0, {'virt_text': [['R']], 'virt_text_pos': 'right_align'})");
+    e.command("call nvim_buf_set_extmark(0, g:ns, 0, 2, {'virt_text': [['ov']], 'virt_text_pos': 'overlay'})");
+    e.command("call nvim_buf_set_extmark(0, g:ns, 0, 0, {'virt_lines': [[['below']]]})");
+    let f = e.frame(20, 5);
+    let row = |i: usize| -> String { f.rows[i].iter().map(|s| s.text.as_str()).collect::<String>().trim_end().to_string() };
+    // The text of the eol goes one cell after the line, the right aligned one at the right edge, the overlay over the cells.
+    assert_eq!(row(0), "1 alova beta XYZ   R");
+    // The virtual line is a row of its own under the line.
+    assert_eq!(row(1), "  below");
+    assert_eq!(row(2), "1 second");
+}
+

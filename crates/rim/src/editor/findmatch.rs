@@ -1,7 +1,7 @@
 //! `findmatchlimit(oap, initc, flags, 0)` of `search.c`: the match of the bracket under or after the cursor (`%`, `showmatch()`), the
 //! `[(`, `])`, `[#`, `[/` family and the block objects, with the quotes, the backslashes, the `'cpoptions'` flags `%` and `M`,
 //! `#if`/`#else`/`#endif` and C comments of Neovim. Columns here are bytes.
-// shortcut: no `lisp` (`b_p_lisp`), no raw strings (`initc` `R`), no 'rightleft', no `FM_BLOCKSTOP` or `maxtravel`; add them with a corpus
+// shortcut: no `lisp` (`b_p_lisp`), no raw strings (`initc` `R`), no `FM_BLOCKSTOP` or `maxtravel`; add them with a corpus
 
 use super::{Editor, Pos};
 
@@ -231,6 +231,10 @@ impl Editor {
         }
         }
 
+        // This is just guessing: with 'rightleft' the match is looked for in the other direction.
+        if self.win.opts.rightleft && "()[]{}<>".contains(initc) && initc != '\0' {
+            backwards = !backwards;
+        }
         let mut count = 0i32;
         let mut do_quotes = -1i32;
         let mut inquote = false;

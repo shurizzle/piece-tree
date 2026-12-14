@@ -47946,7 +47946,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                    a'])
 normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -47992,7 +47992,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '                                                                              '])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48086,7 +48086,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    a'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48178,7 +48178,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['a'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<PageDown>\<PageDown>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48226,7 +48226,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['a'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48274,7 +48274,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '                                        al'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48507,7 +48507,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      '])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48555,7 +48555,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48602,7 +48602,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>p\<F2>\<C-Y>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48650,7 +48650,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                                      al'])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48744,9 +48744,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '                                                            '])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -48790,9 +48790,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                                          al'])
 normal! G
-let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -48932,7 +48932,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                        '])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -48978,7 +48978,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['a'])
 normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -49072,7 +49072,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -49496,7 +49496,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        '])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -49591,14 +49591,15 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', 'a'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set cot=menuone,noinsert
+set cia=kind,abbr,menu
+set nowrap
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -49636,15 +49637,16 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                                              a'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'a'])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
+set nowrap
 set pumwidth=1
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -49683,11 +49685,104 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        a'])
+call setline(1, ['', '', '', '                                                                              '])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['     x'])
 normal! G
 let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=25
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -49729,15 +49824,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    '])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>x\<F2>p\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
+set pumheight=4
+set nu
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -49775,17 +49872,65 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                        a'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    '])
 normal! G
-let g:items = ['aa', 'ab', 'ac']
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cia=kind,abbr,menu
+set nowrap
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                                              al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set nu
-set cia=kind,abbr,menu
+set nowrap
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -49823,11 +49968,199 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'a'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'a'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>al\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=1
+set pumheight=4
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     '])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>l\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>a\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', 'x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-L>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumheight=4
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                      a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -49870,250 +50203,62 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
-normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['     al'])
-normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-Y>\<F2>\<Down>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '                                                                          '])
-normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<PageDown>\<PageDown>\<F2>p\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=25
-set nu
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, [''])
-normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set cia=kind,abbr,menu
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                              '])
+call setline(1, ['a'])
 normal! G
 let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                            al'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set nowrap
-set nu
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                    al'])
-normal! G
-let g:items = ['aa', 'ab', 'ac']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Up>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
 set pumwidth=25
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -50152,56 +50297,9 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                            a'])
+call setline(1, ['', '', '', '                    x'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>l\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pmw=10
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['al'])
-normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -50245,62 +50343,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'al'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
 normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
-normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set nowrap
+set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -50338,11 +50391,11 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+call setline(1, ['                                                                              a'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -50388,575 +50441,14 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', 'x'])
 normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-N>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set nowrap
-set cia=kind,abbr,menu
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                              al'])
-normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=1
-set cot=menuone,noinsert
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
-normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>x\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=1
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
-normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                                              '])
-normal! G
-let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<PageUp>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        a'])
-normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<C-N>\<BS>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set nu
 set pumwidth=25
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '     al'])
-normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'x'])
-normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                          al'])
-normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<PageDown>\<PageUp>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                          '])
-normal! G
-let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set cot=menuone,noinsert
-set nowrap
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
-normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=1
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
-normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          '])
-normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>l\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
 set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -50995,11 +50487,11 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', 'a'])
+call setline(1, ['x'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<PageDown>\<PageDown>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -51041,7 +50533,573 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              x'])
+call setline(1, ['                                                                      x'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                    al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cia=kind,abbr,menu
+set cot=menuone,noinsert
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cot=menuone,noinsert
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=25
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                    x'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cot=menuone,noinsert
+set nowrap
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=25
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cia=kind,abbr,menu
+set cot=menuone,noinsert
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>a\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pmw=10
+set nowrap
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, [''])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cot=menuone,noinsert
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cia=kind,abbr,menu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['     x'])
 normal! G
 let g:items = ['aa', 'ab', 'ac']
 let g:off = 1
@@ -51091,7 +51149,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', 'x'])
 normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -51184,7 +51242,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                        x'])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>x\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -51323,14 +51381,13 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                    x'])
 normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set nowrap
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -51368,64 +51425,16 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['x'])
+call setline(1, ['                                                                          al'])
 normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>a\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set pumheight=4
-set cia=kind,abbr,menu
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', 'x'])
-normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pmw=10
 set nu
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -51464,16 +51473,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '                                                                          a'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              a'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumheight=4
+set pumwidth=1
+set cot=menuone,noinsert
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -51511,17 +51521,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                    '])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
 normal! G
 let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<PageUp>\<F2>a\<F2>\<Esc>", 'xt')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set nowrap
-set cia=kind,abbr,menu
+set nu
+set cot=menuone,noinsert
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -51559,15 +51569,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            a'])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
+set pumwidth=25
+set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -51605,17 +51617,16 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['     '])
+call setline(1, ['                                                            a'])
 normal! G
 let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumheight=4
-set nowrap
+set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -51653,9 +51664,101 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                        '])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          '])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', 'a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -51748,9 +51851,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -51793,9 +51896,9 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    '])
+call setline(1, [''])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -51888,7 +51991,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '                                        '])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -51980,7 +52083,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              al'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52075,7 +52178,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                        x'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52123,7 +52226,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52171,7 +52274,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52264,7 +52367,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', ''])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<PageDown>\<F2>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52311,7 +52414,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          a'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52452,7 +52555,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52546,7 +52649,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', ''])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52592,7 +52695,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                                          '])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52638,7 +52741,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              a'])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52730,7 +52833,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '     x'])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52777,9 +52880,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', 'a'])
 normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -52871,7 +52974,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['     x'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -52917,14 +53020,13 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                                          '])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<BS>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumheight=4
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -52962,7 +53064,7 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['x'])
+call setline(1, [''])
 normal! G
 let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
 let g:off = 0
@@ -53153,9 +53255,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>a\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -53295,7 +53397,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                            '])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -53439,7 +53541,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                    a'])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -53628,7 +53730,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            a'])
 normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>x\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -53722,7 +53824,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                        al'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-E>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -53768,9 +53870,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', 'a'])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>p\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>p\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -53815,7 +53917,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -53863,7 +53965,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                        al'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -53956,7 +54058,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '                                        x'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -54050,14 +54152,108 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                    x'])
 normal! G
-let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>x\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>x\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set nu
+set pmw=10
+set pumheight=4
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              '])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>p\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=1
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -54097,9 +54293,57 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                            a'])
 normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:items = ['aa', 'ab', 'ac']
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-P>\<C-P>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cot=menuone,noinsert
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                        '])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -54141,16 +54385,15 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                            '])
+call setline(1, ['', '', '', '                                                            x'])
 normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -54192,12 +54435,59 @@ call setline(1, ['     '])
 normal! G
 let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                      '])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set pmw=10
+set pumwidth=1
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -54235,156 +54525,15 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                                              a'])
-normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                                          '])
-normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumheight=4
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              a'])
-normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=25
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'a'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
 normal! G
 let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>p\<F2>x\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set cia=kind,abbr,menu
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -54422,11 +54571,11 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        a'])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<PageDown>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -54472,15 +54621,14 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<C-E>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set pumwidth=1
-set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -54518,16 +54666,62 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
 normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<Down>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumwidth=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set nu
 set pumwidth=25
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -54566,252 +54760,16 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['     al'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    a'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-E>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
-normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set pumwidth=1
-set pumheight=4
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '     al'])
-normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set cot=menuone,noinsert
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            x'])
-normal! G
-let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=25
-set pumwidth=1
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                        a'])
-normal! G
-let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>l\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=25
-set pumheight=4
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
-normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
 set nu
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -54850,16 +54808,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            '])
+call setline(1, ['                                                                          al'])
 normal! G
-let g:items = ['aa', 'ab', 'ac']
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumheight=4
+set cia=kind,abbr,menu
+set pumwidth=1
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -54897,11 +54856,11 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', ''])
 normal! G
-let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<C-N>a\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -54944,9 +54903,241 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', 'al'])
+call setline(1, ['                                                            a'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>a\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set pumwidth=1
+set cot=menuone,noinsert
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['x'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-Y>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                          '])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>p\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -54994,60 +55185,15 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', ''])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
-let g:off = 1
-silent call feedkeys("A\<F3>\<F2>x\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
-normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>al\<F2>x\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumwidth=1
+set nowrap
+set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -55085,103 +55231,11 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, [''])
-normal! G
-let g:items = ['aa', 'ab', 'ac']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>al\<F2>\<C-E>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
-normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', 'al'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              '])
 normal! G
 let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<BS>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -55223,11 +55277,149 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                    x'])
+call setline(1, ['                    al'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>l\<F2>x\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                              a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-P>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                      a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -55464,7 +55656,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'x'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>l\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -55604,14 +55796,13 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumwidth=1
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -55649,15 +55840,17 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                          x'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    x'])
 normal! G
 let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<F2>x\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
+set pmw=10
+set nowrap
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -55695,11 +55888,11 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'a'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Up>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -55839,7 +56032,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, [''])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<C-N>\<PageDown>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -55934,7 +56127,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -56169,7 +56362,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                                              a'])
 normal! G
-let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>\<PageDown>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -56216,7 +56409,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                                                          a'])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -56547,9 +56740,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'al'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -56594,7 +56787,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                        '])
 normal! G
-let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -56640,15 +56833,14 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['                                        a'])
 normal! G
-let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
 set nowrap
-set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -56686,64 +56878,16 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '                                                            a'])
+call setline(1, ['', '', '', ''])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-P>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set nu
-set pumwidth=25
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
-normal! G
-let g:items = ['aa', 'ab', 'ac']
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>a\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
 set rl
-set pumheight=4
+set cia=kind,abbr,menu
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -56781,58 +56925,58 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                          x'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', 'x'])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set nowrap
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                            x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 1
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
-echo g:all getline(1, '$') col('.')
-"---
-set nonu noru nosc
-set rl
-set pumwidth=25
-hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
-hi PumK ctermfg=4 cterm=underline guibg=#00ff00
-let g:all = []
-function! Cf(startoff) abort
-  call complete(col('.') - a:startoff, g:items)
-  return ''
-endfunction
-function! Dump() abort
-  redraw
-  let seen = {}
-  let out = []
-  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
-  let p = pum_getpos()
-  if !empty(p)
-    let c = float2nr(p.col)
-    let s0 = c > 0 ? c - 1 : 0
-    let rl = &rl
-    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
-    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
-    if rl
-      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
-      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
-    endif
-    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
-      let t = '' | let a = ''
-      for k in range(s0 + 1, min([80, e0 + 1]))
-        let t .= screenstring(r, k)
-        let a .= Att(screenattr(r, k))
-      endfor
-      call add(out, t . '|' . a)
-    endfor
-  endif
-  call add(g:all, out)
-endfunction
-inoremap <F2> <Cmd>call Dump()<CR>
-inoremap <F3> <C-R>=Cf(g:off)<CR>
-inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                                          al'])
-normal! G
-let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -56876,7 +57020,100 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['a'])
 normal! G
-let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+set cia=kind,abbr,menu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', 'al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set rl
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -56922,9 +57159,9 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '                                                            '])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
 let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
@@ -56970,7 +57207,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            x'])
 normal! G
-let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -57018,7 +57255,7 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                              a'])
 normal! G
-let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
 let g:off = 1
 silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
@@ -57064,14 +57301,16 @@ inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
 call setline(1, [''])
 normal! G
-let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
 let g:off = 0
 silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>p\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
-set rl
-set nowrap
+set pumblend=50
+set tgc
+set pumborder=single
+set nu
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -57109,17 +57348,63 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', 'al'])
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
 normal! G
 let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
-let g:off = 2
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
-set rl
-set pmw=10
-set pumwidth=25
+set pumblend=50
+set notgc
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -57157,15 +57442,597 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['                                                                              al'])
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set laststatus=2
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['     al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '                                                            a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                            a'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
 normal! G
 let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
-let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
-set rl
+set pumblend=50
+set tgc
+set pmw=10
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>a\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-P>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pmw=10
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pmw=10
+set pumborder=shadow
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>p\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
 set pmw=10
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
@@ -57204,15 +58071,19 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                                      a'])
 normal! G
-let g:items = map(range(30), '"item" . v:val')
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<C-Y>\<F2>\<BS>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
-set rl
+set pumblend=5
+set tgc
+set pumborder=shadow
+set pmw=10
+set pumborder=single
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -57250,15 +58121,305 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                        al'])
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                    a'])
 normal! G
 let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-N>a\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                      a'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                                      al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=shadow
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '     x'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
 let g:off = 2
 silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')
 "---
 set nonu noru nosc
-set rl
+set pumblend=30
+set tgc
+set pmw=10
+set cursorline
+set pumborder=single
 hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
 hi PumK ctermfg=4 cterm=underline guibg=#00ff00
 let g:all = []
@@ -57296,9 +58457,15377 @@ endfunction
 inoremap <F2> <Cmd>call Dump()<CR>
 inoremap <F3> <C-R>=Cf(g:off)<CR>
 inoremap <F5> <Cmd>call Cf(g:off)<CR>
-call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                        al'])
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>x\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=single
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>al\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                        a'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pmw=10
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                                                            a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<C-N>\<C-N>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pmw=10
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pmw=10
+set pumborder=shadow
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                        x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=shadow
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=shadow
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=shadow
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<BS>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=shadow
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set cursorline
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                    al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                            al'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                                          x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          a'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>a\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pmw=10
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                    x'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          a'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set nu
+set cursorline
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['     a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=shadow
+set pmw=10
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pmw=10
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pumborder=single
+set cursorline
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                                            al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set laststatus=2
+set pumborder=shadow
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                                                                          a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>al\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set nu
+set pumborder=shadow
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Up>\<Up>\<Up>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set cursorline
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>a\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-P>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '     x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>x\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                                                            x'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                            al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>l\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-L>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-P>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Up>\<Up>\<Up>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set nu
+set pmw=10
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                    al'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<PageDown>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=single
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        a'])
 normal! G
 let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
 let g:off = 0
-silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>l\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set nu
+set pmw=10
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                    a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                        al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                    x'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pumborder=single
+set cursorline
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                        a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>p\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=single
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<PageUp>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set laststatus=2
+set nu
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set nu
+set pmw=10
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pumborder=single
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=2
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<PageDown>\<PageUp>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pmw=10
+set pumborder=shadow
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                    x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<C-N>a\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=shadow
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pmw=10
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                        x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                    al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set nu
+set laststatus=2
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>p\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '     a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pumborder=single
+set cursorline
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pmw=10
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                        a'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pumborder=single
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set pumborder=single
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                    x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=2
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                    a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set nu
+set laststatus=2
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set cursorline
+set pmw=10
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                        al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<BS>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>p\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '     x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pumborder=shadow
+set pumborder=single
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '     x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=shadow
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                                                                      x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<F2>a\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                                                          x'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<PageDown>\<PageUp>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pumborder=shadow
+set laststatus=2
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>x\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                        a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-N>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set pumborder=shadow
+set cursorline
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<C-Y>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pumborder=shadow
+set nu
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                                                            a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set pmw=10
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>a\<F2>x\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '                    al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                            a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>p\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Up>\<Up>\<Up>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                            x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=2
+set pumborder=shadow
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set nu
+set pumborder=single
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=single
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '                                        a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=shadow
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<C-P>\<C-P>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=single
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                    al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                    al'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                      al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                    x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<Up>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set nu
+set pumborder=shadow
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                            al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<C-P>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set nu
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=shadow
+set pumborder=single
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '     al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=single
+set pmw=10
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                          a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set nu
+set laststatus=2
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                    a'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                            x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<C-N>a\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pumborder=single
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                    x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pumborder=shadow
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                    x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<PageUp>\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set nu
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                                        a'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>x\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                                            x'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Up>\<Up>\<Up>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '                                        al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<PageDown>\<PageDown>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                                                                          a'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set nu
+set cursorline
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '     a'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                        al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'kind': 'k', 'menu': 'm'}, {'word': 'ab', 'kind': 'kind'}, {'word': 'ac', 'menu': 'extra text'}, 'ad']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                                      x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=2
+set cursorline
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pmw=10
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set nu
+set cursorline
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                                                      a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=shadow
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          a'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pumborder=single
+set nu
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '                    al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set laststatus=2
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pmw=10
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     al'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                        x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                                          x'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<PageUp>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+set nu
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=single
+set laststatus=2
+set pmw=10
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set pumborder=single
+set nu
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '     al'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pmw=10
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                            x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        al'])
+normal! G
+let g:items = ['xa', 'xb', 'ya', 'yb', 'xc']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageUp>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                                                                          al'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+set pmw=10
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                                                            al'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pmw=10
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                      al'])
+normal! G
+let g:items = [{'word': 'Alpha', 'icase': 1}, 'ALPS', 'alder', 'alpine']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    x'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pmw=10
+set pumborder=shadow
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                                        x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['                                                                      a'])
+normal! G
+let g:items = [{'word': "tab\tword", 'menu': "a\tb"}, 'x']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set pumborder=shadow
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '                                                            a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['     al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<PageDown>\<PageDown>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '                                                            a'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set tgc
+set nu
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     x'])
+normal! G
+let g:items = ['aa', 'ab', 'ac']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                                                          x'])
+normal! G
+let g:items = [{'word': 'a', 'abbr': 'abbr shown', 'kind': 'K', 'menu': 'M'}, {'word': 'b', 'abbr': 'b', 'kind': '', 'menu': 'M2'}, {'word': 'c', 'kind': 'only kind'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageUp>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '                    a'])
+normal! G
+let g:items = [{'word': 'one', 'menu': 'only menu'}]
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=single
+set pmw=10
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    a'])
+normal! G
+let g:items = ['al', 'alp', 'alps', 'alpine', 'alpha']
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=5
+set tgc
+set pumborder=shadow
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '     a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Up>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more 日本語 wide 日本語 text 日本語 more ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                                        a'])
+normal! G
+let g:items = [{'word': 'aa', 'abbr': 'AA', 'abbr_hlgroup': 'PumA', 'kind': 'k', 'kind_hlgroup': 'PumK', 'menu': 'm'}, {'word': 'ab', 'abbr_hlgroup': 'PumA'}, {'word': 'ac', 'kind': 'kk', 'kind_hlgroup': 'PumK', 'menu': 'extra'}, {'word': 'al', 'abbr_hlgroup': 'NoSuchGroup'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=80
+set notgc
+set pumborder=shadow
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                    al'])
+normal! G
+let g:items = ['日本語', 'ünï', {'word': 'wide', 'abbr': '日本語日本語', 'kind': '日'}, 'ascii']
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', 'a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h a日b日c日d日e日f日g日h ', '', '', '', '                                        a'])
+normal! G
+let g:items = [{'word': 'long item text that is quite long indeed to see the width', 'menu': 'extra', 'kind': 'kind'}, 'b', {'word': 'c', 'kind': 'xx'}]
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>x\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2 | split
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=0
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Down>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=0
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>al\<F2>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=0
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<C-N>\<C-L>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=2 | split
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=0
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-L>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Down>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2 | split
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<BS>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=0
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=0
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=0
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>al\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=0
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2 | split
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=2 | split
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<C-N>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=2 | split
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2 | split
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<PageUp>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=1
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+set cursorline
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=1
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-E>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=0
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<BS>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>a\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<C-E>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=0
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=0
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>l\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<PageDown>\<PageDown>\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=0
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2 | split
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=1
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2 | split
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=0
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>al\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=0
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>l\<F2>\<C-N>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=0
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<PageDown>\<PageDown>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=1
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<C-Y>\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=0
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>a\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=1
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Down>\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=2 | split
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=1
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<BS>\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2 | split
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>a\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=1
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>p\<F2>\<PageDown>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=0
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<BS>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-N>\<C-N>\<C-N>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2 | split
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-P>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<F2>\<C-P>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-P>\<C-P>\<C-P>\<C-P>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=1
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=1
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-Y>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-Y>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=0
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=2
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-L>\<F2>\<C-N>\<PageDown>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>p\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=1
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2 | split
+set nu
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageUp>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<PageDown>\<PageUp>\<F2>l\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=1
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=1
+set pumborder=single
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Up>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<C-N>a\<F2>\<PageDown>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=0
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<Down>\<Down>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=1
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-P>\<C-P>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2 | split
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<PageUp>\<F2>a\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set tgc
+set laststatus=2
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<BS>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=2
+set pumborder=single
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=0
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>al\<F2>\<C-N>\<C-L>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set notgc
+set laststatus=1
+set pumborder=single
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Up>\<Up>\<Up>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>x\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set notgc
+set laststatus=2
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=2
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(12), '{"word": "w" . v:val, "kind": "k" . repeat("x", v:val % 4), "menu": repeat("m", v:val % 5)}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageUp>\<F2>al\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set notgc
+set laststatus=1
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 1
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-Y>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=30
+set tgc
+set laststatus=2 | split
+set cursorline
+set nu
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', 'alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(14), '{"word": "al" . v:val, "abbr_hlgroup": v:val % 3 == 0 ? "PumA" : "", "kind": "k", "kind_hlgroup": "PumK"}')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<PageDown>\<PageDown>\<F2>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<C-N>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=50
+set notgc
+set laststatus=1
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<Down>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=100
+set tgc
+set laststatus=2
+set nu
+set cursorline
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '     a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 0
+silent call feedkeys("A\<F3>\<F2>\<C-N>\<PageDown>\<F2>\<C-N>\<BS>\<F2>\<Esc>", 'xt')
+echo g:all getline(1, '$') col('.')
+"---
+set nonu noru nosc
+set pumblend=10
+set tgc
+set laststatus=2 | split
+set pumborder=single
+hi PumA ctermfg=1 ctermbg=3 cterm=bold guifg=#ff0000
+hi PumK ctermfg=4 cterm=underline guibg=#00ff00
+let g:all = []
+function! Cf(startoff) abort
+  call complete(col('.') - a:startoff, g:items)
+  return ''
+endfunction
+function! Dump() abort
+  redraw
+  let seen = {}
+  let out = []
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let p = pum_getpos()
+  if !empty(p)
+    let c = float2nr(p.col)
+    let s0 = c > 0 ? c - 1 : 0
+    let rl = &rl
+    let bw = (&pumborder == '' || &pumborder == 'none') ? 0 : (&pumborder == 'shadow' ? 1 : 2)
+    let e0 = s0 + float2nr(p.width) + (c > 0) + ((p.scrollbar && bw != 2) ? 1 : 0) + bw - 1
+    if rl
+      let s0 = c - float2nr(p.width) + 1 - (p.scrollbar ? 1 : 0)
+      let e0 = c + (c < win_screenpos(0)[1] - 1 + winwidth(0) - 1 ? 1 : 0)
+    endif
+    for r in range(float2nr(p.row) + 1, min([24, float2nr(p.row) + float2nr(p.height) + bw]))
+      let t = '' | let a = ''
+      for k in range(s0 + 1, min([80, e0 + 1]))
+        let t .= screenstring(r, k)
+        let a .= Att(screenattr(r, k))
+      endfor
+      call add(out, t . '|' . a)
+    endfor
+  endif
+  call add(g:all, out)
+endfunction
+inoremap <F2> <Cmd>call Dump()<CR>
+inoremap <F3> <C-R>=Cf(g:off)<CR>
+inoremap <F5> <Cmd>call Cf(g:off)<CR>
+call setline(1, ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '                              a'])
+normal! G
+let g:items = map(range(30), '"item" . v:val')
+let g:off = 2
+silent call feedkeys("A\<F3>\<F2>\<C-N>a\<F2>\<C-P>\<F2>\<Esc>", 'xt')
 echo g:all getline(1, '$') col('.')

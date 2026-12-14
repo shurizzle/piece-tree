@@ -139,6 +139,13 @@ const FUNCS: &[Func] = &[
     func("nvim_buf_get_commands", 2, 2, |e, a| secure(e, a, super::usercmd::f_nvim_buf_get_commands)),
     func("nvim_clear_autocmds", 1, 1, |e, a| secure(e, a, super::autocmdapi::f_nvim_clear_autocmds)),
     func("nvim_create_augroup", 2, 2, |e, a| secure(e, a, super::autocmdapi::f_nvim_create_augroup)),
+    func("nvim_create_namespace", 1, 1, |e, a| secure(e, a, super::extmarkapi::f_nvim_create_namespace)),
+    func("nvim_get_namespaces", 0, 0, |e, a| secure(e, a, super::extmarkapi::f_nvim_get_namespaces)),
+    func("nvim_buf_set_extmark", 5, 5, |e, a| secure(e, a, super::extmarkapi::f_nvim_buf_set_extmark)),
+    func("nvim_buf_get_extmarks", 5, 5, |e, a| secure(e, a, super::extmarkapi::f_nvim_buf_get_extmarks)),
+    func("nvim_buf_get_extmark_by_id", 4, 4, |e, a| secure(e, a, super::extmarkapi::f_nvim_buf_get_extmark_by_id)),
+    func("nvim_buf_del_extmark", 3, 3, |e, a| secure(e, a, super::extmarkapi::f_nvim_buf_del_extmark)),
+    func("nvim_buf_clear_namespace", 4, 4, |e, a| secure(e, a, super::extmarkapi::f_nvim_buf_clear_namespace)),
     func("nvim_create_autocmd", 2, 2, |e, a| secure(e, a, super::autocmdapi::f_nvim_create_autocmd)),
     func("nvim_create_user_command", 3, 3, |e, a| secure(e, a, super::usercmd::f_nvim_create_user_command)),
     func("fullcommand", 1, 1, super::usercmd::f_fullcommand),
@@ -4391,7 +4398,8 @@ fn f_virtcol(e: &mut Editor, a: &[Value]) -> Value {
         let (s, e_) = e.with_window(winid.unwrap_or(e.win.id), |e| {
             let text = e.buf.doc.text().line(line);
             let col = graphemes::col_of(&text, byte.min(text.len()));
-            graphemes::cell_range(&text, col, e.buf.opts.tabs(), e.wrap_w())
+            let inl = e.inline_of(line);
+            graphemes::cell_range(&text, col, graphemes::Tabs { inl: &inl, ..e.buf.opts.tabs() }, e.wrap_w())
         });
         // `getvvcol` gives the last cell of the cluster; both are 1-based.
         (start, end) = (s as i64 + 1, e_ as i64);
@@ -4497,7 +4505,7 @@ fn f_shiftwidth(e: &mut Editor, a: &[Value]) -> Value {
         None => 0,
     };
     let o = &e.buf.opts;
-    int(if o.shiftwidth != 0 { o.shiftwidth } else { o.tabs().at(col, false) } as i64)
+    int(if o.shiftwidth != 0 { o.shiftwidth } else { o.tabs_plain().at(col, false) } as i64)
 }
 
 /// `virtcol2col({winid}, {lnum}, {col})`: the byte index (from 1) of the char at screen column `col` of line `lnum` in the window, the
@@ -4519,7 +4527,8 @@ fn f_virtcol2col(e: &mut Editor, a: &[Value]) -> Value {
         // `vcol2col`: the clusters whose cells end at or before `col - 1`.
         let vcol = screencol - 1;
         let mut off = 0;
-        for c in graphemes::cells(&line, 0, 0, e.buf.opts.tabs(), e.wrap_w(), usize::MAX) {
+        let inl = e.inline_of((lnum.max(1) - 1) as usize);
+        for c in graphemes::cells(&line, 0, 0, graphemes::Tabs { inl: &inl, ..e.buf.opts.tabs() }, e.wrap_w(), usize::MAX) {
             if c.end() as i64 > vcol {
                 break;
             }
@@ -4539,7 +4548,8 @@ fn f_virtcol2col(e: &mut Editor, a: &[Value]) -> Value {
 fn f_getcharsearch(e: &mut Editor, _a: &[Value]) -> Value {
     let cs = e.last_find;
     let mut d = DictMap::new();
-    d.insert("char".into(), Value::Str(cs.ch.map(String::from).unwrap_or_default().into()));
+    let text: String = cs.ch.into_iter().chain(cs.tail.chars().iter().copied()).collect();
+    d.insert("char".into(), Value::Str(text.into()));
     d.insert("forward".into(), int(i64::from(cs.forward)));
     d.insert("until".into(), int(i64::from(cs.until)));
     Value::dict(d)
@@ -4554,7 +4564,13 @@ fn f_setcharsearch(e: &mut Editor, a: &[Value]) -> Value {
     let get = |k: &str| d.borrow().get(k).cloned();
     if let Some(v) = get("char") {
         let c = e.tv_str(&v);
-        e.last_find.ch = c.chars().next();
+        // (The composing chars of the first cluster go with it, as `lastc_bytes` holds them.)
+        let first = graphemes::iter(&c).next().unwrap_or("");
+        e.last_find.ch = first.chars().next();
+        e.last_find.tail = Default::default();
+        for ch in first.chars().skip(1) {
+            e.last_find.tail.push(ch);
+        }
     }
     if let Some(v) = get("forward") {
         e.last_find.forward = e.nr(&v) != 0;

@@ -440,6 +440,21 @@ impl Syntax {
         out
     }
 
+    /// The ranges the queries conceal over `range` (`(#set! conceal "x")`): the char of each, and the order they apply in (later wins).
+    pub fn conceals(&self, text: &Text, range: Range<usize>) -> Vec<(Range<usize>, Option<char>, String)> {
+        let Some(tree) = &self.tree else { return Vec::new() };
+        let mut all: Vec<(Range<usize>, Option<char>, usize, String)> = query::conceals(&self.lang, tree, text, range.clone());
+        for l in &self.layers {
+            let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else { continue };
+            let r = first.start.max(range.start)..last.end.min(range.end);
+            if r.start < r.end {
+                all.extend(query::conceals(&l.lang, &l.tree, text, r));
+            }
+        }
+        all.sort_by_key(|(r, _, p, _)| (*p, r.start));
+        all.into_iter().map(|(r, c, _, n)| (r, c, n)).collect()
+    }
+
     /// Styles per cluster of each of `lines` (empty for a line not highlighted), each line kept while the text, the highlight groups and
     /// the `Env` stay as they are: a window that scrolls, or another one on the same buffer, asks only for the lines nobody did.
     pub fn line_colors(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
@@ -570,6 +585,16 @@ impl Editor {
             let want = want.to_string();
             self.buf.syntax = if want.is_empty() { None } else { self.lang(&want).map(Syntax::new) };
         }
+    }
+
+    /// The highlights query of the built-in grammar `name` replaced by `query` (what `vim.treesitter.query.set()` does): the corpus `tsconceal`
+    /// gives rim the query Neovim is given.
+    #[cfg(test)]
+    pub(super) fn set_highlights_query(&mut self, name: &str, query: &str) -> Result<(), String> {
+        let base = super::builtin::lang(name).ok_or_else(|| format!("no grammar {name}"))??;
+        let lang = Lang::new(name, base.language.clone(), &Queries { highlights: query, ..Default::default() })?;
+        self.langs.insert(name.into(), Some(Rc::new(lang)));
+        Ok(())
     }
 
     /// Grammar `name`, loaded on first use; a failure shows once and the grammar stays off.

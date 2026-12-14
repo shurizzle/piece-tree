@@ -320,12 +320,18 @@ pub(super) fn f_setcellwidths(e: &mut Editor, a: &[Value]) -> Value {
     }
     let table = table.into_iter().map(|(a, b, w)| (a.clamp(0, u32::MAX.into()) as u32, b.clamp(0, u32::MAX.into()) as u32, w as u8)).collect();
     let old = graphemes::set_cell_widths(table);
-    // `check_chars_options`: no char of 'fillchars', global or of a window, may become wide.
+    // `check_chars_options`: no char of 'fillchars' or 'listchars', global or of a window, may become wide.
+    let lcs: Vec<String> = [e.global_opts.listchars.clone(), e.win.opts.listchars.clone()].into_iter().chain(e.windows.iter().map(|w| w.opts.listchars.clone())).collect();
     let mut values = vec![e.global_opts.fillchars.clone(), e.win.opts.fillchars.clone()];
     values.extend(e.windows.iter().map(|w| w.opts.fillchars.clone()));
     if values.iter().any(|v| crate::editor::options::check_fillchars(v).is_err()) {
         graphemes::set_cell_widths(old);
         e.error("E835: Conflicts with value of 'fillchars'");
+        return int(0);
+    }
+    if lcs.iter().any(|v| crate::editor::options::parse_listchars(v).is_err()) {
+        graphemes::set_cell_widths(old);
+        e.error("E834: Conflicts with value of 'listchars'");
         return int(0);
     }
     // `changed_window_setting_all`: every line is laid out again.

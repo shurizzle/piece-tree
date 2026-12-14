@@ -48,6 +48,7 @@ set nonu noru nosc
 set rl
 set nu
 set cpo+=n
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -290,6 +291,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -372,6 +374,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -714,6 +717,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set cpo+=n
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -918,6 +922,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -1002,6 +1007,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -1255,6 +1261,7 @@ set nonu noru nosc
 set rl
 set nu
 set cpo+=n
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -1590,6 +1597,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -2029,6 +2037,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -2364,6 +2373,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -2658,6 +2668,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set rnu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -3939,6 +3950,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -3977,6 +3989,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -4189,6 +4202,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 set ts=8
 function! Win() abort
   echo ''
@@ -4318,6 +4332,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -5770,6 +5785,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -5976,6 +5992,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -6022,6 +6039,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -6063,6 +6081,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -6108,6 +6127,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 set sbr=+
 function! Win() abort
   echo ''
@@ -6194,6 +6214,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set rnu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -6439,6 +6460,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -7152,6 +7174,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -7618,6 +7641,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 set sbr=+
 function! Win() abort
   echo ''
@@ -7692,6 +7716,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -8182,6 +8207,7 @@ set nonu noru nosc
 set rl
 set nu
 set cpo+=n
+set nowrap
 set sbr=+
 function! Win() abort
   echo ''
@@ -8705,6 +8731,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -9539,6 +9566,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -9667,6 +9695,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -9707,6 +9736,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -11549,6 +11579,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -11998,6 +12029,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -12687,6 +12719,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -13155,6 +13188,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -13323,6 +13357,7 @@ echo g:d
 set nonu noru nosc
 set rl
 set nu
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -13478,6 +13513,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -13966,6 +14002,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -14376,6 +14413,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -14530,6 +14568,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -14567,6 +14606,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -16338,6 +16378,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -16753,6 +16794,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 set ts=8
 function! Win() abort
   echo ''
@@ -16835,6 +16877,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -17210,6 +17253,7 @@ echo g:d
 "---
 set nonu noru nosc
 set rl
+set nowrap
 function! Win() abort
   echo ''
   redraw
@@ -24298,3 +24342,9870 @@ let g:r = []
 noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
 call feedkeys(":abcdefghijklmnopqrstuvwxyz0123456789\<F2>q\<F2>日\<F2>\<BS>\<F2>q\<F2>\<Esc>", 'xt')
 echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+set nonu noru nosc rl
+call setline(1, ['foo'])
+let g:r = []
+noremap! <F2> <Cmd>redraw<Bar>call add(g:r, [getcmdline(), getcmdpos(), getcmdtype(), join(map(range(1, &columns), 'screenstring(&lines, v:val)'), '')])<CR>
+call feedkeys("/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy\<F2>\<Esc>", 'xt')
+echo g:r
+"---
+echo getcompletion('set rlc=', 'cmdline') getcompletion('set rightleftcmd=', 'cmdline')
+set rlc=
+echo &rlc getcompletion('set rlc=', 'cmdline')
+echo getcompletion('set rlc=s', 'cmdline') getcompletion('set rlc=x', 'cmdline')
+silent! set rlc=bogus
+echo &rlc
+set rlc&
+echo &rlc &l:rlc
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xxyy', ' yyyyyyzzzzzzyyyyx yyzzzxxxxyy  zzzx xxx', '   xzzzyy', 'yyxxzzz ', 'beta beta  ', 'yyxzzz xyyx', 'é語本', 'gjijaghcbdb', 'beta delta alpha  gamma  beta gamma delta ', 'mu ', 'xx ', 'eps', 'xxzzzxyyxyy', 'a本語x本éxx', ' yy', 'iajbfbcj', 'chgajciifab', 'gamma ', ' zzz', 'gamma ', 'beta beta gamma alpha delta delta delta ', 'yyxzzzxyy', 'yy   xzzzxx', '本本a', 'x x', ' xzzzzzzzzzx    x  xyy  yyxxyyzzz xxx  yy', 'hdiefbbgcje', 'x  yy zzz', 'beta gamma ', 'ffjhbfgabgj', 'beta gamma ', 'delta  delta ', 'gghicchdbbddaihgjjjaeabgdbfcafgcaddfaeeg', 'bedijicajibghgahhcbadddaaeihfbihjecehihf', 'kappa io', 'ccaijjab', 'beta  alpha ', 'bjedaabccjddhhjddeacbbidjgdeghcfhgeejadc', 'delta delta ', '  zzzzzz   ', 'fbehjcgfeibeadffeccfhchiajegjahjbfbgiabe', 'del', ' xx  xyyxzzzzzzx xx x  xzzzzzz    xxxxx ', 'eed', '  xyy xyyyyxxxx xxyy yy yyxzzzxxx xxyyxx', 'éééa本語x本ébc', 'beta gamma  ', '😀é😀', 'cjdieaab', 'x yy', 'xyy', ' xyyxyyx zzz', 'gamma ', 'éa語😀語bcé', 'jeeagbdegad', 'gbffadcj', '本a本', '😀本xbc語😀x', 'beta alpha ', 'éxx', 'ax😀xaxaa😀語x本😀x😀éaabc😀😀xbc本aa😀éaxxbc本é語bc', 'yyxzzzyyyy ', 'agffheggidjgffjhacfeidhicbdcagbacdhbjbhj', 'edg', 'delta delta ', 'xx zzz  ', 'jbhfgadbfidcfdjeeedjjaehghjgahddcifafgab', 'beta beta gamma ', '語éaax本ébc', 'lam', 'bet', 'jci', 'ffbhaiaghjhbiaahihcgfhdfghhajifegeacjcih', 'xxx', ' yyxx x xyy', 'bcx😀bc語本bcé', 'é語語語語😀bcx語😀', '😀éxé本bca', ' zzz', 'é本bcaxbcx本本bc😀本😀bca😀ébcééa語axxéé本éa語本xbc', 'gbhaefab', 'delta gamma ', 'gebjhabd', 'hccdghjhgbi', 'xxbc😀語é本a本a', 'x     zzz', 'hjcgefeeijaieghhhhbjhafffacbcdbdbehbdhij', 'alpha gamma alpha delta delta delta delta ', 'bca', 'delta  beta  gamma  gamma gamma alpha delta ', 'hgeiaahijbb', 'x x  xzzz', 'jjeghhcacbf', ' yyyy zzz', 'hch', 'alpha beta beta  beta alpha beta beta beta ', 'cfhccchb', 'aafijbbbjgi', 'alpha alpha  ', 'bet', 'cadcggabdhh', 'zzz', '語abc', 'ibdbeddj', 'é本é😀éaé語', 'fbdcdaai', 'zzz xzzzzzzzzzxxxzzz xzzzzzzyyx yyzzz xx', 'epsilon alpha epsilon iota beta iota lam', 'dihefbai', 'dfbbjgddcdjdafaajcbcgjdeffehigafficcbffj', 'giecceaf', 'gamma ', 'zzzx  xzzzxzzzzzzyyxyyzzzyy yyx xxxx xx ', 'acaidihfbahaaabbhgcbighgdhhhchdffhfdeaga', 'x xx x zzzyyxzzzxx zzzxzzzyyyyyy  xx yyyy', '語😀éé😀é😀a', 'beta gamma  ', 'behcfbdfcbe', 'kap', '😀bcaa語語bc語é'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(70, 1)
+call add(g:r, Where())
+call cursor(42, 2)
+call add(g:r, Where())
+call cursor(101, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['hibdcgacejh', '語😀xabcbc', 'hhg', 'gamma iota ', 'gamma ep', '😀xx本a本ébc語a', ' yyzzzzzz  xzzz yyyyx  zzzyyyyzzz x zzz ', 'gam', 'zeta zeta zeta kappa mu kappa kappa alph', 'gamma gamma  ', 'alpha de', 'cbi', ' xzzz    yyx xx  yyx zzzx zzz xyyx yyx  ', 'zeta gamma ', 'ghcdcgbiaichjbbahecdgbjacjeijhigiahghhhf', 'alpha  gamma  ', 'beta  ', 'cdeaedhiefd', 'dfiabcgacga', 'fddgdjcfjhb', 'theta kappa theta lambda beta alpha lamb', 'xbcaa😀xxa本x', 'bjjahfcdghj', 'ihjdabdfcdc', 'lambda zeta', ' yyx xx zzz', 'bcé', 'zzzyyx    zzz', 'edgihjchdfi', 'delta beta alpha  delta delta  beta  delta ', 'icdgbbig', '語abcébca', 'acbfcjbabag', '😀本bc本bcxé本本', 'jbfaacjd', 'geb', 'alpha  alpha  ', 'iota epsilo', 'zzzyyxzzzyy', 'idb', 'abc', 'cfggdfge', 'xxx', 'fbddcgjf', 'theta ka', 'iebjiiba', 'afe', 'begddgjcajfbbccjiaaddhfhbbjhgbbcadbihafg', 'delta  delta gamma beta alpha delta alpha ', 'eps', 'jjfidacifccghjghabdcihjhjghgfhcbidciggib', 'fecdgjdhcfjhacahfjejbijgiaaiaiibhidbgfhj', 'bcabc語xaaax', 'bc語語é😀語😀語bc', 'gamma alpha  gamma  alpha beta  alpha  gamma ', 'cieafffjjjdcdhhbddifaahiidjahcbaacdeagda', 'aae', 'bcx本語語😀x', 'gamma ', 'bet', 'xyy', 'ejb', '  zzzxxyy', 'hhdeeidihae', 'delta  alpha  delta gamma alpha delta gamma ', 'afbfaahccab', 'bidgabijafj', 'fiijbdbfbjg', 'mu beta ', '😀xé語éx語aaéa', 'gamma ', ' xyy zzzyyzzz', 'ggeacccaiebiihedhfahhgjjbjjdhegehhaeefef', 'cgceiiid', 'bc本語語語😀😀😀bc', 'hbjjgibi', 'xxbcéax本a😀é本é本😀x語語語😀x😀本bca😀a😀😀本xxéx😀bcxé', '語xébcxa😀x本本xa😀x語😀😀bc本本bc語語語😀xbcé😀éxé😀😀éa', '  x xx yyyy yyzzzyyyyyy  xzzz xx x   x  ', 'ax本bc語bca本本xaxaébc語x本本éa本😀éaa語é😀😀x本本xbc😀', 'ief', 'bc語本xbc本', 'bc語bc語語x', 'zzzzzz x yyxx xzzz zzzyyx yyx xxyyxxx yy', 'beta  alpha  beta  beta beta delta gamma ', 'ieajiejieie', 'ceh', '😀bc', 'igfcbagdfcb', 'iie', '語本a😀本x😀😀語語語a😀語bc語aébca😀😀ax😀本bcéxaxbcx語ébc', 'alpha  beta ', 'aejbbahejaj', ' zzzxzzz x ', '本bc😀ax本😀', 'yyx', 'x x', 'yyzzzzzz', 'yyzzz', '   x    yy ', 'iidegbic', 'did', 'jdbjfdabfci', 'lambda delta mu gamma eta lambda epsilon', 'theta al', 'beta  alpha  ', 'gamma gamma ', 'fdbdchfeahh', 'dgafabde', 'gamma ', 'alpha  beta ', ' x ', 'the', 'cihhiegcabedhfaciifjefjbbcgjffiigechicee', 'ihibghdcibgchcbhafiajjiafidbciajfcfhbfgg', 'alpha lambd', 'ceeagbbccff', 'ihdfajid', 'ciijajbgihafbgbhaheabejaiibiehegdbhicbdb', 'iota alp'])
+let g:r = []
+normal! gg0
+call cursor(10, 1)
+call add(g:r, Where())
+call cursor(79, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ijdcebaiiajidbejjjjiccejcfcddahjjdgigjgc', '😀語é', '😀éx😀éxabc本a', 'bdgeidddchf', 'lambda i'])
+let g:r = []
+normal! gg0
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta alpha ', 'zzzxxyyzzz', 'acaidgceaha', '  yy', 'eta epsilon', 'cfdbbadcadj', 'beta iota m', ' zzzxyyx', 'gamma delta alpha beta  gamma  alpha  alpha ', 'delta ', 'abc語abc本éé😀', 'alpha  gamma  '])
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(9, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta lambda gamma theta lambda zeta gamm', 'zzz  xx xxx', 'gamma ', 'ééabcé😀bc', 'bcaéx😀本xxx本'])
+let g:r = []
+normal! gg0
+call cursor(1, 5)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ggbfgaic', 'lam', 'x語bc', ' xxxyyxzzz', 'theta ep', 'iej', 'bffgafjdbgj', ' x xxx  ', 'delta beta  beta  delta beta beta alpha ', 'hdfchgehhabcjddhbeecjfiicigeefhebhfehjjd', 'alpha beta ', 'alp', 'diihjejdfci', 'x語é本xaaa', 'eijfbged', 'é😀é', 'delta beta ', 'fgfjbjeadfa', 'hbafdcjfiifffbaihhjdhbbafbcccacidaagfcaf', 'bcéé😀xxéxééxxbcbc😀éx語bcbcx本😀😀本abc本a😀bcxbc', 'hdb', 'aghdbijcgaaiijiheffbhaghjejgeegfdcchcfed', 'yy ', '😀😀x', 'eejifibfhjccjjccdcfaiiaiefcciigacjceighb', 'ide', 'delta delta ', 'gamma  gamma ', ' x xx  zzz', 'a語本', 'aé本bcéaa', 'alpha io', 'delta ', 'fddcihdc', 'iota bet', 'yyx', 'yyyyzzzxyyxxx     yyzzzyyxx yy yyxx yyzzz', 'xxyyyyxxxxzzz xxx xzzz   xyy xzzzx xxzzz', 'dfcfeiafgfj', 'dijjacdaefefhdjjcafhffcafdibfiadcihhjcgd', 'geaachfbbgb', 'delta delta  ', 'igeeaicbfadhfecegdeiffdbdhcjedbbdjcjahag', 'agc', 'kappa epsilon lambda mu beta kappa delta', 'abiidgdiegbgedacgegbdgaajhgihfdebjcjicfa', 'bbgaafaj', 'idhaefhdjff', ' yyzzzyy', 'fihghddg', 'aefjiecjbgg', 'delta  ', 'theta zeta mu mu alpha gamma delta beta ', 'bc😀', 'a😀語😀aa本ééx語', 'bc😀', 'beta delta ', 'bccjhbadficcaiaeeaahbdgeecbdhjebchcbijcj', 'gamma  alpha  ', 'ijgfcjja', 'iehfecijdbh', 'delta gamma ', 'igedjcbahch', 'delta  beta ', 'gamma gamma  ', 'gamma ', 'theta theta mu gamma beta lambda beta al', 'gamma  beta ', 'gad', 'gamma  delta  ', 'yy  zzz ', 'iota gamma ', 'mu mu al', 'gejjgjjbhha', 'gbaibdbi', '😀abc語😀語😀axa', 'aé😀😀éxa語😀bcx😀bc本é😀本本éxé😀本😀bcxx😀ééaé語語bcé', 'gig', 'yy xyy  yyyy  xxzzzxyyyyxzzzx  xxzzz  yy', 'mu mu delta delta kappa theta mu eta kap', '語語語bca語é', 'eic', 'jccicaeb', 'dcc', 'yyzzzx  ', 'yyx x  x', 'xzzz', 'é語😀', 'ihi', 'yyzzz  xyyxxx x zzz x x xx zzzx yyzzz xyy', ' zzzzzz yy  yyxyyyy zzzyyx yyyy zzz x yy', 'fei', '語bca語bcé', 'fii', 'a😀😀😀éé😀aa語x語axaé😀😀本語é本本本本本😀é😀x本😀本abcbcbc', ' x xxxyyyyzzz yyxzzzzzzzzzxxzzz xzzzx  x', 'x本é', 'adceicgedaghcgfcidciibcbaebffccadaiibjac', ' yyyyyyyyyy', 'beta  alpha ', 'a本é😀ax語本本😀本本bc語aébc語本語😀é本語é😀本x😀abcéxaébc', ' zzz', 'xaxa語bcé😀é本', 'del', 'bet', 'bfgcaiid', 'beta eps', 'ghfjdffheefaahcfhejfdaafiegcabegedjaiihc', '語aa', 'delta et', '語語xaax😀éaa語', 'alpha ', 'hjjjffji', 'gibgifgd', 'haafgcggfed', 'beta  delta  beta alpha gamma  alpha delta ', 'beta eps', 'aabcxbca', '  x xxx xyy', '  yyx yy   '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(43, 1)
+call add(g:r, Where())
+call cursor(54, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' zzz', 'alpha alpha delta alpha alpha delta gamma ', 'beta alpha  ', 'x x', 'eje', 'a語x', 'beta  gamma  gamma alpha delta alpha gamma  ', 'igfhfacb', 'zzzx  zzz', 'bcbcbcabc', 'dbgehebihei', 'kap'])
+let g:r = []
+normal! gg0
+call cursor(12, 5)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['😀bcbc本本é語😀語', 'gam', 'eta eta alpha kappa delta lambda lambda ', 'yyyy', '本aéxé語bcbca'])
+let g:r = []
+normal! gg0
+call cursor(4, 5)
+call add(g:r, Where())
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xxzzzx x', 'mu ', 'aae', 'gbdcegjfbdh', 'dhiciacecjhggfdjafhdfffgdajghaceafhgbdbf', 'x yy zzzxyy', 'cdh', 'gamma ', 'delta delta ', ' yy', 'ica', 'beta gamma  '])
+let g:r = []
+normal! gg0
+call cursor(11, 1)
+call add(g:r, Where())
+call cursor(8, 2)
+call add(g:r, Where())
+call cursor(12, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fiacjbebjdj', 'alpha ', 'gjehfhia', '語bc😀a😀語xbc😀xaé語xbc本a😀😀a語本aé本abcxéxbcé語bc', 'iota beta e', 'gamma  beta ', 'heejhffe', 'eta alpha kappa mu delta beta mu theta t', 'feehcccaieh', 'delta mu theta theta beta eta kappa zeta', 'eebhfjac', 'alpha iota zeta eta mu beta lambda beta '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(8, 1)
+call add(g:r, Where())
+call cursor(5, 5)
+call add(g:r, Where())
+call cursor(9, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['a😀bcéx😀a', 'xzzz', 'zzz', '語é😀é本😀éa', 'lambda thet', ' yy yyzzz', 'kappa theta kappa mu lambda mu eta gamma', ' x x zzz', 'alpha delta ', 'bhe', 'xaé語x😀bcéé😀😀abc語😀é語😀本é本axbc本本😀x😀bc😀a語😀éé', 'zzz', 'beta ', '語x😀😀😀本a😀😀本語é😀bc語éaaxé語a本bcabcé語😀x本本bcxaa', 'delta alpha gamma  delta alpha  beta beta ', 'afgjfbijaiecfgifhadgiehejeejechhgjjfejej', 'zzzyyxzzz  ', '本語本bcaaxaax', 'delta gamma beta delta  beta  alpha gamma ', 'dbghigjdfebiihjigdgbfjdbgcfgibcccaebdjcf', 'ffi', 'bedibicdfhgifffdbjgiebfagedbeadjhgdjbfei', 'xzzz yyxx xxzzz zzzyyxxxzzzx  zzzzzzxx x', 'zet', 'bcaabc😀😀', 'bhdbfgdggfd', 'hjccijeaeig', 'xxzzzyy yy xx zzzxx xxx zzzxx xxzzzzzzxyy', 'eta delt', 'abcbcx本😀語x本', 'xxx zzzxx  ', 'alpha  ', 'hiabhada', 'cfhjacdj', 'lam', 'kap', 'gamma beta ', 'a本x😀bcé😀本éa', '  x', 'ijbdhebi', 'gamma gamma ', '  xx  x xzzz yy xyyyyx x  yyxxzzzx xxzzz', 'jegdfibjhhc', 'delta  gamma ', 'baiicdgigid', '😀😀abc本a語語x本bcbcééxaébc😀é😀xxxxéxaabca本本xbc', '語x語本bc😀é', 'lambda k', 'ebajecfa', 'mu kappa', 'jajfhffejehfifcdgfacgehbgdcgjfjejbfbaaai', 'abc', 'fcccaddg', '😀語😀', '😀本éx本xbc😀a語aaéa本語語bcx語語本本xa😀語語éa😀xéaé語😀x', ' zzzyyx xxyy', 'beta alpha delta  gamma beta  beta alpha ', '😀😀a本éaxxaxx', 'gamma ', 'hjehjjdb', 'delta alpha ', 'dgfdgeaa', 'alp', '本語a', 'cgibgfgehjebebbgacajhejcgjiahhbbfdffacag', 'jbfjihfacjafffdffichcafefbicidfcjabifcjd', 'bcx', 'zet', 'kappa zeta ', 'baigbbdcijd', 'alpha  beta gamma alpha beta  alpha alpha ', 'eps', 'geg', 'éxé語é語😀bc😀abcxbca本x本bcbcxébcébc😀x語語é語é本é', '😀bca語aa本ax語', 'abbbaeajhdcgbjhgdgfdfdjbabcbfihhfegadfgi', 'bc本', 'gamma beta  alpha  gamma  gamma gamma beta ', 'hadhhdjjajbddcbbadjbiichedifgjhjhegfdheh', 'dhjdecibgdhjjgafedcjbjeggaiajjejhahcjcea', 'xyyxyyzzzzzzxzzzx yyzzzyy yy xyyxzzzyyxx', 'xyy  xyy zzz', 'kappa lambd', ' yy', 'x yyyyyyxxx   xzzz xzzzxzzzzzzx yy   xzzz', 'xyy', '本xé本é😀本本', 'zet', 'ffgdjcce', 'bje', 'ééabc本bcx語😀', 'eta alph', 'hgf', 'bhjgceja', 'gamma gamma ', 'gjiehbghdbffhbfjiiceahhciggcgijijbcfbfdg', 'dafaihdgfcghhcafbbjecjbebggaaeccbcjgaadg', 'yyyyzzzx', 'cgdcbcdg', 'delta alpha gamma delta alpha gamma gamma ', 'beta  alpha ', 'beta beta epsilon epsilon mu gamma kappa', 'a本é本本bcaé😀本本bcbcaé😀bc本xé語😀x😀aé本本é本語bc本語bc', 'bcéé語本語bc本bcxxxa語bca本x本a😀a😀a本語bc本é😀bca本bc', '😀本bc😀本語a', 'epsilon zeta beta epsilon epsilon mu eta', 'x x', 'fdahdgiggdc', 'alpha  delta delta beta  gamma  delta  beta ', ' xxyy zzzxx', 'delta alpha', 'dbcajadjbdebgccgeaehaigaicebibfcgibiagce', 'xéx語😀😀本本', 'diecbfbi', 'diaifbdaefhcegfchihcdbicehhfajdhdaiaddgi', '😀a本éxxbcéx本', 'delta delta  gamma delta gamma beta  beta ', 'zeta mu kap', 'epsilon gam', 'jidicccgfjbajgabeghbjjjhbdehfhfdebeggaeg'])
+let g:r = []
+normal! gg0
+call cursor(38, 2)
+call add(g:r, Where())
+call cursor(33, 2)
+call add(g:r, Where())
+call cursor(103, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['djh', 'fcjghfddiii', ' zzzxyyzzz', '😀本😀語axx語', 'beta delta  '])
+let g:r = []
+normal! gg0
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aje', 'addbhghiaeg', 'ieaieddd', 'bbbghfjbcce', 'beta mu mu '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fejbidgicifbbeeeahijfgbbbgbhibjfhgggadfe', 'ééé', 'gamma beta delta delta alpha  alpha alpha ', 'chidahbj', 'ebfbehbgadaiaacdeajbcddfifbihhjgbhhjjehi'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(3, 5)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta gamma ', 'lam', 'hjahbdgcfjgibgijbegecciggeajfbiigichigjb', 'é語😀😀bc語語語本xé本a本😀本é😀本bc本本éa😀x語本bc本xbc語bc本', 'alpha beta  ', 'eta theta z', '本語😀é😀😀aa本語😀', 'beta beta gamma delta  delta  gamma beta ', 'x zzz   ', 'aé😀', 'gamma alpha ', '本本é本abcéé語語'])
+let g:r = []
+normal! gg0
+call cursor(8, 2)
+call add(g:r, Where())
+call cursor(10, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yy yy xyyxyyzzzx  xzzzyyyy xyyx  xxx  x ', '語😀語bcx本a語bc', 'gamma io', 'kappa alpha', 'bdjbeihgfci'])
+let g:r = []
+normal! gg0
+call cursor(3, 5)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(5, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma ', 'ehdfgihgdac', '語本語bc本éa😀a本', 'iefbjbedgaeddhedicgggacfgecehaiabfeadiej', 'bc😀x語語😀😀', 'a本😀', 'hgi', 'beta ', 'cagegbae', '😀😀語本語bcbc本bcbc語語axbcxabcébcéa語aaa本本é本語xa', 'theta alpha', 'icaehidb'])
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(5, 5)
+call add(g:r, Where())
+call cursor(6, 2)
+call add(g:r, Where())
+call cursor(3, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['cfdieefjdbcdeficebedbcfdecdgigbfgbhbbcid', 'alpha io', '語axbcéaabcébc😀bc語語😀😀😀ébcxbcé語éaaxbcxa語bc', '😀本😀bc語xx', 'cag', 'faicaadd', 'delta  alpha  alpha  delta beta gamma  gamma ', 'fiecfjic', 'a語é語語語😀😀', 'zet', 'bet', 'egj'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(12, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' yyxxzzz', 'mu beta ', '語bc本本bc😀語ébcbcx語xx本本bcbc本a本語éa😀é語a😀éx😀é😀', 'eeheiijc', 'gamma ', 'fbiebhajiif', 'ffhedgddegeafigfhgjhafjagcijjjfdabefddid', 'cbb', '  yyx zzzxx', 'eiijbjegaja', 'alpha ', 'delta delta'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' yy  xxyy  ', 'bcfbcahf', 'alpha theta', 'eegcbcabicf', 'zzzyyx   zzz yy xzzz xx yyyyzzz  x  zzzx', 'x  ', 'bcabcaéébcxé本é本😀é😀aéxéa😀x語bc語bcbc語語xé語bc', 'addffdhfbdb', 'jeecibhaehiaeehfbejgbjiceebfeahdehihbbag', ' zzzxzzzxxxxxyy  x   yyyy yyyyxzzzxx xyy', 'agdgdgfgahaidhcdbbdcfcbhjfdhhfhcdijaiaii', 'hcggghbibej'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(10, 2)
+call add(g:r, Where())
+call cursor(10, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['x zzz', 'fidcjbbdccfecibeifdbigadhhiefajjaegfejid', 'zzzx  xxxxxzzzxxzzzxx xxzzz  xx xx x yy ', 'x x', 'beta beta '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(4, 5)
+call add(g:r, Where())
+call cursor(3, 5)
+call add(g:r, Where())
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(3, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bc😀bc本😀😀語éé', 'iota iota kappa eta gamma eta theta mu d', 'beta  gamma ', 'alpha gamma  ', 'xx ', 'x xxyyyyxx yyxzzz xx   yyyy yy zzzxyyyyyy', 'delta  beta ', 'ahhgidjgfeg', 'x  zzzx ', 'jccdhfeg', 'dhiibeafibe', '😀本本abcax'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(10, 2)
+call add(g:r, Where())
+call cursor(8, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['theta delta kappa alpha kappa theta iota', 'a本😀bc語aabc😀', 'ejfiadfeachbfihehhdbaiffacddbdgcfhgfbeai', 'beta  beta ', 'ieechafijfbjgeahjgdfjjidcfijgagcdhdjiaeh', 'theta al', 'lam', 'iot', 'alpha gamma', 'x yy xyyxzzzzzzxzzzxzzzyyzzz zzz zzzxx x', 'yyxx xyy', 'ggb'])
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(7, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aa本', 'eta iota', 'beta  delta  gamma alpha alpha alpha delta  ', 'acefaheifhc', 'gbcefadc', 'hfjdehda', 'jheijhdf', 'beta ', 'beta mu theta kappa lambda epsilon kappa', 'cedhfibi', 'a本本本abca', 'a語abc語é本x語本'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(6, 2)
+call add(g:r, Where())
+call cursor(11, 1)
+call add(g:r, Where())
+call cursor(6, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fhbbdbhfbabhfihdhcjfejegcgjjifjhfhhcidcg', 'yyx yyyyzzz', 'beta gamma  ', 'xa😀', 'mu delta', 'kappa ep', 'yyxxx yy', 'iota gamma ', 'delta beta  ', 'gbadfechhdh', '   yyx zzzzzz', 'hffbjheijbgdicigfgacddahechhjjjgifiajjhd', 'the', 'beta delta alpha gamma beta beta  beta gamma ', 'jbe', 'hfjhbbac', 'ghi', 'feegihed', 'gamma io', 'alpha ', 'aibeefahebb', '😀é本xxxx本bcé', '本😀xbcéx本', 'eta', 'bc語語x語😀😀éx語語bcéé😀é語bcé😀ébcbcxaé語本語本a😀aax', 'epsilon iot', 'cgaeijfjecf', 'x x', '   ', 'fjicaiiefjjcbehfibcjiaiajfigedjigjdgedja', 'iagibbeh', 'hed', 'caa', 'beidejjbfjf', 'xabcax本語', 'hdhbcjfddefjbdaebfbbcijbigccfchcijedachj', 'beta  ', 'ffa', 'alpha theta', 'zzz', 'jce', 'delta beta  delta  gamma  alpha alpha  delta  ', '語bcxbcx本x本😀', 'becgfibi', 'gamma lambd', 'fdiedecf', 'beta gamma  ', 'fifacghjhebddfaegfgiehfhfajjceddeagigfag', 'alpha beta ', 'delta beta  ', 'eba', 'ehecgcefgdfffdfjfjbadhjdjdgdhcjiiciciabb', 'zeta theta alpha eta alpha alpha iota ze', 'x   xxyyzzz', 'adgdcfhd', 'a😀xx語ééx', 'daaddihabhciajihjdfggfdhfgecehaeeijfjdjc', ' xyy xzzz yy', ' xyy', 'iota epsilon beta alpha kappa alpha zeta', 'lambda lamb', 'beta  alpha ', 'gamma  gamma delta delta gamma delta alpha ', '本xé', 'beta alpha ', 'xxx', 'gdfhghgebggajijhegajfffffgfdbfcgdacgchcj', 'delta beta alpha beta  delta gamma beta ', 'hdgehcdg', 'xébcé😀本é', 'ffagajdaaac', 'delta  ', 'zzzzzzzzz  zzzxzzzyyxxxxxzzzzzzzzzyyxxyy', 'a語語', 'gamma kappa', 'fajfhahd', 'xx x zzzxyyyyxzzzyy x  yyyyxxyyyy   x yy', 'zzz', 'éxbcéé😀x😀本bc', 'delta  delta ', 'alp', 'alpha delta ', 'edaiidcf', 'hjc', 'zeta iot', 'gamma alpha ', 'beta beta gamma ', 'bdabfjhfdhfeeehfddibafbheegeajabafejdjfe', 'alpha beta ', 'icejiaedeacjjcgfeffhhhadiibfcaecdegeebhc', 'bcaxxa😀abc本xx😀bcabc本a語本x😀bcbc本本éxx😀é本語bc', 'cfj', 'iota gamma eta kappa lambda theta delta ', 'xyy', 'ebaeieadjgb', 'x😀a😀語語x本😀bcé😀axéabc本😀é語é語xaé😀語本bc😀語本本😀bc', 'yy x   x', 'bcx本本xa語本😀aaéé😀本a本本bc語語語a😀bc😀é語😀a本a😀語😀本a', 'gbefcdfgdec', 'alp', 'gamma alpha ', 'ifh', 'aéxxa😀本a', 'gamma ', ' zzzzzzzzz', 'caf', 'xx語ébc😀bc', 'eta kappa theta kappa theta theta zeta i', 'bihhifahdcghdjefhjcfhfdhfhhddihdidfhfacf', 'fdceaihh', 'theta mu al', 'x x', 'delta beta beta  delta delta alpha gamma ', ' zzz xzzzzzzx xzzzxzzzx x zzzzzz yyxyyxzzz', 'adb', 'dfdgbcfhiaafhffbbhjhcfhaeeagfhedbjchedai', 'ajcgagaf', 'delta beta beta delta beta beta delta beta ', 'é語語', '語a語'])
+let g:r = []
+normal! gg0
+call cursor(80, 2)
+call add(g:r, Where())
+call cursor(87, 1)
+call add(g:r, Where())
+call cursor(116, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma ', 'xéx😀x本xaééxaé😀a😀語é語a本x本ébcé語😀語xébc本aé😀😀本', 'bcbdiedc', 'cabbhdhhghbijhcibbbijifgdjafdbaehfecgcjf', 'chhjegdaebjhbaghefiadiefjbebdbdfijhchibc', 'fbihhifcdifjcfbbibhbihgjccedceiigcbiedfd', 'dccdebejdde', 'jciiijhchfg', 'hff', 'dhh', 'bcxbc本語😀a語語😀xaéxa本xbcaéxééxaax語a😀x😀本😀é本a', 'beta  '])
+let g:r = []
+normal! gg0
+call cursor(12, 1)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(12, 5)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha delta  ', 'yy ', 'eajdagdghcijhgbcijaacdagjgheadbiggadhafe', 'deg', 'delta gamma', '   xyyxx', 'yyx   xyyxxzzzyyxxzzz xx x xx xyy xyyzzz', 'lambda i', 'lambda d', 'gamma ', 'jje', 'eabibbhg'])
+let g:r = []
+normal! gg0
+call cursor(8, 1)
+call add(g:r, Where())
+call cursor(11, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bc語bcx本bc', 'beta alpha ', 'abc', 'iebgidjb', 'delta  beta  ', 'delta mu theta alpha kappa kappa kappa l', 'alpha gamma ', 'aad', 'xyy xyyx   xxyy xxx xxxzzzzzzzzzxx xxzzz', 'zzz xyyyyxxx zzzyy zzzyyzzz zzz  xyyyyyy', 'fbc', 'ébc'])
+let g:r = []
+normal! gg0
+call cursor(11, 1)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  zzzx xyy ', '    xxx zzzx yyxx   zzz  yyxzzzxxzzz yyyy', 'dafgddgg', 'beta ', 'éxbcébcé本x語x語bcbc😀éa本x本😀xbcbcéx😀bc😀bc本aé', 'bcx', 'daeggfjeehd', 'delta gamma', '😀😀xé語é😀é', 'alpha gamma ', 'zeta bet', 'beta beta alpha delta  beta beta alpha alpha ', '本x😀bcbcx本語語éxxa語xbcx語bcxaé本é本bc😀bc😀語x語本😀', 'cbbhdaieheg', 'iahfcgceeai', '語bc😀a語本😀', 'ijjcjcdeecdfcjbdchgjcacdfgjccjibhjdedbfd', 'fdbhjgcf', 'abc', 'dfhdbghh', 'mu theta lambda zeta epsilon iota kappa ', '語😀本本😀本xx語é😀é語aabcbcbcé本xabcbcx😀本語語x本本éxx', 'theta ep', 'mu ', 'dfh', '本本語é😀本😀語aéx', 'gamma alpha ', 'ghhahiif', 'zet', 'beta delta delta  beta gamma beta  gamma ', '語a本éx😀😀本語😀é', 'mu lambda zeta eta epsilon zeta delta ep', 'bcébcbc😀😀語語', 'bc本axxbc語bc', 'hadgegbbdcb', 'gamma iota ', 'zzzyy xzzz', 'xéé本語bc本x本é', 'eta beta epsilon eta gamma gamma lambda ', '語語é本bcabc本éééabc😀語abc本😀éx語本本éé語😀axxxxa😀本', 'beta alpha gamma gamma  delta beta  gamma ', 'gamma gamma ', ' yyxzzzzzz', 'kappa et', 'a語bc語本bc本xbca本本語ééxabcbcbc😀bc語x😀xéx😀aé😀😀', '本😀😀ébc語bcx😀', 'dgcjdfifhdjjiccijfeedeiegfcbfhfeffiaidfe', 'zeta beta kappa mu alpha lambda beta mu ', 'heichjbgjiabbehiacjijdfffhcdhhchjhjhggeh', 'jif', 'zzz  xzzz', 'beta ', 'cffgbabjacgbdbeichgfgbfiecedfdgffbfgibef', 'bet', 'gdccibad', 'iot', 'delta beta  beta  alpha  beta delta  delta  ', 'x xxxx x xxyyxxx  yy xxzzzx zzz yy x zzz', 'jjcgiiejefj', '本😀a😀😀語é😀xx語', '本😀axxbc😀x本語', 'alpha ', 'hcabibfaifa', 'ejbggija', 'eta iota ga', 'é本x', 'fbfcbfgf', 'jjegebffhfgjigjcidbfffghdijjcagagchhdedj', 'iota iota alpha theta gamma mu theta mu ', 'mu ', 'eficefagfhg', 'ifdeihdbdffjjhicebgbgfijdadagfhfffjefadf', 'delta  ', 'gicijiid', 'beta  gamma beta delta beta beta gamma delta ', 'delta  ', 'delta theta eta delta gamma delta alpha ', 'epsilon zet', 'xxxa本😀xbc😀bc', 'x語bcbc語ééé😀éaé本x本語😀a😀語éa本😀本bcéébcxééax😀x', 'hja', 'ébc', 'zzzyy zzzx ', 'zzzx   x', '本xx', 'é語é', 'alpha  beta gamma gamma beta delta beta ', 'zzzzzz x', 'fadcfbbj', 'zeta bet', 'ijd', 'bcéx😀bc😀', 'fhfjaebd', 'cbdbchacefbjbifjdeiaaghahfjbhbhijagbeiah', 'cdjibidahfdchegbdifdgjghidaadcddibabfbaf', 'ighbciccdbb', 'dhcjefee', 'kappa beta lambda beta theta eta gamma e', 'ijcfdiiaadh', 'fcgeabhccaigbajbjegdafhiiaegjiheiggahijd', 'gfejfgaaghj', 'beta kap', 'dafhfchadgb', 'beta zet', '😀xbc語bca', 'cfc', 'efe', 'ded', 'epsilon eps', 'gamma gamma ', 'baj', 'aafbgcfjaccieicifgbchfdfaihfjigegigibbej', 'bet', 'fed', 'yyyy xyy', '😀ébcbc😀é', '😀本é', ' xzzz', 'gamma eta g', 'kappa mu ka'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(45, 2)
+call add(g:r, Where())
+call cursor(6, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha delta iota iota mu gamma gamma eta', 'beta ', 'delta gamma  ', 'xx  zzzx', 'cjffgeiibfi', 'fed', 'é語bcéa語本', 'ffaigdhfjebajjjbejehaacigffgejchbhbjhadj', 'haefgfea', 'beta epsilo', 'axa😀😀bc語本xabc語x本aabc😀abc😀bc😀é本xbc本語aa本語😀', 'delta ', 'dgaeabccjag', 'hbieaacaaffjfejchcjajhjhhbbgigjgabhefcji', 'ecddiaciiedggbabicfageajcbfcjeccegfafaii', 'zzz', 'afidedjjahhaijcdeafbbafdbihibjgdccbaedhg', 'ehcbjhbd', 'xxzzzzzz', ' xyy', 'ajg', 'xxyyxxxx', 'delta  beta  ', 'cfaefbdjbjf', 'theta zeta ', 'cjcffjahdda', 'bc😀😀xbc😀', 'ehifeeedibdidjbjigaeijegjidaejjjhjfccbhd', 'x語語bcx😀😀éxbc本😀本本😀éa語本a😀ébcbc😀語本a😀本😀😀😀xx語', 'mu mu mu', 'delta gamma ', '本xaéxx語a', 'axé😀xé😀xbcbc', 'theta zeta ', 'alpha  ', 'beta alpha ', '  x  zzzyy yyxxxyyzzzxzzzxyyxxyyzzzxyy  ', 'alpha beta ', 'delta lambd', '😀a😀xbc本a本é😀bc本x😀本éa本xxxéabcé😀😀aé語x語語a😀本é', 'jbh', 'iota mu the', 'dae', 'jiijeeaeedc', 'gamma  alpha  ', 'beta delta  gamma gamma delta gamma gamma ', 'lambda iota', 'lam', 'ddfagdfdgff', 'x zzz xzzz', 'dfhdbaja', 'delta  gamma delta delta beta  gamma alpha ', 'xyyzzzxx', 'daiaifajebadhbbfieibcegdijefiifejifajfhg', '語本語xééax語x語', ' xxyy  yy x', 'fefeafeh', 'éé😀éébc😀', 'dhgddbbi', 'yyzzzyy ', 'delta kappa', '😀本a語ééxa本éx', 'bibaghehabfdfaighhdfacecgfebjdhbbhacibhb', 'ieg', '語é語', 'bfhefdbecadbiacjhhebcdhcfjgghafdiafcighe', 'bij', 'delta  gamma gamma  alpha alpha beta alpha  ', 'egdifcjc', 'gamma ze', 'bcbc😀😀語本éx😀abcxéaxxxbc語axbcx😀本xx本語語本é本😀本', 'alpha ', ' xzzz yyx  ', 'ihcadifd', 'zzzxyy yyx  yyxxzzz xyyzzzyyyyxzzz   xyy', 'gamma beta gamma alpha gamma delta  beta ', ' xyyyyxyyyy', 'x yyxyy xxxzzzyy yyyyzzzx yyzzzzzz zzzx ', 'feaifceijcf', 'x xyy x ', 'alpha delta ', 'x x', ' x ', 'adhgcadijgd', 'yyzzz', 'x語本xxxé😀本abcé😀本😀本xa😀語語語😀ébc😀bc本x本xé本xéxx', '😀axéa😀😀x語é本語éx本é本bc語本bcébc本語😀x本😀axbcébc語', 'alpha beta  gamma delta  gamma gamma beta ', 'ccf', 'gamma  beta ', 'jfi', 'alpha  beta ', 'xzzz   zzz', 'hiddchbbjhg', 'bei', '語😀bc😀語éé😀😀a', 'eps', 'xzzz   zzz', 'zzzzzzx ', 'mu zeta bet', 'bc語', '  xxyyyyxyy', 'beahhcdcdfhidfgdeiigfjjjdfiaifbhajjceije', 'a😀bcbc語xéxé本xa語語x😀😀😀語é😀é語語😀aa😀語é😀ébc語éa😀', 'a本é', 'x本xaxxé😀', 'dgiegddbaaffbcgcidiiabjbebaehibdfbefiijf', 'alpha be', 'iedbcfaj', 'xxyyx x yy ', 'beta ', 'eta beta mu mu epsilon epsilon delta eta', 'alpha ', 'a😀é', 'jjjidhaehaciecjcedjbebcdiiahfghdefijfibb', ' zzz xyy', 'ehgdifbdbic', '😀😀xxé語😀x😀本本', 'adhjfcbejgg', 'echdhgihifbiefebjbbjjhhajebgecceejfdfgce'])
+let g:r = []
+normal! gg0
+call cursor(21, 5)
+call add(g:r, Where())
+call cursor(60, 2)
+call add(g:r, Where())
+call cursor(120, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本😀本', 'jcciceeigfa', 'baajdebadcd', 'ifgjfgag', 'dii', '😀x😀x😀xxxbcéa本ébcbcbc語😀bca😀éé本😀xbc語bcéaé😀', 'dbi', 'x xyy xxyyyyx zzz  zzzxyyyy xx yyyyyyyyyy', 'kappa kappa', 'zet', 'idibigch', 'beta del', 'iihhdjdghhc', 'kappa theta theta eta beta eta kappa del', 'xébc', 'ghg', 'a語bc😀xx本本x😀bcxa語a語本x😀éx本xxéééa語axx本語aé本a', 'delta ', 'alpha delta beta  beta  alpha  alpha delta ', ' yyyyx  yy ', '本😀語a本aé😀😀axé😀😀本aéxaéxx語aé語bcébc語😀本xé語xxa', 'lambda t', 'alpha delta beta delta beta  beta delta ', 'xxbc本語本😀', 'jifgaedbhhi', 'delta io', 'jgeaeiegjda', 'cgaadefe', 'xyyzzzxx', 'a本ax本bcxé😀aé😀éa語語語bcébcx😀x本é語xé😀x本bcééaa', 'hhbdebdfjhhhefegfdbfghbhbchfahbgagfhccac', 'bia', 'yyx yy  ', 'delta beta ', 'gamma alpha ', 'alp', 'delta beta  ', 'alp', 'zzzxx yy', 'ifa', 'hdicaefejgidajdbeefagcfeahejchhehdgidggi', 'éébc', 'dabjdcdgceg', 'a語語', 'dbfighdhigidiibbgabaebeieegaeefhjifaihjc', 'xéx😀x😀xé本本😀語é本本😀語本xbcxx語本x語bcaa本本xbc本x本x', 'ddc', 'zeta eta al', ' x zzzxx', 'xbc', 'xyy', 'gcddjecgcag', 'ecgfbbbgaeh', 'ffdggjfbigd', 'gamma  gamma ', 'zzzx    ', '語語x語語😀😀éébc', 'gamma be', 'icidifjcaec', 'mu beta zeta theta alpha alpha mu eta ep', '  x', 'xyy', 'fhi', 'aé本本😀語x本', 'ééébcbc😀', 'hfjhheeafib', 'xxxxzzz   yy', 'ieejeecj', 'alpha mu ga', 'fghfjfeaabeejjjcafaadgaheiddhjhffehejfeb', 'yyxxxzzz   ', 'delta gamma alpha  beta delta gamma delta ', '   xxxyyxzzz', 'alpha  beta gamma beta delta beta beta  ', 'gamma beta  ', 'baf', 'yyx   yyxxyyyyx yy zzzzzzzzzxxzzz  yyyyzzz', 'alpha gamma delta alpha delta beta beta ', 'beta beta gamma ', 'dieafdbbjdj', ' xxx  xx    yy  xzzzxzzzzzzzzzzzzxxzzz yy', 'lambda gamma beta lambda theta mu eta de', 'mu ', 'ddg', 'jcagciaajfbccddbfjefffefjjgcidbehcgcabie', ' x xx  xyyzzzxyyxx    yyxxzzzyyzzzzzz xzzz', 'x語本', 'igcgcgabfibacgigdgedahajdedgebdbjfcacffg', 'theta ga', 'eta delt', 'ffifgaaj', 'iota delta eta lambda iota zeta zeta alp', 'del', 'xxx  yyx yy', 'iejffahjfihcbidffjdcacdbafdgdcdejbiifjcb', 'zet', 'x zzz x yyzzzzzzzzzxzzzxzzzxxxx xxzzzxyy', 'alpha  gamma  gamma delta  beta  beta alpha ', 'eta', 'a語é本本😀axabc', 'x  yyxzzzxxzzz x  zzzyyxxxzzzx yyyy  xxx', 'delta  beta delta beta delta gamma alpha ', 'x yyyy xzzz', 'delta gamma', 'gam', '本😀bcéaxé', 'alpha gamma delta gamma delta  delta  gamma  ', 'bjacjhai', 'cgaihifiajfahbijdjfheahjjadgaicajibeegad', 'xbc本本bc😀', 'zeta gamma ', 'ieahidhjbejgjhffieaeidjjjbgfdacbcdhfijcc', '  yy', 'xxxxxxxzzz', 'xx ', 'gamma gamma  ', 'ghciigif', 'jbedfhfdefe', 'gamma gamma ', 'gjhcicbjffcghiedihadchjfajhfhgaehbiehhce'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(71, 1)
+call add(g:r, Where())
+call cursor(7, 2)
+call add(g:r, Where())
+call cursor(66, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bcbc', ' xzzz yy', '本é本本bc😀é', 'a😀本語abc語', 'jfh', 'gej', 'delta delta delta gamma alpha alpha beta ', '本語語xé語éxx本本本😀語a語bcxaa😀bc語bcx本a😀é語ébcbcé語', 'yyx  yyx', 'delta gamma ', 'fcjegjdcgefcfifiiafdagfifgdjegadfefcfiee', 'bcxbcéé語bc本', 'gam', 'ddjgfgai', 'theta iota ', 'beta delta beta  gamma  beta delta  delta ', 'epsilon delta gamma beta alpha theta zet', 'zzz', 'beta  alpha ', 'hdabhjefgbc', 'aajjbhhigdjfihifahfdjfdaeggdfaifacbhiech', 'zzz', 'iac', 'xxx zzz zzzxzzzyy x  zzzzzzzzzzzz  zzzyy', 'a語a😀😀éa本é本😀', 'jjfgibffgbj', 'eta delta alpha epsilon mu eta zeta kapp', '  yyx  zzzzzz', '😀😀bcé😀語本', 'alpha ', 'bc😀😀語本本bc', 'biggdacd', 'ijdbdajh', 'ciheaididcg', 'gamma beta beta alpha gamma gamma delta ', 'eddcafhcidfdbddjhhdecdjbedadjjhhhjejjhcc', 'mu delta', 'beta  gamma ', 'eci', 'x   xxxzzzxx x xzzz x  zzzx  x yyzzz xyy', 'delta delta ', 'zzz', 'delta  ', 'iab', '語本😀', 'delta  gamma ', 'kap', 'x yy', '     xzzz', 'delta alpha alpha alpha gamma alpha  gamma  ', 'ahabajiecfh', 'jhd', 'bbffcbefhgjdhaebaighfbghiehjediibgjcdcjf', 'x zzz', 'epsilon iota delta theta iota epsilon de', 'zzzzzzyyyy ', 'zzz xyyyy', 'éééa😀xa本', 'alpha beta ', '   ', 'eta kappa m', 'aggjeciibgeabaabghfbeaceheibeedhiifgaief', 'fjhfbiee', 'gam', 'gamma  gamma alpha alpha  delta alpha beta  ', 'aafjcijh', 'alpha ', '😀xé本é😀xx', 'x語本語😀éébcébcbc語xbcaa本a😀😀ébc語é😀aabcxxa語abc', '  xxxzzz', 'fie', 'bgdefice', ' zzzx  x', 'x xxzzzyy', 'egeecchiehh', 'jia', 'bdadhfihgbj', 'hde', ' xx yyzzzzzzzzzxzzzzzzyyx  xxyy  xxzzz x', 'a本x', 'theta theta alpha theta alpha theta eta ', 'dbadeefe', '😀語xbc本😀本aéx本本語😀😀本本語語é本éaé😀😀本語😀本x本bc語é語x語', 'x語x', 'x本語', 'gcf', 'bdfjfbdc', 'alpha delta gamma alpha gamma delta  gamma ', 'zzz   x xxzzz', 'acgcfeeg', 'delta beta delta delta beta beta  gamma  ', 'dea', 'jcbddbcefjc', 'agfjjcga', 'lam', 'delta ', 'yyyy', 'cic', 'jaaafhia', '本語本xé語bcxabcxxa本bcéé😀語x😀😀aéaa語éébcxaa本é本', 'zzz', 'xxébc本ébcbc', 'beta ', 'cgiajfihbhadcghhacafaajdbgheejbegcdcaehb', 'gggiajbhabiiabjjighaehdccjaggbbjfaiggiej', ' zzzxxx ', ' x  yyyy yy', 'gamma ', 'hei', 'fcaajidg', 'beta beta alpha alpha delta delta delta ', 'delta alpha delta gamma  beta beta alpha ', 'ifajffbb', 'a語本x語😀éx😀本éaé本aébcéxa本本a語x本😀é本aé本ébcabcé', 'feieiehbihgbbaeihecehfhidaaajechjffibaec', 'xbcabcébc本a', 'gamma beta alpha  delta  alpha delta gamma ', ' xzzz', 'alpha  ', 'fejbcbbgaca'])
+let g:r = []
+normal! gg0
+call cursor(36, 2)
+call add(g:r, Where())
+call cursor(89, 2)
+call add(g:r, Where())
+call cursor(40, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['x  ', 'zet', '  zzzzzz', 'bc語', 'fehehgdecdc', 'fhd', 'bc😀ébcé本é😀a', 'yy x xzzzxx', 'x      xxxxzzz zzzzzzxxxyyyyzzzzzzyyx  zzz', 'é本x本aé😀😀本xxéxa語😀xxé😀ébcxéé語éxébcbcéaéx語x', 'ecbjgabaghi', 'fefjhgfi'])
+let g:r = []
+normal! gg0
+call cursor(5, 1)
+call add(g:r, Where())
+call cursor(11, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bcbc', 'edcaggfh', 'zet', 'beta delta  ', 'delta beta kappa beta lambda zeta theta ', 'fgjcchdg', 'gamma gamma ', 'kappa epsilon delta zeta kappa epsilon d', 'yyxzzz x', 'adjjcjggdgi', 'beta  gamma ', ' yy'])
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(10, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jiaejfeaafecbeeidcjfgajfaeihiagbajidjeae', 'iota kappa alpha kappa kappa lambda alph', 'abcbc本bcxa語語a語é😀語語本語xa😀語bc語😀😀😀本bcébcx本本é', 'bc😀é語bc😀aéé', '  xx xxxxzzz xzzzzzz zzz zzzzzz  x xx x ', 'x語é本語本😀😀aéa本😀a語xax😀bc本a語bcbcabcax本bcbcbc', ' xzzz', 'jcdegahcefb', 'egjgfhhhieh', 'zzzxzzzx', 'bhaeidbhbfh', 'delta gamma beta gamma beta gamma beta beta  ', 'dij', 'kappa be', ' yyxzzz ', 'theta eta t', 'eaa', 'jac', 'ege', 'bcjhcbgi', '😀bc', 'gamma  beta beta gamma  delta alpha delta  ', 'bca', 'lambda zeta lambda theta beta delta thet', ' zzz xxzzz', '語😀語', 'beta  gamma  beta gamma  alpha gamma alpha ', 'beta lambda', 'bbghgdhfhje', 'bet', ' xx x yy', 'iicebffabbi', 'efi', 'caaajcbhcdbfcghefcigfggdbafhceidiidchaci', 'ghjdhbab', 'yyxyy xxxzzzyyyy x zzz   yyxxxxxx yyx xx', 'jajdicei', 'zeta kappa alpha zeta alpha delta zeta a', '本語abc😀😀😀', 'gbi', 'delta zeta epsilon kappa beta alpha lamb', '本😀é', 'xyy x  yyxx', 'alpha ', 'gbefgjeh', 'baf', 'gadgehcahjdgjccbhegagcibjfffdidfcjfbbbdd', 'gamma  delta ', 'a😀語本語本é😀😀bc😀本本本本éa本bcbcbcxébc😀xxxéa😀é😀本bc', 'bcéé語😀abc語語語bc本本語bc本xé本bc語本éx😀本a語xébc語xa', 'abcéxébcbcx', 'fgbgdeba', 'ibjhdjeijgghjjdbjhacifgddhcadaejcfaaijfa', 'dggagehg', 'feiecfchfid', '      yy', 'xé本a本語bc😀😀😀😀axx本éx😀語語bcé😀本bc😀a本abcbcx本本a', 'beta  gamma  ', 'zzzyy zzzxx zzzyyx  yyx   yyyyyyx   xxxx', 'iia', 'hjihjhgfbfj', 'iehhcaghehhhciijgeacgeebgajeghfbggdicaca', 'ddjgefie', 'dihiaadijhi', 'xxxéaa語x', 'aag', 'dif', 'mu mu eta delta gamma zeta lambda epsilo', 'eta delta eta gamma kappa iota theta iot', 'xxbcébcé', 'eps', 'idggdhfefijafhjaihcehhijccigfiicfdafcafa', 'delta mu mu', '本bc本aaébcxé', '語bc', 'gfc', 'haiddjedgfh', 'lambda alpha mu kappa iota zeta lambda a', 'iahbdcfjggbjdgbhedbeeicgfeaffbaifgdedjec', 'alpha ', 'kappa beta ', '語bc本語x本😀é😀é', 'jhg', 'alpha delta ', '本bc本😀😀本x', 'ebdiefhh', 'fjjjhhgjbeebjgdajaefbadcjiajhbfiffeibejf', 'ihaaegfiigb', 'alpha gamma ', 'yy xyy yy  ', 'ajchfijd', 'gaadjagcahgihjhdfghgjcfecbfhejbedfdddfih', 'delta delta ', 'ced', 'dedhbheh', 'giafhejacha', 'kap', 'xyyx   zzzx', 'x zzz', 'alpha ', 'cbabhaabgehfajdgbgfggcjadijifdabhhiagadf', '😀ax', 'delta gamma ', 'xx ', 'delta gamma delta gamma delta eta delta ', 'ibidchijdgfecdacdhjhjgfagjhhebjcjigeehfd', 'fai', 'gamma lambda gamma beta gamma iota beta ', 'x zzz', 'del', 'delta beta ', 'delta alpha beta gamma alpha alpha beta ', 'delta gamma ', 'zeta iot', 'dhjefgia', 'xyyxzzzzzz', 'gamma gamma  ', ' xx', 'gamma ', '    yy  zzz xzzz xxxxx yy  yyxxzzzzzz zzz'])
+let g:r = []
+normal! gg0
+call cursor(81, 1)
+call add(g:r, Where())
+call cursor(85, 5)
+call add(g:r, Where())
+call cursor(75, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jge', 'idgiiehfccf', 'cjg', 'xa語', '😀😀😀語xaéx'])
+let g:r = []
+normal! gg0
+call cursor(4, 5)
+call add(g:r, Where())
+call cursor(4, 2)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma beta  beta alpha beta alpha alpha  ', 'xx  xyy ', 'x yyx   zzzyyyy xyyyyyy x  zzzzzzx xxzzz', 'zzzyy  x', 'alpha '])
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['   xyyyyxzzz  xyyx zzzxzzzyy zzzzzzzzz yy', 'jfeagcbh', 'xx zzzx ', 'gamma beta  ', 'a本語bc本bc', 'cjehagaf', 'xx ', '本語xé😀語é😀bcxébc語x😀😀bcx本bcébc本本😀😀a本xxx語x語a', 'alpha delta gamma gamma alpha gamma gamma  ', 'jacbihcdedb', 'ffaaaedjcej', 'zzz'])
+let g:r = []
+normal! gg0
+call cursor(8, 2)
+call add(g:r, Where())
+call cursor(10, 1)
+call add(g:r, Where())
+call cursor(7, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ibahchbb', 'a本語ébc語😀', '語abc本本語本xx語', 'delta ', 'gamma epsil'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bc本', 'hde', 'yyzzz', 'jef', 'zeta lambda', 'zzz', 'xzzz x   yy', 'dbf', 'gamma gamma alpha beta  delta alpha  alpha  ', 'gamma la', 'xbc語a語本語', 'beta alpha ', 'iicdfajaccbbahfeddfjfhdgchgjfibfffdaeiga', 'aibgfgej', 'zzzzzz yyyy  x  zzzzzz yy yy x  x  xyyxx', 'jdcifhgjcae', 'theta eta theta lambda theta kappa iota ', 'iaehaghbcfh', '  yyyy xzzz', 'ccdfjgeeieb', 'egbjjjjg', 'alpha ', 'hhe', '  yy x x xx   x  yyzzz yyxxyy xyyxx xxzzz', 'hah', 'a😀xééa😀a', 'ax語語bc本é', 'beta  ', 'lam', 'gamma beta delta alpha beta beta  alpha ', 'bhhegjac', 'xzzzyyzzzyy', '  yyxzzz  yy    zzzzzzzzz  xx  xzzzzzz x', 'delta ', 'jchfgbicacj', 'hib', 'zeta delta zeta kappa epsilon alpha delt', 'fag', '😀bc', 'hihdabjbchhebhfdjiagffabfeiagcdddjhcfffb', '😀本本éxbcé', 'theta de', 'xxx yyxx', 'zzzzzz zzz', ' yy   xx xyyx xyy   xxxxxyyxzzzyyzzzxxzzz', 'giaejiidaejehgegihfcgcehhfehdgdacdjjcifa', 'xzzzzzzx   ', 'alpha zeta ', 'zet', 'jjbfibff', 'aéxéabc😀本本aa本a語本bc本語本本a本bcéx語aéx語xéxbca😀', 'delta delta  ', 'zzz x xx', 'fba', 'xa😀語a本語本😀bc', 'ifdfccfd', 'jhcefhbaicd', 'hca', 'xéxbc😀bc語é語', 'yy  x  x', 'gagiddcgdacadcgbiibijbbjbabihacghbaafdda', 'xzzz xx yy ', 'fjicjehgiic', 'gamma delta ', 'delta delta ', '  yyzzz yyzzzxxyyx  yyxx zzz  yyx yyzzz ', 'chacdfbb', 'é本bc', 'beta beta delta  ', 'x  xzzzx   ', 'afe', 'x zzz', 'beta beta ', 'iedjaabh', 'bcabc本bc', 'delta kappa zeta eta alpha alpha gamma g', 'alp', 'jdi', 'jigjidbg', ' yyxx   x   x    xx   yy zzz x  yyyyzzzx', 'ghgdigcheejdcagaidbfhbcjbcieeicgfeaabcgj', '   xyyx ', 'zzz zzzyy', 'cheagdeijhcfdjihgffhjffbcbfbijehigcbjjcd', 'fffaeibcaffgbgghhfbdhdjebdihbbjgbgfcgbih', '語語abcéxxa😀語本xx語bcbcbcébcbcaaaé😀語x😀😀xa😀語é', 'iot', 'gamma beta  ', 'fcdgfhjgfcafaaajabcbibibecejihhbidedchcc', 'kappa io', 'hedfaggchah', '  yy yy xyy', '語bc', 'hif', 'gecijbeebab', 'gamma lambd', '語語é', 'dhgfhfjefgedfaefgfebdjhjcfjcbdbehehcicea', 'mu ', 'epsilon del', 'gamma gamma  ', 'yy ', 'bcjdijggeajjechdhghdbfebaaigcjgdfjaggbih', 'yy yyzzz yy', 'xyy', 'alpha gamma ', 'xzzz  zzz', 'gamma  alpha delta delta alpha  beta alpha ', 'zeta bet', ' x ', 'zeta theta ', 'acf', '語😀bc', 'zzzyyyyyyzzz', ' yyzzzyyyyzzz  yyzzzzzzyy yyxyy  xzzz xzzz', 'beta beta ', 'iijgjchc', 'zzz   xxyy ', 'xé語xabcbc語ax語bc😀bca語😀本bcbc😀😀語本a本bcax語éabc', 'x本xé語x語本'])
+let g:r = []
+normal! gg0
+call cursor(29, 2)
+call add(g:r, Where())
+call cursor(69, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fiifahiaeedjceichdjdbeffgjgbadejbbgigeeb', 'gdfhifgaiffbfcadgdebjgdadeidhcjhcdheaghc', 'xyy', 'delta gamma ', 'xx ', 'delta ', 'yyxxx xxzzz', 'beta delta zeta alpha kappa delta alpha ', 'lambda zeta', 'dbb', 'alpha mu io', 'bcx本bc😀😀', 'éé本', 'hhgbehha', 'lambda eta zeta delta iota kappa alpha t', '  xzzzxzzz     zzz xx xzzz  zzzzzz x yy ', ' xx', 'iota mu kap', 'beta iota a', 'x😀😀xa語xx', ' xyyyyzzz', 'fij', 'kappa la', 'gamma gamma ', 'jabjjgahjechibfjdbcjejcgghfbjdfffjjjgcah', 'alpha theta', ' zzzzzz xxx   zzzzzzxxyyyy xxxx   zzzxzzz', 'theta ep', 'é本語😀本😀axbc😀', 'mu theta', 'bifbbeiggeicddjcfacbbacdjaaihfafajccaeae', ' xxxxx   x  zzzzzz xyyyyzzzzzzxzzz  xx x', 'iadghcie', 'alp', 'fjh', 'beta gamma ', 'delta alpha alpha gamma delta alpha gamma ', 'x yy', 'zzzxx x ', 'alpha alpha ', 'bc本😀x本語é', 'x本語', 'zzz   zzz', '   xyyx zzzxxzzzzzz zzz  xyyx  yyxxyyx zzz', 'x   x  xyyx', 'jjbjeabefaagbeceaggiedecfadjeefjcecehigg', 'acdeebadjbhciadiiecgjeacaciffbhhdabafchc', 'delta delta alpha beta alpha beta delta  ', 'eha', 'hchehfhdhdf', 'jdiiieiacbddcfcigghgaighhfgafcfjccafhcdi', 'ddgcffaffbaedfagjchjacgfgfbefdedggcddfbc', 'éa😀a😀xéa', 'fcifjbac', 'x xxx xx', 'delta  alpha beta alpha beta gamma delta ', 'delta  beta beta gamma beta alpha alpha ', '😀😀x本é語bc', 'alpha alpha ', 'afcbehgagig', 'ghf', 'alpha gamma', 'gdjcgjcefai', 'zzzzzzx yyxxxxyyyy xxxyyxzzz     xyyzzzyy', 'egdacbjcaei', '本😀xé語bc本', 'x語😀語本😀a😀', 'alpha alpha  ', 'delta  ', 'delta  alpha  ', 'alpha delta ', 'xzzz', 'beta alpha  ', 'zzz  x x  zzz', 'x zzzx  yy ', 'éé本', 'delta zeta kappa eta alpha alpha delta d', 'gihdcbfb', 'del', 'x x', 'alpha alpha delta  beta beta alpha alpha  ', 'é語😀é本😀本ébc本', 'x yyyyxxzzzyyxzzzzzz  x    x yyxxxxx zzz', '本x😀', ' x xzzzx zzz xyy     yy      yy zzz  xzzz', 'bdgidgbaaaj', 'xzzz', 'gamma ', 'gamma al', 'x語語😀é語😀abcaxé本é本本語😀é語本本語本bcaa😀xbcé😀éa語éa', 'lambda mu gamma kappa kappa eta gamma th', 'egi', 'jejcdcdb', 'kap', 'bjabhajaddccefbecijfhhegfiaafcdfbcgaaddb', 'ggejfddbbdiejifacigbbeabhjjjdhdeaiegicib', 'éa本xbcaéaxaébc本éaéabcéx本bc語x語a本本bc語x😀bc😀', 'lambda e', 'yyxxxxxxyy ', 'ade', 'ade', 'xzzzxxxx', 'alpha beta alpha  delta  gamma gamma  delta ', 'theta beta epsilon kappa iota zeta gamma', 'theta theta', 'egcaeffg', 'theta theta theta epsilon gamma beta mu ', 'alpha  gamma  ', ' xzzz', 'delta delta ', 'theta epsil', 'delta beta alpha beta beta  beta beta gamma  ', '😀ébc', '語xé語😀abcaa語', 'alpha gamma  ', 'xx xxyy zzzxxyy xx   yyxxxxyyxxyy  xxyyyy', 'cfc', 'beta theta beta theta epsilon epsilon ka', 'gamma gamma ', 'bec'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(100, 2)
+call add(g:r, Where())
+call cursor(56, 1)
+call add(g:r, Where())
+call cursor(43, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語本語aéa語x語語x', 'bhjgfhjf', 'ecbbfidccdg', 'beta theta delta epsilon lambda theta ep', 'cbgfdiaahfafidhjfijfjfbadfjbghjgdhhfbcca'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aai', 'é😀é', 'efgibchefjeiebbcejeibjdhfjffijdfidhjigag', 'gicfeheebjadcdgdfcdbabifjecjdbiiaaecceid', '  yyxx xx  zzzzzzzzzzzz x yyyy yy yy zzz'])
+let g:r = []
+normal! gg0
+call cursor(4, 5)
+call add(g:r, Where())
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eta', '  zzzxx xyyx yyzzzxyyxxx     yyzzz zzzyy', 'mu beta lam', 'é本語語😀😀bcx本x', '語本é本bcax語x語語😀é😀本bcééé語x😀xéébcxxbc語本x語本xbc', 'djgdadiiefjajaabiiegficafegeagijddffaecj', 'alp', 'icg', 'delta alpha delta alpha delta delta gamma ', ' zzz', 'dcgcihhb', 'hic', 'jihjifdegfc', '😀xbc', 'beta delta ', 'gamma ', 'x yyxxzzz', 'egf', 'x  zzz yy', 'xyy', '😀😀本', 'zeta gam', 'eechegbebga', 'cid', 'alpha gamma  ', 'yyzzzxxxyyx', 'jaahefcfhafigjdhdfagdfhjidhdgehbcgcfhffe', 'epsilon eta', 'delta alpha ', 'gamma de', 'bgbeciia', ' x zzz  zzz', 'jedcehaaghi', 'axaxaéa語本xaxx語本a😀😀xax本ax😀a本é語x語abcé語bcaé', 'del', '語é本本bcé本', 'jhafifhfbhebgjgbdfihbfffacidfchgdieecaac', 'bdffjdecdei', 'iigibjgjccgjefbjgcejahahghggbihjceghabeg', 'xzzzzzz ', 'ééxa😀本語a', 'gamma beta ', '語xxéx😀語😀', 'gamma be', 'beta ', 'zzz zzzzzz', 'geeigfahgci', '語xxxbcax', 'gamma delta ', 'jfg', '😀語語語語語bc', 'iot', 'gamma delta  ', 'zzzxyyxzzz yyzzz  zzzzzzxyyxyy   zzz  zzz', 'fagahejjaji', 'xxxxyyx x yyzzz   xyy x  yyyyxx xx  yyxyy', 'zzz yy yy', 'alpha delta  ', 'cadehdbd', 'eps', 'xyy', 'gfceabaaabe', '😀😀abcxxa😀本😀😀bcx本bcxx😀é語語xxbc本語aaé語a😀bc😀本', 'ggahhhdjibgcadhbifehhciaicgdjehjeagbhgej', ' zzz zzzxxzzz', 'x x', 'aii', 'gdjiadha', 'xxyyxx zzzx', ' yyx    zzzzzzyy x yyxxyyx x  zzzzzzx  x', 'gamma ', 'xax語語xéx本éa語😀é本bcé本本本xxbcabc語é😀é😀é本😀bc本bc', 'x yyzzzzzzzzzxxxyy  x zzzxyyxxyyxyy yyxx', 'xé語本語bcx語é本', 'gamma  beta delta gamma alpha delta gamma  ', 'iota eta al', 'dgicghddibghaihabehehgicajebdiagcbijdgec', 'lambda iota zeta lambda gamma gamma kapp', ' zzzx x ', 'eafiiabddhb', 'iota zeta gamma zeta beta epsilon iota m', '本語é', 'delta ', 'fif', 'lam', 'alpha  gamma ', 'xxxx x xxyyxxxxx yyxxxxx zzz x yyx xzzz ', 'dad', 'jjhbbacgcajhjighjfjefbhhggdhhegeffcijigc', 'hghgdfacgeb', 'cej', 'dgjiihhd', 'gdijhhag', 'bddagiifgbhhbibhcecjdahiciebdgddhhjjahcj', '😀😀a😀xbca', 'gamma eta t', 'gamma ', 'yy  yyzzz', 'alpha delta  ', 'bfjigcdigbejcdcibbebeigdgfcgefaefbdjbbah', 'delta  beta ', 'beta beta alpha delta beta  gamma  gamma ', '語x😀語語bcbc', 'cbjbcadjgeh', '😀本😀bcbc本abc', 'delta iota mu alpha theta mu alpha epsil', 'iota theta ', 'é本本', 'alpha delta ', '😀bc', 'theta lambd', 'alpha be', 'ahgjjhdbabh', 'lambda mu m', 'yyzzz zzzxzzz', 'affcfagaaeh', 'fhjebgffhahajafjbajcbjeaibehfejggdfjccjb', 'xx  zzz xyyzzzxxxxzzz zzzxzzzxyyyyzzzyyx', 'delta theta epsilon gamma mu epsilon kap', '本語é'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(104, 5)
+call add(g:r, Where())
+call cursor(56, 2)
+call add(g:r, Where())
+call cursor(89, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta beta ', ' xzzz', 'ibjbfiiiegiabaafgjihgjgjjjeagbcfjhaiaacg', 'delta ', 'zzz xzzzyyx', 'dfg', 'figafbjf', 'beta alpha ', '😀本語bcxxbcabcxx本éaéabc😀x😀xé😀語本本aax本本本語bc本', 'x yyxzzzxx xyyxxxxyy xxzzz xxx    zzzzzz', 'delta beta ', 'hbiddffa'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(5, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzz yy x yyyy   yy zzz   x  xzzzyy xx x ', 'hhj', 'delta beta  gamma delta  delta delta alpha ', '本😀é😀éxéxé😀😀', 'lambda beta lambda eta epsilon epsilon b', 'adididah', 'igb', 'theta eta gamma kappa beta zeta mu beta ', 'alpha delta alpha alpha alpha delta  gamma ', 'xxx yy x', 'gamma alpha  ', 'jgbeaedjiha', 'xyyyyzzz', 'cbh', '本😀語😀éé😀語本😀本', 'ghagfbiighaahfhbgeadacbchedjgdedbejdahij', 'x  ', 'hafcbhbg', 'x  ', 'x😀bc😀é😀語bc語xbc語a😀😀本😀語bc語😀本bcéx😀😀語x本語a本a語', 'aggdaghgjhecfdhhedfbdadaifcahafcggjcicfb', '本x😀😀éé😀x😀a本', 'alpha delta  ', 'jgg', 'aé😀aa本本bc', '😀bc', ' yyxyyxx yy', 'dii', 'bhfaegag', 'bbiaiibc', 'jagffcefjgafjjehhagjhcdfbffhadebbgaiihij', 'hacaieff', '語bc', 'feecacjbejgjaidghffhidfidiecejiedcbjifbi', 'xbc😀xx😀bcxébc本bcx本語a本語éé本bc語語é本本😀é語éééé😀', 'eahgdadchbfcaecciafdegegeihejaacchaffdhh', 'ihfdjadgccichhbgdicdebbajciihfcchgiaaahi', 'iota eps', ' xxzzzx zzzyyx  yyxzzz x x yyyyxzzzyy x ', 'bc😀a語a語xxaa語éxé本x😀ééé語xéx本axa語bcaax😀é本ébc', 'beta alpha ', 'éxx', 'x   zzzxyyxx x xzzzxyyxxyyxzzz xyyx xzzz', 'gamma ', 'gdjafhgbbhe', 'cbecdfabbaa', 'the', 'xx語éaé語x語bcx語本😀本本bc語😀xaaaa語本😀本語éé本xxaaa語', 'xxx xxzzzx ', ' yyx xxzzzx x  x xzzz    x xzzzzzzzzzx x', 'cbaiceaiiiegaeecccbghbfbdccfghhifgjhgfdb', 'zzzxzzzxxxx', 'beta gamma ', 'del', 'bdgebafihfd', 'gfc', 'alpha ', 'zzzxx yyx yyzzzyyyyx yy yy xxyyxxxyyzzz ', 'deeibfihhef', 'gfgdjdaa', 'alpha beta ', 'ajajeiifdaf', 'idgjafga', 'beta alpha alpha alpha theta lambda zeta', 'a😀a', 'ecfcabai', 'alpha gamma ', 'ace', 'bbd', 'echeiaef', 'iota mu ', 'fge', 'beta gamma ', ' zzz', 'zzz', 'delta delta iota mu beta zeta delta beta', 'gamma  beta beta alpha  alpha beta  beta  ', 'delta  gamma ', '語é語é😀😀é😀ébcxbcx本😀語aé本a語😀x本ébc語語本語x語é本本abc', 'dhbfcede', 'jfi', 'jbe', 'delta alpha', 'xbc', ' xx xxxxzzzxxzzz xzzzyy x x x x yyzzz  yy', 'idgfidjdgiffabaccedbfcbdicdjcgjaiiecijed', 'zzz', '本bcbcx😀x本éé', 'jfg', 'theta mu delta mu alpha mu delta zeta ze', 'bafibhaidaj', '😀xé', 'hfaiacjagjehiiaaabajihihjjdgfdbjideajcig', 'xzzz zzz  zzz', 'beta the', 'mu lambda theta gamma iota beta mu epsil', 'xxyy xxx', ' x  x xyy zzz x xx  x  zzz  xxyyyyxzzzxzzz', ' yy', 'a本😀bc本bc😀ax', 'é本本', 'kappa alpha', 'gam', 'fhcibdhbidbgfjjibecgidaehbejccdaeigfcagg', 'delta ka', 'é語é', 'bjgcbfhcbjd', 'é語😀bcx😀語xbc', 'gcababccbeb', 'gamma gamma ', 'x語語', '本ébc', 'delta beta  beta gamma alpha alpha alpha ', 'é😀語é本本aabcéxa😀aé語😀bcabca😀a本語a本本😀bcéx😀bcx', 'jfhabeecacebhbagiicghichddihfefciaaibgfj', 'alp', '😀xbc', 'bet', 'bccfffac', 'zzzyy    x xzzzzzzyyx zzzx x  yy xxyyzzz'])
+let g:r = []
+normal! gg0
+call cursor(46, 2)
+call add(g:r, Where())
+call cursor(5, 5)
+call add(g:r, Where())
+call cursor(96, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aajbhgbgdce', 'a本ébc語xé語語é', 'ceciedgdfjcecbeahdgjhcdcffajaccehjcjjjaa', 'a本aé😀bc語', 'beta '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本bc本bcbca😀a', 'eaahbfee', 'bfh', ' x  yyzzz x', 'jafiejcigihcdgfbabagdibadjgjfjabgifdgdeg', 'bc語bc本語語', 'beta the', 'fdfcgghdgfdagaiijdecacbbjddbfacfabdaccff', 'lambda gamma zeta delta alpha iota lambd', 'gamma ', ' zzzzzz yyx', 'adjagfhaiij', 'fjadicddiij', 'beta  gamma ', 'é😀本😀語本xabc😀', 'alpha gamma delta alpha alpha gamma beta ', 'delta  alpha  alpha  delta delta delta  ', 'xzzz  yy   yyx xxzzzyyxxxyy  yyyy yyx x ', 'del', 'iedichcj', 'hhdbaehieba', 'alpha alpha beta  alpha  gamma  alpha delta ', 'delta alpha delta gamma delta  beta beta  ', 'yy yy yyzzzxxxx  yyxxzzz xxzzzyy yy x   ', 'ghegjgebbdh', 'delta ', 'lambda b', 'lambda a', 'beta delta delta beta beta alpha gamma gamma ', 'epsilon lam', 'delta mu iota mu eta epsilon epsilon bet', 'biddfahgeac', 'delta ', 'beta  ', 'delta delta  alpha gamma delta  delta gamma ', 'gjfbafifjadahaedacbifcdhhegjcicifdehdajc', 'hcfifedjdfj', ' x  x x xzzz zzzzzz yyzzzzzzzzzyy zzz yy', 'delta delta  alpha alpha delta  alpha delta ', 'xxzzzxzzz yy', 'aé語', 'jfjihhhadcecibehcibhfbdjfajcgbdfgfecedab', 'a😀x語語aébc', 'bcfeajagadbeiicidghadgbcgccbihcihjagjghc', 'beta alpha alpha  gamma gamma  delta beta ', 'gamma alpha ', ' zzz yy  yy zzzx  xxzzzxxxxx  yyzzzx x zzz', 'beta ', 'delta de', 'yy zzzxxyyyyx zzzyyxxyyxzzz yyx yy xyyzzz', 'mu ', 'del', 'alpha delta ', 'alpha delta', 'addbdcah', 'bcx', 'ggdbgcaffba', 'gamma  alpha beta alpha  gamma gamma gamma ', 'hcibdghf', 'fgbeaccbffb', 'bfbdjdhjcbihcacjicbhfdhcdgajagceeijjejfi', 'gamma gamma ', 'aacjibiihbc', 'alpha io', 'jiihecgidbf', 'beta beta  delta  beta gamma  alpha alpha ', 'beta  gamma delta beta alpha beta beta delta ', 'bcgabijbcic', 'bc本', 'gamma  gamma ', ' xxzzzx ', '本xa本éé😀aa語aaa😀a😀aa😀aéx本😀😀bc本本xa語本xx本x語a本', '語a本', 'dhfgibbh', 'bje', '本語é', 'eta zeta zeta eta zeta alpha zeta eta ze', 'beta alpha  alpha  delta delta delta gamma  ', 'fhdfiibd', 'delta alpha', 'hbj', 'xxxxyyxxzzzxzzzzzz  zzz xx x zzz xzzzxxzzz', 'ega', 'bcabc😀語本', '  zzz', 'x本x', 'beta gamma ', 'bbaffcddbihhjdcbjibcjedbcabfbfbdbgcfbcch', 'lambda delta alpha gamma theta iota zeta', '  x xyy yyyyxxxx xzzzx xxyyzzzxx xxxxxyy', ' xxyyxyyx  ', 'bhechfgiajj', 'xébcaxxx語語é', ' x zzzyyxzzz', 'beta epsilo', 'gamma be', 'beta eps', 'delta epsilon epsilon lambda kappa alpha', 'beta  alpha  ', 'gfe', 'gamma delta ', 'gamma gamma epsilon zeta delta theta lam', 'dggaehaggfg', 'behhfdfehajccbidghgjcfdcdbjiebaidchjgbci', 'delta  alpha ', 'zeta kap', 'iota iot', 'gamma  alpha alpha delta gamma alpha gamma ', 'alpha lambda epsilon mu mu alpha gamma a', 'epsilon del', 'hje', 'dcbbidchbej', 'aacjcajdhgf', 'bcaa😀語本é', 'ccbfaahj', 'gecaajfeaahabdafdcecidedaahgghahhdhjahjj', 'zzz', 'ecjjcicjfhcdjbadbaaddgghahhbigejfeagdeja', 'xxzzz', 'djhbgddc'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(51, 5)
+call add(g:r, Where())
+call cursor(93, 1)
+call add(g:r, Where())
+call cursor(15, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ehjfgice', 'delta alpha epsilon delta zeta beta mu m', '  yyxx yy  xxyy xxzzzyyxzzzx zzzzzzxx yy', '語語😀bcéax', 'bfbadegijab', 'igeiffcedegfdegjagihdadcafifhijfiafbjbif', 'alpha ', 'alpha ', 'zzz  yyxzzz  x zzzx yy xxzzzyyyy zzz  yy', '語ébc本bcééabc', 'alpha alpha delta gamma delta alpha beta ', 'eediagjahjbgbijeeaeehhgdgcbecidchadhabdf'])
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(6, 2)
+call add(g:r, Where())
+call cursor(6, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ébcbcééa', 'zzz  x  zzzxxzzz x yy x yyxyyxxxxyyzzz  ', '語bcxaébc', 'bebbjgbb', 'gamma ', 'xyy xyyyy yy yyyyzzzx xxxx  zzzxzzzyyyyx', 'gamma delta alpha alpha gamma beta  alpha ', '語bc', 'iahbbjjfgdc', '😀x本', 'gamma  gamma ', 'ddj', 'xéx本語a語語😀本😀', 'del', 'gifbiiihiie', 'ghegeffddifiadccijidaheajhhhicgabdeeghhi', 'delta zeta ', 'iota mu lam', 'abc', 'ijdgiiiaahegjhbceafjccggbfdfdhigicdeaggf', 'fceieijgfje', ' zzz zzz', 'a本aébc😀xéx😀', 'bebghhcb', 'aieeadgjeaa', 'epsilon gam', 'eta eta ', 'igfajfhf', 'é😀éx語bc😀語x語a😀bc😀😀本本本😀語本bc本本bcx語é本xbcaéax', 'cifahgdh', 'bib', 'x語語', 'yyyyzzzyyxyyx  zzz   zzzzzz xxzzzyy  xx ', '  xyy xzzzx x x   zzzzzzzzzxxzzzyyxzzz x', 'iej', 'gamma ', 'bcx', 'bbh', 'xabcaxbcébc', 'beta delta ', 'eec', 'ggc', 'gfafhjgdbfddbjbifciegfbhahcgecajfchbgfih', 'beta beta gamma  gamma  beta beta alpha ', 'bc😀', 'dgjdcgabahjhhdedehaigcjbaiddgfhjaidihgid', 'jib', 'fcgbjbdiahi', 'a本😀本語本xa😀語本本xaxéé本a本bc本éé本ébcbc本本bc😀é語😀x', '😀xébc😀abc', 'xzzzzzzx  x yy   zzz zzzyy yy  xzzzxxxxyy', ' xxyyxzzz  ', 'xabc本bcx', 'iota zet', 'gijjjhdg', 'xzzz  xyy', 'theta et', 'adefjjijcdi', 'axbc😀éa本ééa', 'dgf', 'xyyxyyzzz zzzxxzzzxxyyyyzzzyyzzz zzzx   ', 'theta delta', 'dgdedhbefga', '   ', 'yyzzz', 'cafdecdjjdcbajgijjbabgebfaehddgjbggfdbbe', '😀😀x語a😀語語', 'kappa be', 'hjf', 'xxzzz x   zzz', 'bc語x語😀本bc', '本x😀😀a本é語😀😀本bc語é本😀bcxabcx😀bcé😀bc本本本xxa本éa', 'the', 'edacbhchffeeghdiicbjddbcjdjdchafjahbijcg', 'beta ', 'delta gamma  ', ' xyy', 'alpha  alpha ', 'zet', 'xxx', 'bcbcxé😀aa語本', 'hjc', 'xx ', 'gih', 'cceadhgh', 'beta alpha ', 'delta ga', '語😀😀語語😀x語xbc語語é😀x語x😀本bcé語x本éabcé語ébcaéééé', 'cjciibbi', 'mu kappa', 'zzz', 'gghdbjicbcaibafcgjdhaadeegegggccgjjjabaa', 'éabca語語語', 'aé本', 'xx x zzzxxx', 'abc', '本本😀語😀aéxbc本', 'abjdfjgi', 'delta beta  ', 'eihddhgciiffeddbejbeiiecjhdfcbachihacehh', 'yyxzzzyy', 'bcébcbc😀', 'xa語xxbcabc語', ' x yy yy', 'beta ', 'xxxéé語本a語😀é', 'éx語😀😀xbc', 'beta beta ', 'eta iota ka', 'xxé', 'cfi', 'feigcfdabfh', 'lam', 'alpha theta mu epsilon alpha iota delta ', 'dhhebeiafdgfdfhhegcdcdagefebgjgeieadfifb', 'eccjehhcfdfggegedceafbajaaefbjajdejdhafe', 'aé本本a😀ax', 'beta  alpha ', 'iota gamma ', 'igd'])
+let g:r = []
+normal! gg0
+call cursor(75, 1)
+call add(g:r, Where())
+call cursor(85, 1)
+call add(g:r, Where())
+call cursor(90, 2)
+call add(g:r, Where())
+call cursor(120, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta de', 'xbc本😀bcé😀éx😀語é😀本😀語aéé😀x😀本ébc語本xabcaéx語bc', 'fjjbcgde', 'gac', 'adgjcjchfgfjiighijbbdcidcgiigiigiifaefbc', 'alpha gamma ', 'kappa theta', 'bet', 'epsilon ', 'hajggajchge', 'beta alpha ', 'gbiigghjdji'])
+let g:r = []
+normal! gg0
+call cursor(6, 1)
+call add(g:r, Where())
+call cursor(10, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['abcé本bca', 'mu ', 'yyzzz x yyx', '😀bc', '😀bcé語😀é語', 'delta gamma ', 'eifidhaddfc', 'kappa alpha theta delta alpha gamma beta', 'cid', 'beta delta  ', 'mu theta et', 'ébc'])
+let g:r = []
+normal! gg0
+call cursor(9, 5)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(12, 2)
+call add(g:r, Where())
+call cursor(8, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta gamma  ', 'beta  alpha ', 'alpha gamma alpha delta beta gamma delta  ', 'yyyyzzzxxxx zzz zzzxx zzzx  yyyyxyy x  x', 'hca'])
+let g:r = []
+normal! gg0
+call cursor(1, 5)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(5, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  x', 'gamma delta  delta beta gamma delta  gamma ', 'ibbiajgf', 'bc本本😀é本語bcbc', '本本xbc😀a本😀bc', '😀bc😀xa😀a', '語😀éaéabc', 'del', '語本bc本axbcbc😀xa語xabc語abc😀本語aéaabcbcxbcaxbc', ' yy  yy ', 'fjeefhii', 'zzzx  zzzxyy'])
+let g:r = []
+normal! gg0
+call cursor(1, 5)
+call add(g:r, Where())
+call cursor(7, 1)
+call add(g:r, Where())
+call cursor(10, 1)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['x本aéabc本ax本', 'alpha delta ', 'alpha alpha delta  beta  alpha delta beta  ', 'alpha  beta ', 'beta  gamma ', '語a😀bcé語😀😀語bc', 'bc語', 'beta gamma ', 'beta gamma delta beta alpha beta alpha beta  ', 'alpha gamma  delta beta  gamma  alpha  delta ', 'eajjjjiiadd', '😀本😀本😀😀x語abc'])
+let g:r = []
+normal! gg0
+call cursor(11, 2)
+call add(g:r, Where())
+call cursor(9, 1)
+call add(g:r, Where())
+call cursor(6, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gficfdcaagfjdhfbifgjfhfhfhfggdggjabgdedh', 'bc語', 'yy    zzz  ', 'delta  delta ', 'delta  alpha ', '   ', 'alpha gamma ', 'heaegcabdbgdgjijfchegadehcbfjbbafaiajehh', 'aa😀éx語aéa😀本', 'zzzzzzyy', 'geaadaab', 'xzzz x     xzzzxyyyyx  zzzxyy yyzzz zzzx'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(4, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' xxx   yyzzz', 'kap', '本😀bca語語😀', 'xxxxzzz x yy', 'alp', 'digcbebdbhfihififbghedjhbdfgihbicjahjbja', 'dhdibhdibihhbhadeciicjaaabhdbcdhjbfghfhe', 'gamma ', 'fbh', 'theta alpha', 'alpha gamma lambda epsilon lambda gamma ', 'gamma beta gamma delta  beta gamma  gamma  ', '語bcax語😀本😀a語', 'bef', 'xxyyzzzxyy zzz   yyyy  xx x xxxyyxyyx   ', 'ebf', 'zzz x zzzzzz', 'é本x', 'delta iota ', 'alp', 'lambda lambda alpha kappa lambda delta i', 'ffdegdaaahe', 'eiidcadb', 'ébcxaé語a語bcxéxaé語ébcxbcx本é😀abc語xbcax本bc本', '😀本bc', 'kappa et', 'ehf', 'mu mu gamma', 'cjfehhbidff', 'zzzx   zzz ', 'beta beta ', 'ggdgcbiacbgaiieeceiiddbeiechgjjaiddcgahd', 'axé語本bcx😀x😀bcx本axé本xéé本bc語aaaa😀x😀語abc語本本', 'fbcddciajjj', 'eiagfdjffbdfeiejgjbghbhicdgcgcaeghidjaaf', '本éxé本ééaxbcbc語😀a本x本語😀語本bcxbcx語😀bcé本a😀a😀bc', 'hcbghfggffgghibijbecabdaijihhcighebiiehg', 'delta alpha beta alpha beta gamma alpha ', 'mu gamma alpha zeta lambda eta lambda be', 'del', 'zzz zzzzzzxzzzzzz xxzzz x xx xzzz yyxyy ', 'bcx', 'gcahhjdjedggbhhjijiabeebcbihjhiheedjeedc', 'alpha alpha ', 'xyyzzzxxx zzz', '本😀x本bcé本😀a本éééabc語😀ébc語aéébcabc語a😀x😀本x😀語', 'beta delta ', 'gamma alpha ', 'eag', 'gamma zeta ', 'kap', '😀bc', 'yyzzzx xzzz', 'dciahhfcgjf', 'hdg', 'dihhabegfeb', 'ijbcbjjaice', 'alpha alpha  ', 'ifhcgfddgbj', 'beta delta beta delta gamma beta  delta ', 'gamma delta  ', '😀a本bcxbc語xa', 'alpha ', 'hiihceei', 'bgddicgfdce', 'theta epsilon lambda mu alpha epsilon et', 'x😀bc本😀語本aébc', 'x😀😀', 'ddifagjdaei', 'zzzyyyyxyyyy', 'iej', 'a語ébc語😀bc語語語😀a😀x本a😀語本a😀éxaabcbcx語bcbcébc', '本bcéx本本xa😀語本語本😀xbc😀axxxbc本a語😀語xx😀x😀語語語é本', 'jcjfibhfcjh', 'lambda a', 'zzzxzzzx yy zzz  xyyxx  xzzzx    zzzzzz ', 'eta delta g', ' xx', 'eabgajdi', 'beta  ', '本😀bc😀本xa', 'cdi', 'gamma gamma gamma beta  delta  delta delta ', 'alpha beta  alpha alpha beta delta  gamma ', 'beta beta ', 'lambda mu d', 'aeddjded', 'x😀語', ' yyx x   yy', 'jjcjebhifcffhcehdiifjhjjbadaccajjbijejej', 'delta ', 'gamma ', 'aafegfbibfj', 'bjfhhhjbbjd', 'cej', 'beta beta delta delta alpha  beta beta alpha  ', 'iccfbghfjcdidhedeeabbcajfidedcbfjgegcfic', '本aaa😀é本bc本x本a語xbcx😀本😀語abcé語😀😀bcaabc本xaxx', 'bet', 'theta beta theta alpha iota gamma zeta g', 'delta gamma delta alpha  gamma gamma gamma ', 'beta gamma ', 'epsilon kappa delta eta eta eta alpha al', 'yyzzzxx  yyyy zzz yyxzzzzzz zzz xxzzz  zzz', 'delta  delta ', 'bca😀😀bc語語語bca😀語ébc😀é語bc😀😀éx語a本a本é語語😀bc😀本', 'beta alpha iota kappa gamma mu mu lambda', 'x yy yy ', 'jjdgbedjcjh', 'epsilon lambda beta gamma zeta theta del', 'beta ', '語😀xxbcx😀é語bcx語語éaa😀bcbcxax語ax本aa本😀語ax語bc', 'mu kappa io', 'jhc', 'yyxyyzzzzzz', 'epsilon epsilon lambda eta delta epsilon', 'hfjdggfh', 'zzzxzzz ', 'a本aabc本é語本bcbca本bcébc本ébca本😀xabcxbcé語bca', 'alp'])
+let g:r = []
+normal! gg0
+call cursor(48, 5)
+call add(g:r, Where())
+call cursor(55, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta ', 'epsilon ', 'xzzz', 'fda', 'theta lambd'])
+let g:r = []
+normal! gg0
+call cursor(4, 2)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(1, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['😀a😀xéaé本', '      zzz  xzzz x  xxxyyyyxzzz xxyyxxxyy', 'cfajdfia', 'x x', 'gamma  gamma ', 'xx xzzzxzzz', 'yyx', 'ibg', 'xyyzzzxzzz', 'xxyyxyyx zzzxxxx xxxzzzxxyy x   xxyyx xx', 'eta mu gamma zeta gamma kappa mu mu mu t', 'bbaaijdaabficccdjbbgfiddiddadidigjidacdj', 'é😀語', 'jgbejdahccjbaibdbcicdighifhhbfjhafecbijg', 'epsilon ', 'beta  alpha ', '😀語xbcbc本', 'beta  ', 'bc本', 'gejabcadhiacjggfjefcgdaijgdffhiefdiihfdg', 'gamma ', 'eiehicaacgdjffbadabgbhffbedaddbbbhcibibb', 'hhf', 'éébc', '  xzzzyy', 'ccjefiibfbh', 'gamma  ', 'cge', 'bhf', 'ggfdjjff', 'dbehjejefji', 'ceceebfejcchedjjjfejfhadjdgejgdgfggjgjhe', 'xxx', 'ach', 'delta ', 'gamma  ', 'bbc', 'lam', 'xxyyxzzzzzz', '   zzzx  xx', ' x  xxyy', ' x xxxyyx  xzzz x  xxxyy  xxyy xx xzzzzzz', 'x yyzzzxyy ', 'xzzzzzzzzzyy', 'xzzz', 'gamma theta', 'bgciccbj', 'cddidfebdehgcifhdhcfejbcgeffjaagbbejiacg', 'efaicecidgbbiabifjgegfahieheccfidicgffbg', 'jbg', 'bc😀😀😀語語a', 'cgbdaeah', 'adgaddgj', 'aébc', '本本é', 'igigcadc', 'zzzxzzzxyyx', ' xxyy  x', 'aaeghfhj', 'hia', 'delta beta ', 'alpha delta', '語a語éébcé', 'zeta zeta d', 'xzzz  zzzyyxx zzzyyxyy   xxyyzzzzzzxxxxyy', 'aa😀xx本éé本x本', 'kappa epsil', 'gcgadaeehcibcdjbidcebeigdhgbfihbcihdaiha', 'beta beta ', '  yyxzzz zzz', 'xabc語é本語bcbc', ' yy  x  ', '😀bcéxbc語x本😀語xbcx本😀ébc語a語😀語xxx😀x本本😀語abcéx', 'x  ', 'xxxzzz zzzyy', 'dgaedgffhaa', 'delta ep', 'a😀bcbc語a', 'éx語xx本bc😀本a', 'bdggchaahaj', 'ghhdgjdj', 'eta mu lamb', 'beta beta  ', 'fggcbbdccgcjfefaeeeghehiaagadedahibcjjbh', 'bcx', 'dbighgddjahdgjagcegebchicceficjdediaicdh', 'aebfbjhhhhh', 'fbfifeif', 'yyyyyyzzz', '😀aéxéaé語', ' xzzzyyx', 'iota zeta a', 'yyxyyxx yyyyxyyzzz xyy yyzzzzzzxzzzxyyx ', 'gfaggefjbeb', 'bhe', 'theta th', 'beta beta beta alpha gamma delta beta  beta ', '語é本xaéxa', 'beta delta ', 'hfeibggeffiiebjgcgabiajbhddcejifgeiffdih', 'delta alpha ', 'gdafbgej', 'alpha beta delta beta  alpha  gamma delta ', 'iota kappa gamma epsilon alpha zeta lamb', 'mu ', 'alpha gamma ', 'epsilon epsilon gamma eta kappa lambda m', 'zzzzzz  ', 'hcfcdiijaacfejeaaciecjihbiajjedhfbdgaace', 'eps', 'bc語', 'zzzzzz   zzz', 'delta  delta delta beta gamma  delta beta ', 'cgjihjigdjg', 'beta zet', '語abcx😀語語', ' xzzz xx', 'ccjjdhhehhhccfghgcgijeccajdhiiebdeceeecg', 'bcf', 'theta kappa'])
+let g:r = []
+normal! gg0
+call cursor(48, 1)
+call add(g:r, Where())
+call cursor(100, 5)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+call cursor(84, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['theta lambd', 'cejcdcgfbfhbebfghbbhihichihbcbfbhjhafcgb', ' zzz', 'iga', '😀bc語bc😀😀', ' x x   x', 'é😀bcéa本本', 'eta', 'acjahiib', 'fcc', 'ccejgbcacfghdbaddcjijbjbgecdebcgadfbbcac', 'ech', ' xzzz  xyy xyyxzzz   zzzyyzzzyyxx x yy yy', 'bdb', 'bcxxxéé語ébcbcbc語語abc😀a語xéx語bc語😀😀本本bc語a本a', 'bcaa😀本語é', 'kappa mu', 'the', 'fejhfghgjeb', '😀語xéa😀xbcx😀éxabcx語語x語bc本é本ébcbca😀本éxa語bc', 'yy  xxzzzx zzzx zzzzzzxzzzyyyyyy x xx   ', 'x yy yyzzz', 'efhdaghhaja', ' zzzyyyy  x', 'delta ', ' xx  x xzzz', 'delta gamma  ', 'hdbccebbhbbcacdfhaejjaecddagegcddgbhejbc', 'bcébcbcaaaaéébc語😀語語😀本語aax語bca語語aa本😀本éé語x', 'jihdcfaeeja', 'alp', 'jjccgedihihjafadeecdgajhbdehficiefhjbhba', 'daahgiggjagdechfciddeaegbhdedddeddebjfci', 'iedbdbbh', 'ada', 'alpha ka', 'gam', '  xxx xx', 'alpha lambda alpha epsilon kappa mu zeta', 'delta ', 'beta eta ka', 'chhbfifd', 'xzzzx yyzzz', 'hffdfgfcfffjhcfjcgagaaiajhagegbejcebjchg', 'gfh', '本語本', 'alpha  ', 'yy xzzz ', 'iedcfbgcgjfdjggdhddcibifgjjjifhjjbaefbje', 'x zzz x ', 'igjcdhhg', 'xzzz yyx xx', 'beta alp', 'gamma  ', 'gbeijede', 'alpha alpha gamma delta alpha  beta  gamma  ', '  zzzyy ', 'eps', 'kap', 'a😀bcéé本x語😀x', 'daechfgbhhf', 'gfacjbbihbi', 'fbgebfhb', 'beta  ', 'ejgdaedgadebgfchgfacbdbihcdifccajcjaafcc', 'zzz  zzz', ' yyxyyx ', 'iiaiiddbdjd', 'gamma gamma ', 'aaceechcfca', 'yyzzz yy x ', 'bca', 'iota lam', 'yyx', '本語a', 'bhigfciciae', 'xzzzzzzzzz yy xyyxzzzyyxzzzyyxxx  xxxzzz', 'xé😀', '本bc😀a語bcé本😀', '  yyxxxxzzz', 'delta ka', 'delta beta  ', ' x zzz zzz  zzz  zzzxxyy  x zzzzzz   xx ', 'ficecbejcfgfgeghajggibagbjjcbefjaebhbbcb', 'x😀本bcé本xbcxa本語本本xa😀本éé語😀語bcé😀aa語😀本語x😀本x語', 'gamma  gamma beta beta alpha  gamma  alpha ', 'jagcfgib', 'icdfheeehajgbadcaeiabfjbbcfjdbefefdcjgja', '本bcbcaxx😀語😀', 'gamma delta beta gamma alpha gamma  beta ', '本本語x語語é本é語本', 'fdieiege', 'x語é', ' yy zzzx', 'ifhgajbheciefafffgefggagjciheddejibdjfca', 'gbfdigcb', 'delta ', ' xxyy zzz x', 'x x xyy xxxxzzzzzzxzzzx x zzzyy zzzyyzzz', '本bcé本xaxxbcxbc本bc語本bcbc😀語😀語bc😀😀axa語本ébcx', 'cec', 'ighegeje', 'gamma  beta ', 'fdibeecggij', 'delta ', 'beta beta iota iota eta epsilon lambda a', 'alpha alpha ', 'ccajdjbhefacidabbagbifaiihchddabeedfadie', 'alpha mu', 'axééé😀x語a本本a😀xé本😀本x本語é語xbcé本xbcéxbcé語語語bc', '本😀a', 'yyx', 'delta ', 'xxxx x yy xx zzzxzzz  zzzyyyyzzzxxyyzzzyy', 'gamma delta ', 'kappa th', 'éxx本語😀bcé本xbc語語語bc語éxaaa語😀a語é😀😀語本bc語😀bc😀', '  xyyyyxxyy x zzzzzz x  yyyy yy  zzz xxx', 'cbjdhdddhai', 'delta alpha  '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(82, 5)
+call add(g:r, Where())
+call cursor(120, 2)
+call add(g:r, Where())
+call cursor(67, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yy zzz zzzxzzzyy zzzxx yyxx  yyxyyyyzzzzzz', 'afh', 'idh', '語éx😀x語éa😀éa😀語xaéé😀abc語a😀é😀bc本éx😀😀😀abcx語本', 'hccagedf'])
+let g:r = []
+normal! gg0
+call cursor(4, 2)
+call add(g:r, Where())
+call cursor(4, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['lambda thet', 'alpha be', ' zzzyyyyzzz', 'gamma ', 'gamma  gamma ', 'beta beta alpha ', '語本😀ax語😀bc', 'zzzyyx   xx xxx xyyxxxx xxyyxyyyy xx   zzz', 'bcééxxabc', 'gfadhbdi', '語éaé本xax語bcbc本é本bc語é語本x語本x😀x😀本x本x語a本本本a語', 'jbiijiifcdchfajbehifjcjejacbgiajjfdffdfa'])
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(11, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zeta beta zeta iota epsilon beta lambda ', 'ébc本abc本bcxxbcx語😀x語é😀語x本本本😀😀bc本aé本aa語語語bc', '  zzz  yy x', 'fcdefdjj', '  xzzzyyx yy'])
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zeta alpha kappa theta eta lambda beta z', 'jeafcida', 'beihjajdiiecichjhaifegbghihjfjbedgibccfb', 'bddgafedhicageaibhdacgbbdbgbgbgefbejchjj', 'iota zeta z'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gdbbjedaaceiibhbhjjfaidijbdibfgfefagbicf', 'beta delta ', 'jah', 'mu delta iota iota epsilon iota epsilon ', '😀bc語😀本a本bcéa😀ax本é本本😀😀ébcxbcxbcbc本bcxx😀語é', 'gamma lambda delta alpha lambda kappa ep', 'bfjcbaebhfcfeehhbchagjhfjbicdgegjheiibib', '😀語a', 'aaedagiidcbddehdcbgdfdgiiacjfbdjaieeddjj', 'eagbedfdbjj', 'cgd', 'delta '])
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(11, 5)
+call add(g:r, Where())
+call cursor(7, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bbfhdfdjifh', 'xyy yyyyzzz', 'ibi', 'yy xzzzyyxxxyy  yyyyxxzzz  zzzx xx   zzz', 'zzzxx zzzxx   xzzz x xyy  xyyxyyxxyy  xx', 'cjfcdejd', 'gamma  gamma ', 'beta gamma ', 'ddceedgh', 'aa😀😀axx😀x😀x語本ééa語本語éaxébc語é本bcxé語aé本😀éabc', 'delta ', 'afghfddbggchdddfcieiifihgfhjiaccfgaaibde'])
+let g:r = []
+normal! gg0
+call cursor(10, 2)
+call add(g:r, Where())
+call cursor(12, 1)
+call add(g:r, Where())
+call cursor(11, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語bc語éé本bca語', 'gdiefcghagi', '語xx😀本ax語😀xa', '語ébcxxbc本bc😀本語é語aa😀bcbc語xxxbc語語x本本bcxxxa', 'ejb', 'alpha beta  ', 'aaghhhicibd', 'ejecijigebbgcggbdfeedhjaeadjcbgbfdjfbdfe', 'mu ', '語語😀', 'ifb', 'éax'])
+let g:r = []
+normal! gg0
+call cursor(6, 1)
+call add(g:r, Where())
+call cursor(9, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota gamma ', 'beta ', 'éa😀', 'zzz yy x', 'adgdccag', 'dfcaeehcghdbdggcgfgcehjdhaggibedjagaajjc', 'gamma gamma gamma  delta alpha alpha  beta ', 'zzzxzzzyy', 'bet', 'gamma gamma ', 'hgcbddjgagj', 'aaé'])
+let g:r = []
+normal! gg0
+call cursor(6, 5)
+call add(g:r, Where())
+call cursor(4, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['theta epsilon zeta zeta zeta lambda eta ', 'delta alpha  ', 'bcx😀a😀😀語', 'fahidahghga', 'jhcggddc', 'hfj', 'hgcbbeaagjj', 'lambda g', '語a😀', 'gjieebciagc', 'eta', 'beta alpha '])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(7, 1)
+call add(g:r, Where())
+call cursor(11, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta  beta ', 'jgg', 'hejedadfbdc', 'hfj', 'beta alpha ', 'yyyy', '😀ax', 'jhdhdgai', 'alpha delta ', 'kap', 'alpha delta ', 'abc本語語😀本aébcxaabc本😀x語語😀bc語bcbc語bca語本😀éx語', 'bet', 'jbd', 'bfh', 'alpha gamma ', 'a😀bc語aéa', 'alpha io', 'jfgichjgjeh', 'del', 'eiiajfcdidhcbefigdfffdbafaejibjegajeccdh', 'hif', 'effejgjjfcbjaaieidfhcjehadcgidigaaadcaaj', 'ghijjhffgee', 'hfcceejd', 'bbcihfjcgei', 'xxzzz yyx  ', 'mu ', 'alpha ', 'jjagfciedefejeabhcdhgfehfjghfhdaiajiggdi', 'hfjgedjg', 'beta beta alpha gamma delta gamma delta ', 'cgg', 'behhdaichhgggeejgdcibicddgccghhcijecefef', 'zzzxxx  ', 'ggjfhccjeeb', 'beta beta ', 'hfdbbdifcbhidfbbcfhdiafdibahafijgaeidibe', 'x yyxx   xx', '😀aé', 'gamma  ', 'zeta epsilon delta zeta beta zeta theta ', 'eta alph', 'hbcefcaidei', 'ehbaiagf', '語語é', 'yyzzzzzzzzz', 'éé本語x😀本é', 'alpha delta alpha gamma delta  delta delta ', 'gamma ', 'aeggidbbjjeiggiighfjecabbjbifbbagadiddhc', 'djg', '語語😀éé語aé😀😀é本語a語bc語語😀bcbc😀語😀aé語xx😀xx本bc本bc', 'gamma beta ', '本語a本本aé本', 'eje', 'mu epsilon alpha delta zeta gamma beta e', 'edc', 'gamma gamma ', 'theta lambd', 'ijb', 'bgaicibgecc', 'ihjbccea', '   zzzyy x ', 'x zzzxyy', ' yyzzz  ', 'alpha beta  ', 'gamma  beta ', 'alpha  beta ', 'eef', '😀語xéébc本', 'delta epsilon eta mu lambda mu lambda al', 'fgj', 'ece', 'bhggejhb', 'delta alpha  ', 'ffbdaajheib', 'x yy', 'the', 'beta gamma ', 'eghgjhidjbi', 'gamma gamma ', 'xxxxxx  xyy  xzzz xxyyxyy xyyyy zzzzzz  ', '😀語é本本é語bcéx', 'xx zzzyyxx xzzzxzzzyyxyyxxzzzxzzzzzzzzz ', 'icc', '本本bcé本😀aa本é', 'alp', '語語本本本a本xxa😀', 'gamma  delta ', 'beta ', 'bcbdfjfdaidghaeaccihafiihdejedhedcibegbc', 'gaedjchajdihgfdbbeagibageagfgfcjjddicjdc', 'gccifjaffegdaghifhgebigacbejfgddgdgjadaj', 'eta gamma g', 'the', 'ebgbgaeg', 'dihgcead', '本ébc', 'kap', 'dfidbgib', ' yyxxzzzx x', ' x x xyy', 'delta delta ', 'a😀本', 'alpha ', 'epsilon ', 'éé語x本語xxxa本', 'fhebfccbadeaifgjcgacbdfbggcggehhgfifhfgd', '😀éa😀😀é語本本本語', 'delta  alpha delta gamma gamma alpha delta  ', '  zzzyyxxxx yyxx  x zzzzzzxxxzzz xyyzzzx', 'beta beta alpha  ', 'xxzzzxyy', '😀本😀ééx語本é語é😀😀😀😀😀語語a語語語éé語😀本😀語é😀aé語xabcxbc', 'é語😀é😀xabc', 'yyxxx yyzzzxyy xyy yy xx yyxx  yyxzzzxxx', 'beta ', 'delta ga', '語x本語a語本a本xa'])
+let g:r = []
+normal! gg0
+call cursor(44, 5)
+call add(g:r, Where())
+call cursor(26, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' zzzzzzyy', 'bgcgbfdgfci', 'ghcdhdehahfaagbcfaeaaadchjhjhdjgccjaigai', 'beta gamma ', 'bihdeada', 'aefbhfab', 'dgfgifgiehf', 'haadbgbh', 'delta delta  ', '  yy xzzzzzzzzz yy  zzzxyy zzzzzzyyxzzzx', 'epsilon mu ', 'beta ', 'hgb', 'iota eta ka', 'alp', 'ifdaheab', ' x  yyxzzzzzz', 'delta gamma ', 'a本xxéaa😀é本😀', 'alpha alpha ', '😀a😀é語bc本bc本', 'beta  ', 'theta iota kappa lambda alpha mu kappa g', 'mu ', 'beta alpha alpha delta delta gamma delta ', 'iih', 'iot', '本本aébcéx語é本', 'eehbfcic', 'iaghjjij', 'fcd', 'bcax本x語a本bc', 'xxxyyxxzzz', 'jhfifefi', 'beta delta ', 'lam', 'gamma  gamma ', 'fgcgeacaiihiihcjgjehaghejbeheaebjiigiefc', 'xzzzzzzzzz', 'beta gamma ', 'beta alpha alpha alpha beta gamma beta alpha ', 'delta ', '語語é', 'kappa zeta ', 'bedihdhg', 'xzzz', 'é本x😀語本éé本語語bcbc語語本bc😀bc語bcaé😀ébcxx😀ébcaé', 'hababgfdecb', 'fjhdifehahihgijhhcebfffbhhedgfbbhcaifcaa', 'bdfedidfjha', 'x  ', '     zzzx  xx yy xxyyzzzzzzyyxx zzzyy x ', ' xxyyyy   xx xzzz  xyyx x   yyyyxyy zzzzzz', 'hdc', 'xyy yyxxzzz x  yy  zzzyy  xyyyyx xyyxyyx', 'iabbjcacdgjcbihabagbbjgheiebidhhigfjigih', 'zeta iot', 'cda', 'alpha  alpha ', 'x xx zzzxx yy yy x zzzzzzx  zzzxx yyzzz ', ' xzzzzzzyyx', 'iota gamma ', 'iota theta beta epsilon delta lambda the', 'fci', '😀bca語本a語', ' x xzzz ', 'lambda epsi', 'mu kappa de', 'jbfdbfcafic', 'lam', 'cdgdfaeahgeejjccicbiebedjibdijeejgeijfcg', 'epsilon bet', 'gamma  alpha ', 'alpha  gamma ', 'gamma  gamma ', 'eta beta lambda iota epsilon lambda beta', 'gigdjiig', 'alpha  alpha ', '本a語abcx本語本語語bc😀éx😀éa本bcbcabc本😀本本bc本xxbc😀', 'alpha delta kappa gamma zeta lambda epsi', '語語xé😀xx😀😀bc', 'bdheihidhba', 'effijfae', 'theta delta', 'hfcjhfcj', '本語é', 'alpha ', '本bc', 'xzzz yyzzz zzzzzzx x yy xyyxx yy zzzzzzyy', 'zeta kap', '😀xxé😀bc😀語xxbc😀ééxbcbcaa😀語bca😀é😀😀bcaa本é本bc', 'dfigjcfdiiaffejbiihdgiigjedjfhcjgaiadjdc', 'cch', 'gebaiccdaghffccjecjiedhjhjaafidbhfgcajci', 'eta epsilon', 'alpha  delta  ', 'ijaieccbhci', 'delta alpha delta delta  gamma delta beta ', 'beagagbicbccagdedgjgagccihieaijccgcgdfgc', 'hcj', 'djehffbjgjfdcbecfejdgjihhidjgcjjehabceci', 'aaghfegicagfgijjjediecjccgcdjbiehiechifg', 'bjjgibdcbad', '😀bca語本é語xbc', 'jjdiicidhgf', 'alpha ', 'eibfdhgi', 'epsilon ', 'bigejage', 'gbabaihbghe', 'cbiagagjcfgfdiccgjcfehcdeidjijeigfeaifib', 'axa', 'icjjdebh', 'aiigfifihidegaedechcijiahaheigeedbfdibhe', 'lambda delt', 'alp', 'jfihfaehgfhbdghiaijffagfjggbjhhiidadhafe', 'alpha alpha', 'bcbcbcxx語x😀', 'beta delta beta delta alpha  gamma  beta '])
+let g:r = []
+normal! gg0
+call cursor(1, 5)
+call add(g:r, Where())
+call cursor(72, 5)
+call add(g:r, Where())
+call cursor(41, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['kappa ka', 'fgegdidfgfb', 'eaacaagb', 'iota iota l', 'x😀😀', '語bc語aa語x', 'ejh', ' xxyyx  yy x   x  xxyyzzzxxx xx    xzzzyy', 'jabehijihfagddjhgjiciicfihgfiejibhfbaegb', 'jhgceijdedb', 'gamma gamma  ', 'fdfibcfjafefdbggdjafgjdfgcdjcfjdiacfdcba'])
+let g:r = []
+normal! gg0
+call cursor(12, 5)
+call add(g:r, Where())
+call cursor(11, 2)
+call add(g:r, Where())
+call cursor(6, 2)
+call add(g:r, Where())
+call cursor(11, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=6
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yyxzzzx zzzyyx xx x yyzzz xx zzzyyx     ', 'zzzxzzzzzz', 'bffffjgf', 'x x', 'xxyy x  yyx', 'alpha beta ', 'ajj', 'beta delta  ', 'xx x xzzz yy', 'gamma gamma ', 'beta delta ', 'zeta alp'])
+let g:r = []
+normal! gg0
+call cursor(7, 2)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jeg', 'cfjiffgb', 'alpha delta ', 'x語本', 'xyyxzzzzzzzzzxxzzzxyy  x zzzyyxyyzzzxyyyy'])
+let g:r = []
+normal! gg0
+call cursor(5, 5)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzzyyxyy', 'bffhacjjaii', 'gfh', '本😀x😀xbc😀é😀bcax😀😀xxaébc本bc語bc語xbcxax😀bcbc', 'gbdgcijf'])
+let g:r = []
+normal! gg0
+call cursor(4, 2)
+call add(g:r, Where())
+call cursor(5, 1)
+call add(g:r, Where())
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bhhfiicfbdjiccfhbafaabcdcgifecebfdjffiai', 'hcdehgjchic', 'gamma alpha  ', 'beta  ', 'ihihdcjhegb', 'baeigedh', 'beta  alpha delta delta gamma alpha gamma ', 'alpha  beta  ', 'eae', 'ejcdffcb', 'eta beta th', ' yyyyyyx'])
+let g:r = []
+normal! gg0
+call cursor(3, 5)
+call add(g:r, Where())
+call cursor(10, 5)
+call add(g:r, Where())
+call cursor(1, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['x zzzyyxxxx', 'cbgafgig', 'cgadcbfcchbgagcdeeaghfaghfgibgahcdghhida', 'hbhgfifgbhhciagegcdadbacbdhiihjehfbechch', 'x zzzzzz'])
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(1, 5)
+call add(g:r, Where())
+call cursor(5, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta gamma ', 'delta zeta lambda zeta iota mu zeta alph', ' zzzx  xyy  zzzxyyxzzzzzzxzzzzzzyyx  yy ', 'ehfbcciabeg', 'theta theta gamma zeta eta kappa zeta mu'])
+let g:r = []
+normal! gg0
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(4, 5)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=10
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yy xzzz xxx  x yyyyxx   yyx zzzzzzxzzzyy', 'hiabgddfejddbcaejgjgbjgdhcedbibfcgagdgja', 'gam', 'zzz xx yyyyxxzzzx  x zzzyy yy yy   zzz zzz', 'jee'])
+2,4fold
+normal! zc
+let g:r = []
+normal! gg0
+call cursor(5, 1)
+call add(g:r, Where())
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set norl
+set nu
+set rnu
+set nuw=4
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語ax語😀x😀ébcé', '本é😀', 'fbfejadc', 'the', 'hfjfidea', 'theta be', 'del', 'gamma  alpha beta delta  delta delta  alpha ', 'é語語語😀é語a本bcé語本ébcéa😀bcé本本😀本語a本本a😀本語x本é語a', 'ehe', 'gamma beta beta alpha eta lambda kappa e', 'afighcacfih'])
+let g:r = []
+normal! gg0
+call cursor(9, 5)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 5)
+call add(g:r, Where())
+call cursor(10, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set scl=yes:2
+set nowrap
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xx yy	x 	 zzzxyy yy	yy	zzz xxzzz', 'djiggfhdbaafjfbajcjaghafafafgbeiibdidjghcafdgficehbgcfcceahd'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 38 line=1 name=SB buffer=1
+sign place 14 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set cpo+=n
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ffjibgecghaiiegahffgfhhgbchahj', 'cegjbbdgaefhfigjaijbgjceffddba', 'gamma		'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set cul
+set scl=yes:2
+set scl=yes
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' x	 日xx	x日 yy 日日zzz日zzzyy日zzzzzzzzz日	x zzzzzzyy		zzzxx	日日 yy', 'bca日ébcé語bc😀本本日本😀abca日😀é日abc語bc語語語日bc語éé😀😀語語a語日語語bc本語本bcé😀日本語é語bc本aa語é語aa語é日abc😀ébcaé本bca日語abc😀日本語日語', 'eta alpha theta beta eta lambd', 'hjbibidcaeicgahgbhbaahjbjdchgfgbhjbibegbbdhdjgabfcadegdhcfcb'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 80 line=4 name=SB buffer=1
+let g:r = []
+normal! gg0
+call cursor(4, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set cul
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語ébcbc語é語bcbc本abc日本語😀本本é本😀bc日日', 'iahhhjjcgffbedcfdbacdedjhfcjhg', 'gjebdhchcgjaaiaijfeciidfajbeagegeieadjifdieccfhcggcadghjeacf'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set nu
+set sbr=>>
+set nowrap
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['deeac', 'idhbdffjjfccdbjdjddehcafedffie', 'eta theta theta epsilon epsilon lambda theta gamma alpha kappa gamma kappa lambda mu gamma alpha eta', 'eta gamma theta zeta alpha mu lambda alpha eta lambda delta '])
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set nowrap
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta	alpha	delta	alpha delta gamma	alpha	alpha gamma	alpha ', 'zeta iota gamma epsilon delta ', 'delta	alpha		alpha		beta alpha		beta		alpha	beta		gamma	gamma '])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set scl=yes:2
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha	', 'beta	alpha		gamma delta	delta ', '日本語本😀é語語日本😀😀語bcéa語éaaaa日bcé日aa'])
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set sbr=>>
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['hefichiffbibihibgchaedbicfegdc', 'bcéébcbcé本😀a本語日語語aébcbc日本abc語本本語😀bcbc日bc語日語a語é本本語éa日語a語語é日😀本', 'cecfjibjaijgaaegedjhjdbechfbde'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 98 line=2 name=SB buffer=1
+sign place 95 line=3 name=SA buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha		delta		alpha alpha	delta	delta	alpha	alpha	beta	delta	', 'é😀é日本bc😀😀語語😀bcéé😀aaé😀bc語bc😀a日😀', 'alpha'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 83 line=2 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['lambda eta beta mu eta beta th', 'alpha ', 'gjefd'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 8 line=3 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set cul
+set nu
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ddcedabfgebbfcadbijjebhdjjfhjb', 'yyzzz', 'acbcehhgicgfbjejheajdfjaiibffj'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 3 line=1 name=SB buffer=1
+sign place 2 line=3 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set sbr=>>
+set cul
+set fdc=1
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['lambda alpha kappa delta epsil', 'beta mu gamma alpha epsilon mu'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 80 line=2 name=SA buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set fdc=1
+set nu
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['cehbc', 'alpha alpha		alpha	gamma beta	beta alpha	beta	gamma	gamma delta		'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 10 line=2 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fgfaffgebicgbaebiegjgghceegjdc', 'alpha	alpha	delta	beta	alpha		', 'gamma zeta delta beta epsilon theta delta beta iota mu theta'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set scl=yes
+set sbr=>>
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語語bc😀', 'baghgghagjidhadecaajfhicfhjgfahabdbijcjehiabddcihhbaghfjfiab', '本日é😀😀日😀😀語日本abc本bc本aa本語😀bcébc😀bcbca😀aébc語😀語日a本日abcaé本bcbc😀é日a'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 48 line=2 name=SA buffer=1
+sign place 39 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set fdc=1
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eta l', 'beta	delta	delta		delta		delta		alpha		gamma		beta	gamma		delta	', '本é😀a語語語語本a😀ébc本😀a語a本日😀日😀本本本日本本'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 22 line=2 name=SA buffer=1
+sign place 70 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set nowrap
+set fdc=2
+set fdc=1
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['abcébc語é語語😀日😀語bc本日a😀日本😀😀本a😀日bcaaaaébc本語ééabc語é😀語a本bcbcééébc😀', '本本bcabc語語日本本bc日本語éa日日本本本bcbc日a', 'hefhcabegcjghhfcghbegiiibbbcfj'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 42 line=1 name=SA buffer=1
+sign place 44 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['djjiafibggeebdgafegajgjdehahhf', 'jggdijfhjbhhdhgaebhcbdjgbfdbfdhcdccggbcbafcdfgijbecacdgjghbg', '本a😀éa', 'ibgdg'])
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set rnu
+set scl=yes
+set scl=yes:2
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['mu th', 'theta delta beta eta gamma iot', 'cbeiagdghgageiifebjhgiajdajghd'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma		beta	alpha	delta delta	beta	beta	delta delta alpha	gamma	beta	delta gamma	gamma gamma		gamma		', 'bibgahbhddcbbgedfbahaegdaaeahfhfjfihgdigachghcjibabdahcgegedbcagddgaegachgjiffdjcdidahdjcbiddaecadae'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 41 line=2 name=SA buffer=1
+sign place 61 line=1 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set rnu
+set fdc=1
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma		', 'é日bcbcbc😀😀😀a日aa語語日a本bca語bcbcé😀', 'delta	beta		delta		alpha	gamma beta	alpha	alpha	beta alpha	gamma '])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set rnu
+set nowrap
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日😀日aa本😀é日😀ébcbc語aaaé語本é😀本語é😀é語😀本本日😀😀bcaé日語本ébc本本😀bc本éa😀bc😀日語', 'lambd', 'xx 		yyzzz yy 	yy日yy  yy	zzzxyy zzzzzzyyzzzyyyy yyyyzzz		zzz', 'alpha ', 'iieafeejabibhihiafeaabeibehbeagdhgbebaaefejecjecahaghbiagjhd'])
+let g:r = []
+normal! gg0
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(5, 2)
+call add(g:r, Where())
+call cursor(5, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bdfij', 'gehajfejjaagghbhabbjfccgdjgijf', '	 yy 日yy		xzzzzzzx日  x	xxyyyy '])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set nowrap
+set nu
+set fdc=1
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['abbfcjifbfebgjejbjaigebaeeicjb', '😀bcé語😀😀本bc語日bcbc😀é日bc本éé語abcbc', 'fjcbc'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 77 line=3 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set cpo+=n
+set nu
+set fdc=2
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota iota mu epsilon beta alph', 'alpha delta	beta beta alpha delta beta	delta		delta	gamma alpha	beta	delta		delta	alpha	beta	gamma gamma	'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set rnu
+set cul
+set nowrap
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aébcé😀😀a本😀日日語😀bca😀😀日a日aabcé😀語a😀語é日語語é本語a日😀日aabc😀a語語a語本bc本😀é本', 'beta		beta		beta beta		delta	delta ', 'jbgiiabcdaehccgjbdbabcicahhhfcjggjgjeibfihbcjjbfjieabbfbjfbb'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 40 line=2 name=SA buffer=1
+sign place 11 line=1 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota epsilon epsilon mu iota iota gamma zeta alpha gamma mu mu delta iota alpha iota alpha kappa mu ', 'gamma	', 'hbbhhjcfbchebfgfjfhebbegefedeidhicgjaeidfeibhecchibacachidbdiaghcjjdddjgabjdcfbadjhjeacjciibabgcbbah', 'beta gamma beta gamma zeta alpha delta epsilon mu gamma kapp', 'gamma		delta	alpha		alpha		gamma	'])
+let g:r = []
+normal! gg0
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set sbr=>>
+set nu
+set fdc=1
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['😀本語本😀😀語本bc😀本éaa語語😀本語aé😀😀本é日😀語é語日éa語😀bcé語bcé本日😀a😀本éé😀😀bcé本bca', 'yy	zzz xyy	 xxyy 日zzzx			yy	zzz', 'delta'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 94 line=3 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha		alpha	delta	delta	gamma	gamma delta	delta		alpha gamma	', 'bidhhjddgbfddfeejfcaegajdfcfhbfcjhdeedgdehjeagbbccgbgebhggghdbgdcijdggjhahgiahaaedeefffiiceebcibahic', 'zzz 日	 zzz yyzzzzzz	日yy 	zzzx	', 'facge'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 50 line=2 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta iota gamma alpha gamma mu lambda mu kappa alpha beta b', 'zeta '])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ffejdacbjhfjhacddfbedcjdehdjceddfifdebafhdfgdcjbdeiaihgiihicfciefdbjdgdfefigcihaaccchbahaihieijijeha', 'dgfabhbjbhcfebjdjdfehhibdeddcahidgaichaigaafcbddefiggfebgdbg', '日zzz日yyx yyx	日yyzzz	日xyyyyxyyyy	 zzz	yyzzz	yyyyyyyy	x yyxyy	日 zzz	x yy 日x日yyyyyyyyzzz			zzzyy	 日日 x日', 'é日本😀語bc本語bc😀é日日本語a語bcabc語é😀語語aé😀abcéé😀😀日日a本語bcbcé語😀bc😀語語😀本é😀'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 54 line=1 name=SB buffer=1
+sign place 28 line=4 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(4, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(4, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set fdc=1
+set cul
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jjjjbibhhjhhdfeejhjfdegiagbbijgagfcgiigbciebeifbjifedajaihdg', 'zzzyyxyy  yyxyy日 日yyzzzx x	yy日'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set nowrap
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eajabahbgecfdhcegaacgidgiheaffecdbaccecedffibfddiaehjcbcfjie', 'delta	alpha alpha	alpha		beta	beta	gamma gamma	alpha	beta		delta	', ' zzzzzz 日zzzzzzyyx	日日 zzz日x 日日 zzzyyzzz x日日日日 zzzzzz日日yyzzzx'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 98 line=1 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set nowrap
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日😀a😀a本😀日é語本日語bc語日語aéébcbc語abc語', 'xxyy	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 47 line=1 name=SB buffer=1
+sign place 28 line=2 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set nu
+set nowrap
+set scl=yes:2
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzz  zzz	日yyxx日zzzyyxxx	yyxxzzz', 'eiccffhicgijaabccdjajfheejfjfjeafdchdbbfjhcdbbihjachjjjdcdjc'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['agjebihafjiadaaabgchgideigcfcb', 'bc日😀😀', '😀本aa😀', 'bacihcbagjdbefeacgdjgbidefddji', 'bgcdf'])
+let g:r = []
+normal! gg0
+call cursor(5, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set cul
+set scl=yes
+set nu
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gfahchffjdddbhdehcgfadbhbfghgh', 'eta e'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 67 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set scl=yes
+set scl=yes:2
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gfaia', 'aé😀日日bc本😀日日a😀aé😀abc😀bc日本😀é😀a本é'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set nowrap
+set cpo+=n
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eta lambda beta epsilon alpha ', 'alpha mu iota alpha gamma eta ', 'jeegfdggdajbfgdeihhiccjggcjcfcggjjbhggebdiccajfbgegfgffcgdga'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 59 line=2 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['a語bc日bc日a😀日日abcbcéé語bc本a日😀a😀😀語日bc語本語日bc😀bcé語😀bc😀bcbc😀語bcbc本😀é日a😀語本bcbc日aa日😀bc語éa本本語日本語語bc日語本本日bc語ébc', '		x日xzzz 日		yyx日yy 	zzzyyyy	xyyx zzzzzz 日 zzz日xx 	日 yyyy  zzz', 'delta beta	beta	gamma beta beta	', 'hgaeacifhchcjfijjiecchgdfdabiedjbfheidfhgebgfifhbaejfiijdgbihhfidchfbbjgccccgjdgcgdjefhgjdfiijehegej', 'iihcj'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 85 line=2 name=SB buffer=1
+sign place 51 line=1 name=SB buffer=1
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(5, 1)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['hacdcgdfddaiecfdbdefggggjejajhjbjchffeecgbddcahhhigdijjcgbhbhhedfhicddfbjgbhfehfebbbheegfadbddjdiidi', 'éa語😀é', '日yy  ', 'alpha gamma	delta		gamma alpha	alpha beta		beta	beta		delta		alpha		beta gamma	delta	delta		beta		alpha	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 47 line=1 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(4, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set nowrap
+set fdc=1
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本aaé本😀bca日bc日本日bc本ébcé日本本本😀😀😀語語😀😀😀日本本語é😀éa😀日日bc😀日é😀語語😀語é語日é😀', 'jgacg', 'xyyxx日日yy日xxx日yy日 	日yyzzzx	zzzxzzzzzzzzz zzzzzzzzzzzzx	 	日yyzzz		yyzzzyy x	日  x日x日日xyyyy	日	日日		yyzzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 35 line=1 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bijhbheigafacegfebicejccbhjcah', '😀語abc語語日本日éaééa日bc日語a語本日日é本a本日', 'beta		delta		delta		gamma gamma delta		beta	alpha		delta	delta		'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 69 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set nu
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ibajefedcjbjajhbaidhhijejadgdebghaedjbadchdihdihiddcifabffdc', 'beta ', 'yyyy	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 11 line=1 name=SB buffer=1
+sign place 60 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set sbr=>>
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['éé😀本é日語😀bc日本é日ééé語日ébcaé😀😀bcbc本本é本本本😀é本é本é😀éé語😀日a日😀日😀日日日é😀bc', '	yyyyx	zzz x	日zzzx日yyzzz  	x日 '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 29 line=1 name=SB buffer=1
+sign place 8 line=2 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=2
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['		 yyyy yyzzz	 x zzzx	yyzzzxyy', 'alpha alpha	gamma gamma		alpha		'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 81 line=2 name=SA buffer=1
+sign place 88 line=1 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set cul
+set nu
+set fdc=2
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xx	日 日日 日zzz	zzzzzz	yy 日zzz 		xzzz	yyyyzzzyyyy			zzzyyyy			zzz', 'jfddf'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 32 line=2 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yy yy', 'delta	gamma		beta		delta	gamma alpha beta gamma	beta	beta		gamma		', 'cfieidebgjhbaffbcdficjegcjjbjccfiecjaababiiheadjjjdjjegcicff'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set scl=yes
+set fdc=2
+set nu
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ehebaaccfijhcaabfhcciccafcbbdadjjacjdifggbecafijiafgiecbajge', 'dahajfhejfejeagcegabidbbcbiidfecggcjcjfecjacchjejjeaffgdddff', 'mu gamma beta delta eta gamma '])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gjbfgaabgfgdjcibeieffcjaafigji', 'ghidgfdhbcfibffdhbefghaagfbihfedjicggjefghdbedcagicebdjecjbcbghgcjjbeedajjgdagcighfjicjijajfcegehecg', 'aaghcdjebdidhjdddiccbdijgahdai'])
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['kappa lambda delta beta kappa gamma epsilon mu mu eta epsilo', 'ifiiadgdgihcjffdhhjedgbbgbgfdbbjabeicjhhbbcbiffedjbfjgachecb'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 26 line=2 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set scl=yes
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eegfb', '日xyy xyy	x日日yyyy日yy	x zzzyy xyy zzzyy日yy		zzz 日yy	x		xyyzzzyy日x  zzzyyxzzzyy		 xyyzzz日	日x	x日  zzzzzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 76 line=1 name=SB buffer=1
+sign place 87 line=2 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set fdc=2
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta ', 'gamma	delta	gamma gamma	alpha	beta	alpha		gamma		alpha		gamma		'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set cpo+=n
+set cul
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma', 'djhejgagechbcdhddcbdgicijdeffi', 'jhbeebhagfhecihfcchigecdfbfegibacjfdgdcfjdgchhaheeachcdfbagf'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 2 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['x	日日zzz日yyx zzzyy	 yy日zzzyy日日xx日日		 	zzz zzz	日yyyy日日	x		yy yy', '語本😀日a', '😀éébca😀日日語日本語a日é日本本本本éé日bc本bc語'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set scl=yes
+set nu
+set scl=yes:2
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xx	 yy', 'jabdg', 'bc本本😀本éé本éé本abc😀😀éébc語日bcbc本aa'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 85 line=1 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set scl=yes:2
+set cpo+=n
+set sbr=>>
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzzzzz', 'bc語本日ééé語語😀日bc😀ébc😀bcbcaaaaé日bc'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bdgbgdhbfaidafbaecagffjigadeei', 'cjfibaheieebbebfggeiffedficegi', 'acbce'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set nowrap
+set sbr=>>
+set scl=yes:2
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha', 'gamma	delta	gamma		alpha		delta ', 'abadfdcaccjjhffgdcehcgijaghgea'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 63 line=3 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set nowrap
+set fdc=2
+set cpo+=n
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['kappa', 'bdjaegcheafibgeicibideegfaebdebbgafidbjdhebaibcjdgegjjbefhbc', 'aibdhdcehfghbjeciffgffidgjgefe'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set cul
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yyyyx', 'hgcaiagcjjdfdefcfffgdbgfbhbgdabdfdhjccfeabgddhedfchcebdfjbcb', 'mu lambda gamma alpha epsilon zeta mu alpha mu kappa gamma epsilon iota alpha gamma zeta gamma epsil'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 38 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set scl=yes:2
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本本本日語', 'iota ', 'feihc'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set cpo+=n
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['bc😀本😀語😀a語本éé😀日日😀bca😀a😀a本😀😀日語本é', 'xyy	zzz日yy日	zzzyyzzz	 日	x日yyxyy 	 日日zzz日日		日zzz日yy	x	日 	zzzyy'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jfhbhbfchajjaehjgifheidhdhfghf', 'gamma lambda iota iota theta z'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 46 line=2 name=SB buffer=1
+sign place 45 line=1 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['😀本a日日', 'cfbgc', 'ifhfj'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本éééébcbc本éé日ébcbc本本bcbc😀bcaa本ébcbc語本本é日日😀日日日本語bcabc😀語日日語é語a', 'delta		beta		beta		alpha		alpha	'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set cul
+set cpo+=n
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zeta alpha kappa epsilon theta', 'beta	'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set rnu
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['	日x日zzz 日日日x 	xx日	zzzzzz	xyy日	', 'mu lambda beta kappa zeta mu delta alpha epsilon lambda gamm', 'delta lambda beta eta epsilon '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 64 line=2 name=SA buffer=1
+sign place 24 line=1 name=SA buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set cpo+=n
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fiejjgdeagccdgcgdjabdhjfecichg', '			yyx 日yyxyyyyxyy 日x	zzz			xx	x yy日zzzzzz日	x	 日xzzz 日	yyx日yy', 'yy日zzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 39 line=3 name=SA buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=2
+set nu
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta	', 'kappa zeta alpha theta epsilon delta mu epsilon epsilon zeta theta delta alpha zeta iota gamma beta ', 'zzzyy 日yyzzzx    	日yy日x yy yyyy', 'jfgfg'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 66 line=2 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set nu
+set fdc=1
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma	gamma beta	alpha	alpha		', 'ehbdbaghgehdfaafabbifcbaeahbec'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 67 line=1 name=SB buffer=1
+sign place 22 line=2 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set cpo+=n
+set scl=yes:2
+set rnu
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta alpha gamma	beta	beta	beta	beta	delta	alpha	beta	alpha		', 'egcfaagjggddffhigaihfgehbfijhbdbjfffiihihegegaifehfgjaijdgfh', 'alpha'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set nowrap
+set fdc=1
+set rnu
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eta eta delta zeta beta zeta lambda beta epsilon mu alpha be', 'cghhj'])
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set nu
+set cpo+=n
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['adefb', 'bc本日bc😀本語bcbc語bcbcbc語a語é日日日語a語本é語日é語日éaé本abca本bc語日bc語a本a本a日本', 'fdajg'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set scl=yes:2
+set cul
+set nowrap
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['chhciheiaddeheacgabcabbjghdcgddbjjcbffbfcdajibhfdidbijhhhfch', 'jhdihfgaaggbgecgedjhibcieajhja', 'idibicbhdehiedigjjacacjbaiihbfghbegfhejjcbcdgabgacebfecfifjh', 'alpha		alpha	gamma		beta delta ', '日yy 日yyyy  yyzzzyyyyx	日 日		yyyy'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 96 line=4 name=SB buffer=1
+let g:r = []
+normal! gg0
+call cursor(4, 40)
+call add(g:r, Where())
+call cursor(5, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set nu
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' 		zzzzzzxx	 yyxyyyy	 zzzzzz	 ', 'alpha		alpha	gamma	beta		delta	gamma alpha		delta		alpha	gamma	'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set scl=yes:2
+set nu
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aejchebgebeijdajgcegeheiigegih', '語é本ébc本bc本本日éébc日😀語本éabcbcéé日bc本bcbca本😀bc語語bc本a本😀😀語bcbc本a本bc'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set fdc=1
+set scl=yes:2
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jhibg', 'gamma	alpha	alpha	gamma beta alpha	gamma delta		delta	alpha beta	beta		gamma gamma	gamma	gamma	gamma ', '語bc語本語é語éa😀語日語é本語é日éé本日😀bcaébc', 'beta		'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set scl=yes:2
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha zeta mu mu delta mu delta iota zeta theta iota beta la', 'eggbhhjfiedcjagbdiefjjejhfihfh', 'zzz日yy		日日 	yy日 yyyy		  	zzz日yy'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set nowrap
+set nu
+set sbr=>>
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ihahdefeifigbhedagfabhcgcbfbhi', 'gamma kappa eta lambda alpha eta iota iota theta epsilon zet'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 86 line=2 name=SB buffer=1
+sign place 55 line=1 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set rnu
+set fdc=2
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日語é語日本本😀a日日本a日本aa本😀😀語bcéaébcabcbc語😀語😀😀日語😀本😀😀a😀bc本本語😀日語bc日語本a', 'bgbbdhfdbdhijedhhahdabhagcbjjbhbbedhhhhgbiahgjiijbaeeigfbeih', ' 	日 日日日xyyx	zzz		 日yy 	zzz	yy	日zzz yy xx zzzzzzxyyyyyyyyzzz日'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 80 line=2 name=SB buffer=1
+sign place 95 line=3 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set nowrap
+set fdc=1
+set sbr=>>
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota kappa eta zeta theta kappa mu alpha beta iota kappa mu ', 'ijhaahifiefafddaaecgjdbhbhabiehidajcbgjjaihacjedfefihbfjbcff'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set cpo+=n
+set cul
+set scl=yes
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta lambda kappa alpha iota ', 'gjdge'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['theta', 'beta '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 76 line=1 name=SA buffer=1
+sign place 41 line=2 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set scl=yes
+set cul
+set nowrap
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dcbibcaehhfbdhcijgbeiccdfajhjf', 'fgjaj', 'zeta iota zeta alpha kappa del'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 71 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set sbr=>>
+set scl=yes:2
+set fdc=1
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta	alpha	beta	beta delta	delta beta	gamma	alpha		gamma	delta		', 'zzzyy日 zzzxx	yy 日yy	zzz	yyx日x日'])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set fdc=2
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ieccf', 'é😀日本本😀abca本a語本aé本a日😀語語日é日😀本😀éé😀bc本😀日a日本a日本日本本本本é日日é語日本a本bcbc', 'é本語語語語😀語bc日éa本a語é語日語😀本本語aé日語abc', 'chbgebecjbgaegbebjfhgbgdcajcieeahfajaadggcffabdchhhhfbfcbhhg', 'alpha	beta	delta	gamma alpha		'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 83 line=1 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(5, 1)
+call add(g:r, Where())
+call cursor(5, 40)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=1
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yyx日 ', 'cfach', 'agihh'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 37 line=3 name=SA buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dhgaheegfhhhhdeicjdajhjafbcgbabbjacjbajfdejfijedhjfecacjhifb', '😀日aé語'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ehbgf', '本😀語aé', '日日x日日xxzzz  xxyy zzz	日yy zzzyy zzz日zzzxx日yy日日 	 日	zzz日xyy日zzz'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['cjdcgfgfgeaggbeacjehfejgcjdgghcbfdfhaiaghfhjhhebfgdbfbchfjggdeigebefiieiggfeeiigifcecgeeihhdaahegcad', 'beta mu lambda gamma alpha theta alpha delta mu mu iota epsilon alpha zeta theta lambda gamma gamma ', 'mu alpha epsilon delta eta iota zeta lambda iota eta epsilon'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set cpo+=n
+set scl=yes:2
+set fdc=1
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta	alpha	alpha	gamma	delta alpha	', 'abbbg'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 86 line=1 name=SB buffer=1
+sign place 13 line=2 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set fdc=2
+set scl=yes
+set nowrap
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語😀a日本', 'abc😀語a😀éé本a日a日語日本bcbc日bc語本😀a😀a本😀😀日😀日é語bc本日😀bc本éé日é😀語日本😀😀a日本😀'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aééa😀本éé😀日bca本aééa日aéabc語日日😀本abc本a語bc日a😀aé本語aéé本😀ébc日bc😀語é本é', ' 日 		yyyy	x日日yy日x日zzzyyx日zzzyy日xzzzx日 日zzzyyzzzzzzzzzzzz 	zzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 98 line=2 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set cpo+=n
+set nu
+set sbr=>>
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ddcddfjadfcacjfhgheaibdiabhejjbfaejfiacccicbgjaafeiigbdfciah', 'alpha kappa alpha iota eta eps', 'beta		gamma delta	delta		gamma delta gamma	delta delta	gamma		alpha beta	gamma		beta	beta	gamma	delta	', 'delta	', 'hbecfdbffcegfgaggagahddijffahghbfiddgjedifgefedhjbcahaiadihe'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta	alpha	delta delta alpha		', 'ibfedegiagcfgefjhjbddfjijjdbfi', 'delta alpha gamma zeta zeta la'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xxyy日日 x日yy日 zzzzzzyy日	 日xx日x	日zzz日日	zzz 日		 yy	xzzz zzzxxzzz', '😀日é本é'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 28 line=1 name=SA buffer=1
+sign place 3 line=2 name=SB buffer=1
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma		alpha		beta		beta	beta ', '	yy yy 日		yyxyyzzz日xzzz	yy日x日	', 'zzz 日 日 zzz 日yy日日日 yy日x x	yy日日'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 54 line=2 name=SA buffer=1
+sign place 39 line=3 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set fdc=1
+set cul
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gibfbibiefhecbieaddbjehfeeicde', 'igihaehijeajhjgddcgeaejjeghacbedhebeajhihijaagejhiibfaabfdde'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['djffffbjdgihdijihhagjficehjcbhcjdiieaegfbiceeaegdfegjgfibaii', '語語語éé本日é日😀😀😀日abca語語本本éé語bc本語本日'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 48 line=1 name=SA buffer=1
+sign place 36 line=2 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['theta eta lambda mu delta delt', 'lambda kappa delta iota zeta delta eta beta gamma lambda del'])
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set fdc=2
+set rnu
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本本a😀本😀bc日語😀日a😀日é日é😀aaaa本語語語日é日本😀語本語ébc😀bcaa😀😀éa日語😀本日日éabc😀bc', 'efeei', 'hjfihcehiagbhhfibfjcjcabcgjeccdjffehdaeedbdacebbfjfgeebcfedffehcceieiefgadcdcdigggafffgfbcbehabjjace', 'alpha gamma theta alpha lambda kappa gamma lambda kappa lambda zeta alpha theta lambda lambda delta '])
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set cpo+=n
+set fdc=2
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語本語語a', 'adbchgbifgijdacdgjcibgaecfhegbghhgaabiafhhgeegehgjejgaibccjj', 'fahcbbedgdbggdebfafiiegbcjacfiebbihiideafgcbhacbehcdhbcibjhj'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 16 line=1 name=SA buffer=1
+sign place 6 line=3 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['yyzzz yyzzzzzz日 x 	日日zzz日yy日	  	zzzyy日zzz x日	  yyx日	日xx	xyy 	xyyyyyyxyy yy	 xxyy日yyzzz日zzzzzz	yyxzzz', 'cieegejjggjdjchccagbbcfhbfbhgjabggdgbdejgdbihgecaghdfhachhac', 'jeiadeaedggaahbjdfbdfcigdjdbdegfahbghidhifhicjbgeihhbbjfjagg', 'x日yy   日yyxyyx yyx zzzxyy日x 日	', 'bcibddiafagfedjacfgcibgeffagagghigdjabdejfeigfhjbbaiffafffjafcbihcggfeadedjjeifficgfijjeecfjgafdijeb'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 10 line=3 name=SB buffer=1
+let g:r = []
+normal! gg0
+call cursor(5, 79)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set rnu
+set fdc=2
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本本ééé😀bc本語a語😀a😀本日日😀bc本😀bcabcaé日bc日éaé本日本😀日a😀日本本éaé😀😀é😀日😀日ébc', 'beta		gamma	gamma	beta	beta	alpha	alpha	gamma	gamma	gamma delta	'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=2
+set nu
+set rnu
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzz日x  日	  xxzzz yyyyzzzxzzz		', 'gamma kappa lambda epsilon beta delta beta lambda alpha epsi'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 68 line=1 name=SB buffer=1
+sign place 83 line=2 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha		', 'bcéa本', 'zzz 日日x 	日zzz日zzzx日zzzzzz 	yyzzz'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set sbr=>>
+set nowrap
+set fdc=1
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' yyzzzx  zzzyyzzz日x	日x日日日yy日	日', 'zeta ', '語bc日日'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 93 line=2 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set sbr=>>
+set cul
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta theta zeta theta kappa beta beta eta eta delta mu theta zeta eta iota theta iota kappa beta al', 'ggbdggiadgfdijdedccfgdbhcjgbcg', 'edcgijddecefciciggibaihjideeja', 'alpha		gamma	delta	alpha alpha alpha		gamma		alpha	alpha alpha delta	gamma beta		beta gamma		beta	delta	'])
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set cul
+set rnu
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota epsilon gamma eta alpha l', '日a語本bc', '日	xzzzzzz	xzzzyyzzzxzzzx	日xyyzzz日日	x	 xzzzzzzzzzyy	xzzzzzzyy'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 9 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語😀bca本本日本a😀本😀bc本本a本本本a😀éa😀本😀é本', 'icbbhjficcibbiddhihiajhefchcgd'])
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' x	yy', 'jigfjgadeeedffhjhfgbiicfbibjjh', 'fcfcegiecjbhichdcejjjiafiggceaajaifigaieehafbgdhfdbahabfgefb', '	日zzzxx	xxyy	xyyx日日	日 x yy 日	日 yyxyy	yy  yy日zzz				 日xyyyyzzzyyxxzzz	日zzzzzzyy日x	日 日	yy  yy日 x 		日zzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 35 line=2 name=SA buffer=1
+sign place 93 line=4 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(4, 1)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['hififeijeegdfbbcfjabadhfifaggafdedfcgcfgcfeedjajiiffijcahgdj', 'ceegfdfbiicdfjdbffeajhaajhjaec', 'fdifcbgjeccbjifedgbifhichifgefgeediefgbfhbghfedfhgfgadahchgb'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 42 line=1 name=SB buffer=1
+sign place 62 line=2 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['abbcajhdedaigjgggjgacieacjicee', 'yy	yy日日日日xzzz	 zzzzzz日yyyyxyyx日x	zzz	日yyx日	zzzyy	日	 x x日xzzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 11 line=2 name=SA buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set nowrap
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日 x日  日zzz日日yyzzz zzz 日zzzxyy日 zzzzzzyy日xyyzzzx xyyxyy 	x日xzzz', 'aficj', 'gghbdbbbahicbgigihbchdaiacachbghigchchbbigfdafafibebhgcdjdbe'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 69 line=3 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set fdc=2
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jicdcjhjbijdiaagaiaedggegciifaefgdeacdadbfbjfhbghaifdgeeebfabgffffceicgifjiddeebdiidgadbhcedifecfgia', 'gdifa', 'alpha zeta gamma zeta zeta mu lambda eta epsilon kappa epsilon iota alpha mu lambda lambda beta delt', 'fdcafhbabahaceababiihhbcddghhhfejdhjbbfiiiefibejicahcgjfchjg', 'caffjjdeejhjcihehgbfbaihbhhcec'])
+let g:r = []
+normal! gg0
+call cursor(4, 40)
+call add(g:r, Where())
+call cursor(4, 2)
+call add(g:r, Where())
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set sbr=>>
+set cpo+=n
+set fdc=2
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, [' xyy   yyx	yyzzzyyzzzx zzz日x日	', 'kappa gamma mu delta beta alpha eta epsilon delta theta lambda gamma alpha gamma mu kappa beta alpha'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 74 line=1 name=SA buffer=1
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['語bc本😀本本日bc語a本本本é本語日😀日本😀本日bc日😀日語ébc日本a語語éa本bcéa本bc本日bcbc日語😀日日', 'bc😀aé', 'a語é本本bc日日aa😀bc本bc本😀本a語語a本a日語é語'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 69 line=2 name=SB buffer=1
+sign place 94 line=1 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set scl=yes
+set cpo+=n
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['hfjdaaaehjgjgichaiahhhffejcijdaecdcifibeiggeceaidaeijjhggjcc', 'bcebhcejiccggadejgddhebeagbaee', 'gamma	beta delta	gamma		delta	gamma	beta	alpha delta	gamma	delta	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 25 line=3 name=SA buffer=1
+sign place 48 line=1 name=SA buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['beta	delta		gamma		gamma beta beta		gamma	alpha	alpha beta	delta	beta	gamma delta	beta	delta alpha	delta		', 'iccgf', 'theta zeta beta zeta beta lambda beta eta beta lambda theta ', 'delta		alpha	gamma		delta	gamma delta	alpha alpha delta	beta		delta	alpha	beta	alpha		gamma	delta	delta	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 46 line=2 name=SB buffer=1
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set sbr=>>
+set nu
+set rnu
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ebejfhigfbfgfejjfafbbhhgdgdccigaffibdibeiebacabfchfagfijjcdb', 'alpha '])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set scl=yes:2
+set cul
+set rnu
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['biaijacbcbbjcfjhihaigifjbeccdh', 'ahfcfbffgfhdeijfidbffdhcjedgjcbfajdehfgieefhhaciiicfbejbhggd'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set nowrap
+set cpo+=n
+set scl=yes:2
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fecjeahdchiagfhfcjhijiiefhddcd', '日yyzzz', 'éa語bca😀😀😀😀éa本語éé😀aa日本😀bcbca😀語bc'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['aa本bc', '日 日xyy', 'bcé日語'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 95 line=2 name=SA buffer=1
+sign place 24 line=1 name=SA buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set cpo+=n
+set nu
+set scl=yes:2
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jadahibjdeggaddcfbaejfbjdihfdi', 'delta	gamma	alpha gamma		alpha		gamma	gamma beta	alpha gamma		'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 77 line=2 name=SB buffer=1
+sign place 49 line=1 name=SA buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set cpo+=n
+set nowrap
+set fdc=1
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['		日zzz', 'ffhebciebgbcjcejifabbajiijabcg', 'alpha	alpha	alpha	delta		gamma	beta		delta		beta		beta		delta		', 'aé語日日bc本é日bc本bcaaéé😀本é😀é日語語bc語é語日語é😀語éébc本éé本é語日😀本語本本日ééa本語a'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 53 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(4, 79)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set fdc=2
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zeta ', 'hgibhfaiegifbgcdaehibdhadhbbibjcfdedhicigjhahabeddfcicebecij', 'alpha'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jdeafccfddibiafbhgbbhfdaajgaahaabbhdgddachccacfbafjabgechach', 'x	x  日 x日x zzzzzz	日xyy	zzz	xx日x	日zzz日yy日yyyyxzzzzzz xxzzz 		'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 36 line=1 name=SA buffer=1
+sign place 89 line=2 name=SA buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+set fdc=2
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eehea', 'alpha theta kappa mu delta kap', 'zzzxx'])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set scl=yes
+set fdc=1
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['cdhgiichhfdgggfdbbgbicbjdcidacggdbcgiibfiadddcgegfiijjhhdigg', 'effgjgiejjcciacjhegbgehcgbejfj'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 83 line=2 name=SB buffer=1
+sign place 83 line=1 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set scl=yes:2
+set nowrap
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['idfdcbddgabighicfeedehcffhaigf', 'alpha	gamma	beta		delta	gamma	', 'beta		delta delta		delta		delta '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 47 line=1 name=SA buffer=1
+sign place 29 line=3 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['jhfafdibiefhfabhegcejdaebfibjf', '日😀本bc', 'a本a😀bc'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 62 line=1 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma', '語本語abcbcbc語éé😀éébc日語bcé本bc語語😀é日本a本bc語bc😀😀本語語日a語本abc😀語bc日日日😀😀', '😀語bcbcéabc本é😀bcbcéa語日aaa語😀abc日'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 89 line=1 name=SA buffer=1
+sign place 26 line=3 name=SA buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set scl=yes
+set nu
+set cpo+=n
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['abc日😀é😀é😀😀語abca語a語éa日語😀😀本bcbc😀', 'beta iota lambda alpha delta k', '日😀日bc日😀本本é日a本a語aa😀語語éa本本😀本😀é日語'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 37 line=2 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(3, 79)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota ', 'adhjaadaifffigbgijeeefhjdgihbjddcgefaibffeechhbcehcfdjcefhjd', 'beta	alpha gamma gamma	gamma gamma		beta beta	beta	gamma	alpha		'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set fdc=1
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['mu lambda mu gamma zeta theta ', 'delta		gamma gamma	delta gamma	', 'fiihhjgjdcbfifiddbhhejbcabaedcajhgiehahajcdhaghihgchhgahaedf'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 58 line=2 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set cul
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma	beta	delta		gamma		delta	delta	alpha beta		beta		alpha	', 'gbadc', 'epsil'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(3, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['delta delta beta		alpha	beta beta	', 'delta'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 52 line=1 name=SA buffer=1
+sign place 26 line=2 name=SA buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set scl=yes:2
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ediiidhhaiaegfgcijfadbjebfgbgbibdgdhigfihejgagcbicgchbjbibhebccadjjidihcahfgeagdacgcjfddicgcifefcfag', 'alpha alpha alpha zeta lambda gamma alpha beta alpha eta bet', 'delta	delta		delta alpha gamma	gamma	gamma beta		alpha alpha	', 'bidfi', 'jebcg'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 5 line=2 name=SB buffer=1
+sign place 41 line=1 name=SB buffer=1
+2,3fold
+normal! 1G
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本日é😀日bc語a日日語😀語bcbc日a😀😀é😀語😀日é日日bcbc日aé日日日語a語bc😀bc😀語日😀日日bc日é😀a', 'aebfihhbaaigjfidjdcaijbfffbcddbgedihghjdafajchcidgaihiagjjcb'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 59 line=2 name=SA buffer=1
+sign place 37 line=1 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set nowrap
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dcjbfcijdhecedbichbfehjhbifajhhdiagfhiahjdjbajdjijhdbaahdeah', 'hehfh', 'delta	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 39 line=3 name=SB buffer=1
+sign place 3 line=1 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set nu
+set rnu
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['hbbiifchahaibcaebdadhjhbjccfadjcdcijacdbfabaggbejacjbeeifihe', 'delta	', 'epsil'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=1
+set cul
+set nowrap
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma	', 'jcbfhdicehhdffbaigaghbbbjbhejcibhdaageejdbjghjgdaejfhhjfdahc', 'geadgjafeaheafbgddhccjdccbbdagieabhahgfbbbfdfgccieaafgbgifce'])
+let g:r = []
+normal! gg0
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set cpo+=n
+set cul
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['a語bcé', 'bcbc語', '	 日xxxx日 日yy日yyyy日日x	日 日yy  	yy 	zzz 日 yy日日日日	 zzzx	 x yyxyy'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 21 line=1 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set fdc=2
+set nu
+set scl=yes:2
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['gamma		beta	beta	alpha gamma	alpha	', 'theta epsilon theta theta epsilon beta beta kappa beta zeta ', ' 	yy  日	 yyyyxzzzyyzzzxyyzzz日 日 yyyyxxyyyy日yyzzz日日	x 日zzzyyzzz'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 60 line=1 name=SA buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['😀本本a語', 'aibahjjedjihccadiijhacfcjbbbja', 'jhfgf'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 96 line=3 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['	zzzxzzzzzz xyy zzzzzzyy	日		 x日yyzzzx日	yyxyy zzzx yyzzz日日yy	', 'cjifcjdcgddfjeibidcdgbejhhjcba', 'gamma beta alpha	gamma	gamma alpha		beta	alpha	delta alpha	gamma	'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 67 line=1 name=SB buffer=1
+sign place 99 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nowrap
+set cpo+=n
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['éa本bcbc語語日語aéaé😀bcbc語本😀bc😀😀😀日本日本bc語本bcaé日é😀日é日a😀😀é本本語日😀ébc😀bc', 'xxyy  日日	yyyyx 	x 日xxyyyyzzz	日', '日yy日 '])
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set cpo+=n
+set rnu
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['iota zeta gamma eta kappa beta kappa theta mu beta beta zeta', 'alpha	beta beta delta		beta delta		', '語é日bc'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 50 line=2 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set scl=yes:2
+set cpo+=n
+set nu
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['lambd', 'iegfibjeggafijghajicaicfjbdjij', '日a本本本bc本é😀語😀a😀bc本本日bc日abc😀bcé😀', 'alpha iota iota kappa delta beta lambda zeta eta iota epsilon beta gamma delta gamma gamma eta gamma', '日😀日本本😀bca語bcéabcé😀aa😀aéébc語日語日日a本日bc日本日aé😀本😀bc日éé語😀語a語本bc本bc語本😀bcbcabcbcéabc語本aaébcébc語😀é😀日😀😀日😀語本本a日'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 81 line=3 name=SA buffer=1
+sign place 87 line=2 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+call cursor(5, 1)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set nu
+set scl=yes
+set fdc=2
+set scl=yes:2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['eacabegejchjcfhijbdeifbeeiggffjeagjfaadbahggddhfagjecagaaiga', '	yyzzz	zzz	日yy日yyyy zzz日yy 	x '])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set fdc=2
+set fdc=1
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['ehjdcedecbfejjbbdeeeeeeceicffgejfddicfideeicjghjfjhfbicdiedj', 'delta '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 12 line=2 name=SB buffer=1
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 2)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(1, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set fdc=2
+set rnu
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzzzzz zzz日	x日yy zzz  		yyx zzz 	zzz日	yy	日yy日x				x zzzzzzzzz', '	yyzzz', 'mu theta mu lambda delta zeta beta alpha kappa eta kappa lambda lambda mu epsilon mu mu eta eta eta '])
+2,3fold
+normal! 2Gzc
+let g:r = []
+normal! gg0
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['kappa', 'delta eta mu zeta eta delta alpha eta mu epsilon mu lambda d', 'gamma	alpha beta	gamma beta alpha '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 85 line=1 name=SB buffer=1
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(3, 1)
+call add(g:r, Where())
+call cursor(1, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes:2
+set cpo+=n
+set sbr=>>
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['本😀本a日a語éa😀本bca日é😀é本bc😀本語😀日本😀é日', 'ciaec', 'ejhcafijhdfjcicjejbjhjgggeiaba'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 79 line=3 name=SA buffer=1
+sign place 1 line=2 name=SA buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set rnu
+set nu
+set cpo+=n
+set fdc=2
+set scl=yes
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['zzzyy', '😀語語a😀😀本語aa日bc語日語éébc日bc語日é語a日bcéébcbc日bc😀é日語😀é本😀aa本語😀語😀bc語語日', '本本日é日😀本語aé日a語😀é日😀日é語語bcbcabc語bc'])
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+call cursor(3, 2)
+call add(g:r, Where())
+call cursor(3, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set sbr=>>
+set cul
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['fdjifhaabhfadfegffacdddiifffbhiijafbgbbbjcdbjicjjeieeefjhedh', '本日bcbca😀bc日語😀😀日a😀bc日é日a語語日bc😀é'])
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 1)
+call add(g:r, Where())
+call cursor(2, 1)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set fdc=2
+set scl=yes
+set nu
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['xxzzz xx日	 xyy	日x日  	zzzzzz日日	', 'é本本éé', 'beta '])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 30 line=1 name=SB buffer=1
+2,3fold
+normal! 2Gzc
+vsplit
+vertical resize 20
+let g:r = []
+normal! gg0
+call cursor(2, 79)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set rnu
+set cpo+=n
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日😀本日本é本語😀bc😀日éaabc😀日aé語éa日a語abc', 'bca本本', 'mu kappa alpha gamma gamma theta gamma zeta alpha lambda del'])
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(1, 2)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d
+"---
+set nonu noru nosc
+set rl
+set scl=yes
+set scl=yes:2
+set fdc=2
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['kappa kappa lambda mu delta ka', 'fhgcjjcibijdcdjdgfeagijjdbfeijdejgjabbhdcabgaiagdhaccfajdjed', 'bcbcbc'])
+sign define SA text=>> texthl=Error numhl=Search
+sign define SB text=!! linehl=Todo
+sign place 90 line=1 name=SB buffer=1
+sign place 92 line=2 name=SB buffer=1
+2,3fold
+normal! 1G
+vsplit
+vertical resize 40
+let g:r = []
+normal! gg0
+call cursor(2, 40)
+call add(g:r, Where())
+call cursor(2, 40)
+call add(g:r, Where())
+let g:d = Win()
+echo g:r
+echo g:d

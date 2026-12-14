@@ -289,9 +289,16 @@ impl Editor {
     /// last line of the fold, and whether it is folded. `limit` is `limit_winheight`.
     pub(super) fn plines_full(&self, lnum: i64, limit: bool) -> (i64, i64, bool) {
         match self.has_folding(lnum) {
-            Some((_, last)) => (1, last, true),
+            // (A concealed line takes no rows, a fold neither when its first line is concealed.)
+            Some((first, last)) => (i64::from(!self.decor_conceal_line(first as usize - 1, false)), last, true),
             None => {
-                let n = if self.win.opts.wrap { self.height_to(lnum as usize - 1, if limit { self.win.rows } else { usize::MAX }) as i64 } else { 1 };
+                let n = if self.decor_conceal_line(lnum as usize - 1, false) {
+                    0
+                } else if self.win.opts.wrap {
+                    self.height_to(lnum as usize - 1, if limit { self.win.rows } else { usize::MAX }) as i64
+                } else {
+                    1
+                } + self.fill_rows(lnum as isize) as i64;
                 (n, lnum, false)
             }
         }
@@ -844,12 +851,12 @@ impl Editor {
 
 impl Editor {
     /// `cursor_up_inner` (lines from 0): `n` lines up from `line`, a closed fold counting as one line.
-    pub(super) fn cursor_up_inner(&self, line: usize, n: usize) -> usize {
+    pub(super) fn cursor_up_inner(&self, line: usize, n: usize, skip_conceal: bool) -> usize {
         let (lnum, mut n) = (line as i64 + 1, n as i64);
         if n >= lnum {
             return 0;
         }
-        if !self.has_any_folding() {
+        if !self.win_lines_concealed() {
             return (lnum - n) as usize - 1;
         }
         // Count each sequence of folded lines as one logical line: go to the start of the current fold.
@@ -861,6 +868,7 @@ impl Editor {
             if lnum <= 1 {
                 break;
             }
+            n += i64::from(skip_conceal && self.decor_conceal_line(lnum as usize - 1, true));
             // If we entered a fold, move to the beginning, unless in Insert mode or when 'foldopen' contains "all": it will open in
             // a moment.
             if n > 0 || !(matches!(self.mode, super::Mode::Insert) || self.fdo_all()) {
@@ -871,11 +879,11 @@ impl Editor {
     }
 
     /// `cursor_down_inner` (lines from 0): `n` lines down from `line`, a closed fold counting as one line.
-    pub(super) fn cursor_down_inner(&self, line: usize, n: usize) -> usize {
+    pub(super) fn cursor_down_inner(&self, line: usize, n: usize, skip_conceal: bool) -> usize {
         let (mut lnum, mut n, count) = (line as i64 + 1, n as i64, self.line_count() as i64);
         if lnum + n >= count {
             lnum = count;
-        } else if self.has_any_folding() {
+        } else if self.win_lines_concealed() {
             // Count each sequence of folded lines as one logical line.
             while n > 0 {
                 n -= 1;
@@ -883,6 +891,7 @@ impl Editor {
                 if lnum >= count {
                     break;
                 }
+                n += i64::from(skip_conceal && self.decor_conceal_line(lnum as usize - 1, true));
             }
             lnum = lnum.min(count);
         } else {
@@ -1041,7 +1050,7 @@ impl Editor {
                 self.beep_flush();
                 return;
             }
-            self.win.line = self.cursor_down_inner(self.win.line, count - 1);
+            self.win.line = self.cursor_down_inner(self.win.line, count - 1, false);
             self.win.col = self.col_wanted(self.win.line);
         }
         let cur = (self.win.line, self.win.col);

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 6 19 n ''
 ['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
@@ -1487,3 +1487,365 @@ f(g[h{i}j]k)l'
 
 2 6 n ''
 ['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+6 19 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+3 23 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+6 5 v ''
+['{', 'a', '}', '', '{', '  b {', '  }', '}', 'c']
+"---
+
+2 1 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+2 4 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+5 6 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+2 8 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+4 6 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+2 11 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+11 4 V ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+4 17 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+2 14 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 6 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+1 8 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+2 13 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+5 1 n ''
+['{', 'a', '}', '', '{', '  b {', '  }', '}', 'c']
+"---
+
+5 7 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+6 1 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+7 14 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+5 11 v ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+1 16 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+3 5 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+3 15 V ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+3 20 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+7 14 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+6 15 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 3 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+6 1 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+5 6 v ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+6 15 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+3 32 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 17 v ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+1 1 n 'int main(void) '
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+2 9 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+3 10 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+5 6 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+1 1 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+6 1 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+3 1 n ') '
+['(a "b" (c', ' "d)" e) f', 'g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+5 6 v ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+1 2 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+6 15 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+3 fewer lines
+3 1 n ') g
+h { i [ j ] }
+
+<a href="x"'
+['(a "b" (c', ' "d)" e) f', '>y</a> {( not \) matched']
+"---
+
+3 10 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+2 6 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+8 3 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+5 6 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+6 19 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+3 20 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+5 1 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+5 1 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+1 16 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+5 6 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+4 4 V ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+2 3 v ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+2 13 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+6 15 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+7 1 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+7 2 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+4 17 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+6 12 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+5 1 n ''
+['{', 'a', '}', '', '{', '  b {', '  }', '}', 'c']
+"---
+
+3 32 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+5 6 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+1 6 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+3 fewer lines
+1 1 n '(a "b" (c
+ "d)" e) f
+) g
+h { i [ j'
+[' ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+1 1 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 2 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+1 2 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
+"---
+
+2 14 V ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+1 9 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 3 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+3 20 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+2 lines yanked
+2 12 n '{
+    if (x) '
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+5 6 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+1 9 v ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+3 16 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+3 1 n ''
+['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
+"---
+
+2 9 n ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+4 3 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+3 18 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+6 12 v ''
+['class A {', '  void f() {', '    if (x) { y(); }', '  }', '', '  void g() {', '    z(1, (2));', '  }', '}', '', 'tail']
+"---
+
+3 18 n ') { b = '
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 13 n ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+6 15 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+4 3 v ''
+['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']
+"---
+
+3 20 n ''
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
+"---
+
+3 3 n ''
+['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']

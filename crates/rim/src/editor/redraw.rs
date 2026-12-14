@@ -86,7 +86,7 @@ impl ChangeLog {
     }
 
     /// The edits since `pos`; none when the log no longer goes back that far.
-    fn since(&self, pos: usize) -> Option<&[Change]> {
+    pub(super) fn since(&self, pos: usize) -> Option<&[Change]> {
         pos.checked_sub(self.start).and_then(|i| self.entries.get(i..))
     }
 }
@@ -107,6 +107,9 @@ pub(super) struct TextSig {
     pub vts: Vec<usize>,
     pub cpo_n: bool,
     pub sbr: String,
+    /// 'breakat' with 'linebreak', 'breakindentopt' with 'breakindent': what the rows of a line depend on besides its text.
+    pub lbr: Option<String>,
+    pub bri: Option<String>,
 }
 
 /// What a window's rows were the last time, to know which are the very cells the terminal shows now: a hash of the spans of the gutter and

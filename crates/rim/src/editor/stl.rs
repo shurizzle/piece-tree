@@ -630,6 +630,18 @@ impl Editor {
         let env = self.buf.opts.env();
         let base = self.hl_groups.style(if active { "StatusLine" } else { "StatusLineNC" }, env).unwrap_or_default();
         let (spans, out) = self.custom_spans(&fmt, opt, fill, maxwidth, base, active);
+        // Both color planes: what a menu over the row blends with, and `screenattr()`, tell the cells apart by both.
+        let env_alt = super::highlight::Env { gui: !env.gui, ..env };
+        let base_alt = self.hl_groups.style(if active { "StatusLine" } else { "StatusLineNC" }, env_alt).unwrap_or_default();
+        let alt = self.stl_spans_of(&out, fill, maxwidth, base_alt, active, env_alt);
+        let spans = spans
+            .into_iter()
+            .zip(alt)
+            .map(|(a, b)| match (a.style, b.style) {
+                (super::render::Style::Syntax(x), super::render::Style::Syntax(y)) => super::render::Span { style: super::render::Style::Dual(x, y), text: a.text },
+                _ => a,
+            })
+            .collect();
         self.win.stl_click_defs = click_defs(&out, maxwidth);
         spans
     }
@@ -637,9 +649,15 @@ impl Editor {
     /// The part of `win_redr_custom` that draws what `build_stl_str_hl` made: the pieces in the highlight of their group over `base`
     /// (`User1` to `User9` over `StatusLineNC` in a window that is not the current one), then the rest of the `maxwidth` cells filled.
     pub(super) fn custom_spans(&mut self, fmt: &str, opt: StlOpt, fill: char, maxwidth: usize, base: super::highlight::Style, active: bool) -> (Vec<super::render::Span>, StlOut) {
-        use super::render::{Span, Style};
+        
         let out = self.build_stl_str_hl(fmt, opt, fill, maxwidth, None, true);
-        let env = self.buf.opts.env();
+        let spans = self.stl_spans_of(&out, fill, maxwidth, base, active, self.buf.opts.env());
+        (spans, out)
+    }
+
+    /// The spans of the pieces of a status line that was built, with the colors of the groups in the color plane `env` names.
+    pub(super) fn stl_spans_of(&self, out: &StlOut, fill: char, maxwidth: usize, base: super::highlight::Style, active: bool, env: super::highlight::Env) -> Vec<super::render::Span> {
+        use super::render::{Span, Style};
         let trans = |t: &str| -> String { t.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect() };
         let mut spans: Vec<Span> = Vec::new();
         let (mut p, mut cur) = (0usize, base);
@@ -669,7 +687,7 @@ impl Editor {
         if maxwidth > out.width {
             spans.push(Span { style: Style::Syntax(cur), text: fill.to_string().repeat(maxwidth - out.width) });
         }
-        (spans, out)
+        spans
     }
 }
 

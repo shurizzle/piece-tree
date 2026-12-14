@@ -29,7 +29,7 @@ pub(super) const CTRL_END_KEY: char = '\u{E0F4}';
 /// The same keys as register text.
 const CTRL_HOME_CHAR: char = '\u{E320}';
 const CTRL_END_CHAR: char = '\u{E321}';
-pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<";
+pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08";
 
 /// Internal key for `g<c>`: a private-use char, so it never collides with a typed key.
 pub(super) const fn g_key(c: char) -> char {
@@ -65,6 +65,28 @@ pub(super) const OP_ROT13: char = '\u{E004}';
 pub(super) const OP_FOLD: char = '\u{E003}';
 
 /// One parsed Normal-mode command.
+/// The composing chars after the char of `r`, `f`, `F`, `t` and `T`: a few, which is all a cluster of text has here.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) struct Tail {
+    chars: [char; 4],
+    n: u8,
+}
+
+impl Tail {
+    pub fn push(&mut self, c: char) -> bool {
+        if usize::from(self.n) == self.chars.len() {
+            return false;
+        }
+        self.chars[usize::from(self.n)] = c;
+        self.n += 1;
+        true
+    }
+
+    pub fn chars(&self) -> &[char] {
+        &self.chars[..usize::from(self.n)]
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Cmd {
     /// Register from a `"x` prefix.
@@ -75,6 +97,8 @@ pub(super) struct Cmd {
     /// with an operator, `i`/`a` is a text object named by `arg`.
     pub key: char,
     pub arg: Option<char>,
+    /// The chars that make one cluster with `arg` after `r`, `f`, `F`, `t` and `T` (`nchar_composing`: a lam and the alef that follows it).
+    pub tail: Tail,
     /// `v`, `V` or `CTRL-V` typed after the operator: the motion is charwise (exclusive and inclusive swap), linewise or blockwise.
     pub force: Option<char>,
 }
@@ -220,7 +244,18 @@ pub(super) fn parse(s: &str) -> Parse {
         (None, None) => None,
         (a, b) => Some((a.unwrap_or(1) * b.unwrap_or(1)).min(MAX_COUNT)),
     };
-    Parse::Cmd(Cmd { reg, count, op, key, arg, force })
+    // `normal_get_additional_char`: the char of a command that takes text takes the composing chars that follow it.
+    let mut tail = Tail::default();
+    if let (Some(a), true) = (arg, matches!(key, 'f' | 'F' | 't' | 'T' | 'r')) {
+        while let Some(&n) = it.peek() {
+            let all: String = std::iter::once(a).chain(tail.chars().iter().copied()).chain(std::iter::once(n)).collect();
+            if super::graphemes::iter(&all).count() != 1 || !tail.push(n) {
+                break;
+            }
+            it.next();
+        }
+    }
+    Parse::Cmd(Cmd { reg, count, op, key, arg, tail, force })
 }
 
 fn register(it: &mut Peekable<Chars>, reg: &mut Option<char>) -> Result<(), Parse> {
@@ -294,6 +329,9 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
         KeyCode::Left if key.modifiers.contains(KeyModifiers::CONTROL) => 'B',
         KeyCode::Right if key.modifiers.contains(KeyModifiers::SHIFT) => 'w',
         KeyCode::Right if key.modifiers.contains(KeyModifiers::CONTROL) => 'W',
+        // `K_S_UP` and `K_S_DOWN` are `nv_page` (`CTRL-B`, `CTRL-F`).
+        KeyCode::Up if key.modifiers.contains(KeyModifiers::SHIFT) => '\x02',
+        KeyCode::Down if key.modifiers.contains(KeyModifiers::SHIFT) => '\x06',
         KeyCode::Left => 'h',
         KeyCode::Down => 'j',
         KeyCode::Up => 'k',
@@ -510,7 +548,7 @@ mod tests {
     use super::*;
 
     fn cmd(count: Option<usize>, op: Option<char>, key: char, arg: Option<char>) -> Parse {
-        Parse::Cmd(Cmd { reg: None, count, op, key, arg, force: None })
+        Parse::Cmd(Cmd { reg: None, count, op, key, arg, tail: Tail::default(), force: None })
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -569,7 +607,7 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn registers() {
-        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None, force: None });
+        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None, tail: Tail::default(), force: None });
         assert_eq!(parse("\"ayy"), reg('a', None, Some('y'), 'y'));
         assert_eq!(parse("\"a3p"), reg('a', Some(3), None, 'p'));
         assert_eq!(parse("3\"+p"), reg('+', Some(3), None, 'p'));

@@ -182,12 +182,20 @@ fn cluster_at(s: &str, at: usize, vcol: usize, tabs: Tabs) -> (usize, usize) {
 }
 
 impl Editor {
+    /// The layout of the window while an operator runs: `do_pending_operator` and `block_prep` reset 'linebreak' ("unwanted linebreaks in block mode").
+    fn block_wrap(&self) -> graphemes::Wrap {
+        let mut w = self.wrap_w();
+        w.lbr = 0;
+        w
+    }
+
     /// `coladvance2` with `one_more` given: Visual mode when `do_pending_operator` asks for the corners of a block.
     pub(super) fn coladvance_om(&self, line: usize, wcol: usize, one_more: bool) -> usize {
         let one_more = usize::from(one_more);
         let s = self.buf.doc.text().line(line);
         let (mut col, mut idx) = (0, 0);
-        for c in graphemes::cells(&s, 0, 0, self.buf.opts.tabs(), self.wrap_w(), usize::MAX) {
+        let inl = self.inline_of(line);
+        for c in graphemes::cells(&s, 0, 0, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.block_wrap(), usize::MAX) {
             if col > wcol {
                 break;
             }
@@ -199,10 +207,11 @@ impl Editor {
     /// `get_op_vcol`: the block of the Visual selection (anchor to cursor) for the operator `op`.
     pub(super) fn block_oparg(&self, op: BOp) -> BlockOp {
         let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
-        let (tabs, w) = (self.buf.opts.tabs(), self.wrap_w());
+        let (tabs, w) = (self.buf.opts.tabs(), self.block_wrap());
         let vcols = |p: Pos| {
             let s = self.buf.doc.text().line(p.0);
-            let (x, e) = graphemes::cell_range(&s, p.1, tabs, w);
+            let inl = self.inline_of(p.0);
+            let (x, e) = graphemes::cell_range(&s, p.1, graphemes::Tabs { inl: &inl, ..tabs }, w);
             (x as isize, e as isize - 1)
         };
         let ((mut start_vcol, mut end_vcol), (s, e)) = (vcols(a), vcols(b));
@@ -222,8 +231,10 @@ impl Editor {
         BlockOp { op, start, end, start_vcol, end_vcol, is_max }
     }
 
-    fn prep(&self, line: &str, op: &BlockOp, is_del: bool) -> BlockDef {
-        block_prep(line, self.buf.opts.tabs(), self.wrap_w(), op, is_del)
+    /// `block_prep` for the line `l`, whose inline virtual text takes cells too (`win_charsize`).
+    fn prep(&self, l: usize, line: &str, op: &BlockOp, is_del: bool) -> BlockDef {
+        let inl = self.inline_of(l);
+        block_prep(line, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.block_wrap(), op, is_del)
     }
 
     /// Replaces the text of line `l` (not its line break).
@@ -250,8 +261,8 @@ impl Editor {
     fn block_text(&self, op: &BlockOp) -> (String, usize) {
         let mut parts = Vec::new();
         let t = self.buf.doc.text();
-        for s in t.lines_in(t.line_to_offset(op.start.0)..t.line_end(op.end.0)) {
-            let bd = self.prep(&s, op, false);
+        for (k, s) in t.lines_in(t.line_to_offset(op.start.0)..t.line_end(op.end.0)).enumerate() {
+            let bd = self.prep(op.start.0 + k, &s, op, false);
             let text = s.get(bd.textcol..bd.textcol + bd.textlen).unwrap_or("");
             parts.push(format!("{}{text}{}", " ".repeat(bd.startspaces.max(0) as usize), " ".repeat(bd.endspaces.max(0) as usize)));
         }
@@ -320,7 +331,7 @@ impl Editor {
         let mut cursor_b = None;
         let snap = self.buf.doc.text().clone();
         for (l, s) in super::lines_between(&snap, op.start.0, op.end.0) {
-            let bd = self.prep(&s, &op, true);
+            let bd = self.prep(l, &s, &op, true);
             if bd.textlen == 0 {
                 continue;
             }
@@ -368,7 +379,7 @@ impl Editor {
         let mut l = op.start.0;
         while l <= op.end.0 {
             let s = self.buf.doc.text().line(l).into_owned();
-            let mut bd = self.prep(&s, &op, true);
+            let mut bd = self.prep(l, &s, &op, true);
             if bd.textlen == 0 {
                 l += 1;
                 continue;
@@ -417,7 +428,7 @@ impl Editor {
         let mut changed = false;
         let snap = self.buf.doc.text().clone();
         for (l, s) in super::lines_between(&snap, op.start.0, op.end.0) {
-            let bd = self.prep(&s, &op, false);
+            let bd = self.prep(l, &s, &op, false);
             let Some(part) = s.get(bd.textcol..bd.textcol + bd.textlen) else { continue };
             let new = f(part);
             if new != part {
@@ -448,7 +459,7 @@ impl Editor {
         self.win.line = l;
         self.set_col(op.start.1);
         let s = self.buf.doc.text().line(l).into_owned();
-        let mut bd = self.prep(&s, &op, true);
+        let mut bd = self.prep(l, &s, &op, true);
         let ind_pre_col = white(&s);
         let ind_pre_vcol = self.buf.opts.indent_width(&s[..ind_pre_col]);
         let mut pre_textlen = (s.len() - bd.textcol) as isize;
@@ -536,7 +547,7 @@ impl Editor {
         {
             let snap = self.buf.doc.text().clone();
             for (l, s) in super::lines_between(&snap, op.start.0 + 1, op.end.0) {
-                let bd = self.prep(&s, &op, true);
+                let bd = self.prep(l, &s, &op, true);
                 if !bd.is_short {
                     self.put_line(l, &format!("{}{ins}{}", &s[..bd.textcol], &s[bd.textcol..]));
                 }
@@ -577,7 +588,7 @@ impl Editor {
         // The cursor may have moved before the text was typed: adjust the block, unless the indent explains it.
         if l == orig_line && !bd.is_max && !did_indent {
             let ci = graphemes::col_of(&line, orig_b);
-            let t = graphemes::cell_range(&line, ci, tabs, self.wrap_w()).0 as isize;
+            let t = graphemes::cell_range(&line, ci, tabs, self.block_wrap()).0 as isize;
             if op.op == BOp::Insert && start_b != orig_b {
                 start_b = orig_b;
                 pre_textlen -= t - op.start_vcol;
@@ -597,7 +608,7 @@ impl Editor {
             op.start_vcol += dv;
             op.end_vcol += dv;
         }
-        let mut bd2 = self.prep(&line, &op, true);
+        let mut bd2 = self.prep(l, &line, &op, true);
         if moved {
             op.start_vcol -= dv;
             op.end_vcol -= dv;
@@ -654,7 +665,7 @@ impl Editor {
         let mut op_end = None;
         let snap = self.buf.doc.text().clone();
         for (l, old) in super::lines_between(&snap, op.start.0 + 1, op.end.0) {
-            *bd = self.prep(&old, op, true);
+            *bd = self.prep(l, &old, op, true);
             if bd.is_short && b_insert {
                 continue;
             }
@@ -728,7 +739,7 @@ impl Editor {
         for (l, s) in super::lines_between(&snap, op.start.0, op.end.0) {
             // An empty line has nothing to shift.
             if !s.is_empty()
-                && let Some(new) = self.shift_block_line(&s, &op, amount, !right)
+                && let Some(new) = self.shift_block_line(l, &s, &op, amount, !right)
             {
                 self.put_line(l, &new);
             }
@@ -747,9 +758,9 @@ impl Editor {
     }
 
     /// `shift_block` for one line: the new text of the line, none when it does not change (a short line).
-    fn shift_block_line(&self, s: &str, op: &BlockOp, amount: usize, left: bool) -> Option<String> {
+    fn shift_block_line(&self, l: usize, s: &str, op: &BlockOp, amount: usize, left: bool) -> Option<String> {
         let tabs = self.buf.opts.tabs();
-        let mut bd = self.prep(s, op, true);
+        let mut bd = self.prep(l, s, op, true);
         if bd.is_short {
             return None;
         }
@@ -822,8 +833,8 @@ impl Editor {
         self.u_save(self.win.line, (self.win.line + lines + 2).min(self.line_count() + 1));
         // Owned: the text is edited while the stops are used.
         let vts = self.buf.opts.vts_array.clone();
-        let tabs = Tabs { ts: self.buf.opts.tabstop, vts: &vts };
-        let w = self.wrap_w();
+        let tabs = Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: false, inl: &[] };
+        let w = self.block_wrap();
         let (cl, cc) = (self.win.line, self.win.col);
         let first = self.buf.doc.text().line(cl).into_owned();
         let at_nul = cc >= graphemes::count(&first);

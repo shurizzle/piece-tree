@@ -5,6 +5,10 @@
 
 mod block;
 mod cmdpreview;
+mod conceal;
+mod drawflow;
+mod virttext;
+mod flp;
 mod cursor;
 mod showmatch;
 mod findmatch;
@@ -40,6 +44,9 @@ mod layout;
 mod literal;
 mod getchar;
 mod cmdhist;
+mod arabic;
+mod keymap;
+mod keymaps;
 mod mapping;
 mod menu;
 mod popup;
@@ -123,6 +130,10 @@ const G_UNDER: char = parse::g_key('_');
 const G_END: char = parse::g_key('\x7f');
 const G_SUBST: char = parse::g_key('&');
 const G_VISUAL: char = parse::g_key('v');
+/// `gh`, `gH` and `g CTRL-H`: start Select mode, charwise, linewise or blockwise.
+const G_SELECT_CHAR: char = parse::g_key('h');
+const G_SELECT_LINE: char = parse::g_key('H');
+const G_SELECT_BLOCK: char = parse::g_key('\x08');
 const G_INSERT: char = parse::g_key('i');
 const G_JOIN: char = parse::g_key('J');
 const G_PASTE: char = parse::g_key('p');
@@ -401,6 +412,9 @@ pub struct Editor {
     /// A size `'lines'`/`'columns'` asked of the terminal (`CSI 8 ; rows ; columns t`), written by the next frame.
     resize_request: Option<(usize, usize)>,
     cursor_cell: (usize, usize),
+    /// The cells of the gutter of the cursor row, and of the rows after it (with 'cpoptions' `n` the text starts under the number): the
+    /// cursor line's background starts after them.
+    cursor_gutters: (usize, usize),
     /// `prevwin`: the window the current one was entered from (`Ctrl+W p`, `winnr('#')`).
     prevwin: Option<usize>,
     /// The directory before the last `:cd` (`:cd -`).
@@ -427,11 +441,16 @@ pub struct Editor {
  /// The defined signs (`sign_map`), the namespaces made for sign groups and the age of the last sign placed.
  sign_defs: Vec<sign::SignDef>,
  namespaces: Vec<std::rc::Rc<str>>,
+ /// The named namespaces of `nvim_create_namespace()` and the next id (`next_namespace_id`; 1 and 2 are made by Neovim at start).
+ ext_ns: Vec<(String, u32)>,
+ ext_next_ns: u32,
  sign_add_seq: u64,
  /// The window and buffer that are current while another window is made the current one to be drawn (`g:actual_curwin`).
  actual_cur: Option<(usize, usize)>,
  /// A 'statuscolumn' grew while a window was drawn: it is drawn again.
  stc_redraw: bool,
+ /// `window_rows` already scrolled the window for a line that did not fit (`win_update` knows `w_botline` once per redraw).
+ stuck_scrolled: bool,
  /// The local argument lists (`:arglocal`) by their id (`alist_T.id`), and the last id given (`max_alist_id`).
  alists: std::collections::HashMap<usize, Vec<arglist::ArgEntry>>,
  max_alist_id: usize,
@@ -439,6 +458,10 @@ pub struct Editor {
     mode: Mode,
     /// Visual-mode selection end opposite the cursor.
     anchor: Pos,
+    /// `VIsual_select`: the Visual area is a Select mode one (typed text replaces it).
+    select: bool,
+    /// `restart_VIsual_select`: `CTRL-O` in Select mode runs one command in Visual mode (2), then Select mode comes back (1 at the end of the next one).
+    restart_select: u8,
     /// Normal-mode keys typed so far, re-parsed on every key.
     pending: String,
     /// The mappings of every buffer (`maphash`); the ones of a buffer are in `Buffer::maps`.
@@ -589,6 +612,8 @@ pub struct Editor {
     keep_msg: Option<(u64, bool)>,
     /// Depth of `:normal` commands being run.
     ex_normal: usize,
+    /// `RedrawingDisabled = 0` of `:redraw` while it checks the cursor and the top line.
+    redraw_forced: bool,
     /// No screen to ask on (the golden tests run as a headless Neovim does): a hit-enter prompt waits for nothing.
     pub(super) headless: bool,
     /// `still_may_intro` of `update_screen`: the intro is drawn until the first frame it may not be; only a start without a file sets it.
@@ -813,6 +838,8 @@ pub struct Editor {
     /// The cell of the last mouse event and of the one before it.
     mouse_cell: (usize, usize),
     mouse_prev: (usize, usize),
+    /// A press of the extend button (Alt or Shift left) was on a status line: its drags move the status line, not the cursor (`status_line_offset`).
+    mouse_on_status: bool,
     /// The cells of the completion menu on screen: row, first and last column, candidate.
     menu_hit: Vec<(usize, usize, usize, usize)>,
     /// Counts the times a buffer was left (`Buffer::used`).
@@ -859,6 +886,8 @@ impl Editor {
         buffers::forget_cwd();
         // Nor its table of `setcellwidths()`.
         graphemes::set_cell_widths(Vec::new());
+        graphemes::set_uhex(false);
+        graphemes::set_arshape(true);
         let mut e = Self {
             buf: Buffer::new(1, doc, path, Options::start()).for_window(FIRST_WIN_ID).first_in_window(),
             global_opts: Options::start(),
@@ -888,6 +917,7 @@ impl Editor {
             cols: 80,
             resize_request: None,
             cursor_cell: (0, 0),
+            cursor_gutters: (0, 0),
             prevwin: None,
             prev_dir: None,
             globaldir: None,
@@ -902,14 +932,19 @@ impl Editor {
             quitmore: 0,
  sign_defs: Vec::new(),
  namespaces: Vec::new(),
+ ext_ns: vec![("nvim.terminal.prompt".into(), 2), ("nvim.terminal.exitmsg".into(), 1)],
+ ext_next_ns: 3,
  sign_add_seq: 0,
  actual_cur: None,
  stc_redraw: false,
+ stuck_scrolled: false,
  alists: std::collections::HashMap::new(),
  max_alist_id: 0,
             msgs: messages::Messages::default(),
             mode: Mode::Normal,
             anchor: (0, 0),
+            select: false,
+            restart_select: 0,
             pending: String::new(),
             maps: Default::default(),
             abbrs: mapping::MapTable::flat(),
@@ -985,6 +1020,7 @@ impl Editor {
             maptick: 0,
             keep_msg: None,
             ex_normal: 0,
+            redraw_forced: false,
             headless: false,
             still_may_intro: false,
             intro_colon: false,
@@ -1024,7 +1060,7 @@ impl Editor {
             search_op: None,
             search_back: false,
             search_landing: None,
-            last_find: motion::CharSearch { ch: None, forward: true, until: true },
+            last_find: motion::CharSearch { ch: None, tail: parse::Tail::default(), forward: true, until: true },
             search_stat: Default::default(),
             rec: Vec::new(),
             rec_cmd: None,
@@ -1103,6 +1139,7 @@ impl Editor {
             mouse_orig: (0, 0),
             mouse_cell: (usize::MAX, usize::MAX),
             mouse_prev: (usize::MAX, usize::MAX),
+            mouse_on_status: false,
             menu_hit: Vec::new(),
             screen_drawn: false,
             shown: Default::default(),
@@ -1491,7 +1528,8 @@ impl Editor {
 
     /// Screen cell of the cluster at `p` in its line, and the cells it takes (1 past the end).
     fn cell_of(&self, (line, col): Pos) -> (usize, usize) {
-        let (s, tabs) = (self.buf.doc.text().line(line), self.buf.opts.tabs());
+        let inl = self.inline_of(line);
+        let (s, tabs) = (self.buf.doc.text().line(line), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
         let (a, e) = graphemes::cell_range(&s, col, tabs, self.wrap_w());
         (a, e - a)
     }
@@ -1519,7 +1557,8 @@ impl Editor {
             return (graphemes::count(&s) + one_more).saturating_sub(1);
         }
         let (mut col, mut idx) = (0, 0);
-        for c in graphemes::cells(&s, 0, 0, self.buf.opts.tabs(), self.wrap_w(), usize::MAX) {
+        let inl = self.inline_of(line);
+        for c in graphemes::cells(&s, 0, 0, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w(), usize::MAX) {
             if col > wcol {
                 break;
             }
@@ -1556,6 +1595,7 @@ impl Editor {
         // Every change is announced by a `u_save*` call (as in Neovim), which opens the undo step.
         debug_assert!(!self.buf.undo.synced, "an edit without u_save at {}", std::panic::Location::caller());
         let before = self.buf.doc.text().clone();
+        let cur0 = (self.win.line, self.win.col);
         let line_del = self.line_del.take();
         let splice_as = self.splice_as.take();
         let line_add = self.line_add.take();
@@ -1632,8 +1672,42 @@ impl Editor {
                 self.add_change_at(at);
             }
             self.check_visual_pos();
+            self.keep_cursor_byte(&before, cur0, first);
         }
         r
+    }
+
+    /// A lam and an alef next to each other are one cluster (`arabic_combine`), so an edit that makes or breaks such a pair moves the
+    /// numbers of the clusters after it. Neovim's cursor is a byte (`mb_adjust_cursor` puts it on the start of the cluster it is in): in Normal
+    /// mode the cursor of the edited line is found again from its byte.
+    fn keep_cursor_byte(&mut self, before: &Text, cur0: Pos, e: piece_tree::Edit) {
+        if !matches!(self.mode, Mode::Normal) || cur0.0 != self.win.line || e.old_len + e.new_len > 64 {
+            return;
+        }
+        let after = self.buf.doc.text();
+        // Only the chars next to the edit can join or leave a pair.
+        let near = |t: &Text, off: usize| {
+            let (a, b) = (t.floor_char_boundary(off.saturating_sub(4)), t.floor_char_boundary((off + 4).min(t.len())));
+            t.slice(a..b).chars().any(|c| matches!(c, '\u{644}' | '\u{622}' | '\u{623}' | '\u{625}' | '\u{627}'))
+        };
+        if !near(before, e.start) && !near(after, e.start + e.new_len) {
+            return;
+        }
+        let lnum = before.offset_to_line(e.start);
+        if lnum != cur0.0 || before.slice(e.start..e.start + e.old_len).contains('\n') || after.slice(e.start..e.start + e.new_len).contains('\n') {
+            return;
+        }
+        let (old_line, line_start) = (before.line(lnum), before.line_to_offset(lnum));
+        let b0 = graphemes::iter(&old_line).take(cur0.1).map(str::len).sum::<usize>() + line_start;
+        let b = if b0 <= e.start {
+            b0
+        } else if b0 < e.start + e.old_len {
+            e.start
+        } else {
+            b0 + e.new_len - e.old_len
+        };
+        let col = graphemes::col_of(&after.line(lnum), b - line_start);
+        self.win.col = col.min(self.line_chars(lnum).saturating_sub(1));
     }
 
     /// Moves every mark through the last `Document` call's edits, made to text `before`; the line
@@ -2057,6 +2131,7 @@ impl Editor {
             self.finish_op = optrans || parse::op_pending(&self.pending);
             self.may_trigger_modechanged();
         }
+        let key = if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty() { self.keymodel(key) } else { key };
         match self.mode {
             Mode::Normal => self.normal_key(key),
             Mode::Insert => self.insert_key(key),
@@ -2070,7 +2145,7 @@ impl Editor {
         }
         // `'<` and `'>` are set when Visual mode ends (`end_visual_mode`): while it goes on they are what they were.
         if matches!(self.mode, Mode::Visual(_)) {
-            if let (true, Some((lo, hi, last))) = (was_visual, self.vis_saved) {
+            if let Some((lo, hi, last)) = self.vis_saved {
                 self.buf.last_visual = last;
                 for (m, mk) in [('<', lo), ('>', hi)] {
                     match mk {
@@ -2078,7 +2153,7 @@ impl Editor {
                         None => self.buf.marks.remove(&m),
                     };
                 }
-            } else if !was_visual {
+            } else if !was_visual && self.vis_saved.is_none() {
                 self.vis_saved = Some((self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied(), self.buf.last_visual));
             }
         } else {
@@ -2126,7 +2201,114 @@ impl Editor {
         }
     }
 
+    /// `normal_handle_special_visual_command` and the start of `normal_execute` with 'keymodel': `stopsel` ends Visual mode before an unshifted
+    /// cursor key, `startsel` starts it for a shifted one, and a shifted key moves as the unshifted one.
+    fn keymodel(&mut self, key: KeyEvent) -> KeyEvent {
+        let km = self.buf.opts.keymodel.clone();
+        let (startsel, stopsel) = (km.contains("startsel"), km.contains("stopsel"));
+        if !startsel && !stopsel {
+            return key;
+        }
+        let (shift, ctrl) = (key.modifiers.contains(KeyModifiers::SHIFT), key.modifiers.contains(KeyModifiers::CONTROL));
+        let arrow = matches!(key.code, KeyCode::Left | KeyCode::Right | KeyCode::Up | KeyCode::Down | KeyCode::Home | KeyCode::End);
+        let page = matches!(key.code, KeyCode::PageUp | KeyCode::PageDown);
+        // `NV_SS`: the shifted Left, Right, Up, Down, Home and End (`K_S_LEFT`...). `NV_SSS`: `Ctrl+Shift` of Left, Right, Home and End and
+        // Shift PageUp and PageDown, which start a selection by the shift modifier. `NV_STS`: the keys that stop one without it.
+        let ss = arrow && shift && !ctrl;
+        let sss = shift && ((arrow && ctrl && matches!(key.code, KeyCode::Left | KeyCode::Right | KeyCode::Home | KeyCode::End)) || page);
+        let ctrl_page = ctrl && !shift && matches!(key.code, KeyCode::Char('b' | 'f' | 'n' | 'p'));
+        let sts = !shift && (arrow || page || ctrl_page);
+        let visual = matches!(self.mode, Mode::Visual(_));
+        if stopsel && visual && sts {
+            self.end_visual_mode();
+        }
+        if startsel && (ss || sss) {
+            if !matches!(self.mode, Mode::Visual(_)) {
+                // `start_selection`: Select mode when 'selectmode' has `key` and the key was typed.
+                self.select = self.key_typed && self.buf.opts.selectmode.split(',').any(|m| m == "key");
+                // (The marks and the area `gv` has are kept as they are while Visual mode goes on: taken before the key moves the cursor.)
+                self.vis_saved = Some((self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied(), self.buf.last_visual));
+                self.anchor = (self.win.line, self.win.col);
+                self.mode = Mode::Visual(VKind::Char);
+                self.fold_adjust_visual();
+            }
+            let mut mods = key.modifiers;
+            mods.remove(KeyModifiers::SHIFT);
+            return KeyEvent::new(key.code, mods);
+        }
+        key
+    }
+
+    /// What `normal_execute`, `nv_ctrlg`, `nv_ctrlh` and `nv_ctrlo` do for a key in Visual mode that is special to Select mode. False for any
+    /// other key.
+    fn select_key(&mut self, key: KeyEvent, kind: VKind) -> bool {
+        let plain = key.modifiers.difference(KeyModifiers::SHIFT).is_empty();
+        // `normal_execute`: `old_col` is `w_curswant` when the command begins.
+        self.old_col = self.redo_old_col.unwrap_or_else(|| self.cursor_want());
+        let ctrl = |c: char| key.code == KeyCode::Char(c) && key.modifiers.contains(KeyModifiers::CONTROL);
+        // `CTRL-G` toggles between Visual and Select mode (`nv_ctrlg`).
+        if ctrl('g') || (key.code == KeyCode::Char('\x07') && plain) {
+            self.select = !self.select;
+            self.may_trigger_modechanged();
+            return true;
+        }
+        // Delete is `x` in Visual mode too (`nv_abbrev`).
+        if key.code == KeyCode::Delete && plain {
+            self.visual_op('x', kind, 1);
+            return true;
+        }
+        if !self.select {
+            return false;
+        }
+        // `CTRL-O`: Visual mode for one command (`nv_ctrlo`).
+        if ctrl('o') || (key.code == KeyCode::Char('\x0f') && plain) {
+            self.select = false;
+            // (`ModeChanged` comes before `restart_VIsual_select` is set: `s:v`; the main loop tells `v:vs` when the command is done.)
+            self.may_trigger_modechanged();
+            self.restart_select = 2;
+            return true;
+        }
+        // Backspace and `CTRL-H` are `x` (`nv_ctrlh`).
+        if matches!(key.code, KeyCode::Backspace) || ctrl('h') || (key.code == KeyCode::Char('\x08') && plain) {
+            self.visual_op('x', kind, 1);
+            return true;
+        }
+        // Typed text replaces the area: a fake `c` (`d` when Insert mode restarts by itself) and the char typed again in Insert mode.
+        let typed = match key.code {
+            // (An Alt char is typed text too: `vim_isprintc` looks at the char, `ins_char_typebuf` passes the modifier on.)
+            KeyCode::Char(c) if key.modifiers.difference(KeyModifiers::SHIFT | KeyModifiers::ALT).is_empty() && !c.is_control() => true,
+            KeyCode::Enter => plain,
+            _ => false,
+        };
+        if typed {
+            let restart = self.insert_one.is_some();
+            self.visual_op(if restart { 'd' } else { 'c' }, kind, 1);
+            self.ins_char_typebuf(key);
+            return true;
+        }
+        false
+    }
+
     fn finish(&mut self) {
+        // `normal_finish_command`: Select mode comes back after the one command `CTRL-O` asked for in Visual mode.
+        if self.pending.is_empty() {
+            // (`may_trigger_modechanged` comes first there: the mode is told before Select mode is back.)
+            self.may_trigger_modechanged();
+            if self.restart_select == 1 {
+                if matches!(self.mode, Mode::Visual(_)) {
+                    self.select = true;
+                    self.may_trigger_modechanged();
+                }
+                self.restart_select = 0;
+            }
+            if self.restart_select == 2 {
+                self.restart_select = 1;
+            }
+        }
+        if !matches!(self.mode, Mode::Visual(_)) {
+            self.select = false;
+            self.restart_select = 0;
+        }
         // A confirm session is one command (one undo step) across its keys.
         if !matches!(self.mode, Mode::Insert | Mode::Confirm) {
             self.end_command();
@@ -2246,7 +2428,20 @@ impl Editor {
             return self.start_expr(cmdline::ExprFrom::Normal);
         }
         self.pending.push(c);
-        let parsed = parse(&self.pending);
+        let mut parsed = parse(&self.pending);
+        // `normal_get_additional_char`: the char of `r`, `f`, `F`, `t` and `T` takes the composing chars that wait in the typeahead (the alef
+        // after the lam that a keymap gave).
+        while let Parse::Cmd(cmd) = &parsed
+            && let (Some(a), true) = (cmd.arg, matches!(cmd.key, 'f' | 'F' | 't' | 'T' | 'r'))
+            && let Some(getchar::TKey { ev: Some(KeyEvent { code: KeyCode::Char(next), modifiers, .. }), .. }) = self.tb.front()
+            && !modifiers.contains(KeyModifiers::CONTROL)
+            && graphemes::iter(&std::iter::once(a).chain(cmd.tail.chars().iter().copied()).chain(std::iter::once(*next)).collect::<String>()).count() == 1
+        {
+            let next = *next;
+            self.tb.pop_front();
+            self.pending.push(next);
+            parsed = parse(&self.pending);
+        }
         if parsed == Parse::Incomplete {
             // `nv_zet` for `zf`: the operator is checked and 'foldenable' set when it starts, not when its motion is done.
             if strip_counts(&self.pending).ends_with("zf") && strip_counts(&self.pending).trim_start_matches('"').len() <= 3 {
@@ -2310,6 +2505,13 @@ impl Editor {
     }
 
     fn normal(&mut self, cmd: Cmd) {
+        // `nv_g_cmd` for `gh`, `gH` and `g CTRL-H`: `nv_visual` with `cap->arg` set, which starts Select mode.
+        let (cmd, start_select) = match cmd.key {
+            G_SELECT_CHAR => (Cmd { key: 'v', ..cmd }, true),
+            G_SELECT_LINE => (Cmd { key: 'V', ..cmd }, true),
+            G_SELECT_BLOCK => (Cmd { key: '\x16', ..cmd }, true),
+            _ => (cmd, false),
+        };
         let Cmd { count, op, key, arg, .. } = cmd;
         let n = count.unwrap_or(1);
         let arg = || arg.expect("parse requires an argument");
@@ -2381,7 +2583,7 @@ impl Editor {
                 self.beep_flush();
                 return;
             }
-            let last = self.cursor_down_inner(self.win.line, n - 1);
+            let last = self.cursor_down_inner(self.win.line, n - 1, false);
             // `nv_lineop` moves the cursor to the column the operator wants (the wanted column for `d`, `<` and `>`, else the first
             // non-blank); the region starts at the smaller of that and where the cursor was, which is where `uh_cursor` is.
             let at = if matches!(key, 'd' | '<' | '>') { self.sol_col(self.win.line) } else { self.first_non_blank(self.win.line).min(self.line_chars(self.win.line).saturating_sub(1)) };
@@ -2577,6 +2779,8 @@ impl Editor {
                 self.inc_is.count = n;
             }
             'v' | 'V' | '\x16' => {
+                // `may_start_select('c')`: typed `v`, `V` and `CTRL-V` start Select mode when 'selectmode' has `cmd`.
+                self.select = start_select || (self.key_typed && self.buf.opts.selectmode.split(',').any(|m| m == "cmd"));
                 self.anchor = (self.win.line, self.win.col);
                 self.mode = Mode::Visual(match key {
                     'v' => VKind::Char,
@@ -2711,8 +2915,12 @@ impl Editor {
                     self.u_save_cursor();
                     let range = self.range((self.win.line, self.win.col), (self.win.line, self.win.col + n), Kind::Exclusive);
                     let start = range.start;
-                    self.edit_replace(range, &arg().to_string().repeat(n));
-                    self.set_col(self.win.col + n - 1);
+                    let rep: String = std::iter::once(arg()).chain(cmd.tail.chars().iter().copied()).collect();
+                    self.edit_replace(range, &rep.repeat(n));
+                    // The cursor is on the last char replaced, by its byte: it may be inside a cluster (a lam and an alef) now.
+                    let last = start + (n - 1) * rep.len();
+                    let c = if self.cursor_near_arabic(last) { self.pos_of(last).1 } else { self.win.col + n - 1 };
+                    self.set_col(c);
                     // `nv_replace`: `'[` the first char, `']` and `'.` the last one replaced.
                     let last = self.offset();
                     self.set_op_marks(start, last);
@@ -3094,6 +3302,29 @@ impl Editor {
     }
 
     fn operate(&mut self, op: char, from: Pos, to: Pos, kind: Kind) {
+        // A delete leaves the cursor on the byte where it started, which may be inside a cluster that the delete made (`keep_cursor_byte`).
+        let start = (op == 'd' && kind != Kind::Linewise && matches!(self.mode, Mode::Normal)).then(|| self.offset_of(sorted(from, to).0));
+        self.operate_inner(op, from, to, kind);
+        if let Some(off) = start
+            && self.changed
+            && self.cursor_near_arabic(off)
+        {
+            let off = off.min(self.buf.doc.text().len());
+            let (l, c) = self.pos_of(off);
+            if l == self.win.line {
+                self.win.col = c.min(self.line_chars(l).saturating_sub(1));
+            }
+        }
+    }
+
+    /// Whether the chars next to byte `off` hold a lam or an alef, which can make a cluster of two chars.
+    fn cursor_near_arabic(&self, off: usize) -> bool {
+        let t = self.buf.doc.text();
+        let (a, b) = (t.floor_char_boundary(off.saturating_sub(4)), t.floor_char_boundary((off + 4).min(t.len())));
+        t.slice(a..b).chars().any(|c| matches!(c, '\u{644}' | '\u{622}' | '\u{623}' | '\u{625}' | '\u{627}'))
+    }
+
+    fn operate_inner(&mut self, op: char, from: Pos, to: Pos, kind: Kind) {
         // `zf` is never redone, and changes no text.
         if op == OP_FOLD {
             let (a, b) = sorted(from, to);
@@ -3329,6 +3560,8 @@ impl Editor {
                         self.fold_update_off += 1;
                         self.fold_adjust_defer = Some(Vec::new());
                     }
+                    // `del_bytes(.., use_delcombine)`: a plain `d` of at most one cluster in a line.
+                    let range = if op == 'd' && a.0 == b.0 && !matches!(self.mode, Mode::Visual(_)) { self.delcombine(range.clone()).unwrap_or(range) } else { range };
                     self.edit_delete(range.clone());
                     if let Some(before) = before {
                         self.fold_update_off -= 1;
@@ -3882,12 +4115,17 @@ impl Editor {
             self.host_request = Some(HostRequest::Suspend);
             return self.finish();
         }
+        // Select mode: typed text replaces the area, Backspace and Delete delete it, `CTRL-G` and `CTRL-O` leave it.
+        if self.pending.is_empty() && self.select_key(key, kind) {
+            return self.finish();
+        }
         // `r<CR>` in Visual block mode splits the lines.
         let enter_after_r = key.code == KeyCode::Enter && kind == VKind::Block && self.pending.ends_with('r');
         let Some(c) = normal_char(key).or(enter_after_r.then_some('\r')) else { return };
         self.arrow_key = matches!(key.code, KeyCode::Left | KeyCode::Right);
         if self.pending.is_empty() {
-            self.old_col = self.redo_old_col.unwrap_or(self.win.want_col);
+            // (`w_curswant` after a motion that sets `w_set_curswant` is the column the cursor is in.)
+            self.old_col = self.redo_old_col.unwrap_or_else(|| self.cursor_want());
         }
         let c = if key.code == KeyCode::End && self.pending.ends_with('g') { parse::G_END_MARK } else { c };
         if self.pending == "\"" {
@@ -3962,6 +4200,16 @@ impl Editor {
                 self.set_vcount(cmd.count);
                 if matches!(cmd.key, G_NEXT | G_PREV) {
                     self.select_match(None, cmd.key == G_NEXT);
+                } else if matches!(cmd.key, G_SELECT_CHAR | G_SELECT_LINE | G_SELECT_BLOCK) {
+                    // `gh`, `gH` and `g CTRL-H` in Visual mode: `v`, `V` or `CTRL-V` that goes to Select mode (`nv_visual`: `VIsual_select = cap->arg`).
+                    self.select = true;
+                    let v = match cmd.key {
+                        G_SELECT_CHAR => 'v',
+                        G_SELECT_LINE => 'V',
+                        _ => '\x16',
+                    };
+                    self.visual_op(v, kind, 1);
+                    self.may_trigger_modechanged();
                 } else if cmd.key == G_VISUAL || matches!(cmd.key, '\x05' | '\x19' | '\x06' | '\x02' | '\x04' | '\x15' | 'z') {
                     self.normal(cmd);
                 } else if matches!(cmd.key, '\x0f' | '\x09') {
@@ -4054,9 +4302,28 @@ impl Editor {
             }
             _ => (c, kind),
         };
+        // `do_pending_operator`: in Select mode a linewise area is operated upon like a charwise one that runs from the first column of its
+        // first line to the end of its last, the line break included (but `gH<Del>` deletes the lines).
+        let pre_kind = kind;
+        let kind = if self.select && kind == VKind::Line && c == 'c' {
+            let len = |row: usize| {
+                let t = self.buf.doc.text();
+                t.line_end(row) - t.line_to_offset(row)
+            };
+            if self.anchor < (self.win.line, self.win.col) {
+                self.anchor.1 = 0;
+                self.win.col = len(self.win.line);
+            } else {
+                self.win.col = 0;
+                self.anchor.1 = len(self.anchor.0);
+            }
+            VKind::Char
+        } else {
+            kind
+        };
         // `v_visop`: the area became linewise (`VIsual_mode = 'V'`), which `visualmode()` and `gv` tell.
-        if kind != orig_kind || (matches!(c, 'I' | 'A') && kind != VKind::Block) {
-            self.buf.visual_eval = Some(if matches!(c, 'I' | 'A') && kind != VKind::Block { VKind::Line } else { kind });
+        if pre_kind != orig_kind || (matches!(c, 'I' | 'A') && kind != VKind::Block) {
+            self.buf.visual_eval = Some(if matches!(c, 'I' | 'A') && kind != VKind::Block { VKind::Line } else { pre_kind });
         }
         // `do_pending_operator`: "w_virtcol may have been updated" when the cursor goes back to the start. A linewise area that starts at the
         // cursor keeps it; the others do not (as Neovim's results say).
@@ -4065,7 +4332,8 @@ impl Editor {
             self.win.view.valid &= !topline::VALID_VIRTCOL;
         }
         // 'selection' exclusive: a charwise area ends one char before the cursor or the anchor (`unadjust_for_sel`).
-        if kind == VKind::Char && !matches!(c, 'v' | 'V' | '\x16' | 'o' | 'O' | 'p' | 'P' | 'I' | 'A') {
+        // (The area that Select mode made charwise is not: `if (VIsual_select && ..) {..} else if (VIsual_mode == 'v')`.)
+        if kind == VKind::Char && pre_kind == VKind::Char && !matches!(c, 'v' | 'V' | '\x16' | 'o' | 'O' | 'p' | 'P' | 'I' | 'A') {
             self.unadjust_for_sel();
         }
         let cur = (self.win.line, self.win.col);
@@ -4628,10 +4896,17 @@ impl Editor {
                         self.ins_start = Some((self.win.line - 1, self.line_chars(self.win.line - 1)));
                     }
                 }
-                let end = self.offset();
+                let (end, col) = (self.offset(), self.win.col);
                 self.move_left();
                 let start = self.offset();
-                self.edit_delete(start..end);
+                // 'delcombine': only the last of the chars that compose the cluster goes, and the cursor stays after the rest of it.
+                match self.delcombine(start..end) {
+                    Some(r) => {
+                        self.edit_delete(r);
+                        self.win.col = col;
+                    }
+                    None => self.edit_delete(start..end),
+                }
             }
             // `ins_del`: nothing under the cursor, and no next line to join.
             KeyCode::Delete if self.win.col >= self.line_chars(self.win.line) && (self.win.line + 1 >= self.line_count() || !self.buf.opts.can_bs("eol")) => self.vim_beep("backspace"),
@@ -4644,7 +4919,8 @@ impl Editor {
                 if start < self.buf.doc.text().len() {
                     // At line end the next char is the `\n`.
                     let len = self.cluster_len((self.win.line, self.win.col)).max(1);
-                    self.edit_delete(start..start + len);
+                    let r = self.delcombine(start..start + len).unwrap_or(start..start + len);
+                    self.edit_delete(r);
                 }
             }
             // `ins_s_left`, `ins_s_right`: a word at a time with Shift or Ctrl; nothing to move over is a beep.
@@ -4887,6 +5163,13 @@ impl Editor {
         self.marks_split = true;
         self.insert(&format!("\n{indent}"));
         self.marks_split = false;
+        // `open_line` with 'autoindent' (always on in rim): the blanks the text moved to the new line starts with go.
+        let (at, rest) = (self.win.line, self.buf.doc.text().line(self.win.line));
+        let blanks = rest.as_bytes()[self.win.col.min(rest.len())..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
+        if blanks > 0 {
+            let range = self.range((at, self.win.col), (at, self.win.col + blanks), Kind::Exclusive);
+            self.edit_delete(range);
+        }
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
         self.auto_indent = (!indent.is_empty()).then_some(self.win.line);
@@ -5064,7 +5347,7 @@ impl Editor {
         self.win.want_set |= !was_arrow && !indent_removed;
         self.mode = Mode::Normal;
         // The cursor is where it was, but a Tab under it now covers its last cell, not its first.
-        self.win.view.valid &= !topline::VALID_VIRTCOL;
+        self.win.view.valid &= !(topline::VALID_VIRTCOL | topline::VALID_WCOL);
         match block.cursor {
             Some(p) => {
                 (self.win.line, self.win.col) = p;
