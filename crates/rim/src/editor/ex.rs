@@ -1524,7 +1524,8 @@ impl Editor {
         let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
         let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
         let olds = self.options_before(&args, &global, scope);
-        let (text, err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
+        let old_funcs = self.compl_funcs_save();
+        let (text, mut err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
         // The options that were set: the last one named failed when there is an error.
         let mut set_names = self.buf.opts.touched.clone();
         if err.is_some() {
@@ -1657,6 +1658,16 @@ impl Editor {
             });
         }
         self.share_global();
+        // `did_set_completefunc`, `did_set_omnifunc`: the value is made a Funcref; one that cannot be keeps the old value.
+        // `set_cpt_callbacks`: the functions of the items `F{func}` of 'complete'.
+        if err.is_none() && set_names.contains(&"complete") {
+            self.set_cpt_callbacks(scope);
+        }
+        if err.is_none() && !self.did_set_compl_funcs(&set_names, scope) {
+            self.compl_funcs_restore(old_funcs);
+            set_names.retain(|n| !matches!(*n, "completefunc" | "omnifunc"));
+            err = Some(format!("E474: Invalid argument: {arg}"));
+        }
         // `:setglobal` runs its autocommands once the local values are back (`setglobal_cmd`).
         let modeline = self.opt_modeline;
         if scope == Scope::Global {

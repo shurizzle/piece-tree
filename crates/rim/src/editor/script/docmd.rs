@@ -332,6 +332,8 @@ pub(in crate::editor) struct State {
     /// `last_sourcing_name` and `last_sourcing_lnum` of `message.c`.
     pub(super) last_name: Option<RcStr>,
     last_lnum: usize,
+    /// The last error that named its place was the report of an uncaught exception.
+    pub(super) last_was_except: bool,
 }
 
 impl State {
@@ -343,6 +345,7 @@ impl State {
     pub fn reset_last_sourcing(&mut self) {
         self.last_name = None;
         self.last_lnum = 0;
+        self.last_was_except = false;
     }
 
     /// `estack_sfile(ESTACK_NONE)`: `a[3]..b`.
@@ -400,6 +403,7 @@ impl State {
             return out;
         };
         let (name, lnum) = (top.name.clone(), top.lnum);
+        self.last_was_except = matches!(top.kind, FrameKind::Except);
         let other = self.last_name.as_deref() != Some(&*name);
         if other {
             out.push(format!("Error in {}:", self.chain_string()));

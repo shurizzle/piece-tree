@@ -9,8 +9,8 @@
 //! Ctrl+X starts a mode of its own (`ctrl_x_mode`): whole lines, file names, command-line words, registers, the scroll keys, and
 //! a word that continues the one completed before ("Adding", `compl_cont_status`).
 //!
-//! shortcut: the Ctrl+X modes of tags, included files, definitions, spelling, 'dictionary', 'thesaurus', 'completefunc' and
-//! 'omnifunc' find no match (rim has none of them), there is no 'completeopt' `fuzzy`, `preinsert`, `nearest` or autocompletion,
+//! shortcut: the Ctrl+X modes of tags, included files, definitions, spelling, 'dictionary' and 'thesaurus' find no match (rim has
+//! none of them), there is no 'completeopt' `fuzzy`, `preinsert`, `nearest` or autocompletion,
 //! and `ins_compl_check_keys` never interrupts the search (Neovim does not check the typeahead for keys from `feedkeys()` and
 //! `:normal` either), when someone needs those: `docs/reference/limitations.md`
 
@@ -159,6 +159,8 @@ pub(super) struct Match {
     kind_hl: Option<String>,
     /// `cp_user_data`: what `complete()` gave (none: the empty string).
     user_data: Option<Value>,
+    /// `cp_cpt_source_idx`: the item of 'complete' the match came from, -1 for none.
+    src: i32,
 }
 
 /// What the text before the cursor asks for (`compl_pattern`): `\<\k\k`, `\<{c}\k` and `\<{prefix}`.
@@ -191,6 +193,8 @@ struct Scan {
     ins_buf: usize,
     /// The window `ins_compl_next_buf` is at for the `w` item (its `static wp`).
     wp: Option<usize>,
+    /// `may_advance_cpt_idx`: the item that was taken is done and another one follows: the index of the items goes on.
+    advance: bool,
 }
 
 /// What an item of 'complete' gives to search (`compl_type`): the words of a loaded buffer, or the words of a file (an unloaded
@@ -201,6 +205,19 @@ enum Src {
     File(String, String),
     /// The mode of Ctrl+X that is not the one of 'complete' (`type` is `ctrl_x_mode`).
     Mode(Cx),
+    /// The function of an item `F` or `o` of 'complete' (`CTRL_X_FUNCTION` with `func_cb`).
+    Func(Option<Value>),
+}
+
+/// `cpt_source_T`: one item of 'complete' in a keyword completion.
+#[derive(Clone, Debug, Default)]
+struct CptSource {
+    /// `cs_max_matches`: the `^N` after the item: at most N of its matches in the menu.
+    max_matches: i64,
+    /// `cs_startcol`: where the text its function completes starts; -2 when the function failed, -3 for an item that is no function.
+    startcol: i64,
+    /// `cs_refresh_always`: the function said `refresh: 'always'`.
+    refresh_always: bool,
 }
 
 /// The state of the completion (the `compl_*` variables of `insexpand.c`).
@@ -248,10 +265,15 @@ pub(super) struct Compl {
     /// `compl_cont_status` and `compl_cont_mode`: how the next Ctrl+X goes on from this completion.
     cont_status: u8,
     cont_mode: Cx,
-    /// `compl_pattern` of Ctrl+X Ctrl+F: what `expand_wildcards` is given.
-    files_pat: String,
+    /// `compl_pattern` of Ctrl+X Ctrl+F (what `expand_wildcards` is given) and of the completion functions (their `base`).
+    pattern: String,
+    /// `compl_opt_refresh_always`: the function said `refresh: 'always'`: it is called again for each change of the leader.
+    refresh_always: bool,
     /// What `expand_cmdline` gives for Ctrl+X Ctrl+V (`compl_xp`).
     cmd_items: Vec<String>,
+    /// `cpt_sources_array` (empty: none) and `cpt_sources_index` (-1 out of the search of the items).
+    sources: Vec<CptSource>,
+    src_idx: i32,
     /// `trigger_complete_changed_event` is running (its `static recursive`).
     changed_recursive: bool,
     /// `compl_interrupted` and `compl_was_interrupted`: a typed key came while the matches were looked for (`complete_check()`).
@@ -265,7 +287,7 @@ pub(super) struct Compl {
 impl Compl {
     /// The state at the start: the direction is forward (`static Direction compl_direction = FORWARD`).
     pub(super) fn new() -> Self {
-        Self { fwd: true, shows_fwd: true, selected: -1, ..Self::default() }
+        Self { fwd: true, shows_fwd: true, selected: -1, src_idx: -1, ..Self::default() }
     }
 
     fn next(&self, i: usize) -> Option<usize> {
@@ -326,6 +348,12 @@ impl Compl {
             }
         }
     }
+}
+
+/// `atoi`: the digits at the start, 0 for none.
+fn atoi(s: &str) -> i64 {
+    let d: String = s.chars().take_while(char::is_ascii_digit).collect();
+    d.parse().unwrap_or(0)
 }
 
 /// `utf_tolower`, `utf_toupper`: the simple mappings (a char that maps to several keeps its case).
@@ -608,7 +636,8 @@ impl Editor {
         let c = &mut self.compl;
         let (fwd, shows_fwd, mode, cont_mode) = (c.fwd, c.shows_fwd, c.mode, c.cont_mode);
         let (submode, submode_pre) = (c.submode.take(), c.submode_pre);
-        self.compl = Compl { fwd, shows_fwd, mode, cont_mode, submode, submode_pre, ..Compl::default() };
+        // (`cpt_sources_clear`: the items of 'complete' go too.)
+        self.compl = Compl { fwd, shows_fwd, mode, cont_mode, submode, submode_pre, ..Compl::new() };
         self.compl.selected = -1;
         // clear v:completed_item
         self.set_completed_item(None);
@@ -630,7 +659,8 @@ impl Editor {
     }
 
     /// `ins_compl_add` of a whole match; `adup` takes it also when it is in the list.
-    fn ins_compl_add_match(&mut self, m: Match, fwd: bool, adup: bool) -> bool {
+    fn ins_compl_add_match(&mut self, mut m: Match, fwd: bool, adup: bool) -> bool {
+        m.src = self.compl.src_idx;
         let flags = m.flags;
         // If the same match is already present, don't add it.
         if !adup && !self.compl.list.is_empty() && !self.compl.list.iter().enumerate().all(|(i, x)| self.compl.orig_at(i) || x.str != m.str) {
@@ -809,7 +839,19 @@ impl Editor {
     /// `ins_compl_insert`: the shown match is inserted in place of the text.
     fn ins_compl_insert(&mut self) {
         let len = self.get_compl_len();
-        let s = self.compl.list[self.compl.shown].str.clone();
+        let mut s = self.compl.list[self.compl.shown].str.clone();
+        // Since completion sources may provide matches with varying start positions, insert only the portion of the match that
+        // corresponds to the intended replacement range.
+        let src = self.compl.list[self.compl.shown].src;
+        if let Some(sc) = (src >= 0).then(|| self.compl.sources.get(src as usize).map(|x| x.startcol)).flatten()
+            && sc >= 0
+            && (sc as usize) < self.compl.col
+        {
+            let skip = self.compl.col - sc as usize;
+            if skip <= s.len() && s.is_char_boundary(skip) {
+                s = s[skip..].to_string();
+            }
+        }
         if len < s.len() {
             self.ins_compl_insert_bytes(&s[len..]);
         }
@@ -887,6 +929,12 @@ impl Editor {
                 }
             }
         }
+        // Call functions in 'complete' with 'findstart=1'
+        if self.compl.mode == Cx::Normal && self.compl.cont_status & CONT_LOCAL == 0 {
+            // ^N completion, not complete() or ^X^N
+            self.setup_cpt_sources();
+            self.prepare_cpt_compl_funcs();
+        }
     }
 
     /// `get_wholeline_compl_info`: the text from the indent to the cursor.
@@ -915,7 +963,7 @@ impl Editor {
         }
         self.compl.col += startcol;
         self.compl.length = curs_col - startcol;
-        self.compl.files_pat = addstar_files(&line[self.compl.col..curs_col]);
+        self.compl.pattern = addstar_files(&line[self.compl.col..curs_col]);
     }
 
     /// `get_cmdline_compl_info`: the line up to the cursor is a command line; what it completes starts where `set_cmd_context`
@@ -935,11 +983,374 @@ impl Editor {
         self.compl.length = curs_col - self.compl.col;
     }
 
-    /// `get_userdefined_compl_info`: rim has no 'completefunc' and no 'omnifunc': `E764`.
-    fn get_userdefined_compl_info(&mut self) -> bool {
-        let name = if self.compl.mode == Cx::Function { "completefunc" } else { "omnifunc" };
-        self.error(format!("E764: Option '{name}' is not set"));
+    /// The Funcref of 'completefunc' (Ctrl+X Ctrl+U) or 'omnifunc' of the buffer, with the name of the option; none when it is empty.
+    fn compl_func(&self) -> (Option<Value>, &'static str) {
+        let o = &self.buf.opts;
+        if self.compl.mode == Cx::Function { (o.cfu_cb.0.clone().filter(|_| !o.completefunc.is_empty()), "completefunc") } else { (o.ofu_cb.0.clone().filter(|_| !o.omnifunc.is_empty()), "omnifunc") }
+    }
+
+    /// Calls the completion function `cb` with `findstart` and `base`, the text locked; `None` when the call failed (its error is
+    /// given).
+    fn call_compl_func(&mut self, cb: &Value, findstart: i64, base: &str) -> Option<Value> {
+        // Lock the text to avoid weird things from happening.
+        self.scripts.textlock += 1;
+        let r = self.call_value(cb, vec![Value::Int(findstart), Value::Str(base.into())], None);
+        self.scripts.textlock -= 1;
+        // (An exception that nothing caught was reported: its message is empty here.)
+        r.map_err(|m| {
+            if !m.is_empty() {
+                self.error(m);
+            }
+        })
+        .ok()
+    }
+
+    /// The cursor went back where it was after a completion function: `E840` when it could not (`e_compldel`).
+    fn compl_func_cursor_back(&mut self, pos: (usize, usize)) -> bool {
+        let n = self.line_count();
+        let line = pos.0.min(n - 1);
+        self.win.line = line;
+        self.set_col(self.line_col(line, pos.1.min(self.buf.doc.text().line(line).len())));
+        self.validate_cursor();
+        if (self.win.line, self.compl_cur_byte()) != pos {
+            self.error("E840: Completion function deleted text".to_string());
+            return false;
+        }
+        true
+    }
+
+    /// `get_userdefined_compl_info`: 'completefunc' or 'omnifunc' called with `findstart` 1 says where the text it completes starts (the
+    /// cursor for a column out of the line); -2 cancels, -3 also leaves the mode of Ctrl+X. False when it failed.
+    fn get_userdefined_compl_info(&mut self, curs_col: usize) -> bool {
+        let (cb, name) = self.compl_func();
+        let Some(cb) = cb else {
+            self.error(format!("E764: Option '{name}' is not set"));
+            return false;
+        };
+        let pos = (self.win.line, curs_col);
+        let r = self.call_compl_func(&cb, 1, "");
+        let col = match r {
+            // `tv_get_number_chk`
+            Some(v) => self.nr_chk(&v).unwrap_or(-1),
+            None => -2,
+        };
+        if !self.compl_func_cursor_back(pos) {
+            return false;
+        }
+        // Return value -2 means the user complete function wants to cancel the complete without an error, do the same if the function
+        // did not execute successfully.
+        if col == -2 || self.aborting() {
+            return false;
+        }
+        // Return value -3 does the same as -2 and leaves CTRL-X mode.
+        if col == -3 {
+            self.compl.mode = Cx::Normal;
+            self.compl.submode = None;
+            if !self.buf.opts.shortmess('c') {
+                self.msgs.clear();
+            }
+            return false;
+        }
+        // Reset extended parameters of completion, when starting new completion.
+        self.compl.refresh_always = false;
+        // `set_compl_globals`
+        let startcol = if col < 0 || col as usize > curs_col { curs_col } else { col as usize };
+        let line = self.compl_cur_line();
+        let startcol = (0..=startcol).rev().find(|&c| line.is_char_boundary(c)).unwrap_or(0);
+        self.compl.pattern = line[startcol..curs_col].to_string();
+        self.compl.col = startcol;
+        self.compl.length = curs_col - startcol;
+        true
+    }
+
+    /// `expand_by_function`: 'completefunc' or 'omnifunc' (or the function of an item of 'complete', `cb`) called with `findstart` 0
+    /// and the text gives the matches: a List, or a Dictionary with `words` and `refresh`.
+    fn expand_by_function(&mut self, cb: Option<Value>, base: &str) {
+        let Some(cb) = cb else { return };
+        let pos = (self.win.line, self.compl_cur_byte());
+        let r = self.call_compl_func(&cb, 0, base);
+        if !self.compl_func_cursor_back(pos) {
+            return;
+        }
+        match r {
+            Some(Value::List(l)) => {
+                let items: Vec<Value> = l.borrow().items.iter().map(|i| i.tv.clone()).collect();
+                self.ins_compl_add_list(&items);
+            }
+            // `ins_compl_add_dict`: Check for optional "refresh" item.
+            Some(Value::Dict(d)) => {
+                let get = |k: &str| d.borrow().map.get(k).map(|i| i.tv.clone());
+                self.compl.refresh_always = matches!(get("refresh"), Some(Value::Str(v)) if &*v == "always");
+                // Add completions from a "words" list.
+                if let Some(Value::List(l)) = get("words") {
+                    let items: Vec<Value> = l.borrow().items.iter().map(|i| i.tv.clone()).collect();
+                    self.ins_compl_add_list(&items);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The items of 'complete' as `copy_option_part` gives them (blanks and commas between them skipped, `\,` a comma).
+    fn cpt_entries(cpt: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut it = cpt.chars().peekable();
+        loop {
+            while it.next_if(|&c| c == ',' || c == ' ').is_some() {}
+            if it.peek().is_none() {
+                return out;
+            }
+            let mut e = String::new();
+            while let Some(c) = it.next() {
+                if c == '\\' && it.peek() == Some(&',') {
+                    e.push(',');
+                    it.next();
+                } else if c == ',' {
+                    break;
+                } else {
+                    e.push(c);
+                }
+            }
+            out.push(e);
+        }
+    }
+
+    /// `set_cpt_callbacks`: the Funcrefs of the items `F{func}` of the buffer's 'complete' (one place for each item), for the buffer and
+    /// for the new buffers unless `:setlocal` set it.
+    pub(super) fn set_cpt_callbacks(&mut self, scope: super::options::Scope) {
+        let cbs: Vec<super::options::OptCb> = Self::cpt_entries(&self.buf.opts.complete.clone())
+            .into_iter()
+            .map(|e| {
+                let name = e.split('^').next().unwrap_or("");
+                let cb = if name.len() > 1 && name.starts_with('F') { self.option_set_callback_func(&name[1..]).ok().flatten() } else { None };
+                super::options::OptCb(cb)
+            })
+            .collect();
+        if scope != super::options::Scope::Global {
+            self.buf.opts.cpt_cbs = cbs.clone();
+        }
+        if scope != super::options::Scope::Local {
+            self.global_opts.cpt_cbs = cbs;
+        }
+    }
+
+    /// `get_callback_if_cpt_func`: the function of the item `idx` of 'complete': `o` 'omnifunc', `F` 'completefunc', `F{func}` its own;
+    /// `None` when the item is no function (or `F{func}` has none), `Some(None)` for an empty option.
+    fn cpt_callback(&self, entry: &str, idx: usize) -> Option<Option<Value>> {
+        let o = &self.buf.opts;
+        match entry.as_bytes() {
+            [b'o', ..] => Some(o.ofu_cb.0.clone().filter(|_| !o.omnifunc.is_empty())),
+            [b'F'] | [b'F', b'^', ..] => Some(o.cfu_cb.0.clone().filter(|_| !o.completefunc.is_empty())),
+            [b'F', ..] => o.cpt_cbs.get(idx).and_then(|c| c.0.clone()).map(Some),
+            _ => None,
+        }
+    }
+
+    /// `setup_cpt_sources`: an entry for each item of 'complete', with the number after its `^`.
+    fn setup_cpt_sources(&mut self) {
+        self.compl.sources = Self::cpt_entries(&self.buf.opts.complete)
+            .iter()
+            .map(|e| CptSource { max_matches: e.split_once('^').map_or(0, |(_, n)| atoi(n)), ..CptSource::default() })
+            .collect();
+        self.compl.src_idx = -1;
+    }
+
+    /// `get_userdefined_compl_info` for a function of 'complete': called with `findstart` 1; the column it said, and whether it can be
+    /// used (-2 and -3 cannot).
+    fn cpt_func_startcol(&mut self, cb: Option<Value>, curs_col: usize) -> (bool, i64) {
+        let pos = (self.win.line, curs_col);
+        let r = match &cb {
+            Some(cb) => self.call_compl_func(cb, 1, ""),
+            None => None,
+        };
+        let col = match r {
+            Some(v) => self.nr_chk(&v).unwrap_or(-1),
+            None => -2,
+        };
+        if !self.compl_func_cursor_back(pos) {
+            return (false, -2);
+        }
+        if col == -2 || col == -3 || self.aborting() {
+            return (false, col);
+        }
+        self.compl.refresh_always = false;
+        (true, col)
+    }
+
+    /// `prepare_cpt_compl_funcs`: the functions of 'complete' say where their text starts (`findstart` 1).
+    fn prepare_cpt_compl_funcs(&mut self) {
+        let curs = self.compl_cur_byte();
+        for (idx, e) in Self::cpt_entries(&self.buf.opts.complete.clone()).iter().enumerate() {
+            let startcol = match self.cpt_callback(e, idx) {
+                Some(cb) => match self.cpt_func_startcol(cb, curs) {
+                    (false, -3) => {
+                        if let Some(s) = self.compl.sources.get_mut(idx) {
+                            s.refresh_always = false;
+                        }
+                        -3
+                    }
+                    (false, _) => -2,
+                    (true, c) if c < 0 || c as usize > curs => curs as i64,
+                    (true, c) => c,
+                },
+                None => -3,
+            };
+            if let Some(s) = self.compl.sources.get_mut(idx) {
+                s.startcol = startcol;
+            }
+        }
+    }
+
+    /// `get_cpt_func_completion_matches`: the matches of the function of the current item of 'complete', for the text from where it
+    /// said (the text before `compl_col` is put in front of the original text); its `refresh` is remembered.
+    fn get_cpt_func_completion_matches(&mut self, cb: Option<Value>) {
+        let Some(src) = self.compl.sources.get(self.compl.src_idx.max(0) as usize).cloned() else { return };
+        if src.startcol == -2 || src.startcol == -3 {
+            return;
+        }
+        // `set_compl_globals(.., true)`
+        let col = self.compl.col;
+        let base = if (src.startcol as usize) < col {
+            let line = self.compl_cur_line();
+            format!("{}{}", line.get(src.startcol as usize..col).unwrap_or(""), self.compl.orig)
+        } else {
+            self.compl.orig.clone()
+        };
+        // Insert the leader string (previously removed) before expansion.
+        if !src.refresh_always {
+            let leader = self.compl.leader_or_orig().to_string();
+            self.ins_compl_insert_bytes(&leader);
+        }
+        self.expand_by_function(cb, &base);
+        if !src.refresh_always {
+            self.ins_compl_delete(false);
+        }
+        let r = std::mem::take(&mut self.compl.refresh_always);
+        if let Some(s) = self.compl.sources.get_mut(self.compl.src_idx.max(0) as usize) {
+            s.refresh_always = r;
+        }
+    }
+
+    /// `may_advance_cpt_index`: an item of 'complete' follows (in `rest`) while the items are being searched.
+    fn may_advance_cpt_index(&self, rest: &str) -> bool {
+        self.compl.src_idx != -1 && !rest.trim_start_matches([',', ' ']).is_empty()
+    }
+
+    /// `advance_cpt_sources_index_safe`
+    fn advance_cpt_sources_index_safe(&mut self) -> bool {
+        let c = &mut self.compl;
+        if c.src_idx >= 0 && (c.src_idx as usize) + 1 < c.sources.len() {
+            c.src_idx += 1;
+            return true;
+        }
+        let i = c.src_idx;
+        self.error(format!("E684: List index out of range: {i}"));
         false
+    }
+
+    /// `get_leader_for_startcol`: the leader a match is compared with: for a function of 'complete' that starts before `compl_col` the
+    /// text before it is put in front; with no leader yet the original text, or nothing for such a function.
+    fn leader_for(&self, i: usize) -> Option<String> {
+        let c = &self.compl;
+        let src = c.list[i].src;
+        if c.sources.is_empty() || src < 0 {
+            return c.leader.clone();
+        }
+        let startcol = c.sources.get(src as usize).map_or(-3, |s| s.startcol);
+        let Some(leader) = &c.leader else {
+            return if startcol < 0 || startcol >= c.col as i64 { Some(c.orig.clone()) } else { None };
+        };
+        if c.col == 0 {
+            return Some(leader.clone());
+        }
+        if startcol >= 0 && (startcol as usize) < c.col {
+            let line = self.compl_cur_line();
+            return Some(format!("{}{leader}", line.get(startcol as usize..c.col).unwrap_or("")));
+        }
+        Some(leader.clone())
+    }
+
+    /// `is_cpt_func_refresh_always`
+    fn is_cpt_func_refresh_always(&self) -> bool {
+        self.compl.sources.iter().any(|s| s.refresh_always)
+    }
+
+    /// `remove_old_matches`: the matches of the current item of 'complete' go (its function is asked again).
+    fn remove_old_matches(&mut self) {
+        let c = &mut self.compl;
+        if c.src_idx < 0 || c.list.is_empty() {
+            return;
+        }
+        let forward = c.list[0].src < 0;
+        (c.fwd, c.shows_fwd) = (forward, forward);
+        let idx = c.src_idx;
+        let mut shown_removed = false;
+        let mut i = 0;
+        while i < c.list.len() {
+            if c.list[i].src == idx {
+                shown_removed |= c.shown == i;
+                c.list.remove(i);
+                if c.shown > i {
+                    c.shown -= 1;
+                }
+            } else {
+                i += 1;
+            }
+        }
+        c.old = None;
+        if shown_removed {
+            c.shown = if forward { 0 } else { c.list.len().saturating_sub(1) };
+        }
+        // Re-assign compl_curr_match
+        c.curr = 0;
+        for (i, m) in c.list.iter().enumerate() {
+            if if forward { m.src < idx } else { m.src > idx } {
+                c.curr = if forward { i } else { (i + 1).min(c.list.len() - 1) };
+            } else {
+                break;
+            }
+        }
+    }
+
+    /// `cpt_compl_refresh`: the functions of 'complete' that said `refresh: 'always'` are asked again for the new leader.
+    fn cpt_compl_refresh(&mut self) {
+        // Make the completion list linear (non-cyclic)
+        self.compl.cyclic = false;
+        let entries = Self::cpt_entries(&self.buf.opts.complete.clone());
+        self.compl.src_idx = 0;
+        for (idx, e) in entries.iter().enumerate() {
+            if self.compl.sources.get(idx).is_some_and(|s| s.refresh_always)
+                && let Some(cb) = self.cpt_callback(e, idx)
+            {
+                self.remove_old_matches();
+                let curs = self.compl_cur_byte();
+                let (ok, mut startcol) = self.cpt_func_startcol(cb.clone(), curs);
+                if !ok {
+                    if startcol == -3 {
+                        self.compl.sources[idx].refresh_always = false;
+                    } else {
+                        startcol = -2;
+                    }
+                } else if startcol < 0 || startcol as usize > curs {
+                    startcol = curs as i64;
+                }
+                self.compl.sources[idx].startcol = startcol;
+                if ok {
+                    self.get_cpt_func_completion_matches(cb);
+                }
+            }
+            if idx + 1 < entries.len() && self.compl.src_idx != -1 {
+                self.advance_cpt_sources_index_safe();
+            }
+        }
+        self.compl.src_idx = -1;
+        // Make the list cyclic
+        self.compl.matches = self.ins_compl_make_cyclic();
+    }
+
+    /// `ins_compl_need_restart`: we didn't complete finding matches, or the function said `refresh: 'always'`.
+    fn ins_compl_need_restart(&self) -> bool {
+        self.compl.was_interrupted || (matches!(self.compl.mode, Cx::Function | Cx::Omni) && self.compl.refresh_always)
     }
 
     /// `compl_get_info`: the pattern, the column and the length of the text the mode completes; false when it failed.
@@ -954,7 +1365,7 @@ impl Editor {
         } else if m == Cx::Cmdline {
             self.get_cmdline_compl_info(line, curs_col);
         } else if matches!(m, Cx::Function | Cx::Omni) {
-            return self.get_userdefined_compl_info();
+            return self.get_userdefined_compl_info(curs_col);
         } else {
             // shortcut: no spelling in rim: the word before the cursor is completed with no suggestion, when rim gets 'spell'.
             self.get_normal_compl_info(line, startcol, curs_col);
@@ -1031,6 +1442,8 @@ impl Editor {
         if !self.compl_get_info(&line, startcol, curs_col) {
             return false;
         }
+        // If "line" was changed while getting completion info get it again.
+        line = self.compl_cur_line();
         let sm = !self.buf.opts.shortmess('c');
         if self.compl.cont_status & CONT_ADDING != 0 {
             if sm {
@@ -1462,6 +1875,7 @@ impl Editor {
     /// next one is looked at), `Err(())` at the end of the option.
     fn process_next_cpt_value(&mut self, start: (usize, usize)) -> Result<Option<Src>, ()> {
         self.compl.st.found_all = false;
+        self.compl.st.advance = false;
         let rest = &self.compl.st.e_cpt[self.compl.st.e_pos..];
         let skip = rest.len() - rest.trim_start_matches([',', ' ']).len();
         self.compl.st.e_pos += skip;
@@ -1505,13 +1919,22 @@ impl Editor {
         if rest.is_empty() {
             return Err(());
         }
-        // (For Ctrl+X Ctrl+L, and the items of rim that find nothing: tags, included files, 'dictionary', functions.)
+        // (For Ctrl+X Ctrl+L, and the items of rim that find nothing: tags, included files, 'dictionary'.)
+        let src = if !self.compl.mode.line_or_eval() && matches!(flag, Some('F' | 'o')) {
+            let idx = self.compl.src_idx.max(0) as usize;
+            let entry = Self::cpt_entries(&rest).into_iter().next().unwrap_or_default();
+            self.cpt_callback(&entry, idx).map(Src::Func)
+        } else {
+            None
+        };
         // In any case e_cpt is advanced to the next entry.
         let adv = rest.find(',').map_or(rest.len(), |i| i + 1);
         let st = &mut self.compl.st;
         st.e_pos += adv;
         st.found_all = true;
-        Ok(None)
+        let rest = st.e_cpt[st.e_pos..].to_string();
+        self.compl.st.advance = self.may_advance_cpt_index(&rest);
+        Ok(src)
     }
 
     /// `ins_compl_get_exp`: finds the matches. Returns the number of them, -1 when it is not known.
@@ -1539,6 +1962,10 @@ impl Editor {
         self.compl.old = Some(self.compl.curr);
         self.compl.st.cur_is_last = self.compl.fwd;
         let by_cpt = mode == Cx::Normal || mode.line_or_eval();
+        let normal_mode_strict = mode == Cx::Normal && self.compl.cont_status & CONT_LOCAL == 0 && !self.compl.sources.is_empty();
+        if normal_mode_strict {
+            self.compl.src_idx = 0;
+        }
         let mut found_new_match;
         let mut src = if by_cpt { Src::Words } else { Src::Mode(mode) };
         // For ^N/^P loop over all the flags/windows/buffers in 'complete'.
@@ -1550,7 +1977,12 @@ impl Editor {
             if by_cpt && (!self.compl.started || self.compl.st.found_all) {
                 match self.process_next_cpt_value(start) {
                     Err(()) => break,
-                    Ok(None) => continue,
+                    Ok(None) => {
+                        if self.compl.st.advance && !self.advance_cpt_sources_index_safe() {
+                            break;
+                        }
+                        continue;
+                    }
                     Ok(Some(s)) => src = s,
                 }
             }
@@ -1569,6 +2001,14 @@ impl Editor {
                 Src::Mode(Cx::Files) => self.get_next_filename_completion(),
                 Src::Mode(Cx::Cmdline | Cx::CmdlineCtrlX) => self.get_next_cmdline_completion(),
                 Src::Mode(Cx::Register) => self.get_register_completion(),
+                Src::Mode(Cx::Function | Cx::Omni) => {
+                    let (cb, base) = (self.compl_func().0, self.compl.pattern.clone());
+                    self.expand_by_function(cb, &base);
+                }
+                Src::Func(cb) => {
+                    let cb = cb.clone();
+                    self.get_cpt_func_completion_matches(cb);
+                }
                 // `find_tags` with `TAG_VERBOSE`: rim reads no tags file.
                 Src::Mode(Cx::Tags) => self.error("E433: No tags file".to_string()),
                 // shortcut: rim has no tags, include files, 'define', 'dictionary', 'thesaurus', spelling or completion functions: no match,
@@ -1578,6 +2018,9 @@ impl Editor {
             // check if compl_curr_match has changed, (e.g. other type of expansion added something)
             if !matches!(src, Src::Words) && self.compl.old != Some(self.compl.curr) {
                 found_new_match = true;
+            }
+            if std::mem::take(&mut self.compl.st.advance) && !self.advance_cpt_sources_index_safe() {
+                break;
             }
             // break the loop for specialized modes (use 'complete' just for the generic ctrl_x_mode == CTRL_X_NORMAL) or when we've
             // found a new match
@@ -1601,6 +2044,7 @@ impl Editor {
                 }
             }
         }
+        self.compl.src_idx = -1;
         self.compl.started = true;
         let st = &self.compl.st;
         if by_cpt && st.e_pos >= st.e_cpt.len() {
@@ -1637,7 +2081,7 @@ impl Editor {
     /// gives them with `~` again.
     fn get_next_filename_completion(&mut self) {
         use super::script::expand::{EW_ADDSLASH, EW_DIR, EW_FILE, EW_SILENT};
-        let pat = self.compl.files_pat.clone();
+        let pat = self.compl.pattern.clone();
         let Some(mut matches) = self.expand_wildcards(&[&pat], EW_FILE | EW_DIR | EW_ADDSLASH | EW_SILENT) else { return };
         // May change home directory back to "~" (`tilde_replace`).
         if pat.starts_with("~/") {
@@ -1713,15 +2157,19 @@ impl Editor {
 
     /// `ins_compl_update_shown_match`: the match that is shown is one that starts with the leader.
     fn ins_compl_update_shown_match(&mut self) {
-        let Some(leader) = self.compl.leader.clone() else { return };
-        let c = &mut self.compl;
-        while !c.equal(c.shown, &leader) && c.next(c.shown).is_some() && !c.is_first(c.next(c.shown)) {
-            c.shown = c.next(c.shown).unwrap_or(c.shown);
+        if self.compl.leader.is_none() {
+            return;
+        }
+        // (The leader of each match, `get_leader_for_startcol`; no leader matches any.)
+        let eq = |e: &Self, i: usize| e.leader_for(i).is_none_or(|l| e.compl.equal(i, &l));
+        while !eq(self, self.compl.shown) && self.compl.next(self.compl.shown).is_some() && !self.compl.is_first(self.compl.next(self.compl.shown)) {
+            self.compl.shown = self.compl.next(self.compl.shown).unwrap_or(self.compl.shown);
         }
         // If we didn't find it searching forward, and compl_shows_dir is backward, find the last match.
-        if !c.shows_fwd && !c.equal(c.shown, &leader) && (c.next(c.shown).is_none() || c.is_first(c.next(c.shown))) {
-            while !c.equal(c.shown, &leader) && c.prev(c.shown).is_some() && !c.is_first(c.prev(c.shown)) {
-                c.shown = c.prev(c.shown).unwrap_or(c.shown);
+        let c = &self.compl;
+        if !c.shows_fwd && !eq(self, c.shown) && (c.next(c.shown).is_none() || c.is_first(c.next(c.shown))) {
+            while !eq(self, self.compl.shown) && self.compl.prev(self.compl.shown).is_some() && !self.compl.is_first(self.compl.prev(self.compl.shown)) {
+                self.compl.shown = self.compl.prev(self.compl.shown).unwrap_or(self.compl.shown);
             }
         }
     }
@@ -1796,7 +2244,7 @@ impl Editor {
                 found_end = false;
             }
             let c = &self.compl;
-            let hidden = !c.orig_at(c.shown) && c.leader.as_deref().is_some_and(|l| !c.equal(c.shown, l));
+            let hidden = !c.orig_at(c.shown) && self.leader_for(c.shown).is_some_and(|l| !c.equal(c.shown, &l));
             if hidden {
                 todo += 1;
             } else {
@@ -2062,11 +2510,18 @@ impl Editor {
 
     /// `ins_compl_build_pum`: the items of the pop-up menu; the index of the shown match in it, -1 when there is none.
     fn ins_compl_build_pum(&mut self) -> i32 {
+        // If it's user complete function and refresh_always, do not use "compl_leader" as prefix filter.
+        if self.ins_compl_need_restart() {
+            self.compl.leader = None;
+        }
         let no_select = self.cot() & COT_NOSELECT != 0;
         let p_inf = self.global_opts.infercase;
         let (ic, scs) = (self.buf.opts.ignorecase, self.buf.opts.smartcase);
+        let leaders: Vec<Option<String>> = (0..self.compl.list.len()).map(|i| self.leader_for(i)).collect();
         let c = &mut self.compl;
         let mut array = Vec::new();
+        let is_cpt = !c.sources.is_empty();
+        let mut match_count = vec![0i64; c.sources.len()];
         // If the current match is the original text don't find the first match after it, don't highlight anything.
         let mut shown_match_ok = c.orig_at(c.shown);
         if c.leader.as_deref() == Some(c.orig.as_str()) && !shown_match_ok {
@@ -2078,12 +2533,22 @@ impl Editor {
         let mut i = 0;
         for idx in 0..c.list.len() {
             c.list[idx].in_array = false;
-            let leader = c.leader.clone();
+            let leader = leaders[idx].clone();
             // Apply 'smartcase' behavior during normal mode.
             if c.mode == Cx::Normal && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
                 c.list[idx].flags &= !CP_ICASE;
             }
-            if !c.orig_at(idx) && leader.as_deref().is_none_or(|l| c.equal(idx, l)) {
+            // Limit number of items from each source if max_items is set.
+            let src = c.list[idx].src;
+            let limited = |c: &Compl, count: &mut Vec<i64>| {
+                if c.shows_fwd && src >= 0 && is_cpt && let Some(n) = count.get_mut(src as usize) {
+                    *n += 1;
+                    let max = c.sources[src as usize].max_matches;
+                    return max > 0 && *n > max;
+                }
+                false
+            };
+            if !c.orig_at(idx) && leader.as_deref().is_none_or(|l| c.equal(idx, l)) && !limited(c, &mut match_count) {
                 array.push(idx);
                 c.list[idx].in_array = true;
                 if !shown_match_ok {
@@ -2200,11 +2665,16 @@ impl Editor {
         self.compl.used_match = false;
         if self.compl.started {
             self.ins_compl_set_original_text(&leader);
+            if self.is_cpt_func_refresh_always() {
+                self.cpt_compl_refresh();
+            }
         } else {
             // Matches were cleared, need to search for them now. Set "compl_restarting" to avoid that the first match is inserted.
             self.compl.restarting = true;
             let key = KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL);
-            self.ins_complete(key, true);
+            if !self.ins_complete(key, true) {
+                self.compl.cont_status = 0;
+            }
             self.compl.restarting = false;
         }
         self.compl.enter_selects = !self.compl.used_match && self.compl.selected != -1;
@@ -2212,6 +2682,10 @@ impl Editor {
         self.ins_compl_show_pum();
         // Don't let Enter select the original text when there is no popup menu.
         if self.compl.array.is_none() {
+            self.compl.enter_selects = false;
+        }
+        // Don't let Enter select when use user function and refresh_always is set
+        if matches!(self.compl.mode, Cx::Function | Cx::Omni) && self.compl.refresh_always {
             self.compl.enter_selects = false;
         }
     }
@@ -2228,7 +2702,7 @@ impl Editor {
             return true;
         }
         // Deleted more than what was used to find matches or didn't finish finding all matches: need to look for matches all over again.
-        if cur <= self.compl.col + self.compl.length || self.compl.was_interrupted {
+        if cur <= self.compl.col + self.compl.length || self.ins_compl_need_restart() {
             self.ins_compl_restart();
         }
         let line = self.compl_cur_line();
@@ -2246,7 +2720,7 @@ impl Editor {
         self.compl_stop_arrow();
         self.insert(c.encode_utf8(&mut [0; 4]));
         // If we didn't complete finding matches we must search again.
-        if self.compl.was_interrupted {
+        if self.ins_compl_need_restart() {
             self.ins_compl_restart();
         }
         let line = self.compl_cur_line();
@@ -2577,9 +3051,95 @@ impl Editor {
         retval
     }
 
+    /// `option_set_callback_func`: the Funcref a value of 'completefunc' or 'omnifunc' stands for (none for an empty one); a lambda, a
+    /// `function()` or a `funcref()` is evaluated now, anything else is the name of a function. `Err` when it is no function.
+    fn option_set_callback_func(&mut self, val: &str) -> Result<Option<Value>, ()> {
+        if val.is_empty() {
+            return Ok(None);
+        }
+        let tv = if val.starts_with('{') || val.starts_with("function(") || val.starts_with("funcref(") {
+            // Lambda expression or a funcref
+            match self.eval(val) {
+                Ok(v) => v,
+                Err(m) => {
+                    self.error(m);
+                    return Err(());
+                }
+            }
+        } else {
+            // treat everything else as a function name string
+            Value::Str(val.into())
+        };
+        // `callback_from_typval`: a partial, a Funcref, or a name that does not start with a digit (`s:` and `<SID>` are the script's
+        // that sets the option, `get_scriptlocal_funcname`); none (`v:null`, 0, an empty name) is no function either.
+        match &tv {
+            Value::Partial(_) => Ok(Some(tv)),
+            Value::Func(n) if !n.is_empty() => Ok(Some(tv)),
+            Value::Str(s) if s.starts_with(|c: char| c.is_ascii_digit()) => {
+                self.error("E921: Invalid callback argument".to_string());
+                Err(())
+            }
+            Value::Str(s) if !s.is_empty() => {
+                let lead = if s.starts_with("s:") { 2 } else if s.starts_with("<SID>") { 5 } else { 0 };
+                if lead == 0 {
+                    return Ok(Some(tv));
+                }
+                if self.scripts.cur == 0 {
+                    self.error("E81: Using <SID> not in a script context".to_string());
+                    return Ok(Some(tv));
+                }
+                Ok(Some(Value::Str(format!("<SNR>{}_{}", self.scripts.cur, &s[lead..]).into())))
+            }
+            Value::Func(_) | Value::Str(_) | Value::Bool(_) | Value::None | Value::Int(0) => Err(()),
+            _ => {
+                self.error("E921: Invalid callback argument".to_string());
+                Err(())
+            }
+        }
+    }
+
+    /// The values of 'completefunc' and 'omnifunc', local and global, before a `:set`.
+    pub(super) fn compl_funcs_save(&self) -> [String; 4] {
+        let (b, g) = (&self.buf.opts, &self.global_opts);
+        [b.completefunc.clone(), b.omnifunc.clone(), g.completefunc.clone(), g.omnifunc.clone()]
+    }
+
+    pub(super) fn compl_funcs_restore(&mut self, [bc, bo, gc, go]: [String; 4]) {
+        (self.buf.opts.completefunc, self.buf.opts.omnifunc) = (bc, bo);
+        (self.global_opts.completefunc, self.global_opts.omnifunc) = (gc, go);
+    }
+
+    /// `did_set_completefunc`, `did_set_omnifunc`: the Funcref of the new value, for the buffer (`:setlocal`), the global value
+    /// (`:setglobal`) or both (`:set`). False when a value is no function.
+    pub(super) fn did_set_compl_funcs(&mut self, names: &[&str], scope: super::options::Scope) -> bool {
+        use super::options::Scope;
+        for omni in [false, true] {
+            if !names.contains(&if omni { "omnifunc" } else { "completefunc" }) {
+                continue;
+            }
+            let o = if scope == Scope::Global { &self.global_opts } else { &self.buf.opts };
+            let val = if omni { o.omnifunc.clone() } else { o.completefunc.clone() };
+            let Ok(cb) = self.option_set_callback_func(&val) else { return false };
+            let cb = super::options::OptCb(cb);
+            let set = |o: &mut super::options::Options| *(if omni { &mut o.ofu_cb } else { &mut o.cfu_cb }) = cb.clone();
+            if scope != Scope::Global {
+                set(&mut self.buf.opts);
+            }
+            if scope != Scope::Local {
+                set(&mut self.global_opts);
+            }
+        }
+        true
+    }
+
     /// `at_ins_compl_key`: the key is one of the mode of Ctrl+X (or Ctrl+N and Ctrl+P of a local expansion): no mapping takes it.
     pub(super) fn at_ins_compl_key(&self, key: KeyEvent) -> bool {
         (self.compl.mode != Cx::Normal && self.vim_is_ctrl_x_key(key)) || (self.compl.cont_status & CONT_LOCAL != 0 && (ctrl_key(key, 'n') || ctrl_key(key, 'p')))
+    }
+
+    /// A key the completion takes that leaves an autoindent as it is (`ins_compl_start` keeps `did_ai`): Esc still removes it.
+    pub(super) fn compl_keeps_ai(&self, key: KeyEvent) -> bool {
+        self.mode == Mode::Insert && (ctrl_key(key, 'n') || ctrl_key(key, 'p') || ctrl_key(key, 'x') || self.ins_compl_pum_key(key) || (self.compl.mode != Cx::Normal && cchar(key).is_some_and(|c| c < ' ')))
     }
 
     /// `insert_do_complete`: a failed completion leaves no state for the next Ctrl+X.
@@ -2745,17 +3305,20 @@ impl Editor {
     /// `ins_compl_check_keys(0, true)` of `complete_check()`: a Ctrl+N or Ctrl+P (or a key of the menu) that waits is taken and shows
     /// the next match, any other key that was typed (but `Ctrl+R`) interrupts the search.
     pub(super) fn ins_compl_check_keys_func(&mut self) -> bool {
-        let Some(front) = self.tb.front().cloned() else { return self.compl.interrupted };
-        match front.ev {
-            Some(ev) if ctrl_key(ev, 'n') || ctrl_key(ev, 'p') || self.ins_compl_pum_key(ev) => {
-                self.tb.pop_front();
-                self.compl.shows_fwd = Self::ins_compl_key2dir(ev);
-                let (count, insert) = (self.ins_compl_key2count(ev), !matches!(ev.code, KeyCode::Up | KeyCode::Down));
-                self.ins_compl_next(false, count, insert);
+        // A key that starts a mapping gives what the mapping has, which was not typed (`KeyTyped` is false after `vpeekc_any`).
+        let front = self.tb.front().cloned().filter(|_| matches!(self.match_front(false), super::getchar::Front::Pass));
+        if let Some(front) = front {
+            match front.ev {
+                Some(ev) if self.vim_is_ctrl_x_key(ev) && !ctrl_key(ev, 'x') && !ctrl_key(ev, 'r') => {
+                    self.tb.pop_front();
+                    self.compl.shows_fwd = Self::ins_compl_key2dir(ev);
+                    let (count, insert) = (self.ins_compl_key2count(ev), !matches!(ev.code, KeyCode::Up | KeyCode::Down));
+                    self.ins_compl_next(false, count, insert);
+                }
+                Some(ev) if front.typed && !ctrl_key(ev, 'r') => self.compl.interrupted = true,
+                None if front.typed => self.compl.interrupted = true,
+                _ => {}
             }
-            Some(ev) if front.typed && !ctrl_key(ev, 'r') => self.compl.interrupted = true,
-            None if front.typed => self.compl.interrupted = true,
-            _ => {}
         }
         if self.compl.pending != 0 && self.cot() & COT_NOINSERT == 0 {
             // Insert the first match immediately and advance compl_shown_match, before finding other matches.

@@ -11,6 +11,24 @@ pub enum Background {
     Light,
 }
 
+/// The Funcref of an option that names a function: the value is what is compared and shown, not this.
+#[derive(Clone, Default)]
+pub(super) struct OptCb(pub Option<super::script::Value>);
+
+impl PartialEq for OptCb {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for OptCb {}
+
+impl std::fmt::Debug for OptCb {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(if self.0.is_some() { "OptCb(Some)" } else { "OptCb(None)" })
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Options {
     pub number: bool,
@@ -157,6 +175,14 @@ pub(super) struct Options {
     pub filetype: String,
     /// 'commentstring': the comment marks `foldtext()` removes (`%s` stands for the text).
     pub commentstring: String,
+    /// 'completefunc' and 'omnifunc': the functions of Ctrl+X Ctrl+U and Ctrl+X Ctrl+O, and what their value is as a Funcref (`b_cfu_cb`,
+    /// `b_ofu_cb`: `option_set_callback_func` of the value, by `Editor::did_set_compl_funcs`).
+    pub completefunc: String,
+    pub omnifunc: String,
+    pub cfu_cb: OptCb,
+    pub ofu_cb: OptCb,
+    /// The Funcrefs of the items `F{func}` of 'complete', one for each item (`b_p_cpt_cb`, made by `Editor::set_cpt_callbacks`).
+    pub cpt_cbs: Vec<OptCb>,
     /// 'comments': the strings that start a comment line (`get_leader_len`).
     pub comments: String,
     /// 'formatoptions': how `J`, `gq` and typing treat comments (`has_format_option`).
@@ -415,6 +441,11 @@ impl Default for Options {
             compactat: 10_000,
             filetype: String::new(),
             commentstring: String::new(),
+            completefunc: String::new(),
+            omnifunc: String::new(),
+            cfu_cb: OptCb::default(),
+            ofu_cb: OptCb::default(),
+            cpt_cbs: Vec::new(),
             comments: "s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:•".into(),
             formatoptions: "tcqj".into(),
             quoteescape: "\\".into(),
@@ -645,6 +676,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("compactat", None, false),
     ("filetype", Some("ft"), false),
     ("commentstring", Some("cms"), false),
+    ("completefunc", Some("cfu"), false),
+    ("omnifunc", Some("ofu"), false),
     ("comments", Some("com"), false),
     ("formatoptions", Some("fo"), false),
     ("quoteescape", Some("qe"), false),
@@ -1344,6 +1377,8 @@ impl Options {
             "compactat" => format!("compactat={}", self.compactat),
             "filetype" => format!("filetype={}", self.filetype),
             "commentstring" => format!("commentstring={}", self.commentstring),
+            "completefunc" => format!("completefunc={}", self.completefunc),
+            "omnifunc" => format!("omnifunc={}", self.omnifunc),
             "comments" => format!("comments={}", self.comments),
             "formatoptions" => format!("formatoptions={}", self.formatoptions),
             "quoteescape" => format!("quoteescape={}", self.quoteescape),
@@ -1390,6 +1425,8 @@ impl Options {
             }
             "compactat" => self.compactat = value.parse().map_err(|_| invalid())?,
             "commentstring" => self.commentstring = value.to_string(),
+            "completefunc" => self.completefunc = value.to_string(),
+            "omnifunc" => self.omnifunc = value.to_string(),
             "quoteescape" => self.quoteescape = value.to_string(),
             "formatlistpat" => self.formatlistpat = value.to_string(),
             // `did_set_comments`: flags (`COM_ALL`, digits, `-`), a colon, then a string that is not empty. As in C, a flag error is
@@ -2129,7 +2166,7 @@ fn has_local_value(name: &str) -> bool {
     matches!(
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
+            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }

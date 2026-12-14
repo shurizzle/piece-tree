@@ -2316,8 +2316,9 @@ impl Editor {
             self.insert_enter_au();
             self.mode = Mode::Insert;
             self.may_trigger_modechanged();
-            // `edit()` runs again: the next change saves its line.
-            self.ins_need_undo = true;
+            // `edit()` runs again (`arrow_used`): the next change saves its line and starts what `.` repeats (`stop_arrow`), nothing
+            // typed leaves the insertion before `Ctrl+O` as the change.
+            self.arrow_used = true;
             self.update_curswant();
             let (line, last) = (self.win.line, self.line_chars(self.win.line).saturating_sub(1));
             let at_eol = before.1 >= self.line_chars(before.0);
@@ -4828,7 +4829,9 @@ impl Editor {
                 self.rec.pop();
             }
         }
-        if !matches!(key.code, KeyCode::Escape | KeyCode::Enter) {
+        // (`did_ai` stays for a key of the completion, and for `Ctrl+E`/`Ctrl+Y` until they copy a char.)
+        let copy_key = key.modifiers.contains(KeyModifiers::CONTROL) && matches!(key.code, KeyCode::Char('e' | 'y'));
+        if !matches!(key.code, KeyCode::Escape | KeyCode::Enter) && !copy_key && !self.compl_keeps_ai(key) {
             self.auto_indent = None;
         }
         if let Some(p) = self.insert_pending.take() {
@@ -4900,6 +4903,7 @@ impl Editor {
                 });
                 match copied {
                     Some(s) => {
+                        self.auto_indent = None;
                         self.insert_typed(&s);
                         // What `.` and a count repeat is the char (a space after `Ctrl+V`), not the key: the line above may be
                         // another one then.
@@ -4940,6 +4944,21 @@ impl Editor {
                 // `ins_esc` with `restart_edit`: Insert mode is left, with its events.
                 self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVEPRE);
                 self.insert_one = Some((self.win.line, self.win.col));
+                // `ins_esc`: the insertion so far is the change `.` repeats, ended by an Esc (`AppendToRedobuff(ESC_STR)`), and the last
+                // inserted text; after a cursor key `start_arrow` did that already.
+                if self.insert_keys.last() == Some(&key) {
+                    self.insert_keys.pop();
+                }
+                if !self.arrow_used {
+                    if !self.replaying && self.rec.last() == Some(&key) {
+                        self.rec.pop();
+                        self.rec.push(KeyCode::Escape.into());
+                    }
+                    let keys = self.insert_keys.clone();
+                    self.last_insert = Some(keys.iter().filter_map(|k| match k.code { KeyCode::Char(c) => Some(c), KeyCode::Enter => Some('\n'), KeyCode::Tab => Some('\t'), _ => None }).collect());
+                    self.last_insert_keys = Some(keys);
+                }
+                self.end_command();
                 self.mode = Mode::Normal;
                 self.may_trigger_modechanged();
                 self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
@@ -4948,6 +4967,8 @@ impl Editor {
             // 'complete'), `Ctrl+F` and `Ctrl+S` are not outside their mode of Ctrl+X (`normalchar`): they are typed as the character
             // they are.
             KeyCode::Char(c @ ('z' | 'l' | 'n' | 'p' | 'f' | 's')) if ctrl => {
+                // (`insertchar`: `did_ai` goes, also for a key the completion left as it was.)
+                self.auto_indent = None;
                 let off = self.offset();
                 self.insert_typed(&char::from(c as u8 - b'a' + 1).to_string());
                 self.set_dot(off);

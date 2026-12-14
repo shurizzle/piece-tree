@@ -1246,7 +1246,10 @@ impl Editor {
             match self.eval(&text) {
                 Ok(v) => self.scripts.calls[idx].rettv = v,
                 Err(m) => {
-                    self.error(m);
+                    // (An empty message was given already: an exception that nothing caught.)
+                    if !m.is_empty() {
+                        self.error(m);
+                    }
                     // An expression that fails before it has a value leaves none: -1; after a term was evaluated, the
                     // value is the 0 it started with.
                     if !self.scripts.eval_progress {

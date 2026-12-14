@@ -317,8 +317,11 @@ impl Editor {
         };
         // The report is made at the place the exception was thrown.
         self.scripts.stack.push(super::docmd::Frame::except(throw_name, throw_lnum));
-        // The report names its own place, even when the last error was in the same one.
-        self.scripts.last_name = None;
+        // The report names its own place, even when the last error was in the same one; not again after the report of an exception
+        // thrown at the same place.
+        if !self.scripts.last_was_except {
+            self.scripts.last_name = None;
+        }
         self.discard_current_exception();
         // Under `:silent!` the exception is not fatal.
         if self.scripts.emsg_silent == 0 {

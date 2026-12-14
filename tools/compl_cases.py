@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the cases of the `compl` corpus (Insert mode completion with Ctrl+N and Ctrl+P) to stdout.
 
-Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6}.vim
+Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8}.vim
 Then record Neovim's answers: python3 -I tools/vimscript_oracle.py crates/rim/src/editor/script/cases/compl.vim
 
 Each case sets a few lines, types keys in Insert mode with `feedkeys()` (a sequence of Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y, Ctrl+L,
@@ -559,7 +559,207 @@ def ctrlx():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx)):
+def funcs():
+    """The corpus `compl7`: 'completefunc' and 'omnifunc' (Ctrl+X Ctrl+U, Ctrl+X Ctrl+O): the values of the options (names, `function()`,
+    `funcref()`, lambdas, wrong ones), `:set`, `:setlocal`, `:setglobal` and new buffers, what the function is called with and what it
+    returns (a column, -1, -2, -3, a List, a Dictionary with `words` and `refresh`, items with `abbr`, `menu`, `kind`, errors), and the
+    keys after it."""
+    import random as rmod
+    rnd = rmod.Random(71)
+    X, N, P, E, Y, L, BS, CR = r"\<C-X>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<C-L>", r"\<BS>", r"\<CR>"
+    U, O = r"\<C-U>", r"\<C-O>"
+    HELP = [
+     "function! S(d) abort",
+     "  return join(map(sort(keys(a:d)), 'v:val . \"=\" . string(a:d[v:val])'), ',')",
+     "endfunction",
+     "function! Dump() abort",
+     "  call add(g:all, [mode(1), S(complete_info(['mode', 'selected'])), pumvisible(), getline('.'), col('.')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "function! Start() abort",
+     "  let line = getline('.')",
+     "  let start = col('.') - 1",
+     "  while start > 0 && line[start - 1] =~ '[a-zA-Z]'",
+     "    let start -= 1",
+     "  endwhile",
+     "  return start",
+     "endfunction",
+     "let g:words = ['alpha', 'alpine', 'beta', 'Alps', 'al', 'alphabet']",
+     "function! Words(base) abort",
+     "  return filter(copy(g:words), 'v:val =~ \"^\" . a:base')",
+     "endfunction",
+    ]
+    # findstart, then the matches: the body of a function F(findstart, base)
+    BODIES = {
+     "list": ["if a:findstart", "  call add(g:log, 'fs')", "  return Start()", "endif", "call add(g:log, 'b:' . a:base)", "return Words(a:base)"],
+     "dict": ["if a:findstart", "  return Start()", "endif", "call add(g:log, 'b:' . a:base)", "return {'words': Words(a:base)}"],
+     "always": ["if a:findstart", "  return Start()", "endif", "call add(g:log, 'b:' . a:base)", "return {'words': Words(a:base), 'refresh': 'always'}"],
+     "items": ["if a:findstart", "  return Start()", "endif", "return map(Words(a:base), '{\"word\": v:val, \"abbr\": toupper(v:val), \"menu\": \"m\", \"kind\": \"k\"}')"],
+     "cancel": ["if a:findstart", "  call add(g:log, 'fs')", "  return -2", "endif", "call add(g:log, 'never')", "return ['x']"],
+     "leave": ["if a:findstart", "  return -3", "endif", "return ['x']"],
+     "cursor": ["if a:findstart", "  return -1", "endif", "call add(g:log, 'b:' . a:base)", "return ['one', 'two']"],
+     "far": ["if a:findstart", "  return 100", "endif", "call add(g:log, 'b:' . a:base)", "return ['one', 'two']"],
+     "zero": ["if a:findstart", "  return 0", "endif", "call add(g:log, 'b:' . a:base)", "return [a:base . 'x', a:base . 'y']"],
+     "str": ["if a:findstart", "  return '2'", "endif", "call add(g:log, 'b:' . a:base)", "return ['s1', 's2']"],
+     "none": ["if a:findstart", "  return Start()", "endif", "return []"],
+     "num": ["if a:findstart", "  return Start()", "endif", "return 5"],
+     "error": ["if a:findstart", "  return Start()", "endif", "return nosuchvar"],
+     "throw": ["if a:findstart", "  throw 'oops'", "endif", "return []"],
+     "edit": ["if a:findstart", "  return Start()", "endif", "call setline(1, 'changed')", "return ['zz']"],
+     "add": ["if a:findstart", "  return Start()", "endif", "call complete_add('added')", "call add(g:log, complete_check())", "return Words(a:base)"],
+     "move": ["if a:findstart", "  call cursor(1, 1)", "  return Start()", "endif", "return Words(a:base)"],
+     "dups": ["if a:findstart", "  return Start()", "endif", "return ['al', 'al', {'word': 'al', 'dup': 1}, '', {'word': '', 'empty': 1}, 'alto']"],
+    }
+    TEXTS = [["first line", "al"], ["first", "x al"], ["first", ""], ["alpha beta", "  Al"], ["first", "alp"], ["first", "be"]]
+    OPTS = ["", "", "set cot=menuone", "set cot=longest", "set cot=menu,noinsert", "set cot=menu,noselect", "set noshowmode", "set ic", "set shm+=c"]
+    # (Ctrl+U and Ctrl+O after a completion are the keys of Insert mode, not of these modes: not here.)
+    AFTER = ["", "", "", N, P, N + N, P + P, BS, BS + BS, "p", "x", Y, E, CR, " ", L, N + Y]
+    # (After an error a headless Neovim writes the mode message of the next completion where a redirection gets it: the bodies that
+    # give one are not followed by more keys.)
+    ERRS = ("error", "throw", "edit", "num", "str")
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def split(seq):
+        out, i = [], 0
+        while i < len(seq):
+            j = seq.index(">", i) + 1 if seq.startswith("\\<", i) else i + 1
+            out.append(seq[i:j]); i = j
+        return out
+    def case(opt, body, setopt, keys, text, pre=(), cmd="A"):
+        b = ["set nonu noru nosc"] + ([opt] if opt else []) + ["let g:all = []", "let g:log = []"] + HELP
+        b += ["function! F(findstart, base) abort"] + ["  " + l for l in BODIES[body]] + ["endfunction"] + list(pre)
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in text), "normal! G$"] + setopt
+        seq = "".join(k + r"\<F2>" for k in split(keys))
+        b += ['%s feedkeys("%s%s\\<Esc>", \'xt\')' % ("call" if "noshowmode" in opt else "silent call", cmd, seq), "echo g:all g:log getline(1, '$') col('.')"]
+        b += ["call append(line('$'), 'ZZ')", "normal! G$.", "echo getline(1, '$')"]
+        cases.append("\n".join(b))
+    # (Both options are set: after the error of an empty one a headless Neovim writes the mode message of the next completion where a
+    # redirection gets it. The values of the options have their own cases below.)
+    SETS = [["set cfu=F ofu=F"], ["setlocal cfu=F ofu=F"], ["set cfu=function('F') ofu=funcref('F')"], ["set cfu={a,\\ b\\ ->\\ F(a,\\ b)} ofu=F"], ["let &cfu = 'F'", "let &l:ofu = 'F'"], ["let &ofu = 'F'", "setlocal cfu=F"]]
+    # every body with the keys of each function
+    for body in BODIES:
+        for keys in [X + U, X + O, X + U + N, X + U + P, X + U + "a", X + U + BS, X + U + X + U, X + O + O, X + U + E, X + U + Y]:
+            if body in ERRS and keys in (X + U + N, X + U + P, X + U + X + U, X + O + O):
+                continue
+            setopt = ["set cfu=F ofu=F"]
+            case("", body, setopt, keys, rnd.choice(TEXTS))
+    for _ in range(700):
+        body = rnd.choice(list(BODIES))
+        setopt = rnd.choice(SETS)
+        keys = rnd.choice([X + U, X + O, X + U + X + U, N + X + U, X + U + X + O, X + O + X + U]) + rnd.choice(AFTER) + rnd.choice(AFTER)
+        if body in ERRS:
+            keys = rnd.choice([X + U, X + O]) + rnd.choice(["", "x", BS, Y, E])
+        case(rnd.choice(OPTS), body, setopt, keys, rnd.choice(TEXTS), cmd=rnd.choice(["A", "A", "i", "o"]))
+    # the values of the options: shown, wrong ones, the local and the global value in a new buffer
+    VALS = ["F", "function('F')", "funcref('F')", "{a,\\ b\\ ->\\ F(a,\\ b)}", "1abc", "{x", "function('NoSuch')", "NoSuch", "", "s:F", "<SNR>1_F", "{->\\ 1}", "funcref('F',\\ [1])"]
+    for _ in range(300):
+        v = rnd.choice(VALS); w = rnd.choice(VALS)
+        cmds = [rnd.choice(["set", "setlocal", "setglobal"]) + " cfu=" + v, rnd.choice(["set", "setlocal", "setglobal"]) + " ofu=" + w,
+                "echo &cfu &l:cfu &g:cfu &ofu &l:ofu &g:ofu", rnd.choice(["new", "enew", "split", ""]), "echo &cfu &l:cfu &g:cfu &ofu"]
+        cases.append("\n".join(["set nonu noru nosc", "let g:log = []", "function! F(findstart, base) abort"] + ["  " + l for l in BODIES["list"]] + ["endfunction",
+                     "call setline(1, ['al'])"] + [c for c in cmds if c] + ["normal! G$", 'silent! call feedkeys("A\\<C-X>\\<C-U>\\<Esc>", \'xt\')', "echo getline(1, '$') g:log v:errmsg", "set cfu? ofu?"]))
+    # the events and complete_info() in a completion function
+    EV = ["autocmd CompleteDone * call add(g:log, 'D:' . S(v:event))", "autocmd CompleteDonePre * call add(g:log, 'DP:' . S(complete_info(['mode'])))", "autocmd CompleteChanged * call add(g:log, 'CC:' . get(v:event.completed_item, 'word', '-'))"]
+    for _ in range(150):
+        case(rnd.choice(OPTS), rnd.choice(["list", "dict", "always", "items", "add"]), rnd.choice(SETS), rnd.choice([X + U, X + O]) + rnd.choice(AFTER) + rnd.choice(AFTER), rnd.choice(TEXTS), pre=rnd.sample(EV, rnd.randint(1, 3)))
+    return cases
+
+
+def cptfunc():
+    """The corpus `compl8`: the items `F`, `F{func}` and `o` of 'complete' with Ctrl+N and Ctrl+P: functions that start at the word, before
+    it or nowhere (-2, -3), that say `refresh: 'always'`, that fail; with the other items (`.`, `w`), their `^N`, and the keys after."""
+    import random as rmod
+    rnd = rmod.Random(81)
+    X, N, P, E, Y, L, BS, CR = r"\<C-X>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>", r"\<C-L>", r"\<BS>", r"\<CR>"
+    HELP = [
+     "function! S(d) abort",
+     "  return join(map(sort(keys(a:d)), 'v:val . \"=\" . string(a:d[v:val])'), ',')",
+     "endfunction",
+     "function! Dump() abort",
+     "  let i = complete_info(['mode', 'selected', 'items'])",
+     "  call add(g:all, [mode(1), i.mode, i.selected, map(copy(i.items), 'v:val.word'), pumvisible(), getline('.'), col('.')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "function! Start() abort",
+     "  let line = getline('.')",
+     "  let start = col('.') - 1",
+     "  while start > 0 && line[start - 1] =~ '[a-zA-Z]'",
+     "    let start -= 1",
+     "  endwhile",
+     "  return start",
+     "endfunction",
+     "function! Words(base, words) abort",
+     "  return filter(copy(a:words), 'v:val =~ \"^\" . a:base')",
+     "endfunction",
+     "function! G(findstart, base) abort",
+     "  if a:findstart",
+     "    call add(g:log, 'G1')",
+     "    return Start()",
+     "  endif",
+     "  call add(g:log, 'G:' . a:base . ':' . getline('.'))",
+     "  return Words(a:base, ['alfa', 'algol', 'gopher', 'alpha'])",
+     "endfunction",
+     "function! H(findstart, base) abort",
+     "  if a:findstart",
+     "    return Start()",
+     "  endif",
+     "  call add(g:log, 'H:' . a:base)",
+     "  return {'words': Words(a:base, ['alhambra', 'alto', 'ham']), 'refresh': 'always'}",
+     "endfunction",
+     "function! B(findstart, base) abort",
+     "  if a:findstart",
+     "    return 0",
+     "  endif",
+     "  call add(g:log, 'B:' . a:base)",
+     "  return [a:base . 'X', 'xx ' . a:base]",
+     "endfunction",
+     "function! C(findstart, base) abort",
+     "  if a:findstart",
+     "    return g:fs",
+     "  endif",
+     "  call add(g:log, 'C:' . a:base)",
+     "  return ['cee']",
+     "endfunction",
+     "function! O(findstart, base) abort",
+     "  if a:findstart",
+     "    return Start()",
+     "  endif",
+     "  call add(g:log, 'O:' . a:base)",
+     "  return [{'word': 'alomni', 'menu': 'o'}, 'omega']",
+     "endfunction",
+    ]
+    CPTS = [".,F", "F,.", "F", "o", "F,o", ".,FG", "FG", "FG,.", "FG^2,.", ".^1,FG", "FH", "FH,.", ".,FH", "FB", "FB,.", "FC", ".,FC,FG", "w,FG", ".^2,FG^1", "FG,FH", "o,FG", ".,o,F"]
+    TEXTS = [["alpha beta algebra", "al"], ["alpha beta", "x al"], ["alpha", ""], ["alpha all", "  al"], ["gamma", "xy go"]]
+    OPTS = ["", "", "set cot=menuone", "set cot=longest", "set cot=menu,noinsert", "set cot=menu,noselect", "set ic", "set noshowmode"]
+    KEYS = [N, P, N + N, P + P, N + N + N, N + "a", N + BS, N + Y, N + E, N + N + Y, BS + N, "p" + N, N + "p", N + "h", P + "a", N + BS + BS, N + L, X + N, N + CR]
+    cases = []
+    def q(l): return "'" + l.replace("'", "''") + "'"
+    def split(seq):
+        out, i = [], 0
+        while i < len(seq):
+            j = seq.index(">", i) + 1 if seq.startswith("\\<", i) else i + 1
+            out.append(seq[i:j]); i = j
+        return out
+    def case(opt, cpt, text, keys, sets, fs=None):
+        b = ["set nonu noru nosc"] + ([opt] if opt else []) + ["let g:all = []", "let g:log = []"] + HELP
+        if fs is not None:
+            b.append("let g:fs = %d" % fs)
+        b += sets + ["set cpt=" + cpt.replace(",", "\\,") if False else "set cpt=" + cpt]
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in text), "normal! G$"]
+        seq = "".join(k + r"\<F2>" for k in split(keys))
+        b += ['%s feedkeys("A%s\\<Esc>", \'xt\')' % ("call" if "noshowmode" in opt else "silent call", seq), "echo g:all g:log getline(1, '$') col('.')"]
+        b += ["call append(line('$'), 'ZZ')", "normal! G$.", "echo getline(1, '$')"]
+        cases.append("\n".join(b))
+    SETS = [["set cfu=G ofu=O"], ["set cfu=H ofu=O"], ["set cfu=B ofu=G"], ["set cfu= ofu="], ["set cfu=G"], ["setlocal cfu=G ofu=O"]]
+    for cpt in CPTS:
+        for keys in [N, P, N + N, N + "a", N + BS]:
+            case("", cpt, rnd.choice(TEXTS), keys, ["set cfu=G ofu=O"], fs=rnd.choice([-3, -2, -1, 0, 1, 2, 50]))
+    for _ in range(900):
+        case(rnd.choice(OPTS), rnd.choice(CPTS), rnd.choice(TEXTS), rnd.choice(KEYS), rnd.choice(SETS), fs=rnd.choice([-3, -2, -1, 0, 1, 2, 50]))
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

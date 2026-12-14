@@ -355,7 +355,7 @@ impl Editor {
 
     /// `handle_mapping`: what the keys at the head of the typeahead are. `timed_out`: a mapping that is only started is not
     /// waited for.
-    fn match_front(&self, timed_out: bool) -> Front {
+    pub(super) fn match_front(&self, timed_out: bool) -> Front {
         let Some(first) = self.tb.front().copied() else { return Front::Pass };
         // A key that no mapping may take, except a `<Plug>` one: that is what `<Plug>` is for.
         if first.remap == Remap::None && first.key.code != K_PLUG {
@@ -937,7 +937,7 @@ enum Abbr {
 }
 
 /// What the head of the typeahead is.
-enum Front {
+pub(super) enum Front {
     /// A key for a command.
     Pass,
     /// The start of a mapping: more keys are wanted.

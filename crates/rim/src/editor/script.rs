@@ -581,6 +581,7 @@ impl Editor {
                 if self.scripts.sandbox > 0 && super::options::is_secure(name) {
                     return Ok(Some("E48: Not allowed in sandbox".into()));
                 }
+                let old_funcs = self.compl_funcs_save();
                 let r = self.buf.opts.set_text(name, &s).err().map(String::from);
                 // 'path' is global-local: `&l:path` gives the buffer its own value, `&path` clears it (`&g:path` keeps it: the buffer's
                 // options come back after it).
@@ -601,6 +602,19 @@ impl Editor {
                 });
                 self.share_global();
                 self.ff_out();
+                // `did_set_completefunc`, `did_set_omnifunc`: the value is made a Funcref (`&g:` is for the global one: the buffer's
+                // options come back after it).
+                let long = super::options::long(name).unwrap_or("");
+                if r.is_none() && long == "complete" {
+                    self.set_cpt_callbacks(if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both });
+                }
+                if r.is_none() && matches!(long, "completefunc" | "omnifunc") {
+                    let scope = if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both };
+                    if !self.did_set_compl_funcs(&[long], scope) {
+                        self.compl_funcs_restore(old_funcs);
+                        return Ok(Some("E474: Invalid argument".into()));
+                    }
+                }
                 Ok(r)
             }
         }
