@@ -578,14 +578,28 @@ impl Editor {
         if self.decor_conceal_line(n, false) {
             return 0;
         }
-        let inl = self.inline_of(n);
-        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
-        if w.is_none() {
+        if !self.win.opts.wrap {
             return 1;
         }
+        let inl = self.inline_of(n);
         let text = self.buf.doc.text();
+        // A line that is not the cursor or the top line and has no rows kept is read before anything else: a short line of printable ASCII
+        // with no inline text is one row (the first row is `text_w` wide). `comp_botline` counts every line of the window from the top at
+        // each key, and laying each out, then the options of the layout and the look in the cache for each, cost a held `j` twice its time
+        // (`feel_check`). Shorter than the first row, not as long: the `eol` of 'list' takes a cell.
+        let read = (n != self.win.line && n != self.win.top && !self.win.layout.borrow().holds(n)).then(|| text.line(n));
+        if let Some(line) = &read
+            && inl.is_empty()
+            && line.len() < self.win.text_w
+            && line.bytes().all(|b| (b' '..=b'~').contains(&b))
+        {
+            return cap.min(1);
+        }
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
         // The rows of this version of the line are kept already (the cursor line when it did not change): nothing is read.
-        if let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs) {
+        if read.is_none()
+            && let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs)
+        {
             return rows.height_to(line, cap);
         }
         // A line of 256 KB or more: the rows are counted on its head, as many bytes as `cap` rows hold (4 a cell) and one row more, so the
@@ -608,7 +622,7 @@ impl Editor {
             }
             return self.rows_of(n, text.line(n), |l, r| r.height_to(l, cap));
         }
-        let line = text.line(n);
+        let line = read.unwrap_or_else(|| text.line(n));
         if line.len() >= HEAD_LINE {
             while line.len() > want {
                 if head_rows(&line[..line.floor_char_boundary(want)]) {
@@ -616,11 +630,6 @@ impl Editor {
                 }
                 want = want.saturating_mul(2);
             }
-        }
-        // A short line of printable ASCII and no inline text is one row: `comp_botline` counts every line of the window from the top at each key,
-        // and laying each out cost a held `j` twice its time (`feel_check`). Shorter than the first row, not as long: the `eol` of 'list' takes a cell.
-        if inl.is_empty() && line.len() < w.first && line.bytes().all(|b| (b' '..=b'~').contains(&b)) {
-            return cap.min(1);
         }
         self.rows_of(n, line, |l, r| r.height_to(l, cap))
     }
@@ -1262,7 +1271,7 @@ impl Editor {
                                     let first = r.row(s, kb).0;
                                     // (A row that starts inside the inline text before a char has the char before it as its last one: the mark is not
                                     // looked at until the char itself is.)
-                                    let in_left_text = r.row_vcol(kb) < ww.row_start(kb) && cluster_at(s, first).is_some_and(|c| ww.row_start(kb) - r.row_vcol(kb) - ww.head() * kb.saturating_sub(ww.row_of(r.row_vcol(kb))).saturating_sub(1) <= { let (l, r) = tabs.virt_at(c.start); l + r });
+                                    let in_left_text = r.row_vcol(kb) < ww.row_start(kb) && cluster_at(s, first).is_some_and(|c| (ww.row_start(kb) - r.row_vcol(kb)).checked_sub(ww.head() * kb.saturating_sub(ww.row_of(r.row_vcol(kb))).saturating_sub(1)).is_some_and(|gap| gap <= { let (l, r) = tabs.virt_at(c.start); l + r }));
                                     let prev = forced.unwrap_or(if r.row_vcol(kb) < ww.row_start(kb) && !in_left_text { first } else { first.saturating_sub(1) });
                                     let li = n.wrapping_sub(visible.start);
                                     let ext = ext_lines.get(li).and_then(|v| v.iter().find(|(rg, _)| rg.contains(&prev))).map(|(_, st)| *st);
@@ -2137,6 +2146,15 @@ impl Editor {
         for _ in 1..self.buf.opts.cmdheight {
             rows.push(Vec::new());
         }
+        let (env, generation) = (self.buf.opts.env(), self.hl_groups.generation());
+        let (ui, ui_alt) = match self.ui_cache {
+            Some((g, e, ui, ui_alt)) if (g, e) == (generation, env) => (ui, ui_alt),
+            _ => {
+                let (ui, ui_alt) = (hl::Ui::new(&self.hl_groups, env), hl::Ui::new(&self.hl_groups, hl::Env { gui: !env.gui, ..env }));
+                self.ui_cache = Some((generation, env, ui, ui_alt));
+                (ui, ui_alt)
+            }
+        };
         Frame {
             same: (0..rows.len()).map(|y| quiet && y < grid_rows && same_acc.get(y).copied().flatten() == Some(true)).collect(),
             skips: if quiet { skips.resize(rows.len(), Vec::new()); skips } else { vec![Vec::new(); rows.len()] },
@@ -2149,8 +2167,8 @@ impl Editor {
             cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
             cursor_cols,
             cursor_cols_rest,
-            ui: hl::Ui::new(&self.hl_groups, self.buf.opts.env()),
-            ui_alt: hl::Ui::new(&self.hl_groups, { let e = self.buf.opts.env(); hl::Env { gui: !e.gui, ..e } }),
+            ui,
+            ui_alt,
             clipboard: self.regs.clipboard.take(),
             width: w,
             panes,

@@ -236,6 +236,11 @@ pub(super) struct Layouts {
 impl Layouts {
     const SLOTS: usize = 4;
 
+    /// Whether some slot has rows of line `n`, of any version of the text.
+    pub fn holds(&self, n: usize) -> bool {
+        self.slots.iter().any(|l| l.at.as_ref().is_some_and(|(_, l)| *l == n))
+    }
+
     /// The cached rows, when some slot already describes line `n` of `text` at width `w`.
     pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
         let i = self.slots.iter_mut().position(|l| l.cached(text, n, w, tabs).is_some())?;

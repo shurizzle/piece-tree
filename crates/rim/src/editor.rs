@@ -415,6 +415,9 @@ pub struct Editor {
     /// The cells of the gutter of the cursor row, and of the rows after it (with 'cpoptions' `n` the text starts under the number): the
     /// cursor line's background starts after them.
     cursor_gutters: (usize, usize),
+    /// The interface groups of the last frame in the color plane shown and in the other, and the highlight generation and colors they were
+    /// resolved for: two `Ui::new` a frame cost a held `u` 3% of its time.
+    ui_cache: Option<(u64, highlight::Env, highlight::Ui, highlight::Ui)>,
     /// `prevwin`: the window the current one was entered from (`Ctrl+W p`, `winnr('#')`).
     prevwin: Option<usize>,
     /// The directory before the last `:cd` (`:cd -`).
@@ -918,6 +921,7 @@ impl Editor {
             resize_request: None,
             cursor_cell: (0, 0),
             cursor_gutters: (0, 0),
+            ui_cache: None,
             prevwin: None,
             prev_dir: None,
             globaldir: None,

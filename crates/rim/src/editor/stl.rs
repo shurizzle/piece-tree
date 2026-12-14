@@ -479,13 +479,12 @@ impl Editor {
         let env = self.buf.opts.env();
         let scl_style = self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
         let mut spans: Vec<Span> = Vec::new();
-        let trans = |t: &str| -> String { t.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect() };
         let mut p = 0usize;
         let mut cur = num_style;
         for rec in &out.hl {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: Style::Syntax(cur), text: trans(&out.text[p..start]) });
+                spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..start]) });
             }
             let base = match rec.item {
                 b's' => scl_style,
@@ -497,7 +496,7 @@ impl Editor {
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: Style::Syntax(cur), text: trans(&out.text[p..]) });
+            spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..]) });
         }
         if width > out.width {
             spans.push(Span { style: Style::Syntax(cur), text: " ".repeat(width - out.width) });
@@ -658,13 +657,12 @@ impl Editor {
     /// The spans of the pieces of a status line that was built, with the colors of the groups in the color plane `env` names.
     pub(super) fn stl_spans_of(&self, out: &StlOut, fill: char, maxwidth: usize, base: super::highlight::Style, active: bool, env: super::highlight::Env) -> Vec<super::render::Span> {
         use super::render::{Span, Style};
-        let trans = |t: &str| -> String { t.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect() };
         let mut spans: Vec<Span> = Vec::new();
         let (mut p, mut cur) = (0usize, base);
         for rec in &out.hl {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: Style::Syntax(cur), text: trans(&out.text[p..start]) });
+                spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..start]) });
             }
             let named = match rec.userhl {
                 0 => None,
@@ -682,7 +680,7 @@ impl Editor {
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: Style::Syntax(cur), text: trans(&out.text[p..]) });
+            spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..]) });
         }
         if maxwidth > out.width {
             spans.push(Span { style: Style::Syntax(cur), text: fill.to_string().repeat(maxwidth - out.width) });

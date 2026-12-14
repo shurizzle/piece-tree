@@ -735,7 +735,19 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
     if matches!(name, "vi" | "viminfo") {
         return Some("shada");
     }
-    NAMES.iter().find(|&&(l, s, _)| l == name || s == Some(name)).map(|n| n.0)
+    // Each `&opt` of the default 'statusline' asks at every build, which is every frame while the buffer changes: a scan of `NAMES` was a
+    // third of the evaluation of its expressions (`feel_check`, `x2000 u2000 ^R2000`). The first entry that has the name wins, as the scan did.
+    static BY_NAME: std::sync::LazyLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::LazyLock::new(|| {
+        let mut m = std::collections::HashMap::new();
+        for &(l, s, _) in NAMES {
+            m.entry(l).or_insert(l);
+            if let Some(s) = s {
+                m.entry(s).or_insert(l);
+            }
+        }
+        m
+    });
+    BY_NAME.get(name).copied()
 }
 
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
@@ -3159,6 +3171,16 @@ pub fn fillchar(spec: &str, item: &str, default: char) -> char {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn the_long_name_of_an_option_is_the_one_of_the_first_entry_that_has_it() {
+        let scan = |name: &str| if matches!(name, "vi" | "viminfo") { Some("shada") } else { NAMES.iter().find(|&&(l, s, _)| l == name || s == Some(name)).map(|n| n.0) };
+        let names = NAMES.iter().flat_map(|&(l, s, _)| [Some(l), s]).flatten();
+        for name in names.chain(["vi", "viminfo", "", "nonesuch", "nu ", "NU"]) {
+            assert_eq!(long(name), scan(name), "{name:?}");
+        }
+    }
 
     /// `:set all` of Neovim 0.12.6 in 80 columns (`script/cases/set_all.nvim.txt`, recorded with `nvim --headless -u NONE`): the cells
     /// are taken apart again and `layout_options` has to give the same text back.

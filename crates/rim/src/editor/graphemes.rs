@@ -1226,6 +1226,21 @@ pub(super) fn transchar(c: char) -> Option<String> {
     }
 }
 
+/// `transstr`: the text with each char as `transchar` draws it (printable ASCII is copied as it is, with no look at each char).
+pub(super) fn transstr(s: &str) -> String {
+    if s.bytes().all(|b| (b' '..=b'~').contains(&b)) {
+        return s.to_owned();
+    }
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match transchar(c) {
+            Some(t) => out.push_str(&t),
+            None => out.push(c),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -145,14 +145,31 @@ fn color_word(c: Option<hl::Color>) -> u64 {
     }
 }
 
-/// What a style says, as two words (the group it is, or the colors and attributes it carries).
-fn style_words(s: Style) -> (u64, u64) {
+/// The colors, attributes and blend of a highlight as two words.
+fn hl_words(st: hl::Style) -> (u64, u64) {
+    let attrs = [Attrs::BOLD, Attrs::ITALIC, Attrs::UNDERLINE, Attrs::UNDERCURL, Attrs::STRIKETHROUGH, Attrs::REVERSE].iter().enumerate().fold(0u64, |m, (i, &a)| m | u64::from(st.attrs.has(a)) << i);
+    (color_word(st.fg), attrs << 32 | u64::from(st.blend as u16) << 48 | color_word(st.bg))
+}
+
+/// What a style says, as words (the group it is, or the colors it carries with the kind of style that carries them), and how many there are.
+fn style_words(s: Style) -> ([u64; 5], usize) {
+    // The kinds of the styles that carry colors, above the numbers of `Style::group` (which says `u64::MAX` for all of them).
+    let two = |kind: u64, extra: u64, a: hl::Style, b: hl::Style| {
+        let ((a0, a1), (b0, b1)) = (hl_words(a), hl_words(b));
+        ([kind << 40 | extra, a0, a1, b0, b1], 5)
+    };
     match s {
         Style::Syntax(st) => {
-            let attrs = [Attrs::BOLD, Attrs::ITALIC, Attrs::UNDERLINE, Attrs::UNDERCURL, Attrs::STRIKETHROUGH, Attrs::REVERSE].iter().enumerate().fold(0u64, |m, (i, &a)| m | u64::from(st.attrs.has(a)) << i);
-            (1 << 40 | color_word(st.fg), attrs << 32 | color_word(st.bg))
+            let (a, b) = hl_words(st);
+            ([1 << 40 | a, b, 0, 0, 0], 2)
         }
-        other => (other.group() + 2, 0),
+        Style::Dual(a, b) => two(2, 0, a, b),
+        Style::Virt(a, b) => two(3, 0, a, b),
+        Style::VisualOver(a, b) => two(4, 0, a, b),
+        Style::DecorUnder(a, b, u) => two(5, u as u64, a, b),
+        Style::DecorVisual(a, b, u) => two(6, u as u64, a, b),
+        Style::DecorOver(a, b, t) => two(7, t as u64, a, b),
+        other => ([other.group() + 2, 0, 0, 0, 0], 2),
     }
 }
 
@@ -164,8 +181,8 @@ pub(super) fn row_hash(spans: &[Span]) -> u64 {
     let mix = |h: u64, w: u64| (h.rotate_left(5) ^ w).wrapping_mul(K);
     let mut h = spans.len() as u64;
     for sp in spans {
-        let (a, b) = style_words(sp.style);
-        h = mix(mix(h, a), b);
+        let (words, n) = style_words(sp.style);
+        h = words[..n].iter().fold(h, |h, &w| mix(h, w));
         let bytes = sp.text.as_bytes();
         let (words, rest) = bytes.as_chunks::<8>();
         for w in words {
@@ -316,6 +333,7 @@ impl Drawn {
 
 #[cfg(test)]
 mod tests {
+    use super::super::render::{Top, Under};
     use super::*;
 
     fn keys(v: &[(usize, u16)]) -> Vec<Option<RowKey>> {
@@ -490,6 +508,22 @@ mod tests {
             vec![],
             vec![sp(Style::Plain, "")],
         ];
+        // The styles that carry two highlights: each kind, each of the two, what they are over, and the blend (they hashed as `CurrentNumber`).
+        let (a, b) = (hl::Style { fg: Some(hl::Color::Ansi(1)), ..Default::default() }, hl::Style { fg: Some(hl::Color::Ansi(2)), ..Default::default() });
+        let blended = hl::Style { blend: 30, ..a };
+        let composites = [
+            Style::Dual(a, b),
+            Style::Dual(b, a),
+            Style::Dual(blended, b),
+            Style::Virt(a, b),
+            Style::VisualOver(a, b),
+            Style::DecorUnder(a, b, Under::Reverse),
+            Style::DecorUnder(a, b, Under::Match),
+            Style::DecorVisual(a, b, Under::Reverse),
+            Style::DecorOver(a, b, Top::SpecialKey),
+            Style::DecorOver(a, b, Top::NonText),
+        ];
+        let variants: Vec<Vec<Span>> = variants.into_iter().chain(composites.iter().map(|&s| vec![sp(Style::Number, "  12 "), sp(s, "let x = 1;"), sp(Style::Plain, "  ")])).collect();
         for v in &variants {
             assert!(seen.insert(row_hash(v)), "{v:?}");
         }
