@@ -228,6 +228,8 @@ impl Editor {
             self.global_opts.statusline = super::options::DEFAULT_STATUSLINE.into();
         }
         self.global_opts.touched.clear();
+        // (`parse_winhl_opt` without a window: the global value has no namespace to spoil.)
+        self.global_opts.winhl_dead = false;
         (self.global_opts.filetype, self.global_opts.buftype, self.global_opts.readonly, self.global_opts.bufhidden, self.global_opts.busy) = (ft, bt, ro, bh, busy);
     }
 

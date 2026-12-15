@@ -93,6 +93,9 @@ pub(super) struct Options {
     pub concealcursor: String,
     /// `'winhighlight'`: `{hl-from}:{hl-to}` pairs, the groups the window draws with another group (an empty `{hl-to}` clears it).
     pub winhighlight: String,
+    /// `parse_winhl_opt` invalidated the items of the window's namespace (`hl_valid++`) and then refused the value: the value stays and
+    /// changes nothing until one is taken.
+    pub winhl_dead: bool,
     /// `'arabic'`: Arabic as a second language (right to left, shaping, the keymap `arabic`).
     pub arabic: bool,
     /// 'arabicshape', 'termbidi' and 'delcombine' (global).
@@ -445,6 +448,7 @@ impl Default for Options {
             conceallevel: 0,
             concealcursor: String::new(),
             winhighlight: String::new(),
+            winhl_dead: false,
             breakat: " \t!@*-+;:,./?".into(),
             wrap: true,
             tabstop: 8,
@@ -1497,6 +1501,10 @@ impl Options {
         // An option that kept its value is not written to the global values of the window (`Editor::win_out`).
         if r.is_ok() {
             self.touched.push(long_name);
+        }
+        // (A value of 'winhighlight' refused is not written either, but the namespace it would have filled is spoilt.)
+        if long_name == "winhighlight" {
+            self.winhl_dead = r.is_err() && !self.winhighlight.is_empty();
         }
         r
     }
@@ -2966,6 +2974,9 @@ pub struct WinOpts {
     pub conceallevel: usize,
     pub concealcursor: String,
     pub winhighlight: String,
+    /// `parse_winhl_opt` invalidated the items of the window's namespace (`hl_valid++`) and then refused the value: the value stays and
+    /// changes nothing until one is taken.
+    pub winhl_dead: bool,
     pub scrolloff: Option<usize>,
     /// `'sidescrolloff'`, global-local as `'scrolloff'`.
     pub sidescrolloff: Option<usize>,
@@ -2986,14 +2997,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3077,6 +3088,7 @@ impl WinOpts {
         }
         if has("winhighlight") {
             self.winhighlight.clone_from(&from.winhighlight);
+            self.winhl_dead = from.winhl_dead;
         }
     }
 
@@ -3089,6 +3101,7 @@ impl WinOpts {
         (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
         (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());
         o.winhighlight.clone_from(&self.winhighlight);
+        o.winhl_dead = self.winhl_dead;
         o.arabic = self.arabic;
         o.smoothscroll = self.smoothscroll;
         o.scrolloff = self.scrolloff.unwrap_or(global.scrolloff);

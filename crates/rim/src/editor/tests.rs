@@ -10546,10 +10546,9 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
 fn floats_draw_as_neovim_does() {
     // `float.cases` (`tools/float_oracle.py`): the cases of the corpus `float` that read the screen, as a UI of Neovim 0.12.7 gets it (the
     // floats composed over the windows): rows 1 to 23, the text and a letter per cell for its attribute, the letters given as they come.
-    // The cases known to differ (see `docs/reference/limitations.md`): the `<<<` of 'smoothscroll' and the `>` of a wide char in a float one
-    // to three columns wide, the number column there, and 'winhighlight' in the namespace of the window (a value refused, `{hl-to}` of no
-    // colors or an unknown group, a float's own groups).
-    const KNOWN: [usize; 13] = [8, 93, 110, 213, 223, 226, 230, 264, 265, 272, 275, 278, 279];
+    // The cases known to differ (see `docs/reference/limitations.md`): `<<<` of 'smoothscroll' and the `>` of a wide char in a float
+    // one to three columns wide, and the number column there.
+    const KNOWN: [usize; 4] = [8, 93, 110, 230];
     let (mut bad, mut n) = (Vec::new(), 0);
     for line in include_str!("float.cases").lines() {
         let (script, rows) = line.split_once('\t').expect("two fields");

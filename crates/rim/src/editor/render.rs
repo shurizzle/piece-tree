@@ -34,6 +34,11 @@ pub(super) struct WinHl {
 }
 
 impl WinHl {
+    /// What group `name` draws in the window when 'winhighlight' changes it, itself or a group it links to.
+    pub(super) fn group(&self, name: &str) -> Option<(hl::Style, hl::Style)> {
+        self.map.iter().find(|(f, ..)| f == name).map(|&(_, st, _)| st)
+    }
+
     /// Nothing to change.
     pub(super) fn is_empty(&self) -> bool {
         self.normal.is_none() && self.map.is_empty()
@@ -53,7 +58,54 @@ impl WinHl {
             None => st,
         }
     }
+
+    /// The same on the cursor line: `CursorLine` between the window's `Normal` and the group (`win_line` combines `win_attr`,
+    /// `line_attr` and the char's attribute in that order); a cell drawn after the end of the line or by inline text keeps its own.
+    pub(super) fn apply_cul(&self, st: Style, cul: (hl::Style, hl::Style), ui: &hl::Ui, alt: &hl::Ui) -> Style {
+        if matches!(st, Style::NonTextEdge | Style::Virt(..)) {
+            return self.apply(st, ui, alt);
+        }
+        let remap = ui_group(st).and_then(|n| self.map.iter().find(|(f, ..)| f == n));
+        let (base, base_tag) = self.normal.unwrap_or(((hl::Style::default(), hl::Style::default()), 0));
+        let base = (base.0.combine(cul.0), base.1.combine(cul.1));
+        let (a, b, tag) = match remap {
+            Some((_, to, tag)) => (base.0.combine(to.0), base.1.combine(to.1), tag | base_tag),
+            None => (base.0.combine(super::screen::plane(st, ui, false)), base.1.combine(super::screen::plane(st, alt, true)), base_tag),
+        };
+        if tag == 0 { Style::Dual(a, b) } else { Style::Tag(a, b, tag) }
+    }
 }
+
+/// `apply` on the spans of a row, `apply_cul` from column `gutter` on when `cul` is the cursor line's group; the row is padded
+/// to `width` with the window's `Normal` (or the cursor line).
+fn winhl_row(hl: &WinHl, row: &[Span], cul: Option<(hl::Style, hl::Style)>, gutter: usize, width: usize, ui: &hl::Ui, alt: &hl::Ui) -> Vec<Span> {
+    let mut col = 0;
+    let mut out: Vec<Span> = row
+        .iter()
+        .map(|sp| {
+            let style = match cul {
+                Some(c) if col >= gutter => hl.apply_cul(sp.style, c, ui, alt),
+                _ => hl.apply(sp.style, ui, alt),
+            };
+            col += str_width(&sp.text);
+            Span { style, text: sp.text.clone() }
+        })
+        .collect();
+    if col < width {
+        let style = match cul {
+            Some(c) => hl.apply_cul(Style::Plain, c, ui, alt),
+            None => hl.apply(Style::Plain, ui, alt),
+        };
+        out.push(Span { style, text: " ".repeat(width - col) });
+    }
+    out
+}
+
+/// The groups a window draws with (`hlf_names` that rim has), which 'winhighlight' can change through a link.
+const WINHL_GROUPS: [&str; 22] = [
+    "Normal", "NormalFloat", "CursorLine", "CursorLineNr", "LineNr", "Folded", "FoldColumn", "CursorLineFold", "Visual", "Search", "IncSearch", "Substitute",
+    "CurSearch", "StatusLine", "WinSeparator", "EndOfBuffer", "NonText", "SpecialKey", "Whitespace", "FloatBorder", "FloatTitle", "FloatFooter",
+];
 
 /// The highlight group a style of a window's rows is (`hlf_names`), as 'winhighlight' names it.
 fn ui_group(st: Style) -> Option<&'static str> {
@@ -2003,15 +2055,18 @@ impl Editor {
             }
             let whl = self.win_hl(id, false);
             if !whl.is_empty() {
-                for row in &mut pane.rows {
-                    for sp in row.iter_mut() {
-                        sp.style = whl.apply(sp.style, &ui, &ui_alt);
-                    }
-                    // The rest of the row is the window's `Normal` too.
-                    let used: usize = row.iter().map(|s| str_width(&s.text)).sum();
-                    if used < r.w {
-                        row.push(Span { style: whl.apply(Style::Plain, &ui, &ui_alt), text: " ".repeat(r.w - used) });
-                    }
+                // (The cursor line has `CursorLine` under the groups of its text, over the window's `Normal`.)
+                // shortcut: with 'rightleft' the gutter is taken on the left too, when a window with 'winhighlight' is right-to-left.
+                let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| {
+                    let env = self.buf.opts.env();
+                    let n = |e: hl::Env| self.hl_groups.style("CursorLine", e).unwrap_or_default();
+                    (n(env), n(hl::Env { gui: !env.gui, ..env }))
+                });
+                let (g1, g2) = self.cursor_gutters;
+                let first = pane.cursor_rows.start;
+                for (i, row) in pane.rows.iter_mut().enumerate() {
+                    let c = cul.filter(|_| pane.cursor_rows.contains(&i));
+                    *row = winhl_row(&whl, row, c, if i == first { g1 } else { g2 }, r.w, &ui, &ui_alt);
                 }
             }
             if active {
@@ -2094,7 +2149,8 @@ impl Editor {
                     });
                     for y in r.y..end {
                         let cell = if y == r.y + text_h { stl_cell.clone() } else { None };
-                        put(r.x + r.w, y, vec![cell.unwrap_or(Span { style: Style::Split, text: "│".into() })]);
+                        // (`win_draw_vsep`: `WinSeparator` of the window's namespace.)
+                        put(r.x + r.w, y, vec![cell.unwrap_or(Span { style: whl.apply(Style::Split, &ui, &ui_alt), text: "│".into() })]);
                         // The separator is where the window's right edge is: as the rows of the window are, it is.
                         if let Some(Same::All) = row_same.get(y - r.y).copied()
                             && let Some(info) = skip_info.get_mut(y)
@@ -2443,8 +2499,13 @@ impl Editor {
                     }
                 }
             };
+            // (The cursor line has `CursorLine` under the groups of its text, over `NormalFloat`.)
+            let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| named(self, "CursorLine"));
+            let (g1, g2) = self.cursor_gutters;
             for i in 0..g.height {
-                let mut spans: Vec<Span> = pane.rows.get(i).map_or(&[][..], Vec::as_slice).iter().map(|s| Span { style: hl.apply(s.style, ui, alt), text: s.text.clone() }).collect();
+                let c = cul.filter(|_| pane.cursor_rows.contains(&i));
+                let row = pane.rows.get(i).map_or(&[][..], Vec::as_slice);
+                let mut spans = if c.is_some() || !row.is_empty() { winhl_row(&hl, row, c, if i == pane.cursor_rows.start { g1 } else { g2 }, if c.is_some() { g.width } else { 0 }, ui, alt) } else { Vec::new() };
                 spans = take_cols(&spans, 0, g.width);
                 for (k, (t, st)) in cells_of(&spans).into_iter().enumerate() {
                     if let Some(cell) = grid.get_mut(i + g.adj[0]).and_then(|r| r.get_mut(k + g.adj[3])) {
@@ -2456,7 +2517,7 @@ impl Editor {
                 cursor = Some(((tx + pane.cursor.0 as i64).max(0) as usize, ty + pane.cursor.1));
             }
             if c.border {
-                let border = named(self, "FloatBorder");
+                let border = hl.group("FloatBorder").unwrap_or_else(|| named(self, "FloatBorder"));
                 let attr = |e: &Self, i: usize| if c.border_hl[i] == 0 { Style::Dual(border.0, border.1) } else { let s = group(e, c.border_hl[i]); Style::Dual(s.0, s.1) };
                 let ch = |i: usize| if c.border_chars[i].is_empty() { " ".to_string() } else { c.border_chars[i].clone() };
                 let (irow, icol) = (g.height, g.width);
@@ -2470,7 +2531,7 @@ impl Editor {
                         put(&mut grid, 0, i + adj[3], 1);
                     }
                     if let Some(t) = &c.title {
-                        for (y, x, sp) in self.bordertext(t, c.title_width, c.title_pos, icol, 0, "FloatTitle", env, alt_env) {
+                        for (y, x, sp) in self.bordertext(t, c.title_width, c.title_pos, icol, 0, hl.group("FloatTitle").unwrap_or_else(|| named(self, "FloatTitle")), env, alt_env) {
                             set(&mut grid, y, x, &sp.text, sp.style);
                         }
                     }
@@ -2497,7 +2558,7 @@ impl Editor {
                         put(&mut grid, y, i + adj[3], ic);
                     }
                     if let Some(t) = &c.footer {
-                        for (y, x, sp) in self.bordertext(t, c.footer_width, c.footer_pos, icol, y, "FloatFooter", env, alt_env) {
+                        for (y, x, sp) in self.bordertext(t, c.footer_width, c.footer_pos, icol, y, hl.group("FloatFooter").unwrap_or_else(|| named(self, "FloatFooter")), env, alt_env) {
                             set(&mut grid, y, x, &sp.text, sp.style);
                         }
                     }
@@ -2518,28 +2579,40 @@ impl Editor {
     pub(super) fn win_hl(&mut self, id: usize, float: bool) -> WinHl {
         let env = self.buf.opts.env();
         let alt_env = hl::Env { gui: !env.gui, ..env };
-        let spec = self.window_by_id(id).map(|w| w.opts.winhighlight.clone()).unwrap_or_default();
+        let spec = self.window_by_id(id).filter(|w| !w.opts.winhl_dead).map(|w| w.opts.winhighlight.clone()).unwrap_or_default();
         let mut map: Vec<(String, (hl::Style, hl::Style), u32)> = Vec::new();
         for part in spec.split(',').filter(|p| !p.is_empty()) {
             let Some((from, to)) = part.split_once(':') else { continue };
-            // An empty `{hl-to}` is a group with nothing in it (`hl_id` -1); a group that defines nothing changes nothing (`hl_get_ui_attr`
-            // with `optional`), and `Normal` is the default colors of the screen.
+            // An empty `{hl-to}` is a group with nothing in it (`hl_id` -1), and `Normal` is the default colors of the screen.
             // shortcut: `{hl-to}` `Normal` is taken as nothing, where Neovim's namespace of the window draws some cells with the colors of
             // the group (`screenattr()` tells them apart), upgrade with the namespaces of `nvim_set_hl()`.
             let st = if to.is_empty() {
                 (hl::Style::default(), hl::Style::default())
             } else {
                 let id = self.hl_groups.syn_check_group_pub(to).unwrap_or(0);
-                let st = (self.hl_groups.style_of_id(id, env), self.hl_groups.style_of_id(id, alt_env));
-                if st.0 == hl::Style::default() && st.1 == hl::Style::default() {
-                    continue;
-                }
-                st
+                (self.hl_groups.style_of_id(id, env), self.hl_groups.style_of_id(id, alt_env))
             };
             // `parse_winhl_opt`: a group with nothing in it (`hl_id` -1) is defined with `HL_GLOBAL`, which goes into the cells drawn with it.
-            let tag = u32::from(to.is_empty());
+            // A group that draws nothing is still an attribute of its own (`hl_get_ui_attr` is not optional once the namespace gave the
+            // group: `syn_ns_get_final_id`), not attribute 0: `EXPLICIT`.
+            let empty = st.0 == hl::Style::default() && st.1 == hl::Style::default();
+            let tag = u32::from(to.is_empty()) | if empty && !to.is_empty() { super::screen::EXPLICIT } else { 0 };
             map.retain(|(f, ..)| f != from);
             map.push((from.to_string(), st, tag));
+        }
+        // `syn_ns_get_final_id`: the namespace is looked up at each group of a chain of links, a group that links to one the option names
+        // draws as that one.
+        if !map.is_empty() {
+            let mut extra = Vec::new();
+            for name in WINHL_GROUPS {
+                if map.iter().any(|(f, ..)| f == name) {
+                    continue;
+                }
+                if let Some(e) = self.hl_groups.link_chain(name).iter().skip(1).find_map(|n| map.iter().find(|(f, ..)| f == n)) {
+                    extra.push((name.to_string(), e.1, e.2));
+                }
+            }
+            map.extend(extra);
         }
         let get = |n: &str| map.iter().find(|(f, ..)| f == n).map(|&(_, st, tag)| (st, tag));
         // `update_window_hl`: the `Normal` of the window.
@@ -2556,8 +2629,7 @@ impl Editor {
     /// `grid_draw_bordertext`: the cells of a title or footer in border row `y`, from the column `get_bordertext_col` gives; one wider
     /// than the border shows its end after a `<`.
     #[allow(clippy::too_many_arguments)]
-    fn bordertext(&self, chunks: &[super::script::extmarkapi::VChunk], width: usize, pos: u8, icol: usize, y: usize, default: &str, env: hl::Env, alt_env: hl::Env) -> Vec<(usize, usize, Span)> {
-        let def = (self.hl_groups.style(default, env).unwrap_or_default(), self.hl_groups.style(default, alt_env).unwrap_or_default());
+    fn bordertext(&self, chunks: &[super::script::extmarkapi::VChunk], width: usize, pos: u8, icol: usize, y: usize, def: (hl::Style, hl::Style), env: hl::Env, alt_env: hl::Env) -> Vec<(usize, usize, Span)> {
         let (tw, ic) = (width as i64, icol as i64);
         let mut col = match pos {
             0 => 1,

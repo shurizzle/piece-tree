@@ -239,11 +239,19 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
 
 /// What a span draws as attributes of the TUI: the group, with the cursor line's background (`line_bg`) where it has none. The colors
 /// the group does not have are the default ones (`Normal`), which the TUI fills in. `alt` is the other color plane (see `HlAttrs`).
+/// The tag of an attribute `hl_get_ui_attr` made of a group with nothing in it: a table entry, not attribute 0.
+pub(super) const EXPLICIT: u32 = 2;
+
 fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
     let st = plane(style, ui, false);
     let other = plane(style, alt, true);
     // A span's own background (matches) wins over the cursor line's.
-    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other.bg.or(if line_bg { alt.cursor_line.bg } else { None }), other.attrs), blend: st.blend.max(0).into(), tag: if let Style::Tag(_, _, t) = style { t } else { 0 } }
+    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other.bg.or(if line_bg { alt.cursor_line.bg } else { None }), other.attrs), blend: st.blend.max(0).into(), tag: match style {
+            // (An empty attribute of its own only differs from none while it has nothing in it.)
+            Style::Tag(_, _, t) if t & EXPLICIT != 0 && (st != hl::Style::default() || other != hl::Style::default() || line_bg) => t & !EXPLICIT,
+            Style::Tag(_, _, t) => t,
+            _ => 0,
+        } }
 }
 
 /// The cells of `f`, rows shorter than the screen ending in blanks.

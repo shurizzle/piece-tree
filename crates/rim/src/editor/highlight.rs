@@ -611,6 +611,28 @@ impl Highlights {
         id
     }
 
+    /// The names of the groups `syn_ns_get_final_id` passes from group `name` on (itself first), following links and the parents of
+    /// cleared groups: a window's namespace ('winhighlight') is looked up at each of them.
+    pub fn link_chain(&self, name: &str) -> Vec<String> {
+        let mut id = self.name2id(name);
+        let mut out = Vec::new();
+        for _ in 0..100 {
+            if id < 1 || id > self.groups.len() {
+                break;
+            }
+            let g = &self.groups[id - 1];
+            out.push(g.name.clone());
+            if g.link > 0 && g.link <= self.groups.len() {
+                id = g.link;
+            } else if g.cleared && g.parent > 0 {
+                id = g.parent;
+            } else {
+                break;
+            }
+        }
+        out
+    }
+
     /// `syn_get_final_id` for `synIDtrans()`.
     pub fn final_id_pub(&self, id: usize) -> usize {
         self.final_id(id)
