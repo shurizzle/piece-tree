@@ -251,6 +251,7 @@ impl Editor {
     /// Before an option is read or set: the scratch fields of `buf.opts` that stand for the document and window.
     pub(super) fn opts_in(&mut self) {
         self.buf.opts.touched.clear();
+        self.buf.opts.autocomplete = self.buf.opts.local_autocomplete.unwrap_or(self.global_opts.autocomplete);
         for n in super::options::GLOBAL_LOCAL {
             let g = self.global_opts.clone().gl_pair(n).map(|(v, _)| v.clone()).unwrap_or_default();
             if let Some((v, l)) = self.buf.opts.gl_pair(n) {
@@ -1542,6 +1543,14 @@ impl Editor {
             self.error(m);
         }
         self.ff_out();
+        // 'autocomplete' is global-local too: unset, the buffer has none (`b_p_ac = -1`).
+        if set_names.contains(&"autocomplete") {
+            match scope {
+                Scope::Local => self.buf.opts.local_autocomplete = Some(self.buf.opts.autocomplete),
+                Scope::Both => self.buf.opts.local_autocomplete = None,
+                Scope::Global => {}
+            }
+        }
         // The global-local options: `:setlocal` gives the buffer its own value, `:set` clears it (`did_set_option`).
         for n in super::options::GLOBAL_LOCAL.into_iter().filter(|n| set_names.contains(n)) {
             if let Some((v, l)) = self.buf.opts.gl_pair(n) {

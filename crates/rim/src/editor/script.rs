@@ -556,6 +556,16 @@ impl Editor {
                     return Ok(Some("E48: Not allowed in sandbox".into()));
                 }
                 if kind == OptKind::Flag {
+                    // 'autocomplete' is global-local: `&l:ac` gives the buffer its own value, `&ac` clears it.
+                    if super::options::long(name) == Some("autocomplete") {
+                        let local = self.opt_local;
+                        self.buf.opts.local_autocomplete = local.then_some(n != 0);
+                        self.buf.opts.set_flag(name, n != 0);
+                        if !local {
+                            self.global_opts.autocomplete = n != 0;
+                        }
+                        return Ok(None);
+                    }
                     self.buf.opts.set_flag(name, n != 0);
                     self.ff_out();
                     self.win_out(self.opt_local, scrolloff, sidescrolloff);

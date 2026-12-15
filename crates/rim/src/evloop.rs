@@ -255,6 +255,61 @@ fn sleeper(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdo
     })
 }
 
+/// What the terminal sent while a command runs (the search of Insert completion looks for a typed key): the loop takes what is there
+/// without waiting, a lone `ESC` that waited long enough is one; the first event is a key, or something else (`Some(None)`). `take`
+/// removes it.
+fn poller(el: Loop, shared: Rc<RefCell<Shared>>) -> crate::editor::Poller {
+    Box::new(move |editor: &mut Editor, take: bool| {
+        let mut sh = shared.borrow_mut();
+        sh.fed = false;
+        if let Err(e) = el.borrow_mut().dispatch(Some(Duration::ZERO), &mut sh) {
+            sh.err = Some(io::Error::other(e.to_string()));
+            return None;
+        }
+        if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
+            sh.input.flush();
+        }
+        let ev = sh.input.peek().map(|ev| if let InEvent::Key(k) = ev { Some(*k) } else { None });
+        if take && ev.is_some() {
+            sh.input.pop();
+        }
+        ev
+    })
+}
+
+/// The wait of 'autocompletedelay': the screen is drawn, the loop runs until `dur` passed or an event came (true then; it is left in
+/// the queue).
+fn waiter(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdout>>>) -> crate::editor::Waiter {
+    Box::new(move |editor: &mut Editor, dur: Duration| {
+        let end = Instant::now() + dur;
+        if let Err(e) = editor.render(&mut *out.borrow_mut()) {
+            shared.borrow_mut().err = Some(e);
+            return false;
+        }
+        loop {
+            {
+                let sh = shared.borrow();
+                if sh.input.has_events() {
+                    return true;
+                }
+                if sh.quit || sh.err.is_some() {
+                    return false;
+                }
+            }
+            let left = end.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return false;
+            }
+            let mut sh = shared.borrow_mut();
+            sh.fed = false;
+            if let Err(e) = el.borrow_mut().dispatch(Some(left), &mut sh) {
+                sh.err = Some(io::Error::other(e.to_string()));
+                return false;
+            }
+        }
+    })
+}
+
 /// Gives an event to the editor; false when it asks to quit.
 fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
     // `nvim_input`, `nvim_paste`, `nvim_ui_set_focus`: the first input after the process went on gives `VimResume`.
@@ -296,6 +351,8 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
     let out = Rc::new(RefCell::new(out));
     editor.set_key_reader(key_reader(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
     editor.set_sleeper(sleeper(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
+    editor.set_waiter(waiter(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
+    editor.set_poller(poller(Rc::clone(&el), Rc::clone(&shared)));
     let (flush_out, flush_shared) = (Rc::clone(&out), Rc::clone(&shared));
     editor.set_flusher(Box::new(move |editor: &mut Editor| {
         // (Inside `render` the output is taken already: that frame comes right after the search.)

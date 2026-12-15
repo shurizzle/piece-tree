@@ -3447,6 +3447,7 @@ fn msg_cells(line: &str) -> String {
 fn msg_style(level: Level) -> Style {
     match level {
         Level::Info => Style::Plain,
+        Level::More => Style::MoreMsg,
         Level::Warning => Style::WarningMsg,
         Level::Error => Style::ErrorMsg,
     }

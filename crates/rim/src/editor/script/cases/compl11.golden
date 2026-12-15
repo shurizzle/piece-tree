@@ -1,0 +1,627 @@
+NVIM v0.12.7
+
+<xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt
+match in file <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt
+[['nvim', 'i']] ['first', 'alloy'] 5
+"---
+
+match in file dd/f2.txt
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   12:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+line   15:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+match in file <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt
+[] ['first', 'alloy'] 5
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   12:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/words.txt
+Scanning dictionary: dd/more.dic
+match in file dd/words.txt
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Scanning: dd/f1.txt
+Scanning: dd/f2.txt
+match in file dd/f1.txt
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   17:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+match in file dd/thes.txt
+[] ['first', 'alpha'] 5
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/words.txt
+match in file dd/words.txt
+[['nvim', 'i']] ['first', 'alphabet'] 8
+"---
+
+Error in {file}:
+line   18:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/more.dic
+match in file dd/more.dic
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning: [No Name]
+[['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Error in {file}:
+line   12:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+Scanning tags.
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/more.dic
+match in file dd/more.dic
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'alpha'] 5
+"---
+
+[] ['first', 'al'] 2
+"---
+
+match in file dd/words.txt
+match in file dd/words.txt
+[] ['first', 'alphabet'] 8
+"---
+
+[] ['first', 'alpha'] 5
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning: [No Name]
+Scanning: dd/f1.txt
+Scanning tags.
+[['nvim', 'i'], ['nvim', 'i'], ['nvim', 'i']] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+match in file dd/words.txt
+[] ['first', 'alpha'] 5
+"---
+
+[] ['first', 'alps'] 4
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   18:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   12:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+match in file dd/more.dic
+[] ['first', 'alpine'] 6
+"---
+
+Scanning dictionary: dd/more.dic
+match in file dd/more.dic
+match 1 of 2
+match in file dd/more.dic
+match 2 of 2
+[['nvim', 'i']] ['first', 'albatross'] 9
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   17:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   17:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   17:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   12:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+line   15:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'alps'] 4
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   18:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+Scanning: [No Name]
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   18:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning: dd/f1.txt
+Scanning tags.
+match in file dd/f1.txt
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'alto'] 4
+"---
+
+Scanning dictionary: dd/more.dic
+match in file dd/more.dic
+match 1 of 2
+match in file dd/more.dic
+match 2 of 2
+[['nvim', 'i']] ['first', 'albatross'] 9
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+match in file <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt
+[] ['first', 'alloy'] 5
+"---
+
+Scanning: dd/f1.txt
+match in file dd/f1.txt
+[['nvim', 'i']] ['first', 'alder'] 5
+"---
+
+Error in {file}:
+line   17:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/more.dic
+match in file dd/more.dic
+[['nvim', 'i']] ['first', 'albatross'] 9
+"---
+
+Scanning dictionary: dd/words.txt
+match in file dd/words.txt
+[['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Error in {file}:
+line   16:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   15:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Scanning: dd/f2.txt
+Scanning tags.
+match in file dd/f2.txt
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'al'] 2
+"---
+
+match in file dd/more.dic
+[] ['first', 'albatross'] 9
+"---
+
+Scanning dictionary: dd/words.txt
+match in file dd/words.txt
+[['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Error in {file}:
+line   12:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/thes.txt
+match in file dd/thes.txt
+[['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Error in {file}:
+line   17:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+match in file dd/words.txt
+match in file dd/words.txt
+[] ['first', 'alphabet'] 8
+"---
+
+[] ['first', 'alpha'] 5
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning: [No Name]
+Scanning tags.
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'alps'] 4
+"---
+
+Scanning: dd/f2.txt
+match in file dd/f2.txt
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+line   16:
+'dictionary' option is empty
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   17:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+Scanning tags.
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+Scanning: [No Name]
+Scanning: dd/f1.txt
+Scanning tags.
+match 1 of 3
+Back at original
+[['nvim', 'i'], ['nvim', 'i'], ['nvim', 'i']] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+match in file dd/words.txt
+match in file dd/words.txt
+[] ['first', 'alphabet'] 8
+"---
+
+Scanning tags.
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/more.dic
+match in file dd/more.dic
+[['nvim', 'i']] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/thes.txt
+match in file dd/thes.txt
+[['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Error in {file}:
+line   17:
+'dictionary' option is empty
+[] ['first', 'al'] 2
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   17:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+<xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt
+match in file <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt
+The only match
+[['nvim', 'i']] ['first', 'alloy'] 5
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   13:
+E474: Invalid argument: dict=dd/*.dic,dd/nosuch
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/words.txt
+match in file dd/words.txt
+match 1 of 2
+match in file dd/words.txt
+match 2 of 2
+[['nvim', 'i']] ['first', 'alphabet'] 8
+"---
+
+Scanning: dd/f1.txt
+Scanning: dd/f2.txt
+match in file dd/f1.txt
+match 1 of 3
+match in file dd/f1.txt
+match 2 of 3
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'alder'] 5
+"---
+
+Pattern not found
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Scanning: dd/f1.txt
+Scanning tags.
+match in file dd/f1.txt
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'alto'] 4
+"---
+
+Error in {file}:
+line   18:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+Scanning dictionary: dd/words.txt
+Scanning dictionary: dd/more.dic
+match in file dd/words.txt
+match 1 of 4
+[['nvim', 'i'], ['nvim', 'i']] ['first', 'alpha'] 5
+"---
+
+Error in {file}:
+line   16:
+'thesaurus' option is empty
+[] ['first', 'al'] 2
+"---
+
+[] ['first', 'al'] 2
+"---
+
+Error in {file}:
+line   16:
+'dictionary' option is empty
+[] ['first', 'al'] 2

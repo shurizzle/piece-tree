@@ -14,6 +14,8 @@ use super::{Editor, graphemes};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Level {
     Info,
+    /// `MoreMsg` (`HLF_R`): the progress of a scan of Insert completion.
+    More,
     Warning,
     Error,
 }

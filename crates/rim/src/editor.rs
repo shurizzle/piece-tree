@@ -93,7 +93,7 @@ use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 use piece_tree::{Document, Edit, LineEnding, Text};
 
 use objects::Obj;
-pub use getchar::{KeyReader, Sleeper};
+pub use getchar::{KeyReader, Poller, Sleeper, Waiter};
 pub use options::Background;
 pub use paste::PasteHold;
 pub use registers::parse_osc52_reply;
@@ -799,6 +799,12 @@ pub struct Editor {
     key_reader: Option<getchar::KeyReader>,
     /// How `:sleep` waits while the loop runs.
     sleeper: Option<getchar::Sleeper>,
+    /// `ins_just_started`: Insert mode began and no key of it came yet (for 'autocomplete'); `ins_normalchar`: the key was inserted as a
+    /// char (`normalchar` of `insert_execute`).
+    ins_just_started: bool,
+    ins_normalchar: bool,
+    waiter: Option<getchar::Waiter>,
+    poller: Option<getchar::Poller>,
     flusher: Option<getchar::Flusher>,
     /// `State == MODE_SHOWMATCH`: the cursor is on the match of a bracket just typed (`showmatch`).
     showing_match: bool,
@@ -1155,6 +1161,10 @@ impl Editor {
             last_mod: 0,
             key_reader: None,
             sleeper: None,
+            ins_just_started: false,
+            ins_normalchar: false,
+            waiter: None,
+            poller: None,
             flusher: None,
             showing_match: false,
             sel_adj: false,
@@ -3266,6 +3276,7 @@ impl Editor {
         }
         self.insert_enter_au();
         self.mode = Mode::Insert;
+        self.ins_just_started = true;
         // `ins_compl_clear`: nothing is left of a completion.
         self.ins_compl_clear();
         // The operator that started Insert mode (`c`) is done.
@@ -4804,7 +4815,18 @@ impl Editor {
         // `s->did_backspace` of `insert_check`: the key was one of `ins_bs`.
         let ctrl = |c: char| key.code == KeyCode::Char(c) && key.modifiers.contains(KeyModifiers::CONTROL);
         self.ins_view.did_bs = key.code == KeyCode::Backspace || ctrl('h') || ctrl('w') || ctrl('u');
+        // A key of Insert mode: the start of Insert mode is past (`ins_just_started`).
+        self.ins_just_started = false;
+        self.ins_normalchar = false;
+        let (len_before, line_before) = (self.buf.doc.text().len(), self.win.line);
         self.insert_key_inner(key);
+        // 'autocomplete': after a typed char that was inserted (`normalchar`), or a Backspace, `Ctrl+W` or `Ctrl+U` that deleted.
+        if mem::take(&mut self.ins_normalchar) && let KeyCode::Char(c) = key.code {
+            self.may_trigger_autocomplete(Some(c));
+        } else if self.ins_view.did_bs && !self.compl.started && self.buf.doc.text().len() < len_before && self.win.line == line_before {
+            // (`ins_bs` says it deleted only for chars of the line: joining it with the line above is not `did_backspace`)
+            self.may_trigger_autocomplete(None);
+        }
         // `ins_char`, `ins_eol`, `ins_bs`: when inserting or deleting something the cursor line must never be in a closed fold.
         if matches!(self.mode, Mode::Insert) && (matches!(key.code, KeyCode::Enter | KeyCode::Backspace) || (matches!(key.code, KeyCode::Char(_)) && !key.modifiers.contains(KeyModifiers::CONTROL))) {
             self.fold_open_cursor();
@@ -4974,6 +4996,7 @@ impl Editor {
                 self.set_dot(off);
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) && !mem::take(&mut self.char_pre_done) && let Some(res) = self.do_insert_char_pre(c) => {
+                self.ins_normalchar = true;
                 // The new value of `v:char` is inserted literally, in place of the key (also for the redo).
                 self.insert_keys.pop();
                 for ch in res.chars() {
@@ -4995,6 +5018,7 @@ impl Editor {
                 self.may_trigger_modechanged();
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.ins_normalchar = true;
                 // A run of typed chars is one change for Neovim (`'.` is where it began); Replace mode changes one by one.
                 let (off, first) = (self.offset(), self.replacing.is_some() || !self.ins_batch);
                 self.ins_batch = self.replacing.is_none();

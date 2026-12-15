@@ -10149,6 +10149,104 @@ fn a_visual_area_is_drawn_as_neovim_does() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn a_key_typed_during_the_search_of_completion_interrupts_it() {
+    // `ins_compl_check_keys` after each source of 'complete': what the terminal sent goes in the typeahead, through the mappings.
+    let run = |maps: &[&str], evs: Vec<Option<KeyEvent>>| {
+        let mut e = ed("alpha alps alpine\n");
+        script(&mut e, &["new", "call setline(1, ['alder', ''])"]);
+        script(&mut e, maps);
+        let mut q: std::collections::VecDeque<_> = evs.into();
+        e.set_poller(Box::new(move |_, take| if take { q.pop_front() } else { q.front().copied() }));
+        feed(&mut e, "Gial\x0e");
+        let info = script(&mut e, &["echo len(complete_info(['items']).items) pumvisible()"]);
+        format!("{} {info}", script(&mut e, &["echo getline('.')"]))
+    };
+    let ctrl_n = Some(KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL));
+    let z = Some(KeyEvent::from(KeyCode::Char('z')));
+    // Nothing typed: every source is looked at.
+    assert_eq!(run(&[], vec![]), "alder 4 1");
+    // A typed key stops the search: the other windows are not looked at, no menu; the key runs after.
+    assert_eq!(run(&[], vec![z]), "alderz 0 0");
+    // A click too.
+    assert_eq!(run(&[], vec![None]), "alder 1 0");
+    // A Ctrl+N is taken and shows the next match, the search goes on; a key mapped to it too (the mapped key was not typed).
+    assert_eq!(run(&[], vec![ctrl_n]), "alpha 4 1");
+    assert_eq!(run(&["inoremap z <C-N>"], vec![z]), "alpha 4 1");
+    // A key that only starts a mapping waits for the rest.
+    assert_eq!(run(&["inoremap zz x"], vec![z]).split(' ').nth(1), Some("4"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn completion_sources_time_out_and_autocomplete_waits() {
+    // 'completetimeout': a source that goes over its time stops (`check_elapsed_time`); without it every word is a match.
+    let words: Vec<String> = (0..3_000).map(|i| format!("w{i}")).collect();
+    let count = |cto: i64| {
+        let mut e = ed(&format!("{}\nw", words.join(" ")));
+        script(&mut e, &[&format!("set cto={cto} cpt=.")]);
+        feed(&mut e, "G$a\x0e");
+        script(&mut e, &["echo len(complete_info(['items']).items)"]).parse::<usize>().unwrap_or(0)
+    };
+    assert_eq!(count(0), 3_000);
+    assert!(count(1) < 3_000);
+    // 'autocompletedelay': a key that comes during the wait restarts the search and no menu is shown.
+    let mut e = ed("alpha alps\n");
+    script(&mut e, &["set ac acl=50"]);
+    e.set_waiter(Box::new(|_, _| true));
+    feed(&mut e, "Ga");
+    feed(&mut e, "a");
+    assert!(!e.compl.started && !e.pum_visible());
+    e.set_waiter(Box::new(|_, _| false));
+    feed(&mut e, "l");
+    assert!(e.compl.started && e.pum_visible());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn autocomplete_does_what_neovim_does() {
+    // `autocompl.cases` (`tools/autocompl_oracle.py`): what Neovim 0.12.7 does with 'autocomplete' when the keys come one at a time in a
+    // pty (no key waits after each: `char_avail()` is false, as here): after each key the state `Dump()` (`autocompl_dump.vim`) adds.
+    let dump = include_str!("autocompl_dump.vim");
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("autocompl.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (opts, lines, keys, want): (Vec<String>, Vec<String>, Vec<String>, String) = (
+            f[0].split('\u{a6}').map(unescape_case).collect(),
+            f[1].split('\u{a6}').map(unescape_case).collect(),
+            f[2].split('\u{a6}').map(unescape_case).collect(),
+            unescape_case(f[3]),
+        );
+        let q = |s: &str| format!("'{}'", s.replace('\'', "''"));
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.frame(80, 24);
+        let setup = format!(
+            "set nonu noru nosc\nlet g:all = []\n{}\ncall setline(1, [{}])\n{dump}\nnoremap <C-_> <Cmd>call Dump()<CR>\nnoremap! <C-_> <Cmd>call Dump()<CR>\n",
+            opts.join("\n"),
+            lines.iter().map(|l| q(l)).collect::<Vec<_>>().join(", ")
+        );
+        e.source_string("autocompl.vim", &setup);
+        e.frame(80, 24);
+        for k in &keys {
+            feed(&mut e, &k.replace('\r', "\n"));
+            e.frame(80, 24);
+            feed(&mut e, "\x1f");
+        }
+        let got = script(&mut e, &["echo string(g:all)"]);
+        n += 1;
+        if got != want {
+            bad.push(format!("{opts:?} {:?} {keys:?}\n  nv  {want}\n  rim {got}", lines.iter().map(|l| l.chars().take(20).collect::<String>()).collect::<Vec<_>>()));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(30).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn concealcursor_modes_draw_as_neovim_does() {
     // `conceal.cases` (`tools/conceal_oracle.py`): what Neovim 0.12.7 shows in a pty after the keys of a mode, with hidden text and
     // 'concealcursor': `screenstring()` and `screenattr()` of every cell of the window.
@@ -10442,3 +10540,5 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
     assert_eq!(row(1), "  below");
     assert_eq!(row(2), "1 second");
 }
+
+

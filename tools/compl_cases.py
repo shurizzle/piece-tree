@@ -935,7 +935,55 @@ def cotopts():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts)):
+def scan_cases():
+    """The corpus `compl11`: the messages `Scanning: {buffer}` and `Scanning dictionary: {file}` with `C` out of 'shortmess' (other
+    windows, hidden and unloaded buffers, 'dictionary', 'thesaurus', the items `k` and `s` of 'complete', a name cut to the row, `t` out of
+    'shortmess', `c` in it, 'noshowmode'), the event `Progress` they give, and none with `C` (the default)."""
+    import random as rmod
+    rnd = rmod.Random(111)
+    X, N, P, K, T = r"\<C-X>", r"\<C-N>", r"\<C-P>", r"\<C-K>", r"\<C-T>"
+    long = "dd/" + "x" * 90 + ".txt"
+    HELP = [
+     "let g:p = []",
+     "autocmd Progress * call add(g:p, [expand('<amatch>'), mode()])",
+     "call mkdir('dd', 'p')",
+     "call writefile(['alpha', 'alphabet', 'Alpine'], 'dd/words.txt')",
+     "call writefile(['alpine', 'albatross'], 'dd/more.dic')",
+     "call writefile(['alto', 'alder'], 'dd/f1.txt')",
+     "call writefile(['alms'], 'dd/f2.txt')",
+     "call writefile(['alpha first beginning', 'also too'], 'dd/thes.txt')",
+     "call writefile(['alloy'], '%s')" % long,
+    ]
+    SHM = ["set shm-=C", "set shm-=C", "set shm-=Ct", "set shm-=C shm+=c", "set shm-=C nosmd", ""]
+    SETUP = [
+     ["call setline(1, ['alpha alps'])", "new"],
+     ["call setline(1, ['alpha alps'])", "new", "split"],
+     ["badd dd/f1.txt", "badd dd/f2.txt"],
+     ["set hidden", "edit dd/f1.txt", "enew"],
+     ["badd dd/f1.txt", "call setline(1, ['albert'])", "new"],
+     ["set dict=dd/words.txt,dd/more.dic"],
+     ["set dict=dd/*.dic,dd/nosuch"],
+     ["set dict=%s" % long],
+     ["set tsr=dd/thes.txt"],
+     ["set dict=dd/words.txt", "badd dd/f2.txt"],
+    ]
+    CPT = ["", "", "set cpt=.,w", "set cpt=b,u", "set cpt=k,.", "set cpt=.,s,k", "set cpt=kdd/more.dic", "set cpt=u"]
+    KEYS = [N, P, N + N, X + K, X + T, X + K + N, X + N, X + P, N + P]
+    cases = []
+    for _ in range(140):
+        setup, keys = rnd.choice(SETUP), rnd.choice(KEYS)
+        # (After the error of an empty option a headless Neovim writes the mode message of the next completion where a redirection gets
+        # it: such a case is left out.)
+        if keys.count("\\<") > 2 and ((K in keys and not any("dict=" in x for x in setup)) or (T in keys and not any("tsr=" in x for x in setup))):
+            continue
+        b = ["set nonu noru nosc"] + HELP + [x for x in [rnd.choice(SHM), rnd.choice(CPT)] if x] + setup
+        b += ["call setline(1, ['first', 'al'])", "normal! G$"]
+        b += ['silent call feedkeys("A%s\\<Esc>", \'xt\')' % keys, "echo g:p getline(1, '$') col('.')"]
+        cases.append("\n".join(b))
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts), ("scan", scan_cases)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

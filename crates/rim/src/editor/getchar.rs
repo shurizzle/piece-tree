@@ -105,6 +105,10 @@ pub type KeyReader = Box<dyn FnMut(&mut Editor, Option<Duration>, bool) -> Optio
 /// Runs the loop for a while (`:sleep`): it draws the screen first, runs what is scheduled, and ends early on `CTRL-C`, which it takes; the
 /// other keys stay where they are, for after.
 pub type Sleeper = Box<dyn FnMut(&mut Editor, Duration)>;
+/// Draws, then waits at most the time for input: true when input came (`char_avail()` in a loop with `os_delay`).
+pub type Waiter = Box<dyn FnMut(&mut Editor, Duration) -> bool>;
+/// What `Editor::poll_input` asks the terminal, `true` to take the event.
+pub type Poller = Box<dyn FnMut(&mut Editor, bool) -> Option<Option<KeyEvent>>>;
 /// `ui_flush` before a search that may take long: the screen as it is (the command line typed) is drawn.
 pub type Flusher = Box<dyn FnMut(&mut Editor)>;
 
@@ -461,6 +465,11 @@ impl Editor {
                 }
             }
         }
+        // `insert_check` before the first key of Insert mode: 'autocomplete' from the char before the cursor.
+        if self.tb.is_empty() && mem::take(&mut self.ins_just_started) && self.mode == Mode::Insert {
+            self.ins_compl_init_get_longest();
+            self.may_trigger_autocomplete(None);
+        }
         true
     }
 
@@ -627,6 +636,28 @@ impl Editor {
             self.tb.insert(i, TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false });
         }
         self.tb_pushed = true;
+    }
+
+    /// `inchar` of `vpeekc_any` while a command runs: the keys the terminal sent go to the end of the typeahead, typed, where the
+    /// mappings see them; they run when the command is done. An event that is no key stops it and stays where it is.
+    pub(super) fn typeahead_from_terminal(&mut self) {
+        while let Some(Some(ev)) = self.poll_input(false) {
+            self.poll_input(true);
+            self.tb.push_back(TKey { ev: Some(ev), key: mkey_of(ev), remap: self.input_remap, typed: true, mapped: false, paste: false });
+            self.tb_pushed = true;
+        }
+    }
+
+    /// `vpeekc_any`: the first key of the typeahead once the mappings at its front are applied (a mapped key was not typed); none
+    /// while a mapping waits for more keys.
+    pub(super) fn peek_mapped(&mut self) -> Option<TKey> {
+        loop {
+            match self.match_front(false) {
+                Front::Expand(mp, len) => self.expand(&mp, len),
+                Front::Pass => return self.tb.front().copied(),
+                Front::Wait => return None,
+            }
+        }
     }
 
     /// Runs what `ins_typebuf` put in front of the typeahead when no key is being handled to do it (a mouse event ends the command).
@@ -886,6 +917,34 @@ impl Editor {
     /// How `:sleep` waits (the loop of `main`).
     pub fn set_sleeper(&mut self, sleep: Sleeper) {
         self.sleeper = Some(sleep);
+    }
+
+    pub fn set_waiter(&mut self, wait: Waiter) {
+        self.waiter = Some(wait);
+    }
+
+    pub fn set_poller(&mut self, poll: Poller) {
+        self.poller = Some(poll);
+    }
+
+    /// `vpeekc_any` of a command that runs (the search of Insert completion): what the terminal sent, read without waiting. `None`: no
+    /// input; `Some(None)`: an event that is no key (a click, a paste) waits. `take` removes it.
+    pub(super) fn poll_input(&mut self, take: bool) -> Option<Option<KeyEvent>> {
+        let mut p = self.poller.take()?;
+        let got = p(self, take);
+        self.poller = Some(p);
+        got
+    }
+
+    /// Waits `dur` for input after the screen is drawn; true when input came first. Without a terminal (tests, scripts) no input comes.
+    pub(super) fn wait_for_input(&mut self, dur: Duration) -> bool {
+        if self.input_waiting {
+            return true;
+        }
+        let Some(mut w) = self.waiter.take() else { return false };
+        let got = w(self, dur);
+        self.waiter = Some(w);
+        got
     }
 
     /// How the screen is drawn before a search (the loop of `main`).

@@ -10,9 +10,8 @@
 //! a word that continues the one completed before ("Adding", `compl_cont_status`).
 //!
 //! shortcut: the Ctrl+X modes of tags, included files, definitions and spelling find no match (rim has none of them), the pattern
-//! of Ctrl+X Ctrl+K and Ctrl+T is the text even where Neovim leaves `.`, `*`, `[` and `\` unquoted, there is no 'autocomplete',
-//! and `ins_compl_check_keys` never interrupts the search (Neovim does not check the typeahead for keys from `feedkeys()` and
-//! `:normal` either), when someone needs those: `docs/reference/limitations.md`
+//! of Ctrl+X Ctrl+K and Ctrl+T is the text even where Neovim leaves `.`, `*`, `[` and `\` unquoted, when someone needs those:
+//! `docs/reference/limitations.md`
 
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -228,6 +227,8 @@ struct CptSource {
     startcol: i64,
     /// `cs_refresh_always`: the function said `refresh: 'always'`.
     refresh_always: bool,
+    /// `cs_flag`: the first char of the item (`.` the current buffer).
+    flag: char,
 }
 
 /// The state of the completion (the `compl_*` variables of `insexpand.c`).
@@ -286,13 +287,26 @@ pub(super) struct Compl {
     src_idx: i32,
     /// `compl_autocomplete`: the completion was started by 'autocomplete'.
     pub autocomplete: bool,
+    /// The key that started `ins_complete` moves in the matches: no wait of 'autocompletedelay' (`disable_ac_delay`).
+    ac_delay_off: bool,
     /// `compl_num_bests`: how many matches share the best fuzzy score (for `longest`).
     num_bests: usize,
+    /// `compl_from_nonkeyword`: the completion started after a char that is no keyword char (the text before the cursor is empty).
+    from_nonkeyword: bool,
+    /// `compl_hi_on_autocompl_longest`: the text autocompletion inserted (the longest common text) is drawn with `PreInsert`.
+    hi_on_autocompl_longest: bool,
+    /// `compl_timeout_ms` and `compl_time_slice_expired`: the time the current source of 'complete' may take (it halves when one goes
+    /// over it), and the source went over it; when the source started (`compl_start_tv`).
+    timeout_ms: u64,
+    time_slice_expired: bool,
+    src_start: Option<std::time::Instant>,
     /// `trigger_complete_changed_event` is running (its `static recursive`).
     changed_recursive: bool,
     /// `compl_interrupted` and `compl_was_interrupted`: a typed key came while the matches were looked for (`complete_check()`).
     interrupted: bool,
     was_interrupted: bool,
+    /// The `static count` of `ins_compl_check_keys`: the calls since keys were last looked at.
+    check_count: i32,
     /// The key being handled was put in `insert_keys` and in `rec` (what `.` repeats) by the caller.
     key_pushed: bool,
     key_in_rec: bool,
@@ -630,7 +644,7 @@ impl Editor {
     /// with `fuzzy` or when the group sets nothing.
     // shortcut: a match of several lines is drawn as text, when rim inserts matches with line breaks as Neovim does.
     pub(super) fn ins_compl_col_range(&self) -> Option<(usize, std::ops::Range<usize>, &'static str)> {
-        if !self.in_insert_state() || self.cot_fuzzy() || self.compl.list.is_empty() {
+        if !self.in_insert_state() || self.cot_fuzzy() || self.compl.list.is_empty() || (!self.compl.hi_on_autocompl_longest && self.ins_compl_preinsert_longest()) {
             return None;
         }
         let group = if self.ins_compl_has_preinsert() || self.ins_compl_preinsert_longest() { "PreInsert" } else { "ComplMatchIns" };
@@ -648,7 +662,7 @@ impl Editor {
 
     /// `pum_wanted`.
     fn pum_wanted(&self) -> bool {
-        self.cot() & (COT_MENU | COT_MENUONE) != 0
+        self.cot() & (COT_MENU | COT_MENUONE) != 0 || self.compl.autocomplete
     }
 
     /// `stop_arrow`: the first change of an insertion saves the line for undo (the keys of Insert mode did it before they came here,
@@ -737,6 +751,12 @@ impl Editor {
         self.compl.matches = 0;
         self.compl.cont_status = 0;
         self.compl.cont_mode = Cx::Normal;
+        // `cpt_sources_clear`
+        self.compl.sources.clear();
+        self.compl.src_idx = -1;
+        self.compl.autocomplete = false;
+        self.compl.from_nonkeyword = false;
+        self.compl.num_bests = 0;
     }
 
     /// `ins_compl_add`: false when the match is in the list already (`NOTDONE`).
@@ -958,10 +978,91 @@ impl Editor {
 
     /// `ins_compl_insert`: the shown match is inserted in place of the text.
     fn ins_compl_insert(&mut self, move_cursor: bool) {
+        self.ins_compl_insert_ex(move_cursor, false);
+    }
+
+    /// `find_common_prefix`: the text the matches in the menu share (of the current buffer only with `curbuf_only`), when it is longer
+    /// than the leader; less a word after the cursor it would repeat.
+    fn find_common_prefix(&mut self, curbuf_only: bool) -> Option<String> {
+        if self.compl.sources.is_empty() {
+            return None;
+        }
+        let p_inf = self.global_opts.infercase;
+        let (ic, scs) = (self.buf.opts.ignorecase, self.buf.opts.smartcase);
+        let leaders: Vec<Option<String>> = (0..self.compl.list.len()).map(|i| self.leader_for(i)).collect();
+        let lead = self.compl.leader_or_orig().to_string();
+        let mut count = vec![0i64; self.compl.sources.len()];
+        let mut first: Option<String> = None;
+        let mut len = 0usize;
+        let c = &mut self.compl;
+        for i in 0..c.list.len() {
+            let leader = &leaders[i];
+            // Apply 'smartcase' behavior during normal mode
+            if c.mode == Cx::Normal && !p_inf && leader.as_deref().is_some_and(|l| !(ic && !(scs && has_upper(l)))) {
+                c.list[i].flags &= !CP_ICASE;
+            }
+            if c.orig_at(i) || !leader.as_deref().is_none_or(|l| c.equal(i, l)) {
+                continue;
+            }
+            // Limit number of items from each source if max_items is set.
+            let src = c.list[i].src;
+            let mut exceeded = false;
+            if src >= 0 && let Some(n) = count.get_mut(src as usize) {
+                *n += 1;
+                let max = c.sources[src as usize].max_matches;
+                exceeded = max > 0 && *n > max;
+            }
+            let from_curbuf = src >= 0 && c.sources.get(src as usize).is_some_and(|x| x.flag == '.');
+            if exceeded || (curbuf_only && !from_curbuf) {
+                continue;
+            }
+            let m = &c.list[i].str;
+            match &first {
+                None if m.starts_with(lead.as_str()) => {
+                    first = Some(m.clone());
+                    len = m.len();
+                }
+                Some(f) => {
+                    len = f.chars().zip(m.chars()).take_while(|(a, b)| a == b).map(|(a, _)| a.len_utf8()).sum::<usize>().min(len);
+                    if len == 0 {
+                        break;
+                    }
+                }
+                None => {}
+            }
+        }
+        let first = first?;
+        if len <= lead.len() {
+            return None;
+        }
+        // Avoid inserting text that duplicates the text already present after the cursor.
+        if len == first.len() {
+            let line = self.compl_cur_line();
+            let cur = self.compl_cur_byte();
+            if line[cur..].chars().next().is_some_and(|c| c != ' ' && c != '\t') {
+                let end = find_word_end(&line, cur, &self.buf.opts.kw);
+                let text_len = end - cur;
+                if text_len > 0 && text_len < len - lead.len() && first.get(len - text_len..len) == Some(&line[cur..end]) {
+                    len -= text_len;
+                }
+            }
+        }
+        Some(first[..len].to_string())
+    }
+
+    /// `ins_compl_insert`: with `move_cursor` the cursor stays after the leader (`preinsert`), with `insert_prefix` the text the
+    /// matches share goes in instead of the shown match (autocompletion with `longest`).
+    fn ins_compl_insert_ex(&mut self, move_cursor: bool, insert_prefix: bool) {
         let preinsert = self.ins_compl_has_preinsert();
         let leader_len = self.compl.leader_or_orig().len();
         let len = self.get_compl_len();
         let mut s = self.compl.list[self.compl.shown].str.clone();
+        let prefix = if insert_prefix { self.find_common_prefix(false).or_else(|| self.find_common_prefix(true)) } else { None };
+        if let Some(p) = prefix {
+            s = p;
+        } else if insert_prefix {
+            // (the shown match)
+        } else {
         // Since completion sources may provide matches with varying start positions, insert only the portion of the match that
         // corresponds to the intended replacement range.
         let src = self.compl.list[self.compl.shown].src;
@@ -974,15 +1075,17 @@ impl Editor {
                 s = s[skip..].to_string();
             }
         }
+        }
         if len < s.len() {
             self.ins_compl_insert_bytes(&s[len..]);
             // `preinsert`: the cursor stays after the leader, the rest of the match after it.
-            if preinsert && move_cursor {
+            if (preinsert || insert_prefix) && move_cursor {
                 let b = self.compl_cur_byte().saturating_sub(s.len().saturating_sub(leader_len));
                 self.compl_set_cur_byte(b);
             }
         }
-        self.compl.used_match = !(self.compl.orig_at(self.compl.shown) || preinsert);
+        self.compl.used_match = !(self.compl.orig_at(self.compl.shown) || (preinsert && !insert_prefix));
+        self.compl.hi_on_autocompl_longest = insert_prefix && move_cursor;
         let shown = self.compl.shown;
         self.set_completed_item(Some(shown));
     }
@@ -1053,6 +1156,7 @@ impl Editor {
                     self.compl.pat = Pat::TwoKw;
                     self.compl.col += curs_col;
                     self.compl.length = 0;
+                    self.compl.from_nonkeyword = true;
                 }
             }
         }
@@ -1290,7 +1394,7 @@ impl Editor {
     fn setup_cpt_sources(&mut self) {
         self.compl.sources = Self::cpt_entries(&self.buf.opts.complete)
             .iter()
-            .map(|e| CptSource { max_matches: e.split_once('^').map_or(0, |(_, n)| atoi(n)), ..CptSource::default() })
+            .map(|e| CptSource { max_matches: e.split_once('^').map_or(0, |(_, n)| atoi(n)), flag: e.chars().next().unwrap_or(' '), ..CptSource::default() })
             .collect();
         self.compl.src_idx = -1;
     }
@@ -1374,6 +1478,104 @@ impl Editor {
     /// `may_advance_cpt_index`: an item of 'complete' follows (in `rest`) while the items are being searched.
     fn may_advance_cpt_index(&self, rest: &str) -> bool {
         self.compl.src_idx != -1 && !rest.trim_start_matches([',', ' ']).is_empty()
+    }
+
+    /// `ins_compl_check_keys`: every `frequency` calls while the matches are looked for (not under `:normal` or `feedkeys()` with `x`,
+    /// unless it is `complete_check()`: `in_func`), a key that waits is looked at: a Ctrl+N or Ctrl+P (or a key of the menu) is taken and
+    /// shows the next match, any other key that was typed (but `Ctrl+R`) interrupts the search; with no key, the time of the source of
+    /// 'complete' is checked. A match asked for by a key (`compl_pending`) is inserted now, before the other matches are found.
+    pub(super) fn ins_compl_check_keys(&mut self, frequency: i32, in_func: bool) {
+        // Don't check when reading keys from a script, :normal or feedkeys(). That would break the test scripts.
+        if !in_func && self.exec_normal > 0 {
+            return;
+        }
+        // Only do this at regular intervals
+        self.compl.check_count += 1;
+        if self.compl.check_count < frequency {
+            return;
+        }
+        self.compl.check_count = 0;
+        // Check for a typed key. Do use mappings, otherwise vim_is_ctrl_x_key() can't do its work correctly.
+        if self.tb.is_empty() && self.exec_normal == 0 {
+            self.typeahead_from_terminal();
+        }
+        let front = self.peek_mapped();
+        let waiting = match front {
+            Some(f) => Some((f.ev, f.typed)),
+            // An event of the terminal that is no key (a click) was typed.
+            None if self.tb.is_empty() && self.exec_normal == 0 && self.poll_input(false).is_some() => Some((None, true)),
+            None => None,
+        };
+        match waiting {
+            Some((Some(ev), _)) if self.vim_is_ctrl_x_key(ev) && !ctrl_key(ev, 'x') && !ctrl_key(ev, 'r') => {
+                // Eat the character
+                self.tb.pop_front();
+                self.compl.shows_fwd = Self::ins_compl_key2dir(ev);
+                let (count, insert) = (self.ins_compl_key2count(ev), !matches!(ev.code, KeyCode::Up | KeyCode::Down));
+                self.ins_compl_next(false, count, insert);
+            }
+            // Don't interrupt completion when the character wasn't typed, e.g., when doing @q to replay keys.
+            Some((ev, true)) if !ev.is_some_and(|ev| ctrl_key(ev, 'r')) => self.compl.interrupted = true,
+            Some(_) => {}
+            None => {
+                let c = &self.compl;
+                let normal_mode_strict = c.mode == Cx::Normal && c.cont_status & CONT_LOCAL == 0 && !c.sources.is_empty() && c.src_idx >= 0;
+                if normal_mode_strict && (c.autocomplete || self.global_opts.completetimeout > 0) {
+                    self.check_elapsed_time();
+                }
+            }
+        }
+        if self.compl.pending != 0 && self.cot() & (COT_NOINSERT | COT_FUZZY) == 0 && (!self.compl.autocomplete || self.ins_compl_has_preinsert()) {
+            // Insert the first match immediately and advance compl_shown_match, before finding other matches.
+            let todo = self.compl.pending.abs();
+            self.compl.pending = 0;
+            self.ins_compl_next(false, todo, true);
+        }
+    }
+
+    /// `ins_compl_interrupted`: a typed key or the time of the source stops the search.
+    fn ins_compl_interrupted(&self) -> bool {
+        self.compl.interrupted || self.compl.time_slice_expired
+    }
+
+    /// The `msg_progress` of a buffer or a file of 'dictionary' that is scanned (not with `C` in 'shortmess' nor for 'autocomplete'):
+    /// cut to the row, not in the history, drawn at once (the scan may be long), and the `Progress` event (pattern `nvim`).
+    fn compl_scanning_msg(&mut self, text: String) {
+        if self.buf.opts.shortmess('C') || self.compl.autocomplete {
+            return;
+        }
+        let text = self.msg_may_trunc(text);
+        self.capture_msg(&text, false);
+        if self.scripts.msg_silent == 0 {
+            let keep = self.buf.opts.msg_history;
+            self.msgs.show_with(super::messages::Level::More, text, keep, false);
+            if let Some(mut flush) = self.flusher.take() {
+                flush(self);
+                self.flusher = Some(flush);
+            }
+        }
+        if self.au.has_event(auevents::EVENT_PROGRESS) {
+            self.apply_autocmds(auevents::EVENT_PROGRESS, Some("nvim"), None, true, None);
+        }
+    }
+
+    /// `compl_source_start_timer`: the time of the next source of 'complete' starts now.
+    fn compl_source_start_timer(&mut self) {
+        if self.compl.autocomplete || self.global_opts.completetimeout > 0 {
+            self.compl.src_start = Some(std::time::Instant::now());
+            self.compl.time_slice_expired = false;
+        }
+    }
+
+    /// `check_elapsed_time`: the source went over its time: its search stops and the next source gets half of it (5 ms at least).
+    fn check_elapsed_time(&mut self) {
+        let c = &mut self.compl;
+        if c.src_start.is_some_and(|t| t.elapsed().as_millis() as u64 > c.timeout_ms) {
+            c.time_slice_expired = true;
+            if c.timeout_ms > 5 {
+                c.timeout_ms /= 2;
+            }
+        }
     }
 
     /// `advance_cpt_sources_index_safe`
@@ -1624,7 +1826,7 @@ impl Editor {
             self.compl.submode_pre = false;
             self.compl.startpos.1 = self.compl.col;
         }
-        if sm {
+        if sm && !self.compl.autocomplete {
             let local = self.compl.cont_status & CONT_LOCAL != 0;
             self.compl.submode = if local { Some(LOCAL_MSG.into()) } else { self.compl.mode.msg().map(str::to_string) };
         }
@@ -2073,6 +2275,10 @@ impl Editor {
             }
             let files = if name.contains('`') { None } else { self.expand_wildcards(&[&name], EW_FILE | EW_SILENT) };
             for f in files.unwrap_or_default() {
+                if self.ins_compl_interrupted() {
+                    break;
+                }
+                self.compl_scanning_msg(format!("Scanning dictionary: {f}"));
                 self.ins_compl_files(&f, &f, thesaurus, &mut dir);
             }
             if first {
@@ -2095,7 +2301,10 @@ impl Editor {
         let pat = self.compl.pat.clone();
         let leader = self.compl.leader_or_orig().to_string();
         let fuzzy = self.cot_fuzzy() && !leader.is_empty();
-        for line in text.lines() {
+        let mut lines = text.lines();
+        while !self.ins_compl_interrupted()
+            && let Some(line) = lines.next()
+        {
             if fuzzy {
                 // The words (the lines for Ctrl+X Ctrl+L) that the leader fuzzy matches.
                 let mut p = 0;
@@ -2123,10 +2332,9 @@ impl Editor {
                         }
                     }
                 }
-                continue;
             }
             let mut col = 0;
-            while let Some((start, _)) = pat.first_match_from(line, col, ic, &kw) {
+            while let Some((start, _)) = pat.first_match_from(line, col, ic, &kw).filter(|_| !fuzzy) {
                 let end = find_word_end(line, start, &kw);
                 let mut added = self.ins_compl_add_infercase(&line[start..end], p_ic, false, Some(name), Some(*dir));
                 if thesaurus {
@@ -2142,6 +2350,7 @@ impl Editor {
                 }
                 col = end.max(start + 1);
             }
+            self.ins_compl_check_keys(50, false);
         }
     }
 
@@ -2232,7 +2441,10 @@ impl Editor {
         let rest = self.compl.st.e_cpt[self.compl.st.e_pos..].to_string();
         let flag = rest.chars().next();
         let cur = self.buf.id;
-        if flag == Some('.') && !self.compl.scanned.contains(&cur) {
+        // Autocompletion after a char that is no keyword char looks only at the functions of 'complete'.
+        let skip_source = self.compl.autocomplete && self.compl.from_nonkeyword;
+        let expired = self.compl.time_slice_expired;
+        if flag == Some('.') && !self.compl.scanned.contains(&cur) && !skip_source && !expired {
             self.compl.st.ins_buf = cur;
             let mut first = start;
             // Move the cursor back one character so that ^N can match the word immediately after the cursor.
@@ -2247,22 +2459,27 @@ impl Editor {
             st.set_match_pos = true;
             return Ok(Some(Src::Words));
         }
-        if let Some(f @ ('b' | 'u' | 'w' | 'U')) = flag {
+        if let Some(f @ ('b' | 'u' | 'w' | 'U')) = flag.filter(|_| !skip_source && !expired) {
             let buf = self.ins_compl_next_buf(self.compl.st.ins_buf, f);
             self.compl.st.ins_buf = buf;
             if buf != cur {
                 // Scan a buffer, but not the current one.
                 let b = self.buffer(buf).expect("a buffer");
+                let scanning = format!("Scanning: {}", b.name());
                 if !b.unloaded {
                     let n = b.doc.text().line_count();
                     self.compl.started = true;
                     let st = &mut self.compl.st;
                     (st.first, st.last) = ((n + 1, 0), (0, 0));
+                    self.compl_scanning_msg(scanning);
                     return Ok(Some(Src::Words));
                 }
                 // unloaded buffer, scan like dictionary
                 let file = b.path.as_ref().map(|p| (p.display().to_string(), b.path_name().unwrap_or_default()));
                 self.compl.st.found_all = true;
+                if file.is_some() {
+                    self.compl_scanning_msg(scanning);
+                }
                 return Ok(file.map(|(f, n)| Src::File(f, n)));
             }
         }
@@ -2276,9 +2493,13 @@ impl Editor {
             let idx = self.compl.src_idx.max(0) as usize;
             let entry = Self::cpt_entries(&rest).into_iter().next().unwrap_or_default();
             self.cpt_callback(&entry, idx).map(Src::Func)
-        } else if let Some(f @ ('k' | 's')) = flag {
+        } else if let Some(f @ ('k' | 's')) = flag.filter(|_| !skip_source) {
             let dict = (rest.len() > 1 && !rest[1..].starts_with(',')).then(|| rest[1..].to_string());
             Some(Src::Dict(f == 's', dict))
+        } else if matches!(flag, Some(']' | 't')) && !skip_source {
+            // (rim has no tags: the scan finds nothing.)
+            self.compl_scanning_msg("Scanning tags.".into());
+            None
         } else {
             None
         };
@@ -2294,7 +2515,7 @@ impl Editor {
 
     /// `ins_compl_get_exp`: finds the matches. Returns the number of them, -1 when it is not known.
     fn ins_compl_get_exp(&mut self, ini: (usize, usize)) -> i32 {
-        let start = (ini.0 + 1, ini.1);
+        let mut start = (ini.0 + 1, ini.1);
         let mode = self.compl.mode;
         if !self.compl.started {
             self.compl.scanned.clear();
@@ -2309,6 +2530,10 @@ impl Editor {
                 .collect::<Vec<_>>()
                 .join(",");
             let cur = self.buf.id;
+            // In large buffers, timeout may miss nearby matches — search above cursor
+            if self.compl.autocomplete && self.is_nearest_active() {
+                start = (start.0.saturating_sub(1000).max(1), 0);
+            }
             let st = &mut self.compl.st;
             *st = Scan { e_cpt: cpt, e_pos: 0, ins_buf: cur, ..Scan::default() };
             (st.last, st.first) = (start, start);
@@ -2318,8 +2543,13 @@ impl Editor {
         self.compl.st.cur_is_last = self.compl.fwd;
         let by_cpt = mode == Cx::Normal || mode.line_or_eval();
         let normal_mode_strict = mode == Cx::Normal && self.compl.cont_status & CONT_LOCAL == 0 && !self.compl.sources.is_empty();
+        let timed = self.compl.autocomplete || self.global_opts.completetimeout > 0;
         if normal_mode_strict {
             self.compl.src_idx = 0;
+            if timed {
+                self.compl_source_start_timer();
+                self.compl.timeout_ms = if self.compl.autocomplete { self.global_opts.autocompletetimeout.max(80) as u64 } else { self.global_opts.completetimeout as u64 };
+            }
         }
         let mut found_new_match;
         let mut src = if by_cpt { Src::Words } else { Src::Mode(mode) };
@@ -2333,13 +2563,24 @@ impl Editor {
                 match self.process_next_cpt_value(start) {
                     Err(()) => break,
                     Ok(None) => {
-                        if self.compl.st.advance && !self.advance_cpt_sources_index_safe() {
-                            break;
+                        if self.compl.st.advance {
+                            if !self.advance_cpt_sources_index_safe() {
+                                break;
+                            }
+                            self.compl_source_start_timer();
                         }
                         continue;
                     }
                     Ok(Some(s)) => src = s,
                 }
+            }
+            // LSP servers may sporadically take >1s to respond (e.g., while loading modules), but other sources might already have matches.
+            // To show results quickly use a short timeout for keyword completion. Allow longer timeout for non-keyword completion where only
+            // function based sources (e.g. LSP) are active.
+            let func_timeout = normal_mode_strict && timed && matches!(src, Src::Func(_));
+            let timeout_save = self.compl.timeout_ms;
+            if func_timeout {
+                self.compl.timeout_ms = if self.compl.from_nonkeyword { 1000 } else { 300 };
             }
             // get the next set of completion matches
             match &src {
@@ -2383,16 +2624,21 @@ impl Editor {
             if !matches!(src, Src::Words) && self.compl.old != Some(self.compl.curr) {
                 found_new_match = true;
             }
-            if std::mem::take(&mut self.compl.st.advance) && !self.advance_cpt_sources_index_safe() {
-                break;
+            if std::mem::take(&mut self.compl.st.advance) {
+                if !self.advance_cpt_sources_index_safe() {
+                    break;
+                }
+                self.compl_source_start_timer();
             }
             // break the loop for specialized modes (use 'complete' just for the generic ctrl_x_mode == CTRL_X_NORMAL) or when we've
             // found a new match
             if !by_cpt || found_new_match {
-                if !by_cpt {
+                // Fill the popup menu as soon as possible.
+                self.ins_compl_check_keys(0, false);
+                if !by_cpt || self.compl.interrupted {
                     break;
                 }
-                self.compl.started = true;
+                self.compl.started = !self.compl.time_slice_expired;
             } else {
                 // Mark a buffer scanned when it has been scanned completely.
                 if matches!(src, Src::Words) {
@@ -2400,6 +2646,10 @@ impl Editor {
                     self.compl.scanned.push(b);
                 }
                 self.compl.started = false;
+            }
+            // Restore the timeout after collecting matches from function source
+            if func_timeout {
+                self.compl.timeout_ms = timeout_save;
             }
             // For `^P` completion, reset `compl_curr_match` to the head to avoid mixing matches from different sources.
             if !self.compl.fwd {
@@ -2713,7 +2963,7 @@ impl Editor {
     fn find_next_completion_match(&mut self, allow_get_expansion: bool, mut todo: i32, advance: bool, num_matches: &mut i32) -> i32 {
         let mut found_end;
         let mut found_compl: Option<usize> = None;
-        let no_select = self.cot() & COT_NOSELECT != 0;
+        let no_select = self.cot() & COT_NOSELECT != 0 || (self.compl.autocomplete && !self.ins_compl_has_preinsert());
         loop {
             todo -= 1;
             if todo < 0 {
@@ -2816,14 +3066,18 @@ impl Editor {
             return -1;
         }
         // Insert the text of the new completion, or the compl_leader.
-        if no_insert && !started && !preinsert {
+        if !started && self.ins_compl_preinsert_longest() {
+            self.ins_compl_insert_ex(true, true);
+        } else if no_insert && !started && !preinsert {
             let len = self.get_compl_len();
             let orig = self.compl.orig.clone();
             self.ins_compl_insert_bytes(orig.get(len..).unwrap_or(""));
             self.compl.used_match = false;
         } else if insert_match {
             if !self.compl.get_longest || self.compl.used_match {
-                self.ins_compl_insert(preinsert);
+                // (none selected)
+                let preinsert_longest = self.ins_compl_preinsert_longest() && self.compl.orig_at(self.compl.shown);
+                self.ins_compl_insert_ex(preinsert || preinsert_longest, preinsert_longest);
             } else {
                 let len = self.get_compl_len();
                 let leader = self.compl.leader.clone().unwrap_or_default();
@@ -2839,7 +3093,7 @@ impl Editor {
             self.ins_compl_delete(false);
         }
         // Show the file name for the match (if any).
-        if self.compl.list[self.compl.shown].fname.is_some() {
+        if self.compl.list[self.compl.shown].fname.is_some() && !self.compl.autocomplete {
             self.ins_compl_show_filename();
         }
         // Enter will select a match when the match wasn't inserted and the popup menu is visible.
@@ -2958,8 +3212,44 @@ impl Editor {
         self.compl.extra = extra;
     }
 
+    /// `ins_compl_has_autocomplete`: 'autocomplete' of the buffer, else the global one.
+    pub(super) fn has_autocomplete(&self) -> bool {
+        self.buf.opts.local_autocomplete.unwrap_or(self.global_opts.autocomplete)
+    }
+
+    /// `ins_compl_enable_autocomplete`
+    fn ins_compl_enable_autocomplete(&mut self) {
+        self.compl.autocomplete = true;
+        self.compl.get_longest = false;
+    }
+
+    /// `MAY_TRIGGER_AUTOCOMPLETE` and `TRIGGER_AUTOCOMPLETE` of `edit.c`: with 'autocomplete' and no key waiting, a typed printable char
+    /// (`typed`), or the printable char before the cursor after a deletion or at the start of Insert mode, starts a completion.
+    pub(super) fn may_trigger_autocomplete(&mut self, typed: Option<char>) {
+        // (rim has no completion in Replace mode)
+        if self.mode != Mode::Insert || self.replacing.is_some() || !self.has_autocomplete() || self.char_avail() {
+            return;
+        }
+        let c = match typed {
+            Some(c) => c,
+            None => {
+                let line = self.compl_cur_line();
+                let Some(c) = line[..self.compl_cur_byte().min(line.len())].chars().next_back() else { return };
+                c
+            }
+        };
+        if !isprintc(c) {
+            return;
+        }
+        self.ins_compl_enable_autocomplete();
+        // (`insert_do_complete` with the char as the key.)
+        self.insert_do_complete(KeyEvent::from(KeyCode::Char(c)));
+    }
+
     /// `ins_complete`: Do Insert mode completion for the key `key` (Ctrl+N or Ctrl+P). False when it failed.
     fn ins_complete(&mut self, key: KeyEvent, enable_pum: bool) -> bool {
+        // (no wait of 'autocompletedelay' for the keys that move in the matches)
+        self.compl.ac_delay_off = self.compl.started && self.compl.mode == Cx::Normal && (ctrl_key(key, 'n') || ctrl_key(key, 'p') || ctrl_key(key, 'r') || self.ins_compl_pum_key(key));
         // `ins_compl_use_match`: the keys of the menu only select the match.
         let (count, insert) = (self.ins_compl_key2count(key), !self.ins_compl_pum_key(key));
         self.ins_complete_dir(Self::ins_compl_key2dir(key), insert, count, enable_pum)
@@ -2978,6 +3268,8 @@ impl Editor {
         self.compl.shown = self.compl.curr;
         self.compl.shows_fwd = self.compl.fwd;
         self.compl.num_bests = 0;
+        let delay = self.global_opts.autocompletedelay;
+        let start_tv = (self.compl.autocomplete && delay > 0 && !self.compl.ac_delay_off).then(std::time::Instant::now);
         // Find next match (and following matches).
         self.validate_cursor();
         let saved_view = (self.win.wrow, self.win.left);
@@ -3004,8 +3296,25 @@ impl Editor {
             c.cont_status &= !CONT_S_IPOS;
         }
         // we found no match if the list has only the "compl_orig_text"-entry
-        if !self.buf.opts.shortmess('c') {
+        if !self.buf.opts.shortmess('c') && !self.compl.autocomplete {
             self.ins_compl_show_statusmsg();
+        }
+        // Wait for the autocompletion delay to expire: a key that comes first restarts the search.
+        let c = &self.compl;
+        let no_matches_found = c.is_first(c.next(0)) || c.list.len() == 1;
+        if let Some(t0) = start_tv
+            && !no_matches_found
+        {
+            let left = std::time::Duration::from_millis(delay as u64).saturating_sub(t0.elapsed());
+            if !left.is_zero() && self.wait_for_input(left) {
+                if self.ins_compl_preinsert_effect() {
+                    // Remove pre-inserted text
+                    self.ins_compl_delete(false);
+                    self.compl.ins_end_col = self.compl.col;
+                }
+                self.ins_compl_restart();
+                self.compl.interrupted = true;
+            }
         }
         // Show the popup menu, unless we got interrupted.
         if enable_pum && !self.compl.interrupted {
@@ -3030,7 +3339,7 @@ impl Editor {
     fn pum_enough_matches(&self) -> bool {
         let c = &self.compl;
         let i = c.list.iter().filter(|m| m.flags & CP_ORIGINAL_TEXT == 0).take(2).count();
-        if self.cot() & COT_MENUONE != 0 { i >= 1 } else { i >= 2 }
+        if self.cot() & COT_MENUONE != 0 || self.compl.autocomplete { i >= 1 } else { i >= 2 }
     }
 
     /// `ins_compl_build_pum`: the items of the pop-up menu; the index of the shown match in it, -1 when there is none.
@@ -3213,6 +3522,11 @@ impl Editor {
         } else {
             // Matches were cleared, need to search for them now. Set "compl_restarting" to avoid that the first match is inserted.
             self.compl.restarting = true;
+            if self.has_autocomplete() {
+                self.ins_compl_enable_autocomplete();
+            } else {
+                self.compl.autocomplete = false;
+            }
             let key = KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL);
             if !self.ins_complete(key, true) {
                 self.compl.cont_status = 0;
@@ -3227,6 +3541,8 @@ impl Editor {
             self.compl.enter_selects = false;
         } else if self.ins_compl_has_preinsert() && !self.compl.leader.as_deref().unwrap_or("").is_empty() {
             self.ins_compl_insert(true);
+        } else if self.compl.started && self.ins_compl_preinsert_longest() && !self.compl.leader.as_deref().unwrap_or("").is_empty() && !self.ins_compl_preinsert_effect() {
+            self.ins_compl_insert_ex(true, true);
         }
         // Don't let Enter select when use user function and refresh_always is set
         if matches!(self.compl.mode, Cx::Function | Cx::Omni) && self.compl.refresh_always {
@@ -3254,6 +3570,10 @@ impl Editor {
         }
         let line = self.compl_cur_line();
         self.compl.leader = Some(line[self.compl.col..p_off].to_string());
+        // Clear selection if a menu item is currently selected in autocompletion
+        if self.compl.autocomplete && !self.compl.list.is_empty() && !self.ins_compl_has_preinsert() {
+            self.compl.shown = 0;
+        }
         self.ins_compl_new_leader();
         if !self.compl.list.is_empty() {
             // Make sure current match is not a hidden item.
@@ -3313,6 +3633,9 @@ impl Editor {
 
     /// `ins_compl_accept_char`: the char is part of the item that is completed.
     fn ins_compl_accept_char(&self, c: char) -> bool {
+        if self.compl.autocomplete && self.compl.from_nonkeyword {
+            return false;
+        }
         let m = self.compl.mode;
         if m.want_ident() {
             // When expanding an identifier only accept identifier chars.
@@ -3526,6 +3849,9 @@ impl Editor {
         self.compl.mode = Cx::Normal;
         self.compl.enter_selects = false;
         self.compl.submode = None;
+        self.compl.autocomplete = false;
+        self.compl.from_nonkeyword = false;
+        self.compl.num_bests = 0;
         self.compl.extra = None;
         self.compl.ins_end_col = 0;
         // Trigger the CompleteDone event to give scripts a chance to act upon the end of completion.
@@ -3789,6 +4115,13 @@ impl Editor {
                 if ctrl_key(key, 'y') || (self.compl.enter_selects && key.code == KeyCode::Enter) {
                     self.compl_stop_arrow();
                     self.ins_compl_delete(false);
+                    // (`!ins_compl_is_match_selected()`: the original text is shown)
+                    if self.ins_compl_preinsert_longest() && self.compl.is_first(Some(self.compl.shown)) {
+                        self.ins_compl_insert_ex(false, true);
+                        self.ins_compl_init_get_longest();
+                        consume(self);
+                        return true;
+                    }
                     self.ins_compl_insert(false);
                 } else if matches!(cchar(key), Some(' ' | '\t' | '\n' | '\0')) && self.ins_compl_preinsert_effect() {
                     // Delete preinserted text when typing special chars
@@ -3882,31 +4215,10 @@ impl Editor {
         }
     }
 
-    /// `ins_compl_check_keys(0, true)` of `complete_check()`: a Ctrl+N or Ctrl+P (or a key of the menu) that waits is taken and shows
-    /// the next match, any other key that was typed (but `Ctrl+R`) interrupts the search.
+    /// `complete_check()`: `ins_compl_check_keys(0, true)`, and whether the search is to stop.
     pub(super) fn ins_compl_check_keys_func(&mut self) -> bool {
-        // A key that starts a mapping gives what the mapping has, which was not typed (`KeyTyped` is false after `vpeekc_any`).
-        let front = self.tb.front().cloned().filter(|_| matches!(self.match_front(false), super::getchar::Front::Pass));
-        if let Some(front) = front {
-            match front.ev {
-                Some(ev) if self.vim_is_ctrl_x_key(ev) && !ctrl_key(ev, 'x') && !ctrl_key(ev, 'r') => {
-                    self.tb.pop_front();
-                    self.compl.shows_fwd = Self::ins_compl_key2dir(ev);
-                    let (count, insert) = (self.ins_compl_key2count(ev), !matches!(ev.code, KeyCode::Up | KeyCode::Down));
-                    self.ins_compl_next(false, count, insert);
-                }
-                Some(ev) if front.typed && !ctrl_key(ev, 'r') => self.compl.interrupted = true,
-                None if front.typed => self.compl.interrupted = true,
-                _ => {}
-            }
-        }
-        if self.compl.pending != 0 && self.cot() & COT_NOINSERT == 0 {
-            // Insert the first match immediately and advance compl_shown_match, before finding other matches.
-            let todo = self.compl.pending.abs();
-            self.compl.pending = 0;
-            self.ins_compl_next(false, todo, true);
-        }
-        self.compl.interrupted
+        self.ins_compl_check_keys(0, true);
+        self.ins_compl_interrupted()
     }
 
     /// `ins_compl_active`.

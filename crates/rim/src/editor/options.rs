@@ -245,6 +245,13 @@ pub(super) struct Options {
     pub showmode: bool,
     /// 'showmatch' and 'matchtime' (tenths of a second): a typed closing bracket briefly shows its match (`showmatch()`).
     pub showmatch: bool,
+    /// 'autocomplete' (global-local: `local_autocomplete` is the buffer's own, none when it has none): a menu of matches as one
+    /// types; 'autocompletedelay' and 'autocompletetimeout' (ms), 'completetimeout' (ms, 0: none) for the sources of 'complete'.
+    pub autocomplete: bool,
+    pub local_autocomplete: Option<bool>,
+    pub autocompletedelay: i64,
+    pub autocompletetimeout: i64,
+    pub completetimeout: i64,
     /// 'belloff' (which beeps stay quiet) and 'visualbell'.
     pub belloff: String,
     /// 'backspace': what Backspace may delete in Insert mode (`indent`, `eol`, `start`, `nostop`).
@@ -508,6 +515,11 @@ impl Default for Options {
             laststatus: 2,
             showmode: true,
             showmatch: false,
+            autocomplete: false,
+            local_autocomplete: None,
+            autocompletedelay: 0,
+            autocompletetimeout: 80,
+            completetimeout: 0,
             belloff: "all".into(),
             backspace: "indent,eol,start".into(),
             mousemodel: "popup_setpos".into(),
@@ -751,6 +763,10 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("visualbell", Some("vb"), true),
     ("selection", Some("sel"), false),
     ("matchtime", Some("mat"), false),
+    ("autocomplete", Some("ac"), true),
+    ("autocompletedelay", Some("acl"), false),
+    ("autocompletetimeout", Some("act"), false),
+    ("completetimeout", Some("cto"), false),
     ("matchpairs", Some("mps"), false),
     ("keymap", Some("kmp"), false),
     ("showcmd", Some("sc"), true),
@@ -871,6 +887,7 @@ impl Options {
         (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
         (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
+        (to.autocompletedelay, to.autocompletetimeout, to.completetimeout) = (self.autocompletedelay, self.autocompletetimeout, self.completetimeout);
         (to.belloff, to.visualbell, to.mousemodel, to.backspace) = (self.belloff.clone(), self.visualbell, self.mousemodel.clone(), self.backspace.clone());
         (to.selectmode, to.keymodel) = (self.selectmode.clone(), self.keymodel.clone());
         (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (self.ruler, self.rulerformat.clone(), self.ru_wid, self.showcmdloc.clone());
@@ -1247,6 +1264,7 @@ impl Options {
             "termguicolors" => Some(&mut self.termguicolors),
             "showmode" => Some(&mut self.showmode),
             "showmatch" => Some(&mut self.showmatch),
+            "autocomplete" => Some(&mut self.autocomplete),
             "visualbell" => Some(&mut self.visualbell),
             "showcmd" => Some(&mut self.showcmd),
             "ruler" => Some(&mut self.ruler),
@@ -1332,6 +1350,7 @@ impl Options {
             "termguicolors" => on(self.termguicolors, name),
             "showmode" => on(self.showmode, name),
             "showmatch" => on(self.showmatch, name),
+            "autocomplete" => on(self.autocomplete, name),
             "visualbell" => on(self.visualbell, name),
             "showcmd" => on(self.showcmd, name),
             "ruler" => on(self.ruler, name),
@@ -1425,6 +1444,9 @@ impl Options {
             "maxsearchcount" => format!("maxsearchcount={}", self.maxsearchcount),
             "history" => format!("history={}", self.history),
             "matchtime" => format!("matchtime={}", self.matchtime),
+            "autocompletedelay" => format!("autocompletedelay={}", self.autocompletedelay),
+            "autocompletetimeout" => format!("autocompletetimeout={}", self.autocompletetimeout),
+            "completetimeout" => format!("completetimeout={}", self.completetimeout),
             "belloff" => format!("belloff={}", self.belloff),
             "backspace" => format!("backspace={}", self.backspace),
             "mousemodel" => format!("mousemodel={}", self.mousemodel),
@@ -1551,6 +1573,9 @@ impl Options {
             "maxsearchcount" => self.maxsearchcount = value.parse().map_err(|_| invalid())?,
             "history" => self.history = value.parse().map_err(|_| invalid())?,
             "matchtime" => self.matchtime = value.parse().map_err(|_| invalid())?,
+            "autocompletedelay" => self.autocompletedelay = value.parse().map_err(|_| invalid())?,
+            "autocompletetimeout" => self.autocompletetimeout = value.parse().map_err(|_| invalid())?,
+            "completetimeout" => self.completetimeout = value.parse().map_err(|_| invalid())?,
             // `did_set_backspace`: `indent`, `eol`, `start` and `nostop`.
             "backspace" => {
                 if !value.split(',').filter(|v| !v.is_empty()).all(|v| ["indent", "eol", "start", "nostop"].contains(&v)) {
@@ -2233,7 +2258,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
 
