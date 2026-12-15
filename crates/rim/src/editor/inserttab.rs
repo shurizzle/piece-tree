@@ -113,7 +113,7 @@ impl Editor {
         {
             let c = graphemes::col_of(&line, at);
             if c < ic {
-                self.ins_start = Some((il, c));
+                self.set_ins_start(Some((il, c)));
             }
         }
         // The spaces that are needed stay; the rest of the blanks before the cursor goes.
@@ -196,11 +196,12 @@ impl Editor {
             // Insert extra spaces until we are at want_vcol.
             for _ in 0..extra {
                 // Remember the first char we inserted.
+                let b = self.line_byte(self.win.line, self.win.col);
                 if let Some((l, c)) = self.ins_start_orig
                     && l == self.win.line
-                    && self.win.col < c
+                    && b < c
                 {
-                    self.ins_start_orig = Some((l, self.win.col));
+                    self.ins_start_orig = Some((l, b));
                 }
                 if self.replacing == Some(super::replace::Replace::Virtual) {
                     self.replace_char(' ');

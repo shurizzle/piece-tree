@@ -673,9 +673,12 @@ pub struct Editor {
     ins_batch: bool,
     /// `Insstart`: where the Insert mode began (typed text goes after it).
     ins_start: Option<Pos>,
-    /// `Insstart_orig` when it is not `Insstart`: after an arrow key moved the cursor right and a char was typed, where the
-    /// Insert began (`stop_arrow` keeps it from following).
-    ins_start_orig: Option<Pos>,
+    /// `Insstart_orig`, a line and a byte (as Neovim keeps it: Backspace does not move it back): where Insert began for Backspace and
+    /// `Ctrl+W`. At each key of Insert mode it is `Insstart` again while `update_orig` is set (`update_Insstart_orig`), which `stop_arrow`
+    /// clears after the cursor moved right of it without an undo step to make.
+    ins_start_orig: Option<(usize, usize)>,
+    ins_start_b: Option<(usize, usize)>,
+    update_orig: bool,
     /// An arrow key moved the cursor since the last change in Insert mode (`arrow_used`): the insert is not repeated and the
     /// next change starts a new insertion.
     arrow_used: bool,
@@ -1128,6 +1131,8 @@ impl Editor {
             ins_batch: false,
             ins_start: None,
             ins_start_orig: None,
+            ins_start_b: None,
+            update_orig: true,
             arrow_used: false,
             ins_edited: false,
             ins_need_undo: false,
@@ -1786,6 +1791,8 @@ impl Editor {
         if !self.buf.doc.text().is_empty() {
             self.buf.undo.empty = false;
         }
+        // (A splice that writes the text that was there leaves no edit, but the command did change the buffer: `.` repeats it.)
+        self.changed = true;
         if let Some(e) = self.buf.doc.last_edits().last().copied() {
             (self.changed, self.change_off) = (true, Some(e.start));
             // `changed_common`: the windows keep what an edit does not touch.
@@ -2377,8 +2384,8 @@ impl Editor {
             // typed leaves the insertion before `Ctrl+O` as the change.
             self.arrow_used = true;
             // `edit()`: `Insstart` is the cursor (before it goes past the end), and `Insstart_orig` follows it.
-            self.ins_start = Some((self.win.line, self.win.col));
-            self.ins_start_orig = None;
+            self.set_ins_start(Some((self.win.line, self.win.col)));
+            (self.ins_start_orig, self.update_orig) = (None, true);
             self.update_curswant();
             let (line, last) = (self.win.line, self.line_chars(self.win.line).saturating_sub(1));
             let at_eol = before.1 >= self.line_chars(before.0);
@@ -3129,14 +3136,10 @@ impl Editor {
                     self.last_insert = Some("\n".into());
                     self.ins_quiet = false;
                 } else if self.win.col + n <= len && !lit && arg() == '\t' && (self.buf.opts.expandtab || self.buf.opts.smarttab) {
-                    // `nv_replace`: with 'expandtab' or 'smarttab' the Tab is typed in Replace mode (`R<Tab><Esc>`, the count in front).
-                    self.replacing = Some(replace::Replace::Normal);
-                    self.ins_quiet = true;
-                    self.enter_insert();
-                    self.insert_repeat = (n, false);
-                    self.insert_key(KeyCode::Tab.into());
-                    self.leave_insert();
-                    self.ins_quiet = false;
+                    // `nv_replace`: with 'expandtab' or 'smarttab' the Tab is typed in Replace mode: `R<Tab><Esc>`, the count in front, go
+                    // into the stuff buffer (and are what `.` repeats).
+                    self.redo_force = false;
+                    self.stuff_replace_tab(n);
                 } else if self.win.col + n <= len {
                     // `nv_replace`.
                     self.u_save_cursor();
@@ -3351,6 +3354,14 @@ impl Editor {
         }
     }
 
+    /// `nv_replace`: `r<Tab>` with 'expandtab' or 'smarttab' is `{count}R<Tab><Esc>` in the stuff buffer.
+    // (Out of the Normal mode command: its frame is on the stack of each level of a recursive macro.)
+    #[inline(never)]
+    fn stuff_replace_tab(&mut self, n: usize) {
+        let keys: Vec<_> = n.to_string().chars().map(|c| KeyCode::Char(c).into()).chain([KeyCode::Char('R').into(), KeyCode::Tab.into(), KeyCode::Escape.into()]).map(getchar::mkey_of).collect();
+        self.ins_typebuf(&keys, mapping::Remap::None);
+    }
+
     fn insert_at(&mut self, col: usize) {
         self.set_col(col);
         self.enter_insert();
@@ -3369,6 +3380,8 @@ impl Editor {
         }
         self.insert_enter_au();
         self.mode = Mode::Insert;
+        // `edit()`: `ResetRedobuff` for a command that starts Insert mode: `.` repeats it, also when nothing is typed.
+        self.redo_force = true;
         self.ins_just_started = true;
         // `ins_compl_clear`: nothing is left of a completion.
         self.ins_compl_clear();
@@ -3388,7 +3401,20 @@ impl Editor {
             self.fold_open_cursor();
         }
         let pos = (self.win.line, self.win.col);
-        self.ins_start.get_or_insert(pos);
+        if self.ins_start.is_none() {
+            self.set_ins_start(Some(pos));
+        }
+    }
+
+    /// Sets `Insstart`, and the byte of it Neovim keeps (`Insstart.col`, a byte that later edits of the line do not move).
+    pub(super) fn set_ins_start(&mut self, p: Option<Pos>) {
+        self.ins_start = p;
+        self.ins_start_b = p.map(|(l, c)| (l, self.line_byte(l, c.min(self.line_chars(l)))));
+    }
+
+    /// `Insstart_orig` (line and byte), where Insert began for Backspace.
+    pub(super) fn insstart_orig(&self) -> Option<(usize, usize)> {
+        self.ins_start_orig.or(self.ins_start_b)
     }
 
     /// `do_insert_char_pre`: `InsertCharPre` with `v:char`; what it was changed to, None when it was not (or no autocommand ran).
@@ -3448,13 +3474,14 @@ impl Editor {
         // `Insstart` of `o` and `O` is the start of the new line, before its indent, and so is `'.`.
         if !matches!(self.mode, Mode::Insert) {
             let start = self.buf.doc.text().line_to_offset(self.win.line);
-            self.ins_start = Some((self.win.line, 0));
+            self.set_ins_start(Some((self.win.line, 0)));
             self.set_dot(start);
         }
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
         self.insert_at(graphemes::count(&indent));
-        self.auto_indent = (!indent.is_empty()).then_some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent.
+        self.auto_indent = Some(self.win.line);
     }
 
     /// Empties the cursor line if it only holds an unused auto indent (vim).
@@ -3465,6 +3492,7 @@ impl Editor {
             return;
         }
         let mut deleted = false;
+        let prev_col = self.win.col;
         let cc = loop {
             if self.gchar_cursor().is_none() && self.win.col > 0 {
                 self.win.col -= 1;
@@ -3482,14 +3510,14 @@ impl Editor {
             self.set_dot(self.offset());
         }
         // put cursor back on the NUL
-        if cc.is_some() && self.win.col + 1 == self.line_chars(self.win.line) {
+        if self.win.col < prev_col && cc.is_some() && self.win.col + 1 == self.line_chars(self.win.line) {
             self.win.col += 1;
         }
         self.win.want_set = true;
     }
 
     fn clear_auto_indent(&mut self) {
-        if self.auto_indent.take() == Some(self.win.line) && self.buf.doc.text().line(self.win.line).trim().is_empty() {
+        if self.auto_indent.take() == Some(self.win.line) && self.line_chars(self.win.line) > 0 && self.buf.doc.text().line(self.win.line).trim().is_empty() {
             let start = self.buf.doc.text().line_to_offset(self.win.line);
             self.edit_delete(start..self.line_end_offset(self.win.line));
             // Taking the indent away is a change (`changed_bytes`): `'.` goes there.
@@ -3800,7 +3828,8 @@ impl Editor {
                 self.set_dot(off);
                 self.win.line = a.0;
                 self.insert_at(graphemes::count(&indent));
-                self.auto_indent = (!indent.is_empty()).then_some(a.0);
+                // `open_line`: `did_ai` with 'autoindent', whatever the indent.
+                self.auto_indent = Some(a.0);
             }
             _ => {
                 if op != 'y' {
@@ -4957,6 +4986,10 @@ impl Editor {
     }
 
     fn insert_key_inner(&mut self, key: KeyEvent) {
+        // `edit()`: `if (update_Insstart_orig) Insstart_orig = Insstart` before each key.
+        if self.update_orig {
+            self.ins_start_orig = self.ins_start_b;
+        }
         // `insert_execute`: with 'rightleft' Left and Right (and with Shift or Control) go the other way.
         let key = if self.win.opts.rightleft && matches!(key.code, KeyCode::Left | KeyCode::Right) { KeyEvent { code: if key.code == KeyCode::Left { KeyCode::Right } else { KeyCode::Left }, ..key } } else { key };
         // The batch ended without its next char (a mapping took it): what it inserted is told now.
@@ -5010,10 +5043,11 @@ impl Editor {
         if ctrl && key.code == KeyCode::Char('h') {
             // (`Ctrl+H` is what the insertion holds, when it did something.)
             self.insert_keys.pop();
-            let n = self.insert_keys.len();
+            let before = self.insert_keys.clone();
             self.insert_key(KeyCode::Backspace.into());
-            if self.insert_keys.len() > n
-                && let Some(last) = self.insert_keys.get_mut(n)
+            // (`stop_arrow` may have started a new insertion: the Backspace is then the first key of it.)
+            if self.insert_keys != before
+                && let Some(last) = self.insert_keys.iter_mut().rev().find(|k| k.code == KeyCode::Backspace)
             {
                 *last = key;
             }
@@ -5197,6 +5231,14 @@ impl Editor {
                 let to = if self.replacing.is_some() { "i" } else if virt { "v" } else { "r" };
                 self.vim_vars.borrow_mut().insert("insertmode".into(), script::Value::Str(to.into()));
                 self.ins_apply_autocmds(script::auevents::EVENT_INSERTCHANGE);
+                // `AppendCharToRedobuff(K_INS)`: after a cursor key (or `Ctrl+O`) the insertion that `.` repeats has ended, the key is
+                // added after it (and `.` then starts Insert mode again).
+                if self.arrow_used
+                    && !self.replaying
+                    && let Some(lc) = self.last_change.as_mut()
+                {
+                    lc.tail.push(key);
+                }
                 self.replacing = if self.replacing.is_some() {
                     None
                 } else if virt {
@@ -5257,7 +5299,7 @@ impl Editor {
                     self.u_save_lines(self.win.line - 1, self.win.line);
                     // `Insstart` follows the join: the end of the line above.
                     if self.ins_start.is_some() {
-                        self.ins_start = Some((self.win.line - 1, self.line_chars(self.win.line - 1)));
+                        self.set_ins_start(Some((self.win.line - 1, self.line_chars(self.win.line - 1))));
                     }
                 }
                 let (end, col) = (self.offset(), self.win.col);
@@ -5271,6 +5313,7 @@ impl Editor {
                     }
                     None => self.edit_delete(start..end),
                 }
+                self.ins_bs_lower_orig();
             }
             // `ins_del`: nothing under the cursor, and no next line to join.
             KeyCode::Delete if self.win.col >= self.line_chars(self.win.line) && (self.win.line + 1 >= self.line_count() || !self.buf.opts.can_bs("eol")) => self.vim_beep("backspace"),
@@ -5390,17 +5433,30 @@ impl Editor {
             }
             ('r', KeyCode::Char(c)) if !ctrl => match self.reg(c) {
                 Some(r) => {
-                    // `stuffescaped`: the text is typed, it is what the insertion and the `.` register hold, not `Ctrl+R` and the name.
+                    // `stuffescaped`: the text goes into the stuff buffer and is typed from there, through the loop of Insert mode, without
+                    // mappings and abbreviations: it is what the insertion and the `.` register hold, not `Ctrl+R` and the name.
                     if self.insert_keys.len() >= 2 {
                         self.insert_keys.truncate(self.insert_keys.len() - 2);
                     }
-                    self.insert_keys.extend(r.text.chars().map(|ch| match ch {
-                        '\n' => KeyCode::Enter.into(),
-                        '\t' => KeyCode::Tab.into(),
-                        ch if (ch as u32) < 0x20 && (ch as u32) > 0 => KeyEvent::new(KeyCode::Char(char::from(ch as u8 + b'a' - 1)), KeyModifiers::CONTROL),
-                        ch => KeyCode::Char(ch).into(),
-                    }));
-                    r.text
+                    if !self.replaying {
+                        self.rec.pop();
+                        self.rec.pop();
+                    }
+                    let keys: Vec<_> = r
+                        .text
+                        .chars()
+                        .map(|ch| {
+                            getchar::mkey_of(match ch {
+                                '\n' => KeyCode::Enter.into(),
+                                '\t' => KeyCode::Tab.into(),
+                                ch if (ch as u32) < 0x20 && (ch as u32) > 0 => KeyEvent::new(KeyCode::Char(char::from(ch as u8 + b'a' - 1)), KeyModifiers::CONTROL),
+                                ch => KeyCode::Char(ch).into(),
+                            })
+                        })
+                        .collect();
+                    self.no_abbr += keys.len();
+                    self.ins_typebuf(&keys, mapping::Remap::None);
+                    return;
                 }
                 // `ins_reg`: a register that does not exist or is empty cannot be inserted.
                 None => return self.vim_beep("register"),
@@ -5426,6 +5482,16 @@ impl Editor {
             ('v', KeyCode::Enter) => "\n".into(),
             _ => return,
         };
+        // `ins_ctrl_v` after a cursor key: the `Ctrl+V` went into the redo buffer before `stop_arrow` reset it, `.` has the char alone.
+        if p == 'v' && mem::take(&mut self.lit_after_arrow) {
+            let is_lit = |k: &KeyEvent| k.modifiers.contains(KeyModifiers::CONTROL) && matches!(k.code, KeyCode::Char('v' | 'q'));
+            if self.insert_keys.len() >= 2 && is_lit(&self.insert_keys[self.insert_keys.len() - 2]) {
+                self.insert_keys.remove(self.insert_keys.len() - 2);
+            }
+            if !self.replaying && self.rec.len() >= 2 && is_lit(&self.rec[self.rec.len() - 2]) {
+                self.rec.remove(self.rec.len() - 2);
+            }
+        }
         self.insert_typed(&s);
     }
 
@@ -5434,18 +5500,7 @@ impl Editor {
         let mut chars = s.chars();
         match (self.replacing.is_some(), chars.next(), chars.next()) {
             (true, Some(c), None) => self.replace_char(c),
-            // `stuffescaped`: in Replace mode the text of a register is typed: each char takes the place of one, a line break
-            // splits the line, a Tab is `ins_tab`.
-            // shortcut: a control char is put as text, not run as the key it is, when someone needs it.
-            (true, _, _) => {
-                for c in s.chars() {
-                    match c {
-                        '\n' | '\r' => self.newline(),
-                        '\t' => self.ins_tab(),
-                        c => self.replace_char(c),
-                    }
-                }
-            }
+            (true, _, _) => s.chars().for_each(|c| self.replace_char(c)),
             _ => self.insert(s),
         }
     }
@@ -5521,13 +5576,30 @@ impl Editor {
             if col > indent { indent } else { 0 }
         };
         // `ins_bs`: the loop stops where Insert began (`Insstart_orig`) when it gets there from the right.
-        let to = match self.ins_start_orig.or(self.ins_start) {
-            Some((l, c)) if l == line && c < col && to < c => c,
+        // (The loop stops where the byte of the cursor is the one of `Insstart_orig`: a byte inside a char is never stopped at.)
+        let text = self.buf.doc.text().line(line).into_owned();
+        let to = match self.insstart_orig() {
+            Some((l, b)) if l == line && text.is_char_boundary(b.min(text.len())) && b <= text.len() => {
+                let c = graphemes::col_of(&text, b);
+                if graphemes::byte_of(&text, c) == b && c < col && to < c { c } else { to }
+            }
             _ => to,
         };
         let (start, end) = (self.offset_of((line, to)), self.offset());
         self.edit_delete(start..end);
         self.set_col(to);
+        self.ins_bs_lower_orig();
+    }
+
+    /// The end of `ins_bs`: if deleted before the insertion point, adjust it.
+    pub(super) fn ins_bs_lower_orig(&mut self) {
+        let b = self.line_byte(self.win.line, self.win.col);
+        if let Some((l, c)) = self.ins_start_orig
+            && l == self.win.line
+            && b < c
+        {
+            self.ins_start_orig = Some((l, b));
+        }
     }
 
 
@@ -5574,7 +5646,8 @@ impl Editor {
         }
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
-        self.auto_indent = (!indent.is_empty()).then_some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent.
+        self.auto_indent = Some(self.win.line);
     }
 
     /// `stop_arrow`: the first change after an arrow key starts a new insertion at the cursor. `Insstart_orig` stays
@@ -5585,15 +5658,15 @@ impl Editor {
         self.u_save_cursor();
         self.ins_need_undo = false;
         let here = (self.win.line, self.win.col);
+        self.set_ins_start(Some(here));
         // Don't update the original insert position when moved to the right, except when nothing was inserted yet.
-        if let Some(old) = self.ins_start
-            && self.ins_start_orig.is_none()
+        // (Neovim compares the columns only, in bytes.)
+        if let (Some((_, b)), Some((_, ob))) = (self.ins_start_b, self.insstart_orig())
+            && b > ob
             && !need_undo
-            && self.line_byte(here.0, here.1) > self.line_byte(old.0, old.1)
         {
-            self.ins_start_orig = Some(old);
+            self.update_orig = false;
         }
-        self.ins_start = Some(here);
         // A new insertion: what is typed from here on is what `.` and the `.` register hold (`ResetRedobuff`, `1i`).
         let key = self.insert_keys.pop();
         self.insert_keys.clear();
@@ -5602,6 +5675,8 @@ impl Editor {
             let n = self.rec.len().saturating_sub(1);
             self.rec_cmd = Some((None, "i".into(), n));
         }
+        // (`ResetRedobuff`: the new insertion is what `.` repeats, also when it changes nothing.)
+        self.redo_force = true;
     }
 
     /// `ins_ctrl_g`: the key after `Ctrl+G` in Insert mode. `u` starts a new undoable change (`u_sync`; `Insstart` moves here and
@@ -5610,12 +5685,12 @@ impl Editor {
     fn ins_bs_denied(&self) -> bool {
         let (line, col) = (self.win.line, self.win.col);
         let empty = self.line_count() == 1 && self.line_chars(0) == 0;
-        let start = self.ins_start_orig.or(self.ins_start).unwrap_or((line, col));
+        let start = self.insstart_orig().unwrap_or((line, self.line_byte(line, col)));
         let o = &self.buf.opts;
         empty
             || (line == 0 && col == 0)
-            || (!o.can_bs("start") && (self.arrow_used || (line == start.0 && col <= start.1)))
-            || (!o.can_bs("indent") && !self.arrow_used && self.auto_indent == Some(line) && col <= self.indent_of(line).chars().count())
+            || (!o.can_bs("start") && (self.arrow_used || (line == start.0 && self.line_byte(line, col) <= start.1)))
+            || (!o.can_bs("indent") && !self.arrow_used && self.auto_indent == Some(line) && { let ai = self.indent_of(line).chars().count(); ai > 0 && col <= ai })
             || (!o.can_bs("eol") && col == 0)
     }
 
@@ -5625,10 +5700,9 @@ impl Editor {
             KeyCode::Char('u') if !ctrl => {
                 self.u_sync(true);
                 self.ins_need_undo = true;
-                if self.ins_start_orig.is_none() {
-                    self.ins_start_orig = self.ins_start;
-                }
-                self.ins_start = Some((self.win.line, self.win.col));
+                // Need to reset Insstart, esp. because a BS that joins a line to the previous one must save for undo.
+                self.update_orig = false;
+                self.set_ins_start(Some((self.win.line, self.win.col)));
                 self.ins_edited = false;
             }
             KeyCode::Char('j') | KeyCode::Down | KeyCode::Char('k') | KeyCode::Up => {
@@ -5735,15 +5809,20 @@ impl Editor {
         // `stop_insert`: `'[` is where the insert started, `']` where it ended.
         let end = self.offset();
         let start = self.ins_start.take();
+        // (`Insstart` is a byte: the text before it may have changed, the mark is still that byte of the line.)
+        let start_b = self.ins_start_b;
         let was_arrow = self.arrow_used;
-        self.ins_start_orig = None;
+        (self.ins_start_orig, self.ins_start_b, self.update_orig) = (None, None, true);
         self.arrow_used = false;
         self.ins_edited = false;
         self.interrupted = false;
         // `ins_esc`: after a cursor key `stop_insert` ran at the key, with the marks of the text typed before it.
         if !was_arrow {
             self.set_op_marks(end, end);
-            if let Some((l, c)) = start {
+            if let Some((line, col)) = start_b {
+                // (Not checked against the line: `'[` may be past its end, as `b_op_start` is.)
+                self.buf.marks.insert('[', buffers::Mark { line, col });
+            } else if let Some((l, c)) = start {
                 self.put_mark('[', l, c);
             }
         }

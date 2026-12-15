@@ -162,10 +162,15 @@ impl Editor {
     /// Replace mode of the chars in the cells it takes (none for a Tab that ends where it does, spaces fill a gap); what it replaced
     /// goes on the stack.
     pub(super) fn replace_char(&mut self, c: char) {
+        let mut buf = [0; 4];
+        self.replace_cluster(c.encode_utf8(&mut buf));
+    }
+
+    /// `ins_char_bytes` in Replace mode for a whole char with its composing chars (`ins_bytes_len` takes them together).
+    pub(super) fn replace_cluster(&mut self, s: &str) {
+        let c = s.chars().next().unwrap_or('\0');
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let col = graphemes::byte_of(&line, self.win.col);
-        let mut buf = [0; 4];
-        let s = c.encode_utf8(&mut buf);
         let (mut oldlen, mut fill) = (0, 0);
         if self.replacing == Some(Replace::Virtual) {
             // In virtual replace mode each character may replace one or more characters (zero if it's a TAB).  Count the number of
@@ -239,7 +244,8 @@ impl Editor {
             self.replace_char(c);
         }
         self.u_clearline();
-        self.auto_indent = (!indent.is_empty()).then_some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent.
+        self.auto_indent = Some(self.win.line);
     }
 
     /// `gchar_cursor`: the char under the cursor, none at the end of the line.
@@ -259,7 +265,7 @@ impl Editor {
             if self.win.line == lnum && self.win.line > 0 {
                 self.u_save_lines(self.win.line - 1, self.win.line);
                 let above = self.win.line - 1;
-                self.ins_start = Some((above, self.line_chars(above)));
+                self.set_ins_start(Some((above, self.line_chars(above))));
             }
             // cc < 0: NL was inserted, delete it; cc >= 0: NL was replaced, put original characters back
             let mut cc = self.replace_pop_if_nul();
@@ -313,7 +319,7 @@ impl Editor {
                 let mut cclass = self.gchar_cursor().map_or(0, |c| class(c, &kw));
                 let iswordc = |c: char| class(c, &kw) >= 2;
                 let mut temp = false;
-                let orig = self.ins_start_orig.or(self.ins_start);
+                let orig = self.insstart_orig();
                 loop {
                     self.dec_cursor();
                     let cc = self.gchar_cursor().unwrap_or('\0');
@@ -334,7 +340,7 @@ impl Editor {
                     if mode == Bs::Char {
                         break;
                     }
-                    let at_orig = orig.is_some_and(|p| p == (self.win.line, self.win.col));
+                    let at_orig = orig.is_some_and(|p| p == (self.win.line, self.line_byte(self.win.line, self.win.col)));
                     if !(self.win.col > mincol && (self.buf.opts.can_bs("nostop") || !at_orig)) {
                         break;
                     }
@@ -345,12 +351,7 @@ impl Editor {
             self.auto_indent = None;
         }
         // If deleted before the insertion point, adjust it
-        if let Some((l, c)) = self.ins_start_orig
-            && l == self.win.line
-            && self.win.col < c
-        {
-            self.ins_start_orig = Some((l, self.win.col));
-        }
+        self.ins_bs_lower_orig();
         self.win.want_set = true;
     }
 }

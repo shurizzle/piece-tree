@@ -154,7 +154,7 @@ impl Editor {
         {
             let ib = graphemes::byte_of(&orig_line, ic) as isize;
             let nb = if ib <= insstart_less { 0 } else { (ib - insstart_less) as usize };
-            self.ins_start = Some((il, graphemes::col_of(&line, nb)));
+            self.set_ins_start(Some((il, graphemes::col_of(&line, nb))));
         }
         // For MODE_REPLACE state, may have to fix the replace stack, if it's possible.
         if self.replacing == Some(Replace::Normal) && start_col >= 0 {

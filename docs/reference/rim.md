@@ -212,7 +212,7 @@ Printable chars, Enter, Tab (`ins_tab`: a tab, or with `expandtab`, `smarttab` i
 |---|---|
 | `Ctrl+W` | delete the blanks and the run of one word class before the cursor; at the line start, the line break (like Backspace) |
 | `Ctrl+U` | delete back to the indent, or to the line start from inside the indent |
-| `Ctrl+R <r>` | insert the text of register `r` (`+`: the system clipboard); `Ctrl+R =` types an expression and inserts its value (a repeated insert types the value again) |
+| `Ctrl+R <r>` | insert the text of register `r` (`+`: the system clipboard): it is typed through the Insert mode loop as if each char were a key (`stuffescaped`: no mappings or abbreviations, a control char is its key); `Ctrl+R =` types an expression and inserts its value (a repeated insert types the value again) |
 | `Ctrl+O` | run one Normal command, then back to Insert (a command that did not move keeps the cursor past the line end; a count on the insert is dropped) |
 | `Ctrl+V <key>` | insert the key itself: Tab as a tab (also with `expandtab`), Ctrl+<letter> as its control char, Esc as `\x1b`; Enter as a line break (the text holds no lone `\r`); `Ctrl+V` and a code: decimal `065`, `o101`, `x41`, `u20ac`, `U0001F600` |
 | `Ctrl+K <a><b>` | the digraph `ab` (`Ctrl+K e:` is `ë`); `Ctrl+K <Space> c` is `c` with the high bit set; an unknown pair gives `b`; a special key after it (`<F2>`, `<S-Left>`) is inserted as its name (`insert_special`) |

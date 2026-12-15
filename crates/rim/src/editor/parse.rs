@@ -374,6 +374,8 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
         KeyCode::End => '$',
         KeyCode::PageDown => '\x06',
         KeyCode::PageUp => '\x02',
+        // `nv_edit`: `K_INS` is `i`.
+        KeyCode::Insert => 'i',
         _ => return None,
     })
 }

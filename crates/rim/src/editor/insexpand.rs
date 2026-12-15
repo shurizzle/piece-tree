@@ -701,9 +701,9 @@ impl Editor {
     /// `ins_compl_insert_bytes`.
     fn ins_compl_insert_bytes(&mut self, s: &str) {
         if self.replacing.is_some() {
-            // `ins_bytes_len`: in Replace mode each char takes the place of one.
-            for c in s.chars() {
-                self.replace_char(c);
+            // `ins_bytes_len`: in Replace mode each char, with its composing chars, takes the place of one.
+            for g in super::graphemes::iter(s) {
+                self.replace_cluster(g);
             }
         } else if !s.is_empty() {
             self.insert(s);
