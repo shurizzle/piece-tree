@@ -25,6 +25,60 @@ use super::{
 pub(super) use super::screen::draw;
 pub(super) use super::screen::Shown;
 
+/// The groups of a window as 'winhighlight' and a float's `NormalFloat` make them (`Editor::win_hl`).
+pub(super) struct WinHl {
+    /// The window's `Normal` and whether it has `HL_GLOBAL`, None for the `Normal` of the screen.
+    normal: Option<((hl::Style, hl::Style), u32)>,
+    /// `{hl-from}`, what it draws with, and whether it has `HL_GLOBAL`.
+    map: Vec<(String, (hl::Style, hl::Style), u32)>,
+}
+
+impl WinHl {
+    /// Nothing to change.
+    pub(super) fn is_empty(&self) -> bool {
+        self.normal.is_none() && self.map.is_empty()
+    }
+
+    /// The group a style of the window draws with: `hl_combine_attr(w_hl_attr_normal, win_hl_attr(hlf))`.
+    pub(super) fn apply(&self, st: Style, ui: &hl::Ui, alt: &hl::Ui) -> Style {
+        let remap = ui_group(st).and_then(|n| self.map.iter().find(|(f, ..)| f == n));
+        let (base, base_tag) = self.normal.unwrap_or(((hl::Style::default(), hl::Style::default()), 0));
+        match remap {
+            Some((_, to, tag)) if (tag | base_tag) != 0 => Style::Tag(base.0.combine(to.0), base.1.combine(to.1), tag | base_tag),
+            Some((_, to, _)) => Style::Dual(base.0.combine(to.0), base.1.combine(to.1)),
+            None if self.normal.is_some() => {
+                let (a, b) = (base.0.combine(super::screen::plane(st, ui, false)), base.1.combine(super::screen::plane(st, alt, true)));
+                if base_tag == 0 { Style::Dual(a, b) } else { Style::Tag(a, b, base_tag) }
+            }
+            None => st,
+        }
+    }
+}
+
+/// The highlight group a style of a window's rows is (`hlf_names`), as 'winhighlight' names it.
+fn ui_group(st: Style) -> Option<&'static str> {
+    Some(match st {
+        Style::Plain => "Normal",
+        Style::CurrentNumber => "CursorLineNr",
+        Style::Number => "LineNr",
+        Style::Folded => "Folded",
+        Style::FoldColumn => "FoldColumn",
+        Style::CursorFoldColumn => "CursorLineFold",
+        Style::Reverse => "Visual",
+        Style::Match => "Search",
+        Style::IncSearch => "IncSearch",
+        Style::Substitute => "Substitute",
+        Style::CurSearch => "CurSearch",
+        Style::Status => "StatusLine",
+        Style::Split => "WinSeparator",
+        Style::EndOfBuffer => "EndOfBuffer",
+        Style::NonText | Style::NonTextEdge => "NonText",
+        Style::SpecialKey => "SpecialKey",
+        Style::Whitespace => "Whitespace",
+        _ => return None,
+    })
+}
+
 /// The `lastline:` item of `'fillchars'`.
 const FILL_LASTLINE: char = '@';
 
@@ -63,6 +117,9 @@ pub enum Style {
     Syntax(hl::Style),
     /// A group of the menu with an item's own group over it, in the colors that are drawn and in the other color plane.
     Dual(hl::Style, hl::Style),
+    /// The same with the `HL_GLOBAL` flag of a group 'winhighlight' cleared (`{hl-from}:`), which `screenattr()` tells apart from the same
+    /// colors without it.
+    Tag(hl::Style, hl::Style, u32),
     /// Virtual text drawn in `replace` mode: the colors of its group (or none) and not the background of 'cursorline'.
     Virt(hl::Style, hl::Style),
     /// A window match (its group in the plane shown and in the other) under a Visual area: `hl_combine_attr(match, Visual)` in both planes.
@@ -207,7 +264,7 @@ impl Style {
             Style::SpecialKey => 38,
             Style::Whitespace => 39,
             Style::Over(u, t) => 40 + (u as u64) * 4 + t as u64,
-            Style::Syntax(_) | Style::Dual(..) | Style::VisualOver(..) | Style::DecorUnder(..) | Style::DecorVisual(..) | Style::DecorOver(..) | Style::Virt(..) => u64::MAX,
+            Style::Syntax(_) | Style::Dual(..) | Style::Tag(..) | Style::VisualOver(..) | Style::DecorUnder(..) | Style::DecorVisual(..) | Style::DecorOver(..) | Style::Virt(..) => u64::MAX,
         }
     }
 }
@@ -232,6 +289,8 @@ pub struct Frame {
     /// Columns of the current window, where `cursor_line` applies on its first row (past the gutter) and on the rows after it.
     pub cursor_cols: Range<usize>,
     pub cursor_cols_rest: Range<usize>,
+    /// The cursor lines of the other windows with 'cursorline': a row and the columns of its text.
+    pub other_lines: Vec<(usize, Range<usize>)>,
     /// The interface groups of `:highlight`, resolved.
     pub ui: hl::Ui,
     /// The groups in the other color plane (`HlAttrs::hidden`).
@@ -1730,15 +1789,13 @@ impl Editor {
         self.screen_changed(area);
         (self.cols, self.screen_drawn) = (area.w, true);
         (self.buf.opts.columns, self.global_opts.columns) = (area.w, area.w);
-        let rects = self.win_rects();
-        let status = 1usize;
-        if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
-            let rows = r.h.saturating_sub(status).max(1);
+        if let Some((_, _, w, h)) = self.win_box(self.win.id) {
+            let rows = h.max(1);
             if rows != self.win.rows {
                 self.win.rows = rows;
                 self.comp_scroll();
             }
-            self.win.text_w = r.w.saturating_sub(self.gutter()).max(1);
+            self.win.text_w = w.saturating_sub(self.gutter()).max(1);
         }
     }
 
@@ -1806,8 +1863,13 @@ impl Editor {
 
     fn settle_layout(&mut self, w: usize, h: usize) {
         let (_, _, rects) = self.lay_out_screen(w, h);
-        if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
-            let old = self.window_layout(r.w, r.h.saturating_sub(1).max(1), true).old_botline;
+        // A float is as big as its config says (`win_config_float`).
+        let size = match self.win.float {
+            Some(g) => Some((g.width, g.height)),
+            None => rects.iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| (r.w, r.h.saturating_sub(1).max(1))),
+        };
+        if let Some((rw, rh)) = size {
+            let old = self.window_layout(rw, rh, true).old_botline;
             // The check of `w_topline` that `win_update` makes when `w_botline` changed.
             if self.win.view.botline != old {
                 self.win.view.valid &= !super::topline::VALID_TOPLINE;
@@ -1884,6 +1946,7 @@ impl Editor {
         let global = self.buf.opts.laststatus == 3;
         let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols, mut cursor_cols_rest) = ((0, 0), 0..0, 0..w, 0..w);
+        let mut other_lines: Vec<(usize, Range<usize>)> = Vec::new();
         let mut panes = Vec::new();
         // Whether the gutter of a window can scroll alone: the terminal scrolls a range of columns (`DECSLRM`).
         let gcols = self.shown.tui.scrolls_columns();
@@ -1892,7 +1955,20 @@ impl Editor {
         let skippable = !global;
         // For each row, what of each window's segment of it `draw` need not build: where the segment is, and how.
         let mut skip_info: Vec<Vec<(usize, SegSkip)>> = (0..area.h).map(|_| Vec::new()).collect();
+        let (env, generation) = (self.buf.opts.env(), self.hl_groups.generation());
+        let (ui, ui_alt) = match self.ui_cache {
+            Some((g, e, ui, ui_alt)) if (g, e) == (generation, env) => (ui, ui_alt),
+            _ => {
+                let (ui, ui_alt) = (hl::Ui::new(&self.hl_groups, env), hl::Ui::new(&self.hl_groups, hl::Env { gui: !env.gui, ..env }));
+                self.ui_cache = Some((generation, env, ui, ui_alt));
+                (ui, ui_alt)
+            }
+        };
         for (id, r) in rects {
+            // `win_grid_alloc`: the offset of the window's grid on the screen.
+            if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
+                w.grid_off = (r.y as i64, r.x as i64);
+            }
             let text_h = if has_status { r.h.saturating_sub(1).max(1) } else { r.h };
             let active = id == self.win.id;
             // 'laststatus' 3 has one status line, for the current window and as wide as the screen.
@@ -1906,6 +1982,36 @@ impl Editor {
                     (pane, want.then(|| e.status_line_spans(sw, false)))
                 })
             };
+            // 'winhighlight' of the window.
+            let mut pane = pane;
+            // `win_line`: 'cursorline' is drawn in every window that has it; the current one's is `Frame::cursor_line`.
+            if !active && self.window_by_id(id).is_some_and(|w| w.opts.cursorline) {
+                let (g1, g2) = self.cursor_gutters;
+                for (k, i) in pane.cursor_rows.clone().enumerate() {
+                    let g = if k == 0 { g1 } else { g2 };
+                    // To the end of the window.
+                    if let Some(row) = pane.rows.get_mut(i) {
+                        let used: usize = row.iter().map(|s| str_width(&s.text)).sum();
+                        if used < r.w {
+                            row.push(Span { style: Style::Plain, text: " ".repeat(r.w - used) });
+                        }
+                    }
+                    other_lines.push((r.y + i, (r.x + g).min(r.x + r.w)..r.x + r.w));
+                }
+            }
+            let whl = self.win_hl(id, false);
+            if !whl.is_empty() {
+                for row in &mut pane.rows {
+                    for sp in row.iter_mut() {
+                        sp.style = whl.apply(sp.style, &ui, &ui_alt);
+                    }
+                    // The rest of the row is the window's `Normal` too.
+                    let used: usize = row.iter().map(|s| str_width(&s.text)).sum();
+                    if used < r.w {
+                        row.push(Span { style: whl.apply(Style::Plain, &ui, &ui_alt), text: " ".repeat(r.w - used) });
+                    }
+                }
+            }
             if active {
                 cursor = (r.x + pane.cursor.0, r.y + pane.cursor.1);
                 cursor_rows = r.y + pane.cursor_rows.start..r.y + pane.cursor_rows.end;
@@ -1940,7 +2046,8 @@ impl Editor {
             if skippable {
                 let rect = (r.x, r.y, r.w, text_h);
                 // The cursor line has the background of `CursorLine` on the spans `draw` makes of it, whatever the spans say.
-                let cursor_rows = if active && self.win.opts.cursorline { cursor_rows_in_pane.clone() } else { 0..0 };
+                // (The other windows with 'cursorline' have theirs too: `Frame::other_lines`.)
+                let cursor_rows = if self.window_by_id(id).is_some_and(|w| w.opts.cursorline) { cursor_rows_in_pane.clone() } else { 0..0 };
                 let cursor_y = cursor_rows_in_pane.start;
                 let (same, gshift) = if active { self.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows, cursor_y, gcols) } else { self.with_window(id, |e| e.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows, cursor_y, gcols)) };
                 row_same = same;
@@ -1975,8 +2082,17 @@ impl Editor {
                 if global {
                     vseps.push((r.x + r.w, r.y, end));
                 } else {
+                    // `win_redr_status`: the cell below the separator is the status line's when it goes on in the window on the right.
+                    let stl_cell = (self.below_of(id) == 1 && self.split.stl_connected(id)).then(|| {
+                        let (item, group) = if active { ("stl", "StatusLine") } else { ("stlnc", "StatusLineNC") };
+                        let fill = if active { self.fillchar_pub(item, ' ') } else { self.with_window(id, |e| e.fillchar_pub(item, ' ')) };
+                        let env = self.buf.opts.env();
+                        let st = |e: hl::Env| self.hl_groups.style(group, e).unwrap_or_default();
+                        Span { style: Style::Dual(st(env), st(hl::Env { gui: !env.gui, ..env })), text: fill.to_string() }
+                    });
                     for y in r.y..end {
-                        put(r.x + r.w, y, vec![Span { style: Style::Split, text: "│".into() }]);
+                        let cell = if y == r.y + text_h { stl_cell.clone() } else { None };
+                        put(r.x + r.w, y, vec![cell.unwrap_or(Span { style: Style::Split, text: "│".into() })]);
                         // The separator is where the window's right edge is: as the rows of the window are, it is.
                         if let Some(Same::All) = row_same.get(y - r.y).copied()
                             && let Some(info) = skip_info.get_mut(y)
@@ -2062,6 +2178,27 @@ impl Editor {
                 one.unwrap_or(row)
             })
             .collect();
+        // `ui_comp`: the floats over the windows, lowest first; the cursor goes into the current window when it is one.
+        // The intro is on the screen grid, under the floats (`intro_message`); `:intro` clears it first (`screenclear`).
+        if self.intro_colon {
+            rows.iter_mut().for_each(Vec::clear);
+        }
+        let mut intro_drawn = false;
+        if self.still_may_intro || self.intro_colon {
+            let intro = self.intro_rows(w, h, area.h, self.intro_colon);
+            intro_drawn = !intro.is_empty() || self.intro_colon;
+            for (y, x, spans) in intro {
+                if let Some(row) = rows.get_mut(y) {
+                    overlay(row, x, spans);
+                }
+            }
+        }
+        let floats_drawn = !self.floats.is_empty();
+        if floats_drawn && let Some(at) = self.floats_draw(&mut rows, &ui, &ui_alt) {
+            cursor = at;
+            self.cursor_cell = at;
+            (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
+        }
         let input = match &self.mode {
             // The lines of a here document have no `:` (`getexline` with no first character).
             Mode::Command(s) if self.scripts.pending_here.is_some() || self.scripts.pending_func.is_some() || self.scripts.pending_append.is_some() => Some((s.clone(), self.line_pos)),
@@ -2081,7 +2218,7 @@ impl Editor {
             _ => None,
         };
         // Rows are the windows' own but for the command line row: no command line typed, no message over them, no menu.
-        let mut quiet = input.is_none() && self.buf.opts.cmdheight > 0 && skippable;
+        let mut quiet = input.is_none() && self.buf.opts.cmdheight > 0 && skippable && !floats_drawn && !intro_drawn;
         let grid_rows = rows.len();
         // `cursor_get_mode_idx`: Replace, Insert, the command line (at its end, overstriking, inserting), an operator waiting, Visual, Normal.
         let in_mode = match &self.mode {
@@ -2151,18 +2288,9 @@ impl Editor {
         for (y, x, spans) in popup {
             overlay(&mut rows[y], x, spans);
         }
-        // The intro goes over the screen (`intro_message`); `:intro` clears it first (`screenclear`).
+        // `:intro` clears the command line rows too (`screenclear`).
         if self.intro_colon {
-            rows.iter_mut().for_each(Vec::clear);
-        }
-        if self.still_may_intro || self.intro_colon {
-            let intro = self.intro_rows(w, h, area.h, self.intro_colon);
-            quiet &= intro.is_empty() && !self.intro_colon;
-            for (y, x, spans) in intro {
-                if let Some(row) = rows.get_mut(y) {
-                    overlay(row, x, spans);
-                }
-            }
+            rows[cmd_start..].iter_mut().for_each(Vec::clear);
         }
         let (mut cursor, mut bar) = (cursor, bar);
         // A message of several rows (or one wider than the screen) covers the bottom of the screen
@@ -2223,15 +2351,6 @@ impl Editor {
         if self.hl_timed_out.take() {
             self.set_no_hlsearch(true);
         }
-        let (env, generation) = (self.buf.opts.env(), self.hl_groups.generation());
-        let (ui, ui_alt) = match self.ui_cache {
-            Some((g, e, ui, ui_alt)) if (g, e) == (generation, env) => (ui, ui_alt),
-            _ => {
-                let (ui, ui_alt) = (hl::Ui::new(&self.hl_groups, env), hl::Ui::new(&self.hl_groups, hl::Env { gui: !env.gui, ..env }));
-                self.ui_cache = Some((generation, env, ui, ui_alt));
-                (ui, ui_alt)
-            }
-        };
         Frame {
             same: (0..rows.len()).map(|y| quiet && y < grid_rows && same_acc.get(y).copied().flatten() == Some(true)).collect(),
             skips: if quiet { skips.resize(rows.len(), Vec::new()); skips } else { vec![Vec::new(); rows.len()] },
@@ -2244,12 +2363,238 @@ impl Editor {
             cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
             cursor_cols,
             cursor_cols_rest,
+            other_lines,
             ui,
             ui_alt,
             clipboard: self.regs.clipboard.take(),
             width: w,
             panes,
         }
+    }
+
+    /// The floats over `rows`, lowest first (`ui_comp_put_grid` of each): the rows of the window over `NormalFloat` (the window's `Normal`,
+    /// `win_bg_attr`) and its border (`grid_draw_border`). The cursor's cell when the current window is a float.
+    fn floats_draw(&mut self, rows: &mut [Vec<Span>], ui: &hl::Ui, alt: &hl::Ui) -> Option<(usize, usize)> {
+        let env = self.buf.opts.env();
+        let alt_env = hl::Env { gui: !env.gui, ..env };
+        let mut cursor = None;
+        self.floats_check_anchored();
+        // `compose_line` blends a float with the grid of the windows (`default_grid`), not with the floats under it.
+        let base: Vec<Vec<Span>> = rows.to_vec();
+        for id in self.float_layers() {
+            self.float_place(id);
+            let Some(g) = self.window_by_id(id).and_then(|w| w.float) else { continue };
+            if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
+                w.grid_off = (g.adj[0] as i64, g.adj[3] as i64);
+            }
+            let active = id == self.win.id;
+            let pane = if active { self.window_rows(g.width, g.height, true) } else { self.with_window(id, |e| e.window_rows(g.width, g.height, false)) };
+            let group = |e: &Self, id: usize| (e.hl_groups.style_of_id(id, env), e.hl_groups.style_of_id(id, alt_env));
+            let named = |e: &Self, n: &str| (e.hl_groups.style(n, env).unwrap_or_default(), e.hl_groups.style(n, alt_env).unwrap_or_default());
+            let hl = self.win_hl(id, true);
+            // (With `fixed` a float may start left of the screen: what is there is not drawn.)
+            let (y0, x0) = (g.row.max(0) as usize, g.col);
+            let (ty, tx) = (y0 + g.adj[0], x0 + g.adj[3] as i64);
+            // `w_config.shadow`: a group of the border with `blend` makes the grid of the float blend with what is under it (`check_blending`).
+            let c = self.window_by_id(id).map(|w| w.config.clone()).unwrap_or_default();
+            let blending = c.border && c.border_hl.iter().any(|&h| h != 0 && self.hl_groups.style_of_id(h, env).blend > 0);
+            let bl = Blend { ui, alt, gui: env.gui, light: env.light };
+            let put_at = |rows: &mut [Vec<Span>], y: usize, x: i64, spans: Vec<Span>| {
+                let spans = if x < 0 { take_cols(&spans, (-x) as usize, usize::MAX) } else { spans };
+                if let Some(row) = rows.get_mut(y)
+                    && !spans.is_empty()
+                {
+                    if blending {
+                        bl.overlay(row, base.get(y).map_or(&[][..], Vec::as_slice), x.max(0) as usize, spans);
+                    } else {
+                        overlay(row, x.max(0) as usize, spans);
+                    }
+                }
+            };
+            // The grid of the float (`w_grid_alloc`): its text, then its border, title and footer, each put over what is there
+            // (`grid_draw_border`); then the grid is composed over the screen (`compose_line`).
+            let (oh, ow) = g.outer();
+            let mut grid: Vec<Vec<(String, Style)>> = vec![vec![(" ".to_string(), hl.apply(Style::Plain, ui, alt)); ow]; oh];
+            // `grid_line_puts`: a wide char that does not fit at the end is a `>`; a char put over half of a wide one blanks the other half.
+            let set = |grid: &mut Vec<Vec<(String, Style)>>, y: usize, x: usize, text: &str, st: Style| {
+                let Some(row) = grid.get_mut(y) else { return };
+                for (i, gph) in graphemes::iter(text).enumerate().scan(x, |at, (_, gph)| {
+                    let here = *at;
+                    *at += span_cw(gph).max(1);
+                    Some((here, gph))
+                }) {
+                    if i >= ow {
+                        break;
+                    }
+                    let wide = span_cw(gph) == 2;
+                    let (gph, wide) = if wide && i + 1 >= ow { (">", false) } else { (gph, wide) };
+                    if row[i].0.is_empty() && i > 0 {
+                        row[i - 1].0 = " ".into();
+                    }
+                    let end = i + usize::from(wide);
+                    if row.get(end + 1).is_some_and(|c| c.0.is_empty()) {
+                        row[end + 1].0 = " ".into();
+                    }
+                    row[i] = (gph.to_string(), st);
+                    if wide {
+                        row[i + 1] = (String::new(), st);
+                    }
+                }
+            };
+            for i in 0..g.height {
+                let mut spans: Vec<Span> = pane.rows.get(i).map_or(&[][..], Vec::as_slice).iter().map(|s| Span { style: hl.apply(s.style, ui, alt), text: s.text.clone() }).collect();
+                spans = take_cols(&spans, 0, g.width);
+                for (k, (t, st)) in cells_of(&spans).into_iter().enumerate() {
+                    if let Some(cell) = grid.get_mut(i + g.adj[0]).and_then(|r| r.get_mut(k + g.adj[3])) {
+                        *cell = (t, st);
+                    }
+                }
+            }
+            if active {
+                cursor = Some(((tx + pane.cursor.0 as i64).max(0) as usize, ty + pane.cursor.1));
+            }
+            if c.border {
+                let border = named(self, "FloatBorder");
+                let attr = |e: &Self, i: usize| if c.border_hl[i] == 0 { Style::Dual(border.0, border.1) } else { let s = group(e, c.border_hl[i]); Style::Dual(s.0, s.1) };
+                let ch = |i: usize| if c.border_chars[i].is_empty() { " ".to_string() } else { c.border_chars[i].clone() };
+                let (irow, icol) = (g.height, g.width);
+                let adj = g.adj;
+                let put = |grid: &mut Vec<Vec<(String, Style)>>, y: usize, x: usize, i: usize| set(grid, y, x, &ch(i), attr(self, i));
+                if adj[0] == 1 {
+                    if adj[3] == 1 {
+                        put(&mut grid, 0, 0, 0);
+                    }
+                    for i in 0..icol {
+                        put(&mut grid, 0, i + adj[3], 1);
+                    }
+                    if let Some(t) = &c.title {
+                        for (y, x, sp) in self.bordertext(t, c.title_width, c.title_pos, icol, 0, "FloatTitle", env, alt_env) {
+                            set(&mut grid, y, x, &sp.text, sp.style);
+                        }
+                    }
+                    if adj[1] == 1 {
+                        put(&mut grid, 0, icol + adj[3], 2);
+                    }
+                }
+                for i in 0..irow {
+                    if adj[3] == 1 {
+                        put(&mut grid, i + adj[0], 0, 7);
+                    }
+                    if adj[1] == 1 {
+                        let ic = if i == 0 && adj[0] == 0 && !c.border_chars[2].is_empty() { 2 } else { 3 };
+                        put(&mut grid, i + adj[0], icol + adj[3], ic);
+                    }
+                }
+                if adj[2] == 1 {
+                    let y = irow + adj[0];
+                    if adj[3] == 1 {
+                        put(&mut grid, y, 0, 6);
+                    }
+                    for i in 0..icol {
+                        let ic = if i == 0 && adj[3] == 0 && !c.border_chars[6].is_empty() { 6 } else { 5 };
+                        put(&mut grid, y, i + adj[3], ic);
+                    }
+                    if let Some(t) = &c.footer {
+                        for (y, x, sp) in self.bordertext(t, c.footer_width, c.footer_pos, icol, y, "FloatFooter", env, alt_env) {
+                            set(&mut grid, y, x, &sp.text, sp.style);
+                        }
+                    }
+                    if adj[1] == 1 {
+                        put(&mut grid, y, icol + adj[3], 4);
+                    }
+                }
+            }
+            for (y, row) in grid.into_iter().enumerate() {
+                put_at(rows, y0 + y, x0, spans_of(row));
+            }
+        }
+        cursor
+    }
+
+    /// What 'winhighlight' of window `id` makes of the groups it draws (`update_window_hl`, `win_hl_attr`); `float`: the window is a float,
+    /// whose `Normal` is `NormalFloat`.
+    pub(super) fn win_hl(&mut self, id: usize, float: bool) -> WinHl {
+        let env = self.buf.opts.env();
+        let alt_env = hl::Env { gui: !env.gui, ..env };
+        let spec = self.window_by_id(id).map(|w| w.opts.winhighlight.clone()).unwrap_or_default();
+        let mut map: Vec<(String, (hl::Style, hl::Style), u32)> = Vec::new();
+        for part in spec.split(',').filter(|p| !p.is_empty()) {
+            let Some((from, to)) = part.split_once(':') else { continue };
+            // An empty `{hl-to}` is a group with nothing in it (`hl_id` -1); a group that defines nothing changes nothing (`hl_get_ui_attr`
+            // with `optional`), and `Normal` is the default colors of the screen.
+            // shortcut: `{hl-to}` `Normal` is taken as nothing, where Neovim's namespace of the window draws some cells with the colors of
+            // the group (`screenattr()` tells them apart), upgrade with the namespaces of `nvim_set_hl()`.
+            let st = if to.is_empty() {
+                (hl::Style::default(), hl::Style::default())
+            } else {
+                let id = self.hl_groups.syn_check_group_pub(to).unwrap_or(0);
+                let st = (self.hl_groups.style_of_id(id, env), self.hl_groups.style_of_id(id, alt_env));
+                if st.0 == hl::Style::default() && st.1 == hl::Style::default() {
+                    continue;
+                }
+                st
+            };
+            // `parse_winhl_opt`: a group with nothing in it (`hl_id` -1) is defined with `HL_GLOBAL`, which goes into the cells drawn with it.
+            let tag = u32::from(to.is_empty());
+            map.retain(|(f, ..)| f != from);
+            map.push((from.to_string(), st, tag));
+        }
+        let get = |n: &str| map.iter().find(|(f, ..)| f == n).map(|&(_, st, tag)| (st, tag));
+        // `update_window_hl`: the `Normal` of the window.
+        let group = |n: &str| ((self.hl_groups.style(n, env).unwrap_or_default(), self.hl_groups.style(n, alt_env).unwrap_or_default()), 0);
+        let normal = match (float.then(|| get("NormalFloat")).flatten(), get("Normal")) {
+            (Some(n), _) => Some(n),
+            (None, Some(n)) => Some(n),
+            (None, None) if float => Some(group("NormalFloat")),
+            _ => None,
+        };
+        WinHl { normal, map }
+    }
+
+    /// `grid_draw_bordertext`: the cells of a title or footer in border row `y`, from the column `get_bordertext_col` gives; one wider
+    /// than the border shows its end after a `<`.
+    #[allow(clippy::too_many_arguments)]
+    fn bordertext(&self, chunks: &[super::script::extmarkapi::VChunk], width: usize, pos: u8, icol: usize, y: usize, default: &str, env: hl::Env, alt_env: hl::Env) -> Vec<(usize, usize, Span)> {
+        let def = (self.hl_groups.style(default, env).unwrap_or_default(), self.hl_groups.style(default, alt_env).unwrap_or_default());
+        let (tw, ic) = (width as i64, icol as i64);
+        let mut col = match pos {
+            0 => 1,
+            1 => ((ic - tw) / 2 + 1).max(1),
+            _ => (ic - tw + 1).max(1),
+        } as usize;
+        let mut overflow = tw - ic;
+        let mut out = Vec::new();
+        if overflow > 0 {
+            out.push((y, 1, Span { style: Style::Dual(def.0, def.1), text: "<".into() }));
+            col += 1;
+            overflow += 1;
+        }
+        // `next_virt_text_chunk`: the groups of a chunk with no text combine with the next one.
+        let mut hl: Option<(hl::Style, hl::Style)> = None;
+        for c in chunks {
+            if c.hl >= 0 {
+                let s = (self.hl_groups.style_of_id(c.hl as usize, env), self.hl_groups.style_of_id(c.hl as usize, alt_env));
+                hl = Some(hl.map_or(s, |h| (h.0.combine(s.0), h.1.combine(s.1))));
+            }
+            let Some(text) = &c.text else { continue };
+            let st = hl.take().unwrap_or(def);
+            let mut text: &str = text;
+            if overflow > 0 {
+                let cells = str_width(text) as i64;
+                if overflow >= cells {
+                    overflow -= cells;
+                    continue;
+                }
+                while overflow > 0 && !text.is_empty() {
+                    let g = graphemes::iter(text).next().expect("a cluster");
+                    overflow -= span_cw(g) as i64;
+                    text = &text[g.len()..];
+                }
+            }
+            out.push((y, col, Span { style: Style::Dual(st.0, st.1), text: text.to_string() }));
+            col += str_width(text);
+        }
+        out
     }
 
     /// The message row when no command line is being typed: the message, or the mode and the
@@ -2340,7 +2685,14 @@ impl Editor {
             spans.extend(row);
             spans.extend(tail);
         } else if tail.is_empty() {
-            spans.extend(self.msg_line_spans(&fit(&left, w), style));
+            // `msg_clr_eos`: the rest of the row is cleared, without the group of the message.
+            let left = fit(&left, w);
+            let text = left.trim_end_matches(' ');
+            let have = str_width(text);
+            spans.extend(self.msg_line_spans(text, style));
+            if have < w {
+                spans.push(Span { style: Style::Plain, text: " ".repeat(w - have) });
+            }
         } else {
             spans.extend(self.msg_line_spans(&left, style));
             spans.extend(tail);
@@ -3286,6 +3638,130 @@ enum Glyph<'a> {
 }
 
 /// Width of `s` as `fit` draws it (a tab as one cell, like a control char).
+/// `compose_line` of a grid that blends (`grid->blending`): a cell whose group has `blend` is mixed with the cell under it
+/// (`hl_blend_attrs`), and a blank of it shows the char under it (`thru`).
+struct Blend<'a> {
+    ui: &'a hl::Ui,
+    alt: &'a hl::Ui,
+    gui: bool,
+    light: bool,
+}
+
+impl Blend<'_> {
+    fn overlay(&self, row: &mut Vec<Span>, base: &[Span], x: usize, spans: Vec<Span>) {
+        let mut cells = cells_of(row);
+        let mut under = cells_of(base);
+        let front = cells_of(&spans);
+        if cells.len() < x + front.len() {
+            cells.resize(x + front.len(), (" ".into(), Style::Plain));
+        }
+        if under.len() < x + front.len() {
+            under.resize(x + front.len(), (" ".into(), Style::Plain));
+        }
+        let mut i = 0;
+        while i < front.len() {
+            let (ft, fs) = &front[i];
+            let at = x + i;
+            let fa = super::screen::plane(*fs, self.ui, false);
+            let fb = super::screen::plane(*fs, self.alt, true);
+            let ratio = fa.blend;
+            if ratio <= 0 {
+                cells[at] = front[i].clone();
+                i += 1;
+                continue;
+            }
+            let blank = |t: &str| t == " " || t == "\u{2800}";
+            let wide = under.get(at + 1).is_some_and(|c| c.0.is_empty());
+            let mut thru = blank(ft) && !under[at].0.is_empty();
+            if wide {
+                thru &= front.get(i + 1).is_some_and(|c| blank(&c.0));
+            }
+            let (bs, n) = (under[at].1, if wide && thru { 2 } else { 1 });
+            let (ba, bb) = (super::screen::plane(bs, self.ui, false), super::screen::plane(bs, self.alt, true));
+            let (sa, sb) = (self.blend(ba, fa, ratio, thru, self.gui, self.ui), self.blend(bb, fb, ratio, thru, !self.gui, self.alt));
+            for k in 0..n {
+                let text = if thru { under[at + k].0.clone() } else { front[i + k].0.clone() };
+                cells[at + k] = (text, Style::Dual(sa, sb));
+            }
+            i += n;
+        }
+        *row = spans_of(cells);
+    }
+
+    /// `hl_blend_attrs` in one plane: the `gui` colors (`rgb_*`, with the default colors forced: `get_colors_force`) or the `cterm` ones.
+    fn blend(&self, back: hl::Style, front: hl::Style, ratio: i16, thru: bool, gui: bool, ui: &hl::Ui) -> hl::Style {
+        let r = i32::from(ratio);
+        if !gui {
+            // The `cterm` numbers are kept plus one, 0 for none (`sg_cterm_fg`), and blended as they are.
+            let enc = |c: Option<hl::Color>| match c {
+                Some(hl::Color::Ansi(n)) => i32::from(n) + 1,
+                _ => 0,
+            };
+            let dec = |n: i32| (n > 0).then(|| hl::Color::Ansi((n - 1) as u8));
+            return if thru {
+                hl::Style { fg: dec(rgb2cterm(rgb_blend(r, cterm2rgb(enc(back.fg)), cterm2rgb(enc(front.bg))))), bg: front.bg, attrs: back.attrs, blend: -1 }
+            } else {
+                hl::Style { blend: -1, ..front }
+            };
+        }
+        let rgb = |c: Option<hl::Color>, normal: Option<hl::Color>, default: i32| match c.or(normal) {
+            Some(hl::Color::Rgb(r, g, b)) => (i32::from(r) << 16) | (i32::from(g) << 8) | i32::from(b),
+            Some(hl::Color::Ansi(n)) => cterm2rgb(i32::from(n)),
+            None => default,
+        };
+        let (dfg, dbg) = if self.light { (0, 0xFF_FFFF) } else { (0xFF_FFFF, 0) };
+        let force = |s: hl::Style| {
+            let (mut fg, mut bg) = (rgb(s.fg, ui.normal.fg, dfg), rgb(s.bg, ui.normal.bg, dbg));
+            if s.attrs.has(hl::Attrs::REVERSE) {
+                std::mem::swap(&mut fg, &mut bg);
+            }
+            (fg, bg, s.attrs.without(hl::Attrs::REVERSE))
+        };
+        let (bf, bb, battrs) = force(back);
+        let (ff, fb, fattrs) = force(front);
+        let col = |v: i32| Some(hl::Color::Rgb((v >> 16) as u8, (v >> 8) as u8, v as u8));
+        let (fg, attrs) = if thru { (rgb_blend(r, bf, fb), battrs) } else { (rgb_blend(r / 2, bf, ff), fattrs) };
+        let bg = if (r == 100 && back.bg.is_none()) || (back.bg.is_none() && front.bg.is_none()) { None } else { col(rgb_blend(r, bb, fb)) };
+        hl::Style { fg: col(fg), bg, attrs, blend: -1 }
+    }
+}
+
+/// `rgb_blend`.
+fn rgb_blend(ratio: i32, a: i32, b: i32) -> i32 {
+    let ch = |v: i32, s: i32| (v >> s) & 0xFF;
+    let mix = |s: i32| (ratio * ch(a, s) + (100 - ratio) * ch(b, s)) / 100;
+    (mix(16) << 16) + (mix(8) << 8) + mix(0)
+}
+
+/// `hl_rgb2cterm_color`.
+fn rgb2cterm(rgb: i32) -> i32 {
+    let (r, g, b) = ((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+    (r * 6 / 256) * 36 + (g * 6 / 256) * 6 + (b * 6 / 256)
+}
+
+/// `hl_cterm2rgb_color`: xterm's colors.
+fn cterm2rgb(nr: i32) -> i32 {
+    const CUBE: [i32; 6] = [0x00, 0x5F, 0x87, 0xAF, 0xD7, 0xFF];
+    const ANSI: [(i32, i32, i32); 16] = [
+        (0, 0, 0), (224, 0, 0), (0, 224, 0), (224, 224, 0), (0, 0, 224), (224, 0, 224), (0, 224, 224), (224, 224, 224),
+        (128, 128, 128), (255, 64, 64), (64, 255, 64), (255, 255, 64), (64, 64, 255), (255, 64, 255), (64, 255, 255), (255, 255, 255),
+    ];
+    let (r, g, b) = if nr < 0 {
+        (0, 0, 0)
+    } else if nr < 16 {
+        ANSI[nr as usize]
+    } else if nr < 232 {
+        let i = nr - 16;
+        (CUBE[(i / 36 % 6) as usize], CUBE[(i / 6 % 6) as usize], CUBE[(i % 6) as usize])
+    } else if nr < 256 {
+        let v = 0x08 + (nr - 232) * 10;
+        (v, v, v)
+    } else {
+        (0, 0, 0)
+    };
+    (r << 16) + (g << 8) + b
+}
+
 /// The cells of a cluster of a span: the `\u{2}` and `\u{3}` that stand for the `>` and `<` of a wide char cut by an edge are one cell each.
 fn span_cw(g: &str) -> usize {
     if g == "\u{2}" || g == "\u{3}" { 1 } else { graphemes::width(g, 1) }

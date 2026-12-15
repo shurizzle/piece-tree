@@ -263,42 +263,43 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
         None => None,
         Some(v) => {
             let id = e.nr(v);
-            match usize::try_from(id).ok().filter(|i| e.window_ids().contains(i)) {
+            match usize::try_from(id).ok().filter(|i| e.win_list().contains(i)) {
                 Some(w) => Some(w),
                 None => return Value::list(Vec::new()),
             }
         }
     };
-    let rects = e.win_rects();
-    let ids = e.window_ids();
+    let ids = e.win_list();
     let mut out = Vec::new();
-    for (i, &id) in ids.iter().enumerate() {
+    let mut winnr = 0;
+    for &id in &ids {
+        winnr += i64::from(e.win_has_winnr(id));
         if want.is_some_and(|w| w != id) {
             continue;
         }
-        let Some(r) = rects.iter().find(|(w, _)| *w == id).map(|(_, r)| *r) else { continue };
-        let status = 1usize;
+        let Some((row, col, width, height)) = e.win_box(id) else { continue };
+        // A float has no status line.
+        let status = usize::from(!e.is_float(id));
         let (top, left) = e.win_view_of(id);
         let buf = e.win_buf(id);
         let lines = e.buffer(buf).map_or(0, |b| b.doc.text().line_count());
-        let height = r.h.saturating_sub(status);
         let textoff = e.win_col_off_of(id, lines, height);
-        let botline = e.win_botline(id, height, r.w.saturating_sub(textoff));
+        let botline = e.win_botline(id, height, width.saturating_sub(textoff));
         let vars = e.win_vars_of(id);
         out.push(dict(vec![
             ("tabnr", int(1)),
-            ("winnr", int(i as i64 + 1)),
+            ("winnr", int(if e.win_has_winnr(id) { winnr } else { 0 })),
             ("winid", int(id as i64)),
             ("height", int(height as i64)),
             ("status_height", int(status as i64)),
-            ("winrow", int(r.y as i64 + 1)),
+            ("winrow", int(row + 1)),
             ("topline", int(top as i64 + 1)),
             ("botline", int(botline as i64)),
             ("leftcol", int(left as i64)),
             ("winbar", int(0)),
-            ("width", int(r.w as i64)),
+            ("width", int(width as i64)),
             ("bufnr", int(buf as i64)),
-            ("wincol", int(r.x as i64 + 1)),
+            ("wincol", int(col + 1)),
             ("textoff", int(textoff as i64)),
             ("terminal", int(0)),
             ("quickfix", int(0)),

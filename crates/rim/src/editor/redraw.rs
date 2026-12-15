@@ -169,6 +169,7 @@ fn style_words(s: Style) -> ([u64; 5], usize) {
         Style::DecorUnder(a, b, u) => two(5, u as u64, a, b),
         Style::DecorVisual(a, b, u) => two(6, u as u64, a, b),
         Style::DecorOver(a, b, t) => two(7, t as u64, a, b),
+        Style::Tag(a, b, t) => two(8, u64::from(t), a, b),
         other => ([other.group() + 2, 0, 0, 0, 0], 2),
     }
 }

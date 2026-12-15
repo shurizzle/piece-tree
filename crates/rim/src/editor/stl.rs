@@ -1686,7 +1686,7 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
     };
     let wid = match winid {
         None | Some(0) => e.win.id,
-        Some(n) => match usize::try_from(n).ok().filter(|i| e.window_ids().contains(i)) {
+        Some(n) => match usize::try_from(n).ok().filter(|i| e.win_list().contains(i)) {
             Some(i) if !use_tabline => i,
             _ if use_tabline => e.win.id,
             _ => return err(e, format!("unknown winid {n}")),

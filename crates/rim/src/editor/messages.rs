@@ -397,6 +397,18 @@ impl Editor {
         if cells(&s) > 80 { trunc_string(&s, 80) } else { s }
     }
 
+    /// `msg_source`: where an error comes from, written now (not as part of the error, which `:try` may throw).
+    pub(super) fn msg_source(&mut self) {
+        if self.scripts.emsg_silent > 0 {
+            return;
+        }
+        let lines = self.scripts.error_header();
+        if !lines.is_empty() {
+            // shortcut: written to a redirection and the history, not on the screen, upgrade when a test sees the screen of it.
+            self.capture_msg(&lines.join("\n"), false);
+        }
+    }
+
     pub(super) fn info(&mut self, text: impl Into<String>) {
         let text = self.msg_strtrunc(text.into());
         self.info_whole(text);
@@ -629,6 +641,12 @@ impl Editor {
         let text = trans(&text.into(), multiline);
         // `emsg_not_now`
         if self.scripts.emsg_skip > 0 {
+            return;
+        }
+        // `TRY_WRAP` of an API function: the message is the error of the call.
+        if let Some(slot) = self.api_try.as_mut() {
+            slot.get_or_insert(text);
+            self.scripts.did_emsg = true;
             return;
         }
         // Under an active `:try` the message is kept to be thrown as an exception, and not shown.

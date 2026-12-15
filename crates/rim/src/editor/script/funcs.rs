@@ -140,6 +140,11 @@ const FUNCS: &[Func] = &[
     func("nvim_buf_get_commands", 2, 2, |e, a| secure(e, a, super::usercmd::f_nvim_buf_get_commands)),
     func("nvim_clear_autocmds", 1, 1, |e, a| secure(e, a, super::autocmdapi::f_nvim_clear_autocmds)),
     func("nvim_create_augroup", 2, 2, |e, a| secure(e, a, super::autocmdapi::f_nvim_create_augroup)),
+    func("nvim_open_win", 3, 3, |e, a| secure(e, a, crate::editor::float::f_nvim_open_win)),
+    func("nvim_win_set_config", 2, 2, |e, a| secure(e, a, crate::editor::float::f_nvim_win_set_config)),
+    func("nvim_win_get_config", 1, 1, |e, a| secure(e, a, crate::editor::float::f_nvim_win_get_config)),
+    func("nvim_win_close", 2, 2, |e, a| secure(e, a, crate::editor::float::f_nvim_win_close)),
+    func("nvim_win_hide", 1, 1, |e, a| secure(e, a, crate::editor::float::f_nvim_win_hide)),
     func("nvim_create_namespace", 1, 1, |e, a| secure(e, a, super::extmarkapi::f_nvim_create_namespace)),
     func("nvim_get_namespaces", 0, 0, |e, a| secure(e, a, super::extmarkapi::f_nvim_get_namespaces)),
     func("nvim_buf_set_extmark", 5, 5, |e, a| secure(e, a, super::extmarkapi::f_nvim_buf_set_extmark)),
@@ -2516,7 +2521,9 @@ fn f_winlayout(e: &mut Editor, a: &[Value]) -> Value {
 /// `get_winnr` for the current tab page.
 pub(super) fn f_winnr(e: &mut Editor, a: &[Value]) -> Value {
     let ids = e.win_list();
-    let pos = |id: usize| ids.iter().position(|&w| w == id).map_or(0, |i| i as i64 + 1);
+    // The windows up to `id` that `win_has_winnr` numbers.
+    let has: Vec<bool> = ids.iter().map(|&w| e.win_has_winnr(w)).collect();
+    let pos = |id: usize| ids.iter().position(|&w| w == id).map_or(0, |i| has[..=i].iter().filter(|&&h| h).count() as i64);
     let Some(v) = a.first() else { return int(pos(e.win.id)) };
     let Some(arg) = e.str_chk(v) else { return int(0) };
     let twin = match arg.as_str() {
@@ -2553,7 +2560,7 @@ fn f_win_getid(e: &mut Editor, a: &[Value]) -> Value {
     {
         return int(-1);
     }
-    int(e.win_list().get(nr as usize - 1).map_or(0, |&id| id as i64))
+    int(e.winnr_list().get(nr as usize - 1).map_or(0, |&id| id as i64))
 }
 
 /// `win_gettype([nr])`: `autocmd`, `preview`, `command` (the command-line window), or empty; `unknown` for no such window.
@@ -2565,11 +2572,13 @@ fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
             None => return Value::Str("unknown".into()),
         },
     };
-    // shortcut: no `popup`/`quickfix`/`loclist` (no such windows).
+    // shortcut: no `quickfix`/`loclist` (no such windows).
     let t = if e.aucmd_win == Some(id) {
         "autocmd"
     } else if e.window_by_id(id).is_some_and(|w| w.opts.previewwindow) {
         "preview"
+    } else if e.is_float(id) {
+        "popup"
     } else if e.cmdwin.as_ref().is_some_and(|c| c.win == id) {
         "command"
     } else {
@@ -2584,7 +2593,7 @@ fn f_win_gotoid(e: &mut Editor, a: &[Value]) -> Value {
     if id as usize == e.win.id && id > 0 {
         return int(1);
     }
-    match usize::try_from(id).ok().filter(|i| e.window_ids().contains(i)) {
+    match usize::try_from(id).ok().filter(|i| e.win_list().contains(i)) {
         Some(w) => {
             e.win_enter(w);
             int(1)
@@ -2607,10 +2616,12 @@ fn buf_win_common(e: &mut Editor, a: &[Value], get_nr: bool) -> Value {
         return int(-1);
     }
     let Some(buf) = e.tv_get_buf(&a[0]) else { return int(-1) };
-    for (i, id) in e.win_list().into_iter().enumerate() {
+    let mut winnr = 0;
+    for id in e.win_list() {
+        winnr += i64::from(e.win_has_winnr(id));
         let shown = if id == e.win.id { e.buf.id } else { e.windows.iter().find(|w| w.id == id).map_or(0, |w| w.buf) };
-        if shown == buf {
-            return int(if get_nr { i as i64 + 1 } else { id as i64 });
+        if shown == buf && (!get_nr || e.win_has_winnr(id)) {
+            return int(if get_nr { winnr } else { id as i64 });
         }
     }
     int(-1)
@@ -3735,14 +3746,12 @@ fn f_winrestview(e: &mut Editor, a: &[Value]) -> Value {
 /// `f_winheight` and `f_winwidth`: `w_view_height` (without the status row) and `w_view_width` of a window, -1 when there is none.
 fn f_winheight(e: &mut Editor, a: &[Value]) -> Value {
     let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return int(-1) };
-    let rects = e.win_rects();
-    let status = 1usize;
-    int(rects.iter().find(|(w, _)| *w == id).map_or(-1, |(_, r)| r.h.saturating_sub(status) as i64))
+    int(e.win_box(id).map_or(-1, |r| r.3 as i64))
 }
 
 fn f_winwidth(e: &mut Editor, a: &[Value]) -> Value {
     let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return int(-1) };
-    int(e.win_rects().iter().find(|(w, _)| *w == id).map_or(-1, |(_, r)| r.w as i64))
+    int(e.win_box(id).map_or(-1, |r| r.2 as i64))
 }
 
 /// `foldclosed_both`: the first (or last) line of the closed fold that holds `lnum`, -1 when there is none.

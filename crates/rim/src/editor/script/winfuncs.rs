@@ -97,8 +97,8 @@ impl Editor {
         let (Some(id), Some(name)) = (win, varname) else { return };
         self.with_window(id, |e| {
             if let Some(opt) = name.strip_prefix('&') {
-                // `set_option_from_tv`: the errors are given as `:let &opt =` gives them.
-                match e.let_option(opt, '=', &value) {
+                // `set_option_from_tv`: the local value (`OPT_LOCAL`), the errors given as `:let &opt =` gives them.
+                match e.with_local_scope(|e| e.let_option(opt, '=', &value)) {
                     Ok(Some(m)) if !m.is_empty() => e.error(m),
                     Err(m) if !m.is_empty() => e.error(m),
                     _ => {}
@@ -200,13 +200,14 @@ pub(super) fn f_gettabinfo(e: &mut Editor, a: &[Value]) -> Value {
 /// `win_id2win({winid})`: its number in the current tab page, 0 for none.
 pub(super) fn f_win_id2win(e: &mut Editor, a: &[Value]) -> Value {
     let id = i64::from(e.nr(&a[0]) as i32);
-    int(e.win_list().iter().position(|&w| w as i64 == id).map_or(0, |i| i as i64 + 1))
+    int(e.winnr_list().iter().position(|&w| w as i64 == id).map_or(0, |i| i as i64 + 1))
 }
 
 /// `win_id2tabwin({winid})`: `[tabnr, winnr]`, `[0, 0]` for none.
 pub(super) fn f_win_id2tabwin(e: &mut Editor, a: &[Value]) -> Value {
     let id = i64::from(e.nr(&a[0]) as i32);
-    let (tab, nr) = e.win_list().iter().position(|&w| w as i64 == id).map_or((0, 0), |i| (1, i as i64 + 1));
+    // `win_get_tabwin`: a window without a number is not found.
+    let (tab, nr) = e.winnr_list().iter().position(|&w| w as i64 == id).map_or((0, 0), |i| (1, i as i64 + 1));
     Value::list(vec![int(tab), int(nr)])
 }
 
@@ -233,7 +234,7 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `win_screenpos({nr})`: the screen row and column of the window, `[0, 0]` for none.
 pub(super) fn f_win_screenpos(e: &mut Editor, a: &[Value]) -> Value {
-    let pos = find_win_by_nr_or_id(e, &a[0]).and_then(|id| e.win_rects().into_iter().find(|(w, _)| *w == id)).map_or((0, 0), |(_, r)| (r.y as i64 + 1, r.x as i64 + 1));
+    let pos = find_win_by_nr_or_id(e, &a[0]).and_then(|id| e.win_box(id)).map_or((0, 0), |r| (r.0 + 1, r.1 + 1));
     Value::list(vec![int(pos.0), int(pos.1)])
 }
 
@@ -301,13 +302,13 @@ pub(super) fn f_win_splitmove(e: &mut Editor, a: &[Value]) -> Value {
         e.win_enter(target);
     }
     // Autocommands may have gone elsewhere or closed the window.
-    let r = if e.win.id == target && e.window_ids().contains(&wp) {
+    let r = if e.win.id == target && e.win_list().contains(&wp) {
         if e.win_splitmove(wp, size, flags, vertical) { 0 } else { -1 }
     } else {
         e.error("E855: Autocommands caused command to abort");
         -1
     };
-    if old != e.win.id && e.window_ids().contains(&old) {
+    if old != e.win.id && e.win_list().contains(&old) {
         e.win_enter(old);
     }
     int(r)
@@ -318,9 +319,12 @@ pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
     let rects = e.win_rects();
     let mut out = String::new();
     for _ in 0..2 {
-        for (i, id) in e.window_ids().into_iter().enumerate() {
+        for (i, id) in e.winnr_list().into_iter().enumerate() {
             // The status row is not counted, as `winheight()` does.
-            let (h, w) = rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w));
+            let (h, w) = match e.win_box(id) {
+                Some(b) if e.is_float(id) => (b.3, b.2),
+                _ => rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w)),
+            };
             out.push_str(&format!("{}resize {h}|vert {}resize {w}|", i + 1, i + 1));
         }
     }

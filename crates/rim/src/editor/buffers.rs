@@ -815,7 +815,13 @@ impl Editor {
         }
         // 'winfixheight' and 'winfixwidth' belong to the window, not to the buffer it shows.
         let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow);
+        // 'scroll' is the window's own (`w_p_scr` is not in `winopt_T`): it stays.
+        let scroll = self.win.opts.scroll;
         self.win.opts = self.get_winopts(self.win.id, id);
+        self.win.opts.scroll = scroll;
+        if self.win.config.minimal {
+            self.win_set_minimal_style(self.win.id);
+        }
         (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow) = fixed;
         // `get_winopts`: `clearFolding`, 'foldlevel' set to 'foldlevelstart' when that is not negative, and the folds are worked out
         // later (`enter_buffer`: `foldUpdateAll`).
@@ -876,9 +882,11 @@ impl Editor {
             .iter()
             .find(|w| w.win == Some(win) && w.opts.is_some())
             .or_else(|| b.wininfo.iter().find(|w| w.opts.is_some() || shows(w.win)));
+        // A window of `style` `minimal` gives no options.
+        let minimal = |w: Option<usize>| w.and_then(|w| self.window_by_id(w)).is_some_and(|w| w.config.minimal);
         match wip {
-            Some(w) if w.win != Some(win) && shows(w.win) => self.window_by_id(w.win.expect("shows a window")).map(|w| w.opts.clone()).unwrap_or(all),
-            Some(WinInfo { opts: Some(o), .. }) => o.clone(),
+            Some(w) if w.win != Some(win) && shows(w.win) && !minimal(w.win) => self.window_by_id(w.win.expect("shows a window")).map(|w| w.opts.clone()).unwrap_or(all),
+            Some(WinInfo { opts: Some(o), win: w, .. }) if w.is_none() || *w == Some(win) || !minimal(*w) => o.clone(),
             _ => all,
         }
     }

@@ -16,6 +16,7 @@ Minimal vim-like terminal editor in `crates/rim/`. Purpose: exercise the library
 | `src/editor/literal.rs` | the codes typed after `Ctrl+V` |
 | `src/editor/messages.rs` | message kinds, history, hit-enter |
 | `src/editor/windows.rs` | `Window` (cursor, scroll), `Split` layout tree, `Rect`s, `neighbor`, `:sp`/`:vs`, `Ctrl+W` |
+| `src/editor/float.rs` | floating windows (`winfloat.c`, the float half of `api/win_config.c`): `WinConfig`, `nvim_open_win()`, `nvim_win_set_config()`, `nvim_win_get_config()`, `nvim_win_close()`, `nvim_win_hide()`, `parse_win_config` and its errors, the place of a float (`win_config_float`, `ui_ext_win_position`), the order of the floats on the screen; `render.rs` `floats_draw` draws them over the windows with their border, title and footer |
 | `src/editor/ex.rs` | command lines: range parser (shared by every `:` command), name and argument, dispatcher, line commands (`:d :y :m :t :> :< :j :p := :normal :g :v :sort :r :w :sav :wq :x :retab`, `:set ff`), `LineMarks`, atomic write (`write_atomic`/`append_to`: the last line ending of the file) |
 | `src/editor/parse.rs` | Normal-mode grammar (`parse`, `Cmd`), key sets, `strip_counts`, key ↔ char mapping, keys ↔ register text (`key_char`, `text_keys`) |
 | `src/editor/graphemes.rs` | grapheme clusters (columns, widths, spans), `LineIndex` of long lines |
@@ -270,10 +271,10 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | `:bd[!] [N]` | delete buffer N (default current); refuses a modified one without `!`; windows showing it move to the alternate or first other buffer; deleting the last buffer leaves an empty one without a file |
 | `Ctrl+^` | alternate buffer (the one shown before) |
 | `:[N]sp [file]` `:[N]vs [file]` `:[N]new` `:[N]vnew` | split the window: a new view of the same buffer and cursor above / on the left (then `:e file` in it); `N` is the height (width) of the new window, 'winheight'/'winwidth' do not make it bigger (`win_split(size, flags)`); `:0sp` is `:1sp` |
-| `:clo[se]` `:on[ly]` | close the window (not the last) / close all others |
+| `:clo[se]` `:on[ly]` | close the window (not the last) / close all others, the floats too (from a float: `E5601: Cannot close window, only floating window would remain`) |
 | `:ped[it][!] [+cmd] [file]` `:pb[uffer][!] [+cmd] [N]` `:pc[lose][!]` | edit a file / go to a buffer in the preview window, made (`'previewheight'` rows) when there is none, the cursor staying in the current window; close the preview window (`E11` in the command-line window) |
 | `Ctrl+W h/j/k/l` | to the window left/below/above/right, the one across that edge on the cursor's row/column; a count repeats |
-| `Ctrl+W w` | next window in layout order (wraps); `N Ctrl+W w` the Nth |
+| `Ctrl+W w` | next window in layout order (wraps), then the floats; a float that is hidden or cannot be focused is passed over; `N Ctrl+W w` the Nth |
 | `Ctrl+W c` `o` `s` `v` | `:close`, `:only`, `:sp`, `:vs` |
 | `Ctrl+W P` `z` | go to the preview window (`E441: There is no preview window`) / `:pclose` |
 | `Ctrl+W K` `J` `H` `L` | `win_splitmove`: the window goes to the top, bottom, left or right of the whole layout (full width or height) |
@@ -435,6 +436,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `listchars` | `lcs` | `tab:> ,trail:-,nbsp:+` | global-local (as `'fillchars'`): `eol tab leadtab space multispace lead leadmultispace trail nbsp extends precedes conceal` as `set_chars_option` checks them (`E1511`, `E1512`, `E1572`, one cell each); `row_spans` draws them in `Whitespace`, `NonText` (`eol`, `extends`, `precedes`) and `SpecialKey` (control chars); the layout counts the cell of `eol` (`Tabs::eol`) and the two cells of `^I` (`Tabs::ctrl`) |
 | `conceallevel` | `cole` | 0 | window-local, 0 to 3 (`E474` above, `E487` below): 0 shows the text of a window match with the `Conceal` group, 1 hides it with a blank (or the `conceal` char of the match, or of `'listchars'`), 2 with the `conceal` char only, 3 not at all |
 | `concealcursor` | `cocu` | empty | window-local flags `n v i c`: in these modes the cursor line is concealed too (`E539` for another char) |
+| `winhighlight` | `winhl` | empty | window-local `{hl-from}:{hl-to}` pairs: the window draws a group of its rows with another one, an empty `{hl-to}` clears it (`E474`, `E5248`); `style` `minimal` of a float adds `EndOfBuffer:` |
 | `display` | `dy` | `lastline` | `lastline`: `@@@` (`'fillchars'` `lastline`) over the last cells of the last row when the last line does not fit; `truncate`: `@@@` in the last row and blanks after; neither: the rows of the line are an `@` and blanks; `uhex`: `<xx>` for what cannot be printed (`graphemes::set_uhex`); `msgsep` has no effect |
 | `fillchars` | `fcs` | empty | `name:char` items of one cell (`stl`, `stlnc`, `vert`..., `fold`, `foldopen`, `foldclose`, `foldsep`, `foldinner`, `eob`...); global-local; `eob` (default `~`) is drawn at column 0 of each row past the last line, before the number and fold columns, in `EndOfBuffer` (`win_draw_end`) |
 | `ignorecase` | `ic` | off | searches ignore case |

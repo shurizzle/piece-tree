@@ -39,7 +39,8 @@ impl Editor {
             && self.buf.path.is_none()
             && self.buf.id == 1
             && self.win.id == FIRST_WIN_ID
-            && self.windows.is_empty()
+            // `one_window(curwin)`: floats do not count.
+            && self.window_ids().len() == 1
             && !self.buf.opts.shortmess('I')
     }
 

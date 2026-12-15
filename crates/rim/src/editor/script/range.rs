@@ -55,9 +55,9 @@ impl Editor {
     /// The number of the current window and the highest one, or of the buffer.
     pub(super) fn addr_context(&self, t: AddrType) -> (i64, i64) {
         match t {
+            // `CURRENT_WIN_NR`, `LAST_WIN_NR`: the floats count.
             AddrType::Windows => {
-                let mut ids = Vec::new();
-                self.split.leaves(&mut ids);
+                let ids = self.win_list();
                 (ids.iter().position(|&i| i == self.win.id).map_or(1, |p| p as i64 + 1), ids.len().max(1) as i64)
             }
             AddrType::Buffers | AddrType::LoadedBuffers => (self.buf.id as i64, self.next_buf as i64),

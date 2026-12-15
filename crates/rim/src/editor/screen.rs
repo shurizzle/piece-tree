@@ -176,7 +176,7 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
         Style::Substitute => ui.substitute,
         Style::CurSearch => ui.cur_search,
         Style::Syntax(st) => st,
-        Style::Dual(shown, other) | Style::Virt(shown, other) => if hidden { other } else { shown },
+        Style::Dual(shown, other) | Style::Virt(shown, other) | Style::Tag(shown, other, _) => if hidden { other } else { shown },
         Style::VisualOver(shown, other) => (if hidden { other } else { shown }).combine_gui(ui.visual),
         // The group of a mark under a search match (and the Visual area): `hl_combine_attr(decor_attr, search_attr)`, the area on top.
         Style::DecorUnder(shown, other, u) => (if hidden { other } else { shown }).combine_gui(plane(under_style(u), ui, hidden)),
@@ -243,7 +243,7 @@ fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
     let st = plane(style, ui, false);
     let other = plane(style, alt, true);
     // A span's own background (matches) wins over the cursor line's.
-    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other.bg.or(if line_bg { alt.cursor_line.bg } else { None }), other.attrs) }
+    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other.bg.or(if line_bg { alt.cursor_line.bg } else { None }), other.attrs), blend: st.blend.max(0).into(), tag: if let Style::Tag(_, _, t) = style { t } else { 0 } }
 }
 
 /// The cells of `f`, rows shorter than the screen ending in blanks.
@@ -272,7 +272,8 @@ fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<Skip
                     continue;
                 }
             }
-            let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y) && if y == r.start { f.cursor_cols.contains(&x) } else { f.cursor_cols_rest.contains(&x) });
+            let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y) && if y == r.start { f.cursor_cols.contains(&x) } else { f.cursor_cols_rest.contains(&x) })
+                || f.other_lines.iter().any(|(row, cols)| *row == y && cols.contains(&x));
             let attr = tui.attr_id(resolve(s.style, line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)), ui, &f.ui_alt));
             if s.text.bytes().all(|b| (0x20..0x7f).contains(&b)) {
                 for b in s.text.bytes().take(w - x) {
@@ -396,11 +397,11 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         // `tui_grid_resize` and `tui_grid_clear`: what was on the screen is gone.
         shown.tui.grid_resize(w as i32, h as i32);
         shown.ui = None;
-        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default() });
+        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default(), blend: 0, tag: 0 });
         shown.tui.grid_clear();
         shown.shown.resize(w, h, BLANK);
     } else if shown.ui != Some(ui) {
-        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default() });
+        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default(), blend: 0, tag: 0 });
     }
     shown.ui = Some(ui);
     // The table of clusters starts again when it is large: with the screen cleared nothing refers to it.

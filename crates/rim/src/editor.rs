@@ -30,6 +30,7 @@ mod script;
 pub(crate) use script::delete_tempdir;
 mod ex;
 mod filetype;
+mod float;
 mod fold;
 mod fold_iems;
 mod foldops;
@@ -494,6 +495,18 @@ pub struct Editor {
     /// `aucmd_win`: the id of the window that shows a buffer no window shows while its autocommands run (made once, then reused);
     /// it is not in the layout (Neovim's is floating).
     aucmd_win: Option<usize>,
+    /// The floating windows, in the order of the window list (`float.rs`), and the count that orders them on the screen.
+    floats: Vec<usize>,
+    float_seq: u64,
+    /// `TRY_WRAP` of an API function: the first error message given while it runs, not shown (`Editor::api_try`).
+    api_try: Option<Option<String>>,
+    /// `autocmd_no_enter`, `autocmd_no_leave`: `WinEnter`/`BufEnter` and `WinLeave`/`BufLeave` do not happen.
+    au_no_enter: u32,
+    au_no_leave: u32,
+    /// The window a float's split puts in the layout, and the float (`Editor::split_from_float`).
+    split_new: Option<(windows::Window, usize)>,
+    /// The layout and screen size the floats were last placed for (`Editor::floats_check_anchored`).
+    float_layout: Option<float::LayoutKey>,
     /// `split_disallowed`, `close_disallowed`: `window_layout_lock` while `WinNewPre` runs.
     split_disallowed: u32,
     close_disallowed: u32,
@@ -1018,6 +1031,13 @@ impl Editor {
             arglist: Vec::new(),
             exit_value: 0,
             aucmd_win: None,
+            floats: Vec::new(),
+            float_seq: 0,
+            api_try: None,
+            au_no_enter: 0,
+            au_no_leave: 0,
+            split_new: None,
+            float_layout: None,
             split_disallowed: 0,
             close_disallowed: 0,
             arg_had_last: false,

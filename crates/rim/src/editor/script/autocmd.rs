@@ -1480,6 +1480,10 @@ impl Editor {
     /// `eap`: the `v:cmdarg` and `v:cmdbang` of the command. True when some ran.
     #[allow(clippy::too_many_arguments)]
     pub(in crate::editor) fn apply_autocmds_group(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, group: i32, buf: Option<usize>, eap: Option<(String, bool)>) -> bool {
+        // `autocmd_no_enter`, `autocmd_no_leave`: checked where these events are given.
+        if (self.au_no_enter > 0 && matches!(event, EVENT_WINENTER | EVENT_BUFENTER)) || (self.au_no_leave > 0 && matches!(event, EVENT_WINLEAVE | EVENT_BUFLEAVE)) {
+            return false;
+        }
         let retval = self.apply_inner(event, fname, fname_io, force, group, buf, eap);
         // `BYPASS_AU`: a buffer that is wiped out takes its buffer-local autocommands along.
         if event == EVENT_BUFWIPEOUT
@@ -2037,13 +2041,13 @@ impl Editor {
     }
 
     /// `:noautocmd`: 'eventignore' is "all" while the command runs; the old value is returned.
-    pub(super) fn au_event_disable_all(&mut self) -> String {
+    pub(in crate::editor) fn au_event_disable_all(&mut self) -> String {
         let old = std::mem::replace(&mut self.buf.opts.eventignore, "all".into());
         self.global_opts.eventignore = "all".into();
         old
     }
 
-    pub(super) fn au_event_restore(&mut self, old: String) {
+    pub(in crate::editor) fn au_event_restore(&mut self, old: String) {
         self.global_opts.eventignore.clone_from(&old);
         self.buf.opts.eventignore = old;
     }

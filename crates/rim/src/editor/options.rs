@@ -91,6 +91,8 @@ pub(super) struct Options {
     /// `'conceallevel'` (0 to 3) and `'concealcursor'` (`n`, `v`, `i`, `c`): how concealed text is shown and in which modes the cursor line is concealed too.
     pub conceallevel: usize,
     pub concealcursor: String,
+    /// `'winhighlight'`: `{hl-from}:{hl-to}` pairs, the groups the window draws with another group (an empty `{hl-to}` clears it).
+    pub winhighlight: String,
     /// `'arabic'`: Arabic as a second language (right to left, shaping, the keymap `arabic`).
     pub arabic: bool,
     /// 'arabicshape', 'termbidi' and 'delcombine' (global).
@@ -442,6 +444,7 @@ impl Default for Options {
             breakindentopt: String::new(),
             conceallevel: 0,
             concealcursor: String::new(),
+            winhighlight: String::new(),
             breakat: " \t!@*-+;:,./?".into(),
             wrap: true,
             tabstop: 8,
@@ -702,6 +705,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("breakindentopt", Some("briopt"), false),
     ("conceallevel", Some("cole"), false),
     ("concealcursor", Some("cocu"), false),
+    ("winhighlight", Some("winhl"), false),
     ("breakat", Some("brk"), false),
     ("tabstop", Some("ts"), false),
     ("vartabstop", Some("vts"), false),
@@ -984,7 +988,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1318,6 +1322,7 @@ impl Options {
             "breakindentopt" => format!("breakindentopt={}", self.breakindentopt),
             "conceallevel" => format!("conceallevel={}", self.conceallevel),
             "concealcursor" => format!("concealcursor={}", self.concealcursor),
+            "winhighlight" => format!("winhighlight={}", self.winhighlight),
             "breakat" => format!("breakat={}", self.breakat),
             "foldenable" => on(self.fold.enable, name),
             "foldlevel" => format!("foldlevel={}", self.fold.level),
@@ -1487,9 +1492,17 @@ impl Options {
     /// `set_option` of a value that `:set` took whole (it may hold blanks): its checks (`validate_num_option`'s are `validate_num`) and
     /// what Neovim's `did_set_*` callbacks say; the option keeps its value on an error.
     fn set_value(&mut self, name: &str, value: &str) -> Result<(), Cow<'static, str>> {
+        let long_name = long(name).ok_or("E518: Unknown option")?;
+        let r = self.set_value_inner(long_name, value);
+        // An option that kept its value is not written to the global values of the window (`Editor::win_out`).
+        if r.is_ok() {
+            self.touched.push(long_name);
+        }
+        r
+    }
+
+    fn set_value_inner(&mut self, name: &'static str, value: &str) -> Result<(), Cow<'static, str>> {
         let invalid = || Cow::Borrowed("E474: Invalid argument");
-        let name = long(name).ok_or("E518: Unknown option")?;
-        self.touched.push(name);
         match name {
             "tabstop" => self.tabstop = value.parse().map_err(|_| invalid())?,
             "vartabstop" | "varsofttabstop" => {
@@ -1871,6 +1884,16 @@ impl Options {
                 }
                 self.concealcursor = value.to_string();
             }
+            // `did_set_winhighlight`: `parse_winhl_opt`, pairs of group names, the second one may be empty.
+            // A group name `syn_check_group` refuses gives its error first, then `E474`.
+            "winhighlight" => match winhl_check(value) {
+                Ok(true) => self.winhighlight = value.to_string(),
+                Ok(false) => return Err(invalid()),
+                Err(m) => {
+                    self.first_error = Some(m);
+                    return Err(invalid());
+                }
+            },
             "breakindentopt" => self.breakindentopt = briopt_check(value).map(|_| value.to_string()).ok_or_else(invalid)?,
             "breakat" => self.breakat = value.to_string(),
             "rightleftcmd" => self.rightleftcmd = (value.is_empty() || opt_strings_flags(value, &["search"], false)).then(|| value.to_string()).ok_or_else(invalid)?,
@@ -2276,7 +2299,7 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
@@ -2572,6 +2595,7 @@ fn meta(name: &str) -> Meta {
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
         "shortmess" | "mouse" | "cpoptions" | "breakat" | "concealcursor" => Meta { flaglist: true, ..m },
         "breakindentopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
+        "winhighlight" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "whichwrap" => Meta { comma: true, flaglist: true, ..m },
         "comments" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "formatoptions" => Meta { flaglist: true, ..m },
@@ -2941,6 +2965,7 @@ pub struct WinOpts {
     pub breakindentopt: String,
     pub conceallevel: usize,
     pub concealcursor: String,
+    pub winhighlight: String,
     pub scrolloff: Option<usize>,
     /// `'sidescrolloff'`, global-local as `'scrolloff'`.
     pub sidescrolloff: Option<usize>,
@@ -2961,14 +2986,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3050,6 +3075,9 @@ impl WinOpts {
         if has("concealcursor") {
             self.concealcursor.clone_from(&from.concealcursor);
         }
+        if has("winhighlight") {
+            self.winhighlight.clone_from(&from.winhighlight);
+        }
     }
 
     /// Fills the scratch fields of `o`; `scrolloff`, `sidescrolloff` and `fillchars` are the local value or else the one of `global`.
@@ -3060,6 +3088,7 @@ impl WinOpts {
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
         (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
         (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());
+        o.winhighlight.clone_from(&self.winhighlight);
         o.arabic = self.arabic;
         o.smoothscroll = self.smoothscroll;
         o.scrolloff = self.scrolloff.unwrap_or(global.scrolloff);
@@ -3446,6 +3475,35 @@ impl Border {
     pub fn chars(&self) -> [String; 8] {
         self.custom.clone().unwrap_or_else(|| self.chars.map(String::from))
     }
+}
+
+/// `parse_winhl_opt` without a window: `{hl-from}:{hl-to}` pairs separated by commas, `{hl-from}` not empty, both group names.
+// shortcut: the groups are not made here (`syn_check_group`), only when the window is drawn, upgrade when `hlexists()` must see them.
+/// A name `syn_check_group` refuses gives its error (`E5248`, `E1249`).
+pub(super) fn winhl_check(s: &str) -> Result<bool, String> {
+    let name = |n: &str| -> Result<(), String> {
+        if !n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'@' || b == b'-') {
+            return Err("E5248: Invalid character in group name".into());
+        }
+        if n.len() >= 200 {
+            return Err("E1249: Highlight group name too long".into());
+        }
+        Ok(())
+    };
+    let mut p = s;
+    while !p.is_empty() {
+        let Some((from, rest)) = p.split_once(':') else { return Ok(false) };
+        let (to, next) = rest.split_once(',').unwrap_or((rest, ""));
+        if !to.is_empty() {
+            name(to)?;
+        }
+        if from.is_empty() {
+            return Ok(false);
+        }
+        name(from)?;
+        p = next;
+    }
+    Ok(true)
 }
 
 /// `parse_winborder`: a style name (`none` or empty is no border) or eight one-cell chars separated by commas, with no corner missing

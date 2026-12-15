@@ -606,6 +606,10 @@ impl Editor {
                 self.win_out(self.opt_local, false, false);
                 // `tabstop_set` gives its message before the one of the option.
                 if let Some(m) = self.buf.opts.first_error.take() {
+                    // `syn_add_group`: `msg_source(HLF_W)` before its error.
+                    if m.starts_with("E5248") {
+                        self.msg_source();
+                    }
                     self.error(m);
                 }
                 self.on_global(|g| {

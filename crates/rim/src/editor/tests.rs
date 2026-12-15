@@ -10541,5 +10541,60 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
     assert_eq!(row(2), "1 second");
 }
 
-
-
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn floats_draw_as_neovim_does() {
+    // `float.cases` (`tools/float_oracle.py`): the cases of the corpus `float` that read the screen, as a UI of Neovim 0.12.7 gets it (the
+    // floats composed over the windows): rows 1 to 23, the text and a letter per cell for its attribute, the letters given as they come.
+    // The cases known to differ (see `docs/reference/limitations.md`): the `<<<` of 'smoothscroll' and the `>` of a wide char in a float one
+    // to three columns wide, the number column there, and 'winhighlight' in the namespace of the window (a value refused, `{hl-to}` of no
+    // colors or an unknown group, a float's own groups).
+    const KNOWN: [usize; 13] = [8, 93, 110, 213, 223, 226, 230, 264, 265, 272, 275, 278, 279];
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("float.cases").lines() {
+        let (script, rows) = line.split_once('\t').expect("two fields");
+        let script: Vec<String> = script.split('\u{a6}').map(unescape_case).collect();
+        let rows: Vec<String> = rows.split('\u{a6}').map(unescape_case).collect();
+        // As the golden corpora start: the options and groups of Neovim, a screen of 80x24 that was drawn, no startup hint.
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.buf.path = None;
+        e.msgs.clear();
+        e.frame(80, 24);
+        e.source_string("case.vim", &script.join("\n"));
+        e.command("redraw");
+        let mut seen: Vec<u32> = Vec::new();
+        let got: Vec<String> = (0..23)
+            .map(|r| {
+                let (mut t, mut a) = (String::new(), String::new());
+                for c in 0..80 {
+                    let (s, attr) = e.shown.cell(r, c).unwrap_or_default();
+                    t.push_str(&s);
+                    let k = seen.iter().position(|&x| x == attr).unwrap_or_else(|| {
+                        seen.push(attr);
+                        seen.len() - 1
+                    });
+                    a.push(char::from(65 + k as u8));
+                }
+                format!("{t}|{a}")
+            })
+            .collect();
+        n += 1;
+        if let Some(at) = got.iter().zip(&rows).position(|(a, b)| a != b)
+            && (!KNOWN.contains(&(n - 1)) || std::env::var_os("RIM_FLOAT_SHOW").is_some())
+        {
+            if std::env::var("RIM_FLOAT_SHOW").is_ok_and(|v| v.parse() == Ok(n - 1)) {
+                eprintln!("SHOW {}", script.iter().filter(|l| l.contains("nvim_open_win") || l.starts_with("call X") || l.starts_with("call T")).cloned().collect::<Vec<_>>().join("\nSHOW "));
+                for (a, b) in rows.iter().zip(&got) {
+                    eprintln!("SHOW  nv  {a}\nSHOW  rim {b}");
+                }
+            }
+            bad.push(format!("case {}: row {at}\n  nv  {}\n  rim {}", n - 1, rows[at], got[at]));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
+}

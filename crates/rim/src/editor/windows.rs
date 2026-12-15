@@ -101,6 +101,13 @@ pub(super) struct Window {
     /// `w_match_head`: the matches, by priority; `w_next_match_id`.
     pub matches: Vec<super::script::hlfuncs::MatchItem>,
     pub next_match_id: i64,
+    /// `w_config`: what the API set (`nvim_open_win()`, `nvim_win_set_config()`).
+    pub config: super::float::WinConfig,
+    /// `w_floating`, with where the float is and its size (`float.rs`).
+    pub float: Option<super::float::Geom>,
+    /// `w_grid.row_offset`, `w_grid.col_offset` as the last frame left them (`win_grid_alloc`): where a window of the layout is, the
+    /// border of a float; 0 before the window is drawn.
+    pub grid_off: (i64, i64),
 }
 
 const FRACTION_MULT: usize = 16384;
@@ -108,7 +115,7 @@ const FRACTION_MULT: usize = 16384;
 /// `e_not_allowed_to_change_window_layout_in_this_autocmd`.
 const E1312: &str = "E1312: Not allowed to change the window layout in this autocmd";
 /// `e_autocmd_close`.
-const E813: &str = "E813: Cannot close autocmd window";
+pub(super) const E813: &str = "E813: Cannot close autocmd window";
 
 impl Window {
     pub fn new(id: usize, buf: usize) -> Self {
@@ -161,6 +168,9 @@ impl Window {
             fold: Default::default(),
             matches: Vec::new(),
             next_match_id: super::script::hlfuncs::FIRST_MATCH_ID,
+            config: Default::default(),
+            float: None,
+            grid_off: (0, 0),
         }
     }
 
@@ -616,6 +626,42 @@ impl Split {
             return matches!(self, Split::Col(_));
         }
         v.iter().any(|c| c.node.parent_is_col(id))
+    }
+
+    /// `stl_connected`: whether the status line of window `id` goes on in the window on its right (a frame after it in a row, before a
+    /// frame after it in a column).
+    pub fn stl_connected(&self, id: usize) -> bool {
+        fn walk(s: &Split, id: usize, out: &mut Vec<(bool, bool)>) -> bool {
+            match s {
+                Split::Win(w) => *w == id,
+                Split::Row(v) | Split::Col(v) => {
+                    for (i, c) in v.iter().enumerate() {
+                        if walk(&c.node, id, out) {
+                            out.push((matches!(s, Split::Row(_)), i + 1 < v.len()));
+                            return true;
+                        }
+                    }
+                    false
+                }
+            }
+        }
+        let mut steps = Vec::new();
+        walk(self, id, &mut steps);
+        for (row, next) in steps {
+            if next {
+                return row;
+            }
+        }
+        false
+    }
+
+    /// `win_split_dir`: whether the parent of window `id` is a row, and whether a frame comes after the window's; None at the top.
+    pub fn split_dir_of(&self, id: usize) -> Option<(bool, bool)> {
+        let (Split::Row(v) | Split::Col(v)) = self else { return None };
+        if let Some(i) = v.iter().position(|c| c.node == Split::Win(id)) {
+            return Some((matches!(self, Split::Row(_)), i + 1 < v.len()));
+        }
+        v.iter().find_map(|c| c.node.split_dir_of(id))
     }
 
     /// How many frames the parent of window `id` has, and whether it is a row.
@@ -1080,9 +1126,8 @@ impl Editor {
     /// Where the cursor of the current window is on the screen (`w_wincol + w_wcol`, `w_winrow + w_wrow`): the values of the last
     /// `curs_columns`, which a redraw and a change of the height of the window make (a script that only moves the cursor does not).
     fn win_cursor_cell(&self) -> (usize, usize) {
-        let rects = self.win_rects();
-        let (x, y) = rects.iter().find(|(id, _)| *id == self.win.id).map_or((0, 0), |(_, r)| (r.x, r.y));
-        (x + self.win.wcol, (y as isize + self.win.wrow).max(0) as usize)
+        let (_, (y, x)) = self.win_pos(self.win.id);
+        ((x.max(0) as usize) + self.win.wcol, (y as isize + self.win.wrow).max(0) as usize)
     }
 
     /// The size of the current window without anything else.
@@ -1114,11 +1159,9 @@ impl Editor {
         self.msgs.wrote = false;
         self.redraw_status(true);
         self.invalidate_screen();
-        let rects = self.win_rects();
-        let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) else { return };
-        let h = r.h.saturating_sub(1usize);
+        let Some((_, _, w, h)) = self.win_box(self.win.id) else { return };
         // `ex_redraw`: the cursor, the top line, then the screen (which works `w_botline` out).
-        self.set_inner_size(r.w, h);
+        self.set_inner_size(w, h);
         self.redraw_forced = true;
         self.validate_cursor();
         self.update_topline();
@@ -1175,6 +1218,13 @@ impl Editor {
                 self.curs_columns();
             }
         }
+    }
+
+    /// `win_set_inner_size(wp, true)` of a float that `win_config_float` gave a new size (`old` and `new` are width and height).
+    pub(super) fn float_inner_size(&mut self, id: usize, old: (usize, usize), new: (usize, usize)) {
+        let saved = self.layout_cur.replace(self.win.id);
+        self.with_window(id, |e| e.win_set_inner_size(id, old, new));
+        self.layout_cur = saved;
     }
 
     /// Whether the window `with_window` brought in is the one that was current when the layout changed.
@@ -1391,9 +1441,11 @@ impl Editor {
         self.aucmd_win == Some(self.win.id)
     }
 
-    /// The windows a script sees: the layout, then the autocommand window while it is the current one (floating in Neovim, so last).
+    /// The windows a script sees (`firstwin` to `lastwin`): the layout, the floats, then the autocommand window while it is the
+    /// current one (floating in Neovim, made last).
     pub(super) fn win_list(&self) -> Vec<usize> {
         let mut ids = self.window_ids();
+        ids.extend(self.floats.iter().copied());
         ids.extend(self.aucmd_win.filter(|&a| self.win.id == a));
         ids
     }
@@ -1428,7 +1480,7 @@ impl Editor {
 
     /// `back_to_current_window`: after `:pedit` and `:pbuffer` the window that was current is entered again.
     pub(super) fn back_to_current_window(&mut self, save: usize) {
-        if self.win.id != save && self.window_ids().contains(&save) {
+        if self.win.id != save && self.win_list().contains(&save) {
             // Return cursor to where we were
             self.validate_cursor();
             self.win_enter(save);
@@ -1448,8 +1500,8 @@ impl Editor {
     pub(super) fn only_one_window(&self) -> bool {
         let help = |b: usize| self.buffer(b).is_some_and(|b| b.opts.buftype == "help");
         let cur_help = self.buf.opts.buftype == "help";
-        let count = self.window_ids().into_iter().filter(|&id| {
-            id == self.win.id || self.window_by_id(id).is_some_and(|w| !(help(w.buf) && !cur_help) && !w.opts.previewwindow)
+        let count = self.win_list().into_iter().filter(|&id| {
+            self.aucmd_win != Some(id) && (id == self.win.id || self.window_by_id(id).is_some_and(|w| !(help(w.buf) && !cur_help) && w.float.is_none() && !w.opts.previewwindow))
         });
         count.count() <= 1
     }
@@ -1488,6 +1540,32 @@ impl Editor {
         true
     }
 
+    /// `win_split_ins` from a float: the last window of the layout (`lastwin_nofloating`) is split, the new window is made like the float
+    /// (`win_init(wp, curwin)`) and entered from it.
+    fn split_from_float(&mut self, row: bool, size: usize) -> bool {
+        let fl = self.win.id;
+        let mut w = self.new_split_window();
+        (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+        // `win_init`: the float's frame is not the new window's.
+        (w.config, w.float) = (Default::default(), None);
+        let last = *self.window_ids().last().expect("a window");
+        self.park_and_take(last);
+        self.split_new = Some((w, fl));
+        // `win_split_ins`: `WinNewPre` before anything is looked at, with the layout locked (`trigger_winnewpre`).
+        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
+        self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
+        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
+        let flags = self.scripts.cmod_split;
+        let row = row || flags & WSP_VERT != 0;
+        let ok = self.split_ins(row, flags & !(WSP_VERT | WSP_TOP | WSP_BOT), None, size);
+        // Not split: back to the float, if it is still there.
+        self.split_new = None;
+        if !ok && self.win.id == last && self.window_by_id(fl).is_some() {
+            self.park_and_take(fl);
+        }
+        ok
+    }
+
     /// `check_split_disallowed`: `E242` while the layout is locked; true then.
     pub(super) fn check_split_disallowed(&mut self) -> bool {
         if self.split_disallowed > 0 {
@@ -1514,6 +1592,9 @@ impl Editor {
         if self.in_aucmd_win() {
             return self.split_from_aucmd(row);
         }
+        if self.win.float.is_some() {
+            return self.split_from_float(row, size);
+        }
         // `win_split_ins`: `WinNewPre` before anything is looked at, with the layout locked (`trigger_winnewpre`).
         (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
         self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
@@ -1536,12 +1617,18 @@ impl Editor {
             self.error("E36: Not enough room");
             return false;
         }
-        let mut new = moving.is_none().then(|| {
-            let mut w = self.new_split_window();
-            // `win_init`: `copy_jumplist`.
-            (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
-            w
-        });
+        // (A float splits the last window of the layout with a window made like the float: `split_from_float`.)
+        let (prebuilt, from_float) = self.split_new.take().map_or((None, None), |(w, f)| (Some(w), Some(f)));
+        let mut new = if moving.is_some() {
+            None
+        } else {
+            Some(prebuilt.unwrap_or_else(|| {
+                let mut w = self.new_split_window();
+                // `win_init`: `copy_jumplist`.
+                (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+                w
+            }))
+        };
         let wid = new.as_ref().map_or_else(|| moving.expect("a window").0, |w| w.id);
         // `win_split_ins` does not like to take the room of the new window from a window with a fixed size: the windows next to it give
         // that room first.
@@ -1641,6 +1728,12 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
+        // From a float: the new window is entered from it.
+        if let Some(f) = from_float
+            && self.window_by_id(f).is_some()
+        {
+            self.park_and_take(f);
+        }
         self.win_enter_sized(wid, is_new, row, size);
         true
     }
@@ -1775,7 +1868,7 @@ impl Editor {
     }
 
     /// A window made like the current one, for `win_split_ins` (`win_init`, `win_copy_options`).
-    fn new_split_window(&mut self) -> Window {
+    pub(super) fn new_split_window(&mut self) -> Window {
         self.next_win += 1;
         let mut w = Window::new(self.next_win, self.buf.id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
@@ -1857,7 +1950,7 @@ impl Editor {
     }
 
     /// `winframe_remove`: the frame of window `gone` goes and the frame `win_altframe` names gets its room.
-    fn frame_remove(&mut self, gone: usize) {
+    pub(super) fn frame_remove(&mut self, gone: usize) {
         let pre = self.frame_rects();
         let to = self.removal_target(gone).map(|(_, to)| to);
         let mut new_rects = Vec::new();
@@ -1904,12 +1997,15 @@ impl Editor {
 
     /// The window a count or a window number names (`:close 2`, `:2hide`): in layout order, one too large is the last window.
     pub(super) fn window_by_number(&self, n: Option<usize>) -> usize {
-        let ids = self.window_ids();
+        let ids = self.win_list();
         n.map_or(self.win.id, |n| ids[(n.max(1) - 1).min(ids.len() - 1)])
     }
 
     /// `win_close(win, free_buf, ..)`: the window goes; with `free_buf` its buffer is unloaded when no window shows it any more.
     pub(super) fn win_close(&mut self, id: usize, free_buf: bool) -> Result<(), String> {
+        if self.is_float(id) {
+            return self.float_close(id, free_buf);
+        }
         let ids = self.window_ids();
         if self.aucmd_win == Some(id) {
             return Err(E813.into());
@@ -2018,16 +2114,17 @@ impl Editor {
 
     /// `trigger_winclosed`: `WinClosed` of window `id`, with its number as the pattern; false when autocommands closed it, or
     /// left it the only one.
-    fn trigger_winclosed(&mut self, id: usize) -> bool {
+    pub(super) fn trigger_winclosed(&mut self, id: usize) -> bool {
         let buf = self.window_by_id(id).map_or(self.buf.id, |w| w.buf);
         let winid = id.to_string();
         self.apply_autocmds(super::script::auevents::EVENT_WINCLOSED, Some(&winid), Some(&winid), false, Some(buf));
-        self.window_by_id(id).is_some() && self.window_ids().len() > 1
+        // (`one_window`: a float is never the last window.)
+        self.window_by_id(id).is_some() && (self.is_float(id) || self.window_ids().len() > 1)
     }
 
     /// The end of `win_enter_ext` for the window that took the place of a closed one: `WinEnter`, and `BufEnter` when it shows
     /// another buffer than `left` did.
-    fn enter_window_events(&mut self, left: usize) {
+    pub(super) fn enter_window_events(&mut self, left: usize) {
         use super::script::auevents::{EVENT_BUFENTER, EVENT_WINENTER};
         self.au_buf(EVENT_WINENTER, self.buf.id);
         if self.buf.id != left {
@@ -2036,7 +2133,7 @@ impl Editor {
     }
 
     /// Whether a window other than `win` shows buffer `buf`.
-    fn shown_in_a_window_but(&self, buf: usize, win: usize) -> bool {
+    pub(super) fn shown_in_a_window_but(&self, buf: usize, win: usize) -> bool {
         (self.win.id != win && self.win.buf == buf) || self.windows.iter().any(|w| w.id != win && w.buf == buf)
     }
 
@@ -2335,21 +2432,21 @@ impl Editor {
     /// `close_others(message, forceit)` (`:only`, `Ctrl+W o`): every other window goes, except one whose buffer is changed and
     /// would be lost (not hidden, in no other window, no `!`).
     pub(super) fn only_window(&mut self, forceit: bool, message: bool) {
-        // `close_others` from a floating window (the autocommand window): nothing, said outside autocommands.
-        if self.in_aucmd_win() {
+        // `close_others` from a floating window: nothing, said outside autocommands.
+        if self.in_aucmd_win() || self.win.float.is_some() {
             if message && !self.au.busy {
                 self.error("E5601: Cannot close window, only floating window would remain");
             }
             return;
         }
-        if self.window_ids().len() == 1 {
-            if message {
+        if self.win_list().len() == 1 {
+            if message && !self.au.busy {
                 self.info("Already only one window");
             }
             return;
         }
-        for id in self.window_ids() {
-            if id == self.win.id {
+        for id in self.win_list() {
+            if id == self.win.id || self.window_by_id(id).is_none() {
                 continue;
             }
             let Some(buf) = self.windows.iter().find(|w| w.id == id).map(|w| w.buf) else { continue };
@@ -2362,7 +2459,7 @@ impl Editor {
             let free = !self.buf_hide() && !changed;
             let _ = self.win_close(id, free);
         }
-        if message && self.window_ids().len() > 1 {
+        if message && self.win_list().len() > 1 {
             self.error("E445: Other window contains changes");
         }
     }
@@ -2382,7 +2479,7 @@ impl Editor {
             }
             'p' => {
                 // `win_goto_prev`: back to the window left last; nothing when there is none.
-                match self.prevwin.filter(|&p| self.window_ids().contains(&p)) {
+                match self.prevwin.filter(|&p| self.win_list().contains(&p) && self.window_by_id(p).is_some_and(|w| !w.config.hide && w.config.focusable)) {
                     Some(p) => self.win_enter(p),
                     None => self.beep_flush(),
                 }
@@ -2392,14 +2489,47 @@ impl Editor {
                 // `CTRL-W w` and `W`: the next and the previous window, wrapping; with a count that window.
                 // From the autocommand window too, which is last.
                 let ids = self.win_list();
+                // A float that is hidden or not focusable is passed over.
+                let skip = |i: usize| self.window_by_id(ids[i]).is_some_and(|w| w.float.is_some() && (w.config.hide || !w.config.focusable));
                 if ids.len() == 1 && count != Some(1) {
                     self.beep_flush();
                 } else {
                     let at = ids.iter().position(|&id| id == self.win.id).expect("listed");
                     let id = match count {
-                        Some(k) if k > 0 => ids[(k - 1).min(ids.len() - 1)],
-                        _ if c == 'W' => ids[(at + ids.len() - 1) % ids.len()],
-                        _ => ids[(at + 1) % ids.len()],
+                        Some(k) if k > 0 => {
+                            let (mut i, mut last_focusable) = (0, 0);
+                            for _ in 1..k {
+                                if !skip(i) {
+                                    last_focusable = i;
+                                }
+                                if i + 1 == ids.len() {
+                                    break;
+                                }
+                                i += 1;
+                            }
+                            while i < ids.len() && skip(i) {
+                                i += 1;
+                            }
+                            ids[if i == ids.len() { last_focusable } else { i }]
+                        }
+                        _ if c == 'W' => {
+                            let mut i = Some(if at == 0 { ids.len() - 1 } else { at - 1 });
+                            while let Some(k) = i.filter(|&k| skip(k)) {
+                                i = k.checked_sub(1);
+                            }
+                            // (Neovim stops at `NULL` before the first window: `win_goto(NULL)` does nothing.)
+                            match i {
+                                Some(k) => ids[k],
+                                None => self.win.id,
+                            }
+                        }
+                        _ => {
+                            let mut i = at + 1;
+                            while i < ids.len() && skip(i) {
+                                i += 1;
+                            }
+                            ids[if i == ids.len() { 0 } else { i }]
+                        }
                     };
                     self.win_enter(id);
                 }
@@ -2450,6 +2580,12 @@ impl Editor {
             }
             '_' | '|' => {
                 self.resize_window(c == '|', count.map_or(if c == '_' { Resize::Fill } else { Resize::Max }, Resize::To));
+                Ok(())
+            }
+            'x' | '\x18' | 'r' | 'R' | '\x12' if self.win.float.is_some() => Err("E5602: Cannot exchange or rotate float".into()),
+            // shortcut: `win_totop` of a float (which puts it into the layout) beeps, upgrade when it is needed.
+            'K' | 'J' | 'H' | 'L' if self.win.float.is_some() => {
+                self.beep_flush();
                 Ok(())
             }
             'x' | '\x18' => {

@@ -159,7 +159,7 @@ impl Editor {
     }
 
     /// `object_to_hl_id`: a group by name or by number, 0 for none.
-    fn hl_id_of(&mut self, v: &Value, what: &str) -> Result<usize, String> {
+    pub(in crate::editor) fn hl_id_of(&mut self, v: &Value, what: &str) -> Result<usize, String> {
         match v {
             Value::Str(s) if s.is_empty() => Ok(0),
             Value::Str(s) => self.hl_groups.syn_check_group_pub(s),
@@ -174,7 +174,7 @@ impl Editor {
     }
 
     /// `parse_virt_text`: the chunks `[text]` or `[text, hl]` (`hl` a group or an Array of them).
-    fn parse_extmark_virt_text(&mut self, v: &Value) -> Result<Vec<VChunk>, String> {
+    pub(in crate::editor) fn parse_extmark_virt_text(&mut self, v: &Value) -> Result<Vec<VChunk>, String> {
         let Value::List(l) = v else { return Err(format!("Invalid 'virt_text': expected Array, got {}", typename(v))) };
         let items: Vec<Value> = l.borrow().iter().cloned().collect();
         let mut out = Vec::new();
@@ -504,7 +504,7 @@ impl Editor {
     }
 
     /// `virt_text_to_array`.
-    fn virt_text_array(&self, chunks: &[VChunk], hl_name: bool) -> Value {
+    pub(in crate::editor) fn virt_text_array(&self, chunks: &[VChunk], hl_name: bool) -> Value {
         let mut out = Vec::new();
         let mut i = 0;
         while i < chunks.len() {

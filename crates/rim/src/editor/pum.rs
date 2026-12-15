@@ -313,7 +313,7 @@ impl Editor {
                 self.win.top = self.line_count() - 1;
             }
             (self.win.line, self.win.col) = (0, 0);
-            if self.win.id != save && self.window_ids().contains(&save) {
+            if self.win.id != save && self.win_list().contains(&save) {
                 // Return cursor to where we were
                 self.validate_cursor();
                 self.win_enter(save);
@@ -360,13 +360,14 @@ impl Editor {
         loop {
             self.validate_cursor();
             let (wrow, wcol) = (self.win.wrow as i32, self.win.wcol as i32);
-            let rect = self.win_rects().into_iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| r);
-            let (wx, wy) = rect.map_or((0, 0), |r| (r.x as i32, r.y as i32));
+            // (`w_wincol`, `w_winrow` of a float are where its text is: `pum_win_row_offset`.)
+            let (_, (y, x)) = self.win_pos(self.win.id);
+            let (wx, wy) = (x as i32, y as i32);
             let view_height = self.win.rows as i32;
             // Mark the pum as visible already here.
             self.pum.visible = true;
             // `pum_rl`: with 'rightleft' the menu is anchored to the cell the word starts in, counted from the right edge of the window.
-            let view_width = rect.map_or(self.screen.w as i32, |r| r.w as i32);
+            let view_width = self.win_box(self.win.id).map_or(self.screen.w as i32, |b| b.2 as i32);
             self.pum.rl = self.win.opts.rightleft;
             self.pum.win_end = wx + view_width;
             let cursor_col = if self.pum.rl { wx + view_width - wcol - 1 } else { wcol + wx };

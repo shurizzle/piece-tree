@@ -210,7 +210,7 @@ impl Editor {
     /// `ex_splitview`: when `:split file` worked, the window it came from has the new buffer as its alternate file.
     fn old_window_alt(&mut self, old: usize, arg: &str) {
         let cur = self.buf.id;
-        if !arg.is_empty() && old != self.win.id && self.window_ids().contains(&old) {
+        if !arg.is_empty() && old != self.win.id && self.win_list().contains(&old) {
             self.with_window(old, |e| {
                 if e.buf.id != cur {
                     e.win.alt = Some(cur);
@@ -1535,12 +1535,14 @@ impl Editor {
         let old_funcs = self.compl_funcs_save();
         let (text, mut err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
         // The options that were set: the last one named failed when there is an error.
+        // (An option that was refused is not in it: `Options::set_value`.)
         let mut set_names = self.buf.opts.touched.clone();
-        if err.is_some() {
-            set_names.pop();
-        }
         // `tabstop_set` gives its message before the one of the option.
         if let Some(m) = self.buf.opts.first_error.take() {
+            // `syn_add_group`: `msg_source(HLF_W)` before its error, also when the error is thrown.
+            if m.starts_with("E5248") {
+                self.msg_source();
+            }
             self.error(m);
         }
         self.ff_out();
