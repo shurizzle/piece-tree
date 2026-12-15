@@ -121,7 +121,9 @@ Doubled (`dd`, `cc`, `yy`, `>>`, `<<`, `!!`, `guu`/`gugu`, `gUU`/`gUgU`, `g~~`/`
 | `o` `O` | open a line below/above with the current indent; with a count, each repeat opens one more line |
 | `v` `V` `Ctrl+V` | Visual mode: charwise, linewise, block |
 | `r<c>` | replace `count` clusters with `c` (nothing if fewer remain) |
-| `R` | Replace mode: typed chars take the place of the clusters under the cursor (added at the line end); Backspace puts back what was typed over; a count repeats the typed text; Esc leaves |
+| `R` | Replace mode (`editor/replace.rs`, the replace stack of `edit.c`): a typed char takes the place of the char under the cursor with its composing chars (added at the line end), Enter splits the line without replacing; Backspace, `Ctrl+W` and `Ctrl+U` put back what was typed over (only the cursor moves over what was there before the insert or a cursor key), the indent Enter makes and the blanks it deleted come back too; `Ctrl+T`, `Ctrl+D`, a Tab ('softtabstop', 'smarttab'), `Ctrl+R` (the text is typed: each char replaces one), `Ctrl+V` and the completion keys work over the text; `<Insert>` goes to Insert mode and back; a count repeats the typed text; Esc leaves |
+| `gR` | Virtual Replace mode (`-- VREPLACE --`, `mode()` `Rv`): a char takes the place of the screen cells under it (a Tab of the text is replaced only when the char goes past it, spaces fill what is left of one), Enter replaces the rest of the line and goes on in the next line (below the lines there were a line is added), Backspace puts the cells back |
+| `[count]gr{char}` | `gR{char}<Esc>`: `count` chars replaced by cells; `{char}` after `Ctrl+V` is read literally |
 | `~` | toggle case of `count` clusters, cursor moves past them |
 | `.` | repeat the last change; a count replaces the original one (`2dd` then `3.` deletes 3 lines) |
 | `x` `D` `C` `S` | `dl`, `d$`, `c$`, `cc` |
@@ -214,7 +216,7 @@ Printable chars, Enter, Tab (`ins_tab`: a tab, or with `expandtab`, `smarttab` i
 | `Ctrl+V <key>` | insert the key itself: Tab as a tab (also with `expandtab`), Ctrl+<letter> as its control char, Esc as `\x1b`; Enter as a line break (the text holds no lone `\r`); `Ctrl+V` and a code: decimal `065`, `o101`, `x41`, `u20ac`, `U0001F600` |
 | `Ctrl+K <a><b>` | the digraph `ab` (`Ctrl+K e:` is `ë`); `Ctrl+K <Space> c` is `c` with the high bit set; an unknown pair gives `b`; a special key after it (`<F2>`, `<S-Left>`) is inserted as its name (`insert_special`) |
 
-In Replace mode (`R`) the same keys apply, typed chars replace clusters, and Backspace restores them.
+In Replace mode (`R`, `gR`) the same keys apply, typed chars replace what is under the cursor, and Backspace restores it. `Ctrl+T` and `Ctrl+D` (`ins_shift`, `editor/insshift.rs`) add or take one 'shiftwidth' of indent, rounded to it, the cursor staying on its char; `0 Ctrl+D` takes all of it away, `^ Ctrl+D` too and the next line without indent gets it back. A Backspace, `Ctrl+W` or `Ctrl+U` that may delete nothing beeps and is not part of the insertion (`.` and the `.` register); the `.` register has a special key as its code (`<80>kD`), the char a `Ctrl+V` code made (not the digits), the text of `Ctrl+R` (not the key).
 
 **Autoindent**: Enter, `o`, `O` (and their count repeats) copy the leading blanks of the current line (Enter: only those before the cursor); `cc`/`S` keep them. A line left holding only that indent is emptied on Esc or Enter, like vim.
 

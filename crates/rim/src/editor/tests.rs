@@ -10542,3 +10542,4 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
 }
 
 
+

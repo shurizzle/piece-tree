@@ -46,11 +46,16 @@ impl Editor {
         };
         // The first blank replaces a char in Replace mode; the others are inserted.
         if self.replacing.is_some() {
+            // Insert the first space with ins_char().  It will delete one char in replace mode.  Insert the rest with ins_str(); it
+            // will not delete any chars.  For MODE_VREPLACE state, we use ins_char() for all characters.
             self.replace_char(' ');
             for _ in 1..pad {
-                self.insert(" ");
-                if let Some(r) = &mut self.replacing {
-                    r.push(None);
+                if self.replacing == Some(super::replace::Replace::Virtual) {
+                    self.replace_char(' ');
+                } else {
+                    self.insert(" ");
+                    // no char replaced
+                    self.replace_push_nul();
                 }
             }
         } else {
@@ -138,22 +143,6 @@ impl Editor {
         self.win.want_set = true;
     }
 
-    /// `replace_join`: the `off`-th entry of the replace stack from the top (the one of a char typed `off` chars ago) is
-    /// merged into the one before it: what it replaced is put back with that one.
-    fn replace_join(&mut self, off: usize) {
-        let Some(stack) = &mut self.replacing else { return };
-        let n = stack.len();
-        if off >= n || n - 1 - off == 0 {
-            return;
-        }
-        let at = n - 1 - off;
-        let joined = stack.remove(at);
-        stack[at - 1] = match (stack[at - 1].take(), joined) {
-            (Some(a), Some(b)) => Some(a + &b),
-            (a, b) => a.or(b),
-        };
-    }
-
     /// The branch of `ins_bs` for a Backspace in Insert mode that deletes one 'shiftwidth' (with 'smarttab', in the indent)
     /// or 'softtabstop' (after a Tab, or a space that was not just typed): to the previous stop, filling with spaces. False
     /// when it is not that case; the cursor is not in column 0.
@@ -195,19 +184,29 @@ impl Editor {
         }
         let extra = want.saturating_sub(space_vcol);
         if self.replacing.is_some() {
-            // Replace mode: back over each char, putting back what it replaced, except before where Insert mode began; the
-            // blanks that make up the column are inserted and count as typed.
+            // Delete characters until we are at or before want_col.  Don't delete characters before the insert point when in Replace
+            // mode.
             let want_col = graphemes::col_of(&line, space_at);
             while self.win.col > want_col {
-                match self.ins_start {
-                    Some((il, ic)) if il == self.win.line && self.win.col - 1 < ic => self.move_left(),
-                    _ => self.replace_bs(),
+                self.move_left();
+                if self.ins_start.is_none_or(|(il, ic)| il != self.win.line || self.win.col >= ic) {
+                    self.replace_do_bs();
                 }
             }
+            // Insert extra spaces until we are at want_vcol.
             for _ in 0..extra {
-                self.insert(" ");
-                if let Some(r) = &mut self.replacing {
-                    r.push(None);
+                // Remember the first char we inserted.
+                if let Some((l, c)) = self.ins_start_orig
+                    && l == self.win.line
+                    && self.win.col < c
+                {
+                    self.ins_start_orig = Some((l, self.win.col));
+                }
+                if self.replacing == Some(super::replace::Replace::Virtual) {
+                    self.replace_char(' ');
+                } else {
+                    self.insert(" ");
+                    self.replace_push_nul();
                 }
             }
         } else {

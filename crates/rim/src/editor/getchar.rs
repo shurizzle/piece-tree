@@ -431,6 +431,10 @@ impl Editor {
         let mut timed_out = timed_out || always;
         // The line of `input()` that has its answer leaves the keys after it to the command that called it.
         while !self.tb.is_empty() && !self.input_line.as_ref().is_some_and(|i| i.result.is_some()) {
+            // `may_sync_undo`: a typed key syncs undo; in Insert mode only after a cursor key.
+            if self.tb.front().is_some_and(|t| t.typed) && self.mode == Mode::Insert && self.arrow_used {
+                self.u_sync(false);
+            }
             let front = self.match_front(timed_out);
             timed_out = always;
             match front {
@@ -718,6 +722,10 @@ impl Editor {
                 self.ins_compl_init_get_longest();
                 let go = self.command(&text);
                 self.mapped_exec = outer;
+                // The K_COMMAND caused undo to be synced: need to save the line for undo before inserting the next char.
+                if self.mode == Mode::Insert && self.buf.undo.synced {
+                    self.ins_need_undo = true;
+                }
                 // A command of `CTRL-O` that is a `<Cmd>` ends it too.
                 if one {
                     self.insert_one_done();

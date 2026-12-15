@@ -926,7 +926,7 @@ impl Editor {
         use crate::editor::{Mode, VKind};
         match &self.mode {
             Mode::Confirm => "r?".into(),
-            Mode::Insert => format!("{}{}", if self.replacing.is_some() { "R" } else { "i" }, if self.ins_compl_active() {
+            Mode::Insert => format!("{}{}", match self.replacing { Some(crate::editor::replace::Replace::Virtual) => "Rv", Some(_) => "R", None => "i" }, if self.ins_compl_active() {
                     "c"
                 } else if self.compl.mode == crate::editor::insexpand::Cx::NotDefinedYet {
                     "x"
@@ -960,7 +960,7 @@ impl Editor {
                     }
                 } else if self.insert_one.is_some() {
                     m.push('i');
-                    m.push(if self.replacing.is_some() { 'R' } else { 'I' });
+                    m.push(match self.replacing { Some(crate::editor::replace::Replace::Virtual) => 'V', Some(_) => 'R', None => 'I' });
                 }
                 m
             }

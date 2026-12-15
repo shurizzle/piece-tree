@@ -700,7 +700,12 @@ impl Editor {
 
     /// `ins_compl_insert_bytes`.
     fn ins_compl_insert_bytes(&mut self, s: &str) {
-        if !s.is_empty() {
+        if self.replacing.is_some() {
+            // `ins_bytes_len`: in Replace mode each char takes the place of one.
+            for c in s.chars() {
+                self.replace_char(c);
+            }
+        } else if !s.is_empty() {
             self.insert(s);
         }
         self.compl.ins_end_col = self.compl_cur_byte();
@@ -964,7 +969,15 @@ impl Editor {
             self.compl_set_cur_byte(end);
         }
         let cur = self.compl_cur_byte();
-        if cur > col {
+        if cur > col && self.replacing.is_some() {
+            // In replace mode: Put the old characters back, if any (`backspace_until_column`).
+            self.compl_stop_arrow();
+            while self.compl_cur_byte() > col {
+                self.win.col -= 1;
+                self.replace_do_bs();
+            }
+            self.compl.ins_end_col = self.compl_cur_byte();
+        } else if cur > col {
             self.compl_stop_arrow();
             let start = self.line_byte_to_offset(col);
             let end = self.offset();
@@ -3592,7 +3605,11 @@ impl Editor {
             self.ins_compl_delete(false);
         }
         self.compl_stop_arrow();
-        self.insert(c.encode_utf8(&mut [0; 4]));
+        if self.replacing.is_some() {
+            self.replace_char(c);
+        } else {
+            self.insert(c.encode_utf8(&mut [0; 4]));
+        }
         // If we didn't complete finding matches we must search again.
         if self.ins_compl_need_restart() {
             self.ins_compl_restart();
@@ -4059,7 +4076,7 @@ impl Editor {
     /// What `insert_execute` does before a key of Insert mode is handled: the keys that work on the completion. True when the key
     /// was handled.
     pub(super) fn ins_compl_key(&mut self, key: KeyEvent) -> bool {
-        if self.mode != Mode::Insert || self.replacing.is_some() {
+        if self.mode != Mode::Insert {
             return false;
         }
         // A completion that the cursor left (a click, a mapping) is over: its list is not for this place.

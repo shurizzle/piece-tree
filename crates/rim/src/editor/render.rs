@@ -2261,6 +2261,7 @@ impl Editor {
             let lang = if self.win.opts.arabic { Some(" Arabic".to_string()) } else { self.keymap_label().map(|l| format!(" ({l})")) };
             let lang = if matches!(self.mode, Mode::Insert) { lang.unwrap_or_default() } else { String::new() };
             let mode = match self.mode {
+                Mode::Insert if self.replacing == Some(super::replace::Replace::Virtual) => format!("-- VREPLACE{lang} --"),
                 Mode::Insert if self.replacing.is_some() => format!("-- REPLACE{lang} --"),
                 Mode::Insert => format!("-- INSERT{lang} --"),
                 Mode::Visual(VKind::Char) if self.select => "-- SELECT --".to_string(),

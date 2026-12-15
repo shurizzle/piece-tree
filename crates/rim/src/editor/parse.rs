@@ -29,7 +29,7 @@ pub(super) const CTRL_END_KEY: char = '\u{E0F4}';
 /// The same keys as register text.
 const CTRL_HOME_CHAR: char = '\u{E320}';
 const CTRL_END_CHAR: char = '\u{E321}';
-pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08";
+pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08Rr";
 
 /// Internal key for `g<c>`: a private-use char, so it never collides with a typed key.
 pub(super) const fn g_key(c: char) -> char {
@@ -243,9 +243,32 @@ pub(super) fn parse(s: &str) -> Parse {
             Some(_) => return Parse::Invalid,
         }
     }
-    let arg = if ARG_KEYS.contains(key) || (op.is_some() && matches!(key, 'i' | 'a')) {
+    let arg = if ARG_KEYS.contains(key) || key == g_key('r') || (op.is_some() && matches!(key, 'i' | 'a')) {
         let Some(a) = it.next() else { return Parse::Incomplete };
-        Some(a)
+        // `nv_replace`, `nv_vreplace`: after `Ctrl+V` or `Ctrl+Q` the char is read literally (`get_literal`); `force` says so
+        // (`had_ctrl_v`).
+        if matches!(key, 'r') || key == g_key('r') {
+            if matches!(a, '\x16' | '\x11') {
+                let Some(n) = it.next() else { return Parse::Incomplete };
+                let c = match super::literal::Lit::begin(n) {
+                    None => n,
+                    Some(mut lit) => loop {
+                        // (A char that ends the code without being part of it is left out.)
+                        let Some(d) = it.next() else { return Parse::Incomplete };
+                        match lit.push(d) {
+                            super::literal::Push::More => {}
+                            _ => break lit.finish().unwrap_or(n),
+                        }
+                    },
+                };
+                force = Some('\x16');
+                Some(c)
+            } else {
+                Some(a)
+            }
+        } else {
+            Some(a)
+        }
     } else {
         None
     };
@@ -255,7 +278,7 @@ pub(super) fn parse(s: &str) -> Parse {
     };
     // `normal_get_additional_char`: the char of a command that takes text takes the composing chars that follow it.
     let mut tail = Tail::default();
-    if let (Some(a), true) = (arg, matches!(key, 'f' | 'F' | 't' | 'T' | 'r')) {
+    if let (Some(a), true) = (arg, matches!(key, 'f' | 'F' | 't' | 'T' | 'r') || key == g_key('r')) {
         while let Some(&n) = it.peek() {
             let all: String = std::iter::once(a).chain(tail.chars().iter().copied()).chain(std::iter::once(n)).collect();
             if super::graphemes::iter(&all).count() != 1 || !tail.push(n) {

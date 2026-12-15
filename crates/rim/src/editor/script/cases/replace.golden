@@ -1,0 +1,5070 @@
+NVIM v0.12.7
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', ' 本語テキスト', 2, 1, 3], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', 'y本語テキスト', 2, 1, 3], ['R', '	y本語テキスト', 3, 1, 11]]
+['	y本語テキスト', 'second line', '	third'] 1 2 n
+1 change; before #3  0 seconds ago
+[' 本語テキスト', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'abcdef', 1, 1, 1]]
+['abcdef', 'second line', '	third'] 1 1 n
+^D
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'yecond line', 2, 2, 2], ['R', 'yecond line', 1, 2, 1], ['R', 'yecond line', 1, 2, 1], ['R', 'abcdef', 7, 1, 7], ['R', 'abcdefy', 8, 1, 8]]
+['abcdefy', 'yecond line', '	third'] 1 7 n
+3 changes; before #3  0 seconds ago
+['abcdef', 'yecond line', '	third'] 2 1
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', ' bcdef', 2, 1, 2], ['Rv', ' bcdef', 1, 1, 1], ['Rv', ' bcdef', 1, 1, 1], ['Rv', ' bcdef', 1, 1, 1], ['Rv', ' bcdef', 1, 1, 1]]
+[' bcdef', 'second line', '	third'] 1 1 n
+['bcdef', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[]
+['q', 'second line', '	third'] 1 1 n
+['q', 'qecond line', '	third']
+['q', 'qecond line', '	third'] 2 1
+"---
+
+match 1 of 4
+[['Rv', '  indented line', 1, 1, 1], ['Rvc', 'indenteded line', 9, 1, 9], ['Rv', 'indenteded line', 16, 1, 16]]
+['indenteded line', 'second line', '	third'] 1 15 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 2, 1, 2], ['Rv', 'aZc', 3, 1, 3], ['Rv', 'aZ ', 4, 1, 4], ['Rv', '	aZ ', 5, 1, 12]]
+['	aZ ', 'def', 'second line', '	third'] 1 4 n
+Z ^T
+['	aZ ', 'def', 'second line', '	third'] 1 4
+"---
+
+[['R', 'a	b	c', 2, 1, 8], ['R', 'a	b	c', 3, 1, 9]]
+['a	b	c', 'second line', '	third'] 1 2 n
+['a	b	c', 'second line', '	third'] 1 2
+"---
+
+match 1 of 5
+[['Rv', '1234	5678', 1, 1, 1], ['Rvc', '1234	5678', 5, 1, 8], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 2, 1, 2]]
+['1234	5678', 'second line', '	third'] 1 1 n
+[0, 1, 5, 0] [0, 1, 1, 0]
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['Rc', 'second', 7, 1, 7], ['R', 'second', 7, 1, 7], ['R', 'secondZ', 8, 1, 8], ['R', 'secondZy', 9, 1, 9]]
+['secondZy', 'second line', '	third'] 1 8 n
+1 change; before #3  0 seconds ago
+['second', 'second line', '	third'] 1 6
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', 'x', 2, 1, 2], ['R', 'x	', 3, 1, 5], ['R', '', 1, 1, 1], ['R', '日', 4, 1, 3], ['R', '日', 4, 1, 3]]
+['日', 'second line', '	third'] 1 1 n
+['日', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'aecond line', 2, 2, 2], ['Rv', 'abcond line', 3, 2, 3], ['Rv', 'abREGd line', 6, 2, 6], ['Rv', 'abREGZ line', 7, 2, 7]]
+['', 'abREGZ line', '	third'] 2 6 n
+['', 'abREG', 'abREGZ	third'] 3 6
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', 'a indented line', 2, 1, 2], ['Rv', 'abindented line', 3, 1, 3], ['Rv', 'abindented line', 3, 1, 3], ['Rv', 'a indented line', 2, 1, 2], ['Rvc', 'a indented line', 2, 1, 2]]
+['a indented line', 'second line', '	third'] 1 1 n
+ab^D<80>kb
+['a indented line', 'second line', '	third'] 1 1
+"---
+
+[]
+['	キスト', 'second line', '	third'] 1 1 n
+['	キスト', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 2, 1, 9], ['R', '	x	y', 2, 1, 9], ['R', '	x	y', 2, 1, 9]]
+['	x	y', 'second line', '	third'] 1 1 n
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'a	b	c', 3, 1, 9], ['R', 'a	é	c', 5, 1, 16], ['Rc', 'a	é	c', 5, 1, 16], ['R', 'a	éac', 6, 1, 11], ['R', 'a	éab', 7, 1, 12]]
+['a	éab', 'second line', '	third'] 1 6 n
+['a	éab', 'second line', '	third'] 1 6
+"---
+
+[['R', '  indented line', 2, 1, 2], ['R', ' REGdented line', 5, 1, 5]]
+[' REGdented line', 'second line', '	third'] 1 4 n
+REG
+[' REGdented line', 'second line', '	third'] 1 4
+"---
+
+[['R', 'abcdef', 6, 1, 6], ['R', 'abcde ', 7, 1, 7], ['R', 'abcdef', 6, 1, 6]]
+['abcdef', 'second line', '	third'] 1 5 n
+['abcdef', 'second line', '	third'] 1 5
+"---
+
+[]
+['xxx', 'def', 'second line', '	third'] 1 3 n
+['xxx', 'xxx', 'second line', '	third']
+['xxx', 'xxx', 'second line', '	third'] 2 3
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'éecond line', 3, 2, 2], ['i', 'éecond line', 3, 2, 2], ['i', 'econd line', 1, 2, 1], ['i', 'xecond line', 2, 1, 2]]
+['xecond line', '	third'] 1 1 n
+['xecond linethird']
+['xecond linethird'] 1 11
+"---
+
+[['R', '  indented line', 15, 1, 15], ['R', '  indented linREG', 18, 1, 18], ['R', '  indented linRE', 17, 1, 17], ['R', '  indented linREZ', 18, 1, 18], ['R', '  indented linREZé', 20, 1, 19]]
+['  indented linREZé', 'second line', '	third'] 1 18 n
+['  indented linREZé', 'second line', '	third'] 1 18
+"---
+
+[['Rv', '    ', 5, 1, 5], ['Rv', '        ', 9, 1, 9], ['Rv', '        x', 10, 1, 10]]
+['        x', 'second line', '	third'] 1 9 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['i', 'one two three four five six', 1, 1, 1], ['i', 'aone two three four five six', 2, 1, 2], ['i', 'abone two three four five six', 3, 1, 3], ['i', 'abZone two three four five six', 4, 1, 4], ['ic', 'abZone two three four five six', 4, 1, 4]]
+['abZone two three four five six', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 28, 1, 28], ['Rv', '    one two three four five six', 32, 1, 32], ['Rv', '    one two three four five si', 31, 1, 31], ['i', '    one two three four five si', 31, 1, 31]]
+['    one two three four five si', 'second line', '	third'] 1 30 n
+1 change; before #3  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 27
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '		', 3, 1, 17], ['Rv', '			', 4, 1, 25]]
+['			', 'second line', '	third'] 1 3 n
+[0, 1, 1, 0] [0, 1, 4, 0]
+['			', 'second line', '	third'] 1 3
+"---
+
+[['R', '日本語テキスト', 19, 1, 14], ['R', '日本語テキス	', 20, 1, 17], ['Rc', '日本語テキス	second', 26, 1, 23], ['R', '日本語テキス	second', 26, 1, 23]]
+['日本語テキス	second', 'second line', '	third'] 1 25 n
+['日本語テキス	second', '	secondline', '	third']
+['日本語テキス	second', '	secondline', '	third'] 2 7
+"---
+
+[]
+['xxxndented line', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[]
+['z indented line', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['z indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['Rc', 'second', 7, 1, 7], ['R', 'second', 7, 1, 7], ['R', 'second  ', 9, 1, 9]]
+['second  ', 'second line', '	third'] 1 8 n
+[0, 1, 7, 0] [0, 1, 9, 0]
+['second  ', 'second line', '	third'] 1 8
+"---
+
+[]
+['a	z	c', 'second line', '	third'] 1 3 n
+[0, 1, 3, 0] [0, 1, 4, 0]
+['a	z	c', 'second line', '	third'] 1 3
+"---
+
+[]
+['az', '', 'second line', '	third'] 1 2 n
+['az', '', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 2, 1, 4], ['Rv', 'aREGb	c', 5, 1, 5], ['Rv', 'aREGb	c', 6, 1, 8], ['Rv', 'aREGb	c', 1, 1, 1]]
+['aREGb	c', 'second line', '	third'] 1 1 n
+['aREGb	c', 'second line', '	third'] 1 1
+"---
+
+[]
+['xxx two three four five six', 'second line', '	third'] 1 3 n
+['xxxxxwo three four five six', 'second line', '	third'] 1 5
+"---
+
+[]
+['', 'b', '', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['i', 'one two three four five sixR', 29, 1, 29], ['i', 'one two three four five six', 28, 1, 28], ['i', 'one two three four five sixé', 30, 1, 29], ['i', 'one two three four five sixéy', 31, 1, 30], ['i', 'one two three four five sixéy', 31, 1, 30]]
+['one two three four five sixéy', 'second line', '	third'] 1 30 n
+['one two three four five sixéy', 'second lineéy', '	third']
+['one two three four five sixéy', 'second lineéy', '	third'] 2 14
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', 'indented lineR', 15, 1, 15], ['i', 'indented lineRé', 17, 1, 16]]
+['indented lineRé', 'second line', '	third'] 1 15 n
+['indented lineRé', 'second line', '	third'] 1 15
+"---
+
+[]
+[' zindented line', 'second line', '	third'] 1 2 n
+[' zindented line', 'second line', '	third'] 1 2
+"---
+
+[['i', 'a	b	cR', 7, 1, 11], ['i', 'a	b	c', 6, 1, 10]]
+['a	b	c', 'second line', '	third'] 1 5 n
+[0, 1, 6, 0] [0, 1, 6, 0]
+['a	b	c', 'second line', '	third'] 1 5
+"---
+
+[]
+['', '234	5678', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', '	bcdef', 2, 1, 9]]
+['	bcdef', 'second line', '	third'] 1 1 n
+['	bcdef', '	econd line', '	third']
+['	bcdef', '	econd line', '	third'] 2 1
+"---
+
+[['Rv', '  ', 3, 1, 3], ['Rv', '  	', 4, 1, 9], ['Rv', '	  ', 4, 1, 11], ['Rv', '	', 2, 1, 9]]
+['	', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['	', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', '1ne two three four five six', 2, 1, 2], ['R', '12e two three four five six', 3, 1, 3], ['R', '123 two three four five six', 4, 1, 4], ['R', '123 two three four five six', 5, 1, 5], ['R', '123 two three four five six', 4, 1, 4], ['R', '123	two three four five six', 5, 1, 9], ['R', '123	éwo three four five six', 7, 1, 10]]
+['123	é123	éree four five six', 'second line', '	third'] 1 11 n
+123	^H^V	é
+['123	é123	éree four five six', 'second line', '	third'] 1 11
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'Aef', 2, 2, 2], ['R', 'AZf', 3, 2, 3]]
+['abc', 'AZf', 'second line', '	third'] 2 2 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['Rv', '', 1, 1, 1], ['i', '', 1, 1, 1], ['i', '', 1, 1, 1], ['i', '', 1, 1, 1], ['i', 'é', 3, 1, 2], ['i', '', 1, 1, 1], ['i', '1', 2, 1, 2], ['i', '12', 3, 1, 3], ['i', '123', 4, 1, 4]]
+['123', 'second line', '	third'] 1 3 n
+['121233', 'second line', '	third'] 1 5
+"---
+
+[['R', '  indented line', 15, 1, 15], ['R', '  indented line', 15, 1, 15], ['R', '  indented line', 15, 1, 15]]
+['  indented line', 'second line', '	third'] 1 14 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', 'a	b	c', 2, 1, 8], ['R', 'a	b	c', 1, 1, 1], ['R', 'a	b	c', 1, 1, 1]]
+['a	b	c', 'second line', '	third'] 1 1 n
+['a	b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 7, 1, 3], ['Rc', 'áb́c', 8, 1, 4], ['R', 'áb́cx', 9, 1, 5], ['R', 'áb́c', 7, 1, 3], ['R', 'áb́c', 4, 1, 2]]
+['áb́c', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['áb́cx', 'second line', '	third'] 1 8
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'Zne two three four five six', 2, 1, 2]]
+['Zne two three four five six', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'aéllo wörld', 2, 1, 2], ['Rv', 'abllo wörld', 3, 1, 3], ['Rv', 'abllo wörld', 4, 1, 4], ['Rv', 'abllo wörld', 3, 1, 3], ['Rv', 'abllo wörld', 2, 1, 2]]
+['abllo wörld', 'second line', '	third'] 1 1 n
+^H<80>kb
+['abllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  	b	c', 3, 1, 8], ['Rv', '  Z	b	c', 4, 1, 8], ['Rv', '  	b	c', 3, 1, 8], ['Rv', '  y	b	c', 4, 1, 8]]
+['  y	b	c', 'second line', '	third'] 1 3 n
+['    y	b	c', 'second line', '	third'] 1 5
+"---
+
+[['R', '', 1, 2, 1], ['R', '', 1, 2, 1]]
+['ab', '', 'second line', '	third'] 2 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[]
+['xxx', 'def', 'second line', '	third'] 1 3 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['xxx', 'def', 'second line', '	third'] 1 3
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'ébcdef', 3, 1, 2], ['R', 'éycdef', 4, 1, 3], ['R', '  éycdef', 6, 1, 5], ['Rc', '  éycdef', 6, 1, 5], ['R', '  cdef', 3, 2, 3]]
+['  éy', '    éy', '    ef', 'second line', '	third'] 3 4 n
+['  éy', '    éy', '    ef', 'second line', '	third'] 3 4
+"---
+
+[]
+['					', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['a	b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1]]
+['one two three four five six', 'second line', '	third'] 2 1 n
+['one two three four five six', 'second line', '	third'] 2 1
+"---
+
+[]
+['Aéllo wörld', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['i', 'one two three four five six', 1, 1, 1], ['i', 'Aone two three four five six', 2, 1, 2], ['i', 'Aone two three four five six', 3, 1, 3], ['i', 'AoREGne two three four five six', 6, 1, 6], ['i', 'AoREGne two three four five six', 6, 1, 6]]
+['AoREGne two three four five six', 'second line', '	third'] 1 5 n
+REG^D
+['AoREGne two three four five six', 'second line', '	third'] 1 5
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', '1ne two three four five six', 2, 1, 2], ['Rv', '12e two three four five six', 3, 1, 3], ['Rv', '123 two three four five six', 4, 1, 4]]
+['123123123hree four five six', 'second line', '	third'] 1 9 n
+['12312312123123123r five six', 'second line', '	third'] 1 17
+"---
+
+[['R', 'ab', 1, 1, 1], ['i', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[]
+['ab', 'z', 'second line', '	third'] 2 1 n
+1 change; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+['	', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'yecond line', 2, 2, 2], ['Rv', 'y1cond line', 3, 2, 3], ['Rv', 'y12ond line', 4, 2, 4], ['Rv', 'y123nd line', 5, 2, 5], ['Rv', 'y12ond line', 4, 2, 4]]
+['', 'y12', 'y12', 'y12'] 4 3 n
+1 line less; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', '	日本語テキスト', 2, 1, 10], ['i', '	日本語テキスト', 2, 1, 10], ['i', '		日本語テキスト', 3, 1, 18]]
+['		日本語テキスト', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1]]
+['one two three four five six', 'second line', '	third'] 1 1 n
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rv', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '	é', 4, 1, 10], ['Rv', '	', 2, 1, 9], ['Rv', '	second line', 2, 1, 9], ['Rv', '	second line', 3, 1, 10]]
+['	second line', '	third'] 1 2 n
+['		ne', '	third'] 1 2
+"---
+
+[['i', 'abcdefR', 8, 1, 8], ['i', '  abcdefR', 10, 1, 10], ['i', '  abcdefR', 10, 1, 10]]
+['  abcdefR', 'second line', '	third'] 1 9 n
+['  abcdefR', 'second line', '	third'] 1 9
+"---
+
+[]
+['zz', 'second line', '	third'] 1 2 n
+['zzz', 'second line', '	third'] 1 3
+"---
+
+[['R', '', 1, 1, 1], ['R', 'y', 2, 1, 2], ['i', 'y', 2, 1, 2], ['i', 'yx', 3, 1, 3], ['R', 'yx', 3, 1, 3], ['R', 'yx', 3, 1, 3]]
+['yx', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '      	indented line', 7, 1, 8], ['R', '      1indented line', 8, 1, 8], ['R', '      12ndented line', 9, 1, 9], ['R', '      123dented line', 10, 1, 10], ['R', '123dented line', 4, 1, 4], ['R', '123Zented line', 5, 1, 5], ['R', '123Zented line', 6, 1, 6], ['R', '	123Zented line', 7, 1, 14]]
+['	123Zented line', 'second line', '	third'] 1 6 n
+['	123Zented line', 'second line', '	third'] 1 6
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'b́c', 1, 1, 1], ['R', 'b́c', 5, 1, 3]]
+['b́c', 'second line', '	third'] 1 4 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 1, 1, 4], ['R', '	x	y', 2, 1, 5], ['R', '	x	y', 1, 1, 4], ['R', '	x	y', 5, 1, 10], ['R', '	x	yy', 6, 1, 11]]
+['	x	yy', 'second line', '	third'] 1 5 n
+1 change; before #3  0 seconds ago
+['	x	y', 'second line', '	third'] 1 4
+"---
+
+match 1 of 5
+[['R', 'def', 1, 2, 1], ['Rc', 'def', 4, 2, 4], ['Rc', 'def', 3, 2, 3], ['R', 'def', 4, 2, 4], ['R', 'def', 3, 2, 3], ['R', 'deé', 5, 2, 4], ['R', 'deéx', 6, 2, 5]]
+['abc', 'deéx', 'second line', '	third'] 2 5 n
+[0, 2, 3, 0] [0, 2, 6, 0]
+['abc', 'deéx', 'second line', '	third'] 2 5
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', '		bcdef', 3, 1, 9], ['R', '		bcdef', 4, 1, 10], ['R', '		bREGf', 7, 1, 13], ['R', '		bREef', 6, 1, 12], ['Rc', '		bREef', 6, 1, 12], ['R', '				bREef', 8, 1, 20]]
+['				bREef', 'second line', '	third'] 1 7 n
+1 change; before #3  0 seconds ago
+['		bcdef', 'second line', '	third'] 1 4
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented line', 16, 1, 16], ['i', '  indented lineZ', 17, 1, 17]]
+['  indented lineZ', 'second line', '	third'] 1 16 n
+[0, 1, 16, 0] [0, 1, 17, 0]
+['  indented lineZ', 'second line', '	third'] 1 16
+"---
+
+[]
+['Abcdef', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['Abcdef', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['i', 'a	b	c', 1, 1, 1], ['i', '  a	b	c', 3, 1, 3], ['i', 'a	b	c', 1, 1, 1], ['i', '1a	b	c', 2, 1, 2], ['i', '12a	b	c', 3, 1, 3], ['i', '123a	b	c', 4, 1, 4]]
+['123a	b	c', 'second line', '	third'] 1 3 n
+['123a	b	c', 'second line', '	third'] 1 3
+"---
+
+[['R', 'áb́c', 7, 1, 3], ['R', 'áb́x', 8, 1, 4], ['R', 'áb́x日', 11, 1, 6], ['R', 'áb́x日x', 12, 1, 7], ['R', 'áb́x日xREG', 15, 1, 10]]
+['áb́x日xREG', 'second line', '	third'] 1 14 n
+[0, 1, 7, 0] [0, 1, 15, 0]
+['áb́x日xREG', 'second line', '	third'] 1 14
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'a ', 3, 1, 3], ['R', 'ab', 2, 1, 2], ['R', 'ab', 2, 1, 2]]
+['ab', '', 'second line', '	third'] 1 1 n
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[]
+['', '本語テキスト', 'second line', '	third'] 2 1 n
+['', '本語テキスト', 'second line', '	third'] 2 1
+"---
+
+[['R', 'áb́c', 4, 1, 2], ['R', 'áac', 5, 1, 3], ['R', 'áab', 6, 1, 4], ['R', 'áab', 5, 1, 3], ['R', 'áaZ', 6, 1, 4], ['R', 'áab', 5, 1, 3]]
+['áab', 'second line', '	third'] 1 4 n
+Z^W
+['áab', 'second line', '	third'] 1 4
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 1, 1, 1], ['i', '1234	5678', 1, 1, 1], ['i', 'é1234	5678', 3, 1, 2], ['i', '1234	5678', 1, 2, 1], ['i', 'é1234	5678', 3, 1, 2], ['i', 'éA1234	5678', 4, 1, 3]]
+['éA1234	5678', 'second line', '	third'] 1 3 n
+['éA1234	5678', 'éAsecond line', '	third']
+['éA1234	5678', 'éAsecond line', '	third'] 2 3
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '1econd line', 2, 2, 2], ['R', '12cond line', 3, 2, 3], ['R', '123ond line', 4, 2, 4], ['R', '123ond line', 4, 2, 4], ['R', '123ond line', 4, 2, 4], ['R', '123 nd line', 5, 2, 5]]
+['	x	y', '123 nd line', '	third'] 2 4 n
+['	x	y', '123 nd line', '	third'] 2 4
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'abcdef', 2, 1, 2], ['Rv', 'abcdef', 3, 1, 3], ['Rv', 'abcdef', 2, 1, 2], ['Rv', 'aREGef', 5, 1, 5], ['Rv', 'aREGyf', 6, 1, 6], ['Rv', 'aREGyf', 6, 1, 6], ['Rv', 'aREGyé', 8, 1, 7]]
+['aREGyé', 'second line', '	third'] 1 6 n
+['aREGyaREGyé', 'second line', '	third'] 1 11
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', ' indented line', 1, 1, 1], ['i', ' indented line', 1, 1, 1], ['i', ' indented line', 1, 1, 1], ['i', ' indented line', 1, 1, 1], ['R', ' indented line', 1, 1, 1], ['R', 'indented line', 1, 2, 1]]
+['', '', 'ndented line', 'second line', '	third'] 3 1 n
+2 fewer lines; before #3  0 seconds ago
+[' indented line', 'second line', '	third'] 1 1
+"---
+
+[]
+['	ed line', 'second line', '	third'] 1 1 n
+['	ed line', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 4, 1, 9], ['R', '	x	y', 5, 1, 10], ['R', '	x	y	', 6, 1, 13], ['R', '	x	y	A', 7, 1, 14]]
+['	x	y	A', 'second line', '	third'] 1 6 n
+['	x	y	  AA', 'second line', '	third'] 1 8
+"---
+
+[]
+['日e two three four five six', 'second line', '	third'] 1 1 n
+['日e two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 10, 1, 8], ['R', '日本語1キスト', 11, 1, 9], ['R', '日本語12スト', 12, 1, 10], ['R', '日本語123ト', 13, 1, 11], ['R', '日本語123x', 14, 1, 11]]
+['日本語123x', 'second line', '	third'] 1 13 n
+123x
+['日本語123x', 'second line', '	third'] 1 13
+"---
+
+[]
+['  b', '', 'second line', '	third'] 1 2 n
+['  b', '  ', 'second line', '	third']
+['  b', '  ', 'second line', '	third'] 2 2
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 2, 1, 2], ['Rv', '		1678', 4, 1, 10]]
+['		1678', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 2
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'Aef', 2, 2, 2], ['R', 'def', 1, 2, 1], ['R', 'aef', 2, 2, 2], ['R', 'abf', 3, 2, 3], ['R', 'aef', 2, 2, 2]]
+['abc', 'aef', 'second line', '	third'] 2 1 n
+['abc', 'aef', 'second line', '	third'] 2 1
+"---
+
+[['R', 'a	b	c', 5, 1, 17], ['R', 'a	b	REG', 8, 1, 20], ['R', 'a	b	REGx', 9, 1, 21], ['R', 'a	b	REGxZ', 10, 1, 22], ['R', 'a	b	c', 5, 1, 17], ['R', 'a	b	c', 4, 1, 16]]
+['a	b	c', 'second line', '	third'] 1 3 n
+[0, 1, 10, 0] [0, 1, 4, 0]
+['a	b	c', 'second line', '	third'] 1 3
+"---
+
+[]
+[' zindented line', 'second line', '	third'] 1 2 n
+[' zindented line', 'second line', '	third'] 1 2
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1]]
+['áb́c', 'second line', '	third'] 1 1 n
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 1, 1, 8], ['i', '	x	y', 1, 1, 8], ['i', '	x	y', 1, 1, 8]]
+['	x	y', 'second line', '	third'] 1 1 n
+<80>kI
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[]
+['Ab́c', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '  indented line', 3, 1, 3], ['Rv', '  cond line', 3, 2, 3], ['Rv', 'second line', 1, 2, 1], ['Rv', '	third', 1, 3, 8]]
+['  ', '', 'third'] 3 1 n
+['  ', '', 'third'] 3 1
+"---
+
+[]
+['	b', '', 'second line', '	third'] 1 1 n
+^V	
+['	b', '', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'REG', 4, 1, 4], ['Rv', 'REGy', 5, 1, 5]]
+['REGyREGyREGy', 'def', 'second line', '	third'] 1 12 n
+['REGyREGyREGy', 'REGyREGyREGy', 'second line', '	third']
+['REGyREGyREGy', 'REGyREGyREGy', 'second line', '	third'] 2 12
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 1, 1, 1]]
+['áb́c', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[]
+['', 'b́c', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', ' 234	5678', 2, 1, 2], ['R', ' 234	5678', 3, 1, 3], ['R', ' 2REG5678', 6, 1, 6]]
+[' 2REG5678', 'second line', '	third'] 1 5 n
+[' 2REREGG5678', 'second line', '	third'] 1 7
+"---
+
+[['R', '	x	y', 1, 1, 4], ['R', 'éx	y', 3, 1, 2], ['R', '	x	y', 1, 1, 4], ['R', 'yx	y', 2, 1, 2], ['R', 'y		y', 3, 1, 8], ['R', 'y	xy', 4, 1, 6]]
+['y	xy', 'second line', '	third'] 1 3 n
+['y	y	x', 'second line', '	third'] 1 5
+"---
+
+[]
+['a	', '', 'second line', '	third'] 1 2 n
+['a	', '	', 'second line', '	third']
+['a	', '	', 'second line', '	third'] 2 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', '日c', 4, 1, 3], ['i', '日c', 4, 1, 3]]
+['日日日', 'second line', '	third'] 1 7 n
+[0, 1, 1, 0] [0, 1, 10, 0]
+['日日日', 'second line', '	third'] 1 7
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', '日cdef', 4, 1, 3], ['Rv', '日 def', 5, 1, 4], ['Rv', '日 xef', 6, 1, 5], ['Rv', '日 xZf', 7, 1, 6]]
+['日 xZ日 xZ日 xZ', 'second line', '	third'] 1 18 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 4, 1, 4], ['R', 'abc ', 5, 1, 5], ['R', 'abc', 4, 1, 4], ['R', 'abc', 1, 1, 1], ['R', 'abc', 4, 1, 4]]
+['abc', 'def', 'second line', '	third'] 1 3 n
+1 change; before #4  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 3
+"---
+
+[]
+['	234	5678', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['日日日テキスト', 'second line', '	third'] 1 7 n
+[0, 1, 1, 0] [0, 1, 10, 0]
+['日日日テキスト', 'second line', '	third'] 1 7
+"---
+
+[['R', 'abcdef', 2, 1, 2], ['R', 'abcdef', 2, 1, 2]]
+['abcdef', 'second line', '	third'] 1 1 n
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	ed line', 2, 1, 9], ['Rv', '	1d line', 3, 1, 10], ['Rv', '	12 line', 4, 1, 11], ['Rv', '	123line', 5, 1, 12]]
+['	123line', 'second line', '	third'] 1 4 n
+['	123line', '	123', '	third']
+['	123line', '	123', '	third'] 2 4
+"---
+
+[['R', '日本語テキスト', 10, 1, 8], ['R', '日本語テキスト', 10, 1, 8]]
+['日本語テキスト', 'second line', '	third'] 1 7 n
+['日本語テキスト', 'second line', '	third']
+['日本語テキスト', 'second line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 8, 1, 7], ['R', 'héllo Zörld', 9, 1, 8], ['R', 'héllo Zxrld', 10, 1, 9], ['R', 'héllo Zörld', 9, 1, 8], ['R', 'örld', 1, 2, 1], ['R', ' rld', 2, 2, 2], ['R', ' REG', 5, 2, 5]]
+['héllo Z', ' REG', 'second line', '	third'] 2 4 n
+[0, 1, 8, 0] [0, 2, 5, 0]
+['héllo Z', ' REG', 'second line', '	third'] 2 4
+"---
+
+[['R', '1234	5678', 9, 1, 12], ['R', '1234	567REG', 12, 1, 15], ['R', '1234	567REG日', 15, 1, 17]]
+['1234	567REG日', 'second line', '	third'] 1 12 n
+['1234	567REG日', 'second line', '	third'] 1 12
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '	5678', 2, 1, 9], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'Zne two three four five six', 2, 1, 2], ['i', 'Zne two three four five six', 2, 1, 2], ['i', 'Zyne two three four five six', 3, 1, 3], ['i', 'ZyREGne two three four five six', 6, 1, 6]]
+['ZyREGne two three four five six', 'second line', '	third'] 1 5 n
+['ZyREGne two three four five six', 'ZyREGecond line', '	third']
+['ZyREGne two three four five six', 'ZyREGecond line', '	third'] 2 5
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', 'Z	b	c', 2, 1, 8], ['R', 'Z	b	c', 3, 1, 9], ['R', 'Z	 	c', 4, 1, 16], ['R', 'Z	 Ac', 5, 1, 11], ['R', 'Z	 AREG', 8, 1, 14]]
+['Z	 AREGZ	 AREG', 'second line', '	third'] 1 14 n
+[0, 1, 1, 0] [0, 1, 15, 0]
+['Z	 AREGZ	 AREG', 'second line', '	third'] 1 14
+"---
+
+[['R', 'a	b	c', 3, 1, 9], ['R', 'b	c', 1, 2, 1], ['R', '	c', 1, 2, 8], ['R', 'c', 1, 2, 1], ['R', 'a', 2, 2, 2], ['R', 'ab', 3, 2, 3], ['R', 'ab', 3, 2, 3], ['R', 'ab', 3, 2, 3]]
+['a	', 'ab', 'second line', '	third'] 2 2 n
+['a	', 'ab', 'second line', '	third'] 2 2
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 1, 1, 1], ['R', '234	5678', 1, 1, 1], ['R', '234	5678', 1, 1, 1]]
+['34	5678', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+[' zindented line', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 2
+"---
+
+[]
+['    ', 'second line', '	third'] 1 4 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', '	ne two three four five six', 2, 1, 9], ['R', '	ye two three four five six', 3, 1, 10], ['R', '	y  two three four five six', 4, 1, 11], ['R', '	y xtwo three four five six', 5, 1, 12], ['R', '	y xREG three four five six', 8, 1, 15], ['R', '	y xREG1three four five six', 9, 1, 16], ['R', '	y xREG12hree four five six', 10, 1, 17], ['R', '	y xREG123ree four five six', 11, 1, 18]]
+['	y xREG123ree four five six', 'second line', '	third'] 1 10 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', 'y indented line', 2, 1, 2]]
+['y indented line', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'a', 2, 1, 2], ['Rv', 'ab', 3, 1, 3], ['Rv', 'ab日', 6, 1, 5], ['Rv', 'ab日	', 7, 1, 9], ['Rv', 'ab日	', 7, 1, 9], ['Rv', 'ab日', 6, 1, 5]]
+['ab日ab日ab日', 'second line', '	third'] 1 13 n
+['ab日ab日ab日', 'second line', '	third'] 1 13
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', 'ébc', 3, 1, 2], ['R', 'éyc', 4, 1, 3]]
+['éyc', 'def', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+['héllo wörld', 'second line', '	third']
+['héllo wörld', 'second line', '	third'] 2 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'yb', 2, 1, 2], ['R', 'yb', 1, 1, 1]]
+['yb', '', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['yb', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 2, 1, 2], ['R', 'one two three four five six', 2, 1, 2], ['R', 'oée two three four five six', 4, 1, 3], ['i', 'oée two three four five six', 4, 1, 3], ['i', 'oée two three four five six', 4, 1, 3], ['i', 'oéZe two three four five six', 5, 1, 4], ['R', 'oéZe two three four five six', 5, 1, 4]]
+['oéZe two three four five six', 'second line', '	third'] 1 4 n
+['oééZe two three four five six', 'second line', '	third'] 1 6
+"---
+
+[['R', '', 1, 2, 1], ['R', 'A', 2, 2, 2], ['R', 'Ay', 3, 2, 3], ['R', 'A', 2, 2, 2]]
+['ab', 'A', 'second line', '	third'] 2 1 n
+['ab', 'A', 'Aecond line', '	third']
+['ab', 'A', 'Aecond line', '	third'] 3 1
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', 'ab', 1, 1, 1], ['Rv', 'b', 1, 1, 1], ['Rv', 'b', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', '	x', 3, 1, 10]]
+['			xne', '	third'] 1 4 n
+	^U<80>kD	x
+['			xne', '	third'] 1 4
+"---
+
+[['R', 'a	b	c', 2, 1, 8], ['R', 'a1b	c', 3, 1, 3], ['R', 'a12	c', 4, 1, 8], ['R', 'a123c', 5, 1, 5], ['R', 'a	b	c', 2, 1, 8], ['R', 'a	b	c', 3, 1, 9], ['R', 'a	b	c', 6, 1, 18], ['R', 'a	b	c日', 9, 1, 20]]
+['a	b	c日', 'second line', '	third'] 1 6 n
+['a	b	c日日', 'second line', '	third'] 1 6
+"---
+
+[]
+['abcdef', 'zecond line', '	third'] 2 1 n
+['abcdef', 'zecond line', '	third'] 2 1
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1]]
+['x', 'second line', '	third'] 1 1 n
+['x', 'second line', '	third'] 1 1
+"---
+
+[]
+['	ne two three four five six', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 13, 1, 11], ['R', 'héllo wörly', 14, 1, 12], ['R', 'héllo wörly', 14, 1, 12], ['i', 'héllo wörly', 14, 1, 12]]
+['héllo wörly', 'second line', '	third'] 1 13 n
+y<80>kI
+['héllo wörly', 'second line', '	third'] 1 13
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 2, 1, 2], ['Rv', 'aac', 3, 1, 3], ['Rv', 'aab', 4, 1, 4], ['Rv', 'aab	', 5, 1, 9], ['Rv', 'aab', 4, 1, 4]]
+['aab', 'def', 'second line', '	third'] 1 3 n
+[0, 1, 2, 0] [0, 1, 4, 0]
+['aab', 'def', 'second line', '	third'] 1 3
+"---
+
+[]
+['A	b	c', 'second line', '	third'] 1 1 n
+['A	b	c', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'b', '', 'second line', '	third'] 2 1 n
+['', 'b', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['one 	three four five six', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 5
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '	', 2, 1, 9], ['R', '		', 3, 1, 17]]
+['		', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['		', 'second line', '	third'] 1 2
+"---
+
+[['R', 'a	b	c', 5, 1, 17], ['R', 'c', 1, 2, 1], ['R', '	', 2, 2, 9], ['R', '	', 2, 2, 9], ['R', '	', 2, 2, 9]]
+['a	b	', '	', 'second line', '	third'] 2 1 n
+[0, 1, 5, 0] [0, 2, 2, 0]
+['a	b	', '	', 'second line', '	third'] 2 1
+"---
+
+[]
+['az	b	c', 'second line', '	third'] 1 2 n
+['az	b	c', 'zecond line', '	third']
+['az	b	c', 'zecond line', '	third'] 2 1
+"---
+
+[['i', 'abR', 4, 1, 4], ['i', 'abR', 4, 1, 4], ['i', 'abRy', 5, 1, 5], ['i', 'abRyy', 6, 1, 6], ['R', 'abRyy', 6, 1, 6], ['R', 'abRyyé', 8, 1, 7]]
+['abRyyé', '', 'second line', '	third'] 1 6 n
+['abRyyé', '', 'second line', '	third'] 1 6
+"---
+
+[]
+['Ab́c', 'second line', '	third'] 1 1 n
+A
+['Ab́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['Rc', 'second line', 7, 2, 7], ['Rc', 'second line', 6, 2, 6], ['R', 'secon  line', 7, 2, 7], ['R', 'secon 	line', 8, 2, 9], ['R', 'secon 	éine', 10, 2, 10], ['R', 'secon 	é1ne', 11, 2, 11], ['R', 'secon 	é12e', 12, 2, 12], ['R', 'secon 	é123', 13, 2, 13]]
+['', 'secon 	é123', '	third'] 2 12 n
+[0, 2, 1, 0] [0, 2, 13, 0]
+['', 'secon 	é123', '	third'] 2 12
+"---
+
+[]
+['日日日wörld', 'second line', '	third'] 1 7 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'a	b	c', 5, 1, 17], ['R', 'a	b   	c', 7, 1, 16], ['R', '    a	b   	c', 11, 1, 16]]
+['    a	b   	c', 'second line', '	third'] 1 10 n
+[0, 1, 9, 0] [0, 1, 11, 0]
+['    a	b   	c', 'second line', '	third'] 1 10
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['Rv', '	x	y', 1, 1, 8], ['Rv', 'y	x	y', 2, 1, 8], ['Rv', 'y	x	y', 3, 1, 9]]
+['y	x	y', 'second line', '	third'] 1 2 n
+['yy	x	y', 'second line', '	third'] 1 3
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', '  c', 3, 1, 3], ['Rv', '  c', 2, 1, 2], ['Rvc', ' def', 5, 1, 5]]
+[' def', 'def', 'second line', '	third'] 1 4 n
+[' def', 'def', 'second line', '	third'] 1 4
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '本語テキスト', 1, 1, 2], ['Rv', 'y 語テキスト', 2, 1, 2], ['Rv', '本語テキスト', 1, 1, 2], ['Rv', '本語テキスト', 1, 1, 2], ['Rv', '    テキスト', 5, 1, 6]]
+['    テキスト', 'second line', '	third'] 1 4 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '    o wörld', 5, 1, 5], ['Rv', '    nd line', 5, 2, 5]]
+['    ', '    nd line', '	third'] 2 4 n
+['    ', '    ', '    third'] 3 4
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'ééllo wörld', 3, 1, 2]]
+['ééélo wörld', 'second line', '	third'] 1 5 n
+[0, 1, 1, 0] [0, 1, 7, 0]
+['ééélo wörld', 'second line', '	third'] 1 5
+"---
+
+[]
+['z	x	y', 'second line', '	third'] 1 1 n
+['z	x	y', 'zecond line', '	third']
+['z	x	y', 'zecond line', '	third'] 2 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'ééllo wörld', 3, 1, 2]]
+['ééllo wörld', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[]
+['z 本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[]
+['ázc', 'second line', '	third'] 1 4 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 4
+"---
+
+[]
+['日日日', '', 'second line', '	third'] 1 7 n
+[0, 1, 1, 0] [0, 1, 10, 0]
+['日日日', '', 'second line', '	third'] 1 7
+"---
+
+[]
+['z', 'second line', '	third'] 1 1 n
+['z', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'ybcdef', 2, 1, 2], ['Rv', 'ybcdef', 7, 1, 7]]
+['ybcdef', 'second line', '	third'] 1 6 n
+['ybcdef', 'second line', '	third'] 1 6
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'Abcdef', 2, 1, 2], ['Rv', 'A cdef', 3, 1, 3]]
+['A cdef', 'second line', '	third'] 1 2 n
+^VA	
+['A cdef', 'second line', '	third'] 1 2
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'y', 2, 1, 2], ['R', 'y1', 3, 1, 3], ['R', 'y12', 4, 1, 4], ['R', 'y123', 5, 1, 5], ['R', 'y123second line', 5, 1, 5], ['R', 'y123second line', 1, 1, 1], ['R', 'REG3second line', 4, 1, 4], ['Rc', 'REG3second line', 4, 1, 4]]
+['REG3second line', '	third'] 1 3 n
+['REG3second line', '	third'] 1 3
+"---
+
+[]
+['a	', '', 'second line', '	third'] 1 2 n
+['a	', '', 'second line', '	third'] 1 2
+"---
+
+[]
+['zz	x	y', 'second line', '	third'] 1 2 n
+['zz	x	y', 'second line', '	third'] 1 2
+"---
+
+[['i', '日本語テキストR', 23, 1, 16], ['i', '日本語テキストRA', 24, 1, 17], ['i', '日本語テキストRA', 24, 1, 17], ['i', '日本語テキストRA', 1, 1, 2], ['i', '	日本語テキストRA', 2, 1, 10], ['i', '日本語テキストRA', 1, 1, 2], ['i', '日本語テキストRA', 1, 1, 2]]
+['日本語テキストRA', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['日本語テキストRA', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'c', 'def', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'aecond line', 2, 2, 2], ['Rv', 'abcond line', 3, 2, 3], ['i', 'abcond line', 3, 2, 3], ['ic', 'abcond line', 3, 2, 3]]
+['', 'ab', 'ab', 'ab', '	third'] 4 2 n
+[0, 2, 1, 0] [0, 4, 3, 0]
+['', 'ab', 'ab', 'ab', '	third'] 4 2
+"---
+
+[['R', '  indented line', 2, 1, 2], ['R', ' indented line', 2, 2, 2], ['R', ' indented line', 1, 2, 1], ['R', '1indented line', 2, 2, 2], ['R', '12ndented line', 3, 2, 3], ['R', '123dented line', 4, 2, 4], ['R', '12ndented line', 3, 2, 3], ['R', '12ndented line', 1, 2, 1], ['R', '  2ndented line', 3, 2, 3]]
+[' ', '  2ndented line', 'second line', '	third'] 2 2 n
+	
+[' ', '  2ndented line', 'second line', '	third'] 2 2
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'y', 2, 1, 2], ['Rv', 'yx', 3, 1, 3]]
+['yx', 'second line', '	third'] 1 2 n
+['yx', 'second line', '	third'] 1 2
+"---
+
+Pattern not found
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'xbc', 2, 1, 2], ['Rv', 'xxc', 3, 1, 3], ['Rv', 'xxy', 4, 1, 4], ['Rv', 'xxyé', 6, 1, 5], ['Rvc', 'xxyé', 6, 1, 5], ['i', 'xxyé', 6, 1, 5]]
+['xxyé', 'def', 'second line', '	third'] 1 4 n
+['xxyé', 'def', 'second line', '	third'] 1 4
+"---
+
+[]
+['日日日', 'second line', '	third'] 1 7 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'ne two three four five six', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'abc', 4, 1, 4]]
+['abc', 'def', 'second line', '	third'] 1 3 n
+3 changes; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[]
+['', 'indented line', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '日本語テキスト', 1, 1, 2], ['Rv', 'y 本語テキスト', 2, 1, 2], ['Rvc', 'y 本語テキスト', 2, 1, 2]]
+['yyy 語テキスト', 'second line', '	third'] 1 3 n
+['yyy 語テキスト', 'yyyond line', '	third']
+['yyy 語テキスト', 'yyyond line', '	third'] 2 3
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '本語テキスト', 1, 1, 2], ['R', 'x語テキスト', 2, 1, 3], ['R', 'x語テキスト', 1, 1, 1], ['R', 'A語テキスト', 2, 1, 3], ['R', 'Axテキスト', 3, 1, 4]]
+['Axテキスト', 'second line', '	third'] 1 2 n
+Ax
+['Axテキスト', 'second line', '	third'] 1 2
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['R', '    ne two three four five six', 5, 1, 5], ['Rc', '    ne two three four five six', 7, 1, 7], ['R', '    neatwo three four five six', 8, 1, 8], ['R', '    neabwo three four five six', 9, 1, 9], ['R', '    neatwo three four five six', 8, 1, 8]]
+['    neatwo three four five six', 'second line', '	third'] 1 7 n
+['    neatwo three four five six', 'second line', '	third'] 1 7
+"---
+
+[['i', 'xR', 3, 1, 3], ['i', 'x', 2, 1, 2], ['i', 'x', 2, 1, 2]]
+['x', 'second line', '	third'] 1 1 n
+['x', 'second line', '	third'] 1 1
+"---
+
+[]
+['	ef', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['	ef', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', '  ', 3, 1, 3], ['Rvc', '  second', 9, 1, 9]]
+['  second', 'second line', '	third'] 1 8 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1], ['Rc', 'indenteded line', 9, 1, 9], ['R', 'indenteded line', 9, 1, 9], ['R', 'indenteded line', 1, 1, 1]]
+['indenteded line', 'second line', '	third'] 1 1 n
+['indenteded line', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'zecond line', '	third'] 2 1 n
+['', 'zecond line', '	third'] 2 1
+"---
+
+[]
+['    b', '', 'second line', '	third'] 1 4 n
+	
+['    b', '', 'second line', '	third'] 1 4
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '	econd line', 2, 2, 9], ['R', '	écond line', 4, 2, 10]]
+['one two three four five six', '	écond line', '	third'] 2 2 n
+['one two three four five six', '	écond line', '	third'] 2 2
+"---
+
+[['R', '日本語テキスト', 19, 1, 14], ['R', '日本語テキスト', 19, 1, 14], ['R', '日本語テキス', 19, 1, 13], ['R', '日本語テキス', 16, 1, 12], ['R', '日本語テキ日', 19, 1, 13], ['R', '日本語テキ日	', 20, 1, 17], ['R', '日本語テキ日		', 21, 1, 25]]
+['日本語テキ日		', 'second line', '	third'] 1 20 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 19
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 3, 1], ['R', '	second line', 2, 3, 9], ['R', '		econd line', 3, 3, 17], ['R', '	second line', 2, 3, 9], ['R', 'second line', 1, 3, 1], ['R', 'second line', 12, 3, 12]]
+['x', '', 'second line', '	third'] 3 11 n
+['x', '', 'second lin', 'e', '	third'] 4 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', '日econd line', 4, 2, 3], ['R', 'econd line', 1, 3, 1], ['R', 'econd line', 1, 3, 1], ['R', '	cond line', 2, 3, 9]]
+['áb́c', '日', '	cond line', '	third'] 3 1 n
+1 line less; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 2 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'éb́c', 3, 1, 2]]
+['éb́c', 'second line', '	third'] 1 1 n
+['éb́c', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['i', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'aéllo wörld', 2, 1, 2], ['R', 'abllo wörld', 3, 1, 3], ['R', 'abllo wörld', 1, 1, 1], ['R', 'Abllo wörld', 2, 1, 2], ['Rc', 'Abllo wörld', 2, 1, 2]]
+['Abllo wörld', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['abllo wörld', 'second line', '	third'] 1 1
+"---
+
+[]
+['		ne two three four five six', 'second line', '	third'] 1 2 n
+	
+['		ne two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['R', 'second line', 1, 2, 1], ['i', 'second line', 1, 2, 1], ['i', 'Asecond line', 2, 2, 2], ['i', 'Aasecond line', 3, 2, 3], ['i', 'Aabsecond line', 4, 2, 4], ['i', 'second line', 1, 3, 1], ['i', 'second line', 2, 3, 2], ['i', 'scond line', 2, 3, 2]]
+['abcdef', 'Aab', 'scond line', '	third'] 3 1 n
+1 change; before #3  0 seconds ago
+['abcdef', 'Aab', 'second line', '	third'] 3 2
+"---
+
+[['Rv', '', 1, 1, 1], ['i', '', 1, 1, 1], ['ic', 'second', 7, 1, 7], ['i', 'second ', 8, 1, 8]]
+['second second second ', 'second line', '	third'] 1 21 n
+<80>kIsecond 
+['second second second ', 'second line', '	third'] 1 21
+"---
+
+[['R', '	x	y', 2, 1, 9], ['R', '			y', 3, 1, 24], ['R', '		xy', 4, 1, 18], ['R', '		xy', 5, 1, 19], ['R', '		xya', 6, 1, 20], ['R', '		xyab', 7, 1, 21]]
+['		xyab', 'second line', '	third'] 1 6 n
+ab
+['		xyab', 'second line', '	third'] 1 6
+"---
+
+[['R', 'one two three four five six', 2, 1, 2], ['R', 'o e two three four five six', 3, 1, 3], ['R', 'o y two three four five six', 4, 1, 4], ['R', 'o e two three four five six', 3, 1, 3], ['R', 'o e two three four five six', 3, 1, 3]]
+['o e two three four five six', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['R', 'a	b	c', 3, 1, 9], ['R', 'a	b	c', 3, 1, 9], ['R', 'a	  	c', 5, 1, 16], ['Rc', 'a	  second', 11, 1, 17], ['R', 'a	  secondREG', 14, 1, 20]]
+['a	  secondREG', 'second line', '	third'] 1 13 n
+['a	  secondREG', 'second line', '	third'] 1 13
+"---
+
+[['Rv', '  ', 3, 1, 3], ['Rv', '    ', 5, 1, 5], ['Rv', '    ', 5, 1, 5], ['Rv', '    日', 8, 1, 7], ['Rv', '    ', 5, 1, 5]]
+['    ', 'second line', '	third'] 1 4 n
+['    ', 'second line', '	third'] 1 4
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'yb́c', 2, 1, 2]]
+['yyc', 'second line', '	third'] 1 2 n
+['yyc', 'second line', '	third'] 1 2
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'def', 1, 2, 1], ['R', 'abc', 4, 1, 4], ['R', 'abc ', 5, 1, 5]]
+['abc ', 'def', 'second line', '	third'] 1 4 n
+3 changes; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 2, 1, 2], ['R', 'h llo wörld', 3, 1, 3], ['R', 'h 日lo wörld', 6, 1, 5], ['R', 'h 日éo wörld', 8, 1, 6], ['R', 'h 日éo wörld', 16, 1, 13]]
+['h 日éo wörld', 'second line', '	third'] 1 15 n
+['h 日éo wörld', 'second line', '	third'] 1 15
+"---
+
+[['Rv', '		5678', 3, 1, 9], ['Rv', '1234	5678', 1, 1, 1], ['Rv', 'é234	5678', 3, 1, 2]]
+['é234	5678', 'second line', '	third'] 1 1 n
+['é234	5678', 'éecond line', '	third']
+['é234	5678', 'éecond line', '	third'] 2 1
+"---
+
+[['i', 'R', 2, 1, 2], ['i', 'Ré', 4, 1, 3], ['i', 'Ré', 4, 1, 3], ['i', 'R', 2, 1, 2], ['i', 'RREG', 5, 1, 5], ['i', 'RRE', 4, 1, 4], ['i', 'RRE', 1, 1, 1]]
+['RRE', 'second line', '	third'] 1 1 n
+1 change; before #4  0 seconds ago
+['RREG', 'second line', '	third'] 1 4
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'REGond line', 4, 2, 4], ['R', 'REGxnd line', 5, 2, 5]]
+['héllo wörld', 'REGxnd line', '	third'] 2 4 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 2 1
+"---
+
+[['R', '日本語テキスト', 19, 1, 14], ['R', '日本語テキスト', 22, 1, 15], ['i', '日本語テキスト', 22, 1, 15], ['i', '日本語テキストZ', 23, 1, 16], ['i', '日本語テキストZ', 23, 1, 16]]
+['日本語テキストZ', 'second line', '	third'] 1 22 n
+['日本語テキストZ', 'Zsecond line', '	third']
+['日本語テキストZ', 'Zsecond line', '	third'] 2 1
+"---
+
+[]
+['日	b	c', 'second line', '	third'] 1 1 n
+['日	b	c', 'second line', '	third'] 1 1
+"---
+
+[]
+['zne two three four five six', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'aef', 2, 2, 2], ['R', 'abf', 3, 2, 3], ['R', 'f', 1, 3, 1]]
+['abc', 'ab', 'f', 'second line', '	third'] 3 1 n
+['abc', 'ab', 'ab', '', 'second line', '	third'] 4 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '日34	5678', 4, 1, 3], ['Rv', '日34	5678', 5, 1, 4]]
+['日34	5678', 'second line', '	third'] 1 4 n
+['日34	5678', 'second line', '	third'] 1 4
+"---
+
+[]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 2, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'éb́c', 3, 1, 2], ['R', 'éREG', 6, 1, 5]]
+['éREGéREG', 'second line', '	third'] 1 10 n
+[0, 1, 1, 0] [0, 1, 11, 0]
+['éREGéREG', 'second line', '	third'] 1 10
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'REG two three four five six', 4, 1, 4], ['Rv', 'second line', 1, 2, 1], ['Rv', 'REGond line', 4, 2, 4], ['Rv', 'REG日d line', 7, 2, 6], ['Rv', 'REG日d line', 7, 2, 6], ['Rv', 'REG日d line', 8, 2, 7]]
+['REG', 'REG日d line', '	third'] 2 7 n
+['REG', 'REG日d line', '	third'] 2 7
+"---
+
+[['R', 'a	b	c', 5, 1, 9], ['R', 'a	b	c', 4, 1, 8], ['R', 'a	b	c', 3, 1, 5], ['R', 'a			c', 4, 1, 12], ['R', 'a	b	c', 1, 1, 1], ['R', 'A	b	c', 2, 1, 4], ['R', 'AAb	c', 3, 1, 3]]
+['AAb	c', 'second line', '	third'] 1 2 n
+['AAb	c', 'second line', '	third'] 1 2
+"---
+
+[]
+['zz	b	c', 'second line', '	third'] 1 2 n
+['zz	b	c', 'zzcond line', '	third']
+['zz	b	c', 'zzcond line', '	third'] 2 2
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '  34	5678', 3, 1, 3]]
+['  34	5678', 'second line', '	third'] 1 2 n
+	
+['  34	5678', 'second line', '	third'] 1 2
+"---
+
+[]
+['日日日', 'second line', '	third'] 1 7 n
+['日日日', '日日日 line', '	third']
+['日日日', '日日日 line', '	third'] 2 7
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', 'A indented line', 2, 1, 2], ['Rv', '  indented line', 1, 1, 1], ['Rv', 'A indented line', 2, 1, 2]]
+['A indented line', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 27, 1, 27], ['R', 'one two three four five six', 27, 1, 27], ['R', '	one two three four five six', 28, 1, 35], ['R', '	one two three four five six', 28, 1, 35], ['R', '	one two three four five sia', 29, 1, 36], ['R', '	one two three four five siab', 30, 1, 37]]
+['	one two three four five siab', 'second line', '	third'] 1 29 n
+['	one two three four five siab', '	abcond line', '	third']
+['	one two three four five siab', '	abcond line', '	third'] 2 3
+"---
+
+[['Rv', '	x	y', 1, 1, 4], ['Rv', '	x	y', 1, 1, 4], ['Rv', 'é	x	y', 3, 1, 4], ['Rv', 'é	x	y', 1, 1, 1], ['i', 'é	x	y', 1, 1, 1], ['i', 'Zé	x	y', 2, 1, 2], ['i', 'Zé	x	y', 1, 1, 1]]
+['Zé	x	y', 'second line', '	third'] 1 1 n
+['Zé	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1], ['R', ' b', 2, 1, 2], ['R', ' x', 3, 1, 3], ['R', ' xy', 4, 1, 4]]
+[' xy', '', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented line', 16, 1, 16], ['i', '  indented line', 16, 1, 16], ['i', '  indented lineé', 18, 1, 17], ['R', '  indented lineé', 18, 1, 17], ['R', '  indented lineé', 18, 1, 17]]
+['  indented lineé', 'second line', '	third'] 1 16 n
+['  indented lineé', 'second line', '	third'] 1 16
+"---
+
+[['Rv', '	x	y', 1, 1, 4], ['Rv', '	x	y', 2, 1, 5]]
+['	x	y', 'second line', '	third'] 1 1 n
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'abcdef', 7, 1, 7]]
+['abcdef', 'second line', '	third'] 1 6 n
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', 'A234	5678', 2, 1, 2], ['R', 'Ay34	5678', 3, 1, 3]]
+['AyAy	5678', 'second line', '	third'] 1 4 n
+['AyAy	5678', 'AyAynd line', '	third']
+['AyAy	5678', 'AyAynd line', '	third'] 2 4
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 1, 1, 1], ['R', '	abcdef', 2, 1, 9], ['R', '	ybcdef', 3, 1, 10], ['R', '	abcdef', 2, 1, 9]]
+['	abcdef', 'second line', '	third'] 1 1 n
+['	abcdef', 'second line', '	third'] 1 1
+"---
+
+[['R', '1234	5678', 2, 1, 2], ['R', '1Z34	5678', 3, 1, 3], ['R', '1Zx4	5678', 4, 1, 4], ['R', '1Zx4	5678', 5, 1, 8], ['R', '1Zx4	5678', 1, 1, 1]]
+['1Zx4	5678', 'second line', '	third'] 1 1 n
+['1Zx4	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['	 indented line', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[]
+['xxx	c', 'second line', '	third'] 1 3 n
+['xxx	c', 'second line', '	third'] 1 3
+"---
+
+[['R', '	x	y', 1, 1, 8], ['R', '	x	y', 1, 1, 8], ['R', 'x	y', 1, 2, 1], ['R', '		y', 2, 2, 16], ['R', '	y', 2, 2, 9], ['R', '	', 2, 2, 9], ['R', '	日', 5, 2, 11]]
+['', '	日', '		日cond line', '	third'] 3 3 n
+['', '	日', '		日cond line', '	third'] 3 3
+"---
+
+[['i', '日本語テキストR', 23, 1, 16], ['i', '日本語テキストRREG', 26, 1, 19], ['i', '日本語テキストRREG	', 27, 1, 25], ['i', '日本語テキストRREG	', 27, 1, 25], ['i', '日本語テキストRREG	1', 28, 1, 26], ['i', '日本語テキストRREG	12', 29, 1, 27], ['i', '日本語テキストRREG	123', 30, 1, 28], ['i', '日本語テキストRREG	12', 29, 1, 27], ['i', '日本語テキストRREG	12y', 30, 1, 28]]
+['日本語テキストRREG	12y', 'second line', '	third'] 1 29 n
+['日本語テキストRREG	12y', 'second line', '	third'] 1 29
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'Zecond line', 2, 2, 2], ['R', 'second line', 1, 2, 1], ['R', 'abcdef', 7, 1, 7], ['R', 'abcdef', 6, 1, 6], ['R', 'abcde', 6, 1, 6]]
+['abcde', 'second line', '	third'] 1 5 n
+['abde', 'second line', '	third'] 1 2
+"---
+
+[['R', '  indented line', 3, 1, 3], ['R', '  	ndented line', 4, 1, 9], ['R', '  	REGnted line', 7, 1, 12], ['R', '  	REGnted line', 8, 1, 13], ['R', '  	REGn日ed line', 11, 1, 15], ['R', '  	REGn日éd line', 13, 1, 16], ['R', '  	REGn日éd line', 1, 1, 1]]
+['  	REGn日éd line', 'second line', '	third'] 1 1 n
+['  	REGn日éd line', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 19, 1, 14], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト', 19, 1, 14]]
+['日本語テキスト', 'second line', '	third'] 1 16 n
+['日本語テキスト', 'second line', '	third']
+['日本語テキスト', 'second line', '	third'] 2 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 2, 2, 2], ['R', 'second line', 2, 2, 2], ['R', 'sacond line', 3, 2, 3], ['R', 'sabond line', 4, 2, 4], ['R', 'sabond line', 5, 2, 5]]
+['héllo wörld', 'sabond line', '	third'] 2 4 n
+['héllo wörld', 'sabond line', '	third'] 2 4
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 2, 1, 8], ['Rv', 'a	b	c', 2, 1, 8], ['Rv', 'a	b	c', 3, 1, 9]]
+['a	b	c', 'second line', '	third'] 1 2 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', 'A234	5678', 2, 1, 2], ['Rv', 'A日4	5678', 5, 1, 4]]
+['A日A日A日678', 'second line', '	third'] 1 10 n
+['A日A日A日678', 'second line', '	third'] 1 10
+"---
+
+[]
+['	éllo wörld', 'second line', '	third'] 1 1 n
+['	éllo wörld', '	econd line', '	third']
+['	éllo wörld', '	econd line', '	third'] 2 1
+"---
+
+[['R', 'one two three four five six', 2, 1, 2], ['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 28, 1, 28]]
+['one two three four five six', 'second line', '	third'] 1 27 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', 'héllo wörld', 13, 1, 11], ['R', 'héllo wörl	', 14, 1, 17], ['R', 'héllo wörld', 13, 1, 11], ['R', 'héllo wörld', 12, 1, 10], ['R', 'héllo wörld', 14, 1, 12], ['R', 'héllo wörldx', 15, 1, 13], ['R', 'héllo wörldx', 1, 1, 1]]
+['héllo wörldx', 'second line', '	third'] 1 1 n
+x
+['héllo wörldx', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', 'second line', 1, 2, 1]]
+['', '', '', ''] 4 1 n
+
+
+['', '', '', ''] 4 1
+"---
+
+[['i', 'xR', 3, 1, 3], ['i', 'xRREG', 6, 1, 6], ['i', '  xRREG', 8, 1, 8], ['i', '  xRREG', 7, 1, 7]]
+['  xRREG', 'second line', '	third'] 1 6 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[]
+['	x	y', 'second line', '	third'] 1 1 n
+['	x	y', 'second line', '	third']
+['	x	y', 'second line', '	third'] 2 1
+"---
+
+[['i', 'xR', 3, 1, 3], ['i', '', 1, 2, 1], ['i', 'y', 2, 2, 2]]
+['xR', 'y', 'second line', '	third'] 2 1 n
+[0, 1, 2, 0] [0, 2, 2, 0]
+['xR', 'y', 'second line', '	third'] 2 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 4, 1, 4]]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '  本語テキスト', 3, 1, 4]]
+['  本語テキスト', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['  本語テキスト', 'second line', '	third'] 1 2
+"---
+
+[['R', 'x', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', ' 	', 3, 1, 9], ['R', ' 	', 3, 1, 9], ['R', ' 	', 2, 1, 8]]
+[' 	', 'second line', '	third'] 1 1 n
+[' 	 	', 'second line', '	third'] 1 4
+"---
+
+[]
+['	rld', 'second line', '	third'] 1 1 n
+^V	
+['	rld', 'second line', '	third'] 1 1
+"---
+
+[]
+['日日日', 'def', 'second line', '	third'] 1 7 n
+[0, 1, 1, 0] [0, 1, 10, 0]
+['日日日', 'def', 'second line', '	third'] 1 7
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', 'Z indented line', 2, 1, 2], ['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1], ['R', 'indented line', 1, 2, 1], ['i', 'indented line', 1, 2, 1]]
+['', 'indented line', 'second line', '	third'] 2 1 n
+['', 'indented line', 'second line', '	third'] 2 1
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+['	', '	ine', '	third']
+['	', '	ine', '	third'] 2 1
+"---
+
+[]
+['	x	y', 'second line', '	third'] 1 1 n
+['	x	y', '	econd line', '	third']
+['	x	y', '	econd line', '	third'] 2 1
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 1, 1, 1], ['R', '  abcdef', 3, 1, 3], ['Rc', '  abcdef', 9, 1, 9]]
+['  abcdef', 'second line', '	third'] 1 8 n
+[0, 1, 1, 0] [0, 1, 9, 0]
+['  abcdef', 'second line', '	third'] 1 8
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 2, 1, 2], ['R', 'acdef', 2, 1, 2]]
+['acdef', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 2
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1]]
+['x', 'second line', '	third'] 1 1 n
+['x', 'second line', '	third'] 1 1
+"---
+
+[]
+['', '語テキスト', 'second line', '	third'] 2 1 n
+['', '', 'キスト', 'second line', '	third'] 3 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '日', 4, 1, 3]]
+['日', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', ' bc', 2, 1, 2], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', 'xbc', 2, 1, 2]]
+['xbc', 'def', 'second line', '	third'] 1 1 n
+['xbc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 15, 1, 15], ['i', '  indented line', 15, 1, 15]]
+['  indented line', 'second line', '	third'] 1 14 n
+['  indented line', 'second line', '	third']
+['  indented line', 'second line', '	third'] 2 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', '	b	c', 2, 1, 9], ['Rv', '    	b	c', 5, 1, 8], ['Rv', '    1	b	c', 6, 1, 8], ['Rv', '    12	b	c', 7, 1, 8], ['Rv', '    123	b	c', 8, 1, 8], ['Rv', '    123éb	c', 10, 1, 9], ['Rv', '    123é	c', 11, 1, 17], ['Rv', '    123é	a', 12, 1, 18], ['Rv', '    123é	ab', 13, 1, 19]]
+['    123é	ab', 'second line', '	third'] 1 12 n
+['123é	a	123é	ab', 'second line', '	third'] 1 16
+"---
+
+[]
+['zéllo wörld', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', 'x', 1, 1, 1], ['R', '	', 2, 1, 9], ['R', '	1', 3, 1, 10], ['R', '	12', 4, 1, 11], ['R', '	123', 5, 1, 12]]
+['	123	123', 'second line', '	third'] 1 8 n
+[0, 1, 1, 0] [0, 1, 9, 0]
+['	123	123', 'second line', '	third'] 1 8
+"---
+
+[]
+['', 'bc', 'def', 'second line', '	third'] 2 1 n
+[0, 1, 1, 0] [0, 2, 1, 0]
+['', 'bc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', '	third', 1, 3, 8], ['Rv', ' 	third', 2, 3, 8]]
+['', '', ' ', '', '  ', '', '   '] 7 3 n
+
+
+ 
+['', '', ' ', '', '  ', '', '   '] 7 3
+"---
+
+[]
+['					 wörld', 'second line', '	third'] 1 5 n
+['									ld', 'second line', '	third'] 1 9
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', 'é', 3, 1, 2], ['Rv', 'é	', 4, 1, 5], ['Rv', 'é	x', 5, 1, 6], ['Rv', 'é	x', 1, 1, 1], ['Rv', 'é	x', 1, 1, 1]]
+['é	x', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[]
+['a	b	q', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['a	b	c', 'second line', '	third'] 1 5
+"---
+
+[]
+['	rld', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'b́c', 1, 1, 1], ['R', 'REG', 4, 1, 4], ['R', 'REG', 4, 1, 4], ['R', 'REG', 4, 1, 4], ['R', 'REG日', 7, 1, 6]]
+['REG日', 'second line', '	third'] 1 4 n
+1 change; before #3  0 seconds ago
+['REG', 'second line', '	third'] 1 3
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'Z	b	c', 2, 1, 8]]
+['Z	b	c', 'second line', '	third'] 1 1 n
+Z
+['Z	b	c', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 1, 1, 1], ['i', 'áb́c', 1, 1, 1], ['i', 'aáb́c', 2, 1, 2], ['i', 'abáb́c', 3, 1, 3]]
+['abababc', 'second line', '	third'] 1 6 n
+[0, 1, 1, 0] [0, 1, 7, 0]
+['abababc', 'second line', '	third'] 1 6
+"---
+
+[['R', 'abc', 3, 1, 3], ['R', 'aba', 4, 1, 4], ['R', 'abab', 5, 1, 5], ['R', 'abab', 5, 1, 5]]
+['abab', 'def', 'second line', '	third'] 1 4 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 3
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['Rv', '日	x	y', 4, 1, 8]]
+['日日日	x	y', 'second line', '	third'] 1 7 n
+['日日日	x	y', '日日日 line', '	third']
+['日日日	x	y', '日日日 line', '	third'] 2 7
+"---
+
+match 1 of 3
+[['R', 'x', 1, 1, 1], ['R', 'Z', 2, 1, 2], ['R', 'Z ', 3, 1, 3], ['R', 'x', 1, 1, 1], ['Rc', 'second', 7, 1, 7], ['R', '', 1, 2, 1]]
+['second', '', 'second line', '	third'] 2 1 n
+['second', '', 'second', 'line', '	third']
+['second', '', 'second', 'line', '	third'] 4 1
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', 'a234	5678', 2, 1, 2], ['R', 'ab34	5678', 3, 1, 3], ['R', 'ab 4	5678', 4, 1, 4], ['R', 'ab 	5678', 4, 1, 8]]
+['ab 	5678', 'second line', '	third'] 1 3 n
+[0, 1, 1, 0] [0, 1, 4, 0]
+['ab 	5678', 'second line', '	third'] 1 3
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented lineRx', 18, 1, 18], ['i', '  ', 3, 2, 3]]
+['  indented lineRx', '', 'second line', '	third'] 2 1 n
+['  indented lineRx', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['	x	y', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[]
+['', 'ne two three four five six', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+match 1 of 5
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', '	 ', 3, 1, 10], ['Rv', 'abcdef', 1, 1, 1], ['Rv', 'abcdef', 2, 1, 2], ['Rv', 'abcdef', 3, 1, 3], ['Rv', 'ab def', 4, 1, 4], ['Rvc', 'ab def', 7, 1, 7]]
+['ab def', 'second line', '	third'] 1 6 n
+['ab deab def', 'second line', '	third'] 1 11
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 12, 2, 12], ['R', 'second line', 12, 2, 12], ['R', 'second line ', 13, 2, 13], ['R', 'second line  ', 14, 2, 14], ['R', 'second line   ', 15, 2, 15]]
+['abcdef', 'second line   ', '	third'] 2 14 n
+   
+['abcdef', 'second line   ', '	third'] 2 14
+"---
+
+[]
+['', 'b	c', 'second line', '	third'] 2 1 n
+['', '', 'c', 'second line', '	third'] 3 1
+"---
+
+[['Rv', '', 1, 1, 1], ['i', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+<80>kI
+['', 'second line', '	third'] 1 1
+"---
+
+[['i', 'áb́cR', 9, 1, 5], ['i', 'áb́c', 8, 1, 4]]
+['áb́c', 'second line', '	third'] 1 7 n
+['áb́c', 'second line', '	third'] 1 7
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', 'A234	5678', 2, 1, 2], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+^VA^H
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 3, 1], ['R', 'aecond line', 2, 3, 2], ['R', 'abcond line', 3, 3, 3], ['R', 'abAond line', 4, 3, 4]]
+['one two three four five six', '', 'abAond line', '	third'] 3 3 n
+['one two three four five six', '', 'abAond line', '	third'] 3 3
+"---
+
+[]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+日
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[]
+['	x	q', 'second line', '	third'] 1 4 n
+q
+['	x	q', 'second line', '	third'] 1 4
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', 'a234	5678', 2, 1, 2], ['R', 'ab34	5678', 3, 1, 3]]
+['ab34	5678', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', '', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', '	', 2, 1, 9], ['R', '	x', 3, 1, 10]]
+['	x', 'second line', '	third'] 1 2 n
+ <80>kb ^Tx
+['	x', 'second line', '	third'] 1 2
+"---
+
+[]
+['日日日	x	y', 'second line', '	third'] 1 7 n
+['日日日日日	y', 'second line', '	third'] 1 13
+"---
+
+[['i', 'abcR', 5, 1, 5], ['i', 'abcRZ', 6, 1, 6], ['i', 'abcRZ	', 7, 1, 9], ['i', 'abcRZ	', 6, 1, 8]]
+['abcRZ	', 'def', 'second line', '	third'] 1 5 n
+['abcRZ	RZ	', 'def', 'second line', '	third'] 1 9
+"---
+
+[]
+['	  ented line', 'second line', '	third'] 1 3 n
+	
+['	  ented line', 'second line', '	third'] 1 3
+"---
+
+[]
+['x', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[]
+['  zndented line', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 3
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'REG two three four five six', 4, 1, 4], ['R', 'REGREGo three four five six', 7, 1, 7], ['R', 'REGREwo three four five six', 6, 1, 6], ['R', 'REGRtwo three four five six', 5, 1, 5], ['R', 'REGRxwo three four five six', 6, 1, 6]]
+['REGRxREGRxree four five six', 'second line', '	third'] 1 10 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 4, 1, 4], ['R', '日本語テキスト', 4, 1, 4], ['R', '日x語テキスト', 5, 1, 5], ['R', '日本語テキスト', 4, 1, 4], ['R', '日日語テキスト', 7, 1, 6], ['R', '日日aテキスト', 8, 1, 7], ['R', '日日abキスト', 9, 1, 8]]
+['日日abキスト', 'second line', '	third'] 1 8 n
+1 change; before #3  0 seconds ago
+['日x語テキスト', 'second line', '	third'] 1 5
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', 'y本語テキスト', 2, 1, 3]]
+['yy語テキスト', 'second line', '	third'] 1 2 n
+['yy語テキスト', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 2, 1, 8], ['Rv', 'ay	b	c', 3, 1, 8], ['Rv', '  ay	b	c', 5, 1, 8], ['Rv', '  a	b	c', 4, 1, 8]]
+['  a	b	c', 'second line', '	third'] 1 3 n
+[0, 1, 5, 0] [0, 1, 4, 0]
+['  a	b	c', 'second line', '	third'] 1 3
+"---
+
+[]
+['日z 語テキスト', 'second line', '	third'] 1 4 n
+z
+['日z 語テキスト', 'second line', '	third'] 1 4
+"---
+
+[['R', '日本語テキスト', 10, 1, 8], ['R', '日本語aキスト', 11, 1, 9], ['R', '日本語abスト', 12, 1, 10], ['R', '日本語aキスト', 11, 1, 9], ['R', '日本語テキスト', 10, 1, 8], ['R', '日本語テキスト', 7, 1, 6], ['R', '    日本語テキスト', 11, 1, 10]]
+['    日本語テキスト', 'second line', '	third'] 1 8 n
+['    日本語テキスト', 'second line', '	third'] 1 8
+"---
+
+[['Rv', '		', 3, 1, 9], ['Rvc', '		second', 9, 1, 15], ['Rv', '		secondé', 11, 1, 16], ['Rv', '		secondéA', 12, 1, 17], ['Rv', '		secondéAa', 13, 1, 18], ['Rv', '		secondéAab', 14, 1, 19], ['Rv', '		secondéAab ', 15, 1, 20], ['Rv', '		secondéAab x', 16, 1, 21]]
+['		secondéAab x', 'second line', '	third'] 1 15 n
+	secondé^VAab x
+['		secondéAab x', 'second line', '	third'] 1 15
+"---
+
+[]
+['1234	z678', 'second line', '	third'] 1 6 n
+['1234	z678', 'second line', '	third'] 1 6
+"---
+
+The only match
+[['R', 'ab', 2, 1, 2], ['Rc', 'ab', 3, 1, 3], ['R', 'ab	', 4, 1, 9], ['R', 'ab', 3, 1, 3], ['R', 'ab', 3, 1, 3]]
+['ab', 'second line', '	third'] 1 2 n
+['ab', 'bcond line', '	third']
+['ab', 'bcond line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 8, 1, 7], ['i', 'héllo wörld', 8, 1, 7], ['i', 'héllowörld', 7, 1, 6], ['i', 'hélloxwörld', 8, 1, 7], ['i', 'hélloxwörld', 1, 1, 1]]
+['hélloxwörld', 'second line', '	third'] 1 1 n
+[0, 1, 8, 0] [0, 1, 8, 0]
+['hélloxwörld', 'second line', '	third'] 1 1
+"---
+
+[]
+['ab', '', 'second line', '	third'] 1 1 n
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1], ['R', 'ab', 2, 1, 2]]
+['ab', '', 'second line', '	third'] 1 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', 'y本語テキスト', 2, 1, 3]]
+['y本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 2, 1, 2], ['R', 'xA', 3, 1, 3], ['R', '		xA', 5, 1, 11], ['R', '		x', 4, 1, 10], ['R', '				x', 6, 1, 18]]
+['				x', 'second line', '	third'] 1 5 n
+A^T^H^T
+['				x', 'second line', '	third'] 1 5
+"---
+
+[]
+['日日日', '', 'second line', '	third'] 1 7 n
+[0, 1, 1, 0] [0, 1, 10, 0]
+['日日日', '', 'second line', '	third'] 1 7
+"---
+
+[]
+['abcdeq', 'second line', '	third'] 1 6 n
+['abcdeq', 'qecond line', '	third']
+['abcdeq', 'qecond line', '	third'] 2 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'Ane two three four five six', 2, 1, 2], ['Rv', 'AREGtwo three four five six', 5, 1, 5]]
+['AREGtwo three four five six', 'second line', '	third'] 1 4 n
+^VAREG
+['AREGtwo three four five six', 'second line', '	third'] 1 4
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented line', 16, 1, 16], ['i', '  indented lineZ', 17, 1, 17], ['i', '  indented lineZ日', 20, 1, 19], ['i', '  indented lineZ', 17, 1, 17], ['i', '  indented line', 16, 1, 16], ['i', '  indented ', 12, 1, 12]]
+['  indented ', 'second line', '	third'] 1 11 n
+['  indented ', 'second line', '	third'] 1 11
+"---
+
+[]
+['	   wörld', 'second line', '	third'] 1 3 n
+['	   wörld', '	  d line', '	third']
+['	   wörld', '	  d line', '	third'] 2 3
+"---
+
+[['i', 'one two three four five sixR', 29, 1, 29], ['i', '	one two three four five sixR', 30, 1, 37], ['i', '	one two three four five sixR1', 31, 1, 38], ['i', '	one two three four five sixR12', 32, 1, 39], ['i', '	one two three four five sixR123', 33, 1, 40]]
+['	one two three four five sixR123', 'second line', '	third'] 1 32 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 27
+"---
+
+[['R', '', 1, 2, 1], ['R', 'ab', 3, 1, 3]]
+['ab', '', 'second line', '	third'] 1 2 n
+['ab', '', 'second line', '	third'] 1 2
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['Rc', 'áb́c', 8, 1, 4], ['R', 'áb́c', 8, 1, 4], ['R', 'áb́cx', 9, 1, 5], ['R', 'áb́c', 8, 1, 4], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1]]
+['c', 'second line', '	third'] 1 1 n
+['c', 'second line', '	third'] 1 1
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'Aecond line', 2, 2, 2], ['R', 'Aecond line', 3, 2, 3]]
+['', 'Aecond line', '	third'] 2 2 n
+['', 'Aecond line', '	third'] 2 2
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', ' 	b	c', 2, 1, 8]]
+[' 	b	c', 'second line', '	third'] 1 1 n
+[' 	b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'a	b	c', 3, 1, 5], ['R', 'a	b	c', 1, 1, 1], ['R', 'a	b	c', 1, 1, 1], ['R', 'y	b	c', 2, 1, 4], ['i', 'y	b	c', 2, 1, 4]]
+['y	b	c', 'second line', '	third'] 1 1 n
+['y	b	c', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third']
+['', 'second line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'Zéllo wörld', 2, 1, 2], ['R', 'héllo wörld', 1, 1, 1], ['R', '	éllo wörld', 2, 1, 9], ['R', '		llo wörld', 3, 1, 17], ['R', '		llo wörld', 4, 1, 18]]
+['		llo wörld', 'second line', '	third'] 1 3 n
+Z^W	^V	
+['		llo wörld', 'second line', '	third'] 1 3
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '	econd line', 2, 2, 9]]
+['abcdef', '	econd line', '	third'] 2 1 n
+['abcdef', '	econd line', '	third'] 2 1
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+['	', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 10, 1, 8], ['R', '日本語1キスト', 11, 1, 9], ['R', '日本語12スト', 12, 1, 10], ['R', '日本語123ト', 13, 1, 11], ['R', '日本語123REG', 16, 1, 13], ['R', '日本語123REGZ', 17, 1, 14]]
+['日本語123REGZ', 'second line', '	third'] 1 16 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 10
+"---
+
+[]
+['', 'second line', '	third'] 1 1 n
+
+['', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', '日c', 4, 1, 3]]
+['日c', 'second line', '	third'] 1 1 n
+['日c', 'second line', '	third'] 1 1
+"---
+
+[]
+['					スト', 'second line', '	third'] 1 5 n
+	
+['					スト', 'second line', '	third'] 1 5
+"---
+
+[['R', 'one two three four five six', 2, 1, 2], ['R', 'one two three four five six', 1, 1, 1], ['i', 'one two three four five six', 1, 1, 1], ['i', 'Zone two three four five six', 2, 1, 2]]
+['Zone two three four five six', 'second line', '	third'] 1 1 n
+['Zone two three four five six', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'b', '', 'second line', '	third'] 2 1 n
+[0, 1, 1, 0] [0, 2, 1, 0]
+['', 'b', '', 'second line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'xéllo wörld', 2, 1, 2], ['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 1, 1, 1], ['R', 'ééllo wörld', 3, 1, 2], ['R', 'éllo wörld', 1, 2, 1], ['Rc', 'éllo wörld', 6, 2, 5]]
+['é', 'éllowörld', 'second line', '	third'] 2 5 n
+['é', 'éllé', 'élloowörld', 'second line', '	third'] 3 5
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', '		', 3, 1, 17], ['Rv', '	', 2, 1, 9], ['Rv', '	', 1, 1, 8], ['Rv', '	', 1, 1, 8]]
+['	', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[]
+['a	z	c', 'second line', '	third'] 1 3 n
+z
+['a	z	c', 'second line', '	third'] 1 3
+"---
+
+[['R', '', 1, 1, 1], ['R', '	', 2, 1, 9], ['R', '	', 2, 2, 9], ['R', '	a', 3, 2, 10], ['R', '	ab', 4, 2, 11], ['R', '	ab	', 5, 2, 17], ['R', '	ab	', 5, 2, 17]]
+['	', '	ab	', 'second line', '	third'] 2 4 n
+['	', '	ab	', '	ab	', 'second line', '	third'] 3 4
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 3, 1], ['R', '', 1, 2, 1]]
+['áb́c', '', 'second line', '	third'] 2 1 n
+3 changes; before #3  0 seconds ago
+['áb́c', '', 'second line', '	third'] 3 1
+"---
+
+[]
+['  	b	c', 'second line', '	third'] 1 2 n
+	
+['  	b	c', 'second line', '	third'] 1 2
+"---
+
+Pattern not found
+[['R', 'abcdef', 2, 1, 2], ['R', 'aZcdef', 3, 1, 3], ['Rc', 'aZcdef', 3, 1, 3], ['R', 'aZ日def', 6, 1, 5], ['R', 'aZ日def', 9, 1, 8], ['R', 'aZ日defa', 10, 1, 9], ['R', 'aZ日defab', 11, 1, 10], ['R', '', 1, 2, 1]]
+['aZ日defab', '', 'second line', '	third'] 2 1 n
+['aZ日defab', '', 'ab', 'second line', '	third']
+['aZ日defab', '', 'ab', 'second line', '	third'] 4 1
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['Rv', '	x	y', 5, 1, 18], ['Rv', '	x	y', 4, 1, 17], ['Rv', '	x		', 5, 1, 25], ['Rv', '	x		Z', 6, 1, 26], ['Rvc', '	x		Z', 6, 1, 26]]
+['	x		Z', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 4
+"---
+
+[]
+['abc', 'zef', 'second line', '	third'] 2 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト日', 25, 1, 17]]
+['日本語テキスト日', 'second line', '	third'] 1 22 n
+['日本語テキスト日', 'second line', '	third'] 1 22
+"---
+
+[]
+['日本語テ	', 'second line', '	third'] 1 13 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 13
+"---
+
+[]
+['ab', '', 'second line', '	third'] 1 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'Aecond line', 2, 2, 2], ['R', 'A	cond line', 3, 2, 9]]
+['x', 'A	cond line', '	third'] 2 2 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 2 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '日econd line', 4, 2, 3], ['R', '日econd line', 1, 2, 2], ['R', 'a	b	c', 6, 1, 18], ['R', '', 1, 2, 1], ['R', '', 1, 2, 1], ['R', 'REG', 4, 2, 4]]
+['a	b	c', 'REG', '日econd line', '	third'] 2 3 n
+1 line less; before #3  0 seconds ago
+['a	b	c', '日econd line', '	third'] 2 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1], ['R', '1b', 2, 1, 2], ['R', '12', 3, 1, 3], ['R', '123', 4, 1, 4], ['R', '123y', 5, 1, 5], ['R', '123y1', 6, 1, 6], ['R', '123y12', 7, 1, 7], ['R', '123y123', 8, 1, 8], ['R', '123y123a', 9, 1, 9], ['R', '123y123ab', 10, 1, 10], ['R', '123y123ab', 9, 1, 9]]
+['123y123ab', '', 'second line', '	third'] 1 8 n
+['123y123ab', '', 'second line', '	third'] 1 8
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['Rv', 'x	y', 1, 1, 1], ['Rv', 'Z	y', 2, 1, 8], ['Rv', 'ZA	y', 3, 1, 8]]
+['ZA	y', 'second line', '	third'] 1 2 n
+<80>kDZ^VA
+['ZA	y', 'second line', '	third'] 1 2
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'Ab́c', 2, 1, 2], ['R', 'A	c', 3, 1, 9], ['R', 'Ab́c', 2, 1, 2]]
+['Ab́c', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['Ab́c', 'second line', '	third'] 1 1
+"---
+
+[['i', 'one two three four five sixR', 29, 1, 29], ['i', 'one two three four five sixRREG', 32, 1, 32], ['i', 'one two three four five sixRREG', 32, 1, 32]]
+['one two three four five sixRREG', 'second line', '	third'] 1 31 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 27
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'Ane two three four five six', 2, 1, 2], ['Rv', 'AZe two three four five six', 3, 1, 3]]
+['AZe two three four five six', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'second line', '	third'] 1 1 n
+[0, 0, 0, 0] [0, 0, 0, 0]
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 4, 1, 17], ['i', '	x	y', 4, 1, 17], ['i', '	x	y', 4, 1, 17]]
+['	x	y', 'second line', '	third'] 1 3 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', ' 	b	c', 2, 1, 8], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'A	b	c', 2, 1, 8], ['Rv', 'A	b	c', 6, 1, 18], ['Rv', 'A	b	c日', 9, 1, 20]]
+['A	b	c日', 'second line', '	third'] 1 6 n
+['A	b	c日日', 'second line', '	third'] 1 6
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', 'x', 2, 1, 2], ['R', 'x', 1, 1, 1], ['R', 'REG', 4, 1, 4], ['R', 'REG	', 5, 1, 5], ['R', 'REG	y', 6, 1, 6]]
+['REG	y', 'second line', '	third'] 1 5 n
+['REG	y', 'second line', '	third'] 1 5
+"---
+
+[]
+['					 wörld', 'second line', '	third'] 1 5 n
+[0, 1, 1, 0] [0, 1, 6, 0]
+['					 wörld', 'second line', '	third'] 1 5
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'abc', 4, 1, 4], ['R', 'abc日', 7, 1, 6], ['R', 'abc日', 7, 1, 6]]
+['abc日', 'def', 'second line', '	third'] 1 4 n
+['abc日', 'def', 'second line', '	third'] 1 4
+"---
+
+[['R', 'abcdef', 6, 1, 6], ['R', 'abcde', 6, 1, 6]]
+['abcde', 'second line', '	third'] 1 5 n
+['abcde', 'econd line', '	third']
+['abcde', 'econd line', '	third'] 2 1
+"---
+
+[]
+['	b́c', 'second line', '	third'] 1 1 n
+^V	
+['	b́c', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['i', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', 'second line', 1, 1, 1], ['R', 'xecond line', 2, 1, 2]]
+['xecond line', '	third'] 1 1 n
+['xecond line', '	third'] 1 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '	5678', 2, 1, 9], ['Rv', '	a678', 3, 1, 10], ['Rv', '	ab78', 4, 1, 11], ['Rv', '	ab18', 5, 1, 12], ['Rv', '	ab12', 6, 1, 13], ['Rv', '	ab123', 7, 1, 14], ['Rv', '	ab123', 7, 1, 14], ['Rv', '	ab123日', 10, 1, 16], ['Rv', '	ab123日 ', 11, 1, 17]]
+['	ab123日 ', 'second line', '	third'] 1 10 n
+1 change; before #3  0 seconds ago
+['	ab123', 'second line', '	third'] 1 6
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'áb́c', 8, 1, 4], ['R', '', 1, 2, 1], ['R', 'áb́c', 8, 1, 4]]
+['áb́c', '', 'second line', '	third'] 1 7 n
+['áb́c', '', 'second line', '	third'] 1 1
+"---
+
+[]
+['zze two three four five six', 'second line', '	third'] 1 2 n
+['zze two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'REG', 4, 1, 4], ['R', 'REGsecond line', 4, 1, 4], ['R', 'REG日econd line', 7, 1, 6], ['R', 'REGsecond line', 4, 1, 4]]
+['REGsecond line', '	third'] 1 3 n
+['REGsecond line', '	third'] 1 3
+"---
+
+[]
+['a	z	c', 'second line', '	third'] 1 3 n
+['a	z	c', 'second line', '	third'] 1 3
+"---
+
+[]
+['日日日', 'second line', '	third'] 1 7 n
+['日日日', 'second line', '	third'] 1 7
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 2, 1, 2]]
+['abcdef', 'second line', '	third'] 1 1 n
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['zne two three four five six', 'second line', '	third'] 1 1 n
+['zne two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 7, 1, 3], ['R', 'áb́c', 7, 1, 3], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', '	b́c', 2, 1, 9], ['R', '	REG', 5, 1, 12]]
+['	REG', 'second line', '	third'] 1 4 n
+['	REG', 'second line', '	third'] 1 4
+"---
+
+[['i', 'one two three four five sixR', 29, 1, 29], ['i', 'one two three four five sixRa', 30, 1, 30], ['i', 'one two three four five sixRab', 31, 1, 31], ['i', 'one two three four five sixRabé', 33, 1, 32], ['i', 'one two three four five six', 28, 1, 28], ['i', 'one two three four five six', 28, 1, 28], ['i', 'one two three four five six', 28, 1, 28], ['i', 'one two three four five sixZ', 29, 1, 29]]
+['one two three four five sixZ', 'second line', '	third'] 1 28 n
+['one two three four five sixZ', 'second line', '	third'] 1 28
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'Aecond line', 2, 2, 2], ['R', 'second line', 1, 2, 1], ['R', 'REGond line', 4, 2, 4], ['R', 'REGond line', 5, 2, 5], ['i', 'REGond line', 5, 2, 5]]
+['áb́c', 'REGond line', '	third'] 2 4 n
+['áb́c', 'REGREG line', '	third'] 2 5
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 1, 2, 1], ['R', 'héllo wörld', 2, 2, 2]]
+['', 'héllo wörld', 'second line', '	third'] 2 1 n
+[0, 1, 1, 0] [0, 2, 1, 0]
+['', 'héllo wörld', 'second line', '	third'] 2 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 1, 1, 1], ['Rv', 'Ab́c', 2, 1, 2], ['Rv', 'áb́c', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', '	ine', 2, 2, 9]]
+['	', '		', '			', ''] 4 1 n
+[0, 1, 1, 0] [0, 4, 1, 0]
+['	', '		', '			', ''] 4 1
+"---
+
+[]
+['', 'b', '', 'second line', '	third'] 2 1 n
+['', 'b', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['	x	y', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[]
+['xxxy', 'second line', '	third'] 1 3 n
+['xxxy', 'second line', '	third'] 1 3
+"---
+
+[]
+['Ab', '', 'second line', '	third'] 1 1 n
+['Ab', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', '日econd line', 4, 2, 3], ['R', '日  cond line', 6, 2, 5], ['R', '日  cond line', 5, 2, 4]]
+['', '日  cond line', '	third'] 2 4 n
+[0, 2, 1, 0] [0, 2, 6, 0]
+['', '日  cond line', '	third'] 2 4
+"---
+
+[['R', '1234	5678', 6, 1, 9], ['R', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 6
+"---
+
+[]
+['', 'bcdef', 'second line', '	third'] 2 1 n
+[0, 1, 1, 0] [0, 2, 1, 0]
+['', 'bcdef', 'second line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'aéllo wörld', 2, 1, 2], ['R', 'abllo wörld', 3, 1, 3], ['R', 'ab	lo wörld', 4, 1, 9], ['R', 'ab	lo wörld', 3, 1, 8], ['R', 'ab lo wörld', 4, 1, 4], ['R', 'ab o wörld', 4, 1, 4]]
+['ab o wörld', 'second line', '	third'] 1 3 n
+['ab o wörld', ' econd line', '	third']
+['ab o wörld', ' econd line', '	third'] 2 1
+"---
+
+[['Rv', '    	b	c', 5, 1, 8], ['Rv', '    x	b	c', 6, 1, 8], ['Rv', '    	b	c', 5, 1, 8], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', ' 	b	c', 2, 1, 8], ['Rv', ' econd line', 2, 2, 2], ['Rv', 'second line', 1, 2, 1]]
+[' ', 'second line', '	third'] 2 1 n
+[' ', 'second line', ' ', '']
+[' ', 'second line', ' ', ''] 4 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 1, 1, 1]]
+['áb́c', 'second line', '	third'] 1 1 n
+['áb́c', 'second line', '	third']
+['áb́c', 'second line', '	third'] 2 1
+"---
+
+[]
+['', '34	5678', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['日本語テ	ト', 'second line', '	third'] 1 13 n
+['日本語テ	ト', 'second line', '	third'] 1 13
+"---
+
+[]
+['		234	5678', 'second line', '	third'] 1 2 n
+['		234	5678', 'second line', '	third'] 1 2
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'éecond line', 3, 2, 2], ['R', 'éecond line', 1, 2, 1], ['R', '1econd line', 2, 2, 2], ['R', '12cond line', 3, 2, 3], ['R', '123ond line', 4, 2, 4]]
+['a	b	c', '123ond line', '	third'] 2 3 n
+1 change; before #3  0 seconds ago
+['a	b	c', 'éecond line', '	third'] 2 1
+"---
+
+[]
+['日e two three four five six', 'second line', '	third'] 1 1 n
+['日e two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '日 indented line', 4, 1, 3]]
+['日 indented line', 'second line', '	third'] 1 1 n
+日
+['日 indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 3, 1, 3], ['R', '  Zndented line', 4, 1, 4], ['R', '  indented line', 3, 1, 3], ['R', '  indented line', 1, 1, 1], ['R', '	  	indented line', 4, 1, 8], ['R', '		indented line', 3, 1, 9]]
+['		indented line', 'second line', '	third'] 1 2 n
+1 change; before #3  0 seconds ago
+['  Zndented line', 'second line', '	third'] 1 4
+"---
+
+[]
+['	b	c', 'second line', '	third'] 1 1 n
+['	b	c', '	ine', '	third']
+['	b	c', '	ine', '	third'] 2 1
+"---
+
+[['R', 'áb́c', 4, 1, 2], ['R', 'áb́c', 1, 1, 1], ['R', 'xb́c', 2, 1, 2], ['R', 'áb́c', 1, 1, 1]]
+['áb́c', 'second line', '	third'] 1 1 n
+[0, 1, 4, 0] [0, 1, 1, 0]
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[]
+['zz本語テキスト', 'second line', '	third'] 1 2 n
+['zzz 語テキスト', 'second line', '	third'] 1 3
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', '	áb́c', 2, 1, 9]]
+['	áb́c', 'second line', '	third'] 1 1 n
+['		áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 8, 1, 4], ['R', 'áb́cA', 9, 1, 5]]
+['áb́cA', 'second line', '	third'] 1 8 n
+['áb́cA', 'second line', '	third'] 1 8
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', 'Z 本語テキスト', 2, 1, 2], ['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '日本語テキスト', 22, 1, 15], ['Rv', '日本語テキスト', 22, 1, 15], ['Rv', '日本語テキスト', 22, 1, 15], ['Rv', '日本語テキスト', 22, 1, 15]]
+['日本語テキスト', 'second line', '	third'] 1 19 n
+1 change; before #3  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 19
+"---
+
+[['Rv', '  本語テキスト', 3, 1, 4], ['Rv', '  本語テキスト', 6, 1, 6], ['Rv', '  本語テキスト', 3, 1, 4], ['Rv', '  1 語テキスト', 4, 1, 4], ['Rv', '  12語テキスト', 5, 1, 6], ['Rv', '  123 テキスト', 6, 1, 6]]
+['  123 テキスト', 'second line', '	third'] 1 5 n
+[0, 1, 6, 0] [0, 1, 6, 0]
+['  123 テキスト', 'second line', '	third'] 1 5
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'éne two three four five six', 3, 1, 2], ['Rv', 'é   two three four five six', 6, 1, 5]]
+['é   é   é   e four five six', 'second line', '	third'] 1 15 n
+['é   é   é   e four five six', 'second line', '	third'] 1 15
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '日econd line', 4, 2, 3], ['R', '日econd line', 1, 2, 2], ['R', 'Zecond line', 2, 2, 2]]
+['', 'Zecond line', '	third'] 2 1 n
+['', 'ZZecond line', '	third'] 2 1
+"---
+
+[['i', 'héllo wörldR', 15, 1, 13], ['i', 'héllo wörld', 14, 1, 12], ['i', 'héllo wörldZ', 15, 1, 13], ['i', 'héllo wörldZ	', 16, 1, 17], ['i', 'héllo wörldZ	', 15, 1, 16], ['i', 'héllo wörldZZ	', 16, 1, 16], ['i', 'héllo wörldZZ	', 15, 1, 13]]
+['héllo wörldZZ	', 'second line', '	third'] 1 14 n
+['héllo wörldZZZ	', 'second line', '	third'] 1 14
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'Aéllo wörld', 2, 1, 2], ['Rv', 'Allo wörld', 2, 1, 2], ['Rv', 'Aalo wörld', 3, 1, 3], ['Rv', 'Aabo wörld', 4, 1, 4], ['Rv', 'AabZ wörld', 5, 1, 5], ['Rv', 'Aabo wörld', 4, 1, 4], ['Rv', 'AabREGörld', 7, 1, 7]]
+['AabREGAabREGAabREGd line', '	third'] 1 18 n
+['AabREGAabREGAabREGd line', 'AabREGAabREGAabREG']
+['AabREGAabREGAabREGd line', 'AabREGAabREGAabREG'] 2 18
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rvc', 'second line', 7, 2, 7], ['Rv', 'secondxline', 8, 2, 8], ['Rv', 'secondx	ine', 9, 2, 9], ['Rv', 'secondx	yne', 10, 2, 10]]
+['', 'secondx	yne', '	third'] 2 9 n
+
+secondx	y
+['', 'secondx	yne', '	third'] 2 9
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented lineR ', 18, 1, 18], ['i', '  indented lineR 	', 19, 1, 25], ['i', '  ', 3, 2, 3], ['i', '  ', 3, 2, 3], ['i', '  y', 4, 2, 4], ['i', '  yé', 6, 2, 5]]
+['  indented lineR 	', '  yé', 'second line', '	third'] 2 4 n
+['  indented lineR 	', '  yé', 'second line', '	third'] 2 4
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '	', 2, 1, 9]]
+['	', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'ane two three four five six', 2, 1, 2], ['Rv', 'abe two three four five six', 3, 1, 3], ['Rv', 'ab two three four five six', 3, 1, 3]]
+['ab two three four five six', 'second line', '	third'] 1 2 n
+['ab two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', 'y', 2, 1, 2], ['Rv', 'ya', 3, 1, 3], ['Rv', 'yab', 4, 1, 4]]
+['yabyabyab', 'second line', '	third'] 1 9 n
+yab
+['yabyabyab', 'second line', '	third'] 1 9
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 2, 1, 2], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '	5678', 2, 1, 9]]
+['	5678', 'second line', '	third'] 1 1 n
+['	5678', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'Abcdef', 2, 1, 2]]
+['AAAdef', 'second line', '	third'] 1 3 n
+['AAAdef', 'AAAond line', '	third']
+['AAAdef', 'AAAond line', '	third'] 2 3
+"---
+
+[]
+['az	b	c', 'second line', '	third'] 1 2 n
+['az	b	c', 'second line', '	third'] 1 2
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'aecond line', 2, 2, 2], ['R', 'abcond line', 3, 2, 3], ['R', 'abcond line', 3, 2, 3], ['R', 'abéond line', 5, 2, 4], ['R', 'abéond line', 6, 2, 5], ['R', 'abéond line', 7, 2, 6]]
+['日本語テキスト', 'abéond line', '	third'] 2 6 n
+['日本語テキスト', 'abéond line', 'abéird']
+['日本語テキスト', 'abéond line', 'abéird'] 3 3
+"---
+
+[['R', '	x	y', 4, 1, 17], ['R', '	x	y', 5, 1, 18]]
+['	x	y', 'second line', '	third'] 1 4 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '  ', 3, 1, 3], ['Rv', '', 1, 1, 1], ['Rv', 'é', 3, 1, 2], ['Rv', '', 1, 1, 1], ['Rv', 'x', 2, 1, 2]]
+['	x', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['	x', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 4, 1, 4], ['Rv', 'abcZ', 5, 1, 5], ['Rv', 'abcZx', 6, 1, 6], ['Rv', 'abcZx', 6, 1, 6]]
+['abcZx', 'def', 'second line', '	third'] 1 5 n
+['abcZZxx', 'def', 'second line', '	third'] 1 6
+"---
+
+[['i', 'abcR', 5, 1, 5], ['i', 'abc', 4, 1, 4], ['i', 'abc', 4, 1, 4]]
+['abc', 'def', 'second line', '	third'] 1 3 n
+['abc', 'def', 'second line', '	third']
+['abc', 'def', 'second line', '	third'] 2 3
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'xb́c', 2, 1, 2], ['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 8, 1, 4], ['Rvc', 'áb́c', 8, 1, 4], ['Rv', 'second line', 1, 2, 1]]
+['áb́c', 'second line', '	third'] 2 1 n
+[0, 1, 8, 0] [0, 2, 1, 0]
+['áb́c', 'second line', '	third'] 2 1
+"---
+
+[['R', '  indented line', 2, 1, 2], ['R', '    indented line', 5, 1, 5], ['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1], ['R', '1 indented line', 2, 1, 2], ['R', '12indented line', 3, 1, 3], ['R', '123ndented line', 4, 1, 4]]
+['123ndented line', 'second line', '	third'] 1 3 n
+['123ndented line', 'second line', '	third'] 1 3
+"---
+
+[['R', 'abc', 2, 1, 2], ['R', 'aac', 3, 1, 3], ['R', 'aab', 4, 1, 4], ['R', 'abc', 2, 1, 2], ['R', 'ayc', 3, 1, 3], ['R', 'c', 1, 2, 1], ['R', 'c', 1, 2, 1], ['R', 'ay', 3, 1, 3]]
+['ay', 'c', 'def', 'second line', '	third'] 1 2 n
+ab^Wy
+^U
+['ay', 'c', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'Ab', 2, 1, 2], ['R', 'b', 1, 2, 1], ['R', 'b', 1, 3, 1], ['R', 'b', 1, 3, 1], ['R', '	', 2, 3, 9], ['R', 'b', 1, 3, 1]]
+['A', '', 'A', '', '', '', 'second line', '	third'] 5 1 n
+^VA
+
+	<80>kb
+['A', '', 'A', '', '', '', 'second line', '	third'] 5 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 3, 1, 3], ['R', '  	ndented line', 4, 1, 9], ['R', '  		dented line', 5, 1, 17], ['R', '  		dented line', 4, 1, 16], ['R', '  	ydented line', 5, 1, 10], ['R', '  	y1ented line', 6, 1, 11], ['R', '  	y12nted line', 7, 1, 12], ['R', '  	y123ted line', 8, 1, 13]]
+['  	y123ted line', 'second line', '	third'] 1 7 n
+1 change; before #3  0 seconds ago
+['  		dented line', 'second line', '	third'] 1 4
+"---
+
+[['R', 'áb́c', 7, 1, 3], ['R', 'áb́A', 8, 1, 4], ['R', 'áb́Aa', 9, 1, 5], ['R', 'áb́Aab', 10, 1, 6]]
+['áb́Aab', 'second line', '	third'] 1 9 n
+['áb́AaAab', 'second line', '	third'] 1 11
+"---
+
+[]
+['zéllo wörld', 'second line', '	third'] 1 1 n
+['zéllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', '	éllo wörld', 2, 1, 9], ['R', '	éllo wörld', 4, 1, 10]]
+['	éllo wörld', 'second line', '	third'] 1 2 n
+^V	
+['	éllo wörld', 'second line', '	third'] 1 2
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'abc', 4, 1, 4], ['R', 'abc1', 5, 1, 5], ['R', 'abc12', 6, 1, 6], ['R', 'abc123', 7, 1, 7], ['R', 'abc12', 6, 1, 6], ['R', 'abc121', 7, 1, 7], ['R', 'abc1212', 8, 1, 8], ['R', 'abc12123', 9, 1, 9], ['R', 'abc12123y', 10, 1, 10], ['R', 'abc12123y', 9, 1, 9]]
+['abc12123y', 'def', 'second line', '	third'] 1 8 n
+3 changes; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[]
+['', 'y', 'second line', '	third'] 2 1 n
+
+
+['', 'y', 'second line', '	third'] 2 1
+"---
+
+[]
+['日c', 'second line', '	third'] 1 1 n
+['日c', 'second line', '	third'] 1 1
+"---
+
+[['i', 'abcR', 5, 1, 5], ['i', 'abcRx', 6, 1, 6], ['i', 'abcRx日', 9, 1, 8], ['i', '', 1, 2, 1], ['i', '', 1, 2, 1]]
+['abcRx日', '', 'def', 'second line', '	third'] 2 1 n
+['abcRx日', 'Rx日', '', 'def', 'second line', '	third'] 3 1
+"---
+
+[['i', 'R', 2, 1, 2], ['i', '', 1, 1, 1], ['i', 'REG', 4, 1, 4], ['i', 'REGZ', 5, 1, 5]]
+['REGZ', 'second line', '	third'] 1 4 n
+['REGZ', 'second lineREGZ', '	third']
+['REGZ', 'second lineREGZ', '	third'] 2 15
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['Rv', '	x	y', 1, 1, 8]]
+['	x	y', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', 'abc', 2, 1, 2], ['R', 'abc', 2, 1, 2], ['R', 'abc', 2, 1, 2], ['R', 'axc', 3, 1, 3], ['R', 'abc', 2, 1, 2], ['Rc', 'abc', 4, 1, 4]]
+['abc', 'def', 'second line', '	third'] 1 3 n
+['abc', 'def', 'second line', '	third'] 1 3
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', 'A', 2, 1, 2], ['Rv', 'Aa', 3, 1, 3], ['Rv', 'Aab', 4, 1, 4], ['Rv', 'Aabsecond line', 4, 1, 4], ['Rvc', 'Aabond line', 4, 1, 4], ['Rv', 'Aacond line', 3, 1, 3], ['Rv', 'second line', 1, 1, 1]]
+['secd line', '	third'] 1 1 n
+^VAab<80>kD<80>kb^U
+['secd line', '	third'] 1 1
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '日本語テキスト', 22, 1, 15], ['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '1 本語テキスト', 2, 1, 2], ['Rv', '12本語テキスト', 3, 1, 4], ['Rv', '123 語テキスト', 4, 1, 4], ['Rv', '123A語テキスト', 5, 1, 6]]
+['123A語テキスト', 'second line', '	third'] 1 4 n
+['123AA語テキスト', 'second line', '	third'] 1 4
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 2, 1], ['R', '', 1, 2, 1], ['R', '	', 2, 2, 9]]
+['', '	', '		', 'second line', '	third'] 3 2 n
+['', '	', '		', 'second line', '	third'] 3 2
+"---
+
+match 1 of 5
+[['R', 'abc', 1, 1, 1], ['Rc', 'abc', 4, 1, 4], ['R', 'abc', 4, 1, 4], ['R', 'abc', 3, 1, 3], ['R', 'abc', 3, 1, 3]]
+['abc', 'def', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['abc', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'ne two three four five six', 1, 1, 1], ['i', 'ne two three four five six', 1, 1, 1], ['i', 'ane two three four five six', 2, 1, 2], ['i', 'abne two three four five six', 3, 1, 3], ['i', 'abREGne two three four five six', 6, 1, 6]]
+['abREGne two three four five six', 'second line', '	third'] 1 5 n
+['abREGne two three four five six', 'abREGecond line', '	third']
+['abREGne two three four five six', 'abREGecond line', '	third'] 2 5
+"---
+
+[]
+['x', 'zecond line', '	third'] 2 1 n
+['x', 'zecond line', 'z	third']
+['x', 'zecond line', 'z	third'] 3 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 4, 1, 2], ['R', 'áb́c', 7, 1, 3], ['R', 'áb́c', 4, 1, 2], ['R', 'áb́c', 1, 1, 1], ['R', 'Zb́c', 2, 1, 2]]
+['Zb́c', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 7
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', '	x', 2, 1, 9], ['R', '	x', 1, 1, 8], ['R', 'REG', 4, 1, 4], ['R', 'REG', 3, 1, 3], ['R', 'G', 1, 2, 1]]
+['RE', 'G', 'second line', '	third'] 2 1 n
+['RE', '', 'G', 'second line', '	third'] 3 1
+"---
+
+[['i', 'abcR', 5, 1, 5], ['i', 'abc', 4, 1, 4], ['i', '', 1, 1, 1]]
+['', 'def', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 3
+"---
+
+[['R', '', 1, 1, 1], ['i', '', 1, 1, 1], ['i', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 4, 1, 4], ['R', '日A語テキスト', 5, 1, 5]]
+['日A語テキスト', 'second line', '	third'] 1 4 n
+['日A語テキスト', 'second line', '	third'] 1 4
+"---
+
+[]
+['日日日', 'second line', '	third'] 1 7 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 15, 1, 15], ['R', '  indented lin ', 16, 1, 16], ['R', '  indented lin 	', 17, 1, 17], ['i', '  indented lin 	', 17, 1, 17], ['i', '  indented lin 	REG', 20, 1, 20], ['i', '  indented lin 	REGsecond line', 20, 1, 20], ['i', '  indented lin 	REGsecond line', 1, 1, 1]]
+['  indented lin 	REGsecond line', '	third'] 1 1 n
+[' 	REGndented lin 	REGsecond line', '	third'] 1 5
+"---
+
+[]
+['1z34	5678', 'second line', '	third'] 1 2 n
+['1z34	5678', 'zecond line', '	third']
+['1z34	5678', 'zecond line', '	third'] 2 1
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented lineR', 1, 1, 1], ['i', '  indented lineR', 1, 1, 1], ['i', '  indented lineR', 1, 1, 1]]
+['  indented lineR', 'second line', '	third'] 1 1 n
+['  indented lineR', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', '日ne two three four five six', 4, 1, 3], ['R', 'one two three four five six', 1, 1, 1], ['Rc', 'one two three four five six', 4, 1, 4], ['R', 'one two three four five six', 4, 1, 4], ['R', 'one two three four five six', 3, 1, 3]]
+['one two three four five six', 'second line', '	third'] 1 2 n
+['one two three four five six', 'oncond line', '	third']
+['one two three four five six', 'oncond line', '	third'] 2 2
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['i', 'héllo wörld', 1, 1, 1], ['i', 'REGhéllo wörld', 4, 1, 4], ['i', 'REGahéllo wörld', 5, 1, 5], ['i', 'REGabhéllo wörld', 6, 1, 6], ['i', 'REGabZhéllo wörld', 7, 1, 7], ['i', 'REGabZ	héllo wörld', 8, 1, 9]]
+['REGabZ	héllo wörld', 'second line', '	third'] 1 7 n
+['REGabZREGabZ		héllo wörld', 'second line', '	third'] 1 13
+"---
+
+Pattern not found
+[['R', 'ab', 1, 1, 1], ['R', '	b', 2, 1, 9], ['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1], ['R', 'yb', 2, 1, 2], ['Rc', 'yb', 2, 1, 2], ['R', 'yb', 3, 1, 3]]
+['yb', '', 'second line', '	third'] 1 2 n
+1 change; before #4  0 seconds ago
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rv', 'ab', 1, 1, 1], ['Rv', 'ab', 2, 1, 2], ['Rv', 'ab', 3, 1, 3]]
+['ababab', '', 'second line', '	third'] 1 6 n
+['ababaababab', '', 'second line', '	third'] 1 11
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'aecond line', 2, 2, 2], ['R', 'abcond line', 3, 2, 3]]
+['x', 'abcond line', '	third'] 2 2 n
+['x', 'abcond line', '	third'] 2 2
+"---
+
+[['R', 'abc', 2, 1, 2], ['R', 'a1c', 3, 1, 3], ['R', 'a12', 4, 1, 4], ['R', 'a123', 5, 1, 5], ['i', 'a123', 5, 1, 5], ['i', 'a123', 5, 1, 5], ['i', 'a123', 1, 1, 1]]
+['a123', 'def', 'second line', '	third'] 1 1 n
+['a123', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 3, 1, 3], ['R', 'abc', 2, 1, 2], ['R', 'aAc', 3, 1, 3], ['R', 'aAA', 4, 1, 4], ['R', 'aAAREG', 7, 1, 7], ['R', 'aAAREG日', 10, 1, 9], ['R', 'aAAREG日1', 11, 1, 10], ['R', 'aAAREG日12', 12, 1, 11], ['R', 'aAAREG日123', 13, 1, 12]]
+['aAAREG日123', 'def', 'second line', '	third'] 1 12 n
+['aAAREG日123', 'def', 'second line', '	third'] 1 12
+"---
+
+[]
+['z indented line', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 12, 2, 12]]
+['áb́c', 'second line', '	third'] 2 11 n
+^D
+['áb́c', 'second line', '	third'] 2 11
+"---
+
+[]
+['x234	5678', 'second line', '	third'] 1 1 n
+['x234	5678', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '	', 2, 1, 5], ['Rv', '	y', 3, 1, 6], ['Rv', '	', 2, 1, 5], ['Rv', '	', 2, 1, 5], ['Rv', '		', 3, 1, 9]]
+['		', 'def', 'second line', '	third'] 1 2 n
+['		', '		def', 'second line', '	third']
+['		', '		def', 'second line', '	third'] 2 2
+"---
+
+[['R', '  indented line', 2, 1, 2], ['R', ' éindented line', 4, 1, 3], ['R', ' éAndented line', 5, 1, 4], ['R', ' éindented line', 4, 1, 3], ['R', ' éyndented line', 5, 1, 4], ['R', ' éyadented line', 6, 1, 5], ['R', ' éyabented line', 7, 1, 6]]
+[' éyabented line', 'second line', '	third'] 1 6 n
+[' éyaéyabed line', 'second line', '	third'] 1 10
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2]]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', '    abc', 5, 1, 5], ['R', '    1bc', 6, 1, 6], ['R', '    12c', 7, 1, 7], ['R', '    123', 8, 1, 8], ['R', '    123A', 9, 1, 9], ['R', '    123A', 9, 1, 9]]
+['    123A', 'def', 'second line', '	third'] 1 8 n
+['    123A', 'def', 'second line', '	third'] 1 8
+"---
+
+[['R', 'héllo wörld', 2, 1, 2], ['R', 'héllo wörld', 2, 1, 2], ['R', 'héllo wörld', 2, 1, 2], ['R', 'h	llo wörld', 3, 1, 9], ['R', 'h	élo wörld', 5, 1, 10], ['R', 'h	éyo wörld', 6, 1, 11]]
+['h	éyo wörld', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '    two three four five six', 5, 1, 5], ['Rv', '    éwo three four five six', 7, 1, 6], ['Rv', '    two three four five six', 5, 1, 5], ['Rv', '    two three four five six', 1, 1, 1], ['Rv', '    two three four five six', 1, 1, 1], ['Rv', '    two three four five six', 5, 1, 5]]
+['    two three four five six', 'second line', '	third'] 1 4 n
+[0, 1, 1, 0] [0, 1, 5, 0]
+['    two three four five six', 'second line', '	third'] 1 4
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'Zb́c', 2, 1, 2], ['R', 'ZAc', 3, 1, 3], ['R', 'ZAc', 2, 1, 2], ['R', 'ZAc', 1, 1, 1], ['R', 'ZAc', 1, 1, 1]]
+['ZAc', 'second line', '	third'] 1 1 n
+['ZAc', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '		rld', 3, 1, 9], ['Rv', '		rld', 1, 1, 4], ['Rv', '		rld', 1, 1, 4]]
+['		rld', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['		rld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'Ab', 2, 1, 2], ['R', 'Aa', 3, 1, 3], ['R', 'Aab', 4, 1, 4]]
+['Aab', '', 'second line', '	third'] 1 3 n
+['Aab', '', 'second line', '	third'] 1 3
+"---
+
+[['R', 'abcdef', 6, 1, 6], ['R', 'abcdex', 7, 1, 7], ['R', 'abcdexsecond line', 7, 1, 7]]
+['abcdexsecond line', '	third'] 1 6 n
+['abcdexecond line', '	third'] 1 6
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented lineRé', 19, 1, 18], ['i', '  indented lineRé', 19, 1, 18]]
+['  indented lineRé', 'second line', '	third'] 1 17 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 15
+"---
+
+[]
+['xne two three four five six', 'second line', '	third'] 1 1 n
+['xne two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'aA', 3, 1, 3], ['R', 'aAé', 5, 1, 4], ['R', 'aAéa', 6, 1, 5], ['R', 'aAéab', 7, 1, 6], ['R', 'aAéaby', 8, 1, 7], ['Rc', 'aAéaby', 8, 1, 7], ['R', 'aAéabyé', 10, 1, 8]]
+['aAéabyé', '', 'second line', '	third'] 1 8 n
+['aAéabyé', '', 'second line', '	third'] 1 8
+"---
+
+[['R', 'a	b	c', 3, 1, 5], ['Rc', 'a	second', 9, 1, 11], ['R', 'a	second', 9, 1, 11], ['R', 'a	secondsecond line', 9, 1, 11]]
+['a	secondsecond line', '	third'] 1 8 n
+['a	seconsecond line', '	third'] 1 13
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 2, 1, 2]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', '', 1, 2, 1], ['R', '', 1, 3, 1], ['i', '', 1, 3, 1], ['i', '', 1, 3, 1]]
+['ab', '', '', 'second line', '	third'] 3 1 n
+['ab', '', '', 'second line', '	third'] 3 1
+"---
+
+[['R', '	x	y', 2, 1, 5], ['R', '	x	y', 3, 1, 8], ['R', '	x	y', 2, 1, 5], ['R', '	 	y', 3, 1, 8]]
+['	 	y', 'second line', '	third'] 1 2 n
+['	 	y', 'second line', '	third'] 1 2
+"---
+
+[['i', '日本語テキストR', 23, 1, 16], ['i', '日本語テキストRZ', 24, 1, 17], ['i', '日本語テキストR', 23, 1, 16], ['i', '日本語テキストRREG', 26, 1, 19], ['i', '日本語テキスト', 22, 1, 15], ['i', '日本語テキストx', 23, 1, 16]]
+['日本語テキストx', 'second line', '	third'] 1 22 n
+[0, 1, 26, 0] [0, 1, 23, 0]
+['日本語テキストx', 'second line', '	third'] 1 22
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', 'abc', 4, 1, 4], ['R', 'abcZ', 5, 1, 5], ['R', 'abcZ	', 6, 1, 9]]
+['abcZ	', 'def', 'second line', '	third'] 1 5 n
+['abcZZ		', 'def', 'second line', '	third'] 1 6
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'yecond line', 2, 2, 2], ['R', 'y日cond line', 5, 2, 4], ['R', 'yecond line', 2, 2, 2]]
+['abcdef', 'yecond line', '	third'] 2 1 n
+['abcdef', 'yecond line', 'ythird']
+['abcdef', 'yecond line', 'ythird'] 3 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '  indented line', 2, 1, 2], ['Rv', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  34	5678', 3, 1, 3], ['Rv', '   4	5678', 4, 1, 4], ['Rv', '   4	5678', 1, 1, 1], ['Rv', '日 4	5678', 4, 1, 3], ['Rv', '日 4	5678', 5, 1, 4], ['Rv', '日 4	5678', 1, 1, 2]]
+['日 4	5678', 'second line', '	third'] 1 1 n
+[0, 1, 5, 0] [0, 1, 1, 0]
+['日 4	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['i', 'abcdef', 1, 1, 1], ['ic', 'abcdefabcdef', 7, 1, 7], ['i', 'abcdeféabcdef', 9, 1, 8], ['i', 'abcdeféAabcdef', 10, 1, 9]]
+['abcdeféAabcdef', 'second line', '	third'] 1 9 n
+['abcdeféAabcdef', 'abcdeféAsecond line', '	third']
+['abcdeféAabcdef', 'abcdeféAsecond line', '	third'] 2 9
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'abc', 4, 1, 4]]
+['abc', 'def', 'second line', '	third'] 1 3 n
+['abc', 'def', 'second line', '	third'] 1 3
+"---
+
+[]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[['i', '	x	yR', 6, 1, 19], ['i', '	x	yR ', 7, 1, 20], ['i', '	x	yR', 6, 1, 19], ['i', '	x	yR	', 7, 1, 25], ['i', '	', 2, 2, 9], ['i', '	日', 5, 2, 11]]
+['	x	yR	', '	日', 'second line', '	third'] 2 2 n
+['	x	yR	', '	日', 'second line', '	third'] 2 2
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['R', '    ne two three four five six', 5, 1, 5], ['R', '    ée two three four five six', 7, 1, 6], ['R', '    e two three four five six', 5, 2, 5]]
+['    é', '    é', '    two three four five six', 'second line', '	third'] 3 4 n
+2 fewer lines; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 3, 1, 3], ['R', 'abc', 2, 1, 2], ['R', 'a	c', 3, 1, 9], ['Rc', 'a	def', 6, 1, 12], ['R', 'a	defdef', 6, 1, 12], ['R', 'def', 1, 2, 1], ['R', 'Zef', 2, 2, 2]]
+['a	def', 'Zef', 'second line', '	third'] 2 1 n
+['a	def', '	def', '	Zef', 'second line', '	third'] 3 2
+"---
+
+[['R', 'a	b	c', 3, 1, 9], ['R', 'a	 	c', 4, 1, 16], ['R', 'a	b	c', 3, 1, 9], ['R', 'a	b	c', 2, 1, 8], ['R', 'a1b	c', 3, 1, 3], ['R', 'a12	c', 4, 1, 8], ['R', 'a123c', 5, 1, 5], ['R', 'a123 ', 6, 1, 6]]
+['a123 ', 'second line', '	third'] 1 5 n
+['a123 ', 'second line', '	third'] 1 5
+"---
+
+[]
+['A', 'second line', '	third'] 1 1 n
+['A', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 1, 1, 8], ['R', '	x	y', 2, 1, 9]]
+['	x	y', 'second line', '	third'] 1 1 n
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 13, 1, 11], ['R', 'héllo wörl日', 16, 1, 13], ['R', 'héllo wörl日x', 17, 1, 14], ['R', 'héllo wörl日', 16, 1, 13], ['R', 'héllo wörl日A', 17, 1, 14], ['R', 'héllo wörl日A', 1, 1, 1]]
+['héllo wörl日A', 'second line', '	third'] 1 1 n
+日x<80>kb^VA
+['héllo wörl日A', 'second line', '	third'] 1 1
+"---
+
+[]
+['Abcdef', 'second line', '	third'] 1 1 n
+['Abcdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'b	c', 'second line', '	third'] 2 1 n
+['', 'b	c', '', 'cond line', '	third']
+['', 'b	c', '', 'cond line', '	third'] 4 1
+"---
+
+[['R', 'áb́c', 7, 1, 3], ['R', 'áb́REG', 10, 1, 6]]
+['áb́REG', 'second line', '	third'] 1 9 n
+['áb́REG', 'REGond line', '	third']
+['áb́REG', 'REGond line', '	third'] 2 3
+"---
+
+[]
+['zzc', 'def', 'second line', '	third'] 1 2 n
+['zzc', 'zzf', 'second line', '	third']
+['zzc', 'zzf', 'second line', '	third'] 2 2
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '日34	5678', 4, 1, 3], ['Rv', '日34	5678', 1, 1, 2], ['Rv', 'REG4	5678', 4, 1, 4], ['Rv', 'REG4	5678', 5, 1, 8], ['Rv', 'REG4	5678', 10, 1, 13]]
+['REG4	5678', 'second line', '	third'] 1 9 n
+[0, 1, 1, 0] [0, 1, 4, 0]
+['REG4	5678', 'second line', '	third'] 1 9
+"---
+
+[['Rv', '	b	c', 2, 1, 9], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 2, 1, 8]]
+['a	b	c', 'second line', '	third'] 1 1 n
+['a	b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 2, 1], ['i', '', 1, 2, 1], ['R', '', 1, 2, 1], ['R', ' ', 2, 2, 2], ['R', ' Z', 3, 2, 3], ['R', ' Z', 1, 2, 1]]
+['ab', ' Z', 'second line', '	third'] 2 1 n
+1 change; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['1234	5678', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 5
+"---
+
+[['R', '  indented line', 2, 1, 2], ['R', '  indented line', 3, 1, 3], ['R', '  indented line', 16, 1, 16], ['R', '  indented line', 15, 1, 15], ['R', '  indented line', 14, 1, 14], ['R', '  indented line', 3, 1, 3], ['R', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 2, 1, 9], ['R', '	x	y', 3, 1, 16], ['R', '	x	y', 2, 1, 9], ['R', '	REG', 5, 1, 12]]
+['	REG', 'second line', '	third'] 1 4 n
+['	REG', 'second line', '	third'] 1 4
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'ébc', 3, 1, 2], ['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', '		bc', 3, 1, 9]]
+['		c', 'def', 'second line', '	third'] 1 2 n
+['		c', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', 'Z本語テキスト', 2, 1, 3], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 4, 1, 4]]
+['日日語テキスト', 'second line', '	third'] 1 4 n
+[0, 1, 1, 0] [0, 1, 7, 0]
+['日日語テキスト', 'second line', '	third'] 1 4
+"---
+
+[]
+['zz', '', 'second line', '	third'] 1 2 n
+z
+['zz', '', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', '日	b	c', 4, 1, 8], ['Rv', 'second line', 1, 2, 1], ['Rv', '日', 4, 1, 3]]
+['日', 'second line', '	third'] 1 1 n
+日
+^W
+['日', 'second line', '	third'] 1 1
+"---
+
+[['i', 'héllo wörldR', 15, 1, 13], ['i', 'héllo wörldR    ', 19, 1, 17], ['i', 'héllo wörldR    a', 20, 1, 18], ['i', 'héllo wörldR    ab', 21, 1, 19], ['i', 'héllo wörldR    a', 20, 1, 18], ['i', 'héllo wörldR    a日', 23, 1, 20], ['i', 'héllo wörld', 14, 1, 12]]
+['héllo wörld', 'second line', '	third'] 1 13 n
+['héllo wörld', 'second line', '	third'] 1 13
+"---
+
+[['R', 'abcdef', 6, 1, 6], ['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 2, 1, 2], ['R', 'abcdef', 1, 1, 1], ['R', 'bcdef', 1, 1, 1], ['R', 'bcdef', 1, 1, 1]]
+['bcdef', 'second line', '	third'] 1 1 n
+['bcdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['  ne two three four five six', 'second line', '	third'] 1 2 n
+	
+['  ne two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', 'abc', 2, 1, 2]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '		three four five six', 3, 1, 9], ['Rv', '		yhree four five six', 4, 1, 10]]
+['		yhree four five six', 'second line', '	third'] 1 3 n
+['		yhree four five six', 'second line', '	third'] 1 3
+"---
+
+[['i', 'one two three four five sixR', 29, 1, 29], ['i', 'one two three four five sixRsecond line', 29, 1, 29], ['i', 'one two three four five sixRsecond line', 30, 1, 30]]
+['one two three four five sixRsecond line', '	third'] 1 29 n
+[0, 1, 28, 0] [0, 1, 29, 0]
+['one two three four five sixRsecond line', '	third'] 1 29
+"---
+
+[]
+['    bcdef', 'second line', '	third'] 1 4 n
+['    bcdef', 'second line', '	third'] 1 4
+"---
+
+[['R', '	x	y', 2, 1, 9], ['R', '		y', 2, 1, 16], ['R', '		y', 1, 1, 8]]
+['		y', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 2
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', 'A', 2, 1, 2], ['i', 'A', 2, 1, 2], ['i', 'AZ', 3, 1, 3]]
+['AZ', 'second line', '	third'] 1 2 n
+^D^VA<80>kIZ
+['AZ', 'second line', '	third'] 1 2
+"---
+
+[['R', '  indented line', 3, 1, 3], ['R', '  indented line', 3, 1, 3], ['R', '  yndented line', 4, 1, 4], ['R', '  yndented line', 1, 1, 1], ['R', 'yndented line', 1, 1, 1]]
+['yndented line', 'second line', '	third'] 1 1 n
+['yndented line', 'second line', '	third']
+['yndented line', 'second line', '	third'] 2 1
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', 'a	b	c', 1, 1, 1], ['R', '	b	c', 1, 1, 8]]
+['	b	c', 'second line', '	third'] 1 1 n
+['b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['Rc', 'second', 7, 1, 7], ['R', 'second日', 10, 1, 9], ['R', 'second', 7, 1, 7]]
+['second', 'second line', '	third'] 1 6 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 15, 1, 15], ['R', '  indented lin ', 16, 1, 16], ['R', '  indented lin ', 16, 1, 16], ['R', '  indented lin ', 16, 1, 16], ['R', '  indented lin ', 16, 1, 16]]
+['  indented lin ', 'second line', '	third'] 1 15 n
+ 
+['  indented lin ', 'second line', '	third'] 1 15
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '	語テキスト', 2, 1, 6], ['Rv', '		キスト', 3, 1, 10], ['Rv', '日本語テキスト', 1, 1, 2], ['Rv', 'A 本語テキスト', 2, 1, 2], ['i', 'A 本語テキスト', 2, 1, 2]]
+['A 本語テキスト', 'second line', '	third'] 1 1 n
+['A 本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[]
+['	234	5678', 'second line', '	third'] 1 1 n
+^V	
+['	234	5678', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	5678', 2, 1, 9], ['Rv', '		', 3, 1, 17], ['Rv', '		', 1, 1, 8], ['Rv', '		', 1, 1, 8], ['Rv', 'a		', 2, 1, 8], ['Rv', 'ab		', 3, 1, 8]]
+['ab		', 'second line', '	third'] 1 2 n
+['ab		', 'second line', '	third'] 1 2
+"---
+
+[]
+['										 wörld', 'second line', '	third'] 1 10 n
+['										 wörld', '										d line', '	third']
+['										 wörld', '										d line', '	third'] 2 10
+"---
+
+[['R', 'x', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', ' ', 2, 1, 2], ['R', ' ', 2, 1, 2], ['R', ' ', 2, 1, 2], ['R', ' ', 2, 1, 2]]
+[' ', 'second line', '	third'] 1 1 n
+ 
+[' ', 'second line', '	third'] 1 1
+"---
+
+[]
+['	5678', 'second line', '	third'] 1 1 n
+['	5678', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	5678', 2, 1, 9], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', 'REG4	5678', 4, 1, 4]]
+['REG4	5678', 'second line', '	third'] 1 3 n
+['REG4	5678', 'REGond line', '	third']
+['REG4	5678', 'REGond line', '	third'] 2 3
+"---
+
+[['i', '日本語テキストR', 23, 1, 16], ['i', '日本語テキストR', 23, 1, 16], ['i', '日本語テキストR1', 24, 1, 17], ['i', '日本語テキストR12', 25, 1, 18], ['i', '日本語テキストR123', 26, 1, 19], ['i', '日本語テキストR12', 25, 1, 18], ['i', '日本語テキストR12é', 27, 1, 19]]
+['日本語テキストR12é', 'second line', '	third'] 1 25 n
+1 change; before #3  0 seconds ago
+['日本語テキストR', 'second line', '	third'] 1 22
+"---
+
+[]
+['z 本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+['	', 'second line', '	third'] 1 1
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', '	b	c', 1, 1, 8]]
+['b	c', 'second line', '	third'] 1 1 n
+<80>kD
+['b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'Zéllo wörld', 2, 1, 2], ['R', 'Zéllo wörld', 14, 1, 12], ['R', 'Zéllo wörld', 14, 1, 12], ['R', 'Zéllo wörld', 14, 1, 12], ['R', 'Zéllo wörld', 13, 1, 11], ['R', '	Zéllo wörld', 14, 1, 19]]
+['	Zéllo wörld', 'second line', '	third'] 1 13 n
+1 change; before #3  0 seconds ago
+['Zéllo wörld', 'second line', '	third'] 1 13
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', '1', 2, 1, 2], ['Rv', '12', 3, 1, 3], ['Rv', '123', 4, 1, 4], ['Rv', '123', 1, 1, 1], ['Rv', 'Z23', 2, 1, 2], ['Rv', '123', 1, 1, 1], ['Rv', 'x23', 2, 1, 2]]
+['x23', 'second line', '	third'] 1 1 n
+['x23', 'second line', '	third'] 1 1
+"---
+
+[]
+['azc', 'def', 'second line', '	third'] 1 2 n
+[0, 1, 2, 0] [0, 1, 3, 0]
+['azc', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', 'héllo wörld', 8, 1, 7], ['R', 'héllo wörld', 9, 1, 8], ['R', 'héllo wörld', 1, 1, 1], ['R', 'yéllo wörld', 2, 1, 2], ['R', 'yyllo wörld', 3, 1, 3], ['R', 'yyllo wörld', 3, 1, 3]]
+['yyllo wörld', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['yyllo wörld', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '		', 3, 1, 9], ['Rv', '		', 2, 1, 8], ['Rv', '	', 2, 2, 5]]
+['	', '', 'second line', '	third'] 2 1 n
+2 changes; before #3  0 seconds ago
+['		', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', 'one two three four five six', 5, 1, 5], ['Rc', 'one two three four five six', 8, 1, 8], ['R', 'one twoxthree four five six', 9, 1, 9], ['R', 'three four five six', 1, 2, 1], ['R', 'three four five six', 20, 2, 20], ['R', 'three four five six日', 23, 2, 22]]
+['one twox', 'three four five six日', 'second line', '	third'] 2 20 n
+['one twox', 'three four five six日', 'second line', '	third'] 2 20
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 1, 1, 1], ['R', '234	5678', 1, 1, 1], ['R', 'Z34	5678', 2, 1, 2], ['R', 'Z34	5678', 1, 1, 1], ['R', ' 34	5678', 2, 1, 2], ['R', 'Z34	5678', 1, 1, 1]]
+['Z34	5678', 'second line', '	third'] 1 1 n
+ ^U
+['Z34	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['zze two three four five six', 'second line', '	third'] 1 2 n
+['zze two three four five six', 'zzcond line', '	third']
+['zze two three four five six', 'zzcond line', '	third'] 2 2
+"---
+
+[]
+['	ne two three four five six', 'second line', '	third'] 1 1 n
+['	ne two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rv', '		', 3, 1, 9], ['Rv', '		 ', 4, 1, 10], ['Rv', 'ab', 1, 1, 1], ['Rv', '日', 4, 1, 3], ['Rv', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['		 ', '', 'second line', '	third'] 1 3
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'bc', 1, 1, 1], ['Rv', '  ', 3, 1, 3], ['Rv', '  ', 3, 1, 3], ['Rv', '  ', 1, 1, 1], ['Rv', '  ', 3, 1, 3], ['Rv', '  ', 1, 1, 1]]
+['  ', 'def', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['  ', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', '	b́c', 2, 1, 9], ['R', '	Ac', 3, 1, 10], ['R', '	Ax', 4, 1, 11]]
+['	Ax', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', ' ne two three four five six', 2, 1, 2], ['Rv', ' ye two three four five six', 3, 1, 3]]
+[' y y yo three four five six', 'second line', '	third'] 1 6 n
+[' y y  y y yee four five six', 'second line', '	third'] 1 11
+"---
+
+[['Rv', '    ', 5, 1, 5], ['Rv', '    ', 5, 1, 5], ['Rv', '     ', 6, 1, 6], ['Rv', '    ', 5, 1, 5], ['Rv', '     ', 6, 1, 6]]
+['     ', 'second line', '	third'] 1 5 n
+['      ', 'second line', '	third'] 1 5
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', 'REG 語テキスト', 4, 1, 4], ['Rv', 'REG1語テキスト', 5, 1, 6], ['Rv', 'REG12 テキスト', 6, 1, 6], ['Rv', 'REG123テキスト', 7, 1, 8], ['Rv', 'REG12 テキスト', 6, 1, 6]]
+['REG12REG12REG12', 'second line', '	third'] 1 15 n
+['REG12REG12REG1REG12REG12REG12', 'second line', '	third'] 1 29
+"---
+
+[['R', 'abc', 2, 1, 2], ['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  	x	y', 3, 1, 8], ['Rv', '	x	y', 1, 1, 8], ['Rv', '日	x	y', 4, 1, 8], ['Rv', '日	x	y', 1, 1, 2], ['Rv', '1 	x	y', 2, 1, 2], ['Rv', '12	x	y', 3, 1, 8], ['Rv', '123	x	y', 4, 1, 8], ['Rv', '12	x	y', 3, 1, 8], ['Rv', '12A	x	y', 4, 1, 8]]
+['12A	x	y', 'second line', '	third'] 1 3 n
+['1212AA	x	y', 'second line', '	third'] 1 5
+"---
+
+[]
+['a	z	c', 'second line', '	third'] 1 3 n
+['a	z	c', 'second line', '	third'] 1 3
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'abcdef', 1, 1, 1], ['Rv', 'Zbcdef', 2, 1, 2], ['Rv', 'Zacdef', 3, 1, 3], ['Rv', 'Zabdef', 4, 1, 4], ['Rv', 'Zacdef', 3, 1, 3], ['Rv', 'Zbcdef', 2, 1, 2]]
+['Zbcdef', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['Zbcdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['日日日nted line', 'second line', '	third'] 1 7 n
+日
+['日日日nted line', 'second line', '	third'] 1 7
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '	', 2, 1, 9], ['Rv', '	', 1, 1, 8], ['Rv', '	', 1, 1, 8], ['i', '	', 1, 1, 8]]
+['	', 'def', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['	', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '日234	5678', 4, 1, 3], ['R', '1234	5678', 1, 1, 1], ['i', '1234	5678', 1, 1, 1], ['i', '1234	5678', 2, 1, 2]]
+['1234	5678', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['日234	5678', 'second line', '	third'] 1 4
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 4, 1, 2], ['R', 'áb́c', 1, 1, 1], ['R', 'Zb́c', 2, 1, 2], ['Rc', 'Zb́c', 2, 1, 2]]
+['Zb́c', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 4
+"---
+
+[['Rv', '	5678', 2, 1, 9], ['i', '	5678', 2, 1, 9], ['i', '	678', 2, 1, 9]]
+['	678', 'second line', '	third'] 1 1 n
+['	678', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 1, 1, 8], ['R', 'yx	y', 2, 1, 2], ['R', '	x	y', 1, 1, 8], ['R', 'x	y', 1, 2, 1], ['R', 'x	y', 1, 3, 1]]
+['', '', 'x	y', 'second line', '	third'] 3 1 n
+['', '', 'x	y', 'second line', '	third'] 3 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'xne two three four five six', 2, 1, 2], ['Rv', 'xREGtwo three four five six', 5, 1, 5], ['Rv', 'xREGtwo three four five six', 28, 1, 28], ['Rv', 'xREGtwo three four five six ', 29, 1, 29]]
+['xREGtwo three four five six ', 'second line', '	third'] 1 28 n
+['xREGtwo three four five six ', 'second line', '	third'] 1 28
+"---
+
+[]
+['A	b	c', 'second line', '	third'] 1 1 n
+['A	b	c', 'Aecond line', '	third']
+['A	b	c', 'Aecond line', '	third'] 2 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 2, 1, 2], ['R', 'abc', 3, 1, 3]]
+['abc', 'def', 'second line', '	third'] 1 2 n
+['abc', 'def', 'second line', '	third'] 1 2
+"---
+
+[['R', 'one two three four five six', 5, 1, 5], ['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 1, 1, 1], ['R', 'Zne two three four five six', 2, 1, 2], ['Rc', 'Zne two three four five six', 2, 1, 2]]
+['Zne two three four five six', 'second line', '	third'] 1 1 n
+['Zne two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', 'x', 2, 1, 2], ['R', 'x', 2, 1, 2], ['R', 'xsecond line', 2, 1, 2], ['R', 'x econd line', 3, 1, 3], ['R', 'x xcond line', 4, 1, 4], ['R', 'x x日ond line', 7, 1, 6]]
+['x x日ond line', '	third'] 1 4 n
+[0, 1, 1, 0] [0, 1, 7, 0]
+['x x日ond line', '	third'] 1 4
+"---
+
+[['R', '	x	y', 1, 1, 8], ['R', 'Zx	y', 2, 1, 2], ['R', 'Zx	y', 2, 1, 2], ['R', '	Zx	y', 3, 1, 10], ['R', '		x	y', 2, 1, 16], ['R', '		x	y', 3, 1, 17]]
+['		x	y', 'second line', '	third'] 1 2 n
+['		x	y', 'second line', '	third'] 1 2
+"---
+
+[]
+['	bc', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 8, 1, 7], ['R', 'héllo wörld', 14, 1, 12], ['R', 'héllo wörld	', 15, 1, 17], ['R', 'héllo wörld	x', 16, 1, 18]]
+['héllo wörld	x', 'second line', '	third'] 1 15 n
+['héllo wörld	x', 'second line', '	third'] 1 15
+"---
+
+[['R', 'def', 1, 2, 1], ['R', '	def', 2, 2, 9], ['R', 'def', 1, 2, 1]]
+['abc', 'def', 'second line', '	third'] 2 1 n
+[0, 2, 2, 0] [0, 2, 1, 0]
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '	x', 3, 1, 10]]
+['	x', '', 'second line', '	third'] 1 2 n
+['	x', '', 'second line', '	third'] 1 2
+"---
+
+[['R', 'áb́c', 4, 1, 2], ['R', 'á日c', 7, 1, 4]]
+['á日c', 'second line', '	third'] 1 4 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 4
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', 'x indented line', 2, 1, 2], ['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'REGond line', 4, 2, 4], ['R', 'REGond line', 12, 2, 12], ['R', 'REGond line', 12, 2, 12], ['R', 'REGond line', 11, 2, 11], ['R', 'REGond line', 12, 2, 12], ['R', 'REGond line', 12, 2, 12]]
+['a	b	c', 'REGond line', '	third'] 2 11 n
+['a	b	c', 'REGond line	third']
+['a	b	c', 'REGond line	third'] 2 11
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 1, 2, 1], ['R', 'héllo wörld', 1, 2, 1], ['R', '1éllo wörld', 2, 2, 2], ['R', '12llo wörld', 3, 2, 3], ['R', '123lo wörld', 4, 2, 4]]
+['', '123lo wörld', 'second line', '	third'] 2 3 n
+['', '123lo wörld', '', '123ond line', '	third']
+['', '123lo wörld', '', '123ond line', '	third'] 4 3
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 4, 1, 4], ['R', '日 語テキスト', 5, 1, 5], ['R', '日 yテキスト', 6, 1, 6], ['R', '日 語テキスト', 5, 1, 5], ['R', '日 aテキスト', 6, 1, 6], ['R', '日 abキスト', 7, 1, 7]]
+['日 abキスト', 'second line', '	third'] 1 6 n
+['日 abキスト', '日 abnd line', '	third']
+['日 abキスト', '日 abnd line', '	third'] 2 6
+"---
+
+[]
+['ab', '', 'second line', '	third'] 1 1 n
+[0, 0, 0, 0] [0, 0, 0, 0]
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'b	c', 'second line', '	third'] 2 1 n
+
+
+['', 'b	c', 'second line', '	third'] 2 1
+"---
+
+[]
+['zne two three four five six', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 2, 1], ['R', '日', 4, 2, 3], ['Rc', '日', 4, 2, 3], ['R', '日second line', 4, 2, 3], ['R', 'second line', 1, 2, 1], ['R', 'second line', 12, 2, 12], ['R', 'second line', 1, 2, 1]]
+['ab', 'second line', '	third'] 2 1 n
+1 change; before #3  0 seconds ago
+['ab', 'second line', '	third'] 2 11
+"---
+
+[]
+['', '本語テキスト', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+match 1 of 3
+[['R', 'second line', 1, 2, 1], ['Rc', 'second line', 7, 2, 7]]
+['x', 'second line', '	third'] 2 6 n
+second
+['x', 'second line', '	third'] 2 6
+"---
+
+[['i', 'héllo wörldR', 15, 1, 13], ['i', 'héllo wörldRZ', 16, 1, 14]]
+['héllo wörldRZ', 'second line', '	third'] 1 15 n
+['héllo wörldRZ', 'second lineRZ', '	third']
+['héllo wörldRZ', 'second lineRZ', '	third'] 2 13
+"---
+
+[]
+['	bc', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 1, 1, 1], ['R', 'A234	5678', 2, 1, 2], ['Rc', 'A234	5678', 2, 1, 2]]
+['AA34	5678', 'second line', '	third'] 1 2 n
+['AAA4	5678', 'second line', '	third'] 1 3
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'xbc', 2, 1, 2], ['R', 'xac', 3, 1, 3], ['R', 'xab', 4, 1, 4], ['R', 'xab ', 5, 1, 5], ['R', 'xab Z', 6, 1, 6], ['R', 'xab Z1', 7, 1, 7], ['R', 'xab Z12', 8, 1, 8], ['R', 'xab Z123', 9, 1, 9]]
+['xab Z123xab Z123', 'def', 'second line', '	third'] 1 16 n
+['xab Z123xab Z123', 'def', 'second line', '	third'] 1 16
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'é	b	c', 3, 1, 8]]
+['é	b	c', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['é	b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 2, 1], ['R', 'ybc', 2, 2, 2], ['R', 'yZc', 3, 2, 3], ['R', 'ybc', 2, 2, 2]]
+['', 'ybc', 'def', 'second line', '	third'] 2 1 n
+['', 'ybc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['Rv', '    o wörld', 5, 1, 5], ['Rv', '    é wörld', 7, 1, 6], ['Rv', '    o wörld', 5, 1, 5]]
+['    o wörld', 'second line', '	third'] 1 4 n
+1 change; before #3  0 seconds ago
+['    é wörld', 'second line', '	third'] 1 7
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 4, 1, 4]]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[]
+['', '234	5678', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['	234	5678', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'abcdef', 1, 1, 1], ['Rv', 'abcdef', 1, 1, 1], ['Rv', 'xbcdef', 2, 1, 2]]
+['xxxdef', 'second line', '	third'] 1 3 n
+[0, 1, 1, 0] [0, 1, 4, 0]
+['xxxdef', 'second line', '	third'] 1 3
+"---
+
+[]
+['	 indented line', 'second line', '	third'] 1 1 n
+['	 indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rv', 'Ab', 2, 1, 2], ['Rv', 'A	', 3, 1, 5]]
+['A	', '', 'second line', '	third'] 1 2 n
+['A	', '', 'second line', '	third'] 1 2
+"---
+
+[['R', 'abc', 3, 1, 3], ['R', 'c', 1, 2, 1], ['R', 'c', 1, 2, 1], ['R', 'c', 1, 2, 1], ['R', 'y', 2, 2, 2]]
+['ab', 'y', 'def', 'second line', '	third'] 2 1 n
+['ab', 'y', 'def', 'second line', '	third'] 2 1
+"---
+
+[['R', 'one two three four five six', 5, 1, 5], ['R', 'one awo three four five six', 6, 1, 6], ['R', 'one abo three four five six', 7, 1, 7], ['R', 'one aba three four five six', 8, 1, 8], ['R', 'one ababthree four five six', 9, 1, 9], ['R', 'one two three four five six', 5, 1, 5], ['R', 'one  wo three four five six', 6, 1, 6], ['R', 'one  yo three four five six', 7, 1, 7]]
+['one  yo three four five six', 'second line', '	third'] 1 6 n
+abab^U y
+['one  yo three four five six', 'second line', '	third'] 1 6
+"---
+
+[['i', 'one two three four five sixR', 29, 1, 29], ['i', 'one two three four five sixR	', 30, 1, 33], ['i', 'one two three four five sixR	 ', 31, 1, 34], ['i', 'one two three four five sixR	 Z', 32, 1, 35]]
+['one two three four five sixR	 Z', 'second line', '	third'] 1 31 n
+[0, 1, 28, 0] [0, 1, 32, 0]
+['one two three four five sixR	 Z', 'second line', '	third'] 1 31
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 1, 0]
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[]
+['日日日', 'second line', '	third'] 1 7 n
+['日日日', 'second line', '	third'] 1 7
+"---
+
+[['i', 'abcR', 5, 1, 5], ['R', 'abcR', 5, 1, 5]]
+['abcR', 'def', 'second line', '	third'] 1 4 n
+['abcR', 'def', 'second line', '	third'] 1 4
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', 'é', 3, 1, 2], ['i', 'é', 3, 1, 2]]
+['é', 'second line', '	third'] 1 1 n
+['é', 'ésecond line', '	third']
+['é', 'ésecond line', '	third'] 2 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', '1	b	c', 2, 1, 8], ['Rv', '12	b	c', 3, 1, 8], ['Rv', '123	b	c', 4, 1, 8], ['i', '123	b	c', 4, 1, 8], ['i', '123日	b	c', 7, 1, 8], ['ic', '123日	b	c', 7, 1, 8], ['i', 'b	c', 1, 2, 1], ['i', 'xb	c', 2, 2, 2]]
+['123日', 'x123日', 'x123日', 'xnd line', '	third'] 4 1 n
+[0, 1, 1, 0] [0, 4, 2, 0]
+['123日', 'x123日', 'x123日', 'xnd line', '	third'] 4 1
+"---
+
+[]
+['zzc', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '	ed line', 2, 1, 9], ['Rv', '	Zd line', 3, 1, 10], ['Rv', '	ed line', 2, 1, 9], ['Rv', '	xd line', 3, 1, 10], ['Rv', '	xd line', 4, 1, 11]]
+['	xd line', 'second line', '	third'] 1 3 n
+['	xx line', 'second line', '	third'] 1 3
+"---
+
+[]
+['	bcdef', 'second line', '	third'] 1 1 n
+['	bcdef', '	econd line', '	third']
+['	bcdef', '	econd line', '	third'] 2 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'REG two three four five six', 4, 1, 4]]
+['REG two three four five six', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[]
+['日llo wörld', 'second line', '	third'] 1 1 n
+['日llo wörld', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '    ', 5, 1, 5], ['Rv', '    ', 4, 1, 4]]
+['    ', '', 'second line', '	third'] 1 3 n
+['    ', '    ', 'second line', '	third']
+['    ', '    ', 'second line', '	third'] 2 4
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 2, 1, 2], ['R', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', '		', 3, 1, 9], ['Rv', '		é', 5, 1, 10], ['Rv', '		', 3, 1, 9], ['Rv', '		ine', 3, 2, 9], ['Rv', 'second line', 1, 2, 1]]
+['		', 'second line', '	third'] 2 1 n
+['		', 'second line', '	third'] 2 1
+"---
+
+[['i', 'héllo wörldR', 15, 1, 13], ['i', 'héllo wörldR', 14, 1, 12], ['i', 'héllo wörlR', 13, 1, 11]]
+['héllo wörlR', 'second line', '	third'] 1 12 n
+['héllo wörlR', 'second line', '	third'] 1 12
+"---
+
+[]
+['a	b		', 'second line', '	third'] 1 5 n
+^V	
+['a	b		', 'second line', '	third'] 1 5
+"---
+
+match 1 of 4
+[['Rv', '	rld', 2, 1, 9], ['Rvc', '	rld', 5, 1, 12], ['Rv', '	rldA', 6, 1, 13], ['Rv', '	rldA ', 7, 1, 14]]
+['	rldA ', 'second line', '	third'] 1 6 n
+['	rldA ', 'second line', '	third'] 1 6
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', 'ab', 3, 1, 3], ['R', 'ab日', 6, 1, 5], ['R', 'ab日a', 7, 1, 6], ['R', 'ab日ab', 8, 1, 7]]
+['ab日ab', '', 'second line', '	third'] 1 7 n
+['ab日a日abb', '', 'second line', '	third'] 1 11
+"---
+
+[['R', 'ab', 1, 1, 1], ['i', 'ab', 1, 1, 1], ['ic', 'abab', 3, 1, 3], ['i', '  abab', 5, 1, 5], ['i', '  abab', 4, 1, 4], ['i', '  a bab', 5, 1, 5], ['i', '  a 	bab', 6, 1, 9]]
+['  a 	bab', '', 'second line', '	third'] 1 5 n
+1 change; before #3  0 seconds ago
+['  abab', '', 'second line', '	third'] 1 4
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '  indented line', 1, 1, 1], ['Rv', '  indented line', 3, 1, 3], ['Rv', '  Andented line', 4, 1, 4], ['Rv', '  AZdented line', 5, 1, 5], ['Rv', '  AZdented line', 4, 1, 4]]
+['  AZdented line', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 1, 2, 1], ['R', 'A', 2, 2, 2], ['R', 'x', 1, 2, 1], ['R', '	x', 2, 2, 9], ['R', 'x', 1, 2, 1], ['R', 'x', 1, 2, 1]]
+['', 'x', 'second line', '	third'] 2 1 n
+['', 'x', 'second line', '	third'] 2 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 1, 1, 1], ['Rv', 'xb́c', 2, 1, 2], ['Rv', 'x	', 3, 1, 9], ['Rv', 'x	REG', 6, 1, 12], ['Rv', 'x	RE', 5, 1, 11]]
+['x	RE', 'second line', '	third'] 1 4 n
+['x	Rx	REE', 'second line', '	third'] 1 7
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', 'indented line', 1, 1, 1], ['R', 'Andented line', 2, 1, 2]]
+['Andented line', 'second line', '	third'] 1 1 n
+^D^VA
+['Andented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 2, 1, 8], ['Rv', 'aREG	b	c', 5, 1, 8], ['Rv', 'aREG	b	c', 9, 1, 18], ['Rv', 'aREG	b	c', 9, 1, 18]]
+['aREG	b	c', 'second line', '	third'] 1 8 n
+['aREG	b	REGc', 'second line', '	third'] 1 10
+"---
+
+[]
+['A	x	y', 'second line', '	third'] 1 1 n
+['A	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'a	', 3, 1, 9], ['R', 'ab', 2, 1, 2], ['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1], ['R', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+['ab', '', 'second line', '	third']
+['ab', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['	b́c', 'second line', '	third'] 1 1 n
+['	b́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['i', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+3 changes; before #2  0 seconds ago
+['', 'second line', '	third'] 2 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', 'a', 2, 1, 2], ['Rv', 'ab', 3, 1, 3], ['Rv', 'a', 2, 1, 2]]
+['a', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'yecond line', 2, 2, 2], ['R', 'y	cond line', 3, 2, 9], ['R', 'y	1ond line', 4, 2, 10], ['R', 'y	12nd line', 5, 2, 11], ['R', 'y	123d line', 6, 2, 12], ['R', 'y	123x line', 7, 2, 13], ['R', 'y	123x line', 8, 2, 14]]
+['a	b	c', 'y	123x line', '	third'] 2 7 n
+y	123x
+['a	b	c', 'y	123x line', '	third'] 2 7
+"---
+
+[]
+['zb́c', 'second line', '	third'] 1 1 n
+['zb́c', 'second line', '	third'] 1 1
+"---
+
+[]
+['	', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[]
+['xb́c', 'second line', '	third'] 1 1 n
+['xb́c', 'second line', '	third'] 1 1
+"---
+
+[['i', '	x	yR', 6, 1, 11], ['i', '	x	y', 5, 1, 10], ['i', '	x	', 4, 1, 9], ['i', '	x	A', 5, 1, 10]]
+['	x	A', 'second line', '	third'] 1 4 n
+[0, 1, 5, 0] [0, 1, 5, 0]
+['	x	A', 'second line', '	third'] 1 4
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 1, 1, 1], ['R', 'Zéllo wörld', 2, 1, 2]]
+['ZZllo wörld', 'second line', '	third'] 1 2 n
+['ZZllo wörld', 'second line', '	third'] 1 2
+"---
+
+[]
+['日', 'second line', '	third'] 1 1 n
+['日', '日cond line', '	third']
+['日', '日cond line', '	third'] 2 1
+"---
+
+[]
+['zze two three four five six', 'second line', '	third'] 1 2 n
+['zzz two three four five six', 'second line', '	third'] 1 3
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1]]
+['áb́c', 'second line', '	third'] 1 1 n
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[]
+['1z34	5678', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', 'Z234	5678', 2, 1, 2], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 2, 1, 2], ['Rv', '1REG	5678', 5, 1, 8], ['Rv', '1REG	5678', 4, 1, 4]]
+['1REG	5678', 'second line', '	third'] 1 3 n
+REG
+['1REG	5678', 'second line', '	third'] 1 3
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1]]
+['a	b	c', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 1, 0]
+['a	b	c', 'second line', '	third'] 1 1
+"---
+
+[['i', '	x	yR', 6, 1, 19], ['i', '	x	yRsecond line', 6, 1, 19], ['i', '	x	yRysecond line', 7, 1, 20], ['i', '	x	yRyxsecond line', 8, 1, 21]]
+['	x	yRyxsecond line', '	third'] 1 7 n
+1 more line; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 4
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rvc', 'áb́c', 8, 1, 4], ['Rvc', 'second', 7, 1, 7], ['Rv', 'second	', 8, 1, 9], ['Rv', 'second	', 8, 1, 9], ['Rv', 'second		', 9, 1, 17], ['Rv', 'second		1', 10, 1, 18], ['Rv', 'second		12', 11, 1, 19], ['Rv', 'second		123', 12, 1, 20]]
+['second		123', 'second line', '	third'] 1 11 n
+['second		12second		123', 'second line', '	third'] 1 21
+"---
+
+[]
+['zz	x	y', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented line', 16, 1, 16], ['i', '  indented liney', 17, 1, 17], ['i', '  indented liney', 17, 1, 17], ['i', '  indented liney', 17, 1, 17], ['i', '  indented liney', 17, 1, 17], ['i', '  indented lineyZ', 18, 1, 18]]
+['  indented lineyZ', 'second line', '	third'] 1 17 n
+1 change; before #3  0 seconds ago
+['  indented liney', 'second line', '	third'] 1 16
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '	indented lineR', 16, 1, 23], ['i', '	indented lineRa', 17, 1, 24], ['i', '	indented lineRab', 18, 1, 25], ['i', '	indented line', 15, 1, 22], ['i', '	indented line', 15, 1, 22], ['ic', '	indented line', 15, 1, 22], ['i', '	indented lineREG', 18, 1, 25]]
+['	indented lineREG', 'second line', '	third'] 1 17 n
+1 change; before #4  0 seconds ago
+['	indented line', 'second line', '	third'] 1 14
+"---
+
+[['R', '1234	5678', 6, 1, 9], ['R', '1234	A678', 7, 1, 10], ['R', '1234	AREG', 10, 1, 13], ['R', '1234	AREGZ', 11, 1, 14], ['R', '1234	AREG', 10, 1, 13]]
+['1234	AREG', 'second line', '	third'] 1 9 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 6
+"---
+
+[['R', '  indented line', 2, 1, 2], ['R', '  indented line', 1, 1, 1], ['R', 'indented line', 1, 1, 1], ['R', '	ndented line', 2, 1, 5], ['R', '	ndented line', 14, 1, 17], ['R', '	ndented linesecond line', 14, 1, 17], ['R', '	ndented linesecond line', 13, 1, 16]]
+['	ndented linesecond line', '	third'] 1 12 n
+['	ndented linesecond line', '	third'] 1 12
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'ybc', 2, 1, 2], ['R', 'yac', 3, 1, 3], ['R', 'yab', 4, 1, 4]]
+['yabyab', 'def', 'second line', '	third'] 1 6 n
+['yabyayabyab', 'def', 'second line', '	third'] 1 11
+"---
+
+[]
+['xbc', 'def', 'second line', '	third'] 1 1 n
+['xbc', 'xef', 'second line', '	third']
+['xbc', 'xef', 'second line', '	third'] 2 1
+"---
+
+[]
+['ab', '', 'second line', '	third'] 1 1 n
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', 'abcdef', 1, 1, 1]]
+['abcdef', 'second line', '	third'] 1 1 n
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['	three four five six', 'second line', '	third'] 1 1 n
+^V	
+['	three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', ' 234	5678', 2, 1, 2], ['Rv', ' Z34	5678', 3, 1, 3], ['Rv', ' 234	5678', 2, 1, 2]]
+[' 234	5678', 'second line', '	third'] 1 1 n
+^D Z<80>kb
+[' 234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '  indented line', 1, 1, 1], ['Rc', 'indenteded line', 9, 1, 9], ['R', 'indented	d line', 10, 1, 17], ['R', 'indented	 line', 10, 1, 17]]
+['indented	indented	', 'second line', '	third'] 1 18 n
+['indented	indentedindented	indented	', 'second line', '	third'] 1 35
+"---
+
+[]
+['Ab́c', 'second line', '	third'] 1 1 n
+['Ab́c', 'Aecond line', '	third']
+['Ab́c', 'Aecond line', '	third'] 2 1
+"---
+
+[['R', '1234	5678', 9, 1, 12], ['R', '1234	567é', 11, 1, 13], ['R', '1234	567éa', 12, 1, 14], ['R', '1234	567éab', 13, 1, 15], ['R', '1234	567éab', 13, 1, 15], ['R', '1234	567éa', 12, 1, 14], ['R', '1234	567é', 11, 1, 13], ['R', '1234	567é日', 14, 1, 15]]
+['1234	567é日', 'second line', '	third'] 1 11 n
+['1234	567é日', 'é日cond line', '	third']
+['1234	567é日', 'é日cond line', '	third'] 2 3
+"---
+
+[]
+['z', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'y', 2, 1, 2], ['R', 'y1', 3, 1, 3], ['R', 'y12', 4, 1, 4], ['R', 'y123', 5, 1, 5], ['R', 'y123y', 6, 1, 6], ['R', 'y123', 5, 1, 5], ['R', '', 1, 2, 1]]
+['y123', 'y123', '', 'second line', '	third'] 3 1 n
+['y123', 'y123', '', 'y123', 'y123', 'ine', '	third']
+['y123', 'y123', '', 'y123', 'y123', 'ine', '	third'] 6 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', ' éllo wörld', 2, 1, 2], ['Rv', ' econd line', 2, 2, 2]]
+[' ', '  ', '   ', ''] 4 1 n
+[' ', '  ', '   ', ''] 4 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', 'y', 2, 1, 2], ['Rv', 'y1', 3, 1, 3], ['Rv', 'y12', 4, 1, 4], ['Rv', 'y123', 5, 1, 5], ['Rv', 'y123second line', 5, 1, 5], ['Rv', 'y123日cond line', 8, 1, 7], ['Rv', 'y123日cond line', 17, 1, 16]]
+['y123日cond line', '	third'] 1 16 n
+['y123日cond liny123日', '	third'] 1 20
+"---
+
+[['R', 'héllo wörld', 2, 1, 2], ['R', 'héllo wörld', 2, 1, 2], ['R', 'héllo wörld', 2, 1, 2], ['R', 'héllo wörld', 4, 1, 3], ['R', 'llo wörld', 1, 2, 1]]
+['hé', 'llo wörld', 'second line', '	third'] 2 1 n
+['hé', 'llo wörld', 'é', 'econd line', '	third']
+['hé', 'llo wörld', 'é', 'econd line', '	third'] 4 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '1', 2, 1, 2], ['Rv', '12', 3, 1, 3], ['Rv', '123', 4, 1, 4], ['Rv', '123', 4, 1, 4], ['Rv', '123é', 6, 1, 5]]
+['123é', 'second line', '	third'] 1 4 n
+['123é', 'second line', '	third'] 1 4
+"---
+
+[['R', '1234	5678', 9, 1, 12], ['R', '1234	5678', 1, 1, 1], ['R', '234	5678', 1, 1, 1], ['R', 'a34	5678', 2, 1, 2], ['R', 'ab4	5678', 3, 1, 3], ['R', 'a34	5678', 2, 1, 2]]
+['a34	5678', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['xxx', 'second line', '	third'] 1 3 n
+['xxx', 'second line', '	third'] 1 3
+"---
+
+[]
+['x本語テキスト', 'second line', '	third'] 1 1 n
+['x本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'REGond line', 4, 2, 4], ['R', 'second line', 1, 2, 1]]
+['  indented line', 'second line', '	third'] 2 1 n
+1 change; before #3  0 seconds ago
+['  indented line', 'REGond line', '	third'] 2 4
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', 'second line', 1, 1, 1], ['Rv', 'aecond line', 2, 1, 2], ['Rv', 'abcond line', 3, 1, 3], ['Rv', 'second line', 1, 1, 1], ['Rv', 'second line', 1, 1, 1]]
+['cond line', '	third'] 1 1 n
+['cond line', '	third'] 1 1
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+^V	
+['	', 'second line', '	third'] 1 1
+"---
+
+[]
+['日日日', 'second line', '	third'] 1 7 n
+['日日日', 'second line', '	third'] 1 7
+"---
+
+Pattern not found
+[['R', 'second line', 1, 2, 1], ['R', 'xecond line', 2, 2, 2], ['Rc', 'xecond line', 2, 2, 2], ['R', 'xécond line', 4, 2, 3], ['R', 'xéAond line', 5, 2, 4]]
+['', 'xéAond line', '	third'] 2 4 n
+['', 'xéAond line', '	third'] 2 4
+"---
+
+[['Rv', '  	b	c', 3, 1, 8], ['Rv', '   	b	c', 4, 1, 8], ['Rv', '   ond line', 4, 2, 4], ['Rv', '   ond line', 1, 2, 1]]
+['   ', '   ond line', '	third'] 2 1 n
+['   ', '   ond line', '	third'] 2 1
+"---
+
+[]
+['xx	y', 'second line', '	third'] 1 1 n
+x
+['xx	y', 'second line', '	third'] 1 1
+"---
+
+[['i', '	x	yR', 6, 1, 19], ['i', '	x	yR日', 9, 1, 21], ['i', '	x	yR日REG', 12, 1, 24], ['i', '    x	yR日REG', 15, 1, 16], ['i', '    x	yR日REG', 15, 1, 16], ['i', '        x	yR日REG', 19, 1, 24], ['i', '        x	yR日REGx', 20, 1, 25]]
+['        x	yR日REGx', 'second line', '	third'] 1 19 n
+['            x	yR日REGxx', 'second line', '	third'] 1 23
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 2, 1, 2], ['i', 'x', 2, 1, 2]]
+['x', 'second line', '	third'] 1 1 n
+['x', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 2, 1, 2], ['Rv', 'x1', 3, 1, 3], ['Rv', 'x12', 4, 1, 4], ['Rv', 'x123', 5, 1, 5], ['Rv', '    x123', 9, 1, 9], ['Rv', '    x123a', 10, 1, 10], ['Rv', '    x123ab', 11, 1, 11], ['Rv', '    x123ab1', 12, 1, 12], ['Rv', '    x123ab12', 13, 1, 13], ['Rv', '    x123ab123', 14, 1, 14]]
+['    x123ab123', 'second line', '	third'] 1 13 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['i', 'one two three four five six', 1, 1, 1], ['i', '	one two three four five six', 2, 1, 5]]
+['	one two three four five six', 'second line', '	third'] 1 1 n
+['	one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 2, 1], ['R', '', 1, 3, 1], ['R', 'A', 2, 3, 2], ['R', 'A	', 3, 3, 9]]
+['ab', '', 'A	', 'second line', '	third'] 3 2 n
+[0, 2, 1, 0] [0, 3, 3, 0]
+['ab', '', 'A	', 'second line', '	third'] 3 2
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '	second line', 2, 1, 9], ['Rv', '	second line', 1, 1, 8]]
+['	second line', '	third'] 1 1 n
+1 more line; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 2, 1, 2], ['Rv', 'o日 two three four five six', 5, 1, 4]]
+['o日 two three four five six', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '		', 3, 1, 9], ['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1]]
+['x', 'second line', '	third'] 1 1 n
+	<80>kb
+['x', 'second line', '	third'] 1 1
+"---
+
+[['R', 'one two three four five six', 27, 1, 27], ['R', 'one two three four five sia', 28, 1, 28], ['R', 'one two three four five siab', 29, 1, 29]]
+['one two three four five siab', 'second line', '	third'] 1 28 n
+['one two three four five siab', 'second line', '	third'] 1 28
+"---
+
+[]
+['1234	5678', 'second line', '	third'] 1 5 n
+['1234	5678', 'second line', '	third'] 1 5
+"---
+
+[['Rv', '  ', 3, 1, 3], ['Rv', '    ', 5, 1, 5], ['Rv', '    nd line', 5, 2, 5]]
+['    ', '    nd line', '	third'] 2 4 n
+['    ', '      ', '      third'] 3 6
+"---
+
+[['R', 'ab', 1, 1, 1], ['i', 'ab', 1, 1, 1], ['i', '    ab', 5, 1, 5]]
+['        b', '', 'second line', '	third'] 1 8 n
+[0, 1, 1, 0] [0, 1, 9, 0]
+['        b', '', 'second line', '	third'] 1 8
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1], ['R', '日bc', 4, 1, 3], ['R', '日Ac', 5, 1, 4], ['R', '日AREG', 8, 1, 7], ['R', '日ARE', 7, 1, 6]]
+['日ARE', 'def', 'second line', '	third'] 1 6 n
+[0, 1, 1, 0] [0, 1, 7, 0]
+['日ARE', 'def', 'second line', '	third'] 1 6
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '		1234	5678', 3, 1, 9], ['R', '				234	5678', 5, 1, 17], ['R', '				REG	5678', 8, 1, 20], ['R', '				REG	5678', 7, 1, 19]]
+['				REG	5678', 'second line', '	third'] 1 6 n
+['								R	REG	REG', 'second line', '	third'] 1 17
+"---
+
+[]
+['one zwo three four five six', 'second line', '	third'] 1 5 n
+['one zwo three four five six', 'second line', '	third'] 1 5
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rvc', 'ab', 3, 1, 3], ['Rvc', 'second', 7, 1, 7], ['Rvc', 'secon', 6, 1, 6]]
+['seconseconsecon', '', 'second line', '	third'] 1 15 n
+secon
+['seconseconsecon', '', 'second line', '	third'] 1 15
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'xecond line', 2, 2, 2], ['R', 'xycond line', 3, 2, 3], ['R', 'xyaond line', 4, 2, 4], ['R', 'xyabnd line', 5, 2, 5], ['R', 'xyabnd line', 1, 2, 1], ['R', 'yabnd line', 1, 2, 1]]
+['', 'yabnd line', '	third'] 2 1 n
+[0, 2, 1, 0] [0, 2, 1, 0]
+['', 'yabnd line', '	third'] 2 1
+"---
+
+[['R', '日本語テキスト', 10, 1, 8], ['R', '日本語日キスト', 13, 1, 10], ['R', '日本語日キスト', 13, 1, 10], ['i', '日本語日キスト', 13, 1, 10]]
+['日本語日キスト', 'second line', '	third'] 1 10 n
+['日本語日キスト', 'second line', '	third'] 1 10
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト ', 23, 1, 16]]
+['日本語テキスト ', 'second line', '	third'] 1 22 n
+['日本語テキス  ', 'second line', '	third'] 1 19
+"---
+
+[['R', '1234	5678', 9, 1, 12], ['R', '1234	567REG', 12, 1, 15], ['R', '1234	567RE', 11, 1, 14], ['R', '1234	5678', 9, 1, 12], ['R', '	1234	5678', 10, 1, 20]]
+['	1234	5678', 'second line', '	third'] 1 9 n
+['	1234	5678', 'second line', '	third'] 1 9
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', 'REG 語テキスト', 4, 1, 4], ['Rv', 'REG 語テキスト', 5, 1, 6], ['Rv', 'REG 語テキスト', 4, 1, 4], ['Rv', 'RE本語テキスト', 3, 1, 4], ['Rv', '日本語テキスト', 1, 1, 2], ['Rv', '日本語テキスト', 4, 1, 4]]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['RE本語テキスト', 'second line', '	third'] 1 3
+"---
+
+[]
+['zbcdef', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['日本語z キスト', 'second line', '	third'] 1 10 n
+['日本語z キスト', 'second line', '	third'] 1 10
+"---
+
+[]
+['azc', 'def', 'second line', '	third'] 1 2 n
+['azc', 'def', 'second line', '	third'] 1 2
+"---
+
+[]
+['	éllo wörld', 'second line', '	third'] 1 1 n
+['	éllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'Ab́c', 2, 1, 2], ['R', 'áb́c', 1, 1, 1]]
+['áb́c', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 12, 2, 12], ['R', 'second line日', 15, 2, 14], ['R', 'second line日', 15, 2, 14], ['R', 'second line日é', 17, 2, 15], ['R', 'second line日', 15, 2, 14], ['R', 'second line日y', 16, 2, 15]]
+['abcdef', 'second line日y', '	third'] 2 15 n
+['abcdef', 'second line日y', '	third'] 2 15
+"---
+
+[]
+['日cdef', 'second line', '	third'] 1 1 n
+['日cdef', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'bc', 'def', 'second line', '	third'] 2 1 n
+['', 'bc', '', 'ef', 'second line', '	third']
+['', 'bc', '', 'ef', 'second line', '	third'] 4 1
+"---
+
+[]
+['q', 'second line', '	third'] 1 1 n
+['q', 'qecond line', '	third']
+['q', 'qecond line', '	third'] 2 1
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'ab', 2, 1, 2]]
+['ab', '', 'second line', '	third'] 1 1 n
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['i', 'second line', 1, 2, 1], ['i', 'ysecond line', 2, 2, 2], ['i', 'y	second line', 3, 2, 9], ['i', '	y	second line', 4, 2, 17], ['i', '	y	second line', 5, 2, 18], ['i', '	y	second line', 6, 2, 19]]
+['a	b	c', '	y	second line', '	third'] 2 5 n
+['a	b	c', '	y	second line', '	third'] 2 5
+"---
+
+[['R', '1234	5678', 6, 1, 9], ['R', '1234		678', 7, 1, 13]]
+['1234		678', 'second line', '	third'] 1 6 n
+[0, 1, 6, 0] [0, 1, 7, 0]
+['1234		678', 'second line', '	third'] 1 6
+"---
+
+[['i', 'abcdefR', 8, 1, 8], ['i', 'abcdefRa', 9, 1, 9], ['i', 'abcdefRab', 10, 1, 10], ['i', 'abcdefRaby', 11, 1, 11]]
+['abcdefRaby', 'second line', '	third'] 1 10 n
+['abcdefRabyRaby', 'second line', '	third'] 1 14
+"---
+
+[]
+['z indented line', 'second line', '	third'] 1 1 n
+['z indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 1, 1, 1], ['Rv', '234	5678', 1, 1, 1], ['Rv', '234	5678', 2, 1, 2], ['Rv', '2A4	5678', 3, 1, 3], ['Rv', '234	5678', 2, 1, 2]]
+['234	5678', 'second line', '	third'] 1 1 n
+[0, 1, 2, 0] [0, 1, 2, 0]
+['234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', '1', 2, 1, 2], ['R', '12', 3, 1, 3], ['R', '123', 4, 1, 4]]
+['123', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	5678', 2, 1, 9], ['Rv', '1234	5678', 1, 1, 1], ['i', '1234	5678', 1, 1, 1], ['i', '1234	5678', 10, 1, 13]]
+['1234	5678', 'second line', '	third'] 1 9 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['	234	5678', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['xbc', 'def', 'second line', '	third'] 1 1 n
+x
+['xbc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 1, 1, 1]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'def', 1, 2, 1], ['R', '	ef', 2, 2, 9], ['R', '	1f', 3, 2, 10], ['R', '	12', 4, 2, 11], ['R', '	123', 5, 2, 12], ['R', '	123second line', 5, 2, 12], ['R', '	123second line', 1, 2, 8]]
+['abc', '	123second line', '	third'] 2 1 n
+1 more line; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[]
+['	bc', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['Rv', '	x	y', 2, 1, 9], ['Rv', '		y', 3, 1, 17]]
+['						', 'second line', '	third'] 1 6 n
+^T^T
+['						', 'second line', '	third'] 1 6
+"---
+
+The only match
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '1234	5678', 2, 1, 2], ['Rvc', '1234	5678', 5, 1, 8], ['Rv', '1234REG	5678', 8, 1, 8], ['Rv', '1234REG 5678', 9, 1, 9]]
+['1234REG 5678', 'second line', '	third'] 1 8 n
+['1234REG 5678', 'second line', '	third'] 1 8
+"---
+
+[]
+['ázc', 'second line', '	third'] 1 4 n
+['ázc', 'zecond line', '	third']
+['ázc', 'zecond line', '	third'] 2 1
+"---
+
+[['i', 'R', 2, 1, 2], ['i', 'R	', 3, 1, 9]]
+['R	', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['R	', 'second line', '	third'] 1 2
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', '	bcdef', 2, 1, 9], ['R', '	bcdef', 3, 1, 10]]
+['	bcdef', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['	bcdef', 'second line', '	third'] 1 2
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'éecond line', 3, 2, 2], ['i', 'éecond line', 3, 2, 2]]
+['áb́c', 'éecond line', '	third'] 2 1 n
+['áb́c', 'éecond line', '	third'] 2 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'REGond line', 4, 2, 4]]
+['', 'REGond line', '	third'] 2 3 n
+2 changes; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[]
+['					 wörld', 'second line', '	third'] 1 5 n
+['					 wörld', 'second line', '	third'] 1 5
+"---
+
+[['R', '', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', ' A', 3, 1, 3]]
+[' A', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+[' A', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '	5678', 2, 1, 9], ['Rv', '	REG8', 5, 1, 12], ['Rv', '	RE78', 4, 1, 11], ['Rv', '            RE', 15, 1, 15], ['Rv', '            RE  ', 17, 1, 17], ['Rv', '            RE', 15, 1, 15]]
+['            RE', 'second line', '	third'] 1 14 n
+['                R	RE', 'second line', '	third'] 1 20
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', '1ne two three four five six', 2, 1, 2], ['Rv', '12e two three four five six', 3, 1, 3], ['Rv', '123 two three four five six', 4, 1, 4], ['Rv', '123REGo three four five six', 7, 1, 7]]
+['123REGo three four five six', 'second line', '	third'] 1 6 n
+[0, 1, 1, 0] [0, 1, 7, 0]
+['123REGo three four five six', 'second line', '	third'] 1 6
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented lineR', 17, 1, 17], ['i', '  indented lineR', 16, 1, 16], ['i', '  indented lineR', 16, 1, 16], ['i', '  indented line日R', 19, 1, 18]]
+['  indented line日R', 'second line', '	third'] 1 16 n
+['  indented line日R', '日second line', '	third']
+['  indented line日R', '日second line', '	third'] 2 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[]
+['xxxテキスト', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '  indented line', 16, 1, 16], ['R', '  indented lineREG', 19, 1, 19], ['i', '  indented lineREG', 19, 1, 19], ['i', '  indented lineREG  ', 21, 1, 21], ['i', 'indented lineREG  ', 19, 1, 19], ['i', 'indented lineREG  a', 20, 1, 20], ['i', 'indented lineREG  ab', 21, 1, 21]]
+['indented lineREG  ab', 'second line', '	third'] 1 20 n
+['indented lineREG  REG   ab', 'second line', '	third'] 1 26
+"---
+
+[]
+['					スト', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'Zb́c', 2, 1, 2], ['Rv', 'Z	', 3, 1, 9], ['Rv', '	Z	', 4, 1, 17], ['Rv', '		Z	', 5, 1, 25], ['Rv', '		Z	', 5, 1, 25]]
+['		Z	', 'second line', '	third'] 1 4 n
+['		Z	', 'second line', '	third'] 1 4
+"---
+
+[['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 2, 1, 2], ['R', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[]
+['	éllo wörld', 'second line', '	third'] 1 1 n
+['	éllo wörld', '	econd line', '	third']
+['	éllo wörld', '	econd line', '	third'] 2 1
+"---
+
+[['Rv', '  ', 3, 1, 3], ['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', '日', 4, 1, 3], ['Rv', '日x', 5, 1, 4], ['Rv', '日x', 4, 1, 3]]
+['日x', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[]
+['xxx	c', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['a	b	c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['Rc', 'second', 7, 1, 7], ['R', 'secondx', 8, 1, 8], ['R', 'secondxZ', 9, 1, 9], ['R', 'secondxZ', 9, 1, 9]]
+['secondxZ', 'second line', '	third'] 1 8 n
+secondxZ
+['secondxZ', 'second line', '	third'] 1 8
+"---
+
+[]
+['日日日', 'def', 'second line', '	third'] 1 7 n
+['日日日', 'def', 'second line', '	third'] 1 7
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '日econd line', 4, 2, 3], ['R', 'second line', 1, 2, 1], ['R', 'econd line', 1, 2, 1], ['R', 'abcdef', 7, 1, 7]]
+['abcdef', 'econd line', '	third'] 1 6 n
+['abcde', 'econd line', '	third'] 1 1
+"---
+
+[['Rv', '日本語テキスト', 1, 1, 2], ['Rv', 'é 本語テキスト', 3, 1, 2], ['Rv', 'éé本語テキスト', 5, 1, 4]]
+['éé本語テキスト', 'second line', '	third'] 1 3 n
+['éé本語テキスト', 'second line', '	third'] 1 3
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', ' econd line', 2, 2, 2], ['R', 'econd line', 1, 2, 1], ['R', 'REGnd line', 4, 2, 4], ['R', 'REGAd line', 5, 2, 5], ['R', 'REGA	 line', 6, 2, 9]]
+['x', 'REGA	 line', '	third'] 2 5 n
+['x', 'REGA	 line', '	third'] 2 5
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'second line', 1, 2, 1]]
+['', 'second line', '	third'] 2 1 n
+['', 'second line', '', '']
+['', 'second line', '', ''] 4 1
+"---
+
+[['R', '	x	y', 2, 1, 5], ['R', '	REG', 5, 1, 8], ['R', '	REG', 5, 1, 8], ['R', '	REGy', 6, 1, 9]]
+['	REGy', 'second line', '	third'] 1 5 n
+1 change; before #3  0 seconds ago
+['	REG', 'second line', '	third'] 1 4
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[]
+['日	x	y', 'second line', '	third'] 1 1 n
+['日	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト	', 23, 1, 17], ['R', '', 1, 2, 1], ['R', '', 1, 2, 1], ['R', 'é', 3, 2, 2]]
+['日本語テキスト	', 'é', 'second line', '	third'] 2 1 n
+['日本語テキスト	', 'éé', 'second line', '	third'] 2 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', '    héllo wörld', 5, 1, 5], ['R', '    Aéllo wörld', 6, 1, 6], ['R', '    A日llo wörld', 9, 1, 8], ['R', '    A日llo wörld', 6, 1, 7], ['R', '    Ayllo wörld', 7, 1, 7], ['R', '    AyREG wörld', 10, 1, 10]]
+['    AyREG wörld', 'second line', '	third'] 1 9 n
+['    AyREG wörld', 'second line', '	third'] 1 9
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'yb́c', 2, 1, 2], ['R', 'y c', 3, 1, 3], ['R', '	y c', 4, 1, 11]]
+['	y c', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[]
+['', 'ne two three four five six', 'second line', '	third'] 2 1 n
+
+
+['', 'ne two three four five six', 'second line', '	third'] 2 1
+"---
+
+[]
+['héll	rld', 'second line', '	third'] 1 6 n
+['héll	rld', 'second line', '	third'] 1 6
+"---
+
+[]
+['áb́q', 'second line', '	third'] 1 7 n
+['áb́q', 'second line', '	third'] 1 7
+"---
+
+[['R', 'one two three four five six', 1, 1, 1], ['R', 'one two three four five six', 2, 1, 2], ['R', 'one two three four five six', 2, 1, 2], ['R', 'ne two three four five six', 1, 2, 1], ['R', 'ye two three four five six', 2, 2, 2], ['R', 'ne two three four five six', 1, 2, 1], ['R', 'Ae two three four five six', 2, 2, 2]]
+['o', 'Ae two three four five six', 'second line', '	third'] 2 1 n
+
+y^U^VA
+['o', 'Ae two three four five six', 'second line', '	third'] 2 1
+"---
+
+[]
+['', 'bc', 'def', 'second line', '	third'] 2 1 n
+1 line less; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '	', 2, 1, 9], ['R', '	 ', 3, 1, 10], ['R', '	 ', 3, 1, 10]]
+['	 ', 'second line', '	third'] 1 2 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['	 ', 'second line', '	third'] 1 2
+"---
+
+[]
+['	', 'second line', '	third'] 1 1 n
+['	', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'xecond line', 2, 2, 2], ['Rc', 'xecond line', 2, 2, 2], ['R', 'x日cond line', 5, 2, 4], ['R', 'x日cond line', 2, 2, 3], ['R', 'xcond line', 2, 2, 2], ['R', 'xyond line', 3, 2, 3]]
+['a	b	c', 'xyond line', '	third'] 2 2 n
+['a	b	c', 'xyond line', '	third'] 2 2
+"---
+
+[]
+['    bc', 'def', 'second line', '	third'] 1 4 n
+['    bc', '    ef', 'second line', '	third']
+['    bc', '    ef', 'second line', '	third'] 2 4
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', '		b	c', 2, 1, 16], ['R', '		b	c', 3, 1, 17]]
+['				c', 'second line', '	third'] 1 4 n
+['							', 'second line', '	third'] 1 7
+"---
+
+[['R', 'abcdef', 2, 1, 2], ['i', 'abcdef', 2, 1, 2], ['i', 'aébcdef', 4, 1, 3]]
+['aébcdef', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 1 2
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 2, 1], ['R', 'xb́c', 2, 2, 2], ['R', 'xéc', 4, 2, 3], ['R', 'xéy', 5, 2, 4], ['R', 'xéya', 6, 2, 5], ['R', 'xéyab', 7, 2, 6], ['R', 'áb́c', 1, 2, 1]]
+['', 'áb́c', 'second line', '	third'] 2 1 n
+['', 'áb́c', 'second line', '	third'] 2 1
+"---
+
+[['Rv', '    o wörld', 5, 1, 5], ['Rv', '    a wörld', 6, 1, 6], ['Rv', '    abwörld', 7, 1, 7], ['Rv', '    abwörld', 6, 1, 6], ['Rv', '    a	rld', 7, 1, 9], ['i', '    a	rld', 7, 1, 9], ['i', '    a	rld', 1, 1, 1]]
+['    a	rld', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['    abwörld', 'second line', '	third'] 1 6
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'héllo wörld', 1, 1, 1]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[]
+['z', 'second line', '	third'] 1 1 n
+z
+['z', 'second line', '	third'] 1 1
+"---
+
+[]
+['ab', '', 'second line', '	third'] 1 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 2, 1, 2], ['Rv', 'abc', 3, 1, 3], ['Rv', '    ab', 7, 1, 7], ['Rv', 'abc', 3, 1, 3], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 1, 1, 1]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 3
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '		', 3, 1, 17], ['Rv', '		', 3, 1, 17], ['Rv', '			', 4, 1, 25], ['Rv', '			a', 5, 1, 26], ['Rv', '			ab', 6, 1, 27], ['Rv', '			', 4, 1, 25], ['Rvc', '			second', 10, 1, 31]]
+['			second', 'second line', '	third'] 1 9 n
+1 change; before #3  0 seconds ago
+['			ab', 'second line', '	third'] 1 5
+"---
+
+[['Rv', '    dented line', 5, 1, 5], ['Rv', '        ed line', 9, 1, 9], ['Rv', '    dented line', 5, 1, 5], ['Rv', '    nd line', 5, 2, 5], ['Rv', '    nd line', 1, 2, 1], ['Rv', 'A   nd line', 2, 2, 2], ['i', 'A   nd line', 2, 2, 2]]
+['    ', 'A   nd line', '	third'] 2 1 n
+1 change; before #3  0 seconds ago
+['    ', '    nd line', '	third'] 2 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', 'A', 2, 1, 2], ['R', 'Ay', 3, 1, 3]]
+['Ay', 'second line', '	third'] 1 2 n
+^VAy
+['Ay', 'second line', '	third'] 1 2
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', 'REG', 4, 1, 4], ['Rv', 'REG ', 5, 1, 5]]
+['REG ', 'second line', '	third'] 1 4 n
+['REGREG ', 'second line', '	third'] 1 7
+"---
+
+[]
+['	 indented line', 'second line', '	third'] 1 1 n
+['	 indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 7, 1, 3], ['R', 'áb́A', 8, 1, 4], ['R', 'áb́Aé', 10, 1, 5], ['R', 'áb́A', 8, 1, 4]]
+['áb́A', 'second line', '	third'] 1 7 n
+['áb́A', 'second line', '	third'] 1 7
+"---
+
+[['R', '', 1, 1, 1], ['R', 'a', 2, 1, 2], ['R', 'ab', 3, 1, 3], ['R', '', 1, 2, 1], ['R', 'ab', 3, 1, 3], ['R', 'aby', 4, 1, 4], ['R', 'abya', 5, 1, 5], ['R', 'abyab', 6, 1, 6], ['R', 'abyab日', 9, 1, 8]]
+['abyab日', 'second line', '	third'] 1 6 n
+['abyab日', 'second line', '	third'] 1 6
+"---
+
+[]
+['日日日', '', 'second line', '	third'] 1 7 n
+['日日日', '', 'second line', '	third'] 1 7
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'xef', 2, 2, 2], ['R', 'def', 1, 2, 1], ['R', 'def', 1, 2, 1]]
+['abc', 'def', 'second line', '	third'] 2 1 n
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[]
+['日', '', 'second line', '	third'] 1 1 n
+['日', '日', 'second line', '	third']
+['日', '日', 'second line', '	third'] 2 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1]]
+['a	b	c', 'second line', '	third'] 1 1 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'REGlo wörld', 4, 1, 4], ['Rv', 'REGlo wörld', 3, 1, 3]]
+['REGlo wörld', 'second line', '	third'] 1 2 n
+['REGlo wörld', 'REGond line', '	third']
+['REGlo wörld', 'REGond line', '	third'] 2 3
+"---
+
+[['R', 'def', 1, 2, 1], ['R', 'Zef', 2, 2, 2], ['R', '	Zef', 3, 2, 10], ['R', '	Z	f', 4, 2, 17], ['R', '	Z	 ', 5, 2, 18], ['R', '	', 2, 3, 9]]
+['abc', '	Z	 ', '', 'second line', '	third'] 3 1 n
+1 line less; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '  indented line', 2, 1, 2], ['R', '  indented line', 1, 1, 1]]
+['  indented line', 'second line', '	third'] 1 1 n
+ <80>kb
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	x	y', 1, 1, 8], ['i', '	x	y', 1, 1, 8], ['i', 'y	x	y', 2, 1, 8], ['i', '	y	x	y', 3, 1, 16], ['i', '	y	x	y', 1, 1, 8]]
+['	y	x	y', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 2, 1, 2]]
+['héllo wörld', 'second line', '	third'] 1 1 n
+
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 3, 1, 3], ['R', 'indented line', 1, 1, 1], ['R', 'indented line', 1, 1, 1], ['R', '日ndented line', 4, 1, 3], ['R', '日ndented line', 1, 1, 2]]
+['日ndented line', 'second line', '	third'] 1 1 n
+['日ndented line', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'héllo wörld', 1, 1, 1], ['Rv', 'xéllo wörld', 2, 1, 2], ['Rv', 'xZllo wörld', 3, 1, 3], ['Rv', 'xZZlo wörld', 4, 1, 4], ['Rv', 'xZZ1o wörld', 5, 1, 5], ['Rv', 'xZZ12 wörld', 6, 1, 6], ['Rv', 'xZZ123wörld', 7, 1, 7], ['Rv', 'xZZ123Zörld', 8, 1, 8], ['Rv', 'xZZ123Z日ld', 11, 1, 10]]
+['xZZ123Z日ld', 'second line', '	third'] 1 8 n
+['xZZ123Z日ld', 'xZZ123Z日ne', '	third']
+['xZZ123Z日ld', 'xZZ123Z日ne', '	third'] 2 8
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 1, 1, 1], ['R', '	abcdef', 2, 1, 9], ['R', 'abcdef', 1, 1, 1], ['Rc', 'abcdef', 7, 1, 7], ['R', 'abcdef日', 10, 1, 9], ['R', 'abcdef日 ', 11, 1, 10]]
+['	abcdefabcdef日 ', 'second line', '	third'] 1 17 n
+[0, 1, 3, 0] [0, 1, 18, 0]
+['	abcdefabcdef日 ', 'second line', '	third'] 1 17
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '1bc', 2, 1, 2], ['Rv', '12c', 3, 1, 3], ['Rv', '123', 4, 1, 4], ['Rv', 'abc', 1, 1, 1]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+['abc', 'def', 'second line', '	third']
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキストZ', 23, 1, 16], ['R', '日本語テキストZ', 23, 1, 16]]
+['日本語テキストZ', 'second line', '	third'] 1 22 n
+['日本語テキストZ', 'Zsecond line', '	third']
+['日本語テキストZ', 'Zsecond line', '	third'] 2 1
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 2, 1, 2], ['Rv', 'aac', 3, 1, 3], ['Rv', 'aab', 4, 1, 4], ['Rv', 'aab ', 5, 1, 5]]
+['aab ', 'def', 'second line', '	third'] 1 4 n
+['aab ', 'ab def', 'second line', '	third']
+['aab ', 'ab def', 'second line', '	third'] 2 3
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'x	b	c', 2, 1, 8]]
+['xxx	b	c', 'second line', '	third'] 1 3 n
+['xxxxx	b	c', 'second line', '	third'] 1 5
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 2, 1], ['R', '日', 4, 2, 3], ['R', '日', 1, 2, 2]]
+['', '日', 'second line', '	third'] 2 1 n
+[0, 1, 1, 0] [0, 2, 4, 0]
+['', '日', 'second line', '	third'] 2 1
+"---
+
+[]
+['', 'b	c', 'second line', '	third'] 2 1 n
+['', 'b	c', '', 'cond line', '	third']
+['', 'b	c', '', 'cond line', '	third'] 4 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '日', 4, 1, 3]]
+['日', 'second line', '	third'] 1 1 n
+['日', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'éecond line', 3, 2, 2], ['Rc', 'éecond line', 3, 2, 2], ['R', 'éecond line', 4, 2, 3], ['R', 'éecond line', 13, 2, 12], ['R', 'éecond line日', 16, 2, 14]]
+['', 'éecond line日', '	third'] 2 13 n
+['', 'éecond line日', '日	third']
+['', 'éecond line日', '日	third'] 3 1
+"---
+
+[]
+['	éllo wörld', 'second line', '	third'] 1 1 n
+['	éllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 2, 1, 8], ['Rv', 'a	b	c', 1, 1, 1], ['Rv', 'a	b	c', 6, 1, 18], ['Rv', 'a	b	c', 5, 1, 17], ['Rv', 'a	b	c', 5, 1, 17]]
+['a	b	c', 'second line', '	third'] 1 4 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '	', 2, 1, 5], ['Rv', '', 1, 1, 1], ['Rv', '日', 4, 1, 3], ['Rv', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['Rc', 'second', 7, 1, 7], ['R', '	second', 8, 1, 15], ['R', '	secondsecond line', 8, 1, 15], ['R', '	secondéecond line', 10, 1, 16], ['R', '	secondsecond line', 8, 1, 15]]
+['	secondsecond line', '	third'] 1 7 n
+['	secondsecond line', '	third'] 1 7
+"---
+
+[]
+['', 'b	c', 'second line', '	third'] 2 1 n
+[0, 1, 1, 0] [0, 2, 1, 0]
+['', 'b	c', 'second line', '	third'] 2 1
+"---
+
+[]
+['	', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+['日本語テキスト', '日cond line', '	third']
+['日本語テキスト', '日cond line', '	third'] 2 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', '日bc', 4, 1, 3]]
+['日bc', 'def', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '	', 2, 1, 9], ['R', '	', 2, 1, 9]]
+['	', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'Zne two three four five six', 2, 1, 2], ['Rv', 'Zne two three four five six', 3, 1, 3], ['Rv', 'Zne two three four five six', 3, 1, 3]]
+['Zne two three four five six', 'second line', '	third'] 1 2 n
+[0, 1, 3, 0] [0, 1, 3, 0]
+['Zne two three four five six', 'second line', '	third'] 1 2
+"---
+
+[['i', 'xR', 3, 1, 3], ['i', 'x', 2, 1, 2], ['i', 'x', 1, 1, 1], ['i', 'x', 1, 1, 1], ['i', '	x', 2, 1, 9]]
+['	x', 'second line', '	third'] 1 1 n
+1 change; before #4  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['i', '	x	yR', 6, 1, 19], ['i', '	x	yRé', 8, 1, 20], ['ic', '	x	yRé', 8, 1, 20]]
+['	x	yRé', 'second line', '	third'] 1 6 n
+1 change; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 4
+"---
+
+[]
+['a	', '', 'second line', '	third'] 1 2 n
+['a	', '	', 'second line', '	third']
+['a	', '	', 'second line', '	third'] 2 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '  indented line', 16, 1, 16], ['R', '  indented line', 16, 1, 16], ['R', '  indented linesecond line', 16, 1, 16], ['R', '  indented linesecond line', 1, 1, 1], ['R', '1 indented linesecond line', 2, 1, 2], ['R', '12indented linesecond line', 3, 1, 3], ['R', '123ndented linesecond line', 4, 1, 4]]
+['123ndented linesecond line', '	third'] 1 3 n
+['123ndented linesecond line', '123	third']
+['123ndented linesecond line', '123	third'] 2 3
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', 'ab', 1, 1, 1], ['Rv', '日', 4, 1, 3], ['Rv', '	日', 5, 1, 11], ['Rv', '	日', 5, 1, 11], ['Rv', '	日é', 7, 1, 12], ['Rv', '	日éA', 8, 1, 13]]
+['	日éA', '', 'second line', '	third'] 1 7 n
+['	日ééAA', '', 'second line', '	third'] 1 9
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', ' indented line', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', '1econd line', 2, 2, 2], ['Rv', '12cond line', 3, 2, 3], ['Rv', '123ond line', 4, 2, 4]]
+['', '123ond line', '	third'] 2 3 n
+['', '123ond line', '	third'] 2 3
+"---
+
+[['R', 'héllo wörld', 13, 1, 11], ['R', 'héllo wörld', 13, 1, 11], ['R', 'héllo wörld', 12, 1, 10], ['R', 'héllo wörld', 11, 1, 9]]
+['héllo wörld', 'second line', '	third'] 1 9 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 1, 1, 2], ['R', 'é本語テキスト', 3, 1, 3]]
+['é本語テキスト', 'second line', '	third'] 1 1 n
+['éé本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'Ab́c', 2, 1, 2], ['R', 'áb́c', 1, 1, 1], ['R', '	b́c', 2, 1, 9], ['R', '	Ac', 3, 1, 10], ['R', '	b́c', 2, 1, 9], ['R', '	b́c', 5, 1, 10]]
+['	b́c', 'second line', '	third'] 1 2 n
+^VA^H^V	^VA^H
+['	b́c', 'second line', '	third'] 1 2
+"---
+
+[['i', '	x	yR', 6, 1, 19], ['i', '	x	y', 5, 1, 18], ['i', '	', 2, 2, 9]]
+['	x	y', '', 'second line', '	third'] 2 1 n
+R<80>kb
+
+['	x	y', '', 'second line', '	third'] 2 1
+"---
+
+[]
+['', 'b', '', 'second line', '	third'] 2 1 n
+['', '', '', '', 'second line', '	third'] 3 1
+"---
+
+[]
+['A indented line', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['A indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', 'def', 1, 2, 1], ['R', ' ef', 2, 2, 2], ['R', 'ef', 1, 2, 1], ['R', 'Af', 2, 2, 2], ['R', 'A	', 3, 2, 9], ['R', 'A	a', 4, 2, 10], ['R', 'A	ab', 5, 2, 11]]
+['abc', 'A	ab', 'second line', '	third'] 2 4 n
+1 change; before #2  0 seconds ago
+['abc', 'def', 'second line', '	third'] 2 1
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', '', 1, 1, 1], ['Rv', ' ', 2, 1, 2], ['Rv', ' REG', 5, 1, 5], ['Rv', ' REG', 1, 1, 1], ['Rv', 'ZREG', 2, 1, 2]]
+['ZREG', 'second line', '	third'] 1 1 n
+['ZZREG', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '	y', 3, 1, 10]]
+['	y', 'second line', '	third'] 1 2 n
+['	y', 'second line', '	third'] 1 2
+"---
+
+[]
+['	x	y', 'second line', '	third'] 1 1 n
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', 'héllo wörld', 1, 1, 1], ['R', 'héllo wörld', 1, 2, 1], ['R', '', 1, 1, 1], ['R', '', 1, 2, 1], ['R', '', 1, 2, 1]]
+['', '', 'héllo wörld', 'second line', '	third'] 2 1 n
+
+^W
+
+['', '', 'héllo wörld', 'second line', '	third'] 2 1
+"---
+
+[]
+['xxx', 'def', 'second line', '	third'] 1 3 n
+[0, 1, 1, 0] [0, 1, 3, 0]
+['xxx', 'def', 'second line', '	third'] 1 3
+"---
+
+[['Rv', 'áb́c', 1, 1, 1], ['Rv', 'yb́c', 2, 1, 2], ['Rv', 'áb́c', 1, 1, 1], ['Rv', 'áb́c', 8, 1, 4]]
+['áb́c', 'second line', '	third'] 1 7 n
+y<80>kb
+['áb́c', 'second line', '	third'] 1 7
+"---
+
+[]
+['aq', '', 'second line', '	third'] 1 2 n
+['aq', '', 'second line', '	third'] 1 2
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'x', 2, 1, 2], ['R', 'x', 2, 1, 2], ['R', 'xREG', 5, 1, 5], ['R', 'xRE', 4, 1, 4], ['R', 'xRE日', 7, 1, 6]]
+['xRE日', 'second line', '	third'] 1 4 n
+REG<80>kb日
+['xRE日', 'second line', '	third'] 1 4
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'a1', 3, 1, 3], ['R', 'a12', 4, 1, 4], ['R', 'a123', 5, 1, 5], ['R', '', 1, 2, 1], ['R', '', 1, 2, 1], ['R', '	', 2, 2, 9], ['R', '	a', 3, 2, 10], ['R', '	ab', 4, 2, 11]]
+['a123', '	ab', '', 'second line', '	third'] 2 3 n
+['a123', '	ab', '', 'second line', '	third'] 2 3
+"---
+
+[['R', 'abc', 1, 1, 1], ['i', 'abc', 1, 1, 1], ['i', 'REGabc', 4, 1, 4], ['R', 'REGabc', 4, 1, 4]]
+['REGabc', 'def', 'second line', '	third'] 1 3 n
+['REREGGabc', 'def', 'second line', '	third'] 1 5
+"---
+
+[['R', '	x	y', 2, 1, 5], ['i', '	x	y', 2, 1, 5], ['i', '		y', 2, 1, 8], ['i', '			y', 3, 1, 12], ['i', '		é	y', 5, 1, 12], ['R', '		é	y', 5, 1, 12], ['R', '		é	y', 3, 1, 9]]
+['		é	y', 'second line', '	third'] 1 2 n
+['		é	y', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '		', 3, 1, 17], ['Rv', '		', 3, 1, 17], ['Rv', '		', 3, 2, 17]]
+['		', '', '	third'] 2 1 n
+['		', '', '		', '']
+['		', '', '		', ''] 4 1
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', 'abc', 1, 1, 1]]
+['abc', 'def', 'second line', '	third'] 1 1 n
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[]
+['xéllo wörld', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['héllo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'econd line', 1, 2, 1], ['R', 'Acond line', 2, 2, 2], ['R', 'A1ond line', 3, 2, 3], ['R', 'A12nd line', 4, 2, 4], ['R', 'A123d line', 5, 2, 5], ['R', 'A123  line', 6, 2, 6], ['R', 'A123  line', 7, 2, 7]]
+['abcdef', 'A123  line', '	third'] 2 6 n
+[0, 2, 1, 0] [0, 2, 7, 0]
+['abcdef', 'A123  line', '	third'] 2 6
+"---
+
+[['R', 'héllo wörld', 2, 1, 2], ['R', 'héllo wörld', 1, 1, 1], ['R', ' 		éllo wörld', 4, 1, 9]]
+[' 		éllo wörld', 'second line', '	third'] 1 3 n
+[' 		éllo wörld	', 'second line', '	third']
+[' 		éllo wörld	', 'second line', '	third'] 1 16
+"---
+
+[['i', '  indented lineR', 17, 1, 17], ['i', '  indented line', 16, 1, 16], ['i', '  indented line ', 17, 1, 17], ['i', '  indented line ', 16, 1, 16]]
+['  indented line ', 'second line', '	third'] 1 15 n
+['  indented line ', 'second line', '	third'] 1 15
+"---
+
+[['Rv', '', 1, 1, 1], ['Rv', '	', 2, 1, 5], ['Rv', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['	', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 4, 1, 4], ['R', '日本語テキスト', 1, 1, 2], ['R', '1本語テキスト', 2, 1, 3], ['R', '12語テキスト', 3, 1, 4], ['R', '123テキスト', 4, 1, 5]]
+['123テキスト', 'second line', '	third'] 1 3 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 4
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', '	bc', 2, 1, 9], ['R', '	bc', 3, 1, 10], ['R', '	bc', 1, 1, 8], ['R', '	bc', 1, 1, 8], ['R', '	bc', 1, 1, 8]]
+['	bc', 'def', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 2, 0]
+['	bc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'áb́c', 1, 1, 1], ['R', '	áb́c', 2, 1, 9], ['Rc', '	áb́c', 9, 1, 12], ['Rc', '	áb́c', 8, 1, 11]]
+['	áb́c', 'second line', '	third'] 1 5 n
+['	áb́c', 'second line', '	third'] 1 5
+"---
+
+[]
+['	234	5678', 'second line', '	third'] 1 1 n
+['	234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'abcdef', 7, 1, 7]]
+['abcdef', 'second line', '	third'] 1 6 n
+['abcdef', 'second line', '	third'] 1 6
+"---
+
+[['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'one two three four five six', 1, 1, 1], ['Rv', 'Ane two three four five six', 2, 1, 2], ['Rv', 'A	three four five six', 3, 1, 9]]
+['A	three four five six', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', '', 1, 1, 1], ['R', ' ', 2, 1, 2], ['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', 'A', 2, 1, 2]]
+['A', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['', 'second line', '	third'] 1 1
+"---
+
+[]
+['x', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'xecond line', 2, 2, 2], ['R', 'second line', 1, 2, 1], ['R', '	econd line', 2, 2, 5], ['R', '	econd line', 1, 2, 4]]
+['x', '	econd line', '	third'] 2 1 n
+['x', '	econd line', '	third']
+['x', '	econd line', '	third'] 3 1
+"---
+
+[['i', 'héllo wörldR', 15, 1, 13], ['i', 'héllo wörldR ', 16, 1, 14]]
+['héllo wörldR ', 'second line', '	third'] 1 15 n
+[0, 1, 14, 0] [0, 1, 16, 0]
+['héllo wörldR ', 'second line', '	third'] 1 15
+"---
+
+[]
+['A 本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[]
+['Ab́c', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[['R', 'x', 1, 1, 1], ['R', 'x', 1, 1, 1], ['R', 'a', 2, 1, 2], ['R', 'ab', 3, 1, 3], ['R', 'ab', 3, 1, 3]]
+['ab', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['i', 'a	b	cR', 7, 1, 19], ['i', 'a	b	cRZ', 8, 1, 20]]
+['a	b	cRZ', 'second line', '	third'] 1 7 n
+1 change; before #2  0 seconds ago
+['a	b	c', 'second line', '	third'] 1 5
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'áb́c', 8, 1, 4], ['R', 'áb́c	', 9, 1, 9]]
+['áb́c	', 'second line', '	third'] 1 8 n
+['	b́c	', 'second line', '	third'] 1 1
+"---
+
+[['R', 'áb́c', 1, 1, 1], ['R', 'REG', 4, 1, 4], ['i', 'REG', 4, 1, 4]]
+['REG', 'second line', '	third'] 1 3 n
+REG<80>kI
+['REG', 'second line', '	third'] 1 3
+"---
+
+[['R', 'abcdef', 2, 1, 2], ['R', 'abcdef', 2, 1, 2], ['R', 'abcdef', 3, 1, 3]]
+['abcdef', 'second line', '	third'] 1 2 n
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1
+"---
+
+[['Rv', 'ab', 1, 1, 1], ['Rv', 'éb', 3, 1, 2], ['Rv', '	é', 4, 1, 10], ['Rv', '	é', 4, 1, 10], ['Rv', '	é', 2, 1, 9]]
+['	é', '', 'second line', '	third'] 1 1 n
+[0, 1, 4, 0] [0, 1, 2, 0]
+['	é', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 1, 1, 1], ['R', '日bcdef', 4, 1, 3], ['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 1, 1, 1], ['R', '1bcdef', 2, 1, 2], ['R', '12cdef', 3, 1, 3], ['R', '123def', 4, 1, 4], ['R', '123def', 1, 1, 1]]
+['123def', 'second line', '	third'] 1 1 n
+1 change; before #3  0 seconds ago
+['abcdef', 'second line', '	third'] 1 1
+"---
+
+[['R', '1234	5678', 6, 1, 9], ['R', '1234	5678', 1, 1, 1], ['R', '1234	5678', 2, 1, 2], ['R', '1234	5678', 3, 1, 3], ['R', '1234	5678', 4, 1, 4], ['R', '1234	5678', 3, 1, 3]]
+['1234	5678', 'second line', '	third'] 1 2 n
+['112234	5678', 'second line', '	third'] 1 3
+"---
+
+[]
+['Ane two three four five six', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 1
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '  indented line', 1, 1, 1], ['Rv', 'second line', 1, 2, 1], ['Rv', 'aecond line', 2, 2, 2], ['Rv', 'abcond line', 3, 2, 3], ['Rv', 'abcond line', 1, 2, 1], ['Rv', '', 1, 1, 1], ['Rv', 'a', 2, 1, 2], ['Rv', 'ab', 3, 1, 3]]
+['ab', 'abcond line', '	third'] 1 2 n
+3 changes; before #3  0 seconds ago
+['', 'abcond line', '	third'] 2 1
+"---
+
+[]
+['zéllo wörld', 'second line', '	third'] 1 1 n
+z
+['zéllo wörld', 'second line', '	third'] 1 1
+"---
+
+[]
+['	z	y', 'second line', '	third'] 1 2 n
+['	z	y', 'second line', '	third'] 1 2
+"---
+
+[['R', 'abc', 1, 1, 1], ['R', ' bc', 2, 1, 2], ['R', ' 	c', 3, 1, 9], ['Rc', ' 	def', 6, 1, 12], ['R', ' 	defA', 7, 1, 13], ['R', ' 	defA', 6, 1, 12]]
+[' 	defA', 'def', 'second line', '	third'] 1 5 n
+[' 	defA', 'def', 'second line', '	third'] 1 5
+"---
+
+[]
+['zz	x	y', 'second line', '	third'] 1 2 n
+['zz	x	y', 'zzcond line', '	third']
+['zz	x	y', 'zzcond line', '	third'] 2 2
+"---
+
+[['R', 'second line', 1, 2, 1], ['i', 'second line', 1, 2, 1]]
+['x', 'second line', '	third'] 2 1 n
+[0, 2, 1, 0] [0, 2, 1, 0]
+['x', 'second line', '	third'] 2 1
+"---
+
+[]
+['one 	three four five six', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['one two three four five six', 'second line', '	third'] 1 5
+"---
+
+[]
+['日本語テキスト', 'second line', '	third'] 1 1 n
+日
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', '	x	y', 1, 1, 8], ['R', '	x	y', 1, 1, 8], ['R', '		x	y', 2, 1, 16], ['R', '	 x	y', 3, 1, 10], ['R', '	 y	y', 4, 1, 16], ['R', '	 x	y', 3, 1, 10]]
+['	 x	y', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['	x	y', 'second line', '	third'] 1 1
+"---
+
+[['i', 'áb́cR', 9, 1, 5], ['i', 'áb́cR	', 10, 1, 9], ['i', 'áb́cR		', 11, 1, 17], ['i', 'áb́cR			', 12, 1, 25], ['i', 'áb́cR			', 12, 1, 25]]
+['áb́cR			', 'second line', '	third'] 1 11 n
+['áb́cR			', 'second lineR			', '	third']
+['áb́cR			', 'second lineR			', '	third'] 2 15
+"---
+
+Pattern not found
+[['Rv', 'abc', 1, 1, 1], ['Rv', 'abc', 2, 1, 2], ['Rv', 'abc', 3, 1, 3], ['Rv', 'ab1', 4, 1, 4], ['Rv', 'ab12', 5, 1, 5], ['Rv', 'ab123', 6, 1, 6], ['Rvc', 'ab123', 6, 1, 6], ['Rv', 'ab123é', 8, 1, 7], ['Rv', 'ab123é	', 9, 1, 9]]
+['ab123é	', 'def', 'second line', '	third'] 1 8 n
+['ab123é123é		', 'def', 'second line', '	third'] 1 13
+"---
+
+[]
+['日	x	y', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 4, 0]
+['日	x	y', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 1, 1, 1], ['R', '	 indented line', 2, 1, 9], ['R', '	Zindented line', 3, 1, 10]]
+['	Zindented line', 'second line', '	third'] 1 2 n
+['	Zindented line', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '	ed line', 2, 1, 9], ['Rv', '		', 3, 1, 17], ['Rv', '		Z', 4, 1, 18], ['Rv', '		ZA', 5, 1, 19], ['Rv', '		', 3, 2, 17]]
+['		ZA', '', '	third'] 2 1 n
+['		ZA', '		ZA', ''] 3 1
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['i', '1234	5678', 1, 1, 1], ['i', 'REG1234	5678', 4, 1, 4], ['i', 'REGA1234	5678', 5, 1, 5]]
+['REGAREGAREGA	5678', 'second line', '	third'] 1 12 n
+<80>kIREG^VA
+['REGAREGAREGA	5678', 'second line', '	third'] 1 12
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', '  econd line', 3, 2, 3], ['R', '  econd line', 3, 3, 3], ['R', 'econd line', 1, 3, 1], ['R', 'xcond line', 2, 3, 2]]
+['abcdef', '  ', 'xcond line', '	third'] 3 1 n
+['abcdef', '  ', 'xcond line', '	third'] 3 1
+"---
+
+[['R', 'abc', 3, 1, 3], ['R', 'abREG', 6, 1, 6], ['R', 'abc', 3, 1, 3], ['R', 'abc', 2, 1, 2], ['R', 'a c', 3, 1, 3], ['R', 'a c', 2, 1, 2], ['R', 'a c', 1, 1, 1]]
+['a c', 'def', 'second line', '	third'] 1 1 n
+['a cdef', 'second line', '	third']
+['a cdef', 'second line', '	third'] 1 3
+"---
+
+[['R', 'abcdef', 1, 1, 1], ['R', 'abcdef', 1, 1, 1], ['R', '	abcdef', 2, 1, 9], ['R', 'abcdef', 1, 1, 1], ['R', ' bcdef', 2, 1, 2]]
+[' bcdef', 'second line', '	third'] 1 1 n
+[0, 1, 2, 0] [0, 1, 2, 0]
+[' bcdef', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 2, 1, 2], ['R', 'abc', 3, 1, 3], ['R', 'abx', 4, 1, 4], ['R', 'abx ', 5, 1, 5], ['R', 'abx def', 5, 1, 5], ['R', 'abx def', 6, 1, 6]]
+['abx def', 'second line', '	third'] 1 5 n
+[0, 1, 3, 0] [0, 1, 5, 0]
+['abx def', 'second line', '	third'] 1 5
+"---
+
+[['R', '1234	5678', 2, 1, 2], ['R', '1234	5678', 3, 1, 3], ['R', '1234	5678', 3, 1, 3], ['R', '1234	5678', 4, 1, 4], ['R', '123x	5678', 5, 1, 8], ['R', '1234	5678', 4, 1, 4], ['R', '123REG678', 7, 1, 7]]
+['123REG678', 'second line', '	third'] 1 6 n
+1 change; before #2  0 seconds ago
+['1234	5678', 'second line', '	third'] 1 4
+"---
+
+[['R', '日本語テキスト', 1, 1, 2], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキストy', 23, 1, 16], ['R', '日本語テキスト', 22, 1, 15], ['R', '日本語テキスト', 19, 1, 14]]
+['日本語テキスト', 'second line', '	third'] 1 16 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 19
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'Aecond line', 2, 2, 2]]
+['x', 'Aecond line', '	third'] 2 1 n
+[0, 2, 1, 0] [0, 2, 2, 0]
+['x', 'Aecond line', '	third'] 2 1
+"---
+
+[['R', 'one two three four five six', 27, 1, 27], ['i', 'one two three four five six', 27, 1, 27], ['i', 'one two three four five si1x', 28, 1, 28], ['i', 'one two three four five si12x', 29, 1, 29], ['i', 'one two three four five si123x', 30, 1, 30], ['i', 'one two three four five si123x', 30, 1, 30]]
+['one two three four five si123x', 'second line', '	third'] 1 29 n
+['one two three four five si123x', 'second line', '	third'] 1 29
+"---
+
+[]
+['zzc', 'second line', '	third'] 1 2 n
+1 change; before #2  0 seconds ago
+['áb́c', 'second line', '	third'] 1 1
+"---
+
+[]
+['abcdef', 'zecond line', '	third'] 2 1 n
+1 change; before #2  0 seconds ago
+['abcdef', 'second line', '	third'] 2 1
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'éecond line', 3, 2, 2], ['R', 'éecond line', 1, 2, 1], ['R', 'éecond line', 13, 2, 12], ['R', 'éecond line', 12, 2, 11], ['R', 'éecond lin ', 13, 2, 12]]
+['áb́c', 'éecond lin ', '	third'] 2 12 n
+1 change; before #3  0 seconds ago
+['áb́c', 'éecond line', '	third'] 2 12
+"---
+
+[['Rv', '  indented line', 1, 1, 1], ['Rv', '日indented line', 4, 1, 3], ['Rv', '日andented line', 5, 1, 4], ['Rv', '日abdented line', 6, 1, 5], ['Rv', '日abdented line', 6, 1, 5], ['Rv', '日abdented line', 17, 1, 16]]
+['日abdented line', 'second line', '	third'] 1 16 n
+1 change; before #2  0 seconds ago
+['  indented line', 'second line', '	third'] 1 1
+"---
+
+[['R', '日本語テキスト', 19, 1, 14], ['R', '日本語テキス ', 20, 1, 14]]
+['日本語テキス ', 'second line', '	third'] 1 19 n
+['日本語テキス ', 'second line', '	third'] 1 19
+"---
+
+[['Rv', '  cdef', 3, 1, 3], ['Rv', 'abcdef', 1, 1, 1]]
+['abcdef', 'second line', '	third'] 1 1 n
+['abcdef', 'second line', '	third']
+['abcdef', 'second line', '	third'] 2 1
+"---
+
+[]
+['abc', 'def', 'second line', '	third'] 1 1 n
+['abc', 'def', 'second line', '	third'] 1 1
+"---
+
+[['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', 'x', 1, 1, 1], ['Rv', ' ', 2, 1, 2]]
+[' ', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['x', 'second line', '	third'] 1 1
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', ' 	b	c', 2, 1, 8], ['R', ' 1b	c', 3, 1, 3], ['R', ' 12	c', 4, 1, 8], ['R', ' 123c', 5, 1, 5], ['R', ' 123c', 6, 1, 6]]
+[' 123c', 'second line', '	third'] 1 5 n
+[' 123 123', 'second line', '	third'] 1 8
+"---
+
+[['Rv', '1234	5678', 1, 1, 1], ['Rv', '日34	5678', 4, 1, 3], ['Rv', '1234	5678', 1, 1, 1]]
+['1234	5678', 'second line', '	third'] 1 1 n
+日<80>kb
+['1234	5678', 'second line', '	third'] 1 1
+"---
+
+[['R', '', 1, 1, 1], ['R', '', 1, 1, 1], ['R', '日', 4, 1, 3], ['R', '日é', 6, 1, 4], ['R', '日é', 6, 1, 4], ['R', '日éa', 7, 1, 5], ['R', '日éab', 8, 1, 6]]
+['日éab日éab', 'second line', '	third'] 1 14 n
+['日éab日éab', '日éab日éabine', '	third']
+['日éab日éab', '日éab日éabine', '	third'] 2 14
+"---
+
+[['R', 'a	b	c', 1, 1, 1], ['R', 'a	b	c', 6, 1, 18], ['R', 'a	b	c', 6, 1, 18]]
+['a	b	c', 'second line', '	third'] 1 5 n
+['a	b	c', 'second line', '	third'] 1 5
+"---
+
+[['R', 'second line', 1, 2, 1], ['R', 'second line', 1, 2, 1], ['R', 'héllo wörld', 14, 1, 12], ['R', 'héllo wörld', 14, 1, 12], ['R', 'héllo wörld日', 17, 1, 14]]
+['héllo wörld日', 'second line', '	third'] 1 14 n
+[0, 1, 14, 0] [0, 1, 17, 0]
+['héllo wörld日', 'second line', '	third'] 1 14
+"---
+
+[['Rv', 'abc', 1, 1, 1], ['Rv', '    ', 5, 1, 5], ['Rv', '    Z', 6, 1, 6]]
+['    Z', 'def', 'second line', '	third'] 1 5 n
+['    Z', 'def', 'second line', '	third'] 1 5
+"---
+
+[]
+['ab	', 'def', 'second line', '	third'] 1 3 n
+['ab	', 'def', 'second line', '	third'] 1 3
+"---
+
+[]
+['日', '', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+match 1 of 3
+[['R', '	x	y', 4, 1, 17], ['R', '	x	y', 2, 1, 9], ['Rc', '	second', 8, 1, 15], ['R', '	seconda', 9, 1, 16], ['R', '	secondab', 10, 1, 17], ['R', '	secondabé', 12, 1, 18], ['R', '	secondabé1', 13, 1, 19], ['R', '	secondabé12', 14, 1, 20], ['R', '	secondabé123', 15, 1, 21]]
+['	secondabé123', 'second line', '	third'] 1 14 n
+^Wsecondabé123
+['	secondabé123', 'second line', '	third'] 1 14
+"---
+
+[['Rv', '	', 2, 1, 9], ['Rv', '		', 3, 1, 17]]
+['		', 'def', 'second line', '	third'] 1 2 n
+		
+['		', 'def', 'second line', '	third'] 1 2
+"---
+
+[]
+['	本語テキスト', 'second line', '	third'] 1 1 n
+1 change; before #2  0 seconds ago
+['日本語テキスト', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'ab', 1, 1, 1]]
+['ab', '', 'second line', '	third'] 1 1 n
+[0, 1, 2, 0] [0, 1, 2, 0]
+['ab', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'ab', 1, 1, 1], ['R', '		ab', 3, 1, 9], ['Rc', '		ab', 5, 1, 11]]
+['		ab', '', 'second line', '	third'] 1 4 n
+['				aab', '', 'second line', '	third'] 1 7
+"---
+
+[['R', 'one two three four five six', 27, 1, 27], ['R', 'one two three four five six', 27, 1, 27], ['R', 'one two three four five six', 27, 1, 27], ['R', 'one two three four five si1', 28, 1, 28], ['R', 'one two three four five si12', 29, 1, 29], ['R', 'one two three four five si123', 30, 1, 30], ['R', 'one two three four five si12', 29, 1, 29]]
+['one two three four five si12', 'second line', '	third'] 1 28 n
+123<80>kb
+['one two three four five si12', 'second line', '	third'] 1 28
+"---
+
+[['Rv', '  ', 3, 1, 3], ['Rv', '', 1, 1, 1]]
+['', 'second line', '	third'] 1 1 n
+['', 'second line', '	third'] 1 1
+"---
+
+[]
+['日llo wörld', 'second line', '	third'] 1 1 n
+[0, 1, 1, 0] [0, 1, 4, 0]
+['日llo wörld', 'second line', '	third'] 1 1
+"---
+
+[['R', '  indented line', 3, 1, 3], ['R', '  日ndented line', 6, 1, 5], ['R', '  indented line', 3, 1, 3]]
+['  indented line', 'second line', '	third'] 1 2 n
+['  indented line', 'second line', '	third'] 1 2
+"---
+
+[['R', 'ab', 2, 1, 2], ['R', 'a1', 3, 1, 3], ['R', 'a12', 4, 1, 4], ['R', 'a123', 5, 1, 5], ['R', 'a12', 4, 1, 4], ['R', 'a12a', 5, 1, 5], ['R', 'a12ab', 6, 1, 6]]
+['a12ab', '', 'second line', '	third'] 1 5 n
+1 change; before #2  0 seconds ago
+['ab', '', 'second line', '	third'] 1 2
+"---
+
+[['Rv', '		', 3, 1, 9], ['Rvc', '		second', 9, 1, 15], ['Rv', '		second', 1, 1, 4]]
+['		second', '', 'second line', '	third'] 1 1 n
+['		second', '', 'second line', '	third'] 1 1
+"---
+
+[['R', 'abc', 2, 1, 2], ['R', 'abc', 1, 1, 1], ['R', 'abc', 2, 1, 2], ['R', 'a1c', 3, 1, 3], ['R', 'a12', 4, 1, 4], ['R', 'a123', 5, 1, 5]]
+['a123', 'def', 'second line', '	third'] 1 4 n
+[0, 1, 2, 0] [0, 1, 5, 0]
+['a123', 'def', 'second line', '	third'] 1 4
