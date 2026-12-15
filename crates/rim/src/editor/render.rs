@@ -66,16 +66,29 @@ impl WinHl {
             return self.apply(st, ui, alt);
         }
         let remap = ui_group(st).and_then(|n| self.map.iter().find(|(f, ..)| f == n));
-        let (base, base_tag) = self.normal.unwrap_or(((hl::Style::default(), hl::Style::default()), 0));
-        let base = (base.0.combine(cul.0), base.1.combine(cul.1));
-        let (a, b, tag) = match remap {
+        let (normal, base_tag) = self.normal.unwrap_or(((hl::Style::default(), hl::Style::default()), 0));
+        let base = (normal.0.combine(cul.0), normal.1.combine(cul.1));
+        let (own, tag) = match remap {
             // (Plain text has no attribute of its own: the window's `Normal` is under the cursor line already.)
-            _ if st == Style::Plain => (base.0, base.1, base_tag),
-            Some((_, to, tag)) => (base.0.combine(to.0), base.1.combine(to.1), tag | base_tag),
-            None => (base.0.combine(super::screen::plane(st, ui, false)), base.1.combine(super::screen::plane(st, alt, true)), base_tag),
+            _ if st == Style::Plain => (None, base_tag),
+            Some((_, to, tag)) => (Some(*to), tag | base_tag),
+            None => (Some((super::screen::plane(st, ui, false), super::screen::plane(st, alt, true))), base_tag),
+        };
+        let (a, b) = match own {
+            None => base,
+            // A low-priority `CursorLine` (no foreground) with a background goes over a char whose background is the window's `Normal`
+            // one (in the plane the screen draws).
+            Some(o) if cul_over(cul, normal.0.combine(o.0).bg, normal.0.bg) => (normal.0.combine(o.0).combine(cul.0), normal.1.combine(o.1).combine(cul.1)),
+            Some(o) => (base.0.combine(o.0), base.1.combine(o.1)),
         };
         if tag == 0 { Style::Dual(a, b) } else { Style::Tag(a, b, tag) }
     }
+}
+
+/// `win_line`: the low-priority line attribute (`CursorLine` with no foreground) goes over the char's when the line has a background and
+/// the char's (`bg`) is the window's `Normal` one (`normal`): `hl_combine_attr(char_attr, line_attr_lowprio)`.
+pub(super) fn cul_over(cul: (hl::Style, hl::Style), bg: Option<hl::Color>, normal: Option<hl::Color>) -> bool {
+    cul.0.fg.is_none() && cul.1.fg.is_none() && (cul.0.bg.is_some() || cul.1.bg.is_some()) && bg == normal
 }
 
 /// `apply` on the spans of a row, `apply_cul` past the `gutter` (on the right with 'rightleft', `rl`) when `cul` is the cursor line's
@@ -2624,9 +2637,7 @@ impl Editor {
         let mut map: Vec<(String, (hl::Style, hl::Style), u32)> = Vec::new();
         for part in spec.split(',').filter(|p| !p.is_empty()) {
             let Some((from, to)) = part.split_once(':') else { continue };
-            // An empty `{hl-to}` is a group with nothing in it (`hl_id` -1), and `Normal` is the default colors of the screen.
-            // shortcut: `{hl-to}` `Normal` is taken as nothing, where Neovim's namespace of the window draws some cells with the colors of
-            // the group (`screenattr()` tells them apart), upgrade with the namespaces of `nvim_set_hl()`.
+            // An empty `{hl-to}` is a group with nothing in it (`hl_id` -1); `Normal` draws with its colors, as any other group.
             let st = if to.is_empty() {
                 (hl::Style::default(), hl::Style::default())
             } else {

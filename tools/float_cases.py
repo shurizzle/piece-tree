@@ -336,6 +336,13 @@ FIXED = [
     ["set rightleft nu cul", "vsplit", "setlocal winhl=Normal:Search,CursorLine:Error", "wincmd w"],
     ["set rightleft cul", "let g:w = nvim_open_win(g:fb, 1, {'relative':'editor','row':2,'col':20,'width':12,'height':3,'border':'single'})",
      "setlocal winhl=CursorLine:Search"],
+    # `{hl-to}` `Normal`: a group of the namespace that links to `Normal`, an attribute other than the default colors.
+    ["set hls cul | let @/ = 'a'", "set winhl=Search:Normal"],
+    ["set hls cul | let @/ = 'a'", "set winhl=Normal:Normal"],
+    ["set hls cul nu | let @/ = 'a'", "set winhl=CursorLine:Normal,LineNr:Normal"],
+    ["set hls | let @/ = 'a'", "set winhl=EndOfBuffer:Normal"],
+    ["let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':2,'col':4,'width':8,'height':2,'border':'single'})",
+     "call setwinvar(g:w, '&winhl', 'NormalFloat:Normal,FloatBorder:Normal')"],
 ]
 
 
