@@ -69,6 +69,8 @@ impl WinHl {
         let (base, base_tag) = self.normal.unwrap_or(((hl::Style::default(), hl::Style::default()), 0));
         let base = (base.0.combine(cul.0), base.1.combine(cul.1));
         let (a, b, tag) = match remap {
+            // (Plain text has no attribute of its own: the window's `Normal` is under the cursor line already.)
+            _ if st == Style::Plain => (base.0, base.1, base_tag),
             Some((_, to, tag)) => (base.0.combine(to.0), base.1.combine(to.1), tag | base_tag),
             None => (base.0.combine(super::screen::plane(st, ui, false)), base.1.combine(super::screen::plane(st, alt, true)), base_tag),
         };
@@ -76,15 +78,17 @@ impl WinHl {
     }
 }
 
-/// `apply` on the spans of a row, `apply_cul` from column `gutter` on when `cul` is the cursor line's group; the row is padded
-/// to `width` with the window's `Normal` (or the cursor line).
-fn winhl_row(hl: &WinHl, row: &[Span], cul: Option<(hl::Style, hl::Style)>, gutter: usize, width: usize, ui: &hl::Ui, alt: &hl::Ui) -> Vec<Span> {
+/// `apply` on the spans of a row, `apply_cul` past the `gutter` (on the right with 'rightleft', `rl`) when `cul` is the cursor line's
+/// group; the row is padded to `width` with the window's `Normal` (or the cursor line).
+#[allow(clippy::too_many_arguments)]
+fn winhl_row(hl: &WinHl, row: &[Span], cul: Option<(hl::Style, hl::Style)>, gutter: usize, width: usize, rl: bool, ui: &hl::Ui, alt: &hl::Ui) -> Vec<Span> {
     let mut col = 0;
+    let text = |col: usize| if rl { col < width.saturating_sub(gutter) } else { col >= gutter };
     let mut out: Vec<Span> = row
         .iter()
         .map(|sp| {
             let style = match cul {
-                Some(c) if col >= gutter => hl.apply_cul(sp.style, c, ui, alt),
+                Some(c) if text(col) => hl.apply_cul(sp.style, c, ui, alt),
                 _ => hl.apply(sp.style, ui, alt),
             };
             col += str_width(&sp.text);
@@ -1998,7 +2002,7 @@ impl Editor {
         // 'laststatus' 3: one status line at the bottom for the current window; the windows that are not at the bottom have a
         // horizontal separator instead of their status row (`global_stl_height`, `draw_hsep_win`).
         let global = self.buf.opts.laststatus == 3;
-        let (mut global_spans, mut hseps, mut vseps) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut global_spans, mut hseps, mut vseps, mut corners) = (Vec::new(), Vec::new(), Vec::<(usize, usize, usize, Style)>::new(), Vec::<(usize, usize, Style)>::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols, mut cursor_cols_rest) = ((0, 0), 0..0, 0..w, 0..w);
         let mut other_lines: Vec<(usize, Range<usize>)> = Vec::new();
         let mut panes = Vec::new();
@@ -2050,23 +2054,25 @@ impl Editor {
                             row.push(Span { style: Style::Plain, text: " ".repeat(r.w - used) });
                         }
                     }
-                    other_lines.push((r.y + i, (r.x + g).min(r.x + r.w)..r.x + r.w));
+                    // (With 'rightleft' the gutter is on the right.)
+                    let cols = if self.window_by_id(id).is_some_and(|w| w.opts.rightleft) { r.x..(r.x + r.w).saturating_sub(g) } else { (r.x + g).min(r.x + r.w)..r.x + r.w };
+                    other_lines.push((r.y + i, cols));
                 }
             }
             let whl = self.win_hl(id, false);
             if !whl.is_empty() {
                 // (The cursor line has `CursorLine` under the groups of its text, over the window's `Normal`.)
-                // shortcut: with 'rightleft' the gutter is taken on the left too, when a window with 'winhighlight' is right-to-left.
                 let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| {
                     let env = self.buf.opts.env();
                     let n = |e: hl::Env| self.hl_groups.style("CursorLine", e).unwrap_or_default();
-                    (n(env), n(hl::Env { gui: !env.gui, ..env }))
+                    whl.group("CursorLine").unwrap_or_else(|| (n(env), n(hl::Env { gui: !env.gui, ..env })))
                 });
                 let (g1, g2) = self.cursor_gutters;
+                let rl = self.window_by_id(id).is_some_and(|w| w.opts.rightleft);
                 let first = pane.cursor_rows.start;
                 for (i, row) in pane.rows.iter_mut().enumerate() {
                     let c = cul.filter(|_| pane.cursor_rows.contains(&i));
-                    *row = winhl_row(&whl, row, c, if i == first { g1 } else { g2 }, r.w, &ui, &ui_alt);
+                    *row = winhl_row(&whl, row, c, if i == first { g1 } else { g2 }, r.w, rl, &ui, &ui_alt);
                 }
             }
             if active {
@@ -2126,7 +2132,13 @@ impl Editor {
                     global_spans = spans;
                 }
                 if r.y + r.h < area.h {
-                    hseps.push((r.x, r.x + r.w, r.y + text_h));
+                    hseps.push((r.x, r.x + r.w, r.y + text_h, whl.apply(Style::Split, &ui, &ui_alt)));
+                }
+                let st = whl.apply(Style::Split, &ui, &ui_alt);
+                for (cx, cy) in [(r.x.checked_sub(1), r.y.checked_sub(1)), (Some(r.x + r.w), r.y.checked_sub(1)), (r.x.checked_sub(1), Some(r.y + text_h)), (Some(r.x + r.w), Some(r.y + text_h))] {
+                    if let (Some(cx), Some(cy)) = (cx, cy) {
+                        corners.push((cx, cy, st));
+                    }
                 }
             } else if let Some(spans) = status {
                 put(r.x, r.y + text_h, spans);
@@ -2137,7 +2149,7 @@ impl Editor {
             if r.x + r.w < w {
                 let end = if global { r.y + text_h } else { r.y + r.h };
                 if global {
-                    vseps.push((r.x + r.w, r.y, end));
+                    vseps.push((r.x + r.w, r.y, end, whl.apply(Style::Split, &ui, &ui_alt)));
                 } else {
                     // `win_redr_status`: the cell below the separator is the status line's when it goes on in the window on the right.
                     let stl_cell = (self.below_of(id) == 1 && self.split.stl_connected(id)).then(|| {
@@ -2164,13 +2176,12 @@ impl Editor {
             }
         }
         if global {
-            let is_h = |x: usize, y: usize| hseps.iter().any(|&(x0, x1, hy)| hy == y && (x0..x1).contains(&x));
-            let is_v = |x: usize, y: usize| vseps.iter().any(|&(vx, y0, y1)| vx == x && (y0..y1).contains(&y));
+            let is_h = |x: usize, y: usize| hseps.iter().any(|&(x0, x1, hy, _)| hy == y && (x0..x1).contains(&x));
+            let is_v = |x: usize, y: usize| vseps.iter().any(|&(vx, y0, y1, _)| vx == x && (y0..y1).contains(&y));
             // The cells where a horizontal separator ends at a vertical one (or at the corner of its window) get the character that
             // joins them (`draw_sep_connectors_win`).
             let mut joins = Vec::new();
-            for &(x0, x1, y) in &hseps {
-                put(x0, y, vec![Span { style: Style::Split, text: "─".repeat(x1 - x0) }]);
+            for &(x0, x1, y, _) in &hseps {
                 if x0 > 0 {
                     joins.push((x0 - 1, y));
                 }
@@ -2178,12 +2189,31 @@ impl Editor {
                     joins.push((x1, y));
                 }
             }
+            // (And where a vertical separator meets a horizontal one above or below it: the corners of the windows.)
+            for &(x, y0, y1, _) in &vseps {
+                if y0 > 0 && is_h(x, y0 - 1) {
+                    joins.push((x, y0 - 1));
+                }
+                if is_h(x, y1) {
+                    joins.push((x, y1));
+                }
+            }
             joins.sort_unstable();
             joins.dedup();
-            for &(x, y0, y1) in &vseps {
+            // (The segments of a row do not overlap: a horizontal separator is drawn in the runs between the cells of its joins.)
+            for &(x0, x1, y, st) in &hseps {
+                let mut x = x0;
+                for jx in joins.iter().filter(|&&(jx, jy)| jy == y && (x0..x1).contains(&jx)).map(|&(jx, _)| jx).chain([x1]) {
+                    if jx > x {
+                        put(x, y, vec![Span { style: st, text: "─".repeat(jx - x) }]);
+                    }
+                    x = jx + 1;
+                }
+            }
+            for &(x, y0, y1, st) in &vseps {
                 for y in y0..y1 {
                     if !joins.contains(&(x, y)) {
-                        put(x, y, vec![Span { style: Style::Split, text: "│".into() }]);
+                        put(x, y, vec![Span { style: st, text: "│".into() }]);
                     }
                 }
             }
@@ -2198,7 +2228,9 @@ impl Editor {
                     (true, _, false, false) | (_, true, false, false) => "─",
                     _ => "│",
                 };
-                put(x, y, vec![Span { style: Style::Split, text: glyph.into() }]);
+                // `draw_sep_connectors_win` of each window in turn: the last one with a corner there gives its group.
+                let st = corners.iter().rev().find(|c| (c.0, c.1) == (x, y)).map_or(Style::Split, |c| c.2);
+                put(x, y, vec![Span { style: st, text: glyph.into() }]);
             }
             if area.h > 0 {
                 put(0, area.h - 1, global_spans);
@@ -2500,12 +2532,13 @@ impl Editor {
                 }
             };
             // (The cursor line has `CursorLine` under the groups of its text, over `NormalFloat`.)
-            let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| named(self, "CursorLine"));
+            let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| hl.group("CursorLine").unwrap_or_else(|| named(self, "CursorLine")));
             let (g1, g2) = self.cursor_gutters;
+            let rl = self.window_by_id(id).is_some_and(|w| w.opts.rightleft);
             for i in 0..g.height {
                 let c = cul.filter(|_| pane.cursor_rows.contains(&i));
                 let row = pane.rows.get(i).map_or(&[][..], Vec::as_slice);
-                let mut spans = if c.is_some() || !row.is_empty() { winhl_row(&hl, row, c, if i == pane.cursor_rows.start { g1 } else { g2 }, if c.is_some() { g.width } else { 0 }, ui, alt) } else { Vec::new() };
+                let mut spans = if c.is_some() || !row.is_empty() { winhl_row(&hl, row, c, if i == pane.cursor_rows.start { g1 } else { g2 }, if c.is_some() { g.width } else { 0 }, rl, ui, alt) } else { Vec::new() };
                 spans = take_cols(&spans, 0, g.width);
                 for (k, (t, st)) in cells_of(&spans).into_iter().enumerate() {
                     if let Some(cell) = grid.get_mut(i + g.adj[0]).and_then(|r| r.get_mut(k + g.adj[3])) {
@@ -2518,7 +2551,15 @@ impl Editor {
             }
             if c.border {
                 let border = hl.group("FloatBorder").unwrap_or_else(|| named(self, "FloatBorder"));
-                let attr = |e: &Self, i: usize| if c.border_hl[i] == 0 { Style::Dual(border.0, border.1) } else { let s = group(e, c.border_hl[i]); Style::Dual(s.0, s.1) };
+                // (`hl_get_ui_attr(ns_id, HLF_BORDER, border_hl_ids[i])`: the group of a border char is looked up in the namespace too.)
+                let attr = |e: &Self, i: usize| {
+                    if c.border_hl[i] == 0 {
+                        return Style::Dual(border.0, border.1);
+                    }
+                    let ns = e.hl_groups.group_name(c.border_hl[i] as i64).and_then(|n| e.hl_groups.link_chain(n).iter().find_map(|n| hl.group(n)));
+                    let s = ns.unwrap_or_else(|| group(e, c.border_hl[i]));
+                    Style::Dual(s.0, s.1)
+                };
                 let ch = |i: usize| if c.border_chars[i].is_empty() { " ".to_string() } else { c.border_chars[i].clone() };
                 let (irow, icol) = (g.height, g.width);
                 let adj = g.adj;

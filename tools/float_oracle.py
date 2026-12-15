@@ -28,6 +28,9 @@ def run(lines):
 def job(lines):
     # Twice: a case is kept when both agree (a slow machine can be caught before the screen is idle).
     a, b = run(lines), run(lines)
+    # A script Neovim aborts on (an assertion of its debug build) leaves the intro screen: not a recording.
+    if any("NVIM v" in r for r in a):
+        return None
     return (lines, a) if a == b else None
 
 

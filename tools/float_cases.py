@@ -285,6 +285,65 @@ def winhl_case(rnd):
     return b
 
 
+WINHL2 = ["Normal:Search", "NormalFloat:Visual", "FloatBorder:Error", "Error:Search", "WinSeparator:Error", "Normal:", "CursorLine:Search",
+          "CursorLineNr:Error,LineNr:Search", "Search:IncSearch", "VertSplit:Error", "Title:Error", "FloatTitle:Search"]
+
+
+def winhl2_case(rnd):
+    """'winhighlight' over the groups of a `border` given with the chars, the separators of 'laststatus' 3 and the cursor line of
+    'rightleft'."""
+    b = setup(rnd)
+    kind = rnd.choice(["border", "border", "laststatus", "rightleft"])
+    if kind == "border":
+        groups = rnd.choice([["Error", "Search"], ["Search"], ["NormalFloat", "Error"], ["Title"]])
+        chars = ["[%s, %s]" % (repr(c), repr(rnd.choice(groups))) if rnd.random() < 0.7 else repr(c) for c in "abcdefgh"]
+        title = rnd.choice(["", ",'title':'T'", ",'title':[['Ti','Error']]", ",'footer':'F'"])
+        b.append(rnd.choice(["set nu cul", "set cul", ""]))
+        b.append("let g:w = nvim_open_win(g:fb, %s, {'relative':'editor','row':%d,'col':%d,'width':%d,'height':%d,'border':[%s]%s})"
+                 % (rnd.choice(["0", "1"]), rnd.randint(1, 6), rnd.randint(2, 30), rnd.randint(4, 12), rnd.randint(2, 4), ",".join(chars), title))
+        target = "g:w"
+    elif kind == "laststatus":
+        b.append("set laststatus=3")
+        b.append(rnd.choice(["vsplit", "split | vsplit", "vsplit | split", "vsplit | vsplit"]))
+        target = None
+    else:
+        b.append("set rightleft " + rnd.choice(["nu cul", "cul", "nu rnu cul"]))
+        if rnd.random() < 0.5:
+            b.append("vsplit")
+        target = None
+    for _ in range(rnd.randint(1, 2)):
+        v = rnd.choice(WINHL2)
+        if target and rnd.random() < 0.6:
+            b.append("call X(\"call setwinvar(g:w, '&winhl', '%s')\")" % v)
+        else:
+            b.append("call X(%s)" % repr("%s winhl=%s" % (rnd.choice(["set", "setlocal"]), v)))
+        b.append("call L(&winhl, &l:winhl)")
+    if kind != "border" and rnd.random() < 0.5:
+        b.append("wincmd w")
+    b += scr(1, 23, 1, 80)
+    return b
+
+
+# Cases written out: 'winhighlight' over the groups a `border` names (directly and through a link), a separator of 'laststatus' 3 of a
+# window that is not the first, the cursor line of a 'rightleft' window that is not current.
+FIXED = [
+    ["let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':2,'col':4,'width':8,'height':2,'border':[['a','Error'],['b','Error'],['c','Search'],'d','e','f','g','h']})",
+     "call setwinvar(g:w, '&winhl', 'Error:Search')"],
+    ["let g:w = nvim_open_win(g:fb, 1, {'relative':'editor','row':3,'col':10,'width':8,'height':2,'border':[['a','FloatTitle'],['b','Title'],'c','d','e','f','g','h'],'title':'T'})",
+     "setlocal winhl=Title:Error"],
+    ["set laststatus=3", "vsplit | split", "wincmd w", "setlocal winhl=WinSeparator:Error"],
+    ["set laststatus=3", "split | vsplit", "wincmd l", "setlocal winhl=Normal:Search"],
+    ["set rightleft nu cul", "vsplit", "setlocal winhl=Normal:Search,CursorLine:Error", "wincmd w"],
+    ["set rightleft cul", "let g:w = nvim_open_win(g:fb, 1, {'relative':'editor','row':2,'col':20,'width':12,'height':3,'border':'single'})",
+     "setlocal winhl=CursorLine:Search"],
+]
+
+
+def fixed_case(lines):
+    b = HELP + ['call setline(1, ["alpha beta", "gamma", "delta"])', "let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two', 'three'])"]
+    return b + lines + scr(1, 23, 1, 80)
+
+
 def all_cases():
     """The cases as lists of lines; `SCREEN` marks where the screen is read."""
     rnd = random.Random(11)
@@ -293,6 +352,10 @@ def all_cases():
     # 'winhighlight', from a generator of its own: the cases above stay as they were.
     rnd = random.Random(12)
     cases += [winhl_case(rnd) + ["call Out()"] for _ in range(120)]
+    # 'winhighlight' over explicit border groups, 'laststatus' 3 and 'rightleft'.
+    rnd = random.Random(13)
+    cases += [winhl2_case(rnd) + ["call Out()"] for _ in range(60)]
+    cases += [fixed_case(c) + ["call Out()"] for c in FIXED]
     return cases
 
 

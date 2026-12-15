@@ -8,7 +8,7 @@ NVIM v0.12.7
 ['9wincmd w', '!!', 'Vim(wincmd):E16: Invalid range: 9wincmd w']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0qhow43e/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0qhow43e/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt8xs4sbx/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt8xs4sbx/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':2,''width'':3,''height'':2,''noautocmd'':''x''})', '!!', 'Vim(let):E5555: API call: Invalid ''noautocmd'': expected boolean']
@@ -188,7 +188,7 @@ NVIM v0.12.7
 ['9wincmd w', '!!', 'Vim(wincmd):E16: Invalid range: 9wincmd w']
 [1004, 1, 3, 2, [[1004, '', 2, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1002, 'popup', 2, 10, 3, [6, 15]]]]
 [1002, 3, 1, 2, [[1004, '', 2, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1002, 'popup', 2, 10, 3, [6, 15]]]]
-[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf', 'WinNew:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbkfv0y_x/fbuf']]
+[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf', 'WinNew:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptiyns3tz/fbuf']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
@@ -207,7 +207,7 @@ NVIM v0.12.7
 [1004, 2, 0, 2, [[1000, '', 1, 80, 22, [1, 1]], [1004, 'popup', 2, 10, 3, [10, 27]]]]
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:2:1003', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdwe22s2y/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdwe22s2y/fbuf', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdwe22s2y/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['WinClosed:2:1003', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplo313gvd/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplo313gvd/fbuf', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplo313gvd/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1003, 1, 1]
@@ -246,7 +246,7 @@ NVIM v0.12.7
 ['call nvim_win_close(g:w1, 1)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1003']
 [1004, 1, 2, 1, [[1004, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
 [1004, 1, 2, 1, [[1004, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpi5qr9h2x/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpi5qr9h2x/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpi5qr9h2x/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1002']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpeafdooxv/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpeafdooxv/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpeafdooxv/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1002']]
 "---
 
 [1000, 1, 1]
@@ -365,7 +365,7 @@ NVIM v0.12.7
 [1004, 1, 4, 2, [[1004, '', 2, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1003, 'popup', 1, 10, 3, [6, 15]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
 [1000, 2, 1, 1, [[1004, '', 2, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1003, 'popup', 1, 10, 3, [6, 15]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
 [1004, 2, 1, 2, [[1000, '', 1, 39, 22, [1, 1]], [1004, '', 2, 40, 22, [1, 41]], [1003, 'popup', 1, 10, 3, [6, 15]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
-[['WinLeave:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'WinNew:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf934602i/fbuf']]
+[['WinLeave:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'WinNew:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzv_mkn6h/fbuf']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':2,''width'':3,''height'':2,''border'':[1]})', '!!', 'Vim(let):E5555: API call: Invalid ''border'': expected String or Array, got Integer']
@@ -419,7 +419,7 @@ NVIM v0.12.7
 [1002, 2, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
 ['only!', '!!', 'Vim(only):E5601: Cannot close window, only floating window would remain']
 [1002, 2, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp67vr5fx0/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp67vr5fx0/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp67vr5fx0/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpry240opu/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpry240opu/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpry240opu/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':1,''width'':3,''height'':2,''anchor'':3})', '!!', 'Vim(let):E5555: API call: Invalid ''anchor'': expected String, got Integer']
@@ -447,7 +447,7 @@ NVIM v0.12.7
 [1002, 1, 1, 1, [[1002, '', 1, 80, 22, [1, 1]]]]
 ['edit #', '!!', 'Vim(edit):E194: No alternate file name to substitute for ''#'': edit #']
 [1002, 1, 1, 1, [[1002, '', 1, 80, 22, [1, 1]]]]
-[['WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:', 'WinClosed:1:1000', 'WinClosed:1:1001', 'WinClosed:2:1006', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4skeh8ga/fbuf', 'WinClosed:1:1004']]
+[['WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:', 'WinClosed:1:1000', 'WinClosed:1:1001', 'WinClosed:2:1006', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnh33pvsk/fbuf', 'WinClosed:1:1004']]
 "---
 
 [[2, 22, 91, 40, 1, 0, 1, 1, 0]]
@@ -521,7 +521,7 @@ NVIM v0.12.7
 [1005, 1, 2, 1, [[1005, '', 1, 26, 11, [1, 1]], [1002, '', 1, 26, 11, [1, 28]], [1001, '', 1, 26, 11, [1, 55]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1005, 1, 2, 1, [[1005, '', 1, 26, 22, [1, 1]], [1002, '', 1, 26, 22, [1, 28]], [1001, '', 1, 26, 22, [1, 55]]]]
 [1002, 2, 1, 1, [[1005, '', 1, 26, 22, [1, 1]], [1002, '', 1, 26, 22, [1, 28]], [1001, '', 1, 26, 22, [1, 55]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp809tb9x0/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp809tb9x0/fbuf', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp809tb9x0/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000', 'WinLeave:1:', 'WinEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpmzrvwqik/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpmzrvwqik/fbuf', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpmzrvwqik/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000', 'WinLeave:1:', 'WinEnter:1:']]
 "---
 
 [[2, 31, 11, 3, 3, 0, 1, 1, 0]]
@@ -568,7 +568,7 @@ NVIM v0.12.7
 [1002, 2, 1, 2, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [10, 27]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8s0act5g/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinClosed:2:1003', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8s0act5g/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8s0act5g/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8s0act5g/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8s0act5g/fbuf', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8s0act5g/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_es44z0u/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinClosed:2:1003', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_es44z0u/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_es44z0u/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_es44z0u/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_es44z0u/fbuf', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_es44z0u/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1002, 34, 3, 30, 34, ['line 1', '', '', '']]
@@ -586,7 +586,7 @@ NVIM v0.12.7
 [1000, 1, 2, 1, [[1000, '', 1, 80, 10, [1, 1]], [1001, '', 1, 80, 11, [12, 1]]]]
 [1000, 1, 2, 1, [[1000, '', 1, 80, 10, [1, 1]], [1001, '', 1, 80, 11, [12, 1]]]]
 [1001, 1, 1, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
-[['WinLeave:1:', 'WinEnter:1:', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptug4ab3w/fbuf', 'WinLeave:1:', 'WinClosed:1:1000', 'WinEnter:1:']]
+[['WinLeave:1:', 'WinEnter:1:', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzmpgnz4g/fbuf', 'WinLeave:1:', 'WinClosed:1:1000', 'WinEnter:1:']]
 "---
 
 [1000, 5, 7]
@@ -644,7 +644,7 @@ NVIM v0.12.7
 [1000, 1, 1, 3, [[1000, '', 3, 80, 22, [1, 1]]]]
 [1000, 1, 1, 3, [[1000, '', 3, 80, 22, [1, 1]]]]
 [1004, 1, 2, 3, [[1004, '', 3, 40, 22, [1, 1]], [1000, '', 3, 39, 22, [1, 42]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg08_i28w/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg08_i28w/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'BufWinLeave:1:', 'BufEnter:3:', 'BufWinEnter:3:', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg08_i28w/fbuf', 'WinLeave:3:', 'WinNew:3:', 'WinEnter:3:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq4p5e0y4/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq4p5e0y4/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'BufWinLeave:1:', 'BufEnter:3:', 'BufWinEnter:3:', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq4p5e0y4/fbuf', 'WinLeave:3:', 'WinNew:3:', 'WinEnter:3:']]
 "---
 
 [1004, 1, 1]
@@ -911,7 +911,7 @@ NVIM v0.12.7
 [1005, 1, 2, 1, [[1005, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1004, 'popup', 1, 10, 3, [10, 27]]]]
 ['call nvim_win_hide(g:w0)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1005, 1, 2, 1, [[1005, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1004, 'popup', 1, 10, 3, [10, 27]]]]
-[['WinClosed:2:1003', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp47hu1qy9/fbuf']]
+[['WinClosed:2:1003', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbdprhuti/fbuf']]
 "---
 
 [1003, 1, 1]
@@ -942,7 +942,7 @@ NVIM v0.12.7
 [1004, 1, 2, 1, [[1004, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
 [1004, 1, 0, 1, [[1004, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
 [1004, 1, 0, 1, [[1004, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
-[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf4_bhhei/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf4_bhhei/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf4_bhhei/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf4_bhhei/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000']]
+[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplu_n3_56/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplu_n3_56/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplu_n3_56/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplu_n3_56/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000']]
 "---
 
 [[2, 1, 80, 1, 5, 0, 1, 1, 0]]
@@ -973,7 +973,7 @@ NVIM v0.12.7
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]], [1005, 'popup', 2, 10, 3, [6, 15]]]]
 [1000, 1, 0, 3, [[1000, '', 3, 80, 22, [1, 1]], [1005, 'popup', 2, 10, 3, [6, 15]]]]
 [1005, 2, 1, 2, [[1000, '', 3, 80, 22, [1, 1]], [1005, 'popup', 2, 10, 3, [6, 15]]]]
-[['WinLeave:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1001', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'BufLeave:1:', 'BufWinLeave:1:', 'BufEnter:3:', 'BufWinEnter:3:', 'BufLeave:3:', 'WinLeave:3:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgow9avej/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgow9avej/fbuf']]
+[['WinLeave:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1001', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'BufLeave:1:', 'BufWinLeave:1:', 'BufEnter:3:', 'BufWinEnter:3:', 'BufLeave:3:', 'WinLeave:3:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq4ek6_xk/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq4ek6_xk/fbuf']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [6, 15]]]]
@@ -1229,7 +1229,7 @@ NVIM v0.12.7
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 ['3wincmd w', '!!', 'Vim(wincmd):E16: Invalid range: 3wincmd w']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'WinClosed:1:1002', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4e395r_k/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'WinClosed:1:1002', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_r031xnp/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1002, 1, 1]
@@ -1312,7 +1312,7 @@ NVIM v0.12.7
 [1004, 1, 2, 1, [[1004, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1004, 1, 2, 1, [[1004, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1004, 1, 0, 1, [[1004, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphc1jpzgd/fbuf', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000']]
+[['WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfts1ufwl/fbuf', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000']]
 "---
 
 [1005, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1005, 'popup', 1, 10, 3, [10, 27]], [1004, 'popup', 2, 10, 3, [6, 15]]]]
@@ -1332,7 +1332,7 @@ NVIM v0.12.7
 [1005, 1, 2, 1, [[1005, '', 1, 26, 11, [1, 1]], [1002, '', 1, 26, 11, [1, 28]], [1001, '', 1, 26, 11, [1, 55]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1002, 1, 1, 1, [[1002, '', 1, 40, 11, [1, 1]], [1001, '', 1, 39, 11, [1, 42]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1001, 1, 0, 1, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
-[['WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp385et8bs/fbuf', 'WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:']]
+[['WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpjvphg_oj/fbuf', 'WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:']]
 "---
 
 [[4, 22, 2, 40, 2, 0, 1, 2, 0]]
@@ -1520,7 +1520,7 @@ NVIM v0.12.7
 [1002, 2, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
 ['call nvim_win_set_config(g:w1, {''focusable'':0})', '!!', 'Vim(call):E5555: API call: Invalid window id: 1003']
 [1002, 2, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt7ywwevl/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1004', 'WinEnter:1:', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt7ywwevl/fbuf']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpuiqsf8zz/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1004', 'WinEnter:1:', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpuiqsf8zz/fbuf']]
 "---
 
 [[2, 11, 2, 40, 1, 0, 1, 1, 0]]
@@ -1630,7 +1630,7 @@ NVIM v0.12.7
 [1004, 3, 0, 1, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1004, 'popup', 1, 10, 3, [6, 15]]]]
 [1004, 3, 0, 1, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1004, 'popup', 1, 10, 3, [6, 15]]]]
 [1000, 2, 3, 1, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]], [1004, 'popup', 1, 10, 3, [6, 15]]]]
-[['WinClosed:1:1003', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvphm5fb_/fbuf', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvphm5fb_/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinEnter:1:']]
+[['WinClosed:1:1003', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp497ga9ig/fbuf', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp497ga9ig/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinEnter:1:']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''win'',''row'':1,''col'':2,''width'':3,''height'':2,''win'':99})', '!!', 'Vim(let):E5555: API call: Invalid window id: 99']
@@ -1696,7 +1696,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp98ww0clc/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp98ww0clc/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp98ww0clc/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp98ww0clc/fbuf', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp98ww0clc/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmproz0oy17/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmproz0oy17/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmproz0oy17/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmproz0oy17/fbuf', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmproz0oy17/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1004, 1, 1]
@@ -1775,7 +1775,7 @@ Already only one window
 [1003, 2, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [10, 27]], [1002, 'popup', 1, 10, 3, [6, 15]]]]
 ['edit #', '!!', 'Vim(edit):E194: No alternate file name to substitute for ''#'': edit #']
 [1003, 2, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [10, 27]], [1002, 'popup', 1, 10, 3, [6, 15]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwvtrqvak/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwvtrqvak/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptyutqh92/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmptyutqh92/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1003, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [6, 15]]]]
@@ -1899,7 +1899,7 @@ Already only one window
 [1002, 3, 2, 2, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
 ['call nvim_win_close(1000, 0)', '!!', 'Vim(call):E5555: API call: Vim:E444: Cannot close last window']
 [1002, 3, 2, 2, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
-[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpv0tp2__p/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpv0tp2__p/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpv0tp2__p/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpv0tp2__p/fbuf']]
+[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzmz4fgs5/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzmz4fgs5/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzmz4fgs5/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzmz4fgs5/fbuf']]
 "---
 
 [1003, 1, 1]
@@ -1958,7 +1958,7 @@ Already only one window
 [1000, 1, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
 ['3wincmd w', '!!', 'Vim(wincmd):E16: Invalid range: 3wincmd w']
 [1000, 1, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
-[['WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpoxzjgv1j/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpoxzjgv1j/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpoxzjgv1j/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpoxzjgv1j/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rbrra64/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rbrra64/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rbrra64/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rbrra64/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1000, 1, 1]
@@ -2088,7 +2088,7 @@ Already only one window
 [1006, 1, 2, 1, [[1006, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1004, 'popup', 2, 10, 3, [10, 27]]]]
 [1003, 4, 1, 2, [[1006, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1004, 'popup', 2, 10, 3, [10, 27]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
 [1003, 4, 1, 3, [[1006, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1004, 'popup', 2, 10, 3, [10, 27]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpthi23tx2/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpthi23tx2/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinClosed:1:1001', 'WinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpthi23tx2/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpthi23tx2/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpthi23tx2/fbuf', 'BufEnter:3:', 'BufWinEnter:3:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzezxxnhg/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzezxxnhg/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinClosed:1:1001', 'WinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzezxxnhg/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzezxxnhg/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzezxxnhg/fbuf', 'BufEnter:3:', 'BufWinEnter:3:']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]], [1004, 'popup', 2, 10, 3, [10, 27]]]]
@@ -2097,7 +2097,7 @@ Already only one window
 [1005, 1, 1, 1, [[1005, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1006, 1, 2, 1, [[1006, '', 1, 40, 11, [1, 1]], [1005, '', 1, 39, 11, [1, 42]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1006, 1, 2, 1, [[1006, '', 1, 40, 11, [1, 1]], [1005, '', 1, 39, 11, [1, 42]], [1000, '', 1, 80, 10, [13, 1]]]]
-[['WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcfd67zrm/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcfd67zrm/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcfd67zrm/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcfd67zrm/fbuf', 'WinClosed:2:1004', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:']]
+[['WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpujlpxy9b/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpujlpxy9b/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpujlpxy9b/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpujlpxy9b/fbuf', 'WinClosed:2:1004', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:']]
 "---
 
 [[0, 1, 11, 1, 3, 0, 1, 1, 0]]
@@ -2412,7 +2412,7 @@ Already only one window
 [1003, 2, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [10, 27]], [1002, 'popup', 1, 10, 3, [6, 15]]]]
 [1002, 2, 1, 2, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [10, 27]]]]
 [1002, 2, 1, 2, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [10, 27]]]]
-[['WinLeave:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpb9mtj3s8/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpb9mtj3s8/fbuf']]
+[['WinLeave:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf3j796pt/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf3j796pt/fbuf']]
 "---
 
 [1002, 1, 1]
@@ -2472,7 +2472,7 @@ Already only one window
 [1004, 1, 0, 1, [[1004, '', 1, 80, 22, [1, 1]]]]
 ['9wincmd w', '!!', 'Vim(wincmd):E16: Invalid range: 9wincmd w']
 [1004, 1, 0, 1, [[1004, '', 1, 80, 22, [1, 1]]]]
-[['WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000', 'WinClosed:1:1003', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg4uhgn8y/fbuf']]
+[['WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinClosed:1:1000', 'WinClosed:1:1003', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppkz4km3d/fbuf']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''width'':3,''height'':2})', '!!', 'Vim(let):E5555: API call: Required: ''relative'' requires ''row''/''col'' or ''bufpos''']
@@ -2648,7 +2648,7 @@ Already only one window
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [6, 15]]]]
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq51yp87l/fbuf']]
+[['WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbpxca4u6/fbuf']]
 "---
 
 [[2, 3, 11, 10, 1, 0, 1, 1, 0]]
@@ -2701,7 +2701,7 @@ Already only one window
 [1000, 1, 0, 3, [[1000, '', 3, 80, 22, [1, 1]]]]
 [1000, 1, 0, 3, [[1000, '', 3, 80, 22, [1, 1]]]]
 [1000, 1, 0, 3, [[1000, '', 3, 80, 22, [1, 1]]]]
-[['BufLeave:1:', 'BufEnter:3:', 'BufWinEnter:3:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp2ybfuww0/fbuf']]
+[['BufLeave:1:', 'BufEnter:3:', 'BufWinEnter:3:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp1lju460b/fbuf']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [6, 15]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
@@ -2740,7 +2740,7 @@ Already only one window
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 ['call nvim_win_close(g:w0, 0)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:2:1002', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpptta_o6e/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpptta_o6e/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpptta_o6e/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['WinClosed:2:1002', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8jblfjl1/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8jblfjl1/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp8jblfjl1/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [[3, 1, 11, 20, 2, 0, 1, 2, 0]]
@@ -2858,7 +2858,7 @@ Already only one window
 [1001, 1, 0, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
 ['call nvim_win_close(g:w1, 1)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1004']
 [1001, 1, 0, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:1:1000', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcova2njp/fbuf', 'WinClosed:1:1003']]
+[['WinClosed:1:1000', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphctrdmk0/fbuf', 'WinClosed:1:1003']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
@@ -2901,7 +2901,7 @@ Already only one window
 ['call nvim_win_close(g:w1, 1)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1004']
 [1001, 1, 0, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
 [1001, 1, 0, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:1:1000', 'WinClosed:1:1005', 'WinClosed:2:1004', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpz3ki99zz/fbuf']]
+[['WinClosed:1:1000', 'WinClosed:1:1005', 'WinClosed:2:1004', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvcmbbva3/fbuf']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':2,''width'':3,''height'':2,''border'':[''a'',''b'',''c'']})', '!!', 'Vim(let):E5555: API call: Invalid ''border'': expected 1, 2, 4, or 8 chars']
@@ -2934,7 +2934,7 @@ Already only one window
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 ['$close', '!!', 'Vim(close):E444: Cannot close last window']
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpll2uh4yh/fbuf']]
+[['WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7v1gwklb/fbuf']]
 "---
 
 30 fewer lines; before #1  0 seconds ago
@@ -2990,7 +2990,7 @@ Already only one window
 ['call nvim_win_close(g:w0, 0)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1000, 1, 0, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1005, 1, 2, 1, [[1005, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]]]]
-[['WinClosed:2:1002', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcaf9bjh1/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcaf9bjh1/fbuf', 'WinClosed:2:1003', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcaf9bjh1/fbuf', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:']]
+[['WinClosed:2:1002', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_it87mdc/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_it87mdc/fbuf', 'WinClosed:2:1003', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_it87mdc/fbuf', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]]]]
@@ -3046,7 +3046,7 @@ Already only one window
 ['only!', '!!', 'Vim(only):E5601: Cannot close window, only floating window would remain']
 [1002, 3, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]], [1002, 'popup', 1, 10, 3, [2, 3]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmps65pr6so/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp9825vw9p/fbuf', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:']]
 "---
 
 [1003, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 2, 10, 3, [6, 15]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
@@ -3055,7 +3055,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpur9oxjkr/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpur9oxjkr/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpur9oxjkr/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpur9oxjkr/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:']]
+[['WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyibfo7n8/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyibfo7n8/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyibfo7n8/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyibfo7n8/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1003, 1, 1]
@@ -3186,7 +3186,7 @@ Already only one window
 [1005, 4, 1, 3, [[1002, '', 1, 40, 11, [1, 1]], [1001, '', 1, 39, 11, [1, 42]], [1000, '', 1, 80, 10, [13, 1]], [1005, 'popup', 3, 10, 3, [6, 15]]]]
 [1005, 4, 1, 1, [[1002, '', 1, 40, 11, [1, 1]], [1001, '', 1, 39, 11, [1, 42]], [1000, '', 1, 80, 10, [13, 1]], [1005, 'popup', 1, 10, 3, [6, 15]]]]
 [1006, 3, 5, 1, [[1002, '', 1, 40, 11, [1, 1]], [1001, '', 1, 39, 11, [1, 42]], [1006, '', 1, 80, 5, [13, 1]], [1000, '', 1, 80, 4, [19, 1]], [1005, 'popup', 1, 10, 3, [6, 15]]]]
-[['WinClosed:2:1004', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp93d117o8/fbuf', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp93d117o8/fbuf', 'BufEnter:3:', 'BufWinEnter:3:', 'BufLeave:3:', 'BufWinLeave:3:', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:']]
+[['WinClosed:2:1004', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcz2fif1s/fbuf', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcz2fif1s/fbuf', 'BufEnter:3:', 'BufWinEnter:3:', 'BufLeave:3:', 'BufWinLeave:3:', 'BufEnter:1:', 'BufWinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:']]
 "---
 
 [[2, 1, -2, 3, 3, 0, 1, 2, 0]]
@@ -3236,7 +3236,7 @@ Already only one window
 ['call nvim_win_set_config(g:w0, {''hide'':1})', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqtnmz99a/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqtnmz99a/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1002']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfzd0tr2e/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfzd0tr2e/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1002']]
 "---
 
 [1004, [[1001, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1004, 'popup', 2, 10, 3, [6, 15]]]]
@@ -3245,7 +3245,7 @@ Already only one window
 [1001, 1, 1, 1, [[1001, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]]]]
 [1000, 2, 1, 1, [[1001, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]]]]
 [1000, 2, 1, 1, [[1001, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpeehn78lo/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpeehn78lo/fbuf', 'WinClosed:2:1004', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:', 'WinLeave:1:', 'WinEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbc0y84j1/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbc0y84j1/fbuf', 'WinClosed:2:1004', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:', 'WinLeave:1:', 'WinEnter:1:']]
 "---
 
 [1002, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
@@ -3256,7 +3256,7 @@ Already only one window
 ['call nvim_win_close(1000, 0)', '!!', 'Vim(call):E5555: API call: Vim:E444: Cannot close last window']
 [1002, 2, 1, 2, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdqhj91ua/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp64a4i28v/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [[0, 1, 4, 1, 21, 0, 1, 1, 0]]
@@ -3318,7 +3318,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 ['call nvim_win_close(1000, 0)', '!!', 'Vim(call):E5555: API call: Vim:E444: Cannot close last window']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphyni5xwg/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphyni5xwg/fbuf', 'WinClosed:2:1003', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphyni5xwg/fbuf']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6sz5eted/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6sz5eted/fbuf', 'WinClosed:2:1003', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6sz5eted/fbuf']]
 "---
 
 [1000, 1, 1]
@@ -3404,7 +3404,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [10, 27]]]]
 ['9wincmd w', '!!', 'Vim(wincmd):E16: Invalid range: 9wincmd w']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [10, 27]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpijf6aadw/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpijf6aadw/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfs2ihnce/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfs2ihnce/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1002, 1, 1]
@@ -3587,7 +3587,7 @@ Already only one window
 ['call nvim_win_set_config(g:w0, {''hide'':1})', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1005, 1, 2, 1, [[1005, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1003, 'popup', 1, 10, 3, [6, 15]]]]
 [1000, 2, 1, 1, [[1005, '', 1, 40, 22, [1, 1]], [1000, '', 1, 39, 22, [1, 42]], [1003, 'popup', 1, 10, 3, [6, 15]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6newj18a/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6newj18a/fbuf', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6newj18a/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpa5guljto/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpa5guljto/fbuf', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpa5guljto/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinClosed:1:1002', 'WinEnter:1:', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinEnter:1:']]
 "---
 
 [[2, 22, 11, 3, 8, 0, 1, 1, 0]]
@@ -3671,7 +3671,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
 ['2close', '!!', 'Vim(close):E16: Invalid range: 2close']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbon4h2r0/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbon4h2r0/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbon4h2r0/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbon4h2r0/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpbon4h2r0/fbuf', 'WinClosed:1:1003']]
+[['BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppdhc14wo/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppdhc14wo/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppdhc14wo/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppdhc14wo/fbuf', 'WinClosed:2:1002', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:2:1004', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmppdhc14wo/fbuf', 'WinClosed:1:1003']]
 "---
 
 [[3, 6, -2, 3, 8, 0, 1, 1, 0]]
@@ -3840,7 +3840,7 @@ Already only one window
 [1000, 1, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
 ['quit', '!!', 'Vim(quit):E37: No write since last change']
 [1000, 1, 2, 1, [[1000, '', 1, 80, 22, [1, 1]], [1002, 'popup', 2, 10, 3, [2, 3]]]]
-[['WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphws3eklk/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphws3eklk/fbuf', 'WinClosed:2:1003', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphws3eklk/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphws3eklk/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp79jxsqfe/fbuf', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp79jxsqfe/fbuf', 'WinClosed:2:1003', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp79jxsqfe/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp79jxsqfe/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1003, 1, 1]
@@ -3879,7 +3879,7 @@ Already only one window
 [1001, 1, 1, 1, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1000, 2, 1, 1, [[1001, '', 1, 80, 11, [1, 1]], [1000, '', 1, 80, 10, [13, 1]]]]
 [1001, 1, 1, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgvybcqcq/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgvybcqcq/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgvybcqcq/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1000', 'WinEnter:1:']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_upkupw_/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_upkupw_/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_upkupw_/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinLeave:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1000', 'WinEnter:1:']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':2,''width'':3,''height'':2,''title'':''t''})', '=>', 1002]
@@ -3997,7 +3997,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1004, 'popup', 1, 10, 3, [10, 27]]]]
 ['call nvim_win_hide(g:w0)', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1004, 'popup', 1, 10, 3, [10, 27]]]]
-[['WinLeave:1:', 'WinClosed:1:1003', 'WinEnter:1:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpe6bko8vj/fbuf']]
+[['WinLeave:1:', 'WinClosed:1:1003', 'WinEnter:1:', 'WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpc_a3zso5/fbuf']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':2,''width'':3,''height'':2,''border'':''none'',''title'':''t'',''title_pos'':''right''})', '=>', 1002]
@@ -4025,7 +4025,7 @@ Already only one window
 [1001, 1, 1, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
 ['call nvim_win_close(g:w1, 1)', '!!', 'Vim(call):E5555: API call: Vim:E444: Cannot close last window']
 [1001, 1, 1, 1, [[1001, '', 1, 80, 22, [1, 1]]]]
-[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rliuvu3/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rliuvu3/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7rliuvu3/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:1:1000']]
+[['BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp66yrmxk_/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp66yrmxk_/fbuf', 'WinClosed:2:1003', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp66yrmxk_/fbuf', 'WinEnter:1:', 'BufEnter:1:', 'WinClosed:1:1000']]
 "---
 
 ['nvim_open_win(0, 0, {''relative'':''editor'',''row'':1,''col'':2,''width'':3,''height'':-1})', '!!', 'Vim(let):E5555: API call: Invalid ''height'': expected positive Integer']
@@ -4066,7 +4066,7 @@ Already only one window
 [1003, 3, 1, 2, [[1000, '', 1, 39, 22, [1, 1]], [1001, '', 1, 40, 22, [1, 41]], [1003, 'popup', 2, 10, 3, [2, 3]]]]
 [1001, 2, 3, 1, [[1000, '', 1, 39, 22, [1, 1]], [1001, '', 1, 40, 22, [1, 41]], [1003, 'popup', 2, 10, 3, [2, 3]]]]
 [1001, 2, 3, 1, [[1000, '', 1, 39, 22, [1, 1]], [1001, '', 1, 40, 22, [1, 41]], [1003, 'popup', 2, 10, 3, [2, 3]]]]
-[['WinLeave:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg1tjgntv/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg1tjgntv/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg1tjgntv/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg1tjgntv/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
+[['WinLeave:1:', 'WinEnter:1:', 'BufLeave:1:', 'WinLeave:1:', 'WinEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpx0exm70v/fbuf', 'BufEnter:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpx0exm70v/fbuf', 'BufLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpx0exm70v/fbuf', 'WinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpx0exm70v/fbuf', 'WinEnter:1:', 'BufEnter:1:']]
 "---
 
 [1000, 1, 1]
@@ -4092,7 +4092,7 @@ Already only one window
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [10, 27]]]]
 ['call nvim_win_set_config(g:w0, {''hide'':1})', '!!', 'Vim(call):E5555: API call: Invalid window id: 1002']
 [1000, 1, 1, 1, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [10, 27]]]]
-[['WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplze6eldu/fbuf', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:']]
+[['WinClosed:2:1002', 'BufWinLeave:2:/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqn0ipfe6/fbuf', 'WinLeave:1:', 'WinNew:1:', 'WinEnter:1:', 'WinLeave:1:', 'WinClosed:1:1005', 'WinEnter:1:']]
 "---
 
 [1000, [[1000, '', 1, 80, 22, [1, 1]], [1003, 'popup', 1, 10, 3, [6, 15]]]]
@@ -4939,3 +4939,292 @@ line    2:
 ['WinSeparator:Error', 'WinSeparator:Error', '']
 ['NormalFloat:Visual', 'NormalFloat:Visual', '']
 [1000, 1, 1]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1003, 1, 1]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1003, 1, 1]
+"---
+
+['FloatBorder:Error', 'FloatBorder:Error']
+['Search:IncSearch', 'Search:IncSearch']
+[1005, 3, 1]
+"---
+
+['Normal:Search', 'Normal:Search']
+['FloatBorder:Error', 'FloatBorder:Error']
+[1002, 2, 22]
+"---
+
+['FloatTitle:Search', 'FloatTitle:Search']
+[1003, 1, 1]
+"---
+
+['VertSplit:Error', 'VertSplit:Error']
+[1000, 1, 5]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1003, 1, 1]
+"---
+
+['FloatTitle:Search', 'FloatTitle:Search']
+[1000, 1, 1]
+"---
+
+['Title:Error', 'Title:Error']
+[1003, 1, 1]
+"---
+
+['', '']
+['VertSplit:Error', 'VertSplit:Error']
+[1000, 3, 1]
+"---
+
+['Normal:Search', 'Normal:Search']
+[1003, 3, 1]
+"---
+
+['NormalFloat:Visual', 'NormalFloat:Visual']
+['Normal:Search', 'Normal:Search']
+[1004, 1, 1]
+"---
+
+['Normal:Search', 'Normal:Search']
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1001, 1, 1]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+[1000, 1, 1]
+"---
+
+['CursorLine:Search', 'CursorLine:Search']
+['FloatBorder:Error', 'FloatBorder:Error']
+[1000, 1, 66]
+"---
+
+['', '']
+['', '']
+[1001, 1, 1]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+[1002, 3, 1]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+['CursorLine:Search', 'CursorLine:Search']
+[1003, 1, 1]
+"---
+
+['FloatTitle:Search', 'FloatTitle:Search']
+[1000, 3, 1]
+"---
+
+['FloatBorder:Error', 'FloatBorder:Error']
+[1003, 1, 1]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+[1000, 1, 1]
+"---
+
+['WinSeparator:Error', 'WinSeparator:Error']
+['WinSeparator:Error', 'WinSeparator:Error']
+[1003, 1, 1]
+"---
+
+['VertSplit:Error', 'VertSplit:Error']
+[1003, 2, 23]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1000, 1, 5]
+"---
+
+['CursorLine:Search', 'CursorLine:Search']
+[1004, 5, 7]
+"---
+
+['CursorLine:Search', 'CursorLine:Search']
+['Search:IncSearch', 'Search:IncSearch']
+[1003, 1, 1]
+"---
+
+['CursorLine:Search', 'CursorLine:Search']
+[1002, 1, 1]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1000, 5, 11]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+[1000, 1, 5]
+"---
+
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1002, 1, 5]
+"---
+
+['Error:Search', 'Error:Search']
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1003, 1, 1]
+"---
+
+['Error:Search', 'Error:Search']
+['VertSplit:Error', 'VertSplit:Error']
+[1002, 1, 1]
+"---
+
+['NormalFloat:Visual', 'NormalFloat:Visual']
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1000, 1, 62]
+"---
+
+['FloatTitle:Search', 'FloatTitle:Search']
+['Error:Search', 'Error:Search']
+[1003, 3, 1]
+"---
+
+['Normal:Search', 'Normal:Search']
+['FloatBorder:Error', 'FloatBorder:Error']
+[1002, 1, 1]
+"---
+
+['Error:Search', 'Error:Search']
+[1003, 2, 23]
+"---
+
+['', '']
+[1000, 1, 1]
+"---
+
+['NormalFloat:Visual', 'NormalFloat:Visual']
+['Title:Error', 'Title:Error']
+[1003, 1, 5]
+"---
+
+['WinSeparator:Error', 'WinSeparator:Error']
+[1003, 1, 1]
+"---
+
+['', '']
+['Search:IncSearch', 'Search:IncSearch']
+[1000, 1, 1]
+"---
+
+['WinSeparator:Error', 'WinSeparator:Error']
+['Normal:Search', 'Normal:Search']
+[1002, 1, 5]
+"---
+
+['FloatBorder:Error', 'FloatBorder:Error']
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1000, 1, 5]
+"---
+
+['Search:IncSearch', 'Search:IncSearch']
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1003, 1, 1]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1002, 1, 1]
+"---
+
+['CursorLine:Search', 'CursorLine:Search']
+[1003, 1, 1]
+"---
+
+['NormalFloat:Visual', 'NormalFloat:Visual']
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1002, 1, 1]
+"---
+
+['Error:Search', 'Error:Search']
+['Normal:Search', 'Normal:Search']
+[1002, 1, 5]
+"---
+
+['FloatTitle:Search', 'FloatTitle:Search']
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1000, 1, 1]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1000, 1, 5]
+"---
+
+['WinSeparator:Error', 'WinSeparator:Error']
+['VertSplit:Error', 'VertSplit:Error']
+[1000, 1, 5]
+"---
+
+['Normal:', 'Normal:']
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1002, 1, 1]
+"---
+
+['Normal:Search', 'Normal:Search']
+[1000, 1, 1]
+"---
+
+['Normal:Search', 'Normal:Search']
+['Normal:Search', 'Normal:Search']
+[1000, 1, 1]
+"---
+
+['NormalFloat:Visual', 'NormalFloat:Visual']
+[1001, 1, 5]
+"---
+
+['', '']
+['', '']
+[1000, 1, 1]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1002, 1, 5]
+"---
+
+['', '']
+['', '']
+[1000, 1, 1]
+"---
+
+['Normal:', 'Normal:']
+[1003, 1, 1]
+"---
+
+['Title:Error', 'Title:Error']
+[1002, 1, 1]
+"---
+
+['CursorLineNr:Error,LineNr:Search', 'CursorLineNr:Error,LineNr:Search']
+[1001, 1, 62]
+"---
+
+[1000, 1, 1]
+"---
+
+[1002, 1, 1]
+"---
+
+[1002, 1, 1]
+"---
+
+[1002, 1, 1]
+"---
+
+[1000, 1, 5]
+"---
+
+[1002, 1, 1]
