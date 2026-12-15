@@ -1040,7 +1040,6 @@ impl Editor {
         };
         let subst = search::visible_ranges(&text, self.cmdpreview_hl.iter().filter(|(b, _)| *b == self.buf.id).map(|(_, r)| r.clone()), visible.clone());
         // The matches of the window (`matchadd()`, `:match`) by priority: those above 0 over the search ones (`update_search_hl`).
-        // shortcut: a match takes the place of the syntax colors instead of combining with them, as `Search` does here
         // Per window match: the ranges of each visible line, its style, drawn over the search.
         type WinMatch = (Vec<Vec<Range<usize>>>, Style, bool);
         // (`init_search_hl`: each match of the window has `'redrawtime'` from the start of its redraw.)
@@ -1324,7 +1323,7 @@ impl Editor {
                         _ => Style::Reverse,
                     }
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
-                    *s
+                    over_syntax(syntax.get(i).copied().flatten(), *s)
                 } else {
                     syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
                 }
@@ -3095,6 +3094,27 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
     }
 }
 
+/// A match (search, window match, the `hl_group` of a mark) over the colors of the syntax `syn`: `win_line` combines the syntax
+/// attribute under it (`hl_combine_attr(syntax_attr, search_attr)`), a group with only a background keeps the syntax foreground.
+// shortcut: the syntax colors are those of the plane drawn (`Style::Syntax`), in the other plane too, upgrade when `screenattr()` without
+// 'termguicolors' has to tell the gui colors of syntax apart.
+pub(super) fn over_syntax(syn: Option<hl::Style>, s: Style) -> Style {
+    let Some(c) = syn else { return s };
+    // (The other plane has the attributes of the syntax but not its colors: a match that sets them all there is the same over any syntax,
+    // as in Neovim.)
+    let o = hl::Style { fg: None, bg: None, ..c };
+    let under = |u: Under| Style::DecorUnder(c, o, u);
+    match s {
+        Style::Match => under(Under::Match),
+        Style::CurSearch => under(Under::CurSearch),
+        Style::IncSearch => under(Under::IncSearch),
+        Style::Substitute => under(Under::Substitute),
+        Style::Dual(a, b) => Style::Dual(c.combine_gui(a), o.combine(b)),
+        Style::DecorUnder(a, b, u) => Style::DecorUnder(c.combine_gui(a), o.combine(b), u),
+        other => other,
+    }
+}
+
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
 pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<hl::Style>]) -> (Style, usize) {
@@ -3118,7 +3138,12 @@ pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, match
     }
     let at = matches.partition_point(|(r, _)| r.end <= i);
     match matches.get(at) {
-        Some((r, s)) if r.start <= i => (*s, end.min(r.end)),
+        Some((r, s)) if r.start <= i => {
+            // (The run ends where the syntax under the match changes too.)
+            let color = syntax.get(i).copied().flatten();
+            let same = syntax.get(i..).map_or(usize::MAX, |rest| rest.iter().take_while(|c| **c == color).count().max(1));
+            (over_syntax(color, *s), end.min(r.end).min(i.saturating_add(same)))
+        }
         next => {
             if let Some((r, _)) = next {
                 end = end.min(r.start);

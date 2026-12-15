@@ -1315,7 +1315,52 @@ def virtlines_cases():
     return cases
 
 
+def tshl_cases():
+    """A search match, a window match (`:match`, `matchadd()`) and 'cursorline' over the colors of a tree-sitter grammar: Neovim combines
+    the syntax attribute under the match (`hl_combine_attr`), a group with only a background or an underline keeps the syntax foreground.
+    The Lua grammar of Neovim with the query of `cases/tshl.scm`, the same file rim is given."""
+    rnd = random.Random(250)
+    cases = []
+    POOL = [
+        'local x = "hello world" -- a comment',
+        "print('a', 42, y)",
+        "-- only a comment",
+        "return { name = \"n\", n = 3 }",
+        "if x == 10 then y = 'z' end",
+        "for i = 1, 100 do print(i) end",
+        "local f = function(a, b) return a .. \"-\" .. b end",
+        "x = x + 1",
+    ]
+    GROUPS = ["ctermbg=4 guibg=Blue", "cterm=underline gui=underline", "ctermfg=1 guifg=Red", "ctermbg=4 guibg=Blue cterm=bold gui=bold",
+              "guibg=Blue", "cterm=reverse gui=reverse", "ctermfg=1 ctermbg=2 guifg=Red guibg=Green"]
+    PATS = ["o", "l", "a", "local", "1", "end", "\\<x\\>", "[\"']", "--.*", "n"]
+    for _ in range(200):
+        # ('termguicolors': the colors of the syntax are in the plane drawn only, see `Style::Syntax`.)
+        opts = ["set nonu noru nosc nosmd tgc"]
+        for o, pr in [("set nu", 0.2), ("set cul", 0.35), ("set list", 0.1)]:
+            if rnd.random() < pr:
+                opts.append(o)
+        lines = rnd.sample(POOL, rnd.randint(1, 5))
+        b = list(opts) + ["set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+        if rnd.random() < 0.4:
+            b.append("hi clear Search | hi Search " + rnd.choice(GROUPS))
+        if rnd.random() < 0.3:
+            b.append("hi CurSearch " + rnd.choice(GROUPS))
+        if rnd.random() < 0.7:
+            b.append("set hls | let @/ = %s" % q(rnd.choice(PATS)))
+        if rnd.random() < 0.6:
+            b.append("hi M1 " + rnd.choice(GROUPS))
+            b.append(rnd.choice(["match M1 /%s/" % rnd.choice(PATS), "call matchadd('M1', %s, %d)" % (q(rnd.choice(PATS)), rnd.choice([-1, 0, 10, 20]))]))
+        if rnd.random() < 0.3:
+            b.append("hi M2 " + rnd.choice(GROUPS))
+            b.append("2match M2 /%s/" % rnd.choice(PATS))
+        b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20])))
+        b += ["redraw!", "let g:d = Win()", "echo g:d"]
+        cases.append("\n".join(b))
+    return cases
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    fn = {"showbreak": showbreak, "rightleft": rightleft, "listchars": listchars_cases, "display": display_cases, "linebreak": linebreak_cases, "arabic": arabic_cases, "conceal": conceal_cases, "extmark": extmark_cases, "conceallines": conceallines_cases, "select": select_cases, "virttext": virttext_cases, "virtlines": virtlines_cases, "virtinline": virtinline_cases, "tsconceal": tsconceal_cases}[mode]
+    fn = {"showbreak": showbreak, "rightleft": rightleft, "listchars": listchars_cases, "display": display_cases, "linebreak": linebreak_cases, "arabic": arabic_cases, "conceal": conceal_cases, "extmark": extmark_cases, "conceallines": conceallines_cases, "select": select_cases, "virttext": virttext_cases, "virtlines": virtlines_cases, "virtinline": virtinline_cases, "tsconceal": tsconceal_cases, "tshl": tshl_cases}[mode]
     sys.stdout.write('\n"---\n'.join(fn()) + "\n")

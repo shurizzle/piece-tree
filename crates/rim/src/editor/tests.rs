@@ -7769,7 +7769,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
             if sel.contains(&i) {
                 Style::Reverse
             } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
-                *s
+                super::render::over_syntax(syntax.get(i).copied().flatten(), *s)
             } else {
                 syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
             }
