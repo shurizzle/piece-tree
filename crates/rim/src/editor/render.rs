@@ -360,6 +360,9 @@ pub struct Frame {
     pub cursor_cols_rest: Range<usize>,
     /// The cursor lines of the other windows with 'cursorline': a row and the columns of its text.
     pub other_lines: Vec<(usize, Range<usize>)>,
+    /// Cells that have the cursor line in their styles already, or none of it: the rows of a window with 'winhighlight'
+    /// (`WinHl::apply_cul`), the floats over the cursor line of another window.
+    pub no_line: Vec<(usize, Range<usize>)>,
     /// The interface groups of `:highlight`, resolved.
     pub ui: hl::Ui,
     /// The groups in the other color plane (`HlAttrs::hidden`).
@@ -2018,6 +2021,8 @@ impl Editor {
         let (mut global_spans, mut hseps, mut vseps, mut corners) = (Vec::new(), Vec::new(), Vec::<(usize, usize, usize, Style)>::new(), Vec::<(usize, usize, Style)>::new());
         let (mut cursor, mut cursor_rows, mut cursor_cols, mut cursor_cols_rest) = ((0, 0), 0..0, 0..w, 0..w);
         let mut other_lines: Vec<(usize, Range<usize>)> = Vec::new();
+        // Cells where `Frame::cursor_line` and `other_lines` do not apply: `Frame::no_line`.
+        let mut no_line: Vec<(usize, Range<usize>)> = Vec::new();
         let mut panes = Vec::new();
         // Whether the gutter of a window can scroll alone: the terminal scrolls a range of columns (`DECSLRM`).
         let gcols = self.shown.tui.scrolls_columns();
@@ -2085,6 +2090,9 @@ impl Editor {
                 let first = pane.cursor_rows.start;
                 for (i, row) in pane.rows.iter_mut().enumerate() {
                     let c = cul.filter(|_| pane.cursor_rows.contains(&i));
+                    if c.is_some() {
+                        no_line.push((r.y + i, r.x..r.x + r.w));
+                    }
                     *row = winhl_row(&whl, row, c, if i == first { g1 } else { g2 }, r.w, rl, &ui, &ui_alt);
                 }
             }
@@ -2297,7 +2305,7 @@ impl Editor {
             }
         }
         let floats_drawn = !self.floats.is_empty();
-        if floats_drawn && let Some(at) = self.floats_draw(&mut rows, &ui, &ui_alt) {
+        if floats_drawn && let Some(at) = self.floats_draw(&mut rows, &ui, &ui_alt, &mut no_line) {
             cursor = at;
             self.cursor_cell = at;
             (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
@@ -2467,6 +2475,7 @@ impl Editor {
             cursor_cols,
             cursor_cols_rest,
             other_lines,
+            no_line,
             ui,
             ui_alt,
             clipboard: self.regs.clipboard.take(),
@@ -2477,7 +2486,8 @@ impl Editor {
 
     /// The floats over `rows`, lowest first (`ui_comp_put_grid` of each): the rows of the window over `NormalFloat` (the window's `Normal`,
     /// `win_bg_attr`) and its border (`grid_draw_border`). The cursor's cell when the current window is a float.
-    fn floats_draw(&mut self, rows: &mut [Vec<Span>], ui: &hl::Ui, alt: &hl::Ui) -> Option<(usize, usize)> {
+    /// `covered`: the cells the floats take, which have the cursor line of their own window only.
+    fn floats_draw(&mut self, rows: &mut [Vec<Span>], ui: &hl::Ui, alt: &hl::Ui, covered: &mut Vec<(usize, Range<usize>)>) -> Option<(usize, usize)> {
         let env = self.buf.opts.env();
         let alt_env = hl::Env { gui: !env.gui, ..env };
         let mut cursor = None;
@@ -2623,6 +2633,7 @@ impl Editor {
             }
             for (y, row) in grid.into_iter().enumerate() {
                 put_at(rows, y0 + y, x0, spans_of(row));
+                covered.push((y0 + y, x0.max(0) as usize..(x0 + ow as i64).max(0) as usize));
             }
         }
         cursor

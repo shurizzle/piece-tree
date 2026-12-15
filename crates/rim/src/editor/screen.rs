@@ -245,8 +245,11 @@ pub(super) const EXPLICIT: u32 = 2;
 fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
     let st = plane(style, ui, false);
     let other = plane(style, alt, true);
-    // A span's own background (matches) wins over the cursor line's.
-    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other.bg.or(if line_bg { alt.cursor_line.bg } else { None }), other.attrs), blend: st.blend.max(0).into(), tag: match style {
+    // A span's own background (matches) wins over the cursor line's, unless it is the default one in the plane drawn: then the cursor
+    // line's wins in both planes (`win_line`: `hl_combine_attr(char_attr, line_attr_lowprio)`).
+    let over = line_bg && st.bg.is_none();
+    let other_bg = if over { alt.cursor_line.bg.or(other.bg) } else { other.bg.or(if line_bg { alt.cursor_line.bg } else { None }) };
+    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other_bg, other.attrs), blend: st.blend.max(0).into(), tag: match style {
             // (An empty attribute of its own only differs from none while it has nothing in it.)
             Style::Tag(_, _, t) if t & EXPLICIT != 0 && (st != hl::Style::default() || other != hl::Style::default() || line_bg) => t & !EXPLICIT,
             Style::Tag(_, _, t) => t,
@@ -282,6 +285,7 @@ fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<Skip
             }
             let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y) && if y == r.start { f.cursor_cols.contains(&x) } else { f.cursor_cols_rest.contains(&x) })
                 || f.other_lines.iter().any(|(row, cols)| *row == y && cols.contains(&x));
+            let line_bg = line_bg && !f.no_line.iter().any(|(row, cols)| *row == y && cols.contains(&x));
             let attr = tui.attr_id(resolve(s.style, line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)), ui, &f.ui_alt));
             if s.text.bytes().all(|b| (0x20..0x7f).contains(&b)) {
                 for b in s.text.bytes().take(w - x) {

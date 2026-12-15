@@ -30220,3 +30220,133 @@ let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':2,'col':4,'width':8,
 call setwinvar(g:w, '&winhl', 'NormalFloat:Normal,FloatBorder:Normal')
 call L(win_getid(), winline(), wincol())
 call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha beta", "gamma", "delta"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two', 'three'])
+hi Search ctermfg=NONE ctermbg=NONE guibg=Red
+set hls cul | let @/ = 'a'
+call L(win_getid(), winline(), wincol())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha beta", "gamma", "delta"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two', 'three'])
+hi X ctermfg=1 guibg=Blue
+set cul | match X /e/
+call L(win_getid(), winline(), wincol())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha beta", "gamma", "delta"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two', 'three'])
+hi Search ctermfg=NONE ctermbg=NONE guibg=Red
+set hls cul | let @/ = 'a'
+let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':0,'col':4,'width':8,'height':2,'border':'single'})
+call L(win_getid(), winline(), wincol())
+call Out()

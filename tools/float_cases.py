@@ -343,6 +343,11 @@ FIXED = [
     ["set hls | let @/ = 'a'", "set winhl=EndOfBuffer:Normal"],
     ["let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':2,'col':4,'width':8,'height':2,'border':'single'})",
      "call setwinvar(g:w, '&winhl', 'NormalFloat:Normal,FloatBorder:Normal')"],
+    # The cursor line over a group whose background is only a `gui` one, with no 'winhighlight'; a float over the cursor line.
+    ["hi Search ctermfg=NONE ctermbg=NONE guibg=Red", "set hls cul | let @/ = 'a'"],
+    ["hi X ctermfg=1 guibg=Blue", "set cul | match X /e/"],
+    ["hi Search ctermfg=NONE ctermbg=NONE guibg=Red", "set hls cul | let @/ = 'a'",
+     "let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':0,'col':4,'width':8,'height':2,'border':'single'})"],
 ]
 
 
