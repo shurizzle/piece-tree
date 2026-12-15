@@ -269,9 +269,11 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | `Ctrl+^` | alternate buffer (the one shown before) |
 | `:[N]sp [file]` `:[N]vs [file]` `:[N]new` `:[N]vnew` | split the window: a new view of the same buffer and cursor above / on the left (then `:e file` in it); `N` is the height (width) of the new window, 'winheight'/'winwidth' do not make it bigger (`win_split(size, flags)`); `:0sp` is `:1sp` |
 | `:clo[se]` `:on[ly]` | close the window (not the last) / close all others |
+| `:ped[it][!] [+cmd] [file]` `:pb[uffer][!] [+cmd] [N]` `:pc[lose][!]` | edit a file / go to a buffer in the preview window, made (`'previewheight'` rows) when there is none, the cursor staying in the current window; close the preview window (`E11` in the command-line window) |
 | `Ctrl+W h/j/k/l` | to the window left/below/above/right, the one across that edge on the cursor's row/column; a count repeats |
 | `Ctrl+W w` | next window in layout order (wraps); `N Ctrl+W w` the Nth |
 | `Ctrl+W c` `o` `s` `v` | `:close`, `:only`, `:sp`, `:vs` |
+| `Ctrl+W P` `z` | go to the preview window (`E441: There is no preview window`) / `:pclose` |
 | `Ctrl+W K` `J` `H` `L` | `win_splitmove`: the window goes to the top, bottom, left or right of the whole layout (full width or height) |
 | `:topleft` `:botright` `:aboveleft` `:belowright` (`:leftabove`, `:rightbelow`) | modifiers of `:sp`, `:vs`, `:new`, `:vnew`: the window at the far side of the layout, or above/left or below/right of the current one |
 | `Ctrl+W + -` | window one row (`N`: N rows) taller / shorter; the next windows give or take the rows (the previous ones when they are the last) |
@@ -472,7 +474,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `dictionary` `thesaurus` | `dict` `tsr` | `` | (global-local as `path`) the files of Ctrl+X Ctrl+K and Ctrl+X Ctrl+T and of the items `k` and `s` of `'complete'`, separated by commas; no wildcards and none of `|;&<>` (`E474`); `~` and environment variables are expanded |
 | `thesaurusfunc` | `tsrfu` | `` | (global-local) the function of Ctrl+X Ctrl+T, called as `'completefunc'` is; `:set` drops the buffer's Funcref, also when the value is wrong |
 | `buflisted` | `bl` | on | (buffer) the buffer is in the list (`:ls`, `buflisted()`, `getbufinfo()`); `:setlocal nobuflisted` unlists it. rim fires no `BufAdd`/`BufDelete` for it |
-| `completeopt` | `cot` | `menu,popup` | (global-local as `path`: the local value is empty until `:setlocal` gives it one) `menu menuone longest preview popup noinsert noselect fuzzy nosort preinsert nearest`, as Neovim checks them |
+| `completeopt` | `cot` | `menu,popup` | (global-local as `path`: the local value is empty until `:setlocal` gives it one) `menu menuone longest preview popup noinsert noselect fuzzy nosort preinsert nearest`, as Neovim checks them. `preview`: the `info` of the selected match shows in the preview window, made above the window (`'splitbelow'`: below) with 3 rows (`'previewheight'` when smaller) and taller up to `'previewheight'` for more lines, a `nofile` `bufhidden=wipe` unlisted buffer that is not modifiable (the buffer it showed before is unloaded); the window is entered and left (with its events) and stays after the completion; the menu does not go over it; not with 10 rows or less, nor in the command-line window. `popup` does nothing |
 | `infercase` | `inf` | off | (buffer) a completion match takes the case of what was typed |
 | `wildignorecase` | `wic` | off | file completion ignores case |
 | `timeout` `ttimeout` | `to` | on | a mapping that is only started waits `timeoutlen` ms for its other keys (off: for the next key); `ttimeout`: a lone `ESC` waits `ttimeoutlen` ms to see if it starts a key (see [mappings.md](mappings.md), Input) |
@@ -508,6 +510,8 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `mouse` | | `nvi` | modes the mouse works in: `n` Normal, `v` Visual, `i` Insert, `c` command line, `r` hit-enter, `a` all; empty turns the terminal's mouse reporting off |
 | `mousescroll` | | `ver:3,hor:6` | lines and columns the wheel scrolls |
 | `buftype` | `bt` | `` | `nofile`: never modified, not written (per buffer) |
+| `previewheight` | `pvh` | 12 | rows of a preview window `:pedit` makes (0 or less: half), the most the info of a completion match makes it grow to |
+| `previewwindow` | `pvw` | off | window-local: the preview window (`E590` when another window is one; not given to a new window); `%w` `[Preview]` and `%W` `,PRV` in a status line, `win_gettype()` `preview`; `:q` in the only other window quits (`only_one_window`), a closed window gives the cursor to another one than it |
 | `cmdwinheight` | `cwh` | 7 | rows of the command-line window (1–1000); global |
 | `filetype` | `ft` | by name | kind of file, buffer-local; set when a buffer opens from its name (`editor/filetype.rs`: extension or names like `Makefile`, then the `#!` line; empty when unknown), `:set ft=name` overrides (any value) |
 | `verbosefile` | `vfile` | empty | messages are appended to this file instead of the screen (`E484`/`E474` when it cannot be opened) |

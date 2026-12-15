@@ -203,6 +203,9 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("b", "buffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
 
     c("sb", "sbuffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
+    c("pb", "pbuffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
+    c("pc", "pclose", BANG | TRLBAR),
+    c("ped", "pedit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
 
     c("sbn", "sbnext", RANGE | COUNT | CMDARG | TRLBAR),
 
@@ -559,7 +562,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "quit" | "close" | "only" | "hide" => Windows,
         "argadd" | "argdelete" | "argedit" | "argument" => Arguments,
         "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
-        "buffer" | "sbuffer" | "bdelete" | "bwipeout" => Buffers,
+        "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,
         "emenu" => Other,

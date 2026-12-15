@@ -2556,7 +2556,7 @@ fn f_win_getid(e: &mut Editor, a: &[Value]) -> Value {
     int(e.win_list().get(nr as usize - 1).map_or(0, |&id| id as i64))
 }
 
-/// `win_gettype([nr])`: `autocmd`, `command` (the command-line window), or empty; `unknown` for no such window.
+/// `win_gettype([nr])`: `autocmd`, `preview`, `command` (the command-line window), or empty; `unknown` for no such window.
 fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
     let id = match a.first() {
         None => e.win.id,
@@ -2565,9 +2565,11 @@ fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
             None => return Value::Str("unknown".into()),
         },
     };
-    // shortcut: no `preview` ('previewwindow' is not a window option of rim), nor `popup`/`quickfix`/`loclist` (no such windows).
+    // shortcut: no `popup`/`quickfix`/`loclist` (no such windows).
     let t = if e.aucmd_win == Some(id) {
         "autocmd"
+    } else if e.window_by_id(id).is_some_and(|w| w.opts.previewwindow) {
+        "preview"
     } else if e.cmdwin.as_ref().is_some_and(|c| c.win == id) {
         "command"
     } else {

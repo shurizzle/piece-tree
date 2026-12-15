@@ -1,8 +1,8 @@
 //! The pop-up menu of Insert mode completion (`popupmenu.c`): where it goes and how big it is (`pum_display`; `pum_getpos()`, the
 //! `CompleteChanged` event and `pumvisible()` read what it worked out) and how it is drawn (`pum_redraw`: `compl_pum_draw`).
 //!
-//! shortcut: only the menu of Insert mode (the command line one has `wild.rs`), without `'rightleft'`, the preview window of
-//! `'completeopt'` `preview`/`popup` and a menu of an external UI, when someone needs them: `docs/reference/limitations.md`
+//! shortcut: only the menu of Insert mode (the command line one has `wild.rs`), without `'rightleft'`, the floating info window of
+//! `'completeopt'` `popup` and a menu of an external UI, when someone needs them: `docs/reference/limitations.md`
 
 use super::{
     Editor, Mode, graphemes,
@@ -18,8 +18,7 @@ pub(super) struct PumItem {
     pub text: String,
     pub kind: Option<String>,
     pub extra: Option<String>,
-    /// The text of the preview window of 'completeopt' `preview` and `popup`, which rim does not have.
-    #[allow(dead_code)]
+    /// The text of the preview window of 'completeopt' `preview` and `popup`.
     pub info: Option<String>,
     /// `pum_user_abbr_hlattr`, `pum_user_kind_hlattr`: the groups of the item's own highlights.
     pub abbr_hl: Option<String>,
@@ -212,9 +211,12 @@ impl Editor {
         }
     }
 
-    /// `pum_set_selected` without the preview window: the first item that is shown follows the selected one. False: the window
-    /// was not resized.
-    fn pum_set_selected(&mut self, n: i32) -> bool {
+    /// `pum_set_selected`: the first item that is shown follows the selected one, and with `preview` in 'completeopt' the info of
+    /// the item is shown in the preview window. `repeat`: 0 the preview window is opened normally, 1 its size is not set, 2 it is
+    /// not opened. True when the window was resized and the place of the menu must be worked out again.
+    fn pum_set_selected(&mut self, n: i32, repeat: i32) -> bool {
+        let mut resized = false;
+        let prev_selected = self.pum.selected;
         let p = &mut self.pum;
         let mut context = p.height / 2;
         p.selected = n;
@@ -253,8 +255,90 @@ impl Editor {
             }
             // adjust for the number of lines displayed
             p.first = p.first.min(p.size - p.height);
+            // Show extra info in the preview window if there is something and 'completeopt' contains "preview". Skip this when tried
+            // twice already. Skip this also when there is not much room. Skip this for command-window when 'completeopt' contains
+            // "preview".
+            // shortcut: `popup` opens no floating window, when rim has floating windows.
+            let cot = self.cot();
+            let info = self.pum.items.get(n as usize).and_then(|i| i.info.clone());
+            if let Some(info) = info
+                && self.buf.opts.lines > 10
+                && repeat <= 1
+                && cot & super::insexpand::COT_PREVIEW != 0
+                && self.cmdwin.is_none()
+            {
+                resized = self.pum_preview(&info, n, prev_selected, repeat);
+            }
         }
-        false
+        resized
+    }
+
+    /// The preview window of `pum_set_selected`: it is opened (3 lines by default, 'previewheight' if set and smaller) and shows
+    /// `info` in a "wipeout" buffer; the window that was current is entered again. True when the window was made or got taller.
+    fn pum_preview(&mut self, info: &str, n: i32, prev_selected: i32, repeat: i32) -> bool {
+        let save = self.win.id;
+        let pvh = self.buf.opts.previewheight;
+        let height = if pvh > 0 && pvh < 3 { pvh } else { 3 };
+        let mut resized = self.prepare_tagpreview(height);
+        if !self.win.opts.previewwindow {
+            return resized;
+        }
+        let o = &self.buf.opts;
+        let ok = if !resized && self.buf_nwindows() == 1 && self.buf.path.is_none() && o.buftype == "nofile" && o.bufhidden.starts_with('w') {
+            // Already a "wipeout" buffer, make it empty.
+            true
+        } else if self.enew(false, false, false).is_ok() {
+            // Edit a new, empty buffer (`do_ecmd` without `ECMD_HIDE`: the buffer left is unloaded). Set options for a "wipeout"
+            // buffer.
+            self.command("setlocal nobuflisted buftype=nofile bufhidden=wipe");
+            true
+        } else {
+            false
+        };
+        if ok {
+            let lnum = self.pum_preview_set_text(info);
+            // Increase the height of the preview window to show the text, but no more than 'previewheight' lines.
+            if repeat == 0 {
+                let lnum = (lnum as i64).min(pvh);
+                if (self.win.rows as i64) < lnum {
+                    self.resize_window(false, super::windows::Resize::To(lnum as usize));
+                    resized = true;
+                }
+            }
+            self.buf.opts.modifiable = false;
+            self.buf.modified = false;
+            if n != prev_selected {
+                self.win.top = 0;
+            } else if self.win.top >= self.line_count() {
+                self.win.top = self.line_count() - 1;
+            }
+            (self.win.line, self.win.col) = (0, 0);
+            if self.win.id != save && self.window_ids().contains(&save) {
+                // Return cursor to where we were
+                self.validate_cursor();
+                self.win_enter(save);
+                if resized {
+                    self.update_topline();
+                }
+            }
+        }
+        resized
+    }
+
+    /// `pum_preview_set_text`: the lines of `info` in the buffer (an empty last line is left out); how many.
+    fn pum_preview_set_text(&mut self, info: &str) -> usize {
+        let mut lines: Vec<&str> = info.split('\n').collect();
+        // Only skip if this is an empty line AND it's the last line
+        if lines.last() == Some(&"") {
+            lines.pop();
+        }
+        self.buf.opts.modifiable = true;
+        let n = self.line_count();
+        if self.u_save(0, n + 1) {
+            let len = self.buf.doc.text().len();
+            self.edit_replace(0..len, &lines.join("\n"));
+        }
+        lines.len()
     }
 
     /// `pum_display` for Insert mode: the menu with `items`, `selected` is the one that is selected (-1: none), under the start
@@ -270,38 +354,65 @@ impl Editor {
         let line_col = self.line_col(self.win.line, col.min(self.buf.doc.text().line(self.win.line).len()));
         self.set_col(line_col);
         self.validate_cursor();
-        let (wrow, wcol) = (self.win.wrow as i32, self.win.wcol as i32);
-        let rect = self.win_rects().into_iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| r);
-        let (wx, wy) = rect.map_or((0, 0), |r| (r.x as i32, r.y as i32));
-        let view_height = self.win.rows as i32;
-        // Mark the pum as visible already here.
-        self.pum.visible = true;
-        // `pum_rl`: with 'rightleft' the menu is anchored to the cell the word starts in, counted from the right edge of the window.
-        let view_width = rect.map_or(self.screen.w as i32, |r| r.w as i32);
-        self.pum.rl = self.win.opts.rightleft;
-        self.pum.win_end = wx + view_width;
-        let cursor_col = if self.pum.rl { wx + view_width - wcol - 1 } else { wcol + wx };
-        let pum_win_row = wrow + wy;
-        let (above_row, below_row) = (0, (self.screen.h as i32).max(wy + view_height));
-        let size = i32::try_from(items.len()).unwrap_or(i32::MAX);
-        // Figure out the vertical size and position of the pum.
-        let border = self.pum_border_width();
-        self.pum_compute_vertical_placement(size, pum_win_row, above_row, below_row, border);
-        // don't display when we only have room for one line
-        if border == 0 && (self.pum.height < 1 || (self.pum.height == 1 && size > 1)) {
-            self.set_col(keep);
+        let n_items = items.len();
+        let mut items = Some(items);
+        let mut redo_count = 0;
+        loop {
             self.validate_cursor();
-            return;
+            let (wrow, wcol) = (self.win.wrow as i32, self.win.wcol as i32);
+            let rect = self.win_rects().into_iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| r);
+            let (wx, wy) = rect.map_or((0, 0), |r| (r.x as i32, r.y as i32));
+            let view_height = self.win.rows as i32;
+            // Mark the pum as visible already here.
+            self.pum.visible = true;
+            // `pum_rl`: with 'rightleft' the menu is anchored to the cell the word starts in, counted from the right edge of the window.
+            let view_width = rect.map_or(self.screen.w as i32, |r| r.w as i32);
+            self.pum.rl = self.win.opts.rightleft;
+            self.pum.win_end = wx + view_width;
+            let cursor_col = if self.pum.rl { wx + view_width - wcol - 1 } else { wcol + wx };
+            let pum_win_row = wrow + wy;
+            let (mut above_row, mut below_row) = (0, (self.screen.h as i32).max(wy + view_height));
+            // The menu does not go over the preview window.
+            if let Some(pv) = self.preview_win()
+                && let Some((_, r)) = self.win_rects().into_iter().find(|(id, _)| *id == pv)
+            {
+                let (row, rows) = (r.y as i32, self.window_by_id(pv).map_or(0, |w| w.rows as i32));
+                if row < wy {
+                    above_row = row + rows;
+                } else if row > wy + view_height {
+                    below_row = row;
+                }
+            }
+            let size = i32::try_from(n_items).unwrap_or(i32::MAX);
+            // Figure out the vertical size and position of the pum.
+            let border = self.pum_border_width();
+            self.pum_compute_vertical_placement(size, pum_win_row, above_row, below_row, border);
+            // don't display when we only have room for one line
+            if border == 0 && (self.pum.height < 1 || (self.pum.height == 1 && size > 1)) {
+                self.set_col(keep);
+                self.validate_cursor();
+                return;
+            }
+            if let Some(items) = items.take() {
+                self.pum.items = items;
+            }
+            // Set "pum_size" before returning so that pum_set_event_info() gets the correct size.
+            self.pum.size = size;
+            self.pum_compute_size();
+            // if there are more items than room we need a scrollbar
+            self.pum.scrollbar = i32::from(self.pum.height < size);
+            // Figure out the horizontal size and position of the pum.
+            self.pum_compute_horizontal_placement(cursor_col, border);
+            // Set selected item and redraw.  If the window size changed need to redo the positioning.  Limit this to two times, when
+            // there is not much room the window size will keep changing.
+            if !self.pum_set_selected(selected, redo_count) {
+                break;
+            }
+            redo_count += 1;
+            if redo_count > 2 {
+                break;
+            }
         }
-        self.pum.items = items;
-        // Set "pum_size" before returning so that pum_set_event_info() gets the correct size.
-        self.pum.size = size;
-        self.pum_compute_size();
-        // if there are more items than room we need a scrollbar
-        self.pum.scrollbar = i32::from(self.pum.height < size);
-        // Figure out the horizontal size and position of the pum.
-        self.pum_compute_horizontal_placement(cursor_col, border);
-        self.pum_set_selected(selected);
         // `pum_redraw` keeps the first item it shows inside the list.
         self.pum.first = self.pum.first.min((self.pum.size - self.pum.height).max(0));
         self.set_col(keep);

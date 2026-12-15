@@ -566,6 +566,10 @@ impl Editor {
                         }
                         return Ok(None);
                     }
+                    // `did_set_previewwindow`: there can be only one window with 'previewwindow' set.
+                    if super::options::long(name) == Some("previewwindow") && n != 0 && self.buf.opts.pvw_elsewhere {
+                        return Ok(Some("E590: A preview window already exists".into()));
+                    }
                     self.buf.opts.set_flag(name, n != 0);
                     self.ff_out();
                     self.win_out(self.opt_local, scrolloff, sidescrolloff);

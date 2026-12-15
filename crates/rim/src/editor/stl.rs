@@ -1187,7 +1187,12 @@ impl Editor {
                         s = Some(format!(",{}", ft.to_uppercase()));
                     }
                 }
-                b'w' | b'W' => itemisflag = true,
+                b'w' | b'W' => {
+                    itemisflag = true;
+                    if self.win.opts.previewwindow {
+                        s = Some(if opt_ch == b'W' { ",PRV" } else { "[Preview]" }.into());
+                    }
+                }
                 b'q' => {
                     if self.buf.opts.buftype.starts_with('q') {
                         s = Some("[Quickfix List]".into());

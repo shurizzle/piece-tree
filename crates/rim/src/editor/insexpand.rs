@@ -140,6 +140,8 @@ const COT_FUZZY: u16 = 32;
 const COT_NOSORT: u16 = 64;
 const COT_PREINSERT: u16 = 128;
 const COT_NEAREST: u16 = 256;
+pub(super) const COT_POPUP: u16 = 512;
+pub(super) const COT_PREVIEW: u16 = 1024;
 
 /// One match (`compl_T`).
 #[derive(Clone, Debug, Default)]
@@ -569,6 +571,8 @@ fn cot_flags(opt: &str) -> u16 {
             "nosort" => COT_NOSORT,
             "preinsert" => COT_PREINSERT,
             "nearest" => COT_NEAREST,
+            "popup" => COT_POPUP,
+            "preview" => COT_PREVIEW,
             _ => 0,
         }
     })
@@ -604,7 +608,7 @@ fn isprintc(c: char) -> bool {
 }
 
 impl Editor {
-    fn cot(&self) -> u16 {
+    pub(super) fn cot(&self) -> u16 {
         cot_flags(&self.effective_completeopt())
     }
 
@@ -4456,7 +4460,7 @@ mod tests {
     #[test]
     fn case_and_flags() {
         assert!(strnicmp("Foobar", "fOO") && !strnicmp("Fo", "foo"));
-        assert_eq!(cot_flags("menu,longest,noselect,popup"), COT_MENU | COT_LONGEST | COT_NOSELECT);
+        assert_eq!(cot_flags("menu,longest,noselect,popup"), COT_MENU | COT_LONGEST | COT_NOSELECT | COT_POPUP);
         assert!(is_lower('\u{df}') && is_upper('A') && !is_upper('1') && !is_lower('A'));
     }
 }

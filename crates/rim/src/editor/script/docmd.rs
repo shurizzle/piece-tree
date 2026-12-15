@@ -1003,7 +1003,7 @@ impl Editor {
             // `text_locked`: a command that changes the text or the windows is refused (`E565`).
             if self.scripts.textlock > 0 && !skip {
                 const NAMED: &[&str] = &[
-                    "update", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
+                    "update", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
                 ];
                 const PLAIN: &[&str] = &["earlier", "later", "undo", "redo", "delete", "put", "read", "join", "copy", "t", "move", ">", "<", "substitute", "&", "&&", "~", "global", "vglobal"];
                 if NAMED.contains(&long) {
@@ -1272,6 +1272,38 @@ impl Editor {
                 "file" if !skip => {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_file(forceit, range.addr_count, range.line2, arg)
+                }
+                "pclose" | "pedit" | "pbuffer" if !skip && self.cmdwin.is_some() => {
+                    errormsg = Some(crate::editor::cmdwin::E11.into());
+                    break 'doend;
+                }
+                "pclose" if !skip => self.ex_pclose(forceit),
+                "pedit" | "pbuffer" if !skip => {
+                    // Open the preview window or popup and make it the current window.
+                    let save = self.win.id;
+                    let pvh = self.buf.opts.previewheight;
+                    self.prepare_tagpreview(pvh);
+                    let r = if long == "pbuffer" {
+                        let (mut addr_count, mut line2) = (range.addr_count, range.line2);
+                        if let Some(n) = self.scripts.ea.count {
+                            (line2, addr_count) = (n as i64, addr_count.max(1));
+                        }
+                        self.ex_buffer_family("buffer", forceit, addr_count, line2, rest)
+                    } else {
+                        // Edit the file.
+                        let text = format!("edit{} {}", if forceit { "!" } else { "" }, expanded.as_deref().unwrap_or(&arg));
+                        self.command_one(&text);
+                        Ok(())
+                    };
+                    // The `+cmd` runs in the preview window.
+                    if let Some(c) = ecmd.take()
+                        && r.is_ok()
+                        && (self.scripts.emsg_count == emsg0 || long == "pbuffer")
+                    {
+                        self.command(&c);
+                    }
+                    self.back_to_current_window(save);
+                    r
                 }
                 "badd" | "balt" if !skip => {
                     let arg = expanded.as_deref().unwrap_or(rest);

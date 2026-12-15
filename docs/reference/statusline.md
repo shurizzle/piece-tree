@@ -4,7 +4,7 @@ Code: `crates/rim/src/editor/stl.rs` (port of `statusline.c` `build_stl_str_hl`,
 
 ## Format engine
 
-`Editor::build_stl_str_hl` builds a byte buffer plus items, as the C code does: groups `%(`, separators `%=`, truncation `%<`, `%{}` and `%{%%}`, numbers, flags, `%#hl#`, `%@func@`, `%T`/`%X`. With a status column also `%s` (signs), `%C` (fold column), `%l` (line number). `%v`/`%V` read the raw cached `w_virtcol`, stale between redraws as in Neovim headless.
+`Editor::build_stl_str_hl` builds a byte buffer plus items, as the C code does: groups `%(`, separators `%=`, truncation `%<`, `%{}` and `%{%%}`, numbers, flags (`%w` `[Preview]` and `%W` `,PRV` of the preview window), `%#hl#`, `%@func@`, `%T`/`%X`. With a status column also `%s` (signs), `%C` (fold column), `%l` (line number). `%v`/`%V` read the raw cached `w_virtcol`, stale between redraws as in Neovim headless.
 `nvim_eval_statusline()` is the oracle entry point (`use_statuscol_lnum`); errors are E5555 messages. `check_stl_option` validates the option value (skipped for `%!`).
 
 ## Width

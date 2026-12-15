@@ -983,7 +983,92 @@ def scan_cases():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts), ("scan", scan_cases)):
+def preview_cases():
+    """The corpus `compl12`: `preview` in 'completeopt': the preview window of the info of a match (made above the window, 3 rows or
+    'previewheight', taller for more lines, a "wipeout" buffer, the window entered again, the events), the menu that does not go over
+    it, Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y and undo after it; 'previewwindow' (`E590`), 'previewheight', `:pedit`, `:pbuffer`, `:pclose`,
+    `Ctrl+W P`, `Ctrl+W z`, `win_gettype()`, `%w` and `%W`."""
+    import random as rmod
+    rnd = rmod.Random(121)
+    X, U, N, P, E, Y = r"\<C-X>", r"\<C-U>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>"
+    HELP = [
+     "function! Dump() abort",
+     "  let w = map(range(1, winnr('$')), {_, v -> [winheight(v), getwinvar(v, '&pvw'), bufname(winbufnr(v)), win_gettype(v)]})",
+     "  let pv = filter(range(1, winnr('$')), {_, v -> getwinvar(v, '&pvw')})",
+     "  let t = empty(pv) ? [] : [getbufline(winbufnr(pv[0]), 1, '$'), getbufvar(winbufnr(pv[0]), '&bt'), getbufvar(winbufnr(pv[0]), '&bh'), getbufvar(winbufnr(pv[0]), '&bl'), getbufvar(winbufnr(pv[0]), '&ma'), getbufvar(winbufnr(pv[0]), '&mod'), getwinvar(pv[0], '&wfh')]",
+     "  call add(g:all, [mode(1), complete_info(['selected']).selected, pumvisible(), map(['row', 'col', 'height', 'width', 'size', 'scrollbar'], {_, k -> get(pum_getpos(), k, -1)}), winnr(), w, t, getline('.'), col('.')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "function! CF(findstart, base) abort",
+     "  if a:findstart",
+     "    let line = getline('.')",
+     "    let start = col('.') - 1",
+     "    while start > 0 && line[start - 1] =~ '[a-z]'",
+     "      let start -= 1",
+     "    endwhile",
+     "    return start",
+     "  endif",
+     "  return filter(copy(g:items), {_, v -> v.word =~ '^' . a:base})",
+     "endfunction",
+     "set cfu=CF",
+     "let g:all = []",
+     "let g:ev = []",
+     "for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufNew', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'WinClosed']",
+     "  exe 'autocmd ' . e . ' * call add(g:ev, \"' . e . ':\" . expand(\"<abuf>\"))'",
+     "endfor",
+     "call writefile(['pv one', 'pv two'], 'Xpvfile')",
+    ]
+    INFOS = ["'one line'", "\"two\\nlines\"", "\"a\\nb\\nc\\nd\\ne\"", "\"x\\n\"", "''", "\"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n12\\n13\\n14\"", "\"\\tTab\\nend\""]
+    def items():
+        out = []
+        for w in rnd.sample(["alpha", "alps", "alpine", "altar", "also", "alto"], rnd.randint(1, 5)):
+            d = "{'word': '%s'" % w
+            if rnd.random() < 0.8:
+                d += ", 'info': %s" % rnd.choice(INFOS)
+            out.append(d + "}")
+        return "let g:items = [" + ", ".join(out) + "]"
+    COT = ["menu,preview", "menuone,preview", "menuone,preview", "preview", "menu,preview,noselect", "menuone,longest,preview", "menuone,noinsert,preview", "menuone"]
+    PVH = ["", "", "set pvh=1", "set pvh=2", "set pvh=5", "set pvh=0", "set pvh=20"]
+    LAYOUT = [[], [], ["split"], ["split", "wincmd j"], ["set splitbelow"], ["pedit Xpvfile"], ["new", "set pvw", "wincmd p"], ["set lines=10"], ["vsplit"], ["5split"]]
+    AFTER = ["", "", N, P, N + N, P + P, E, Y, N + Y, "x", r"\<BS>", r"\<CR>"]
+    POST = [[], [], ["pclose"], ["wincmd P", "echo winnr() &pvw win_gettype()", "wincmd p"], ["wincmd z"], ["normal! u", "echo getline(1, '$')"],
+            ["echo nvim_eval_statusline('%w%W', {'winid': win_getid(1)}).str nvim_eval_statusline('%w%W', {'winid': win_getid(2)}).str"],
+            ["set pvw", "echo &pvw"], ["pclose!", "echo winnr('$')"], ["pedit Xpvfile", "echo winnr('$') winnr()"], ["pbuffer 1", "echo winnr('$')"]]
+    cases = []
+    for _ in range(320):
+        b = ["set nonu noru nosc"] + HELP + ["set cot=" + rnd.choice(COT)] + [x for x in [rnd.choice(PVH)] if x] + [items()]
+        b += rnd.choice(LAYOUT)
+        b += ["call setline(1, ['first', 'al'])", "normal! G$"]
+        keys = X + U + rnd.choice(AFTER) + rnd.choice(AFTER)
+        def split(seq):
+            out, i = [], 0
+            while i < len(seq):
+                j = seq.index(">", i) + 1 if seq.startswith("\\<", i) else i + 1
+                out.append(seq[i:j]); i = j
+            return out
+        seq = "".join(k + r"\<F2>" for k in split(keys))
+        b += ['silent call feedkeys("A%s\\<Esc>", \'xt\')' % seq, "echo g:all", "echo g:ev", "echo winnr('$') winnr() getline(1, '$')"]
+        b += rnd.choice(POST)
+        cases.append("\n".join(b))
+    # 'previewwindow' and 'previewheight' alone, and the commands
+    for c in [["set pvw", "split", "set pvw", "echo &pvw", "wincmd p", "echo &pvw &g:pvw"], ["set pvw", "split", "let &pvw = 1", "echo &pvw"], ["split", "set pvw", "wincmd p", "setlocal pvw", "echo &pvw"],
+              ["set pvw", "split", "setglobal pvw", "echo &g:pvw &pvw"], ["set pvh=-3", "echo &pvh", "set pvh=0", "echo &pvh"], ["wincmd P"], ["pclose", "echo winnr('$')"],
+              ["pedit Xpvfile", "echo winnr('$') winnr() winheight(1) winheight(2) getwinvar(1, '&pvw')", "wincmd P", "echo winnr() bufname()", "pclose", "echo winnr('$')"],
+              ["set pvh=4", "pedit Xpvfile", "echo winheight(1)"], ["set pvh=0", "pedit Xpvfile", "echo winheight(1) winheight(2)"], ["pedit +2 Xpvfile", "echo winnr() line('.')", "wincmd P", "echo line('.')"],
+              ["pedit Xpvfile", "pedit", "echo winnr('$') winnr()"], ["badd Xpvfile", "pbuffer Xpvfile", "echo winnr('$') bufname(winbufnr(1))"], ["pedit Xpvfile", "split", "pclose", "echo winnr('$') winnr()"],
+              ["pedit Xpvfile", "wincmd P", "close", "echo winnr('$') winnr() &pvw"], ["pedit Xpvfile", "wincmd P", "split", "echo winnr('$') winnr() &pvw"], ["pedit Xpvfile", "wincmd P", "enew", "echo &pvw"],
+              ["pedit Xpvfile", "1wincmd w", "only", "echo winnr('$')"], ["vertical pedit Xpvfile", "echo winwidth(1) winheight(1)"], ["set splitbelow", "pedit Xpvfile", "echo getwinvar(2, '&pvw')"],
+              ["split", "pedit Xpvfile", "wincmd j", "wincmd j", "close", "echo winnr() getwinvar(winnr(), '&pvw')"],
+              ["pedit Xpvfile", "set cot=menuone,preview cfu=CF", "let g:items = [{'word': 'alpha', 'info': 'x'}]", "call setline(1, ['al'])", 'silent call feedkeys("A\\<C-X>\\<C-U>\\<Esc>", \'xt\')',
+               "echo bufloaded(2) bufnr('$') &hidden", "echo 'x'", "pedit Xpvfile", "echo bufloaded(2) winnr('$')"],
+              ["set nohidden", "pedit Xpvfile", "set cot=menuone,preview cfu=CF", "let g:items = [{'word': 'alpha', 'info': 'x'}]", "call setline(1, ['al'])", 'silent call feedkeys("A\\<C-X>\\<C-U>\\<Esc>", \'xt\')',
+               "echo bufloaded(2) bufnr('$')", "echo 'x'", "pedit Xpvfile", "echo bufloaded(2) winnr('$')"],
+              ["edit Xpvfile", "enew", "echo 'x'", "edit Xpvfile", "echo 'y'"]]:
+        cases.append("\n".join(["set nonu noru nosc", "let g:ev = []", "call writefile(['pv one', 'pv two'], 'Xpvfile')"] + HELP[7:18] + c))
+    return cases
+
+
+for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts), ("scan", scan_cases), ("preview", preview_cases)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

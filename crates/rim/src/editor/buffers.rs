@@ -746,7 +746,12 @@ impl Editor {
         // `do_exedit`: `setpcmark()` before `do_ecmd`.
         self.set_jump();
         if self.curbuf_reusable() {
+            // `buflist_new(.., BLN_CURBUF)`: the buffer is freed and made again, with its number.
+            let id = self.buf.id;
+            self.free_events(id, true, true);
             self.reuse_curbuf(Document::new(""), None);
+            self.au_buf_new(id, true);
+            self.enter_events();
             return Ok(());
         }
         if !bang && !self.buf_hide() && self.buf_nwindows() == 1 && self.buf.is_dirty() {
@@ -809,9 +814,9 @@ impl Editor {
             self.save_winopts(self.buffers[i].id, self.win.id, self.win.opts.clone(), (self.win.line + 1, self.win.col));
         }
         // 'winfixheight' and 'winfixwidth' belong to the window, not to the buffer it shows.
-        let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth);
+        let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow);
         self.win.opts = self.get_winopts(self.win.id, id);
-        (self.win.opts.winfixheight, self.win.opts.winfixwidth) = fixed;
+        (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow) = fixed;
         // `get_winopts`: `clearFolding`, 'foldlevel' set to 'foldlevelstart' when that is not negative, and the folds are worked out
         // later (`enter_buffer`: `foldUpdateAll`).
         self.win.fold = super::fold::FoldState::default();

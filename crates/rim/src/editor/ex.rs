@@ -260,6 +260,7 @@ impl Editor {
         }
         self.ff_in();
         self.win_in();
+        self.buf.opts.pvw_elsewhere = self.windows.iter().any(|w| w.id != self.win.id && w.opts.previewwindow);
         // `min_rows_for_all_tabpages`: the windows and the command line need these rows.
         let mut min = 0;
         let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
@@ -3044,7 +3045,7 @@ impl Editor {
         if refused(self, buf) {
             return true;
         }
-        if all || (self.check_more(false, forceit) && self.window_ids().len() == 1) {
+        if all || (self.check_more(false, forceit) && self.only_one_window()) {
             let id = self.buf.id;
             self.apply_autocmds(EVENT_EXITPRE, None, None, false, Some(id));
             if refused(self, self.buf.id) {
@@ -3055,13 +3056,19 @@ impl Editor {
     }
 
     fn quit_inner(&mut self, bang: bool, all: bool, wnr: Option<usize>) -> bool {
-        if !all && self.window_ids().len() > 1 {
+        // Note: only_one_window() returns true, even so a help window is still open. In that case only quit, if no address has been
+        // specified.
+        let last = self.only_one_window();
+        if !all && !(last && (self.window_ids().len() == 1 || wnr.is_none())) {
             // `ex_quit`: a changed buffer that is not hidden and in no other window refuses (`check_changed`); `!` unloads it.
             let id = self.window_by_number(wnr);
             let buf = if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(self.buf.id, |w| w.buf) };
             let nwindows = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
             if !self.buf_hide() && !bang && nwindows <= 1 && self.buffer(buf).is_some_and(super::buffers::Buffer::is_dirty) {
                 self.error(DIRTY);
+                return true;
+            }
+            if !self.check_more(true, bang) || (last && self.check_changed_any(bang, true)) {
                 return true;
             }
             let free = !self.buf_hide() || bang;
@@ -3093,7 +3100,7 @@ impl Editor {
     fn check_more(&mut self, message: bool, forceit: bool) -> bool {
         let count = self.alist().len();
         let n = count as isize - self.win.arg_idx as isize - 1;
-        if !forceit && self.window_ids().len() == 1 && count > 1 && !self.arg_had_last && n > 0 && self.quitmore == 0 {
+        if !forceit && self.only_one_window() && count > 1 && !self.arg_had_last && n > 0 && self.quitmore == 0 {
             if message {
                 self.error(if n == 1 { "E173: 1 more file to edit".to_string() } else { format!("E173: {n} more files to edit") });
                 self.quitmore = 2;

@@ -76,6 +76,10 @@ pub(super) struct Options {
     /// `'winfixheight'` and `'winfixwidth'`: the window keeps its height or width when the others are laid out.
     pub winfixheight: bool,
     pub winfixwidth: bool,
+    /// `'previewwindow'`: the preview window (one at most, `E590`); it stays with the window, as 'winfixheight' does.
+    pub previewwindow: bool,
+    /// Another window is the preview window: setting 'previewwindow' here fails (`did_set_previewwindow`). Filled by `opts_in`.
+    pub pvw_elsewhere: bool,
     /// `'rightleft'`: the window is drawn from its right edge; `'rightleftcmd'` (`search`) does that to the command line of `/` and `?`.
     pub rightleft: bool,
     pub rightleftcmd: String,
@@ -308,6 +312,8 @@ pub(super) struct Options {
     pub more: bool,
     /// Rows of the command-line window (`cmdwinheight`), and of the preview window of 'inccommand' `split`.
     pub cmdwinheight: usize,
+    /// `'previewheight'`: the rows of a preview window (`:pedit`), at most those of the info of a completion match (`p_pvh`).
+    pub previewheight: i64,
     /// `inccommand`: the live preview of `:s` (`nosplit`, `split`, or none).
     pub inccommand: String,
     /// `redrawtime`: milliseconds the 'inccommand' preview may take (past it 'inccommand' is emptied), and the searches of 'hlsearch'
@@ -423,6 +429,8 @@ impl Default for Options {
             cursorline: false,
             winfixheight: false,
             winfixwidth: false,
+            previewwindow: false,
+            pvw_elsewhere: false,
             rightleft: false,
             rightleftcmd: "search".into(),
             linebreak: false,
@@ -552,6 +560,7 @@ impl Default for Options {
             bufhidden: String::new(),
             more: true,
             cmdwinheight: 7,
+            previewheight: 12,
             inccommand: "nosplit".into(),
             redrawtime: 2000,
             cmdheight: 1,
@@ -680,6 +689,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("cursorline", Some("cul"), true),
     ("wrap", None, true),
     ("winfixheight", Some("wfh"), true),
+    ("previewwindow", Some("pvw"), true),
     ("winfixwidth", Some("wfw"), true),
     ("rightleft", Some("rl"), true),
     ("rightleftcmd", Some("rlc"), false),
@@ -778,6 +788,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("more", None, true),
     ("buftype", Some("bt"), false),
     ("cmdwinheight", Some("cwh"), false),
+    ("previewheight", Some("pvh"), false),
     ("inccommand", Some("icm"), false),
     ("redrawtime", Some("rdt"), false),
     ("cmdheight", Some("ch"), false),
@@ -902,7 +913,7 @@ impl Options {
         (to.shell, to.suffixes, to.isfname, to.runtimepath, to.verbosefile) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone(), self.runtimepath.clone(), self.verbosefile.clone());
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.undoreload = self.undoreload;
-        to.cmdwinheight = self.cmdwinheight;
+        (to.cmdwinheight, to.previewheight) = (self.cmdwinheight, self.previewheight);
         (to.inccommand, to.redrawtime) = (self.inccommand.clone(), self.redrawtime);
         to.cmdheight = self.cmdheight;
         (to.lines, to.columns) = (self.lines, self.columns);
@@ -1237,6 +1248,7 @@ impl Options {
             "cursorline" => Some(&mut self.cursorline),
             "wrap" => Some(&mut self.wrap),
             "winfixheight" => Some(&mut self.winfixheight),
+            "previewwindow" => Some(&mut self.previewwindow),
             "winfixwidth" => Some(&mut self.winfixwidth),
             "rightleft" => Some(&mut self.rightleft),
             "linebreak" => Some(&mut self.linebreak),
@@ -1293,6 +1305,7 @@ impl Options {
             "cursorline" => on(self.cursorline, name),
             "wrap" => on(self.wrap, name),
             "winfixheight" => on(self.winfixheight, name),
+            "previewwindow" => on(self.previewwindow, name),
             "winfixwidth" => on(self.winfixwidth, name),
             "rightleft" => on(self.rightleft, name),
             "rightleftcmd" => format!("rightleftcmd={}", self.rightleftcmd),
@@ -1423,6 +1436,7 @@ impl Options {
             "cedit" => format!("cedit={}", self.cedit),
             "laststatus" => format!("laststatus={}", self.laststatus),
             "cmdwinheight" => format!("cmdwinheight={}", self.cmdwinheight),
+            "previewheight" => format!("previewheight={}", self.previewheight),
             "inccommand" => format!("inccommand={}", self.inccommand),
             "redrawtime" => format!("redrawtime={}", self.redrawtime),
             "cmdheight" => format!("cmdheight={}", self.cmdheight),
@@ -1885,6 +1899,7 @@ impl Options {
                 (self.completeitemalign, self.cia_flags) = (value.to_string(), flags);
             }
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
+            "previewheight" => self.previewheight = value.parse().map_err(|_| invalid())?,
             "inccommand" if !matches!(value, "" | "nosplit" | "split") => return Err(invalid()),
             "inccommand" => self.inccommand = value.to_string(),
             "redrawtime" => self.redrawtime = value.parse().map_err(|_| invalid())?,
@@ -2110,6 +2125,11 @@ impl Options {
             // `:set modified!` flips what `&modified` says, `:set invmodified` the raw flag.
             let cur = if name == "modified" && nextchar == b'!' { self.dirty } else { *self.flag(name).expect("a flag") };
             self.set_flag(name, if nextchar == b'!' || prefix == Prefix::Inv { !cur } else { prefix != Prefix::No });
+            // `did_set_previewwindow`: there can be only one window with 'previewwindow' set.
+            if name == "previewwindow" && scope != Scope::Global && self.previewwindow && self.pvw_elsewhere {
+                self.previewwindow = false;
+                return (argp, Err("E590: A preview window already exists".into()));
+            }
             return (argp, Ok(()));
         }
         let value = &s[p + 1..];
@@ -2256,7 +2276,7 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
@@ -2912,6 +2932,7 @@ pub struct WinOpts {
     pub smoothscroll: bool,
     pub winfixheight: bool,
     pub winfixwidth: bool,
+    pub previewwindow: bool,
     pub rightleft: bool,
     pub rightleftcmd: String,
     pub linebreak: bool,
@@ -2940,14 +2961,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -2979,6 +3000,9 @@ impl WinOpts {
         }
         if has("winfixheight") {
             self.winfixheight = from.winfixheight;
+        }
+        if has("previewwindow") {
+            self.previewwindow = from.previewwindow;
         }
         for (n, copy) in [
             ("foldenable", &(|a: &mut FoldOpts, b: &FoldOpts| a.enable = b.enable) as &dyn Fn(&mut FoldOpts, &FoldOpts)),
@@ -3032,6 +3056,7 @@ impl WinOpts {
     pub fn store(&self, o: &mut Options, global: &Options) {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
         (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
+        o.previewwindow = self.previewwindow;
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
         (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
         (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());

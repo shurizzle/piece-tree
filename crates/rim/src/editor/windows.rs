@@ -1398,6 +1398,73 @@ impl Editor {
         ids
     }
 
+    /// The preview window ('previewwindow'), if there is one.
+    pub(super) fn preview_win(&self) -> Option<usize> {
+        self.window_ids().into_iter().find(|&id| self.window_by_id(id).is_some_and(|w| w.opts.previewwindow))
+    }
+
+    /// `prepare_tagpreview`: the preview window becomes the current one; when there is none one is split off the current window,
+    /// `height` rows (0 or less: half). True when a window was made.
+    pub(super) fn prepare_tagpreview(&mut self, height: i64) -> bool {
+        if self.win.opts.previewwindow {
+            return false;
+        }
+        // already preview window open, use one.
+        if let Some(id) = self.preview_win() {
+            self.win_enter(id);
+            return false;
+        }
+        // no preview window open yet. one.
+        if !self.split_window(false, usize::try_from(height).unwrap_or(0)) {
+            return false;
+        }
+        for o in [&mut self.win.opts, &mut self.win.all_opts] {
+            (o.previewwindow, o.winfixheight) = (true, true);
+            // no 'foldcolumn'
+            o.fold.column = "0".into();
+        }
+        true
+    }
+
+    /// `back_to_current_window`: after `:pedit` and `:pbuffer` the window that was current is entered again.
+    pub(super) fn back_to_current_window(&mut self, save: usize) {
+        if self.win.id != save && self.window_ids().contains(&save) {
+            // Return cursor to where we were
+            self.validate_cursor();
+            self.win_enter(save);
+        }
+    }
+
+    /// `ex_pclose`: the preview window is closed.
+    pub(super) fn ex_pclose(&mut self, forceit: bool) -> Result<(), String> {
+        match self.preview_win() {
+            Some(id) => self.ex_win_close(forceit, id),
+            None => Ok(()),
+        }
+    }
+
+    /// `only_one_window`: whether the current window is the only one that counts: a help window (when the current one is not
+    /// one) and the preview window do not.
+    pub(super) fn only_one_window(&self) -> bool {
+        let help = |b: usize| self.buffer(b).is_some_and(|b| b.opts.buftype == "help");
+        let cur_help = self.buf.opts.buftype == "help";
+        let count = self.window_ids().into_iter().filter(|&id| {
+            id == self.win.id || self.window_by_id(id).is_some_and(|w| !(help(w.buf) && !cur_help) && !w.opts.previewwindow)
+        });
+        count.count() <= 1
+    }
+
+    /// `win_free_mem`: the window that gets the room of a closed one becomes current, unless it is the preview window: then the
+    /// next one in the list that is not (`next` if there is none).
+    fn not_preview(&self, next: usize, gone: usize) -> usize {
+        if !self.window_by_id(next).is_some_and(|w| w.opts.previewwindow) {
+            return next;
+        }
+        let ids: Vec<usize> = self.window_ids().into_iter().filter(|&i| i != gone).collect();
+        let k = ids.iter().position(|&i| i == next).unwrap_or(0);
+        (1..ids.len()).map(|j| ids[(k + j) % ids.len()]).find(|&id| !self.window_by_id(id).is_some_and(|w| w.opts.previewwindow)).unwrap_or(next)
+    }
+
     /// `win_split_ins` from a floating window: the last window of the layout is split (`lastwin_nofloating`), and the new window
     /// gets the buffer, cursor and options of the autocommand window.
     fn split_from_aucmd(&mut self, row: bool) -> bool {
@@ -1713,7 +1780,7 @@ impl Editor {
         let mut w = Window::new(self.next_win, self.buf.id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
         for o in [&mut w.opts, &mut w.all_opts] {
-            (o.winfixheight, o.winfixwidth) = (false, false);
+            (o.winfixheight, o.winfixwidth, o.previewwindow) = (false, false, false);
         }
         w.alt = self.win.alt;
         // `win_init_some`: the new window uses the argument list of the old one.
@@ -1889,6 +1956,7 @@ impl Editor {
             // `close_buffer`: the options of the window are kept for the buffer it showed, and a cursor in line 1 is not a position.
             let lnum = if self.win.line == 0 { 0 } else { self.win.line + 1 };
             self.save_winopts(buf, gone, self.win.opts.clone(), (lnum, self.win.col));
+            let next = self.not_preview(next, gone);
             self.park_and_take(next);
             buf
         } else {
@@ -1980,6 +2048,11 @@ impl Editor {
             return Ok(());
         }
         let id = self.window_by_number(wnr);
+        self.ex_win_close(forceit, id)
+    }
+
+    /// `ex_win_close`: window `id` goes; a changed buffer that no other window shows refuses unless `forceit` or 'hidden'.
+    pub(super) fn ex_win_close(&mut self, forceit: bool, id: usize) -> Result<(), String> {
         // `ex_win_close`: never the autocommand window.
         if self.aucmd_win == Some(id) {
             return Err(E813.into());
@@ -2342,6 +2415,19 @@ impl Editor {
                 self.win_enter(id);
                 Ok(())
             }
+            // close preview window
+            'z' => {
+                self.command("pclose");
+                Ok(())
+            }
+            // cursor to preview window
+            'P' => match self.preview_win() {
+                Some(id) => {
+                    self.win_enter(id);
+                    Ok(())
+                }
+                None => Err("E441: There is no preview window".into()),
+            },
             'c' | 'q' | 'o' | 'n' => {
                 // `cmd_with_count`: the command with the count in front.
                 let name = match c {
