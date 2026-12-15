@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the cases of the `compl` corpus (Insert mode completion with Ctrl+N and Ctrl+P) to stdout.
 
-Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc|dict|cotopts] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8,compl9,compl10}.vim
+Usage: python3 -I tools/compl_cases.py [multi|pum|builtins|screen|ctrlx|funcs|cptfunc|dict|cotopts|scan|preview|popup] > crates/rim/src/editor/script/cases/{compl,compl2,compl3,compl4,compl5,compl6,compl7,compl8,compl9,compl10,compl11,compl12,compl13}.vim
 Then record Neovim's answers: python3 -I tools/vimscript_oracle.py crates/rim/src/editor/script/cases/compl.vim
 
 Each case sets a few lines, types keys in Insert mode with `feedkeys()` (a sequence of Ctrl+N, Ctrl+P, Ctrl+E, Ctrl+Y, Ctrl+L,
@@ -1068,7 +1068,74 @@ def preview_cases():
     return cases
 
 
-for mode, fn in (("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts), ("scan", scan_cases), ("preview", preview_cases)):
+def popup_cases():
+    """The corpus `compl13`: `popup` in 'completeopt': the info of a match in a float next to the menu (`win_float_create_preview`,
+    `pum_adjust_info_position`): after each key the float (`complete_info()` `preview_winid`, its config, buffer and options), the windows
+    and the menu; hidden for a match without info or none selected, closed with the menu; with `preview` too, a split, a narrow screen."""
+    import random as rmod
+    rnd = rmod.Random(131)
+    X, U, N, P, E, Y = r"\<C-X>", r"\<C-U>", r"\<C-N>", r"\<C-P>", r"\<C-E>", r"\<C-Y>"
+    HELP = [
+     "function! Dump() abort",
+     "  let ci = complete_info(['selected'])",
+     "  let pw = get(ci, 'preview_winid', 0)",
+     "  let f = pw == 0 ? [] : [sort(items(filter(nvim_win_get_config(pw), {k -> index(['row', 'col', 'width', 'height', 'hide', 'relative', 'anchor', 'focusable', 'style', 'border', 'zindex'], k) >= 0}))), getbufline(winbufnr(pw), 1, '$'), map(['&bt', '&bh', '&bl', '&ma', '&mod'], {_, o -> getbufvar(winbufnr(pw), o)}), map(['&wrap', '&so', '&nu', '&list', '&winhl', '&scl', '&fdc'], {_, o -> getwinvar(pw, o)}), bufname(winbufnr(pw)), get(ci, 'preview_bufnr', -1) == winbufnr(pw)]",
+     "  call add(g:all, [mode(1), ci.selected, pumvisible(), map(['row', 'col', 'height', 'width', 'size'], {_, k -> get(pum_getpos(), k, -1)}), winnr(), winnr('$'), win_getid(), map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winheight(v)]}), f, getline('.'), col('.')])",
+     "endfunction",
+     "inoremap <F2> <Cmd>call Dump()<CR>",
+     "function! CF(findstart, base) abort",
+     "  if a:findstart",
+     "    let line = getline('.')",
+     "    let start = col('.') - 1",
+     "    while start > 0 && line[start - 1] =~ '[a-z]'",
+     "      let start -= 1",
+     "    endwhile",
+     "    return start",
+     "  endif",
+     "  return filter(copy(g:items), {_, v -> v.word =~ '^' . a:base})",
+     "endfunction",
+     "set cfu=CF",
+     "let g:all = []",
+     "let g:ev = []",
+     "for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufNew', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'WinClosed']",
+     "  exe 'autocmd ' . e . ' * call add(g:ev, \"' . e . ':\" . expand(\"<abuf>\"))'",
+     "endfor",
+    ]
+    INFOS = ["'one line'", "\"two\\nlines\"", "\"a\\nb\\nc\\nd\\ne\"", "\"x\\n\"", "''", "\"1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n12\\n13\\n14\"",
+             "\"\\tTab\\nend\"", "'a very long line of information that goes on and on past the width of most screens and windows here'", "'日本語の情報'"]
+    def items():
+        out = []
+        for w in rnd.sample(["alpha", "alps", "alpine", "altar", "also", "alto"], rnd.randint(1, 5)):
+            d = "{'word': '%s'" % w
+            if rnd.random() < 0.8:
+                d += ", 'info': %s" % rnd.choice(INFOS)
+            out.append(d + "}")
+        return "let g:items = [" + ", ".join(out) + "]"
+    COT = ["menu,popup", "menuone,popup", "menuone,popup", "popup", "menu,popup,noselect", "menuone,longest,popup", "menuone,noinsert,popup", "menuone,popup,preview"]
+    LAYOUT = [[], [], [], ["split"], ["vsplit"], ["set columns=40"], ["set lines=10"], ["set pumwidth=40"], ["set nowrap"]]
+    LINE = ["'al'", "'al'", "repeat(' ', 50) . 'al'", "repeat(' ', 70) . 'al'"]
+    AFTER = ["", "", N, P, N + N, P + P, E, Y, N + Y, "x", r"\<BS>", r"\<CR>"]
+    POST = [[], [], ["echo winnr('$')"], ["echo map(range(1, winnr('$')), {_, v -> win_gettype(v)})"], ["normal! u", "echo getline(1, '$')"]]
+    cases = []
+    for _ in range(300):
+        b = ["set nonu noru nosc"] + HELP + ["set cot=" + rnd.choice(COT)] + [items()]
+        b += rnd.choice(LAYOUT)
+        b += ["call setline(1, ['first', %s])" % rnd.choice(LINE), "normal! G$"]
+        keys = X + U + rnd.choice(AFTER) + rnd.choice(AFTER)
+        def split(seq):
+            out, i = [], 0
+            while i < len(seq):
+                j = seq.index(">", i) + 1 if seq.startswith("\\<", i) else i + 1
+                out.append(seq[i:j]); i = j
+            return out
+        seq = "".join(k + r"\<F2>" for k in split(keys))
+        b += ['silent call feedkeys("A%s\\<Esc>", \'xt\')' % seq, "echo g:all", "echo g:ev", "echo winnr('$') winnr() getline(1, '$')"]
+        b += rnd.choice(POST)
+        cases.append("\n".join(b))
+    return cases
+
+
+for mode, fn in (("popup", popup_cases), ("multi", multi), ("pum", pum), ("builtins", builtins), ("screen", screen), ("ctrlx", ctrlx), ("funcs", funcs), ("cptfunc", cptfunc), ("dict", dict_cases), ("cotopts", cotopts), ("scan", scan_cases), ("preview", preview_cases)):
     if len(sys.argv) > 1 and sys.argv[1] == mode:
         sys.stdout.write('\n"---\n'.join(fn()) + "\n")
         sys.exit(0)

@@ -2419,8 +2419,8 @@ impl Editor {
                 // Move to next window (wrap to first window if at the end).
                 let i = wins.iter().position(|&x| x == w).map_or(0, |i| i + 1);
                 w = wins.get(i).copied().unwrap_or(wins[0]);
-                // Break if we're back at start or found an unscanned buffer.
-                if w == self.win.id || !self.compl.scanned.contains(&self.win_buf(w)) {
+                // Break if we're back at start or found an unscanned buffer (in a focusable window).
+                if w == self.win.id || (!self.compl.scanned.contains(&self.win_buf(w)) && self.window_by_id(w).is_some_and(|x| x.config.focusable)) {
                     break;
                 }
             }
@@ -4431,6 +4431,10 @@ impl Editor {
             }
             if flag & SELECTED != 0 {
                 d.insert("selected".into(), Value::Int(selected_idx));
+                if let Some(wp) = self.win_float_find_preview() {
+                    d.insert("preview_winid".into(), Value::Int(wp as i64));
+                    d.insert("preview_bufnr".into(), Value::Int(self.window_by_id(wp).map_or(0, |w| w.buf) as i64));
+                }
             }
             if selected_idx != -1 && has_completed {
                 d.insert("completed".into(), self.fill_complete_info_dict(self.compl.curr, false));

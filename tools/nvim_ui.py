@@ -204,13 +204,17 @@ class UI:
         self.p.wait()
 
 
-def screen(nvim, script, rows=24, cols=80, cwd=None):
+def screen(nvim, script, rows=24, cols=80, cwd=None, keys=None):
+    """`keys` (as `nvim_input()` takes them) are typed after the script, one at a time, the screen idle after each."""
     ui = UI(nvim, rows, cols, cwd)
     try:
         ui.send("nvim_ui_attach", [cols, rows, {"ext_linegrid": True, "rgb": False}])
         ui.pump(0.3)
         ui.send("nvim_command", ["source " + script])
         ui.pump(0.5)
+        for k in keys or []:
+            ui.send("nvim_input", [k])
+            ui.pump(0.3)
         return ui.screen()
     finally:
         ui.close()

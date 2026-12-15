@@ -715,7 +715,7 @@ impl Editor {
 
     /// `curbuf_reusable`: a file takes the buffer over when it has no name, no text, no change and one window.
     pub(super) fn curbuf_reusable(&self) -> bool {
-        self.buf.path.is_none() && self.buf.title.is_none() && self.buf.listed && self.buf_nwindows() <= 1 && self.buf.doc.text().is_empty() && !self.buf.is_dirty()
+        self.buf.path.is_none() && self.buf.title.is_none() && self.buf_nwindows() <= 1 && self.buf.doc.text().is_empty() && !self.buf.is_dirty()
     }
 
     /// `buflist_new(.., BLN_CURBUF)` for a buffer that stays reusable: the same number, nothing else kept.

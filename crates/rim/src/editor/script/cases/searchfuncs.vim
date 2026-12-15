@@ -7131,12 +7131,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7144,12 +7144,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'foo'
 call cursor(1, 9)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7157,12 +7157,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7170,12 +7170,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7183,12 +7183,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'o'
 call cursor(6, 9)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7196,12 +7196,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'zzz'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7209,12 +7209,12 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = '^'
 call cursor(3, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7222,19 +7222,19 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'x'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
-try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''bar''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'bar'}))) | catch | echo 'searchcount({''pattern'': ''bar''})' v:exception | endtry
+try | echo 'searchcount({''pos'': [4, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [4, 1, 0]}))) | catch | echo 'searchcount({''pos'': [4, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
 endfunction
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''''})' string(SortD(searchcount({'pattern': ''}))) | catch | echo 'searchcount({''pattern'': ''''})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''x''})' string(SortD(searchcount({'pattern': 'x'}))) | catch | echo 'searchcount({''pattern'': ''x''})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''''})' string(SortD(searchcount({'timeout': 0, 'pattern': ''}))) | catch | echo 'searchcount({''pattern'': ''''})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''x''})' string(SortD(searchcount({'timeout': 0, 'pattern': 'x'}))) | catch | echo 'searchcount({''pattern'': ''x''})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -7244,28 +7244,28 @@ call cursor(1, 1)
 try | echo 'searchcount([])' string(SortD(searchcount([]))) | catch | echo 'searchcount([])' v:exception | endtry
 try | echo 'searchcount(1)' string(SortD(searchcount(1))) | catch | echo 'searchcount(1)' v:exception | endtry
 try | echo 'searchcount(v:null)' string(SortD(searchcount(v:null))) | catch | echo 'searchcount(v:null)' v:exception | endtry
-try | echo 'searchcount({''pos'': 1})' string(SortD(searchcount({'pos': 1}))) | catch | echo 'searchcount({''pos'': 1})' v:exception | endtry
-try | echo 'searchcount({''pos'': [1, 2]})' string(SortD(searchcount({'pos': [1, 2]}))) | catch | echo 'searchcount({''pos'': [1, 2]})' v:exception | endtry
-try | echo 'searchcount({''pos'': [1, [], 0]})' string(SortD(searchcount({'pos': [1, [], 0]}))) | catch | echo 'searchcount({''pos'': [1, [], 0]})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': []})' string(SortD(searchcount({'maxcount': []}))) | catch | echo 'searchcount({''maxcount'': []})' v:exception | endtry
+try | echo 'searchcount({''pos'': 1})' string(SortD(searchcount({'timeout': 0, 'pos': 1}))) | catch | echo 'searchcount({''pos'': 1})' v:exception | endtry
+try | echo 'searchcount({''pos'': [1, 2]})' string(SortD(searchcount({'timeout': 0, 'pos': [1, 2]}))) | catch | echo 'searchcount({''pos'': [1, 2]})' v:exception | endtry
+try | echo 'searchcount({''pos'': [1, [], 0]})' string(SortD(searchcount({'timeout': 0, 'pos': [1, [], 0]}))) | catch | echo 'searchcount({''pos'': [1, [], 0]})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': []})' string(SortD(searchcount({'timeout': 0, 'maxcount': []}))) | catch | echo 'searchcount({''maxcount'': []})' v:exception | endtry
 try | echo 'searchcount({''timeout'': ''x''})' string(SortD(searchcount({'timeout': 'x'}))) | catch | echo 'searchcount({''timeout'': ''x''})' v:exception | endtry
-try | echo 'searchcount({''recompute'': {}})' string(SortD(searchcount({'recompute': {}}))) | catch | echo 'searchcount({''recompute'': {}})' v:exception | endtry
-try | echo 'searchcount({''pattern'': []})' string(SortD(searchcount({'pattern': []}))) | catch | echo 'searchcount({''pattern'': []})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''foo'', ''pos'': [7, 6, 0]})' string(SortD(searchcount({'pattern': 'foo', 'pos': [7, 6, 0]}))) | catch | echo 'searchcount({''pattern'': ''foo'', ''pos'': [7, 6, 0]})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''foo'', ''pos'': [0, 0, 0]})' string(SortD(searchcount({'pattern': 'foo', 'pos': [0, 0, 0]}))) | catch | echo 'searchcount({''pattern'': ''foo'', ''pos'': [0, 0, 0]})' v:exception | endtry
-try | echo 'searchcount({''pattern'': ''foo'', ''pos'': [99, 1, 0]})' string(SortD(searchcount({'pattern': 'foo', 'pos': [99, 1, 0]}))) | catch | echo 'searchcount({''pattern'': ''foo'', ''pos'': [99, 1, 0]})' v:exception | endtry
+try | echo 'searchcount({''recompute'': {}})' string(SortD(searchcount({'timeout': 0, 'recompute': {}}))) | catch | echo 'searchcount({''recompute'': {}})' v:exception | endtry
+try | echo 'searchcount({''pattern'': []})' string(SortD(searchcount({'timeout': 0, 'pattern': []}))) | catch | echo 'searchcount({''pattern'': []})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''foo'', ''pos'': [7, 6, 0]})' string(SortD(searchcount({'timeout': 0, 'pattern': 'foo', 'pos': [7, 6, 0]}))) | catch | echo 'searchcount({''pattern'': ''foo'', ''pos'': [7, 6, 0]})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''foo'', ''pos'': [0, 0, 0]})' string(SortD(searchcount({'timeout': 0, 'pattern': 'foo', 'pos': [0, 0, 0]}))) | catch | echo 'searchcount({''pattern'': ''foo'', ''pos'': [0, 0, 0]})' v:exception | endtry
+try | echo 'searchcount({''pattern'': ''foo'', ''pos'': [99, 1, 0]})' string(SortD(searchcount({'timeout': 0, 'pattern': 'foo', 'pos': [99, 1, 0]}))) | catch | echo 'searchcount({''pattern'': ''foo'', ''pos'': [99, 1, 0]})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
 endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'foo'
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
 call cursor(4, 8)
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 1})' string(SortD(searchcount({'recompute': 1}))) | catch | echo 'searchcount({''recompute'': 1})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 1})' string(SortD(searchcount({'timeout': 0, 'recompute': 1}))) | catch | echo 'searchcount({''recompute'': 1})' v:exception | endtry
 normal! x
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 call setline(1, ["int g;", "", "int f(int a)", "{", "  int x = 1;", "  // x in a comment", "  char *s = \"x\";", "  {", "    int y = x;", "  }", "  return x + y;", "}"])
 call cursor(9, 13)
@@ -8177,10 +8177,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=1
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8189,10 +8189,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=1
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8201,10 +8201,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=1
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8213,10 +8213,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=2
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8225,10 +8225,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=2
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8237,10 +8237,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=2
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8249,10 +8249,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=3
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8261,10 +8261,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=3
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8273,10 +8273,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=3
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8285,10 +8285,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=6
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8297,10 +8297,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=6
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8309,10 +8309,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=6
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8321,10 +8321,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=7
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8333,10 +8333,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=7
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8345,10 +8345,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=7
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8357,10 +8357,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=8
 let @/ = 'foo'
 call cursor(1, 1)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8369,10 +8369,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=8
 let @/ = 'foo'
 call cursor(4, 8)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8381,10 +8381,10 @@ call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo 
 set msc=8
 let @/ = 'foo'
 call cursor(7, 7)
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
-try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 0})' string(SortD(searchcount({'timeout': 0, 'maxcount': 0}))) | catch | echo 'searchcount({''maxcount'': 0})' v:exception | endtry
+try | echo 'searchcount({''maxcount'': 2})' string(SortD(searchcount({'timeout': 0, 'maxcount': 2}))) | catch | echo 'searchcount({''maxcount'': 2})' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
 "---
 function! SortD(v)
   return type(a:v) == v:t_dict ? sort(items(a:v)) : a:v
@@ -8392,10 +8392,10 @@ endfunction
 call setline(1, ["foo bar foo", "  baz Foo", "", "foobar foo", "x foo", "héllo foo wörld", "end foo"])
 let @/ = 'o'
 set msc=4
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
 set msc=20
-try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
-try | echo 'searchcount()' string(SortD(searchcount())) | catch | echo 'searchcount()' v:exception | endtry
+try | echo 'searchcount({''recompute'': 0})' string(SortD(searchcount({'timeout': 0, 'recompute': 0}))) | catch | echo 'searchcount({''recompute'': 0})' v:exception | endtry
+try | echo 'searchcount()' string(SortD(searchcount({'timeout': 0}))) | catch | echo 'searchcount()' v:exception | endtry
 "---
 call setline(1, ["int g;", "static int h = 2;", "", "/* int x in a block comment */", "int f(int a, char *b)", "{", "  int x = 1;", "  // x in a comment", "  char *s = \"x\";", "  if (a) {", "    int y = x;", "    x++;", "  }", "  {", "    int x = 3;", "    y = x;", "  }", "  return x + a + g;", "}", "", "void k(void)", "{", "  g = x;", "  h++;", "}"])
 call cursor(1, 3)

@@ -1919,6 +1919,8 @@ impl Editor {
         let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
         self.keep_msg = None;
+        // `ins_redraw`: `pum_check_clear`.
+        self.pum_check_clear();
         // `start_search_hl`: 'hlsearch' has `'redrawtime'` for all the windows of this redraw.
         self.hl_deadline.set(std::time::Instant::now() + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64));
         self.settled_shape = Some(self.window_shape(w, h));

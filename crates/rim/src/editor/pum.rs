@@ -74,6 +74,15 @@ impl Editor {
         self.pum.items.clear();
     }
 
+    /// `pum_check_clear`: once the menu is gone, the float of `popup` goes too, at the end of Insert mode and at a redraw.
+    pub(super) fn pum_check_clear(&mut self) {
+        if !self.pum.visible
+            && let Some(wp) = self.win_float_find_preview()
+        {
+            let _ = self.win_close(wp, false);
+        }
+    }
+
     /// `pum_clear`: the first item shown is the first one.
     pub(super) fn pum_clear(&mut self) {
         self.pum.first = 0;
@@ -217,9 +226,19 @@ impl Editor {
     fn pum_set_selected(&mut self, n: i32, repeat: i32) -> bool {
         let mut resized = false;
         let prev_selected = self.pum.selected;
+        self.pum.selected = n;
+        // Close the floating preview window if 'selected' is -1, indicating a return to the original state. It is also closed when the
+        // selected item has no corresponding info item.
+        if self.cot() & super::insexpand::COT_POPUP != 0
+            && (n < 0 || self.pum.items.get(n as usize).is_none_or(|i| i.info.is_none()))
+            && let Some(wp) = self.win_float_find_preview()
+            && let Some(mut c) = self.window_by_id(wp).map(|w| w.config.clone())
+        {
+            c.hide = true;
+            self.win_config_float(wp, c);
+        }
         let p = &mut self.pum;
         let mut context = p.height / 2;
-        p.selected = n;
         let scroll_offset = p.selected - p.height;
         if p.selected >= 0 && p.selected < p.size {
             if p.first > p.selected - 4 {
@@ -258,14 +277,13 @@ impl Editor {
             // Show extra info in the preview window if there is something and 'completeopt' contains "preview". Skip this when tried
             // twice already. Skip this also when there is not much room. Skip this for command-window when 'completeopt' contains
             // "preview".
-            // shortcut: `popup` opens no floating window, when rim has floating windows.
             let cot = self.cot();
             let info = self.pum.items.get(n as usize).and_then(|i| i.info.clone());
             if let Some(info) = info
                 && self.buf.opts.lines > 10
                 && repeat <= 1
-                && cot & super::insexpand::COT_PREVIEW != 0
-                && self.cmdwin.is_none()
+                && cot & (super::insexpand::COT_PREVIEW | super::insexpand::COT_POPUP) != 0
+                && !(cot & super::insexpand::COT_PREVIEW != 0 && self.cmdwin.is_some())
             {
                 resized = self.pum_preview(&info, n, prev_selected, repeat);
             }
@@ -279,8 +297,27 @@ impl Editor {
         let save = self.win.id;
         let pvh = self.buf.opts.previewheight;
         let height = if pvh > 0 && pvh < 3 { pvh } else { 3 };
-        let mut resized = self.prepare_tagpreview(height);
-        if !self.win.opts.previewwindow {
+        let use_float = self.cot() & super::insexpand::COT_POPUP != 0;
+        // `block_autocmds()` for the float.
+        let saved = use_float.then(|| self.au_event_disable_all());
+        let resized = self.pum_preview_in(info, n, prev_selected, repeat, save, pvh, height, use_float);
+        if let Some(old) = saved {
+            self.au_event_restore(old);
+        }
+        resized
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn pum_preview_in(&mut self, info: &str, n: i32, prev_selected: i32, repeat: i32, save: usize, pvh: i64, height: i64, use_float: bool) -> bool {
+        let mut resized = false;
+        if !use_float {
+            resized = self.prepare_tagpreview(height);
+        } else if let Some(wp) = self.win_float_find_preview() {
+            self.win_enter(wp);
+        } else if self.win_float_create_preview(true, true).is_some() {
+            resized = true;
+        }
+        if !self.win.opts.previewwindow && !self.win.float_is_info {
             return resized;
         }
         let o = &self.buf.opts;
@@ -296,9 +333,9 @@ impl Editor {
             false
         };
         if ok {
-            let lnum = self.pum_preview_set_text(info);
+            let (lnum, max_info_width) = self.pum_preview_set_text(info);
             // Increase the height of the preview window to show the text, but no more than 'previewheight' lines.
-            if repeat == 0 {
+            if repeat == 0 && !use_float {
                 let lnum = (lnum as i64).min(pvh);
                 if (self.win.rows as i64) < lnum {
                     self.resize_window(false, super::windows::Resize::To(lnum as usize));
@@ -313,6 +350,10 @@ impl Editor {
                 self.win.top = self.line_count() - 1;
             }
             (self.win.line, self.win.col) = (0, 0);
+            // adjust floating window by actually height and max info text width
+            if use_float && !self.pum_adjust_info_position(max_info_width) && self.win_list().contains(&save) {
+                self.win_enter(save);
+            }
             if self.win.id != save && self.win_list().contains(&save) {
                 // Return cursor to where we were
                 self.validate_cursor();
@@ -325,8 +366,56 @@ impl Editor {
         resized
     }
 
-    /// `pum_preview_set_text`: the lines of `info` in the buffer (an empty last line is left out); how many.
-    fn pum_preview_set_text(&mut self, info: &str) -> usize {
+    /// `pum_adjust_info_position`: the float of `popup` goes right of the menu or left of it, as wide as the widest line of the info if there
+    /// is room, as tall as its lines; hidden when there are less than 10 columns on both sides.
+    fn pum_adjust_info_position(&mut self, width: usize) -> bool {
+        let wp = self.win.id;
+        let border_width = self.pum_border_width();
+        let col = self.pum.col + self.pum.width + 1 + border_width.max(self.pum.scrollbar);
+        let right_extra = self.cols as i32 - col;
+        let left_extra = self.pum.col - 2;
+        let max_extra = right_extra.max(left_extra);
+        let Some(mut c) = self.window_by_id(wp).map(|w| w.config.clone()) else { return false };
+        // Close info window if there's insufficient space
+        if max_extra < 10 {
+            if let Some(w) = self.window_mut_any(wp) {
+                w.config.hide = true;
+            }
+            return false;
+        }
+        let width = width as i32;
+        if right_extra > width {
+            (c.width, c.col) = (i64::from(width), f64::from(col - 1));
+        } else if left_extra > width {
+            (c.width, c.col) = (i64::from(width), f64::from(self.pum.col - width - 1));
+        } else {
+            // either width is enough just use the biggest one.
+            c.width = i64::from(max_extra);
+            c.col = f64::from(if right_extra > left_extra { col - 1 } else { self.pum.col - max_extra - 1 });
+        }
+        c.anchor = 0;
+        // `plines_m_win` at the new width.
+        let (text_w, rows) = (self.win.text_w, self.win.rows);
+        self.win.text_w = (c.width.max(1) as usize).saturating_sub(self.gutter()).max(1);
+        let mut h = 0;
+        for l in self.win.top..self.line_count() {
+            h += self.height_to(l, self.term_rows);
+            if h >= self.term_rows {
+                h = self.term_rows;
+                break;
+            }
+        }
+        (self.win.text_w, self.win.rows) = (text_w, rows);
+        c.height = h as i64;
+        c.row = f64::from(self.pum.row);
+        c.hide = false;
+        self.win_config_float(wp, c);
+        true
+    }
+
+    /// `pum_preview_set_text`: the lines of `info` in the buffer (an empty last line is left out); how many, and the cells of the widest
+    /// (as 'nowrap' counts them).
+    fn pum_preview_set_text(&mut self, info: &str) -> (usize, usize) {
         let mut lines: Vec<&str> = info.split('\n').collect();
         // Only skip if this is an empty line AND it's the last line
         if lines.last() == Some(&"") {
@@ -338,7 +427,7 @@ impl Editor {
             let len = self.buf.doc.text().len();
             self.edit_replace(0..len, &lines.join("\n"));
         }
-        lines.len()
+        (lines.len(), lines.iter().map(|l| self.str_cells(l, 0)).max().unwrap_or(0))
     }
 
     /// `pum_display` for Insert mode: the menu with `items`, `selected` is the one that is selected (-1: none), under the start

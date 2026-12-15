@@ -108,6 +108,8 @@ pub(super) struct Window {
     /// `w_grid.row_offset`, `w_grid.col_offset` as the last frame left them (`win_grid_alloc`): where a window of the layout is, the
     /// border of a float; 0 before the window is drawn.
     pub grid_off: (i64, i64),
+    /// `w_float_is_info`: the float of `popup` in 'completeopt' (`win_float_create_preview`).
+    pub float_is_info: bool,
 }
 
 const FRACTION_MULT: usize = 16384;
@@ -171,6 +173,7 @@ impl Window {
             config: Default::default(),
             float: None,
             grid_off: (0, 0),
+            float_is_info: false,
         }
     }
 

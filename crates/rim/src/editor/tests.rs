@@ -10598,3 +10598,69 @@ fn floats_draw_as_neovim_does() {
     }
     assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn popup_info_draws_as_neovim_does() {
+    // `popup.cases` (`tools/popup_oracle.py`): the menu of Insert completion with `popup` in 'completeopt', as a UI of Neovim 0.12.7 gets
+    // the screen after each key: rows 1 to 23, the text and a letter per cell for its attribute.
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("popup.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let setup: Vec<String> = f[0].split('\u{a6}').map(unescape_case).collect();
+        let keys: Vec<String> = f[1].split('\u{a6}').map(unescape_case).collect();
+        let rows: Vec<String> = f[2].split('\u{a6}').map(unescape_case).collect();
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
+        e.buf.path = None;
+        e.msgs.clear();
+        e.frame(80, 24);
+        e.source_string("case.vim", &setup.join("\n"));
+        for k in &keys {
+            let raw = match k.as_str() {
+                "<C-X>" => "\x18",
+                "<C-U>" => "\x15",
+                "<C-N>" => "\x0e",
+                "<C-P>" => "\x10",
+                "<C-E>" => "\x05",
+                "<BS>" => "\x7f",
+                other => other,
+            };
+            feed(&mut e, raw);
+            // The screen is drawn when the keys stop.
+            let f = e.frame(80, 24);
+            let _ = super::render::draw(&f, &mut e.shown, &mut std::io::sink());
+        }
+        let mut seen: Vec<u32> = Vec::new();
+        let got: Vec<String> = (0..23)
+            .map(|r| {
+                let (mut t, mut a) = (String::new(), String::new());
+                for c in 0..80 {
+                    let (s, attr) = e.shown.cell(r, c).unwrap_or_default();
+                    t.push_str(&s);
+                    let k = seen.iter().position(|&x| x == attr).unwrap_or_else(|| {
+                        seen.push(attr);
+                        seen.len() - 1
+                    });
+                    a.push(char::from(65 + k as u8));
+                }
+                format!("{t}|{a}")
+            })
+            .collect();
+        n += 1;
+        if let Some(at) = got.iter().zip(&rows).position(|(a, b)| a != b) {
+            if std::env::var("RIM_POPUP_SHOW").is_ok_and(|v| v.parse() == Ok(n - 1)) {
+                eprintln!("SHOW {}\nSHOW keys {keys:?}", setup.iter().filter(|l| l.starts_with("set ") || l.starts_with("let g:items") || l.starts_with("call setline") || l.starts_with("hi ") || l.contains("split")).cloned().collect::<Vec<_>>().join("\nSHOW "));
+                for (a, b) in rows.iter().zip(&got) {
+                    eprintln!("SHOW  nv  {a}\nSHOW  rim {b}");
+                }
+            }
+            bad.push(format!("case {}: row {at}\n  nv  {}\n  rim {}", n - 1, rows[at], got[at]));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
+}

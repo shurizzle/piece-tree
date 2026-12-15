@@ -335,7 +335,7 @@ impl Editor {
         self.window_by_id(id).is_some_and(|w| w.float.is_some())
     }
 
-    fn window_mut_any(&mut self, id: usize) -> Option<&mut super::windows::Window> {
+    pub(super) fn window_mut_any(&mut self, id: usize) -> Option<&mut super::windows::Window> {
         if self.win.id == id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) }
     }
 
@@ -743,6 +743,43 @@ impl Editor {
         }
         self.win_config_float(id, fc);
         id
+    }
+
+    /// `win_float_find_preview`: the float of `popup`, the first one from the end of the window list.
+    pub(super) fn win_float_find_preview(&self) -> Option<usize> {
+        self.floats.iter().rev().copied().find(|&id| self.window_by_id(id).is_some_and(|w| w.float_is_info))
+    }
+
+    /// `win_float_create_preview`: a hidden float of `style` `minimal` that cannot be focused, at the cursor, with a scratch buffer of its own
+    /// (`new_buf`) that is wiped when it is left; entered when `enter`. No autocommands run while it is made.
+    pub(super) fn win_float_create_preview(&mut self, enter: bool, new_buf: bool) -> Option<usize> {
+        let fc = WinConfig { col: self.win.wcol as f64, row: self.win.wrow as f64, focusable: false, noautocmd: true, hide: true, minimal: true, ..WinConfig::default() };
+        let saved = self.au_event_disable_all();
+        let wp = self.win_new_float(fc);
+        if new_buf {
+            // `nvim_create_buf(false, true)`: not listed, a scratch buffer ('buftype' "nofile"); then 'bufhidden' "wipe".
+            let b = self.new_scratch();
+            if let Some(buf) = self.buffer_mut(b) {
+                buf.listed = false;
+                // (rim has no swap file.)
+                (buf.opts.buftype, buf.opts.bufhidden) = ("nofile".into(), "wipe".into());
+            }
+            if self.win_set_buf(wp, b).is_err() {
+                self.au_event_restore(saved);
+                let _ = self.float_close(wp, false);
+                return None;
+            }
+        }
+        self.au_event_restore(saved);
+        if let Some(w) = self.window_mut_any(wp) {
+            w.float_is_info = true;
+            // 'wrap' is default on, 'scrolloff' zero
+            (w.opts.wrap, w.opts.scrolloff) = (true, Some(0));
+        }
+        if enter {
+            self.win_enter(wp);
+        }
+        Some(wp)
     }
 
     /// `win_set_minimal_style`.

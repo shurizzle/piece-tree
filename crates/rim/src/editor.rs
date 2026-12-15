@@ -507,6 +507,8 @@ pub struct Editor {
     split_new: Option<(windows::Window, usize)>,
     /// The layout and screen size the floats were last placed for (`Editor::floats_check_anchored`).
     float_layout: Option<float::LayoutKey>,
+    /// The line of a Backspace while `auto_indent` was set: the next key checks what it did to it (`ins_bs`).
+    bs_ai: Option<usize>,
     /// `split_disallowed`, `close_disallowed`: `window_layout_lock` while `WinNewPre` runs.
     split_disallowed: u32,
     close_disallowed: u32,
@@ -1038,6 +1040,7 @@ impl Editor {
             au_no_leave: 0,
             split_new: None,
             float_layout: None,
+            bs_ai: None,
             split_disallowed: 0,
             close_disallowed: 0,
             arg_had_last: false,
@@ -4971,10 +4974,23 @@ impl Editor {
                 self.rec.pop();
             }
         }
+        // `ins_bs`: `did_ai` stays after a Backspace (`Ctrl+W`, `Ctrl+U`) unless it joined lines or left the cursor in the first two
+        // columns; the key after it sees what it left.
+        if let Some(l) = self.bs_ai.take() {
+            let col = self.offset() - self.buf.doc.text().line_to_offset(self.win.line);
+            if self.win.line != l || col <= 1 {
+                self.auto_indent = None;
+            }
+        }
+        let ctrl_k = |c: char| key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char(c);
+        let bs_like = key.code == KeyCode::Backspace || ctrl_k('h') || ctrl_k('w') || ctrl_k('u');
         // (`did_ai` stays for a key of the completion, and for `Ctrl+E`/`Ctrl+Y` until they copy a char.)
         let copy_key = key.modifiers.contains(KeyModifiers::CONTROL) && matches!(key.code, KeyCode::Char('e' | 'y'));
-        if !matches!(key.code, KeyCode::Escape | KeyCode::Enter) && !copy_key && !self.compl_keeps_ai(key) {
+        if !matches!(key.code, KeyCode::Escape | KeyCode::Enter) && !copy_key && !bs_like && !self.compl_keeps_ai(key) {
             self.auto_indent = None;
+        }
+        if bs_like && self.auto_indent.is_some() && self.insert_pending.is_none() {
+            self.bs_ai = Some(self.win.line);
         }
         if let Some(p) = self.insert_pending.take() {
             if p == 'l' {
@@ -5662,6 +5678,12 @@ impl Editor {
     }
 
     fn leave_insert(&mut self) {
+        if let Some(l) = self.bs_ai.take() {
+            let col = self.offset() - self.buf.doc.text().line_to_offset(self.win.line);
+            if self.win.line != l || col <= 1 {
+                self.auto_indent = None;
+            }
+        }
         let (n, open) = mem::replace(&mut self.insert_repeat, (1, false));
         let keys = mem::take(&mut self.insert_keys);
         // After a cursor key the insertion was ended by `start_arrow`: `Esc` has nothing to add to what `.` holds.
@@ -5757,6 +5779,8 @@ impl Editor {
             self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
         }
         self.ins_leave_ctrl_c = false;
+        // `edit()` after the loop of `ins_esc`.
+        self.pum_check_clear();
     }
 
     /// A search for typed `pat`, with `ignorecase`/`smartcase` applied (`pat` is kept as typed).
