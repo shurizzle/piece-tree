@@ -4439,9 +4439,8 @@ fn no_last_eol(e: &Editor) -> bool {
 fn f_line2byte(e: &mut Editor, a: &[Value]) -> Value {
     let lnum = tv_get_lnum(e, &a[0]);
     let count = e.line_count() as i64;
-    // A buffer that never had a line has no chunk sizes to count with (`ml_usedchunks == -1`).
-    // shortcut: such a buffer is told by its empty undo tree, so `setline(1, '')` on a fresh buffer makes one, when memline's state is kept
-    if lnum < 1 || lnum > count + 1 || (e.buf.doc.text().is_empty() && e.buf.undo.numhead == 0) {
+    // A buffer that never had a line has no chunk sizes to count with (`ml_chunksize == NULL`).
+    if lnum < 1 || lnum > count + 1 || !e.buf.chunks {
         return int(-1);
     }
     let text = e.buf.doc.text();
@@ -4457,7 +4456,7 @@ fn f_line2byte(e: &mut Editor, a: &[Value]) -> Value {
 /// `byte2line({byte})`: the line that holds byte `byte` (from 1) of the buffer, its line break included; -1 past the end.
 fn f_byte2line(e: &mut Editor, a: &[Value]) -> Value {
     let boff = i64::from(e.nr(&a[0]) as i32) - 1;
-    if boff < 0 || (e.buf.doc.text().is_empty() && e.buf.undo.numhead == 0) {
+    if boff < 0 || !e.buf.chunks {
         return int(-1);
     }
     if boff == 0 {
@@ -4675,7 +4674,8 @@ fn f_wordcount(e: &mut Editor, _a: &[Value]) -> Value {
         Mode::Visual(k) => Some(k),
         _ => None,
     };
-    if !e.buf.ml_empty() {
+    // (`ML_EMPTY`: `setline()` clears it, even with an empty line.)
+    if !(e.buf.doc.text().is_empty() && e.buf.undo.empty) {
         let eol = eol_size(e);
         let text = e.buf.doc.text().clone();
         let bytepos = |(l, c): (usize, usize)| (l, graphemes::byte_of(&text.line(l), c) as i64);

@@ -123,6 +123,9 @@ pub(super) struct Buffer {
     pub loaded: Text,
     /// The file had no bytes, or there was none.
     pub empty_at_open: bool,
+    /// `ml_chunksize`: the sizes of the lines are kept once a line was added or deleted or changed its length (`ml_updatechunk`); before
+    /// that `line2byte()` has nothing to count with.
+    pub chunks: bool,
     /// `a`–`z`, `'`, `[`, `<`... as Neovim keeps them: a line and a byte column, which can lie past the end of the text.
     pub marks: HashMap<char, Mark>,
     /// Cluster indexes of recently used long lines, the most recent last (`Editor::with_index`).
@@ -201,6 +204,7 @@ impl Buffer {
             start_endofline: opts.endofline,
             loaded: doc.text().clone(),
             empty_at_open: doc.text().is_empty(),
+            chunks: !doc.text().is_empty(),
             doc,
             path,
             listed: true,
@@ -264,7 +268,7 @@ impl Buffer {
         self.start_eol = self.doc.eol();
         (self.opts.endofline, self.start_endofline) = (true, true);
         self.loaded = self.doc.text().clone();
-        self.empty_at_open = true;
+        (self.empty_at_open, self.chunks) = (true, false);
         self.undo = UndoTree::new(true);
         (self.u_line, self.syntax, self.new_change) = (None, None, false);
         self.cols = RefCell::default();
@@ -286,7 +290,7 @@ impl Buffer {
         self.undo = UndoTree::new(doc.text().is_empty());
         self.doc = doc;
         self.modified = false;
-        (self.opts.endofline, self.empty_at_open) = (endofline, !had_bytes);
+        (self.opts.endofline, self.empty_at_open, self.chunks) = (endofline, !had_bytes, had_bytes);
         self.save_file_ff();
         self.modelines_pending = self.path.is_some();
         self.unloaded = false;
@@ -1011,7 +1015,7 @@ impl Editor {
             }
             self.unload_if_unused(prev, !hide);
         }
-        (self.buf.opts.endofline, self.buf.empty_at_open) = (endofline, !had_bytes);
+        (self.buf.opts.endofline, self.buf.empty_at_open, self.buf.chunks) = (endofline, !had_bytes, had_bytes);
         self.buf.save_file_ff();
         if denied {
             self.denied_message();

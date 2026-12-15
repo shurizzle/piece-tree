@@ -977,6 +977,8 @@ impl Editor {
         // The entries swap sides every time (with `'undolevels'` 0 an undo of the same change again is a redo): go to the other one.
         let target = if self.buf.doc.seq() == h.before_ver { h.ver } else { h.before_ver };
         self.buf.doc.goto(target);
+        // (`u_undoredo` deletes and appends lines: `ml_updatechunk`.)
+        self.buf.chunks = true;
         let moved = self.buf.undo.swap(id, before.clone(), self.win.line, self.buf.doc.text().is_empty());
         // `u_undoredo` ends with `changed()` or `unchanged()` by the old flags, and keeps the current ones in the header.
         let old = mem::replace(&mut self.buf.undo.headers[id].changed, self.buf.modified);

@@ -1309,7 +1309,7 @@ impl Editor {
             e.denied_message();
         }
         e.dir_message();
-        (e.buf.opts.endofline, e.buf.empty_at_open) = (endofline, !had_bytes);
+        (e.buf.opts.endofline, e.buf.empty_at_open, e.buf.chunks) = (endofline, !had_bytes, had_bytes);
         e.buf.save_file_ff();
         e.arglist.push(arglist::ArgEntry { fname: e.buf.name(), fnum: 1 });
         Ok(e)
@@ -1790,6 +1790,11 @@ impl Editor {
         self.buf.changedtick += u64::from(!mem::take(&mut self.tick_skip));
         if !self.buf.doc.text().is_empty() {
             self.buf.undo.empty = false;
+        }
+        // `ml_updatechunk`: a line added or deleted, or one that changed its length, starts the sizes of the lines.
+        let after = self.buf.doc.text();
+        if after.len() != before.len() || after.line_count() != before.line_count() {
+            self.buf.chunks = true;
         }
         // (A splice that writes the text that was there leaves no edit, but the command did change the buffer: `.` repeats it.)
         self.changed = true;
@@ -6596,6 +6601,7 @@ impl Editor {
                 self.buf.set_modified(false);
                 self.buf.save_file_ff();
                 (self.buf.loaded, self.buf.empty_at_open) = (self.buf.doc.text().clone(), !had_bytes);
+                self.buf.chunks |= had_bytes;
                 self.changed = false;
                 self.buf.changedtick = tick + if was_unloaded { 0 } else { 2 };
                 self.buf.read_ticks();

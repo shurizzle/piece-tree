@@ -656,7 +656,7 @@ impl Editor {
         self.ensure_syntax();
         // `M.foldexpr`: the first call makes the cache, which is filled from the event loop; it only reads it.
         // The buffer that never had a line (`line2byte(1) <= 0`) has nothing to compute yet.
-        let empty = self.buf.doc.text().is_empty() && self.buf.undo.numhead == 0;
+        let empty = !self.buf.chunks;
         let Some(syn) = &mut self.buf.syntax else { return (0, false) };
         let info = syn.fold.get_or_insert_with(|| folds::FoldInfo::new(empty));
         info.levels.get((lnum - 1) as usize).copied().unwrap_or((0, false))
@@ -680,8 +680,7 @@ impl Editor {
         self.sync_syntax();
         let (minlines, nestmax) = (self.win.opts.fold.minlines, self.win.opts.fold.nestmax);
         let text = self.buf.doc.text().clone();
-        // shortcut: a buffer that never had a change counts as one that never had a line, when `undolevels` is -1 it is wrong
-        let fresh = text.is_empty() && self.buf.undo.numhead == 0;
+        let fresh = !self.buf.chunks;
         let Some(syn) = self.buf.syntax.as_mut() else { return false };
         let Some(info) = syn.fold.as_mut() else { return false };
         info.init_pending = false;
