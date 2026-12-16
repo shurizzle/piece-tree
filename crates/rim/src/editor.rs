@@ -5922,11 +5922,11 @@ impl Editor {
         let b = &self.buf;
         let dirty = self.is_dirty();
         let o = &b.opts;
+        // (No `[Read errors]`: `BF_READERR` is not tracked, see `list_buffers`.)
         let flags = format!(
-            "{}{}{}{}",
+            "{}{}{}",
             if b.notedited && !o.bt_dontwrite() { "[Not edited]" } else { "" },
             if b.new_file && !o.bt_dontwrite() { "[New]" } else { "" },
-            if b.read_error { "[Read errors]" } else { "" },
             if o.readonly { if o.shortmess('r') { "[RO]" } else { "[readonly]" } } else { "" },
         );
         let state = if dirty { if o.shortmess('m') { " [+]" } else { " [Modified]" } } else { " " };
@@ -6574,11 +6574,19 @@ impl Editor {
         }
         // `readfile`: `BufReadCmd` reads instead, once the buffer is empty; else `BufReadPre`.
         let read_cmd = self.buf.path_name().is_some_and(|f| self.bufreadcmd_wanted(&f, Some(id)));
-        if !read_cmd {
+        let nofileread = read_cmd || self.buf.opts.bt_nofileread();
+        // `readfile` with `BF_CHECK_RO`: 'readonly' is reset, and set again for a file this process may not write; a file that
+        // cannot be opened fails before `BufReadPre`.
+        let denied = !nofileread && path.exists() && !path.is_dir() && std::fs::File::open(&path).is_err();
+        if !nofileread {
+            self.buf.opts.readonly = false;
+        }
+        let file_ro = !nofileread && !denied && path.exists() && !path.is_dir() && script::sysfuncs::file_readonly(&path);
+        if !read_cmd && !denied {
             self.read_pre();
         }
         // `READ_NOFILE`: a buffer that is not a file does not read its name.
-        match if read_cmd || self.buf.opts.bt_nofileread() { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
+        match if nofileread || denied { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
             Ok((doc, endofline, had_bytes)) => {
                 self.buf.opts.endofline = endofline;
                 // `buf_freeall` and the read: the folds of every window that shows the buffer are made again.
@@ -6619,6 +6627,16 @@ impl Editor {
                 self.buf.changedtick = tick + if was_unloaded { 0 } else { 2 };
                 self.buf.read_ticks();
                 self.clamp();
+                if file_ro {
+                    self.buf.opts.readonly = true;
+                }
+                if denied {
+                    // `open_buffer` after a failed `readfile`: `BufEnter` only.
+                    self.denied_message();
+                    let id = self.buf.id;
+                    self.au_buf(script::auevents::EVENT_BUFENTER, id);
+                    return;
+                }
                 if read_cmd {
                     self.buf.read_cmd = true;
                     self.read_pre();

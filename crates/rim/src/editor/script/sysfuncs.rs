@@ -292,6 +292,13 @@ fn access(name: &str, mode: libc::c_int) -> bool {
     unsafe { libc::access(c.as_ptr(), mode) == 0 }
 }
 
+/// `readfile`'s `file_readonly`: the file has no write bit or this process may not write it (`os_file_is_writable`).
+pub(in crate::editor) fn file_readonly(name: &std::path::Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    let no_w_bit = std::fs::metadata(name).is_ok_and(|m| m.permissions().mode() & 0o222 == 0);
+    no_w_bit || !access(&name.to_string_lossy(), libc::W_OK)
+}
+
 /// `is_executable`: a regular file (after links) this process may run; its absolute name when asked.
 fn is_executable(name: &str) -> bool {
     std::fs::metadata(name).is_ok_and(|m| m.is_file()) && access(name, libc::X_OK)

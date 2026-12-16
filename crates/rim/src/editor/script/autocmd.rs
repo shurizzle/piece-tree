@@ -1854,7 +1854,7 @@ impl Editor {
             self.apply_autocmds(EVENT_BUFNEWFILE, Some(&sfname), Some(&sfname), false, Some(id));
             return false;
         }
-        let reread = self.buf.path.clone().filter(|_| !self.buf.read_error && !self.buf.opts.bt_nofileread() && self.has_autocmd(EVENT_BUFREADPRE, &sfname, Some(id)));
+        let reread = self.buf.path.clone().filter(|_| !self.buf.opts.bt_nofileread() && self.has_autocmd(EVENT_BUFREADPRE, &sfname, Some(id)));
         let Some(path) = reread else {
             self.apply_autocmds(EVENT_BUFREADPRE, None, Some(&sfname), false, Some(id));
             return false;
@@ -1929,7 +1929,7 @@ impl Editor {
                 if append {
                     b.new_file = false;
                 } else {
-                    (b.notedited, b.new_file, b.read_error) = (false, false, false);
+                    (b.notedited, b.new_file) = (false, false);
                 }
             }
             // The buffer is still changed: the autocommands did not work.

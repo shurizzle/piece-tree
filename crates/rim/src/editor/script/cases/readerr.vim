@@ -221,3 +221,82 @@ call setline(1, "y")
 e #
 echo execute('ls h')
 echo getbufinfo('f.x')[0].changed
+
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+let g:ev = []
+au BufReadPre * call add(g:ev, 'BufReadPre')
+au BufReadPost * call add(g:ev, 'BufReadPost')
+au BufEnter * call add(g:ev, 'BufEnter')
+au BufNew * call add(g:ev, 'BufNew')
+au BufAdd * call add(g:ev, 'BufAdd')
+au FileType * call add(g:ev, 'FileType')
+au BufWinEnter * call add(g:ev, 'BufWinEnter')
+au BufNewFile * call add(g:ev, 'BufNewFile')
+au BufFilePre * call add(g:ev, 'BufFilePre')
+au BufRead * call add(g:ev, 'BufRead')
+au FileReadPre * call add(g:ev, 'FileReadPre')
+au BufWinLeave * call add(g:ev, 'BufWinLeave')
+au BufLeave * call add(g:ev, 'BufLeave')
+e f.x
+echo g:ev &ro &modified line('$') getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+e f.x
+call setline(1, 'z')
+let v:errmsg = ''
+silent! w
+echo v:errmsg &modified
+silent! w!
+echo v:errmsg &modified
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+e f.x
+call setfperm('f.x', 'rw-------')
+e
+echo getline(1, '$') &ro
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+e f.x
+let v:errmsg = ''
+silent! w
+echo v:errmsg
+call setfperm('f.x', 'rw-------')
+silent! w
+echo v:errmsg readfile('f.x')
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', 'r--r--r--')
+e f.x
+echo &ro
+call setfperm('f.x', 'rw-r--r--')
+e
+echo &ro
+call setfperm('f.x', 'r--r--r--')
+e!
+echo &ro
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', 'r--r--r--')
+e f.x
+call setline(1, 'b')
+echo &ro &modified
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+e f.x
+file
+echo execute('file')
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', 'r--------')
+e f.x
+echo execute('file')
+call setfperm('f.x', '---------')
+e
+echo execute('file') getline(1, '$')
+echo execute('ls')

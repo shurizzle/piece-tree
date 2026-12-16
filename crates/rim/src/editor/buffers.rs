@@ -76,8 +76,6 @@ pub(super) struct Buffer {
     pub notedited: bool,
     /// `BF_NEW`: the file did not exist when the buffer was made.
     pub new_file: bool,
-    /// `BF_READERR`: the file could not be read.
-    pub read_error: bool,
     /// `b_sfname`: the name as it was typed when the buffer got it (`./x`, `d/`, an absolute one); none: the full name under the
     /// current directory is shortened (`shorten_fnames`, after `:cd`).
     pub sfname: Option<String>,
@@ -236,7 +234,6 @@ impl Buffer {
             never_loaded: false,
             notedited: false,
             new_file: false,
-            read_error: false,
             sfname: None,
             unloaded: false,
             did_filetype: false,
@@ -708,7 +705,9 @@ impl Editor {
     pub(super) fn denied_message(&mut self) {
         self.buf.opts.readonly = true;
         let name = self.buf_short_name();
-        self.info(format!("\"{name}\" [Permission Denied]"));
+        // `filemess`: with `O` in 'shortmess' the message overwrites the line a message left (`msg_scroll` off: `\r`).
+        let cr = if self.msgs.redir_col != 0 && self.buf.opts.shortmess('O') { "\r" } else { "" };
+        self.info(format!("{cr}\"{name}\" [Permission Denied]"));
     }
 
     /// `b_nwindows` of the current buffer: the current window and the others that show it.
@@ -995,6 +994,8 @@ impl Editor {
             Err(_) => (Document::new(""), true, false, true),
         };
         let path_exists = path.exists();
+        // (`readfile` with `BF_CHECK_RO`: a file this process may not write makes the buffer 'readonly'.)
+        let file_ro = !read_cmd && !denied && path_exists && !path.is_dir() && super::script::sysfuncs::file_readonly(&path);
         if self.curbuf_reusable() {
             // `buflist_new(.., BLN_CURBUF)`: the buffer is freed and made again, with its number.
             let id = self.buf.id;
@@ -1018,12 +1019,23 @@ impl Editor {
         self.buf.save_file_ff();
         if denied {
             self.denied_message();
-            self.buf.read_error = true;
         }
         self.buf.new_file = !denied && !path_exists;
         self.buf.read_cmd = read_cmd;
         if let Some(l) = self.au.left {
             self.au_win_leave(l, false);
+        }
+        if denied && !read_cmd {
+            // `readfile` fails before `BufReadPre`; `open_buffer` gives `BufEnter` and returns: no modelines, no `BufWinEnter`.
+            if std::mem::take(&mut self.buf.kmap_init) {
+                let _ = self.keymap_init();
+            }
+            let id = self.buf.id;
+            self.au_buf(super::script::auevents::EVENT_BUFENTER, id);
+            return Ok(());
+        }
+        if file_ro {
+            self.buf.opts.readonly = true;
         }
         if self.read_pre() {
             self.enter_after_read();
@@ -1228,7 +1240,7 @@ impl Editor {
     /// one yet), `%` current, `#` alternate, `+` modified; `line N` goes to column 40 or one blank after the name.
     // (No terminal buffers in rim: `R` and `F` list none.)
     // shortcut: `x` lists none and no buffer shows it: `BF_READERR` is set when autocommands abort the read of a file (`aborting()` in
-    // `open_buffer`), which rim's `read_error` (a file that could not be read) is not; when a read can be aborted.
+    // `open_buffer`), which rim does not track; when a read can be aborted.
     pub(super) fn list_buffers(&self, bang: bool, arg: &str) -> String {
         let home = std::env::var("HOME").unwrap_or_default();
         let has = |c: char| arg.contains(c);
@@ -1342,7 +1354,7 @@ impl Editor {
                 b.last_changedtick = b.changedtick;
             }
             // `BF_WRITE_MASK` goes with a write of the whole buffer.
-            (b.notedited, b.new_file, b.read_error) = (false, false, false);
+            (b.notedited, b.new_file) = (false, false);
             b.set_modified(false);
             b.save_file_ff();
             b.undo.unchanged();

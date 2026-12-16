@@ -168,3 +168,59 @@ line    8:          W10: Warning: Changing a readonly file
 
   2 #h=+ "f.x"                          line 1
 1
+"---
+
+"f.x" [Permission Denied]
+['BufNew', 'BufAdd', 'BufEnter'] 1 0 1 0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
+line    6:
+E45: 'readonly' option is set (add ! to override)
+E45: 'readonly' option is set (add ! to override) 1
+"f.x" 1L, 2B written
+E45: 'readonly' option is set (add ! to override) 0
+"---
+
+"f.x" [Permission Denied]
+['a'] 0
+"---
+
+"f.x" [Permission Denied]
+Error in {file}:
+line    5:
+E45: 'readonly' option is set (add ! to override)
+E45: 'readonly' option is set (add ! to override)
+Error in {file}:
+line    8:
+E45: 'readonly' option is set (add ! to override)
+E45: 'readonly' option is set (add ! to override) ['a']
+"---
+
+1
+0
+1
+"---
+
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
+1 1
+"---
+
+"f.x" [Permission Denied]
+"f.x" [readonly] --No lines in buffer--
+
+"f.x" [readonly] --No lines in buffer--
+"---
+
+
+"f.x" [readonly] 1 line --100%--
+"f.x" [Permission Denied]
+
+"f.x" [readonly] --No lines in buffer-- ['']
+
+  1 %a=  "f.x"                          line 1
