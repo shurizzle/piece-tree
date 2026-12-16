@@ -686,7 +686,6 @@ def rightleft():
 def tsconceal_cases():
     """What the highlights query of a tree-sitter grammar conceals (`(#set! conceal "x")`): the Lua grammar of Neovim with the query of
     `cases/tsconceal.scm`, the same file rim is given (the oracle sets it with `vim.treesitter.query.set()`)."""
-    rnd = random.Random(240)
     cases = []
     POOL = [
         'local x = "hello world" -- a comment',
@@ -702,29 +701,48 @@ def tsconceal_cases():
         "x = x + 1",
         "local f = function(a, b) return a .. \"-\" .. b end",
     ]
-    for _ in range(300):
-        opts = ["set nonu noru nosc nosmd tgc", "set cole=%d" % rnd.choice([1, 2, 2, 3]), "set cocu=" + rnd.choice(["", "", "n", "nv", "nvic"])]
-        for o, pr in [("set nu", 0.2), ("set nowrap", 0.25), ("set cul", 0.15), ("set list", 0.1), ("set lbr", 0.1), ("set bri", 0.1)]:
-            if rnd.random() < pr:
-                opts.append(o)
-        if rnd.random() < 0.25:
-            opts.append("set lcs=conceal:" + rnd.choice(["#", "~"]))
-        lines = rnd.sample(POOL, rnd.randint(1, 5))
-        w = rnd.choice([None, None, 40, 24, 14])
-        b = list(opts) + ["set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
-        if w:
-            b += ["vsplit", "vertical resize %d" % w]
-        b += ["let g:r = []", "normal! gg0"]
-        for _ in range(rnd.randint(1, 4)):
-            if rnd.random() < 0.6:
-                b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20, 30])))
-            else:
-                b.append('silent! execute "normal! %s"' % rnd.choice(["w", "e", "b", "$", "0", "j", "k", "ll", "2w", "fx", "f,", "gj"]))
-            b.append("redraw")
-            b.append("call add(g:r, Where())")
-        # (A line whose hidden text makes it take more rows than were counted is drawn over the next one by the incremental redraw of Neovim: the screen is drawn whole.)
-        b += ["redraw!", "let g:d = Win()", "echo g:r", "echo g:d"]
-        cases.append("\n".join(b))
+    # Then ranges over several lines (`[[...]]`, `--[[...]]`) next to each other, under a search, a window match or a Visual area, from a
+    # seed of their own: the cases above stay as they were.
+    MULTI = [["local s = [[long", "string]] .. x"], ["--[[ a block", "comment ]] x = 1"], ["y = [[", "", "three 42]]"], ["--[[x", "x]] print(x)"]]
+    GROUPS = ["ctermbg=4 guibg=Blue", "ctermfg=1 guifg=Red", "cterm=underline gui=underline"]
+    for seed, n, more in [(240, 300, False), (241, 150, True)]:
+        rnd = random.Random(seed)
+        for _ in range(n):
+            opts = ["set nonu noru nosc nosmd tgc", "set cole=%d" % rnd.choice([1, 2, 2, 3]), "set cocu=" + rnd.choice(["", "", "n", "nv", "nvic"])]
+            for o, pr in [("set nu", 0.2), ("set nowrap", 0.25), ("set cul", 0.15), ("set list", 0.1), ("set lbr", 0.1), ("set bri", 0.1)]:
+                if rnd.random() < pr:
+                    opts.append(o)
+            if rnd.random() < 0.25:
+                opts.append("set lcs=conceal:" + rnd.choice(["#", "~"]))
+            # (The batch of ranges over lines leaves the wide chars out: a hidden one at the end of a row is a bug of Neovim, see `KNOWN`.)
+            lines = rnd.sample([p for p in POOL if p.isascii()] if more else POOL, rnd.randint(1, 5))
+            if more:
+                for m in rnd.sample(MULTI, rnd.randint(1, 2)):
+                    k = rnd.randint(0, len(lines))
+                    lines[k:k] = m
+            w = rnd.choice([None, None, 40, 24, 14])
+            b = list(opts) + ["set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+            if w:
+                b += ["vsplit", "vertical resize %d" % w]
+            b += ["let g:r = []", "normal! gg0"]
+            for _ in range(rnd.randint(1, 4)):
+                if rnd.random() < 0.6:
+                    b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20, 30])))
+                else:
+                    b.append('silent! execute "normal! %s"' % rnd.choice(["w", "e", "b", "$", "0", "j", "k", "ll", "2w", "fx", "f,", "gj"]))
+                b.append("redraw")
+                b.append("call add(g:r, Where())")
+            if more:
+                if rnd.random() < 0.5:
+                    b.append("set hls | let @/ = %s" % q(rnd.choice(["x", "l", "o", "42", "]]", "\\[\\[", "s"])))
+                if rnd.random() < 0.5:
+                    b.append("hi M1 " + rnd.choice(GROUPS))
+                    b.append("call matchadd('M1', %s, %d)" % (q(rnd.choice(["x", "o", "ng", "a b", "4"])), rnd.choice([0, 10, 20])))
+                if rnd.random() < 0.4:
+                    b.append("call feedkeys(%s, 'xt')" % q(rnd.choice(["v", "vj", "V", "vjl", "\\<C-v>jl"])))
+            # (A line whose hidden text makes it take more rows than were counted is drawn over the next one by the incremental redraw of Neovim: the screen is drawn whole.)
+            b += ["redraw!", "let g:d = Win()", "echo g:r", "echo g:d"]
+            cases.append("\n".join(b))
     return cases
 
 

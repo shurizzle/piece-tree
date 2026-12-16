@@ -50,7 +50,7 @@ The committed seed of each corpus passes (with the `KNOWN` list of `golden.rs`: 
 | Corpus | Seeds | Differences |
 |---|---|---|
 | `conceal` | 170-174, 176 | 1-8 per seed, every one at a line where the rules `rim` does not copy would fire (a wide char hidden or replaced at the last cell); with those rules switched on `rim` matched Neovim on all of them (checked by line of text, not by cell) |
-| `tsconceal` | 241-243 | 17-24 per seed, the same |
+| `tsconceal` | 241-243 (of the first batch, seed 240) | 17-24 per seed, the same |
 | `virtinline` | 230-236 | case 211 of seed 232 (the `combine` leftover) and case 84 of seed 232 (the Tab after inline text, see `limitations.md`) |
 | `inline_mouse.cases` | 190-194 | 0 |
 

@@ -110,7 +110,9 @@ def main():
         if f.name.startswith(("tsconceal", "tshl")):
             # The query of cases/<name>.scm replaces the highlights of the Lua grammar, and the highlighter is started (rim does it for a filetype).
             scm = (f.parent / (f.name.split(".")[0] + ".scm")).resolve()
-            pre = "lua vim.treesitter.query.set('lua', 'highlights', table.concat(vim.fn.readfile('%s'), '\\n'))\n" % scm
+            # (`_ts_force_sync_parsing`: the parse of Neovim 0.12 has a time budget, and with a process on each core a case could be drawn
+            # before its tree, with no highlight at all; rim parses before it draws.)
+            pre = "let g:_ts_force_sync_parsing = v:true\n" + "lua vim.treesitter.query.set('lua', 'highlights', table.concat(vim.fn.readfile('%s'), '\\n'))\n" % scm
             scripts = [pre + x.replace("set ft=lua", "set ft=lua | lua vim.treesitter.start()") for x in scripts]
         # Each case runs in its own directory and Neovim process: all the cores work.
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
