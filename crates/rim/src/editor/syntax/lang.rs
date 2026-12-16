@@ -12,6 +12,9 @@ use super::SynColor;
 /// What each capture of the highlights is drawn with.
 pub(super) type CaptureStyles = Rc<Vec<Option<SynColor>>>;
 
+/// The `priority` a highlights pattern sets, and those it sets for its captures (by capture index).
+pub(super) type Priority = (Option<i64>, Vec<(u32, i64)>);
+
 /// A loaded grammar with its queries.
 pub(in crate::editor) struct Lang {
     pub name: String,
@@ -23,6 +26,8 @@ pub(in crate::editor) struct Lang {
     pub(super) folds: Option<Query>,
     /// What each capture of the locals query is.
     pub(super) local_kinds: Vec<LocalKind>,
+    /// The `priority` of each pattern of the highlights (`(#set! priority 90)`) and of its captures (`(#set! @cap priority 90)`).
+    pub(super) priorities: Vec<Priority>,
     /// `capture_styles` of the last highlight generation and environment asked for.
     styles: RefCell<Option<(u64, Env, CaptureStyles)>>,
 }
@@ -140,7 +145,16 @@ impl Lang {
                 })
                 .collect()
         });
-        Ok(Lang { name: name.into(), language, highlights, objects, locals, injections, folds, local_kinds, styles: Default::default() })
+        // (`vim._tointeger`: a value that is not an integer is none.)
+        let int = |v: &Option<Box<str>>| v.as_deref().and_then(|v| v.trim().parse::<i64>().ok());
+        let priorities = (0..highlights.pattern_count())
+            .map(|p| {
+                let props = highlights.property_settings(p);
+                let of = |c: Option<usize>| props.iter().filter(|s| &*s.key == "priority" && s.capture_id == c).find_map(|s| int(&s.value));
+                (of(None), props.iter().filter(|s| &*s.key == "priority").filter_map(|s| Some((s.capture_id? as u32, int(&s.value)?))).collect())
+            })
+            .collect();
+        Ok(Lang { name: name.into(), language, highlights, objects, locals, injections, folds, local_kinds, priorities, styles: Default::default() })
     }
 
     /// Loads grammar `name` from `dir`; `Ok(None)` when it is not installed.

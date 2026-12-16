@@ -1058,6 +1058,8 @@ impl Editor {
         // The colors of the extmarks with a `hl_group`, by priority (a mark without an end colors nothing).
         // A mark of `priority` 100 or less is under the colors of tree-sitter (`vim.hl.priorities.treesitter`): the highlighter adds its
         // ranges after the marks, and `decor_redraw_col` combines them by priority, then by the order they came in (`decor_range_insert`).
+        // shortcut: every capture is taken at 100 here, a capture's own `priority` is not weighed against a mark's, when marks and
+        // queries with priorities near each other meet.
         const TS_PRIORITY: i64 = 100;
         // Per mark: the ranges of each visible line, its style, whether it is under the syntax.
         type ExtHl = (Vec<Vec<Range<usize>>>, Style, bool);

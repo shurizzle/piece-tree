@@ -255,7 +255,9 @@ pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>,
     out
 }
 
-/// Highlight captures over `range`: larger nodes first, so inner ones and later patterns win.
+/// Highlight captures over `range`, combined as `decor_redraw_col` combines the ranges of the highlighter (`hl_combine_attr`): by
+/// `priority` (100, `vim.hl.priorities.treesitter`, unless the pattern or the capture sets one; `@nospell` one more), then in the order
+/// the query gives them.
 pub(super) fn captured(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Vec<Option<SynColor>> {
     captured_with(lang, tree, range, cols, Nodes(text))
 }
@@ -266,22 +268,28 @@ pub(super) fn captured_stale(lang: &Lang, tree: &Tree, text: &Text, range: Range
 }
 
 fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Option<SynColor>], text: impl TextProvider<&'t [u8]>) -> Vec<Option<SynColor>> {
-    let mut out = vec![None; range.len()];
+    let mut out: Vec<Option<SynColor>> = vec![None; range.len()];
     let mut cursor = QueryCursor::new();
     cursor.set_byte_range(range.clone());
     let mut caps = Vec::new();
+    let names = lang.highlights.capture_names();
     let mut it = cursor.captures(&lang.highlights, tree.root_node(), text);
     while let Some((m, i)) = it.next() {
         let c = m.captures()[*i];
         if let Some(col) = cols[c.index as usize] {
-            caps.push((c.node.byte_range(), m.pattern_index, col));
+            let (pat, own) = &lang.priorities[m.pattern_index];
+            let pri = pat.or_else(|| own.iter().find(|(id, _)| *id == c.index).map(|(_, p)| *p)).unwrap_or(100) + i64::from(names[c.index as usize] == "nospell");
+            caps.push((c.node.byte_range(), pri, col));
         }
     }
-    caps.sort_by_key(|(r, p, _)| (Reverse(r.len()), *p));
-    for (r, _, col) in caps {
+    // (A stable sort: the same priority keeps the order of the query.)
+    caps.sort_by_key(|(_, p, _)| *p);
+    for (r, _, (c0, c1)) in caps {
         // Clamped at both ends: the ranges of a stale tree may reach past the bytes asked for.
         let (from, to) = (r.start.clamp(range.start, range.end), r.end.clamp(range.start, range.end));
-        out[from - range.start..to.max(from) - range.start].fill(Some(col));
+        for o in &mut out[from - range.start..to.max(from) - range.start] {
+            *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+        }
     }
     out
 }

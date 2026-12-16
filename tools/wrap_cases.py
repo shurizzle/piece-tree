@@ -1335,7 +1335,10 @@ def tshl_cases():
     PATS = ["o", "l", "a", "local", "1", "end", "\\<x\\>", "[\"']", "--.*", "n"]
     # Then the same with a Visual area (`hl_combine_attr(syntax_attr, area_attr)`), from a seed of its own: the cases above stay as they were.
     # And the `hl_group` of extmarks, under a Visual area or not, with the syntax or without it (`Style::DecorUnder`, `Style::DecorVisual`).
-    for seed, n, visual, marks in [(250, 200, False, False), (251, 100, True, False), (252, 150, True, True)]:
+    # And captures over each other, some with a `priority` (`(#set! priority 90)`): `decor_redraw_col` combines them by priority, then in
+    # the order of the query (the `@tshl.*` captures of `cases/tshl.scm`, which have no group in the cases above).
+    TSHL = ["call", "name", "low", "high", "cap", "bin", "left"]
+    for seed, n, visual, marks in [(250, 200, False, False), (251, 100, True, False), (252, 150, True, True), (253, 150, True, False)]:
         rnd = random.Random(seed)
         for _ in range(n):
             # ('termguicolors': the colors of the syntax are in the plane drawn only, see `Style::Syntax`.)
@@ -1346,6 +1349,9 @@ def tshl_cases():
             lines = rnd.sample(POOL, rnd.randint(1, 5))
             ft = [] if marks and rnd.random() < 0.25 else ["set ft=lua"]
             b = list(opts) + ft + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+            if seed == 253:
+                for c in rnd.sample(TSHL, rnd.randint(2, 5)):
+                    b.append("hi @tshl.%s %s" % (c, rnd.choice(GROUPS + ["cterm=bold gui=bold", "cterm=italic gui=italic"])))
             if marks:
                 b.append("let g:ns = nvim_create_namespace('t')")
                 for _ in range(rnd.randint(1, 3)):
@@ -1370,7 +1376,7 @@ def tshl_cases():
                 b.append("hi M2 " + rnd.choice(GROUPS))
                 b.append("2match M2 /%s/" % rnd.choice(PATS))
             b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20])))
-            if visual and (not marks or rnd.random() < 0.7):
+            if visual and (not marks or rnd.random() < 0.7) and (seed != 253 or rnd.random() < 0.4):
                 v = rnd.choice(["", "", "ctermbg=4 guibg=Blue", "cterm=reverse gui=reverse", "ctermfg=1 guifg=Red"])
                 if v:
                     b.append("hi clear Visual | hi Visual " + v)

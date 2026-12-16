@@ -437,7 +437,11 @@ impl Syntax {
             let refs = resolve(&local_chunks(&l.lang, &l.tree, text, cache, CHUNK_MAX, r.end), &r);
             drop(caches);
             for (k, c) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()).into_iter().enumerate() {
-                out[at + k] = c.or(out[at + k]);
+                // (The ranges of a layer come after those of its parent: combined over them.)
+                out[at + k] = match (out[at + k], c) {
+                    (Some((o0, o1)), Some((c0, c1))) => Some((o0.combine_gui(c0), o1.combine(c1))),
+                    (o, c) => c.or(o),
+                };
             }
         }
         out
