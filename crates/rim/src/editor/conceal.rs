@@ -5,8 +5,8 @@
 //! row breaks where it would without concealing ("`boguscols`"): the cells that were hidden are left blank at the end of the row. A Tab
 //! after hidden text gets the cells that were hidden, so the text after it stays where it was (`fix_for_boguscols`).
 //!
-//! shortcut: only the matches of the window conceal (`matchadd()`, `:match`), not `:syntax` items (rim has none) nor the `conceal`
-//! property of tree-sitter queries or extmarks; upgrade when rim has them.
+//! The matches of the window (`matchadd()`, `:match`), the `conceal` of tree-sitter queries and of extmarks hide text; `:syntax` items
+//! do not (rim has none).
 
 use std::ops::Range;
 

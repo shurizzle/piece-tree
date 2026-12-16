@@ -1654,13 +1654,22 @@ impl Editor {
                             let col = self.line_col(n, b);
                             let v = self.vcols_at((n, col)).0;
                             if wrap {
-                                (v >= row_v && next_v.is_none_or(|nv| v < nv)).then(|| gut_cells + head + (v - row_v))
+                                // (From the first cell of the row: a Tab cut by the row edge starts on the row before.)
+                                (v >= row_v && next_v.is_none_or(|nv| v < nv)).then(|| gut_cells + head + v.saturating_sub(row_v.max(ww.row_start(kk) + head)))
                             } else {
                                 // (An overlay whose char is left of the window starts at the first cell: `decor_init_draw_col` takes the cell the drawing is at.)
                                 Some(gut_cells + v.saturating_sub(left))
                             }
                         };
-                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, last, w, gutter: gut_cells, cell_of: &cell_of, tabs };
+                        // The byte the drawing of the line starts at (`ptr` after the cells of `w_leftcol` or `w_skipcol` are skipped): a mark
+                        // before it is on text the window does not show.
+                        let start_byte = match k == skip {
+                            false => 0,
+                            true if wrap => r.row_byte(kk),
+                            true if left > 0 => graphemes::cells(s, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).find(|c| c.end() > left).map_or(s.len(), |c| c.a),
+                            true => 0,
+                        };
+                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, start_byte, last, w, gutter: gut_cells, cell_of: &cell_of, tabs };
                 super::virttext::draw_virt_row(&mut spans, &mut vt_items, &mut vt_eol, &vrow);
                     }
                     // `linehl` of a sign: the whole line gets the group, to the end of the window.

@@ -19330,3 +19330,4185 @@ call add(g:r, Where())
 let g:d = Win()
 echo g:r
 echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota', 'short'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 4, {'virt_text': [['·']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 4, {'virt_text': [['→→', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 2, {'virt_text': [['long text here', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(2, 41)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['', 'NonText'], ['日本', ['Comment', 'Error']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 25, {'virt_text': [['→→', 'Visual'], ['a\tb', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 43, {'virt_text': [[' ']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 22)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 3, {'virt_text': [['x'], [' ']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 18, {'virt_text': [['a\tb', 'NonText'], ['a\tb', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 40, {'virt_text': [['abc', 'Visual'], ['', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 41)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['long text here', ['NonText', 'Comment']], ['é', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['x', 4]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 3)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 9, {'virt_text': [['long text here', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 48, {'virt_text': [['long text here', 4], ['x', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 43)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'short', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 8, {'virt_text': [['XY', 'Visual'], ['a\tb', ['Visual', 'NonText']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['long text here', 'Error'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['x', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['abc', 'Search'], [' ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [[' ', 'Comment'], [' ', ['NonText', 'Error']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 24, {'virt_text': [['', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['→→', 'Directory'], ['abc', 1]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 4)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['→→'], ['→→', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 18, {'virt_text': [[' '], ['XY', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'tab	here	x	more	tabs', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 7, {'virt_text': [['→→', 'Search'], ['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [[' '], ['x', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 37)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['ZZZZZZ', 'Directory'], [' ', 3]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['XY', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(2, 11)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [[' ', ['Visual', 'Comment']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['ZZZZZZ', 11]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 45, {'virt_text': [['', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['long text here', 3]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 40)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 33, {'virt_text': [['long text here', 'Search'], ['·']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['XY', 2], ['x', 3]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 45)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 3, {'virt_text': [['ZZZZZZ', ['Search', 'Error']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 2, 55, {'virt_text': [['abc', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 2, 57, {'virt_text': [[' ', 4]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 50, {'virt_text': [['ZZZZZZ', 'Todo'], [' ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(3, 41)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 49, {'virt_text': [['abc', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 33, {'virt_text': [['·']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 56, {'virt_text': [['日本']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 54, {'virt_text': [['→→', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 21)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['long text here', 'NonText'], ['', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 12, {'virt_text': [['→→', 5]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 16, {'virt_text': [['long text here', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(3, 19)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 55, {'virt_text': [[''], ['ZZZZZZ', ['Search', 'Directory']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 44, {'virt_text': [['→→', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 35, {'virt_text': [['', ['NonText', 'NonText']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 38, {'virt_text': [['x', 'NonText'], ['ZZZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 1)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 40, {'virt_text': [['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['ZZZZZZ', 'Search'], ['long text here', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['long text here', 'NonText'], ['abc']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 48)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 34, {'virt_text': [['', 'Error'], ['abc', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['x', 'Error'], ['x', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(2, 8)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [['', 4]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 46, {'virt_text': [['ZZZZZZ', 'Comment'], ['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 33)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [['é', 2], ['XY', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 49, {'virt_text': [['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['日本', 'Search'], ['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 17)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 45, {'virt_text': [['XY', ['Comment', 'Directory']], ['XY', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 34, {'virt_text': [['a\tb'], ['x']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 50, {'virt_text': [['XY', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'tab	here	x	more	tabs', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 52, {'virt_text': [['é', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(3, 3)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['→→', 4]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['·', 'NonText'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 33, {'virt_text': [['abc', 'Directory'], ['XY', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['→→', 'Visual'], ['', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['é', 'Directory'], ['ZZZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 29)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['ZZZZZZ', 'NonText'], [' ', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['a\tb', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 23)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['long text here', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 47, {'virt_text': [['ZZZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['', 'Search'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['x', 'NonText'], ['x', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 7, {'virt_text': [['XY', 12]], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 11, {'virt_text': [['abc', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 15)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['日本', 'NonText'], ['long text here', 0]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a\tb', ['Error', 'NonText']], [' ', ['Todo', 'Visual']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['·', 'Comment'], [' ', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 45)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 32, {'virt_text': [[' '], ['·']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 40, {'virt_text': [['é', 'Todo'], ['→→', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['é', 'Todo'], ['']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 36, {'virt_text': [['é', 11]], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 39, {'virt_text': [[' ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 50, {'virt_text': [['long text here'], ['→→']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 31, {'virt_text': [['ZZZZZZ'], ['a\tb', ['NonText', 'Comment']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 6)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 53, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 60, {'virt_text': [['·', ['Search', 'Comment']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['ZZZZZZ', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 43, {'virt_text': [['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 17, {'virt_text': [['x', 'Error'], ['abc', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 47, {'virt_text': [['long text here', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 43, {'virt_text': [['abc', 'Directory'], ['é', ['Search', 'Directory']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 8)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['é', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 2, 10, {'virt_text': [['é', 2], ['ZZZZZZ', ['Visual', 'Comment']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['XY', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 23, {'virt_text': [['·', 'Search'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 37, {'virt_text': [['abc', 'Search'], ['abc', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 16, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 41)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['XY', 3], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 50, {'virt_text': [['long text here'], [' ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'tab	here	x	more	tabs', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 6, {'virt_text': [['XY', 'Directory'], ['XY', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(3, 39)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 10, {'virt_text': [['', ['Todo', 'Search']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 28)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['a\tb', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 56, {'virt_text': [['ZZZZZZ', 'NonText'], [' ']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 46, {'virt_text': [['→→', 11]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 15, {'virt_text': [['a\tb', 'Error'], ['日本', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 46, {'virt_text': [['é', 'NonText'], ['']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 41)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 46, {'virt_text': [['→→', 'Directory'], ['·', ['Error', 'Search']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 4)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['日本', 'NonText'], ['ZZZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 36, {'virt_text': [['é', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 1)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 11, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 45)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['long text here', ['Search', 'NonText']], [' ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 22, {'virt_text': [[' ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 22, {'virt_text': [['é', 'Comment'], ['XY', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 13)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 39, {'virt_text': [['é', 8], ['', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 47, {'virt_text': [['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 44, {'virt_text': [['x'], ['é', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [[' ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [[' ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 29, {'virt_text': [[' ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['XY', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['XY', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 32, {'virt_text': [['→→'], ['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['é', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 31, {'virt_text': [['·', 2]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['→→', 'Error'], ['·']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 31)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [['abc', 'Directory'], ['ZZZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 44)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 35, {'virt_text': [[''], ['XY']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 36, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['日本', 'Visual'], ['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['·', 'Directory'], ['abc', 1]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 41, {'virt_text': [[''], ['XY']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 29, {'virt_text': [['x', ['Comment', 'NonText']], ['x', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 33, {'virt_text': [['é', 'Comment'], ['日本', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['x'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 44, {'virt_text': [[' ', 'Search'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 35, {'virt_text': [['→→', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 25)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 46, {'virt_text': [['long text here', 12], ['ZZZZZZ', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['long text here', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['XY', 'NonText'], ['abc', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['→→', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 19)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['long text here', 1]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 29, {'virt_text': [['abc', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['日本'], ['ZZZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 24)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['é', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 10, {'virt_text': [['XY'], ['x']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 11, {'virt_text': [['long text here', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 29)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'alpha beta gamma delta epsilon zeta eta theta iota', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 54, {'virt_text': [['XY', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 41, {'virt_text': [['x', 'Visual'], [' ']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 25, {'virt_text': [['long text here', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 49, {'virt_text': [['long text here', 'NonText'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(3, 35)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 19, {'virt_text': [['日本'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['日本']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 19, {'virt_text': [[' '], ['abc']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'tab	here	x	more	tabs', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 34, {'virt_text': [['é', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 2, 4, {'virt_text': [['long text here', ['Visual', 'Comment']], ['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 17, {'virt_text': [['long text here', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 31)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'short', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 40, {'virt_text': [['a\tb', 6], ['', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['abc', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 31, {'virt_text': [['a\tb', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['·']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 16)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 23, {'virt_text': [['abc', 'Directory'], ['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 30)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['XY'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 2, 26, {'virt_text': [['long text here', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'alpha beta gamma delta epsilon zeta eta theta iota', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['long text here'], ['x', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 32, {'virt_text': [['x'], ['', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 36, {'virt_text': [['日本', 'Error'], ['→→', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 14)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'short'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 10, {'virt_text': [['·', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['x', 1], ['→→', ['Todo', 'Comment']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['', 3], ['ZZZZZZ', 9]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 9)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['é', ['Comment', 'Todo']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['a\tb', 9]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 19, {'virt_text': [['日本', 1]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 9, {'virt_text': [['é'], ['·', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 34, {'virt_text': [['x']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 27, {'virt_text': [['·', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 42)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['日本'], ['a\tb', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 42)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 5, {'virt_text': [['abc', 'Search'], ['é', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(3, 2)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['', ['Error', 'Todo']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['ZZZZZZ'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 45, {'virt_text': [[' ', ['Directory', 'Error']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 2, 15, {'virt_text': [['日本', ['Visual', 'Comment']], [' ', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 15)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['long text here', 'Search'], ['é', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['→→'], ['x', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 43)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 34, {'virt_text': [['日本', 11], ['x']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 28, {'virt_text': [[' ', 'Comment'], ['abc', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 35, {'virt_text': [['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['日本', 'Search'], ['a\tb', 8]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 48, {'virt_text': [['ZZZZZZ', 12]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 37, {'virt_text': [['→→'], ['abc']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 55, {'virt_text': [[' ', 'Search'], ['é', 11]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['XY', 'Error'], ['XY', 0]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['·', ['Search', 'Comment']], ['long text here', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 40)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['ZZZZZZ'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 16, {'virt_text': [['→→', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['abc', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 43)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 45, {'virt_text': [['']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 47, {'virt_text': [['ZZZZZZ', ['Visual', 'Todo']], ['x', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 24, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set list
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'tab	here	x	more	tabs', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 6, {'virt_text': [['é', 'Comment'], ['x', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 9, {'virt_text': [['ZZZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['abc']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['XY', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['long text here', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['→→'], ['·', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 25, {'virt_text': [['é', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 44, {'virt_text': [['ZZZZZZ'], [' ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [[' ', 'Directory'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['x', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['XY', ['Search', 'NonText']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['日本']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 51, {'virt_text': [['ZZZZZZ', ['NonText', 'Visual']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 26)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['abc', ['Comment', 'Todo']]], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 13)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['→→'], ['x', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 3, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['日本', 'NonText'], ['long text here', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['→→', 'Search'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(2, 5)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 47, {'virt_text': [['x', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(3, 10)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'short', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 13, {'virt_text': [[' ', 'Search'], ['·', ['NonText', 'Visual']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 49, {'virt_text': [['日本', 4]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 2)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['é', ['Visual', 'Directory']], ['abc']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['·', 10], [' ', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['→→', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 19)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', '日本語 text ünï with wide chars 日本 again', 'short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 46, {'virt_text': [['日本', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 4, {'virt_text': [['']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(3, 39)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'short', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 3, {'virt_text': [['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 27)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 1, {'virt_text': [[' ', 'Todo'], ['ZZZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 33)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 35, {'virt_text': [['XY', 'Search'], ['XY', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 26, {'virt_text': [['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 25, {'virt_text': [['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 35, {'virt_text': [[' ', 'Error'], ['', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 7)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 59, {'virt_text': [['→→', ['Comment', 'Visual']], ['日本', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 25, {'virt_text': [['ZZZZZZ'], ['', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 53, {'virt_text': [['XY']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', 'short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['abc']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 40)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 24, {'virt_text': [['XY'], ['long text here', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 12, {'virt_text': [['·', 3], ['abc', ['Directory', 'Directory']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['long text here', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 7)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['x']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [[''], ['XY', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['日本', ['NonText', 'Comment']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [[' ', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 27)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 6, {'virt_text': [['', ['Comment', 'Todo']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 20, {'virt_text': [[' ', ['Todo', 'NonText']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 7)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 30, {'virt_text': [['a\tb', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 41, {'virt_text': [[' ', 'NonText'], ['x', ['Todo', 'Directory']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 4)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['日本'], ['XY', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['→→', 'Error'], ['a\tb', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['a\tb'], ['abc', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+normal! gg0
+execute "normal! 1\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 50, {'virt_text': [['日本', 9]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 28, {'virt_text': [['x']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 16, {'virt_text': [['ZZZZZZ', ['NonText', 'NonText']], ['XY', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['日本', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [[' '], ['abc', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 24)
+normal! zh
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta epsilon zeta eta theta iota', '日本語 text ünï with wide chars 日本 again', 'short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 2, {'virt_text': [['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['', ['Visual', 'Search']]], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 29, {'virt_text': [['']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'tab	here	x	more	tabs'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 16, {'virt_text': [['ZZZZZZ'], ['→→']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 24, {'virt_text': [['a\tb', 'Visual'], ['long text here', 'Directory']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 8, {'virt_text': [['', 'Error']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call cursor(1, 48)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'short', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 25, {'virt_text': [['abc'], ['']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['ZZZZZZ'], [' ', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [[' ', 1], ['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(2, 22)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 34, {'virt_text': [['é', ['Search', 'Directory']], ['a\tb', 'Visual']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 4)
+normal! ze
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota', 'short'])
+vsplit
+vertical resize 12
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['x', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 27)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['abc'], ['ZZZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 32)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set list
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'short'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 19, {'virt_text': [['ZZZZZZ', 10], ['é']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['', ['Search', 'NonText']], ['é', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(3, 31)
+normal! zs
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', '日本語 text ünï with wide chars 日本 again', 'alpha beta gamma delta epsilon zeta eta theta iota'])
+vsplit
+vertical resize 16
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 19, {'virt_text': [['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call nvim_buf_set_extmark(0, ns, 2, 24, {'virt_text': [['x'], ['→→']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+normal! gg0
+execute "normal! 2\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set smoothscroll
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x	more	tabs', '日本語 text ünï with wide chars 日本 again'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['→→', 'Error'], ['a\tb', 'NonText']], 'virt_text_pos': 'overlay', 'strict': v:false})
+normal! gg0
+execute "normal! 3\<C-E>"
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['short'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['XY', 'Comment']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['·']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true})
+call cursor(1, 35)
+normal! 3zl
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nowrap
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 30, {'virt_text': [['→→', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['long text here']], 'virt_text_pos': 'overlay', 'strict': v:false, 'virt_text_hide': v:true, 'hl_mode': 'combine'})
+call cursor(1, 11)
+normal! 3zl
+let g:d = Win()
+echo g:d

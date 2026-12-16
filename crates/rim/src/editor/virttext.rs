@@ -2,8 +2,7 @@
 //!
 //! The text goes over the cells of the rows of its line after they are made: after the last row (`eol`, `eol_right_align`), on the row of
 //! the mark (`overlay`, `right_align`, `win_col`). It takes no cell of the text, so the rows of a line do not change.
-// shortcut: `inline` virtual text is stored and listed and not drawn, `hl_mode` `blend` combines, `virt_text_hide` does nothing, upgrade with a
-// corpus of them.
+// shortcut: `hl_mode` `blend` combines, upgrade with a corpus of it.
 
 use super::{
     graphemes,
@@ -25,6 +24,8 @@ pub(super) struct VtItem {
     col: i64,
     hl_mode: u8,
     repeat: bool,
+    /// `virt_text_hide`.
+    hide: bool,
     /// Where the mark is in the line (byte).
     pub byte: usize,
     width: usize,
@@ -37,6 +38,8 @@ pub(super) struct VtItem {
 pub(super) struct VtRow<'a> {
     /// The byte the next row starts at (`usize::MAX` for the last row).
     pub end_byte: usize,
+    /// On the first row the line is drawn from, the byte the drawing starts at (past what 'nowrap' or 'smoothscroll' scrolled away).
+    pub start_byte: usize,
     pub last: bool,
     /// The window width and the cells of the gutter.
     pub w: usize,
@@ -112,7 +115,7 @@ impl super::Editor {
                     }
                 }
                 let width = chunks.iter().map(|c| c.text.chars().map(|ch| if ch == '\t' { if inline { 2 } else { 1 } } else { graphemes::width(ch.encode_utf8(&mut [0; 4]), 1) }).sum::<usize>()).sum();
-                Some(VtItem { pos: t.pos, col: t.col, hl_mode: t.hl_mode, repeat: t.repeat, byte: m.col.min(line.len()), width, chunks, draw: None })
+                Some(VtItem { pos: t.pos, col: t.col, hl_mode: t.hl_mode, repeat: t.repeat, hide: t.hide, byte: m.col.min(line.len()), width, chunks, draw: None })
             })
             .collect()
     }
@@ -356,6 +359,8 @@ pub(super) fn draw_virt_row(spans: &mut Vec<Span>, items: &mut [VtItem], eol_col
                 }
                 VPos::Eol if eol_now.is_some() => Some(eol_now),
                 VPos::WinCol => Some(Some((row.gutter as i64 + items[i].col).max(0) as usize)),
+                // (`decor_init_draw_col`: on a char the window does not show, at the first cell drawn, or not at all with `virt_text_hide`.)
+                VPos::Overlay if items[i].byte < row.start_byte => Some((!items[i].hide).then(|| (row.cell_of)(row.start_byte)).flatten()),
                 VPos::Overlay => (row.cell_of)(items[i].byte).map(Some),
                 _ => None,
             };
@@ -450,8 +455,8 @@ impl super::Editor {
             }
             c.text = kept;
         }
-        let item = VtItem { pos: VPos::Eol, col: 0, hl_mode: 1, repeat: false, byte: 0, width: 0, chunks, draw: None };
-        let row = VtRow { end_byte: usize::MAX, last: true, w, gutter: start, cell_of: &|_| None, tabs };
+        let item = VtItem { pos: VPos::Eol, col: 0, hl_mode: 1, repeat: false, hide: false, byte: 0, width: 0, chunks, draw: None };
+        let row = VtRow { end_byte: usize::MAX, start_byte: 0, last: true, w, gutter: start, cell_of: &|_| None, tabs };
         draw_item(&mut spans, &item, start, &row);
         spans
     }

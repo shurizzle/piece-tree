@@ -1174,6 +1174,31 @@ def virttext_cases():
             b.append("call add(g:r, Where())")
         b += ["let g:d = Win()", "echo g:r", "echo g:d"]
         cases.append("\n".join(b))
+    # `overlay` text over a char the window does not show ('nowrap' scrolled, 'smoothscroll'), with and without `virt_text_hide`
+    rnd = random.Random(211)
+    HLINES = ["alpha beta gamma delta epsilon zeta eta theta iota", "日本語 text ünï with wide chars 日本 again", "tab\there\tx\tmore\ttabs", "d" * 60, "short"]
+    for _ in range(120):
+        smooth = rnd.random() < 0.4
+        lines = rnd.sample(HLINES, rnd.randint(1, 3))
+        b = ["set nonu noru nosc"] + (["set nu"] if rnd.random() < 0.25 else []) + (["set list"] if rnd.random() < 0.15 else [])
+        b += (["set smoothscroll"] if smooth else ["set nowrap"]) + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+        b += ["vsplit", "vertical resize %d" % rnd.choice([12, 16, 20])]
+        b.append("let ns = nvim_create_namespace('t')")
+        for _ in range(rnd.randint(1, 4)):
+            row = rnd.randint(0, len(lines) - 1)
+            col = rnd.choice([len(lines[row][:i].encode()) for i in range(len(lines[row]) + 1)])
+            o = ["'virt_text': " + chunks(rnd.randint(1, 2)), "'virt_text_pos': 'overlay'", "'strict': v:false"]
+            if rnd.random() < 0.6:
+                o.append("'virt_text_hide': v:true")
+            if rnd.random() < 0.2:
+                o.append("'hl_mode': 'combine'")
+            b.append("call nvim_buf_set_extmark(0, ns, %d, %d, {%s})" % (row, col, ", ".join(o)))
+        if smooth:
+            b += ["normal! gg0", "execute \"normal! %d\\<C-E>\"" % rnd.randint(1, 3)]
+        else:
+            b += ["call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.randint(1, 50)), "normal! %s" % rnd.choice(["zs", "ze", "3zl", "zh"])]
+        b += ["let g:d = Win()", "echo g:d"]
+        cases.append("\n".join(b))
     return cases
 
 
