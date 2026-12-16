@@ -4083,8 +4083,9 @@ fn getcurpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         },
     };
     let (line, col, want) = if id == e.win.id {
-        let want = if e.win.want_set { e.cursor_vcols().2 } else { e.win.want_col };
-        (e.win.line, e.win.col, want)
+        // `update_curswant`: `validate_virtcol`, which keeps the column it worked out while the cursor did not move.
+        e.update_curswant();
+        (e.win.line, e.win.col, e.win.want_col)
     } else {
         let w = e.windows.iter().find(|w| w.id == id).expect("win_id found it");
         (w.line, w.col, w.want_col)

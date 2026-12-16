@@ -4590,16 +4590,16 @@ impl Editor {
         if pre_kind != orig_kind || (matches!(c, 'I' | 'A') && kind != VKind::Block) {
             self.buf.visual_eval = Some(if matches!(c, 'I' | 'A') && kind != VKind::Block { VKind::Line } else { pre_kind });
         }
-        // `do_pending_operator`: "w_virtcol may have been updated" when the cursor goes back to the start. A linewise area that starts at the
-        // cursor keeps it; the others do not (as Neovim's results say).
-        // (`nv_visual`, which changes the mode only, is not an operator.)
-        if (kind != VKind::Line || (self.win.line, self.win.col) >= self.anchor) && !matches!(c, 'v' | 'V' | '\x16') {
-            self.win.view.valid &= !topline::VALID_VIRTCOL;
-        }
         // 'selection' exclusive: a charwise area ends one char before the cursor or the anchor (`unadjust_for_sel`).
         // (The area that Select mode made charwise is not: `if (VIsual_select && ..) {..} else if (VIsual_mode == 'v')`.)
         if kind == VKind::Char && pre_kind == VKind::Char && !matches!(c, 'v' | 'V' | '\x16' | 'o' | 'O' | 'p' | 'P' | 'I' | 'A') {
             self.unadjust_for_sel();
+        }
+        // `do_pending_operator`: "w_virtcol may have been updated" when the cursor goes back to the start of the area (`oap->start`:
+        // `VIsual`, column 0 for a linewise one), after `unadjust_for_sel`. (`nv_visual`, which changes the mode only, is not an operator.)
+        let op_start = if kind == VKind::Line { (self.anchor.0, 0) } else { self.anchor };
+        if op_start < (self.win.line, self.win.col) && !matches!(c, 'v' | 'V' | '\x16') {
+            self.win.view.valid &= !topline::VALID_VIRTCOL;
         }
         let cur = (self.win.line, self.win.col);
         // `oap->start = VIsual` with column 0 for a linewise selection.
