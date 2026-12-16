@@ -96,7 +96,7 @@
 
 ## Neovim bugs not copied
 
-Where Neovim 0.12.7 is wrong, rim does the right thing and the case that records the bug is in the `KNOWN` list of its corpus (`editor/script/golden.rs`):
+Where Neovim 0.12.7 is wrong, rim does the right thing and the case that records the bug is in the `NEOVIM_BUGS` list of its corpus (`editor/script/golden.rs`; not `KNOWN`, which is work left):
 
 | Neovim | Rim | Cases |
 |---|---|---|
