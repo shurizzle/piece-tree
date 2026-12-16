@@ -45,3 +45,179 @@ call mkdir("d")
 e d/
 echo bufname("%") bufnr("%")
 echo execute("ls!")
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls!')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls!')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls x')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls x')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls +')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls +')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls x+')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls x+')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls -')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls -')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls a')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls a')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+set hidden
+e f.x
+e #
+echo execute('ls h')
+echo getbufinfo('f.x')[0].changed
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+e g.x
+call setline(1, "z")
+set hidden
+e f.x
+call setline(1, "y")
+e #
+echo execute('ls h')
+echo getbufinfo('f.x')[0].changed

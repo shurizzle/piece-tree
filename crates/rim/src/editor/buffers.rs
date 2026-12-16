@@ -493,7 +493,6 @@ impl Editor {
     }
 
     /// `buf_hide`: a buffer that leaves its last window stays loaded ('hidden', or `:hide cmd`).
-    // shortcut: no 'bufhidden', when the option exists
     pub(super) fn buf_hide(&self) -> bool {
         self.buf_hide_of(&self.buf)
     }
@@ -1227,7 +1226,9 @@ impl Editor {
 
     /// `buflist_list`: `:ls[!] [flags]`. A buffer is `a` (loaded and in a window) or `h` (loaded, hidden; rim never unloads
     /// one yet), `%` current, `#` alternate, `+` modified; `line N` goes to column 40 or one blank after the name.
-    // shortcut: no `'modifiable'`/`'readonly'`/terminal/`BF_READERR` buffers (flags `- = R F x`) and no `t` order, when they exist
+    // (No terminal buffers in rim: `R` and `F` list none.)
+    // shortcut: `x` lists none and no buffer shows it: `BF_READERR` is set when autocommands abort the read of a file (`aborting()` in
+    // `open_buffer`), which rim's `read_error` (a file that could not be read) is not; when a read can be aborted.
     pub(super) fn list_buffers(&self, bang: bool, arg: &str) -> String {
         let home = std::env::var("HOME").unwrap_or_default();
         let has = |c: char| arg.contains(c);

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 1 0 0 1 d
 
@@ -34,3 +34,137 @@ d/ 1 ['f.x', 'd/']
 d/ 1
 
   1 %a   "d/"                           line 1
+"---
+
+"f.x" [Permission Denied]
+
+
+  1 %a   "g.x"                          line 1
+  2 #h=  "f.x"                          line 1
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+  1 %a + "g.x"                          line 1
+  2 #h=+ "f.x"                          line 1
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+  1 %a   "g.x"                          line 1
+  2 #h=  "f.x"                          line 1
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+  1 %a + "g.x"                          line 1
+  2 #h=+ "f.x"                          line 1
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+  1 %a + "g.x"                          line 1
+  2 #h=+ "f.x"                          line 1
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+  1 %a   "g.x"                          line 1
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+  1 %a + "g.x"                          line 1
+1
+"---
+
+"f.x" [Permission Denied]
+
+
+  2 #h=  "f.x"                          line 1
+0
+"---
+
+"f.x" [Permission Denied]
+
+Error in {file}:
+line    8:          W10: Warning: Changing a readonly file
+
+
+  2 #h=+ "f.x"                          line 1
+1
