@@ -395,8 +395,9 @@ impl Editor {
         }
         c.anchor = 0;
         // `plines_m_win` at the new width.
-        let (text_w, rows) = (self.win.text_w, self.win.rows);
-        self.win.text_w = (c.width.max(1) as usize).saturating_sub(self.gutter()).max(1);
+        let (text_w, width, rows) = (self.win.text_w, self.win.width, self.win.rows);
+        self.win.width = c.width.max(1) as usize;
+        self.win.text_w = self.win.width.saturating_sub(self.gutter()).max(1);
         let mut h = 0;
         for l in self.win.top..self.line_count() {
             h += self.height_to(l, self.term_rows);
@@ -405,7 +406,7 @@ impl Editor {
                 break;
             }
         }
-        (self.win.text_w, self.win.rows) = (text_w, rows);
+        (self.win.text_w, self.win.width, self.win.rows) = (text_w, width, rows);
         c.height = h as i64;
         c.row = f64::from(self.pum.row);
         c.hide = false;

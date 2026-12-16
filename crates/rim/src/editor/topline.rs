@@ -1343,7 +1343,12 @@ impl Editor {
         let mut wrow = cline_row + self.fill_rows(cur);
         let mut skipcol = self.skipcol();
         let (mut did_sub_skipcol, mut width2) = (false, 0);
-        if self.win.opts.wrap {
+        if self.win.width != usize::MAX && self.win.width as isize <= gutter {
+            // No room for text: the cursor is in the last cell of the window, on its last row (without 'wrap' the last that is not
+            // empty).
+            wcol = self.win.width as isize - 1;
+            wrow = h - 1 - if self.win.opts.wrap { 0 } else { self.win.view.empty_rows };
+        } else if self.win.opts.wrap {
             width2 = self.widths().1;
             // Skip the columns that are not visible.
             if cur == top && skipcol > 0 && wcol >= skipcol {

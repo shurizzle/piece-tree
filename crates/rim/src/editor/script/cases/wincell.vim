@@ -17768,3 +17768,25 @@ silent call feedkeys("A\<F2>\<Esc>", 'xt')
 inoremap <F2> <Cmd>let g:r = [winline(), winwidth(0), getwininfo(win_getid())[0].textoff]<CR>
 silent call feedkeys("A\<F2>\<Esc>", 'xt')
 echo g:r
+
+"---
+set nonu noru nosc shm+=I
+call setline(1, ['abcdef', 'x'])
+set nu
+vsplit
+vertical resize 2
+redraw
+echo winwidth(0) winline() wincol()
+set nowrap
+redraw
+echo winwidth(0) winline() wincol()
+"---
+call setline(1, ['abcdef', 'x'])
+set nu nowrap
+vsplit
+vertical resize 4
+redraw
+echo winwidth(0) winline() wincol()
+vertical resize 5
+redraw
+echo winwidth(0) winline() wincol()

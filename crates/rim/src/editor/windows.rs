@@ -48,6 +48,9 @@ pub(super) struct Window {
     /// Text width of the last frame: the wrap width of `gj`/`gk`, `Ctrl-D`/`Ctrl-U`, `H`/`M`/`L`
     /// (`usize::MAX` before the first frame).
     pub text_w: usize,
+    /// `w_view_width`: the width of the window in the last frame, the columns before the text too (`usize::MAX` before the first
+    /// frame). `text_w` is at least 1; this says when the columns before the text take the whole window.
+    pub width: usize,
     /// The width of the fold column `text_w` was worked out with (`'foldcolumn'` `auto` follows the nesting of the folds).
     pub fdc_seen: usize,
     /// `w_nrwidth`: the width of the number column the window was drawn with last (0 before the first frame).
@@ -144,6 +147,7 @@ impl Window {
             left: 0,
             rows: 1,
             text_w: usize::MAX,
+            width: usize::MAX,
             fdc_seen: 0,
             nr_seen: 0,
             layout: RefCell::default(),
@@ -1152,6 +1156,7 @@ impl Editor {
         }
         let gutter = self.gutter();
         self.win.text_w = w.saturating_sub(gutter).max(1);
+        self.win.width = w;
         // The text width has the columns in front of the text taken off: `fdc_sync` must not take them off again.
         self.win.fdc_seen = self.lead_cols();
     }
@@ -1246,7 +1251,7 @@ impl Editor {
     fn scroll_to_fraction(&mut self, cur: bool, w: usize, h: usize, prev_h: usize) {
         let gutter = self.gutter_cols(self.line_count(), h);
         let before_rows = self.win.rows;
-        (self.win.text_w, self.win.rows) = (w.saturating_sub(gutter).max(1), h);
+        (self.win.text_w, self.win.width, self.win.rows) = (w.saturating_sub(gutter).max(1), w, h);
         self.win.fdc_seen = self.lead_cols();
         if before_rows != h {
             self.comp_scroll();

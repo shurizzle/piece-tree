@@ -921,6 +921,7 @@ impl Editor {
         self.win.fdc_seen = fdc + sc;
         let text_w = w.saturating_sub(gutter).max(1);
         self.win.text_w = text_w;
+        self.win.width = w;
         // A window that has another size than it had (the terminal changed) works everything out again.
         if before != (self.win.rows, self.win.text_w) && before.1 != usize::MAX {
             self.changed_window_setting();
@@ -1930,6 +1931,7 @@ impl Editor {
                 self.comp_scroll();
             }
             self.win.text_w = w.saturating_sub(self.gutter()).max(1);
+            self.win.width = w;
         }
     }
 
