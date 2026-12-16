@@ -1,7 +1,6 @@
 //! `'selection'` (`p_sel`): how far a Visual area reaches. `inclusive` takes the char under the cursor, `exclusive` leaves it out
 //! (`adjust_for_sel`, `unadjust_for_sel` of `normal.c`), `old` is vi's: the cursor may not be on the NUL past the end of the line.
 
-// shortcut: the tag objects (`it`, `at`) and `getregion()` have no exclusive branch, the mouse only selects a word on a double click, see limitations.md; add them with a corpus
 use super::{Editor, Mode, Pos, VKind, graphemes, options::Selection};
 
 impl Editor {

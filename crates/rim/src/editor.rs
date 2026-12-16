@@ -3021,35 +3021,8 @@ impl Editor {
                 self.fold_adjust_visual();
                 // With a count the area of the last Visual operator is selected again, else that many characters or lines
                 // (`nv_right`, `nv_down`).
-                // shortcut: a blockwise area is not reselected, upgrade with a corpus
                 if let (Some(cnt), Some((rk, rvcol, rlines))) = (count, self.resel_visual) {
-                    self.mode = Mode::Visual(rk);
-                    self.anchor = (self.win.line, self.win.col);
-                    if rk != VKind::Char || rlines > 1 {
-                        self.win.line = (self.win.line + rlines.saturating_mul(cnt) - 1).min(self.line_count() - 1);
-                    }
-                    if rk == VKind::Char {
-                        if rlines <= 1 && self.replaying {
-                            // `redo_VIsual_busy`: `w_virtcol + rv_vcol - 1` in a C `int`; a `$` area (`MAXCOL`) wraps to a negative
-                            // column, which `coladvance` takes for column 0.
-                            let w = (self.cursor_vcols().2 as i64 + rvcol.min(0x7fff_ffff) as i64 - 1) as i32;
-                            self.win.want_col = w.max(0) as usize;
-                        } else if rlines <= 1 {
-                            self.win.want_col = self.cursor_vcols().2;
-                            self.win.want_col = self.win.want_col.saturating_add(rvcol.saturating_mul(cnt)).saturating_sub(usize::from(!self.sel_exclusive()));
-                        } else {
-                            self.win.want_col = rvcol;
-                        }
-                        self.win.col = self.coladvance(self.win.line, self.win.want_col);
-                        self.win.want_set = false;
-                    }
-                    if rvcol == usize::MAX && !(self.replaying && rk == VKind::Char && rlines <= 1) {
-                        self.win.want_col = usize::MAX;
-                        self.win.col = self.coladvance(self.win.line, usize::MAX);
-                        self.win.want_set = false;
-                    } else if rk != VKind::Char {
-                        self.win.want_set = true;
-                    }
+                    self.reselect_visual(cnt, rk, rvcol, rlines);
                 } else if count.is_some_and(|c| c > 1 || (c > 0 && key != 'V' && self.sel_exclusive())) {
                     let k = if key == 'V' { 'j' } else { 'l' };
                     // `n_start_visual_mode`: with 'selection' exclusive a charwise or blockwise area has one more char (`count1++`).
@@ -4635,10 +4608,14 @@ impl Editor {
         let (a_op, b_op) = sorted(vis, cur);
         self.mode = Mode::Normal;
         // `do_pending_operator`: the size of the area is kept to select the same amount again (`3v`, `2V`).
-        if !matches!(c, 'v' | 'V' | '\x16' | 'o' | ':') && kind != VKind::Block {
+        if !matches!(c, 'v' | 'V' | '\x16' | 'o' | ':') {
             let lines = b.0 - a.0 + 1;
             let vcol = if self.win.want_col == usize::MAX && !self.win.want_set {
                 usize::MAX
+            } else if kind == VKind::Block {
+                // `oap->end_vcol - oap->start_vcol + 1` of the block.
+                let op = self.block_oparg(block::BOp::Yank);
+                (op.end_vcol - op.start_vcol + 1).max(0) as usize
             } else {
                 let end_vcol = self.vcols_at(b).1.saturating_sub(1);
                 if lines <= 1 { end_vcol + 1 - self.vcols_at(a).0.min(end_vcol + 1) } else { end_vcol }
@@ -6357,6 +6334,69 @@ impl Editor {
 
     /// `gn`/`gN`: the match under the cursor, else the next/previous one, as an operator target
     /// or a Visual selection.
+    /// `nv_visual` with a count after a Visual operator: the area of that operator selected again (`resel_VIsual_*`), `cnt` times as
+    /// wide (a block) or as long. (A function of its own: `normal` is deep in the recursion of a macro, its frame stays small.)
+    #[inline(never)]
+    fn reselect_visual(&mut self, cnt: usize, rk: VKind, rvcol: usize, rlines: usize) {
+        self.mode = Mode::Visual(rk);
+        self.anchor = (self.win.line, self.win.col);
+        // The byte column of the cursor (`w_cursor.col`), which may be inside a char of the line it ends on.
+        let mut cursor_byte = graphemes::byte_of(&self.buf.doc.text().line(self.anchor.0), self.anchor.1);
+        if rk != VKind::Char || rlines > 1 {
+            self.win.line = (self.win.line + rlines.saturating_mul(cnt) - 1).min(self.line_count() - 1);
+            // `check_cursor`: the byte column, cut at the end of the line (the NUL is allowed in Visual mode, not with
+            // 'selection' old).
+            let text = self.buf.doc.text();
+            let (first, last) = (text.line(self.anchor.0), text.line(self.win.line));
+            let max = if self.visual_past() { last.len() } else { graphemes::prev(&last, last.len()) };
+            cursor_byte = graphemes::byte_of(&first, self.anchor.1).min(max);
+            self.win.col = graphemes::col_of(&last, cursor_byte);
+        }
+        if rk == VKind::Char {
+            if rlines <= 1 && self.replaying {
+                // `redo_VIsual_busy`: `w_virtcol + rv_vcol - 1` in a C `int`; a `$` area (`MAXCOL`) wraps to a negative
+                // column, which `coladvance` takes for column 0.
+                let w = (self.cursor_vcols().2 as i64 + rvcol.min(0x7fff_ffff) as i64 - 1) as i32;
+                self.win.want_col = w.max(0) as usize;
+            } else if rlines <= 1 {
+                self.win.want_col = self.cursor_vcols().2;
+                self.win.want_col = self.win.want_col.saturating_add(rvcol.saturating_mul(cnt)).saturating_sub(usize::from(!self.sel_exclusive()));
+            } else {
+                self.win.want_col = rvcol;
+            }
+            self.win.col = self.coladvance(self.win.line, self.win.want_col);
+            self.win.want_set = false;
+        }
+        if rvcol == usize::MAX && !(self.replaying && rk == VKind::Char && rlines <= 1) {
+            self.win.want_col = usize::MAX;
+            self.win.col = self.coladvance(self.win.line, usize::MAX);
+            self.win.want_set = false;
+        } else if rk == VKind::Block {
+            // As wide as the block was, `count` times, from the column of the cursor on the line the area starts on: the
+            // column `check_cursor` left on the last line (Visual mode: up to its end).
+            // (The column is a byte one: `check_cursor` cuts it at the length of the last line, and on the first line it is in
+            // the char that holds that byte.)
+            let line = self.win.line;
+            let text = self.buf.doc.text();
+            let first_col = graphemes::col_of(&text.line(self.anchor.0), cursor_byte);
+            self.win.line = self.anchor.0;
+            let col = self.win.col;
+            self.win.col = first_col;
+            // `update_curswant_force`: `validate_virtcol`, so a cursor back where it was keeps the column worked out then (the
+            // last cell of a Tab in Normal mode).
+            let start_virtcol = self.validate_virtcol();
+            (self.win.line, self.win.col) = (line, col);
+            let w = start_virtcol.saturating_add(rvcol.saturating_mul(cnt)).saturating_sub(1) + usize::from(self.sel_exclusive());
+            self.win.want_col = w;
+            self.win.col = self.coladvance(self.win.line, w);
+            self.win.want_set = false;
+        } else if rk != VKind::Char || !self.replaying {
+            // (`w_set_curswant`: the wanted column is where the cursor ended; the `.` of a charwise area, `redo_VIsual`, keeps
+            // the one it set.)
+            self.win.want_set = true;
+        }
+    }
+
     fn select_match(&mut self, op: Option<char>, forward: bool, count: usize) {
         // 'selection' exclusive: the cursor is one char past the end of the area, so the search starts from the char before.
         if op.is_none() && matches!(self.mode, Mode::Visual(_)) && self.sel_exclusive() && self.anchor < (self.win.line, self.win.col) {
