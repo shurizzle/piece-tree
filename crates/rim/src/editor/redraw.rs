@@ -164,6 +164,7 @@ fn style_words(s: Style) -> ([u64; 5], usize) {
             ([1 << 40 | a, b, 0, 0, 0], 2)
         }
         Style::Dual(a, b) => two(2, 0, a, b),
+        Style::Code(a, b) => two(9, 0, a, b),
         Style::Virt(a, b) => two(3, 0, a, b),
         Style::VisualOver(a, b) => two(4, 0, a, b),
         Style::DecorUnder(a, b, u) => two(5, u as u64, a, b),

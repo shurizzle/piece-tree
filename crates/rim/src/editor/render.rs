@@ -16,7 +16,7 @@ use super::{
     layout::{LONG_LINE, Rows},
     messages::Level,
     redraw::{Drawn, FOLD, RowHashes, RowKey, Same, TextRow, TextSig, gutter_shift, row_hash, same_rows},
-    syntax::LineStyles,
+    syntax::{LineStyles, SynColor},
     screen::{PaneRect, SkipRun},
     search, sorted,
     windows::Rect,
@@ -182,8 +182,10 @@ pub enum Style {
     Substitute,
     /// The 'hlsearch' match the cursor is in (`CurSearch`).
     CurSearch,
-    /// Syntax highlight: what the capture's group draws.
+    /// What a group draws, the same in both color planes.
     Syntax(hl::Style),
+    /// The colors of a tree-sitter capture: its group in the plane drawn and in the other one.
+    Code(hl::Style, hl::Style),
     /// A group of the menu with an item's own group over it, in the colors that are drawn and in the other color plane.
     Dual(hl::Style, hl::Style),
     /// The same with the `HL_GLOBAL` flag of a group 'winhighlight' cleared (`{hl-from}:`), which `screenattr()` tells apart from the same
@@ -333,7 +335,7 @@ impl Style {
             Style::SpecialKey => 38,
             Style::Whitespace => 39,
             Style::Over(u, t) => 40 + (u as u64) * 4 + t as u64,
-            Style::Syntax(_) | Style::Dual(..) | Style::Tag(..) | Style::VisualOver(..) | Style::DecorUnder(..) | Style::DecorVisual(..) | Style::DecorOver(..) | Style::Virt(..) => u64::MAX,
+            Style::Syntax(_) | Style::Code(..) | Style::Dual(..) | Style::Tag(..) | Style::VisualOver(..) | Style::DecorUnder(..) | Style::DecorVisual(..) | Style::DecorOver(..) | Style::Virt(..) => u64::MAX,
         }
     }
 }
@@ -1054,7 +1056,12 @@ impl Editor {
             })
             .collect();
         // The colors of the extmarks with a `hl_group`, by priority (a mark without an end colors nothing).
-        let ext_hl: Vec<(Vec<Vec<Range<usize>>>, Style)> = {
+        // A mark of `priority` 100 or less is under the colors of tree-sitter (`vim.hl.priorities.treesitter`): the highlighter adds its
+        // ranges after the marks, and `decor_redraw_col` combines them by priority, then by the order they came in (`decor_range_insert`).
+        const TS_PRIORITY: i64 = 100;
+        // Per mark: the ranges of each visible line, its style, whether it is under the syntax.
+        type ExtHl = (Vec<Vec<Range<usize>>>, Style, bool);
+        let ext_hl: Vec<ExtHl> = {
             let mut marks: Vec<&super::script::extmarkapi::Extmark> = self.buf.extmarks.iter().filter(|m| m.hl != 0 && m.end.is_some() && !m.invalid).collect();
             marks.sort_by_key(|m| (m.priority, m.ord[0]));
             marks
@@ -1063,9 +1070,38 @@ impl Editor {
                     let end = m.end?;
                     let at = |(row, col): (usize, usize)| if row >= text.line_count() { text.len() } else { (text.line_to_offset(row) + col).min(text.line_end(row)) };
                     let (a, b) = (at((m.row, m.col)), at(end));
-                    (a < b).then(|| (search::visible_ranges(&text, std::iter::once(a..b), visible.clone()), self.both_planes(|e| self.hl_groups.style_of_id(m.hl, e))))
+                    (a < b).then(|| (search::visible_ranges(&text, std::iter::once(a..b), visible.clone()), self.both_planes(|e| self.hl_groups.style_of_id(m.hl, e)), m.priority <= TS_PRIORITY))
                 })
                 .collect()
+        };
+        // Where such a mark meets the syntax, its group goes into the colors of the syntax, below them; elsewhere it is drawn as the others.
+        let syn0 = syntax.clone();
+        let under_syntax = |i: usize, k: usize| syn0.get(i).and_then(|l| l.get(k)).copied().flatten().is_some();
+        let syntax: Rc<Vec<LineStyles>> = if ext_hl.iter().any(|e| e.2) {
+            Rc::new(
+                syntax
+                    .iter()
+                    .enumerate()
+                    .map(|(i, line)| {
+                        let mut under: Vec<Option<SynColor>> = vec![None; line.len()];
+                        for (ranges, style, low) in &ext_hl {
+                            let (true, Style::Dual(a, b)) = (*low, *style) else { continue };
+                            for k in ranges.get(i).into_iter().flatten().flat_map(Clone::clone).filter(|&k| under_syntax(i, k)) {
+                                under[k] = Some(under[k].map_or((a, b), |(u0, u1)| (u0.combine_gui(a), u1.combine(b))));
+                            }
+                        }
+                        if under.iter().all(Option::is_none) {
+                            return line.clone();
+                        }
+                        line.iter().zip(under).map(|(s, u)| match (s, u) {
+                            (Some((s0, s1)), Some((u0, u1))) => Some((u0.combine_gui(*s0), u1.combine(*s1))),
+                            (s, _) => *s,
+                        }).collect()
+                    })
+                    .collect(),
+            )
+        } else {
+            syntax
         };
         let overlay = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
             *v = mem::take(v).into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
@@ -1074,9 +1110,23 @@ impl Editor {
         // The colors of the marks with a `hl_group` over each line: where they are under the matches and the search, the one of the higher priority over.
         let ext_of = |i: usize| -> Vec<(Range<usize>, Style)> {
             let mut v: Vec<(Range<usize>, Style)> = Vec::new();
-            for (ranges, style) in &ext_hl {
+            for (ranges, style, low) in &ext_hl {
+                // (The cells of a mark under the syntax are in its colors.)
+                let ranges: Vec<Range<usize>> = ranges.get(i).into_iter().flatten().flat_map(|r| {
+                    if !*low {
+                        return vec![r.clone()];
+                    }
+                    let mut out: Vec<Range<usize>> = Vec::new();
+                    for k in r.clone().filter(|&k| !under_syntax(i, k)) {
+                        match out.last_mut() {
+                            Some(last) if last.end == k => last.end = k + 1,
+                            _ => out.push(k..k + 1),
+                        }
+                    }
+                    out
+                }).collect();
                 // Marks over each other combine their groups (`hl_combine_attr` in `decor_redraw_col`): the one of higher priority wins where both set.
-                for r in ranges.get(i).into_iter().flatten() {
+                for r in &ranges {
                     let under: Vec<(Range<usize>, Style)> = v.iter().filter(|(m, _)| m.start < r.end && r.start < m.end).cloned().collect();
                     overlay(&mut v, r, *style);
                     for (m, s0) in under {
@@ -1323,7 +1373,7 @@ impl Editor {
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
                     over_syntax(syntax.get(i).copied().flatten(), *s)
                 } else {
-                    syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
+                    syntax.get(i).copied().flatten().map_or(Style::Plain, |(a, b)| Style::Code(a, b))
                 }
             };
             let first_row = rows.len();
@@ -1437,31 +1487,31 @@ impl Editor {
                                     let ext = ext_lines.get(li).and_then(|v| v.iter().find(|(rg, _)| rg.contains(&prev))).map(|(_, st)| *st);
                                     let syn = syntax.get(prev).copied().flatten();
                                     // A hidden char before the break leaves its conceal color (the capture's group, or `Conceal`) in `decor_attr`.
-                                    let conc_prev = conc_line.and_then(|segs| segs.iter().position(|sg| sg.range.contains(&prev) && sg.hl & conceal::TS_GROUP != 0).map(|mut j| { while segs[j].ch.is_none() && j > 0 && segs[j - 1].range.end >= segs[j].range.start { j -= 1; } &segs[j] })).map(|sg| if sg.hl == 0 { conceal_style } else if sg.hl & conceal::TS_GROUP != 0 { Style::Syntax(self.hl_groups.style_of_id(sg.hl & !conceal::TS_GROUP, self.buf.opts.env())) } else { self.both_planes(|e| self.hl_groups.style_of_id(sg.hl, e)) });
+                                    let conc_prev = conc_line.and_then(|segs| segs.iter().position(|sg| sg.range.contains(&prev) && sg.hl & conceal::TS_GROUP != 0).map(|mut j| { while segs[j].ch.is_none() && j > 0 && segs[j - 1].range.end >= segs[j].range.start { j -= 1; } &segs[j] })).map(|sg| if sg.hl == 0 { conceal_style } else if sg.hl & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(sg.hl & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(sg.hl, e)) });
                                     let (ext, syn) = if conc_prev.is_some() { (conc_prev, None) } else { (ext, syn) };
                                     let g = match (ext, syn) {
                                         (None, None) => Style::Plain,
                                         (Some(e), None) => e,
-                                        (None, Some(st)) => Style::Syntax(st),
-                                        (Some(Style::Dual(a, b)), Some(st)) => Style::Dual(st.combine_gui(a), st.combine_gui(b)),
+                                        (None, Some((a, b))) => Style::Code(a, b),
+                                        (Some(Style::Dual(a, b)), Some((sa, sb))) => Style::Dual(sa.combine_gui(a), sb.combine_gui(b)),
                                         (Some(e), Some(_)) => e,
                                     };
                                     let line_deco = |st: super::highlight::Style| st.attrs.has(super::highlight::Attrs::UNDERLINE) || st.attrs.has(super::highlight::Attrs::UNDERCURL) || st.attrs.has(super::highlight::Attrs::STRIKETHROUGH);
                                     match g {
                                         Style::Dual(a, b) if line_deco(a) || line_deco(b) => Style::Plain,
-                                        Style::Syntax(st) if line_deco(st) => Style::Plain,
+                                        Style::Code(a, b) if line_deco(a) || line_deco(b) => Style::Plain,
                                         g => g,
                                     }
                                 };
                                 let sbr_style = match (gap, self.both_planes(|e| self.hl_groups.style("NonText", e).unwrap_or_default())) {
                                     (Style::Plain, _) => Style::NonText,
                                     (Style::Dual(a, b), Style::Dual(na, nb)) => Style::Dual(a.combine_gui(na), b.combine_gui(nb)),
-                                    (Style::Syntax(st), Style::Dual(na, nb)) => Style::Dual(st.combine_gui(na), st.combine_gui(nb)),
+                                    (Style::Code(a, b), Style::Dual(na, nb)) => Style::Dual(a.combine_gui(na), b.combine_gui(nb)),
                                     _ => Style::NonText,
                                 };
                                 (gap, sbr_style)
                 };
-                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, &|i| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl)).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { Style::Syntax(self.hl_groups.style_of_id(h & !conceal::TS_GROUP, self.buf.opts.env())) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
+                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, &|i| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl)).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(h & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
                     let emu_row = flow_row.or_else(|| emu.as_ref().map(|e| {
                         let t = &e[k];
                         let (head, body) = if k > 0 && !sbr_shown.is_empty() && t.starts_with(sbr_shown.as_str()) { t.split_at(sbr_shown.len()) } else { ("", t.as_str()) };
@@ -1616,7 +1666,7 @@ impl Editor {
                         for sp in &mut spans[gut..] {
                             match sp.style {
                                 Style::Plain => sp.style = Style::Dual(ls, lh),
-                                Style::Syntax(st) => sp.style = Style::Dual(ls.combine(st), lh.combine(st)),
+                                Style::Code(a, b) => sp.style = Style::Dual(ls.combine(a), lh.combine(b)),
                                 _ => {}
                             }
                         }
@@ -3092,15 +3142,10 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
     }
 }
 
-/// A match (search, window match, the `hl_group` of a mark) over the colors of the syntax `syn`: `win_line` combines the syntax
-/// attribute under it (`hl_combine_attr(syntax_attr, search_attr)`), a group with only a background keeps the syntax foreground.
-// shortcut: the syntax colors are those of the plane drawn (`Style::Syntax`), in the other plane too, upgrade when `screenattr()` without
-// 'termguicolors' has to tell the gui colors of syntax apart.
-pub(super) fn over_syntax(syn: Option<hl::Style>, s: Style) -> Style {
-    let Some(c) = syn else { return s };
-    // (The other plane has the attributes of the syntax but not its colors: a match that sets them all there is the same over any syntax,
-    // as in Neovim.)
-    let o = hl::Style { fg: None, bg: None, ..c };
+/// A match (search, window match, the `hl_group` of a mark) over the colors of the syntax `syn` (both planes): `win_line` combines the
+/// syntax attribute under it (`hl_combine_attr(syntax_attr, search_attr)`), a group with only a background keeps the syntax foreground.
+pub(super) fn over_syntax(syn: Option<SynColor>, s: Style) -> Style {
+    let Some((c, o)) = syn else { return s };
     let under = |u: Under| Style::DecorUnder(c, o, u);
     match s {
         Style::Match => under(Under::Match),
@@ -3116,8 +3161,8 @@ pub(super) fn over_syntax(syn: Option<hl::Style>, s: Style) -> Style {
 /// The Visual area over a cluster with the syntax colors `syn` and the match `m`: `win_line` combines the syntax under the match and the
 /// area (`hl_combine_attr(char_attr_base, char_attr_pri)`).
 /// The 'hlsearch' match shows in the area too; the match of 'incsearch' (`highlight_match`) and the preview of a substitution do not.
-pub(super) fn visual_over(syn: Option<hl::Style>, m: Option<Style>) -> Style {
-    let (c, o) = syn.map_or((hl::Style::default(), hl::Style::default()), |c| (c, hl::Style { fg: None, bg: None, ..c }));
+pub(super) fn visual_over(syn: Option<SynColor>, m: Option<Style>) -> Style {
+    let (c, o) = syn.unwrap_or_default();
     match m.map(|m| over_syntax(syn, m)) {
         Some(Style::Match) => Style::DecorVisual(c, o, Under::Match),
         Some(Style::CurSearch) => Style::DecorVisual(c, o, Under::CurSearch),
@@ -3135,13 +3180,13 @@ fn area_cell(st: Style) -> bool {
 
 /// The area over a cluster: the Visual one (`visual_over`), or the match `:s///c` asks about (`confirm`), which is `IncSearch` over the
 /// syntax and nothing else (`highlight_match`: `vi_attr` is `HLF_I`, the search does not show in it).
-pub(super) fn area_over(confirm: bool, syn: Option<hl::Style>, m: Option<Style>) -> Style {
+pub(super) fn area_over(confirm: bool, syn: Option<SynColor>, m: Option<Style>) -> Style {
     if confirm { over_syntax(syn, Style::IncSearch) } else { visual_over(syn, m) }
 }
 
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
-pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<hl::Style>], confirm: bool) -> (Style, usize) {
+pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], confirm: bool) -> (Style, usize) {
     // The cluster of the cursor (`hole`) is not in the selection.
     if sel.contains(&i) && hole != Some(i) {
         // The colors of a window match under the area are in its cells too; the run ends where the match starts or ends.
@@ -3179,7 +3224,7 @@ pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, match
             if i + same < syntax.len() || color.is_some() {
                 end = end.min(i + same.max(1));
             }
-            (color.map_or(Style::Plain, Style::Syntax), end)
+            (color.map_or(Style::Plain, |(a, b)| Style::Code(a, b)), end)
         }
     }
 }
@@ -3276,7 +3321,7 @@ pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, styl
             for x in start..end {
                 let base = style_at(i, x, x + 1);
                 let style = match over {
-                    Some(o) if matches!(base, Style::Plain | Style::Syntax(_)) => *o,
+                    Some(o) if matches!(base, Style::Plain | Style::Code(..)) => *o,
                     Some(o) => match (Under::of(base), Top::of(*o)) {
                         (Some(u), Some(t)) => Style::Over(u, t),
                         (None, Some(t)) if matches!(base, Style::Dual(..)) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
@@ -3333,7 +3378,7 @@ pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, styl
                 }
                 // The blanks are not in a match that ends at the char (`on_last_col`), as the cells of `Item::TabCell`.
                 let next = style_at(i + 1, x1, x1 + 1);
-                if matches!(style, Style::Syntax(_) | Style::Dual(..) | Style::Match | Style::CurSearch | Style::IncSearch) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge && (next != style || style_at(i, MATCH_END.0, MATCH_END.1) == Style::NonTextEdge) {
+                if matches!(style, Style::Code(..) | Style::Dual(..) | Style::Match | Style::CurSearch | Style::IncSearch) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge && (next != style || style_at(i, MATCH_END.0, MATCH_END.1) == Style::NonTextEdge) {
                     spans.push(Span { style: Style::Plain, text: " ".repeat(blanks) });
                 } else {
                     out.extend(std::iter::repeat_n(' ', blanks));
@@ -3500,7 +3545,7 @@ fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str,
     };
     // A char drawn as cells of its own ('listchars', `^A`, `<80>`): the group of the chars wins over the text, but for a selection or a match.
     let over_style = |i: usize, base: Style, over: Option<Style>| match over {
-        Some(o) if matches!(base, Style::Plain | Style::Syntax(_)) => o,
+        Some(o) if matches!(base, Style::Plain | Style::Code(..)) => o,
         Some(o) => match (Under::of(base), Top::of(o)) {
             (Some(u), Some(t)) => Style::Over(u, t),
             (None, Some(t)) if style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
@@ -3554,7 +3599,7 @@ fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str,
                     // The cells 'linebreak' adds after a blank: where the match ends at the blank they are not in it (`on_last_col`).
                     let here = style_at(*i, nv(*i, 1), nv(*i, 2));
                     let next = style_at(*i + 1, nv(*i + 1, 0), nv(*i + 1, 1));
-                    push(if matches!(here, Style::Syntax(_) | Style::Dual(..) | Style::Match | Style::CurSearch | Style::IncSearch) && style_at(*i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge && (next != here || style_at(*i, MATCH_END.0, MATCH_END.1) == Style::NonTextEdge) { Style::Plain } else { here }, " ");
+                    push(if matches!(here, Style::Code(..) | Style::Dual(..) | Style::Match | Style::CurSearch | Style::IncSearch) && style_at(*i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge && (next != here || style_at(*i, MATCH_END.0, MATCH_END.1) == Style::NonTextEdge) { Style::Plain } else { here }, " ");
                 }
                 x += 1;
             }

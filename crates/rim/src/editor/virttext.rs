@@ -126,6 +126,7 @@ fn pair_at(spans: &[Span], col: usize) -> ((hl::Style, hl::Style), bool) {
         if col < end {
             let pair = match s.style {
                 Style::Syntax(st) => (st, st),
+                Style::Code(a, b) => (a, b),
                 Style::Dual(a, b) | Style::Virt(a, b) | Style::VisualOver(a, b) | Style::DecorUnder(a, b, _) | Style::DecorVisual(a, b, _) => (a, b),
                 _ => (hl::Style::default(), hl::Style::default()),
             };
@@ -263,7 +264,7 @@ pub(super) fn paint_inline(spans: &mut Vec<Span>, item: &VtItem, p: &InlinePaint
                             base_style
                         }
                         (Some(own), Style::Plain) => Style::Dual(own.0, own.1),
-                        (Some(own), Style::Syntax(st)) => Style::Dual(st.combine_gui(own.0), st.combine_gui(own.1)),
+                        (Some(own), Style::Code(a, b)) => Style::Dual(a.combine_gui(own.0), b.combine_gui(own.1)),
                         (Some(own), Style::Dual(a, b)) => Style::Dual(a.combine_gui(own.0), b.combine_gui(own.1)),
                         _ => base_style,
                     }

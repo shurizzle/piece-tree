@@ -1637,6 +1637,11 @@ impl Editor {
         let env = self.buf.opts.env();
         super::render::Style::Dual(f(env), f(super::highlight::Env { gui: !env.gui, ..env }))
     }
+    /// The same for the group of a tree-sitter capture (`Style::Code`).
+    pub(super) fn code_planes(&self, f: impl Fn(super::highlight::Env) -> super::highlight::Style) -> super::render::Style {
+        let env = self.buf.opts.env();
+        super::render::Style::Code(f(env), f(super::highlight::Env { gui: !env.gui, ..env }))
+    }
 
     /// The sign column of a row: the signs of `rs` side by side, blanks where there is none, or all blanks for the rows after the first
     /// of a wrapped line (`draw_sign`). `SignColumn`, or `CursorLineSign` on the cursor line with 'cursorline'.

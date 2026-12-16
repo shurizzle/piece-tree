@@ -3018,7 +3018,7 @@ fn saves_waited_for_and_their_messages() {
 fn colored(f: &Frame) -> Vec<String> {
     f.rows
         .iter()
-        .map(|spans| spans.iter().map(|s| if let Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(c)), .. }) = s.style { format!("<{c}:{}>", s.text) } else { s.text.clone() }).collect::<String>().trim_end().to_string())
+        .map(|spans| spans.iter().map(|s| if let Style::Code(hl::Style { fg: Some(hl::Color::Ansi(c)), .. }, _) = s.style { format!("<{c}:{}>", s.text) } else { s.text.clone() }).collect::<String>().trim_end().to_string())
         .collect()
 }
 
@@ -7744,13 +7744,13 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
         seed ^= seed << 17;
         (seed % n as u64) as usize
     };
-    let style = |k: usize| hl::Style { fg: Some(hl::Color::Ansi(k as u8)), ..Default::default() };
+    let style = |k: usize| (hl::Style { fg: Some(hl::Color::Ansi(k as u8)), ..Default::default() }, hl::Style { bg: Some(hl::Color::Ansi(k as u8)), ..Default::default() });
     let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] };
     for _ in 0..20_000 {
         let len = next(60);
         let line: String = (0..len).map(|_| char::from(0x20 + next(0x5f) as u8)).collect();
         // Runs of syntax styles, some of no style, over some or all of the line.
-        let mut syntax: Vec<Option<hl::Style>> = Vec::new();
+        let mut syntax: Vec<Option<(hl::Style, hl::Style)>> = Vec::new();
         while syntax.len() < next(len + 3) {
             let (k, n) = (next(4), 1 + next(8));
             syntax.extend(std::iter::repeat_n(if k == 0 { None } else { Some(style(k)) }, n));
@@ -7771,7 +7771,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
             } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
                 super::render::over_syntax(syntax.get(i).copied().flatten(), *s)
             } else {
-                syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
+                syntax.get(i).copied().flatten().map_or(Style::Plain, |(a, b)| Style::Code(a, b))
             }
         };
         let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax, false);

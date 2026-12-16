@@ -176,6 +176,7 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
         Style::Substitute => ui.substitute,
         Style::CurSearch => ui.cur_search,
         Style::Syntax(st) => st,
+        Style::Code(shown, other) => if hidden { other } else { shown },
         Style::Dual(shown, other) | Style::Virt(shown, other) | Style::Tag(shown, other, _) => if hidden { other } else { shown },
         Style::VisualOver(shown, other) => (if hidden { other } else { shown }).combine_gui(ui.visual),
         // The group of a mark under a search match (and the Visual area): `hl_combine_attr(decor_attr, search_attr)`, the area on top.

@@ -24,7 +24,7 @@ pub fn rust() -> Rc<Lang> {
 /// Foreground xterm index of each byte, for the built-in groups of `bg`.
 fn fgs(s: &Syntax, t: &Text, range: Range<usize>, bg: Background) -> Vec<Option<u8>> {
     let env = Env { light: bg == Background::Light, gui: false };
-    s.highlight(t, range, &Highlights::test_palette(bg == Background::Light), env).into_iter().map(|c| c.and_then(|c| if let Some(hl::Color::Ansi(n)) = c.fg { Some(n) } else { None })).collect()
+    s.highlight(t, range, &Highlights::test_palette(bg == Background::Light), env).into_iter().map(|c| c.and_then(|(c, _)| if let Some(hl::Color::Ansi(n)) = c.fg { Some(n) } else { None })).collect()
 }
 
 fn synced(src: &str) -> (Syntax, Text) {
@@ -654,13 +654,13 @@ fn highlight_groups_override_the_defaults_by_prefix() {
         groups.command(c, false, 80, false, (0, 0), None).unwrap();
     }
     let h = s.highlight(&t, 0..src.len(), &groups, Env::DARK);
-    let fg = |i: usize| h[i].and_then(|s| s.fg);
+    let fg = |i: usize| h[i].and_then(|s| s.0.fg);
     assert_eq!((fg(0), fg(at("let"))), (Some(hl::Color::Ansi(3)), Some(hl::Color::Ansi(3))), "the last definition wins");
     assert_eq!((fg(at("\"x")), fg(at("// c"))), (None, Some(hl::Color::Ansi(2))));
-    assert_eq!(h[at("// c")].unwrap().attrs, hl::Attrs::ITALIC);
+    assert_eq!(h[at("// c")].unwrap().0.attrs, hl::Attrs::ITALIC);
     assert_eq!(fg(at("main")), Some(hl::Color::Ansi(75)), "the defaults for the rest");
     // A cached frame follows the groups and the `Env`.
-    let first = |g: &Highlights, env| s.line_colors(&t, 0..1, g, env)[0][0].and_then(|s| s.fg);
+    let first = |g: &Highlights, env| s.line_colors(&t, 0..1, g, env)[0][0].and_then(|s| s.0.fg);
     let plain = Highlights::test_palette(false);
     assert_eq!(first(&plain, Env::DARK), Some(hl::Color::Ansi(176)));
     assert!(Rc::ptr_eq(&s.line_colors(&t, 0..1, &plain, Env::DARK)[0], &s.line_colors(&t, 0..1, &plain, Env::DARK)[0]));
@@ -1009,7 +1009,7 @@ fn chunks_up_to_a_byte_resolve_the_references_before_it_as_all_of_them_do() {
 #[test]
 fn line_styles_are_per_cluster_and_the_ascii_path_gives_the_same() {
     let t = Text::from("ab\ne\u{301}x\nabcd");
-    let st = |n: u8| Some(hl::Style { fg: Some(hl::Color::Ansi(n)), ..Default::default() });
+    let st = |n: u8| Some((hl::Style { fg: Some(hl::Color::Ansi(n)), ..Default::default() }, hl::Style::default()));
     let bytes: Vec<_> = (0..t.len()).map(|i| st(i as u8)).collect();
     assert_eq!(&*line_styles(&t, 0, 0, &bytes), &[st(0), st(1)]);
     // `e` and its accent are one cluster, with the style of its first byte.

@@ -1334,7 +1334,8 @@ def tshl_cases():
               "guibg=Blue", "cterm=reverse gui=reverse", "ctermfg=1 ctermbg=2 guifg=Red guibg=Green"]
     PATS = ["o", "l", "a", "local", "1", "end", "\\<x\\>", "[\"']", "--.*", "n"]
     # Then the same with a Visual area (`hl_combine_attr(syntax_attr, area_attr)`), from a seed of its own: the cases above stay as they were.
-    for seed, n, visual in [(250, 200, False), (251, 100, True)]:
+    # And the `hl_group` of extmarks, under a Visual area or not, with the syntax or without it (`Style::DecorUnder`, `Style::DecorVisual`).
+    for seed, n, visual, marks in [(250, 200, False, False), (251, 100, True, False), (252, 150, True, True)]:
         rnd = random.Random(seed)
         for _ in range(n):
             # ('termguicolors': the colors of the syntax are in the plane drawn only, see `Style::Syntax`.)
@@ -1343,7 +1344,19 @@ def tshl_cases():
                 if rnd.random() < pr:
                     opts.append(o)
             lines = rnd.sample(POOL, rnd.randint(1, 5))
-            b = list(opts) + ["set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+            ft = [] if marks and rnd.random() < 0.25 else ["set ft=lua"]
+            b = list(opts) + ft + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+            if marks:
+                b.append("let g:ns = nvim_create_namespace('t')")
+                for _ in range(rnd.randint(1, 3)):
+                    r = rnd.randrange(len(lines))
+                    c = rnd.randint(0, 8)
+                    o = ["'end_col': %d" % min(len(lines[r].encode()), c + rnd.randint(1, 12)), "'hl_group': '%s'" % rnd.choice(["H1", "H2", "Search", "Todo"])]
+                    if rnd.random() < 0.3:
+                        o.append("'priority': %d" % rnd.choice([0, 10, 100, 4096, 5000]))
+                    b.append("silent! call nvim_buf_set_extmark(0, g:ns, %d, %d, {%s})" % (r, min(c, len(lines[r].encode())), ", ".join(o)))
+                b.append("hi H1 " + rnd.choice(GROUPS))
+                b.append("hi H2 " + rnd.choice(GROUPS))
             if rnd.random() < 0.4:
                 b.append("hi clear Search | hi Search " + rnd.choice(GROUPS))
             if rnd.random() < 0.3:
@@ -1357,7 +1370,7 @@ def tshl_cases():
                 b.append("hi M2 " + rnd.choice(GROUPS))
                 b.append("2match M2 /%s/" % rnd.choice(PATS))
             b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20])))
-            if visual:
+            if visual and (not marks or rnd.random() < 0.7):
                 v = rnd.choice(["", "", "ctermbg=4 guibg=Blue", "cterm=reverse gui=reverse", "ctermfg=1 guifg=Red"])
                 if v:
                     b.append("hi clear Visual | hi Visual " + v)

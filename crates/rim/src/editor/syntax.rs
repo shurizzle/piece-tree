@@ -158,8 +158,11 @@ struct LocalsCache {
 /// Ranges of bytes whose references are kept: a few windows of one buffer.
 const MAX_RESOLVED: usize = 4;
 
+/// The colors of a capture in the plane drawn and in the other one ('termguicolors' on or off): `screenattr()` tells the second apart.
+pub(super) type SynColor = (hl::Style, hl::Style);
+
 /// The styles of the clusters of a line.
-pub(super) type LineStyles = Rc<[Option<hl::Style>]>;
+pub(super) type LineStyles = Rc<[Option<SynColor>]>;
 
 /// Styles per cluster of the lines drawn, for one parse, set of highlight groups and `Env`: each line once, whichever window or scroll asks.
 struct LineColors {
@@ -409,7 +412,7 @@ impl Syntax {
     }
 
     /// Style of each byte of `range` (a synced tree); injected layers paint over the text they cover.
-    pub fn highlight(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> Vec<Option<hl::Style>> {
+    pub fn highlight(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> Vec<Option<SynColor>> {
         let Some(tree) = &self.tree else { return vec![None; range.len()] };
         let refs = self.refs_in(tree, text, &range);
         let mut defs = self.defs.borrow_mut();
@@ -540,7 +543,7 @@ fn with_comma(text: &Text, r: Range<usize>) -> Range<usize> {
 }
 
 /// The styles per cluster of line `k`, from `bytes`, the styles of the bytes of the text from `start`.
-fn line_styles(text: &Text, k: usize, start: usize, bytes: &[Option<hl::Style>]) -> LineStyles {
+fn line_styles(text: &Text, k: usize, start: usize, bytes: &[Option<SynColor>]) -> LineStyles {
     let at = text.line_to_offset(k);
     if text.line_end(k) - at > LONG_LINE {
         return Rc::from(Vec::new());

@@ -6,10 +6,11 @@ use libloading::{Library, Symbol};
 use tree_sitter::{Language, Query};
 use tree_sitter_language::LanguageFn;
 
-use crate::editor::highlight::{self as hl, Env, Highlights};
+use crate::editor::highlight::{Env, Highlights};
+use super::SynColor;
 
 /// What each capture of the highlights is drawn with.
-pub(super) type CaptureStyles = Rc<Vec<Option<hl::Style>>>;
+pub(super) type CaptureStyles = Rc<Vec<Option<SynColor>>>;
 
 /// A loaded grammar with its queries.
 pub(in crate::editor) struct Lang {
@@ -113,7 +114,10 @@ impl Lang {
         {
             return styles.clone();
         }
-        let styles: Rc<Vec<_>> = Rc::new(self.highlights.capture_names().iter().map(|n| hl.capture(n, env)).collect());
+        let styles: Rc<Vec<_>> = Rc::new(self.highlights.capture_names().iter().map(|n| match (hl.capture(n, env), hl.capture(n, Env { gui: !env.gui, ..env })) {
+            (None, None) => None,
+            (a, b) => Some((a.unwrap_or_default(), b.unwrap_or_default())),
+        }).collect());
         *slot = Some((hl.generation(), env, styles.clone()));
         styles
     }

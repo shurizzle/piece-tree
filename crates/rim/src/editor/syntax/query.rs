@@ -12,8 +12,7 @@ use piece_tree::{ChunksIn, Text};
 use xxhash_rust::xxh3::Xxh3;
 use tree_sitter::{Node, QueryCursor, StreamingIterator, TextProvider, Tree};
 
-use super::lang::{Lang, LocalKind};
-use crate::editor::highlight as hl;
+use super::{SynColor, lang::{Lang, LocalKind}};
 
 // shortcut: locals are resolved again for the whole text when the node holding an edit is huge, and the first time (5 ms for 100 KB of Rust), so they stop past 1 MiB; when that matters
 const MAX_LOCALS: usize = 1 << 20;
@@ -48,7 +47,7 @@ impl<'a> TextProvider<&'a [u8]> for StaleNodes<'a> {
 }
 
 /// The color of the definitions looked at, by their byte range (a query each: it is not asked again while nothing changes).
-pub(super) type DefColors = HashMap<Range<usize>, Option<hl::Style>>;
+pub(super) type DefColors = HashMap<Range<usize>, Option<SynColor>>;
 
 /// Resolved local references: (use, definition) byte ranges, sorted by use.
 pub(super) type Refs = Vec<(Range<usize>, Range<usize>)>;
@@ -240,7 +239,7 @@ pub(super) fn resolve(chunks: &Chunks, want: &Range<usize>) -> Refs {
 /// Colors of the bytes of `range` from `lang`'s queries on `tree`: highlights, then the uses of a local
 /// definition (`refs`, from `locals`) in its color.
 /// The color of each definition asked for, which `defs` keeps for the caller as long as the tree and the colors stay the same.
-pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>], refs: &[(Range<usize>, Range<usize>)], defs: &mut DefColors) -> Vec<Option<hl::Style>> {
+pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>], refs: &[(Range<usize>, Range<usize>)], defs: &mut DefColors) -> Vec<Option<SynColor>> {
     let base = captured(lang, tree, text, range.clone(), cols);
     let mut out = base.clone();
     let first = refs.partition_point(|(r, _)| r.end <= range.start);
@@ -257,16 +256,16 @@ pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>,
 }
 
 /// Highlight captures over `range`: larger nodes first, so inner ones and later patterns win.
-pub(super) fn captured(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>]) -> Vec<Option<hl::Style>> {
+pub(super) fn captured(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Vec<Option<SynColor>> {
     captured_with(lang, tree, range, cols, Nodes(text))
 }
 
 /// [`captured`] on a tree the text has moved on from (see [`StaleNodes`]).
-pub(super) fn captured_stale(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<hl::Style>]) -> Vec<Option<hl::Style>> {
+pub(super) fn captured_stale(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Vec<Option<SynColor>> {
     captured_with(lang, tree, range, cols, StaleNodes(text))
 }
 
-fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Option<hl::Style>], text: impl TextProvider<&'t [u8]>) -> Vec<Option<hl::Style>> {
+fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Option<SynColor>], text: impl TextProvider<&'t [u8]>) -> Vec<Option<SynColor>> {
     let mut out = vec![None; range.len()];
     let mut cursor = QueryCursor::new();
     cursor.set_byte_range(range.clone());
