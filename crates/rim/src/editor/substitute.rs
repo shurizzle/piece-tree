@@ -127,7 +127,33 @@ pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<R
         let (pat, closed) = field(&mut s, d, keep_escape);
         (pat, None, d, closed)
     };
-    let (rep, _) = field(&mut s, delim, |c, out| match c {
+    let rep = if let Some(rest) = s.strip_prefix("\\=") {
+        // `\=`: an expression, as typed up to the delimiter (`skip_substitute` keeps the backslashes).
+        let mut end = rest.len();
+        let mut it = rest.char_indices();
+        while let Some((i, c)) = it.next() {
+            if c == delim {
+                end = i;
+                break;
+            }
+            if c == '\\' {
+                it.next();
+            }
+        }
+        s = rest.get(end + delim.len_utf8()..).unwrap_or("");
+        format!("{SUB_EXPR}{}", &rest[..end])
+    } else {
+        sub_text(&mut s, delim)
+    };
+    Some(Ok(Sub { range, pat: Some(pat), backslash, rep: Some(rep), flags: s.to_string(), tilde: false, second_delim }))
+}
+
+/// What a replacement starts with when it is the expression after `\=` (no typed char is a private-use one).
+pub(super) const SUB_EXPR: char = '\u{E001}';
+
+/// The replacement text up to the delimiter `delim`, with the backslash pairs of `sub-replace-special` that rim knows.
+fn sub_text(s: &mut &str, delim: char) -> String {
+    let (rep, _) = field(s, delim, |c, out| match c {
         // `\r` is a line break, `\n` the NUL that Vim shows as `^@`.
         'r' => out.push('\n'),
         'n' => out.push('\0'),
@@ -138,7 +164,7 @@ pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<R
         '~' => out.push('\u{E000}'),
         c => out.push(c),
     });
-    Some(Ok(Sub { range, pat: Some(pat), backslash, rep: Some(rep), flags: s.to_string(), tilde: false, second_delim }))
+    rep
 }
 
 
@@ -167,6 +193,10 @@ mod tests {
         for c in ["s", "sg", "sI", "s 1", "&&g", "~"] {
             assert_eq!(sub(c).pat, None, "{c}");
         }
+        // `\=`: the expression as typed, backslashes and all, up to the delimiter; the flags after it.
+        let s = sub(r#"s/a/\=submatch(0) . "\/"/g"#);
+        assert_eq!((s.rep.as_deref(), s.flags.as_str()), (Some("\u{E001}submatch(0) . \"\\/\""), "g"));
+        assert_eq!(sub(r"s/a/\=1").rep.as_deref(), Some("\u{E001}1"));
         assert_eq!(parse("set nu"), None);
         assert!(sub("~").tilde);
     }

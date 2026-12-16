@@ -9,6 +9,15 @@ use crate::chunk::{Chunk, MAX_ADD_BYTES, count_lf};
 use crate::eol::normalize;
 use crate::document::Edit;
 use crate::text::Text;
+
+/// The byte ranges of the groups of one match: index 0 is the whole match, `None` a group that took no part in it.
+pub type Groups = Vec<Option<Range<usize>>>;
+
+/// What replaces a match: a template (`$n`, `${name}`, `$$` expanded) or the text a function makes of its groups.
+pub(crate) enum Rep<'a> {
+    Template(&'a str),
+    By(&'a mut dyn FnMut(&Groups) -> String),
+}
 use crate::tree::{self, Node, Piece};
 
 /// A pattern that failed to compile, with `regex`'s error message.
@@ -566,6 +575,35 @@ impl Text {
                 self.expand(&caps, &rep, &mut out);
                 edits.push((m, start..out.len()));
             }
+        }
+        if edits.is_empty() {
+            return (self.clone(), Vec::new());
+        }
+        let (buf, add) = self.store_replacements(out);
+        let root = self.rebuilt(buf.as_ref(), &edits, 0, self.len());
+        let changes = Text::edits_of(&edits);
+        (Text::from_parts(root, add), changes)
+    }
+
+    /// The groups of each non-overlapping leftmost match starting at or after `off`, with the text before `off` still
+    /// visible to look-behind assertions (as [`Text::find_from`]).
+    pub fn captures_from<'a>(&'a self, re: &'a Regex, off: usize) -> impl Iterator<Item = Groups> + 'a {
+        assert!(off <= self.len(), "offset {off} out of bounds");
+        re.0.captures_iter(Input::new(self.cursor_at(off)).range(off..)).map(|caps| (0..caps.group_len()).map(|i| caps.get_group(i).map(|s| s.range())).collect())
+    }
+
+    /// [`Text::replace_matching_edits`] with the replacement of each match the text `rep` makes of its groups, taken as it is.
+    pub(crate) fn replace_edits_by(&self, re: &Regex, rep: &mut dyn FnMut(&Groups) -> String, keep: &mut dyn FnMut(Range<usize>) -> bool) -> (Text, Vec<Edit>) {
+        let mut out = String::new();
+        let mut edits: Vec<(Range<usize>, Range<usize>)> = Vec::new();
+        for groups in self.captures_from(re, 0) {
+            let m = groups[0].clone().expect("the whole match is always there");
+            if !keep(m.clone()) {
+                continue;
+            }
+            let start = out.len();
+            out.push_str(&normalize(&rep(&groups)));
+            edits.push((m, start..out.len()));
         }
         if edits.is_empty() {
             return (self.clone(), Vec::new());

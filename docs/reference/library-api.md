@@ -1,6 +1,6 @@
 # `piece-tree` public API
 
-Exports: `Text`, `Chunks`, `Document`, `LineEnding`, `Regex`, `RegexError`, `TextCursor`, `RegexCursor` (re-export of `regex_cursor::Cursor`, the trait `TextCursor` implements: `chunk`, `advance`, `offset`). All offsets are **bytes**.
+Exports: `Text`, `Chunks`, `Document`, `LineEnding`, `Regex`, `RegexError`, `Groups` (the byte ranges of the groups of one match), `TextCursor`, `RegexCursor` (re-export of `regex_cursor::Cursor`, the trait `TextCursor` implements: `chunk`, `advance`, `offset`). All offsets are **bytes**.
 
 ## `Text`
 
@@ -37,7 +37,7 @@ Immutable. Edits return a new `Text`; `self` is unchanged. `Send + Sync`; `Clone
 | `memory_bytes()` | approximate heap bytes kept alive: chunks at capacity plus tree nodes | — | O(pieces); versions share both, so a sum over versions overcounts |
 | `compact(max)` | `Text` | — | runs of consecutive pieces copied into new owned chunks of at most `max` bytes (longer pieces stay shared, balanced rebuild); same content, `self` and other versions untouched; returns `self` (same version) when no run has two pieces; O(pieces + bytes copied) |
 | `Display` / `to_string()` | full text | — | |
-| `find_iter`, `find_from`, `find_from_until`, `find_iter_in`, `find_iter_in_until`, `rfind_before`, `rfind_before_until`, `replacement_at`, `replace_all`, `replace_matching`, `cursor`, `cursor_at` | — | `out of bounds` (`find_from`/`find_from_until`/`rfind_before`/`rfind_before_until`/`replacement_at`/`cursor_at`), `invalid range` (`find_iter_in`, `find_iter_in_until`) | regex search; the `_until` ones take a deadline and give `Err(TimedOut)` past it; see [search.md](search.md) |
+| `find_iter`, `find_from`, `find_from_until`, `find_iter_in`, `find_iter_in_until`, `rfind_before`, `rfind_before_until`, `replacement_at`, `captures_from`, `replace_all`, `replace_matching`, `cursor`, `cursor_at` | — | `out of bounds` (`find_from`/`find_from_until`/`rfind_before`/`rfind_before_until`/`replacement_at`/`captures_from`/`cursor_at`), `invalid range` (`find_iter_in`, `find_iter_in_until`) | regex search; the `_until` ones take a deadline and give `Err(TimedOut)` past it; see [search.md](search.md) |
 
 ## `Document`
 
@@ -61,6 +61,7 @@ Immutable. Edits return a new `Text`; `self` is unchanged. `Send + Sync`; `Clone
 | `replace_matching(&Regex, &str, keep) -> usize` | same, only the matches `keep(range)` accepts; `last_edits` has one edit per replaced match |
 | `plan_replace(&Regex, &str, keep) -> Replacement` / `apply_replacement(Replacement) -> usize` | `replace_matching` in two steps, for a caller that must prepare before the text changes (rim saves undo lines first): `Replacement::edits()`/`text()` show the result, planning changes nothing; applying a plan made for another text panics |
 | `plan_replace_eol(&Regex, &str, keep) -> Replacement` | `plan_replace` where the last line ends with a line break the text does not hold: a match may take it (Vim's `:s` with `\n` at the end of the last line). The edit that takes it ends at the end of the text; an empty match after it is dropped |
+| `plan_replace_by(&Regex, rep, keep)` / `plan_replace_eol_by(&Regex, rep, keep) -> Replacement` | `plan_replace` / `plan_replace_eol` with the replacement of each match the `String` that `rep(&Groups)` makes of its groups (byte ranges in the text searched, `None` for a group that took no part), taken as it is (no `$`), its line endings normalized; for replacements computed per match (rim's `\=`) |
 | `reopen_group() -> bool` | opens a group on the current version when it is the newest one (an editor's `:undojoin`): the next edits grow it instead of making a version |
 | `new_version()` | a version equal to the current text with no edits (an editor's undo step is made before the text is known to differ); inside a group the group owns it |
 | `compact(max)` | the current version's text becomes `Text::compact(max)` (same content; `last_edits` empty); history kept, other versions keep their own pieces |

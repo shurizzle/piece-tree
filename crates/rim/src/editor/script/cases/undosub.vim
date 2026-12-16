@@ -10269,3 +10269,1155 @@ echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
 execute "normal! \<C-r>"
 call feedkeys("\<Esc>", "xt")
 echo line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['ab', 'cd']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['日本 ab', 'x', 'yy']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['abc', '', 'b']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/b\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[bx]\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*//g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/-/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '%s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")
+"---
+set tabstop=8 nonumber noexpandtab shiftwidth=8
+let g:T = ['xbxb', 'bb', 'c']
+0put =g:T
+$delete _
+execute "normal! 1G"
+execute '1s/[a-z][a-z]*\n*/\r/g'
+echo string(getline(1,"$")) line(".") col(".") changenr()
+normal! u
+echo string(getline(1,"$")) line(".") col(".") line("'[") line("']")
+execute "normal! \<C-R>"
+echo string(getline(1,"$")) line(".") col(".")

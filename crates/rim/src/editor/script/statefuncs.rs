@@ -112,9 +112,8 @@ pub(super) fn f_expandcmd(e: &mut Editor, a: &[Value]) -> Value {
     }
 }
 
-/// `submatch({nr} [, {list}])`: a match of the `\=` of a substitution; rim has no `\=`, so this is what Neovim gives outside
-/// one, after the checks of the arguments.
-// shortcut: `:s` and `substitute()` have no `\=`, upgrade together with it
+/// `submatch({nr} [, {list}])` (`reg_submatch`, `reg_submatch_list`): group `nr` of the match a `\=` expression or a function given
+/// to `substitute()` is evaluated for; outside one, nothing (an empty String, an empty List).
 pub(super) fn f_submatch(e: &mut Editor, a: &[Value]) -> Value {
     let Some(no) = e.nr_chk(&a[0]) else { return int(0) };
     let no = no as i32;
@@ -122,16 +121,80 @@ pub(super) fn f_submatch(e: &mut Editor, a: &[Value]) -> Value {
         e.error(format!("E935: Invalid submatch number: {no}"));
         return int(0);
     }
+    let mut list = false;
     if let Some(v) = a.get(1) {
-        let Some(list) = e.nr_chk(v) else { return int(0) };
-        if list != 0 {
-            return Value::list(Vec::new());
-        }
+        let Some(l) = e.nr_chk(v) else { return int(0) };
+        list = l != 0;
     }
-    string("")
+    let group = e.scripts.submatch.last().map(|m| (m.groups.get(no as usize).cloned().flatten(), m.lines));
+    match (group, list) {
+        (Some((Some(g), _)), false) => string(g),
+        (_, false) => string(""),
+        // In the lines of a buffer a group over several lines is a line each; in a String it is one item.
+        (Some((Some(g), true)), true) => Value::list(g.split('\n').map(string).collect()),
+        (Some((Some(g), false)), true) => Value::list(vec![string(g)]),
+        (_, true) => Value::list(Vec::new()),
+    }
+}
+
+/// The match a `\=` expression is evaluated for (`regsubmatch_T`): the text of its groups (none for one that took no part, group
+/// 0 is the whole match), and whether it is in the lines of a buffer (`:s`) or in a String (`substitute()`).
+#[derive(Clone, Default)]
+pub(in crate::editor) struct SubMatch {
+    pub groups: Vec<Option<String>>,
+    pub lines: bool,
+}
+
+/// What makes the replacement of a match: the expression after `\=`, or a function (`substitute()` with a Funcref).
+pub(in crate::editor) enum SubExpr<'a> {
+    Src(&'a str),
+    Func(&'a Value),
 }
 
 impl Editor {
+    /// `vim_regsub_both` of a `\=` expression or a function: the replacement of match `m`, with `submatch()` giving its groups (a
+    /// user function that takes an argument gets the List of the ten groups), the text and the windows locked (`textlock`). A List
+    /// is its items each on a line (`typval2string` with `join_list`); None after an error (given).
+    pub(in crate::editor) fn sub_expr(&mut self, expr: &SubExpr<'_>, m: SubMatch) -> Option<String> {
+        let groups: Vec<Value> = (0..10).map(|i| string(m.groups.get(i).cloned().flatten().unwrap_or_default())).collect();
+        self.scripts.submatch.push(m);
+        self.scripts.textlock += 1;
+        let v = match expr {
+            SubExpr::Src(src) => super::funcs::eval_expr_typval(self, &string(src)),
+            SubExpr::Func(f) => {
+                let args = if self.takes_submatch_list(f) { vec![Value::list(groups)] } else { Vec::new() };
+                match self.call_value(f, args, None) {
+                    Ok(v) => Some(v),
+                    Err(msg) => {
+                        self.error(msg);
+                        None
+                    }
+                }
+            }
+        };
+        self.scripts.textlock -= 1;
+        self.scripts.submatch.pop();
+        match v? {
+            Value::List(l) => {
+                let items = l.borrow().clone();
+                Some(items.iter().map(|i| i.echo() + "\n").collect())
+            }
+            v @ Value::Dict(_) => Some(v.encode(super::value::Enc::String).0),
+            v => self.str_chk(&v),
+        }
+    }
+
+    /// `fill_submatch_list`: the function `f` stands for takes an argument past those of its partial (a builtin always does).
+    fn takes_submatch_list(&self, f: &Value) -> bool {
+        let (fp, skip) = match f {
+            Value::Partial(p) => (p.func_id.and_then(|id| self.scripts.func_ids.get(&id).cloned()).or_else(|| self.find_func(&p.name)), p.args.len()),
+            Value::Func(name) => (self.find_func(name), 0),
+            _ => (None, 0),
+        };
+        // (A builtin gets it too.)
+        fp.is_none_or(|fp| fp.varargs || fp.args.len() > skip)
+    }
+
     /// `get_scriptname` without the home directory made `~`: the file of script `sid`.
     fn script_path(&self, sid: usize) -> Option<String> {
         self.scripts.ids.iter().find(|(_, id)| **id == sid).map(|(p, _)| p.display().to_string())

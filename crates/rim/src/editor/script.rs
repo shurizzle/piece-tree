@@ -15,7 +15,7 @@ pub(in crate::editor) mod sysfuncs;
 pub(in crate::editor) mod hlfuncs;
 pub(in crate::editor) mod fuzzy;
 pub(in crate::editor) mod filesearch;
-mod statefuncs;
+pub(in crate::editor) mod statefuncs;
 mod miscfuncs;
 mod context;
 mod shada;

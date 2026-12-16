@@ -387,7 +387,13 @@ impl Confirm {
         if self.virt {
             hay.insert(text.len(), "\n");
         }
-        let (m, rep) = hay.replacement_at(&self.search.re, self.next, &self.rep).filter(|(m, _)| m.start <= self.end)?;
+        // (An expression is evaluated once the answer is known: the replacement is the expression then.)
+        let (m, rep) = if self.rep.starts_with(substitute::SUB_EXPR) {
+            hay.find_from(&self.search.re, self.next).map(|m| (m, self.rep.clone()))
+        } else {
+            hay.replacement_at(&self.search.re, self.next, &self.rep)
+        }
+        .filter(|(m, _)| m.start <= self.end)?;
         Some((m.start..m.end.min(text.len()), rep, m.end > text.len()))
     }
 }
@@ -5965,6 +5971,30 @@ impl Editor {
         self.do_sub(s, None);
     }
 
+    /// `vim_regsub_multi` of `\=` in `:s`: the replacement of each match in `found` (byte ranges of `hay`), the expression evaluated
+    /// in turn with the cursor on the match (its line moved by the line breaks the replacements before it made and the matches before
+    /// it took) and `submatch()` giving its groups, a line each. The cursor is put back after.
+    // shortcut: the expressions see the text before the substitution and the column of the match in it; Neovim's see the lines
+    // above already substituted, and after a match that took a line break (the next line joined to it) the column in the joined
+    // line, when an expression that reads them over such matches matters.
+    fn sub_expr_reps(&mut self, hay: &Text, re: &piece_tree::Regex, src: &str, found: &[Range<usize>]) -> Vec<String> {
+        let cursor = (self.win.line, self.win.col);
+        let mut shift = 0isize;
+        let mut out = Vec::with_capacity(found.len());
+        for m in found {
+            let groups = hay.captures_from(re, m.start).next().filter(|g| g[0].as_ref() == Some(m)).unwrap_or_else(|| vec![Some(m.clone())]);
+            let groups = groups.iter().map(|g| g.clone().map(|r| hay.slice(r).into_owned())).collect();
+            let (l, c) = self.pos_of(m.start.min(self.buf.doc.text().len()));
+            self.win.line = l.saturating_add_signed(shift).min(self.line_count() - 1);
+            self.win.col = c;
+            let rep = self.sub_expr(&script::statefuncs::SubExpr::Src(src), script::statefuncs::SubMatch { groups, lines: true }).unwrap_or_default();
+            shift += rep.matches(['\n', '\r']).count() as isize - hay.slice(m.clone()).matches('\n').count() as isize;
+            out.push(rep);
+        }
+        (self.win.line, self.win.col) = cursor;
+        out
+    }
+
     /// `do_sub`; with `pv`, the 'inccommand' preview (`cmdpreview_ns > 0`): nothing is remembered, nothing said, the text changed
     /// only after the second delimiter, and the matches kept in `pv`. True when the preview is to be shown (`pat != NULL`, no error
     /// before the search).
@@ -6069,7 +6099,10 @@ impl Editor {
             }
         };
         // `regtilde`: `~` is the replacement before this one (`\~` is a tilde), and this one is what `~` stands for next.
-        let rep: String = {
+        // (Not for an expression: `\=` is evaluated as typed, and `~` stays the replacement before.)
+        let rep: String = if rep.starts_with(substitute::SUB_EXPR) {
+            rep
+        } else {
             // Not remembered after a preview.
             let prev = if preview { self.sub_prev.clone() } else { std::mem::take(&mut self.sub_prev) };
             let mut out = String::new();
@@ -6210,8 +6243,19 @@ impl Editor {
             }
             return true;
         }
+        let expr = s.rep.strip_prefix(substitute::SUB_EXPR).map(str::to_string);
         if s.count {
-            let n = hay.find_iter_in(&search.re, start..end).filter(|m| pick(m.clone())).count();
+            // (Every match, as the substitution sees them: an empty one at the end of the text is in the range too.)
+            let found: Vec<Range<usize>> = hay.find_iter(&search.re).filter(|m| pick(m.clone())).collect();
+            let n = found.len();
+            // `do_count`: an expression is evaluated for each match all the same, in the sandbox and with 'modifiable' off.
+            if let Some(src) = &expr {
+                let ma = std::mem::replace(&mut self.buf.opts.modifiable, false);
+                self.scripts.sandbox += 1;
+                self.sub_expr_reps(&hay, &search.re, src, &found);
+                self.scripts.sandbox -= 1;
+                self.buf.opts.modifiable = ma;
+            }
             self.set_last_search(Some(search));
             self.hl = true;
             if n == 0 {
@@ -6222,12 +6266,33 @@ impl Editor {
                 // `sub_nsubs > start_nsubs`: the marks are the range, also when nothing is changed.
                 let (so, eo) = (self.mark_off(first, 0), self.mark_off(last, 0));
                 self.set_op_marks(so, eo);
-                self.sub_report(n, lines.len(), true);
+                // The cursor stays on its line, at the first non-blank (`beginline(BL_WHITE | BL_FIX)`).
+                let l = self.win.line;
+                self.set_col(self.first_non_blank(l));
+                self.clamp_normal();
+                self.scripts.global_need_beginline |= self.scripts.global_busy;
+                // (Nothing is joined: a match counts on the line it starts in.)
+                let mut starts: Vec<usize> = found.iter().map(|m| text.offset_to_line(m.start.min(text.len()))).collect();
+                starts.dedup();
+                self.sub_report(n, starts.len(), true);
             }
             return false;
         }
         // The saves `do_sub` makes, line by line, before the text changes.
-        let plan = if virt { self.buf.doc.plan_replace_eol(&search.re, &s.rep, pick) } else { self.buf.doc.plan_replace(&search.re, &s.rep, pick) };
+        let plan = if let Some(src) = &expr {
+            // The matches first, then their replacements in order (the expressions see the text before the substitution), then the
+            // plan made of them.
+            let kept: Vec<Range<usize>> = hay.captures_from(&search.re, 0).filter_map(|g| g[0].clone()).filter(|m| pick(m.clone())).collect();
+            let mut reps = self.sub_expr_reps(&hay, &search.re, src, &kept).into_iter();
+            let mut next = kept.iter().peekable();
+            let keep = |m: Range<usize>| next.next_if(|k| **k == m).is_some();
+            let rep = |_: &piece_tree::Groups| reps.next().unwrap_or_default();
+            if virt { self.buf.doc.plan_replace_eol_by(&search.re, rep, keep) } else { self.buf.doc.plan_replace_by(&search.re, rep, keep) }
+        } else if virt {
+            self.buf.doc.plan_replace_eol(&search.re, &s.rep, pick)
+        } else {
+            self.buf.doc.plan_replace(&search.re, &s.rep, pick)
+        };
         // `u_save` of the first match refuses (`E21`) and `do_sub` stops there, with no `E486`.
         if !plan.edits().is_empty() && !self.buf.opts.modifiable {
             self.error("E21: Cannot make changes, 'modifiable' is off");
@@ -6243,9 +6308,15 @@ impl Editor {
             // After a match that takes lines `do_sub` puts the text so far into the buffer line, and the next match works on that
             // line: its end line, where that line starts in the new text, and its text.
             let mut half: Option<(usize, usize, String)> = None;
+            // The line of the edits so far and where it starts in the new text: the edits before on that line moved what follows them,
+            // not its start.
+            let mut line_at: Option<(usize, isize)> = None;
             for e in plan.edits() {
                 let old = (e.start as isize - delta) as usize;
                 let line = text.offset_to_line(old);
+                if line_at.is_none_or(|(l, _)| l != line) {
+                    line_at = Some((line, delta));
+                }
                 let takes = newlines_in(&text, old..old + e.old_len);
                 let crs = newlines_in(plan.text(), e.start..e.start + e.new_len);
                 if half.as_ref().is_some_and(|h| h.0 != line) {
@@ -6253,7 +6324,8 @@ impl Editor {
                 }
                 let before_line = half.as_ref().map(|h| h.2.clone());
                 if takes > 0 {
-                    let gstart = half.as_ref().map_or_else(|| (text.line_to_offset(line) as isize + delta) as usize, |h| h.1);
+                    let line_delta = line_at.map_or(delta, |(_, d)| d);
+                    let gstart = half.as_ref().map_or_else(|| (text.line_to_offset(line) as isize + line_delta) as usize, |h| h.1);
                     let (end_line, mid) = (text.offset_to_line(old + e.old_len), plan.text().slice(gstart..e.start + e.new_len).into_owned());
                     // A line break the replacement made starts the line that is left.
                     let cut = mid.rfind('\n').map_or(0, |p| p + 1);
@@ -6432,7 +6504,8 @@ impl Editor {
         let Some((m, ..)) = c.find(self.buf.doc.text()) else { return false };
         let (l, col) = self.pos_of(m.start);
         let Some(c) = &mut self.confirm else { return false };
-        let ask = format!("replace with {} (y/n/a/q/l)?", c.rep);
+        // (An expression shows as typed, `\=` and all.)
+        let ask = format!("replace with {} (y/n/a/q/l)?", c.rep.replace(substitute::SUB_EXPR, "\\="));
         c.cur = m;
         self.info(ask);
         (self.win.line, self.win.col) = (l, col);
@@ -6477,6 +6550,19 @@ impl Editor {
             if k == 'q' {
                 return self.confirm_finish();
             }
+            let rep = match rep.strip_prefix(substitute::SUB_EXPR).filter(|_| k != 'n') {
+                Some(src) => {
+                    let (re, virt) = (c.search.re.clone(), c.virt);
+                    let mut hay = text.clone();
+                    if virt {
+                        hay.insert(text.len(), "\n");
+                    }
+                    let src = src.to_string();
+                    self.sub_expr_reps(&hay, &re, &src, std::slice::from_ref(&m)).pop().unwrap_or_default().replace("\r\n", "\n").replace('\r', "\n")
+                }
+                None => rep,
+            };
+            let Some(c) = &mut self.confirm else { return };
             let at = if k == 'n' {
                 m.end
             } else {

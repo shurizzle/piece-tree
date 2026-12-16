@@ -1439,6 +1439,19 @@ fn multi_line_matches_are_highlighted() {
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn confirm_evaluates_an_expression_only_for_the_matches_replaced() {
+    // `\=` is shown as typed; the expression runs when the answer is `y`, on the line of the match, not for `n`.
+    let e = run("a b a\na", ":let g:n = 0\n:%s/a/\\=line('.') . submatch(0) . execute('let g:n += 1')/gc\n");
+    assert_eq!(e.msg(), "replace with \\=line('.') . submatch(0) . execute('let g:n += 1') (y/n/a/q/l)?");
+    // (No 'inccommand': its preview evaluates the expression too, as Neovim's does.)
+    let mut e = run("a b a\na", ":set icm=\n:let g:l = []\n:%s/a/\\=line('.') . submatch(0) . execute('call add(g:l, line(\".\"))')/gc\nyny");
+    assert_eq!(text(&e), "1a b a\n2a");
+    feed(&mut e, ":call append('$', string(g:l))\n");
+    assert_eq!(text(&e), "1a b a\n2a\n[1, 2]");
+}
+
 #[test]
 fn substitute_confirm_count_and_repeat() {
     let s = "aa aa\nb\naa";
@@ -10663,3 +10676,4 @@ fn popup_info_draws_as_neovim_does() {
     }
     assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
 }
+

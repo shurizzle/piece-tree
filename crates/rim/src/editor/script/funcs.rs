@@ -3067,14 +3067,48 @@ fn f_substitute(e: &mut Editor, a: &[Value]) -> Value {
     let text = e.str_chk(&a[0]);
     let pat = e.str_chk(&a[1]);
     let flags = e.str_chk(&a[3]);
-    let rep = e.str_chk(&a[2]);
+    // A Funcref is called for each match (`tv_is_func`).
+    let func = matches!(a[2], Value::Func(_) | Value::Partial(_));
+    let rep = if func { Some(String::new()) } else { e.str_chk(&a[2]) };
     let (Some(text), Some(pat), Some(rep), Some(flags)) = (text, pat, rep, flags) else { return Value::Str(String::new().into()) };
+    if func {
+        return Value::Str(substitute_by(e, &text, &pat, &super::statefuncs::SubExpr::Func(&a[2]), &flags));
+    }
     Value::Str(substitute_str(e, &text, &pat, &rep, &flags))
+}
+
+/// `do_string_sub` with the replacement of each match made by an expression or a function (`vim_regsub` of `\=`): evaluated for
+/// each match in turn, an error makes it empty.
+fn substitute_by(e: &mut Editor, text: &str, pat: &str, expr: &super::statefuncs::SubExpr<'_>, flags: &str) -> RcStr {
+    let re = match Regex::new(pat) {
+        Ok(r) => r,
+        Err(_) => {
+            e.error(format!("E383: Invalid search string: {pat}"));
+            return RcStr::default();
+        }
+    };
+    let t = Text::from(text);
+    let mut out = RcString::with_capacity(text.len());
+    let mut tail = 0;
+    for g in t.captures_from(&re, 0).take(if flags.contains('g') { usize::MAX } else { 1 }) {
+        let m = g[0].clone().expect("the whole match is always there");
+        let groups = g.iter().map(|r| r.clone().map(|r| text[r].to_string())).collect();
+        let rep = e.sub_expr(expr, super::statefuncs::SubMatch { groups, lines: false }).unwrap_or_default();
+        out.push_str(&text[tail..m.start]);
+        out.push_str(&rep);
+        tail = m.end;
+    }
+    out.push_str(&text[tail..]);
+    out.into()
 }
 
 /// `do_string_sub`: `text` with the first match of `pat` (every one with `g` in `flags`) replaced; an invalid pattern is
 /// `E383` and gives an empty String.
 pub(super) fn substitute_str(e: &mut Editor, text: &str, pat: &str, rep: &str, flags: &str) -> RcStr {
+    // `\=`: the rest is an expression.
+    if let Some(src) = rep.strip_prefix("\\=") {
+        return substitute_by(e, text, pat, &super::statefuncs::SubExpr::Src(src), flags);
+    }
     let re = match Regex::new(pat) {
         Ok(r) => r,
         Err(_) => {

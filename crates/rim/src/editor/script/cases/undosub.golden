@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 3 more lines
 ['abcxabc'] 1 5 2
@@ -5411,3 +5411,747 @@ E486: Pattern not found: b\n
 ['ab', 'b', 'abc', 'b', 'x', 'x', 'abc', 'abc', 'x', 'a', 'b', 'abc', 'x', 'x', 'ab', 'x', 'b', 'x', 'x', 'x', 'ab', '', '', '', 'b'] 1 1 1 22
 7 fewer lines; after #2  0 seconds ago
 1 1
+"---
+
+['acd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['acd'] 1 1
+"---
+
+['acd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['acd'] 1 1
+"---
+
+['a-cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['a-cd'] 1 1
+"---
+
+['a-cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['a-cd'] 1 1
+"---
+
+['a', 'cd'] 2 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['a', 'cd'] 1 1
+"---
+
+['a', 'cd'] 2 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['a', 'cd'] 1 1
+"---
+
+[''] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+[''] 1 1
+"---
+
+['cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['cd'] 1 1
+"---
+
+['----'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['----'] 1 1
+"---
+
+['--cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['--cd'] 1 1
+"---
+
+['', '', '', '', ''] 5 1 1
+5 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+5 more lines; after #1  0 seconds ago
+['', '', '', '', ''] 1 1
+"---
+
+['', '', 'cd'] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['', '', 'cd'] 1 1
+"---
+
+['acd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['acd'] 1 1
+"---
+
+['acd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['acd'] 1 1
+"---
+
+['a-cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['a-cd'] 1 1
+"---
+
+['a-cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['a-cd'] 1 1
+"---
+
+['a', 'cd'] 2 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['a', 'cd'] 1 1
+"---
+
+['a', 'cd'] 2 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['a', 'cd'] 1 1
+"---
+
+[''] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+[''] 1 1
+"---
+
+['cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['cd'] 1 1
+"---
+
+['--'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['--'] 1 1
+"---
+
+['-cd'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['-cd'] 1 1
+"---
+
+['', '', ''] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['', '', ''] 1 1
+"---
+
+['', 'cd'] 2 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['', 'cd'] 1 1
+"---
+
+3 more lines
+['日本 ax', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 ax', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 ax', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 ax', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a-x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 a-x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a-x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 a-x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a', 'x', 'yy'] 2 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['日本 a', 'x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a', 'x', 'yy'] 2 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['日本 a', 'x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 '] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['日本 '] 1 1
+"---
+
+3 more lines
+['日本 x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 -----'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['日本 -----'] 1 1
+"---
+
+3 more lines
+['日本 --x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 --x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 ', '', '', '', '', ''] 6 1 1
+6 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+6 more lines; after #1  0 seconds ago
+['日本 ', '', '', '', '', ''] 1 1
+"---
+
+3 more lines
+['日本 ', '', 'x', 'yy'] 3 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['日本 ', '', 'x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 ayy'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['日本 ayy'] 1 1
+"---
+
+3 more lines
+['日本 ax', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 ax', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a--yy'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['日本 a--yy'] 1 1
+"---
+
+3 more lines
+['日本 a-x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 a-x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a', '', 'yy'] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['日本 a', '', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 a', 'x', 'yy'] 2 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['日本 a', 'x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 '] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['日本 '] 1 1
+"---
+
+3 more lines
+['日本 x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 ---'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['日本 ---'] 1 1
+"---
+
+3 more lines
+['日本 -x', 'yy'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['日本 -x', 'yy'] 1 1
+"---
+
+3 more lines
+['日本 ', '', '', ''] 4 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['日本 ', '', '', ''] 1 1
+"---
+
+3 more lines
+['日本 ', 'x', 'yy'] 2 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['日本 ', 'x', 'yy'] 1 1
+"---
+
+3 more lines
+['ac', '', ''] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['ac', '', ''] 1 1
+"---
+
+3 more lines
+['ac', '', 'b'] 1 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['ac', '', 'b'] 1 1
+"---
+
+3 more lines
+['a-c', '', '-'] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['a-c', '', '-'] 1 1
+"---
+
+3 more lines
+['a-c', '', 'b'] 1 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['a-c', '', 'b'] 1 1
+"---
+
+3 more lines
+['a', 'c', '', '', ''] 5 1 1
+5 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+5 more lines; after #1  0 seconds ago
+['a', 'c', '', '', ''] 1 1
+"---
+
+3 more lines
+['a', 'c', '', 'b'] 2 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['a', 'c', '', 'b'] 1 1
+"---
+
+3 more lines
+[''] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+[''] 1 1
+"---
+
+3 more lines
+['b'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['b'] 1 1
+"---
+
+3 more lines
+['----'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['----'] 1 1
+"---
+
+3 more lines
+['---b'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['---b'] 1 1
+"---
+
+3 more lines
+['', '', '', '', ''] 5 1 1
+5 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+5 more lines; after #1  0 seconds ago
+['', '', '', '', ''] 1 1
+"---
+
+3 more lines
+['', '', '', 'b'] 4 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['', '', '', 'b'] 1 1
+"---
+
+3 more lines
+['ac', '', ''] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['ac', '', ''] 1 1
+"---
+
+3 more lines
+['ac', '', 'b'] 1 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['ac', '', 'b'] 1 1
+"---
+
+3 more lines
+['a-c', '', '-'] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['a-c', '', '-'] 1 1
+"---
+
+3 more lines
+['a-c', '', 'b'] 1 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['a-c', '', 'b'] 1 1
+"---
+
+3 more lines
+['a', 'c', '', '', ''] 5 1 1
+5 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+5 more lines; after #1  0 seconds ago
+['a', 'c', '', '', ''] 1 1
+"---
+
+3 more lines
+['a', 'c', '', 'b'] 2 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['a', 'c', '', 'b'] 1 1
+"---
+
+3 more lines
+[''] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+[''] 1 1
+"---
+
+3 more lines
+['b'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['b'] 1 1
+"---
+
+3 more lines
+['--'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['--'] 1 1
+"---
+
+3 more lines
+['-b'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['-b'] 1 1
+"---
+
+3 more lines
+['', '', ''] 3 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['', '', ''] 1 1
+"---
+
+3 more lines
+['', 'b'] 2 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['', 'b'] 1 1
+"---
+
+3 more lines
+['xxc'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['xxc'] 1 1
+"---
+
+3 more lines
+['xxbb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['xxbb', 'c'] 1 1
+"---
+
+3 more lines
+['x-x---c'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['x-x---c'] 1 1
+"---
+
+3 more lines
+['x-x-bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['x-x-bb', 'c'] 1 1
+"---
+
+3 more lines
+['x', 'x', '', '', 'c'] 5 1 1
+5 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+5 more lines; after #1  0 seconds ago
+['x', 'x', '', '', 'c'] 1 1
+"---
+
+3 more lines
+['x', 'x', 'bb', 'c'] 3 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['x', 'x', 'bb', 'c'] 1 1
+"---
+
+3 more lines
+[''] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+[''] 1 1
+"---
+
+3 more lines
+['bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['bb', 'c'] 1 1
+"---
+
+3 more lines
+['-------'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['-------'] 1 1
+"---
+
+3 more lines
+['----bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['----bb', 'c'] 1 1
+"---
+
+3 more lines
+['', '', '', '', '', '', '', ''] 8 1 1
+8 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+8 more lines; after #1  0 seconds ago
+['', '', '', '', '', '', '', ''] 1 1
+"---
+
+3 more lines
+['', '', '', '', 'bb', 'c'] 5 1 1
+6 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+6 more lines; after #1  0 seconds ago
+['', '', '', '', 'bb', 'c'] 1 1
+"---
+
+3 more lines
+['c'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['c'] 1 1
+"---
+
+3 more lines
+['bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['bb', 'c'] 1 1
+"---
+
+3 more lines
+['------c'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['------c'] 1 1
+"---
+
+3 more lines
+['----bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['----bb', 'c'] 1 1
+"---
+
+3 more lines
+['', '', '', '', '', '', 'c'] 7 1 1
+7 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+7 more lines; after #1  0 seconds ago
+['', '', '', '', '', '', 'c'] 1 1
+"---
+
+3 more lines
+['', '', '', '', 'bb', 'c'] 5 1 1
+6 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+6 more lines; after #1  0 seconds ago
+['', '', '', '', 'bb', 'c'] 1 1
+"---
+
+3 more lines
+[''] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+[''] 1 1
+"---
+
+3 more lines
+['bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['bb', 'c'] 1 1
+"---
+
+3 more lines
+['---'] 1 1 1
+1 line less; before #1  0 seconds ago
+[''] 1 1 1 1
+1 more line; after #1  0 seconds ago
+['---'] 1 1
+"---
+
+3 more lines
+['-bb', 'c'] 1 1 1
+2 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+2 more lines; after #1  0 seconds ago
+['-bb', 'c'] 1 1
+"---
+
+3 more lines
+['', '', '', ''] 4 1 1
+4 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+4 more lines; after #1  0 seconds ago
+['', '', '', ''] 1 1
+"---
+
+3 more lines
+['', 'bb', 'c'] 2 1 1
+3 fewer lines; before #1  0 seconds ago
+[''] 1 1 1 1
+3 more lines; after #1  0 seconds ago
+['', 'bb', 'c'] 1 1

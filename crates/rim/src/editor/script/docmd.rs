@@ -291,6 +291,8 @@ pub(in crate::editor) struct State {
     pub emsg_skip: u32,
     /// `textlock`: while an `<expr>` mapping is evaluated the text and the windows may not change.
     pub textlock: u32,
+    /// The matches the `\=` expressions being evaluated are for, the innermost last (`rsm`, saved by a nested `substitute()`).
+    pub submatch: Vec<super::statefuncs::SubMatch>,
     /// `expr_map_lock`: an `<expr>` mapping or abbreviation is evaluated, `:normal` is refused.
     pub expr_map_lock: u32,
     /// `tv_equal_recurse_limit`.

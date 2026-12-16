@@ -1,0 +1,1988 @@
+NVIM v0.12.7
+
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+1 substitution on 1 line
+['a-b-calpha beta gamma', 'x1 y22 z333'] 1 1 0 E15: Invalid expression: "submatch(0) ."
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['last line', ''] 2 1 0 E486: Pattern not found: x
+'last line' 
+Error in {file}:
+line   21:
+E486: Pattern not found: b
+['last line', ''] 2 1 0 E486: Pattern not found: b
+'' []
+"---
+
+'abc abc' 
+'' []
+"---
+
+1 match on 1 line
+['日本 ünï', 'a-b-c', 'alpha beta gamma', '  foo bar foo', 'x1 y22 z333'] 3 1 1 
+'' []
+"---
+
+'日本 ünï' 
+'a-b-c' 
+Error in {file}:
+line   20:
+E486: Pattern not found: foo
+['x1 y22 z333', '日本 ünï', 'a-b-c'] 2 1 0 E486: Pattern not found: foo
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['x1 y22 z333', '', 'alpha beta gamma', 'last line', 'a-b-c'] 3 1 0 E486: Pattern not found: x
+1 substitution on 1 line
+['x\ y22 z333', '', 'alpha beta gamma', 'last line', 'a-b-c'] 1 1 0 
+Error in {file}:
+line   22:
+E486: Pattern not found: o
+['x\ y22 z333', '', 'alpha beta gamma', 'last line', 'a-b-c'] 1 1 0 E486: Pattern not found: o
+'' []
+"---
+
+5 substitutions on 1 line
+['日本 ünï', 'a-b-c', 'x1 y22 z333', ''] 3 1 0 
+10 matches on 3 lines
+['日本 ünï', 'a-b-c', 'x1 y22 z333', ''] 3 1 0 
+1 match on 1 line
+['日本 ünï', 'a-b-c', 'x1 y22 z333', ''] 3 1 0 
+'' []
+"---
+
+'[a]bc [a]bc' 
+2 substitutions on 2 lines
+['', '1-b-c', '日本 ünï', '  foo b', '1r foo', ''] 5 1 0 
+'' []
+"---
+
+1 substitution on 1 line
+['a-b-c', '日本 ünï', '  foo bar foo'] 1 1 0 
+2 substitutions on 1 line
+['a-b-c', '日本 ünï', '  foo bar foo'] 3 3 0 
+'  foo bar foo' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['  foo bar foo', '日本 ünï'] 2 0 E486: Pattern not found: x
+2 matches on 2 lines
+['  foo bar foo', '日本 ünï'] 2 1 2 
+line   22:
+E486: Pattern not found: a
+['  foo bar foo', '日本 ünï'] 2 1 2 E486: Pattern not found: a
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['日本 ünï', '  foo bar foo', 'x1 y22 z333', 'alpha beta gamma', 'last line'] 5 0 E33: No previous substitute regular expression
+'' []
+"---
+
+1 substitution on 1 line
+['lpha beta gamma', '', '  foo bar foo'] 1 0 
+1 substitution on 1 line
+['lpha beta gamma', '', '  f[''o'']o bar foo'] 3 3 0 
+4 matches on 1 line
+['lpha beta gamma', '', '  f[''o'']o bar foo'] 3 3 0 
+'' []
+"---
+
+1 substitution on 1 line
+['', 'laast line'] 2 1 0 
+2 substitutions on 1 line
+['', 'laaaast line'] 2 0 
+2 matches on 2 lines
+['', 'laaaast line'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+1 substitution on 1 line
+['  foo bar foo', 'alpha beta gamma', 'a-b-c', 'ast line'] 4 1 0 E117: Unknown function: Nope
+'[alpha] [beta] [gamma]' 
+1 substitution on 1 line
+['  foo bar foo', 'alpha beta gamma', 'a-b-c', 'ast line4'] 4 1 0 
+'' []
+"---
+
+'  
+1 bar foo' 
+'' []
+"---
+
+'alpha beta gamma' 
+'  foo baar foo' 
+'x1 y22 z333' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['x1 y22 z333', '日本 ünï', 'last line', 'alpha beta gamma'] 3 1 0 E486: Pattern not found: x
+'' []
+"---
+
+'x110 y22 z333' 
+'' []
+"---
+
+'x1 y22 z333' 
+['alpha beta gamma', 'a-b-c', 'last line', '  foo bar foo', 'x1 y22 z333'] 1 1 0 
+'' []
+"---
+
+7 substitutions on 3 lines
+['1lph1 bet1 g1mm1', '1-b-c', '日本 ünï', 'l1st line'] 4 1 0 
+'' []
+"---
+
+['  foo bar foo', 'alpha beta gamma', '', '日本 ünï', 'x1 y22 z333'] 2 1 0 
+'' []
+"---
+
+1 substitution on 1 line
+['a-b-c', 'x1 y22 z333', '', 'last line'] 1 1 0 
+'' []
+"---
+
+'abc abc' 
+'abc abc' 
+'' []
+"---
+
+'a-b-c' 
+'' []
+"---
+
+'日本 ünï' 
+'日本 ünï' 
+'' []
+"---
+
+'  foofoo bar foo' 
+'' []
+"---
+
+['x1 y22 z333', '日本 ünï'] 2 1 0 
+Error in {file}:
+line   19:
+E486: Pattern not found: foo
+['x1 y22 z333', '日本 ünï'] 2 1 0 E486: Pattern not found: foo
+'' []
+"---
+
+1 substitution on 1 line
+['  foo bar foo', 'p', 'q', '1 y22 z333', 'last line'] 4 1 0 
+'Last line' 
+'x1 y22 z333' 
+'' []
+"---
+
+'abc abc' 
+'' 
+1 substitution on 1 line
+['x1 y22 z333', 'alpha -eta gamma', ''] 2 1 0 
+'' []
+"---
+
+1 substitution on 1 line
+['a-b-c', '  foo br foo', '日本 ünï', 'last line'] 2 0 
+'  foo bar foo' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['a-b-c', 'x1 y22 z333', '日本 ünï'] 3 0 E33: No previous substitute regular expression
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', 'a-b-c', 'last line', '日本 ünï', ''] 2 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'  f{''k'': ''o''}{''k'': ''o''} bar f{''k'': ''o''}{''k'': ''o''}' 
+Error in {file}:
+line   18:
+E486: Pattern not found: foo
+['a-b-c', '  foo bar foo', 'x1 y22 z333'] 2 1 0 E486: Pattern not found: foo
+'abc abc' 
+'' []
+"---
+
+['last line', '', 'x1 y22 z333', '日本 ünï', 'a-b-c'] 2 1 0 
+'abc abc' 
+Error in {file}:
+line   21:
+E486: Pattern not found: a
+['last line', '', 'x1 y22 z333', '日本 ünï', 'a-b-c'] 2 0 E486: Pattern not found: a
+'' []
+"---
+
+'' 
+1 substitution on 1 line
+['', '  foo br foo'] 2 0 
+'' []
+"---
+
+1 match on 1 line
+['alpha beta gamma', 'last line', 'x1 y22 z333', 'a-b-c', '日本 ünï'] 4 1 0 
+'last line' 
+'日本 ünï1' 
+'' []
+"---
+
+'a-[b]-c' 
+'x1 y22 z333' 
+1 substitution on 1 line
+['x1 y22 z333', 'a\b-b-c', '日本 ünï', ''] 2 1 0 
+'' []
+"---
+
+'x1 y22 z333' 
+'x1 y22 z333' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: a
+['日本 ünï', 'last line', 'a-b-c', ''] 1 0 E486: Pattern not found: a
+Error in {file}:
+line   19:
+E15: Invalid expression: "submatch(0) ."
+'abc abc' E15: Invalid expression: "submatch(0) ."
+line   21:
+E486: Pattern not found: a
+['日本 ünï', 'last line', 'a-b-c', ''] 1 0 E486: Pattern not found: a
+'' []
+"---
+
+['last line', '日本 ünï', 'x1 y22 z333', '  foo bar foo', ''] 5 1 0 
+'x1 y22 z333' 
+2 substitutions on 2 lines
+['ast line', '日本ünï', 'x1 y22 z333', '  foo bar foo', ''] 2 1 0 
+'' []
+"---
+
+['', 'last line'] 1 1 0 
+'abc abc' 
+Error in {file}:
+line   21:
+E730: Using a List as a String
+'abc abc' E730: Using a List as a String
+'' []
+"---
+
+1 substitution on 1 line
+['\', 'x1 y22 z333', '日本 ünï'] 1 1 0 
+['\', 'x1 y22 z333', '日本 ünï'] 1 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+2 substitutions on 2 lines
+['alpha beta gamma', '  foo bar foo', 'a-b-c', 'last line', 'x1 y22 z333'] 2 3 0 E117: Unknown function: Nope
+2 substitutions on 2 lines
+['alpha beta gamma', '  foo bar foo', 'a-b-c', 'last line', 'x1 y22 z333'] 2 3 0 
+'' []
+"---
+
+12 substitutions on 2 lines
+['LAST LINE', 'A-B-C'] 2 1 0 
+Error in {file}:
+line   19:
+E486: Pattern not found: [a-z ]
+['LAST LINE', 'A-B-C'] 2 1 0 E486: Pattern not found: [a-z ]
+'' []
+"---
+
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+2 substitutions on 2 lines
+['a-b-c', 'last line', '  foo bar foo', ''] 2 1 0 E117: Unknown function: Nope
+'' []
+"---
+
+1 match on 1 line
+['x1 y22 z333', 'a-b-c', '  foo bar foo'] 3 3 0 
+'' []
+"---
+
+['日本 ünï', 'x1 y22 z333', '  foo bar foo'] 1 1 0 
+'x1 y22 z333<
+>' 
+7 substitutions on 2 lines
+['日本<', '>ü<', '>ï', '<', '>1<', '><', '>22<', '><', '>333', '  foo bar foo'] 9 1 0 
+'' []
+"---
+
+'alpha beta gamma' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+2 substitutions on 1 line
+['日本üï', '  foo bar foo'] 1 1 0 E117: Unknown function: Nope
+1 substitution on 1 line
+['日本üï', '  foo bar foo2'] 2 3 0 
+'' []
+"---
+
+'  foo bar foo' 
+Error in {file}:
+line   18:
+E486: Pattern not found: x
+['alpha beta gamma', '  foo bar foo', ''] 1 1 0 E486: Pattern not found: x
+'' []
+"---
+
+'ab-b-c' 
+'' []
+"---
+
+'  foo bar foo' 
+'' []
+"---
+
+1 substitution on 1 line
+['  f[''o'']o bar foo', 'alpha beta gamma', '', 'x1 y22 z333'] 1 3 0 
+'' []
+"---
+
+['日本 ünï', 'alpha beta gamma', '', 'last line'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+'' E15: Invalid expression: "submatch(0) ."
+'日本 ünï' 
+line   20:
+E486: Pattern not found: o
+['last line', '', '日本 ünï'] 2 1 0 E486: Pattern not found: o
+'' []
+"---
+
+'abc abc' 
+'a-b-c' 
+1 substitution on 1 line
+['a-b-c', '', '日本 ünï', '  foo bAr foo'] 4 3 0 
+'' []
+"---
+
+'last line' 
+'a-b-c' 
+['a-b-c', 'x1 y22 z333', 'alpha beta gamma', 'last line', '日本 ünï'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: foo
+['alpha beta gamma', 'last line', 'x1 y22 z333', 'a-b-c', ''] 2 1 0 E486: Pattern not found: foo
+'X' 
+'' []
+"---
+
+1 substitution on 1 line
+['a-b-c', '', '日本 ünï', 'last line\'] 4 1 0 
+'' []
+"---
+
+'日本 ünï' 
+'' []
+"---
+
+2 substitutions on 2 lines
+['a-p', 'q', '-c', 'alpha p', 'q', 'eta gamma', 'last line'] 6 1 0 
+'aa-b-c' 
+'ast line' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', '', 'last line', '日本 ünï', 'a-b-c'] 4 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'日本 ünï' 
+'x1 y22 z3330' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['  foo bar foo', ''] 1 0 E486: Pattern not found: x
+'' []
+"---
+
+['  foo bar foo', 'x1 y22 z333'] 1 1 0 
+Error in {file}:
+line   19:
+E486: Pattern not found: zzz
+['  foo bar foo', 'x1 y22 z333'] 1 1 0 E486: Pattern not found: zzz
+1 substitution on 1 line
+['  foo b-r foo', 'x1 y22 z333'] 1 3 0 
+'' []
+"---
+
+'日本 ünï' 
+'' []
+"---
+
+'x1 y22 z333' 
+'' []
+"---
+
+'' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: o
+['日本 ünï', 'x1 y22 z333'] 2 1 0 E486: Pattern not found: o
+['日本 ünï', 'x1 y22 z333'] 2 1 0 
+2 matches on 2 lines
+['日本 ünï', 'x1 y22 z333'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['a-b-c', '  foo bar foo', '日本 ünï', 'last line', ''] 1 1 0 E486: Pattern not found: x
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+3 substitutions on 1 line
+['日本 ünï', '  '] 2 2 0 E15: Invalid expression: "submatch(0) ."
+'日本 ünï' 
+'' []
+"---
+
+'alpha beta gamma' 
+Error in {file}:
+line   18:
+E35: No previous regular expression
+Error in {file}:
+line   18:
+E476: Invalid command
+['', '  foo bar foo', 'alpha beta gamma'] 1 0 E476: Invalid command
+'' []
+"---
+
+2 substitutions on 1 line
+['', 'x1 y22 z333', '日本 ünï', '  foofoo bar foofoo'] 4 3 0 
+4 substitutions on 1 line
+['', 'x1 y22 z333', '日本 ünï', '  foofoofoofoo bar foofoofoofoo'] 4 0 
+'' []
+"---
+
+'X1 Y22 Z333' 
+'' []
+"---
+
+'abc abc' 
+2 substitutions on 2 lines
+['1-b-c', '2 foo bar foo'] 2 1 0 
+'' []
+"---
+
+'abc abc' 
+Error in {file}:
+line   18:
+E35: No previous regular expression
+Error in {file}:
+line   18:
+E476: Invalid command
+['  foo bar foo', '', 'alpha beta gamma', '日本 ünï'] 1 0 E476: Invalid command
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: b
+['  foo bar foo', ''] 1 1 0 E486: Pattern not found: b
+'' []
+"---
+
+2 substitutions on 2 lines
+['0ast line', '0-b-c', '  foo bar foo', 'x1 y22 z333', '日本 ünï'] 2 1 0 
+'' []
+"---
+
+4 matches on 4 lines
+['alpha beta gamma', 'a-b-c', '', 'x1 y22 z333'] 1 1 4 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: a
+['  foo bar foo', 'x1 y22 z333', '日本 ünï'] 2 1 0 E486: Pattern not found: a
+'日本 ünï' 
+3 matches on 3 lines
+['  foo bar foo', 'x1 y22 z333', '日本 ünï'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: [a-z ]
+['a-b-c', '', '  foo bar foo', 'x1 y22 z333'] 2 1 0 E486: Pattern not found: [a-z ]
+'abc abc' 
+1 match on 1 line
+['a-b-c', '', '  foo bar foo', 'x1 y22 z333'] 2 1 0 
+'' []
+"---
+
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: zzz
+['last line', 'alpha beta gamma', '  foo bar foo'] 3 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+'' 
+'\lpha beta gamma' 
+'日本 ü1ï' 
+'' []
+"---
+
+'alpha beta gamma' 
+'' []
+"---
+
+1 substitution on 1 line
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['a-b-c', 'alpha beta gamma', 'X1 y22 z333', 'last line'] 3 0 E486: Pattern not found: x
+'' []
+"---
+
+5 substitutions on 2 lines
+['1 1 1', '2 2', 'x1 y22 z333'] 2 1 0 
+'' []
+"---
+
+3 matches on 1 line
+['a-b-c', 'x1 y22 z333', ''] 1 1 0 
+'x1 y22 z333' 
+Error in {file}:
+line   21:
+E486: Pattern not found: a
+['a-b-c', 'x1 y22 z333', ''] 1 1 0 E486: Pattern not found: a
+'' []
+"---
+
+'' 
+'' 
+Error in {file}:
+line   20:
+E486: Pattern not found: o
+['  foo bar foo', '日本 ünï', ''] 2 1 0 E486: Pattern not found: o
+'' []
+"---
+
+'a-b-c' 
+6 substitutions on 2 lines
+['{''k'': ''a''}-{''k'': ''b''}-{''k'': ''c''}', '{''k'': ''x''}1 {''k'': ''y''}22 {''k'': ''z''}333'] 2 1 0 
+'x1 y22 z333' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: zzz
+['a-b-c', '  foo bar foo'] 2 1 0 E486: Pattern not found: zzz
+Error in {file}:
+line   19:
+E486: Pattern not found: zzz
+['a-b-c', '  foo bar foo'] 2 0 E486: Pattern not found: zzz
+'' []
+"---
+
+1 match on 1 line
+['', 'alpha beta gamma'] 2 1 0 
+5 substitutions on 1 line
+['', '2lph2 bet2 g2mm2'] 2 1 0 
+'' 
+'' []
+"---
+
+'  foo bar foo' 
+1 substitution on 1 line
+['a-b-c', '', '1  foo bar foo'] 3 1 0 
+'3:1-b-c' 
+'' []
+"---
+
+'x1 y22 z333' 
+'[a]bc abc' 
+'abc abc' 
+'' []
+"---
+
+1 substitution on 1 line
+['x42 y22 z333', 'last line', 'alpha beta gamma', 'a-b-c', '  foo bar foo'] 1 1 0 
+'0 0' 
+'' []
+"---
+
+'' 
+'x1 y22 z333' 
+Error in {file}:
+line   20:
+E35: No previous regular expression
+Error in {file}:
+line   20:
+E476: Invalid command
+['x1 y22 z333', '', '  foo bar foo', 'last line', 'a-b-c'] 4 0 E476: Invalid command
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: zzz
+['  foo bar foo', '日本 ünï', 'a-b-c', 'alpha beta gamma'] 3 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: foo
+['alpha beta gamma', 'a-b-c', '  foo bar foo', '', '日本 ünï'] 2 1 0 E486: Pattern not found: foo
+1 substitution on 1 line
+['alpha beta gamma', '-b-c', '  foo bar foo', '', '日本 ünï'] 2 0 
+'' []
+"---
+
+1 substitution on 1 line
+['a-b-c', '  fooo bar foo'] 2 3 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: a
+['  foo bar foo', ''] 2 1 0 E486: Pattern not found: a
+'' []
+"---
+
+'' 
+'a1:1c abc' 
+Error in {file}:
+line   20:
+E33: No previous substitute regular expression
+['last line', ''] 1 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'10日本 ünï' 
+'abc abc4:1' 
+3 substitutions on 1 line
+['1-3-5', '', '日本 ünï', '  foo bar foo', 'x1 y22 z333'] 1 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', '', '日本 ünï', 'last line'] 1 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'[]日本 ünï' 
+'abc abc' 
+Error in {file}:
+line   20:
+E486: Pattern not found: a
+['日本 ünï', 'a-b-c'] 1 1 0 E486: Pattern not found: a
+'' []
+"---
+
+'42  foo bar foo' 
+'42-b-c' 
+'1-1-1' 
+'' []
+"---
+
+'alpha beta gamma' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', 'a-b-c', 'alpha beta gamma', 'last line', '  foo bar foo'] 2 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'日本 ünï' 
+Error in {file}:
+line   18:
+E486: Pattern not found: b
+['日本 ünï', ''] 1 1 0 E486: Pattern not found: b
+['日本 ünï', ''] 1 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['日本 ünï', '  foo bar foo'] 2 1 0 E486: Pattern not found: x
+Error in {file}:
+line   19:
+E486: Pattern not found: zzz
+['日本 ünï', '  foo bar foo'] 2 1 0 E486: Pattern not found: zzz
+'a[''b'']c a[''b'']c' 
+'' []
+"---
+
+3 matches on 3 lines
+['x1 y22 z333', '', 'alpha beta gamma', '  foo bar foo', 'a-b-c'] 5 1 0 
+'' []
+"---
+
+'abc abc' 
+2 substitutions on 2 lines
+['  foo \ar foo', 'alpha \eta gamma', 'last line', 'a-b-c'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: a
+['x1 y22 z333', 'last line', 'a-b-c'] 1 0 E486: Pattern not found: a
+'abc abc' 
+'' []
+"---
+
+1 substitution on 1 line
+['日本 ünï', '-b-c'] 2 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E35: No previous regular expression
+Error in {file}:
+line   16:
+E476: Invalid command
+['', 'x1 y22 z333', 'last line', '日本 ünï'] 1 0 E476: Invalid command
+'[x]1[ ][y]22[ ][z]333' 
+'last line' 
+'' []
+"---
+
+'日本 üï' 
+['a-b-c', 'alpha beta gamma', '日本 ünï', 'last line', ''] 5 1 0 
+'日本 ünï' 
+'' []
+"---
+
+'  42 bar 42' 
+3 substitutions on 1 line
+['x1 y22 z333', '日本 ünï', '  [''foo''] [''bar''] [''foo'']'] 3 3 0 
+'日本 ünï' 
+'' []
+"---
+
+'' 
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: foo
+['last line', 'a-b-c'] 2 1 0 E486: Pattern not found: foo
+'' []
+"---
+
+1 match on 1 line
+['日本 ünï', 'a-b-c', '  foo bar foo', 'alpha beta gamma'] 4 1 0 
+['日本 ünï', 'a-b-c', '  foo bar foo', 'alpha beta gamma'] 4 1 0 
+'' []
+"---
+
+2 substitutions on 1 line
+['  foo bar foo', '日本['' '']ü[''n'']ï', 'last line', 'alpha beta gamma', 'x1 y22 z333'] 2 1 0 
+4 matches on 2 lines
+['  foo bar foo', '日本['' '']ü[''n'']ï', 'last line', 'alpha beta gamma', 'x1 y22 z333'] 2 1 0 
+Error in {file}:
+line   22:
+E15: Invalid expression: "submatch(0) ."
+1 substitution on 1 line
+['  foo bar foo', '日本['' '']ü[''n'']ï', 'last line', 'alpha beta gamma', 'x1 y22 z333'] 2 1 0 E15: Invalid expression: "submatch(0) ."
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: [0-9][0-9]*
+['alpha beta gamma', '  foo bar foo', 'x1 y22 z333', '日本 ünï', ''] 2 1 0 E486: Pattern not found: [0-9][0-9]*
+'' []
+"---
+
+'' 
+'abc abc' 
+'' 
+'' []
+"---
+
+4 matches on 1 line
+['x1 y22 z333', 'alpha beta gamma', '', '  foo bar foo'] 4 3 0 
+Error in {file}:
+line   19:
+E486: Pattern not found: x
+['x1 y22 z333', 'alpha beta gamma', '', '  foo bar foo'] 4 3 0 E486: Pattern not found: x
+1 substitution on 1 line
+['x1 y22 z333', 'alpha beta gamma', '', '  foo bar foo0'] 4 3 0 
+'' []
+"---
+
+2 substitutions on 1 line
+['a-b-c<', '>日本 ünï<', '>x1 y22 z333', 'last line', '  foo bar foo'] 3 1 0 
+1 substitution on 1 line
+['a-b-c<', '>日本 ünï<', '1>x1 y22 z333', 'last line', '  foo bar foo'] 3 1 1 
+['a-b-c<', '>日本 ünï<', '1>x1 y22 z333', 'last line', '  foo bar foo'] 3 1 1 
+'' []
+"---
+
+1 substitution on 1 line
+['alpha beta gamma', 'last line', '日本 ünï42', 'x1 y22 z333', 'a-b-c'] 3 1 0 
+'alpha beta gamma' 
+'abc abc' 
+'' []
+"---
+
+['', 'a-b-c', 'x1 y22 z333', '  foo bar foo'] 1 1 0 
+1 match on 1 line
+['', 'a-b-c', 'x1 y22 z333', '  foo bar foo'] 1 1 0 
+'' 
+'' []
+"---
+
+'42bc abc' 
+2 substitutions on 2 lines
+['p', 'q', '-b-c', 'p', 'q', 'lpha beta gamma', '日本 ünï'] 6 1 0 
+Error in {file}:
+line   21:
+E486: Pattern not found: zzz
+['p', 'q', '-b-c', 'p', 'q', 'lpha beta gamma', '日本 ünï'] 6 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+4 matches on 1 line
+['last line', '  foo bar foo', 'alpha beta gamma'] 2 3 0 
+'alpha beta gamma' 
+'' []
+"---
+
+['日本 ünï', 'x1 y22 z333'] 1 1 0 
+2 substitutions on 2 lines
+['日本 ünï1.5', 'x1 y22 z3331.5'] 2 1 0 
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: b
+['x1 y22 z333', 'alpha beta gamma', 'last line'] 1 1 0 E486: Pattern not found: b
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['alpha beta gamma', '日本 ünï'] 2 1 0 E486: Pattern not found: x
+1 match on 1 line
+['alpha beta gamma', '日本 ünï'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['  foo bar foo', '日本 ünï', 'last line', ''] 1 0 E33: No previous substitute regular expression
+'' []
+"---
+
+3 substitutions on 1 line
+['x1 y2 z3', '', 'alpha beta gamma', 'a-b-c'] 1 1 0 
+'alpha beta gamma' 
+'' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: zzz
+['x1 y22 z333', 'alpha beta gamma', 'a-b-c', 'last line'] 4 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+'日本 ünï1' 
+25 substitutions on 2 lines
+['ALPHA BETA GAMMA', 'LAST LINE', '日本 ünï'] 2 1 1 
+'{''k'': ''abc''} {''k'': ''abc''}' 
+'' []
+"---
+
+1 substitution on 1 line
+['alpha beta gamma', '', '  foo bar foo', 'last line', 'a-b-c'] 2 1 0 
+1 match on 1 line
+['alpha beta gamma', '', '  foo bar foo', 'last line', 'a-b-c'] 2 1 0 
+Error in {file}:
+line   22:
+E486: Pattern not found: [a-z][a-z]*
+['alpha beta gamma', '', '  foo bar foo', 'last line', 'a-b-c'] 2 1 0 E486: Pattern not found: [a-z][a-z]*
+'' []
+"---
+
+'abc abc' 
+'' []
+"---
+
+'last line' 
+'' []
+"---
+
+'  <
+> bar foo' 
+1 match on 1 line
+['  foo bar foo', 'x1 y22 z333', '', 'last line'] 1 3 0 
+'' []
+"---
+
+'[''last'', '''', '''', '''', '''', '''', '''', '''', '''', ''''] [''line'', '''', '''', '''', '''', '''', '''', '''', '''', '''']' 
+'last line' 
+2 substitutions on 2 lines
+['', '1lpha beta gamma', '', '1ast line'] 4 1 0 
+'' []
+"---
+
+'lst line' 
+'last line' 
+'' []
+"---
+
+['  foo bar foo', '日本 ünï', 'alpha beta gamma'] 2 1 0 
+'abc abc' 
+'日本 ünï' 
+'' []
+"---
+
+'Alpha beta gamma' 
+1 substitution on 1 line
+['  foo bar foo', '日本 ünï', 'alpha beta gamma'] 1 3 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: zzz
+['a-b-c', 'x1 y22 z333', '  foo bar foo'] 3 1 0 E486: Pattern not found: zzz
+'a-b-c' 
+1 substitution on 1 line
+['a-b-c', 'x1 y22 z333', '  3 bar foo'] 3 3 0 
+'' []
+"---
+
+'1.5 1.5' 
+'a-b-c' 
+Error in {file}:
+line   20:
+E33: No previous substitute regular expression
+['last line', '日本 ünï', 'a-b-c', 'x1 y22 z333'] 3 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'日本 ünï' 
+'' []
+"---
+
+1 substitution on 1 line
+['', 'a-b-c', '  foo bar foo', '[''x'']1 y22 z333', 'last line'] 4 1 0 
+'  42 bar foo' 
+'' []
+"---
+
+1 match on 1 line
+['', '  foo bar foo', '日本 ünï', 'last line', 'alpha beta gamma'] 2 3 0 
+'' []
+"---
+
+'日本 ünï' 
+'last line' 
+'' []
+"---
+
+9 substitutions on 3 lines
+['', '  3 3 3', '1-1-1', '11 122 1333'] 4 1 0 
+'a10bc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: o
+['', 'alpha beta gamma', 'a-b-c', '  foo bar foo', 'x1 y22 z333'] 1 1 0 E486: Pattern not found: o
+'alpha beta gamma1' 
+'' []
+"---
+
+'1.51.51.51.51.51.51.5' 
+1 match on 1 line
+['  foo bar foo', 'last line', 'a-b-c'] 3 1 0 
+'' []
+"---
+
+'a1c abc' 
+1 match on 1 line
+['a-b-c', '  foo bar foo', 'x1 y22 z333', 'last line'] 1 1 1 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: [0-9][0-9]*
+['日本 ünï', '  foo bar foo', 'alpha beta gamma', 'a-b-c'] 1 1 0 E486: Pattern not found: [0-9][0-9]*
+'' []
+"---
+
+'last line' 
+1 match on 1 line
+['', 'a-b-c', 'last line', 'alpha beta gamma', 'x1 y22 z333'] 2 1 0 
+'x1 y22 z333' 
+'' []
+"---
+
+'last line' 
+'last line' 
+'' []
+"---
+
+'<
+>abc abc' 
+'a-b-c' 
+'a\b1 a\b22 a\b333' 
+'' []
+"---
+
+3 substitutions on 1 line
+['ALPHA BETA GAMMA', '', 'last line', 'a-b-c', '  foo bar foo'] 1 1 0 
+'' 
+'last line' 
+'' []
+"---
+
+'' 
+Error in {file}:
+line   18:
+E117: Unknown function: Nope
+'a-b-c' E117: Unknown function: Nope
+'' []
+"---
+
+'' 
+1 substitution on 1 line
+Error in {file}:
+line   18:
+E486: Pattern not found: x
+['a-b-c', 'alpha beta gamma', 'X1 y22 z333', ''] 3 0 E486: Pattern not found: x
+'' []
+"---
+
+1 substitution on 1 line
+['last line', '  foo bar foo', 'alpha beta gamma', '', '[''x'']1 y22 z333'] 5 1 0 
+'' 
+1 substitution on 1 line
+['last line', '  foo bar foo', 'alpha beta gamma', '', '[''x'']1 y22 z3335'] 5 1 0 
+'' []
+"---
+
+'ac ac' 
+Error in {file}:
+line   18:
+E33: No previous substitute regular expression
+['alpha beta gamma', '', '  foo bar foo', '日本 ünï'] 2 0 E33: No previous substitute regular expression
+'' []
+"---
+
+['a-b-c', '  foo bar foo', 'last line'] 1 1 0 
+'[l]ast line' 
+'' []
+"---
+
+1 substitution on 1 line
+['a', 'b1 y22 z333', '  foo bar foo'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['  foo bar foo', 'a-b-c'] 2 0 E486: Pattern not found: x
+'{''k'': '' ''}{''k'': '' ''}{''k'': ''f''}{''k'': ''o''}{''k'': ''o''}{''k'': '' ''}{''k'': ''b''}{''k'': ''a''}{''k'': ''r''}{''k'': '' ''}{''k'': ''f''}{''k'': ''o''}{''k'': ''o''}' 
+1 substitution on 1 line
+['  f<', '>o bar foo', 'a-b-c'] 2 1 0 
+'' []
+"---
+
+'last line' 
+1 substitution on 1 line
+['  42 bar foo', 'last line', 'alpha beta gamma'] 1 3 0 
+'abc abc' 
+'' []
+"---
+
+'x1 y22 z333' 
+'bc bc' 
+'' []
+"---
+
+'alpha beta gamma['''', '''', '''', '''', '''', '''', '''', '''', '''', '''']' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: o
+['', 'x1 y22 z333', 'a-b-c', 'alpha beta gamma'] 4 1 0 E486: Pattern not found: o
+'' []
+"---
+
+'alpha beta gamma' 
+'' []
+"---
+
+['alpha beta gamma', 'a-b-c', '', '日本 ünï', '  foo bar foo'] 5 1 0 
+1 match on 1 line
+['alpha beta gamma', 'a-b-c', '', '日本 ünï', '  foo bar foo'] 5 3 0 
+1 substitution on 1 line
+['alpha beta gamma', 'a-b-c', '', '日本 ünï', ' foo bar foo'] 5 2 0 
+'' []
+"---
+
+'  3 bar foo' 
+'' []
+"---
+
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E730: Using a List as a String
+'日本 ünï' E730: Using a List as a String
+'abc abc' 
+'' []
+"---
+
+'  foo bar foo' 
+Error in {file}:
+line   18:
+E486: Pattern not found: zzz
+['x1 y22 z333', 'a-b-c', 'last line', '  foo bar foo', ''] 5 1 0 E486: Pattern not found: zzz
+'xab yab zab' 
+'' []
+"---
+
+1 match on 1 line
+['日本 ünï', 'x1 y22 z333', 'a-b-c', 'last line'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E117: Unknown function: Nope
+'last line' E117: Unknown function: Nope
+'abc abc' 
+line   20:
+E486: Pattern not found: foo
+['last line', 'a-b-c', 'x1 y22 z333', '日本 ünï', 'alpha beta gamma'] 1 1 0 E486: Pattern not found: foo
+'' []
+"---
+
+'alpha beta gamma' 
+'' []
+"---
+
+'1 2' 
+'' []
+"---
+
+'1.5bc 1.5bc' 
+1 substitution on 1 line
+['a-1.5-c', '  foo bar foo', 'x1 y22 z333', 'last line'] 1 1 0 
+'last line' 
+'' []
+"---
+
+1 substitution on 1 line
+['x1 y22 z333', '{''k'': ''a''}-b-c', '  foo bar foo', 'last line'] 2 1 0 
+'' []
+"---
+
+'alpha beta gamma' 
+2 substitutions on 2 lines
+['x1 y22 z333', '  foo bar foo', 'last line', '日本 ünï', 'alpha beta gamma'] 2 3 0 
+'' []
+"---
+
+['last line', '日本 ünï', ''] 3 1 0 
+'' []
+"---
+
+'abc abc1' 
+'  2 bar foo' 
+Error in {file}:
+line   20:
+E486: Pattern not found: foo
+['  foo bar foo', '日本 ünï'] 2 1 1 E486: Pattern not found: foo
+'' []
+"---
+
+'[a]lph[a] bet[a] g[a]mm[a]' 
+'' []
+"---
+
+1 substitution on 1 line
+['  foo bar foo', 'a-b-c\'] 2 1 0 
+['  foo bar foo', 'a-b-c\'] 2 1 0 
+'' []
+"---
+
+'日本 ünï' 
+'a-[b]-c' 
+'' []
+"---
+
+1 match on 1 line
+['', '  foo bar foo', 'a-b-c', 'alpha beta gamma', 'last line'] 1 1 0 
+'a-b-c' 
+'' []
+"---
+
+'abc abc' 
+Error in {file}:
+line   18:
+E486: Pattern not found: [0-9][0-9]*
+['alpha beta gamma', '日本 ünï'] 2 1 0 E486: Pattern not found: [0-9][0-9]*
+'' []
+"---
+
+2 substitutions on 2 lines
+['p', 'q', 'x1 y22 z333', 'p', 'q', 'a-b-c', '  foo bar foo'] 6 1 0 
+1 substitution on 1 line
+['p', 'q', 'x1 y22 z333', 'p', 'q', 'a-b-c', 'p', 'q', ' foo bar foo'] 9 2 0 
+9 substitutions on 9 lines
+['p0', 'q0', 'x1 y22 z3330', 'p0', 'q0', 'a-b-c0', 'p0', 'q0', ' foo bar foo0'] 9 2 0 
+'' []
+"---
+
+'日本 ünï' 
+'  FOO BAR FOO' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: o
+['', 'alpha beta gamma', 'x1 y22 z333'] 1 1 0 E486: Pattern not found: o
+'alpha beta gamma' 
+1 match on 1 line
+['', 'alpha beta gamma', 'x1 y22 z333'] 1 1 0 
+'' []
+"---
+
+2 substitutions on 2 lines
+['a-b-c', '  foo bar foo'] 2 3 0 
+'  foo bar foo' 
+'' []
+"---
+
+4 substitutions on 1 line
+['x1 y22 z333', '日本 ünï', 'alpha beta gamma', 'a-b-c', ''] 5 1 0 
+'x1 y22 z333' 
+Error in {file}:
+line   21:
+E15: Invalid expression: "submatch(0) ."
+'日本 ünï' E15: Invalid expression: "submatch(0) ."
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['last line', 'alpha beta gamma', 'a-b-c', '  foo bar foo', ''] 2 0 E33: No previous substitute regular expression
+'' 
+1 substitution on 1 line
+['last line', 'alpha beta gamma0', 'a-b-c', '  foo bar foo', ''] 2 1 0 
+'' []
+"---
+
+1 substitution on 1 line
+['x1 y22 z333', '日本 ünï', 'a-b-c', '['''', '''']'] 4 1 0 
+1 match on 1 line
+['x1 y22 z333', '日本 ünï', 'a-b-c', '['''', '''']'] 4 1 0 
+'x1 y22 z333' 
+'' []
+"---
+
+['  foo bar foo', 'x1 y22 z333', ''] 1 1 0 
+'X1 Y22 Z333' 
+'' []
+"---
+
+1 match on 1 line
+['a-b-c', 'x1 y22 z333', '日本 ünï', 'alpha beta gamma', ''] 2 1 0 
+'abc abc' 
+'' []
+"---
+
+1 substitution on 1 line
+['alpha p', 'q', 'eta gamma', '  foo bar foo', ''] 3 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E35: No previous regular expression
+Error in {file}:
+line   16:
+E476: Invalid command
+['日本 ünï', 'alpha beta gamma'] 2 0 E476: Invalid command
+['日本 ünï', 'alpha beta gamma'] 2 1 0 
+'' []
+"---
+
+['alpha beta gamma', '  foo bar foo', 'x1 y22 z333'] 3 1 0 
+2 matches on 2 lines
+['alpha beta gamma', '  foo bar foo', 'x1 y22 z333'] 3 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['', 'a-b-c', '  foo bar foo', '日本 ünï'] 1 1 0 E486: Pattern not found: x
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['', 'a-b-c'] 2 0 E486: Pattern not found: x
+'' []
+"---
+
+1 match on 1 line
+['', 'x1 y22 z333', 'a-b-c'] 1 1 0 
+3 substitutions on 1 line
+['', 'x1 y22 z333', '1-3-5'] 3 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['last line', 'x1 y22 z333', '', '  foo bar foo', 'a-b-c'] 4 0 E33: No previous substitute regular expression
+'' []
+"---
+
+'x1 y22 z333' 
+'' []
+"---
+
+'last line' 
+'p
+q
+' 
+Error in {file}:
+line   20:
+E486: Pattern not found: zzz
+['last line', '', '日本 ünï', 'alpha beta gamma', 'x1 y22 z333'] 4 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+2 substitutions on 2 lines
+['  foo 7ar foo', '日本 ünï', 'x1 y22 z333', 'alpha 7eta gamma'] 4 1 0 
+'x1 y22 z333' 
+'' []
+"---
+
+1 match on 1 line
+['a-b-c', '日本 ünï', 'last line', '  foo bar foo', 'alpha beta gamma'] 4 3 0 
+'' []
+"---
+
+'a-b-c' 
+1 substitution on 1 line
+['日本 ünï', 'alpha beta gamma', 'aa-b-c'] 3 1 0 
+'' []
+"---
+
+3 substitutions on 1 line
+['  foo bar foo', '', '日本 ünï', '1-2-3', 'last line'] 4 1 3 
+'' 
+'日本 ünï' 
+'' []
+"---
+
+'a-b-c' 
+'' []
+"---
+
+'abc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+Error in {file}:
+line   16:
+E15: Invalid expression: "submatch(0) ."
+21 substitutions on 2 lines
+['', '122333'] 2 1 0 E15: Invalid expression: "submatch(0) ."
+['', '122333'] 2 1 0 
+'x1 y22 z333' 
+'' []
+"---
+
+'' 
+Error in {file}:
+line   18:
+E486: Pattern not found: a
+['a-b-c', 'x1 y22 z333', '', '日本 ünï', 'last line'] 4 0 E486: Pattern not found: a
+9 substitutions on 4 lines
+['-----', '-1 -22 -333', '', '日本 ü-ï', '---- ----'] 5 1 0 
+'' []
+"---
+
+'abc abc' 
+2 substitutions on 2 lines
+['a-b-c1:6', '  foo bar foo2:14'] 2 3 0 
+'abc abc' 
+'' []
+"---
+
+'a<
+>c a<
+>c' 
+'' []
+"---
+
+'abc abc' 
+Error in {file}:
+line   18:
+E33: No previous substitute regular expression
+['a-b-c', 'x1 y22 z333', '', 'last line', 'alpha beta gamma'] 5 0 E33: No previous substitute regular expression
+'abc abc0' 
+'' []
+"---
+
+'x1 y22 z333' 
+'-b-c' 
+Error in {file}:
+line   20:
+E486: Pattern not found: b
+['last line', 'a-b-c', '日本 ünï', 'x1 y22 z333', ''] 3 1 0 E486: Pattern not found: b
+'' []
+"---
+
+'' 
+Error in {file}:
+line   18:
+E486: Pattern not found: zzz
+['日本 ünï', 'last line', 'alpha beta gamma', ''] 3 1 0 E486: Pattern not found: zzz
+'日本 ünï' 
+'' []
+"---
+
+2 substitutions on 2 lines
+['  foo [''b'']ar foo', '', 'alpha [''b'']eta gamma', '日本 ünï'] 3 1 0 
+2 substitutions on 1 line
+['  foo [''b'']ar foo', '', 'alpha [''b'']eta gamma', '日本p', 'q', 'üp', 'q', 'ï'] 8 1 0 
+Error in {file}:
+line   22:
+E486: Pattern not found: x
+Error in {file}:
+line   22:
+E486: Pattern not found: x
+['  foo [''b'']ar foo', '', 'alpha [''b'']eta gamma', '日本p', 'q', 'üp', 'q', 'ï'] 8 0 E486: Pattern not found: x
+'' []
+"---
+
+'abc abc' 
+'' []
+"---
+
+'preaprebprecpre preaprebprec' 
+'日本 ünï' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', 'alpha beta gamma'] 1 0 E33: No previous substitute regular expression
+2 substitutions on 2 lines
+['x1 y22 z333', 'alpha beta gamma'] 2 1 0 
+'x1 y22 z333' 
+'' []
+"---
+
+'a
+1c abc' 
+'ab1 y22 z333' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: a
+['日本 ünï', 'a-b-c', 'last line', '  foo bar foo', ''] 5 0 E486: Pattern not found: a
+'' []
+"---
+
+'abc abc' 
+Error in {file}:
+line   18:
+E486: Pattern not found: foo
+['alpha beta gamma', '', '日本 ünï', 'a-b-c'] 1 1 0 E486: Pattern not found: foo
+['alpha beta gamma', '', '日本 ünï', 'a-b-c'] 1 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', 'last line'] 2 0 E33: No previous substitute regular expression
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', '日本 ünï'] 1 0 E33: No previous substitute regular expression
+1 substitution on 1 line
+Error in {file}:
+line   19:
+E486: Pattern not found: x
+['X1 y22 z333', '日本 ünï'] 1 0 E486: Pattern not found: x
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['x1 y22 z333', 'last line', '  foo bar foo', '', '日本 ünï'] 3 0 E33: No previous substitute regular expression
+'日本 ünï1' 
+'' []
+"---
+
+'日本 ünï' 
+1 substitution on 1 line
+['  \ bar foo', '日本 ünï', 'last line'] 1 3 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: o
+['alpha beta gamma', '', 'last line'] 1 1 0 E486: Pattern not found: o
+'' []
+"---
+
+'日本 ünï' 
+Error in {file}:
+line   18:
+E33: No previous substitute regular expression
+['x1 y22 z333', '日本 ünï', 'last line'] 2 0 E33: No previous substitute regular expression
+'日本 ünï' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['', 'last line'] 2 0 E33: No previous substitute regular expression
+Error in {file}:
+line   19:
+E33: No previous substitute regular expression
+['', 'last line'] 2 0 E33: No previous substitute regular expression
+['', 'last line'] 2 1 0 
+'' []
+"---
+
+'x1 y22 z333' 
+'a-b-c' 
+'' []
+"---
+
+'[''x'', '''', '''', '''', '''', '''', '''', '''', '''', '''']1['' '', '''', '''', '''', '''', '''', '''', '''', '''', ''''][''y'', '''', '''', '''', '''', '''', '''', '''', '''', '''']22['' '', '''', '''', '''', '''', '''', '''', '''', '''', ''''][''z'', '''', '''', '''', '''', '''', '''', '''', '''', '''']333' 
+'' []
+"---
+
+4 substitutions on 1 line
+['', 'alpha beta gamma', '日本 ünï', '  fOO bar fOO', 'x1 y22 z333'] 4 3 0 
+'' []
+"---
+
+'  fo10o bar foo' 
+'' []
+"---
+
+'x1 y22 z333
+1' 
+'' 
+'' []
+"---
+
+5 matches on 1 line
+['alpha beta gamma', '日本 ünï', 'a-b-c', '  foo bar foo', ''] 1 1 0 
+3 substitutions on 1 line
+['1 7 12', '日本 ünï', 'a-b-c', '  foo bar foo', ''] 1 1 0 
+'  \ bar foo' 
+'' []
+"---
+
+'abc abc' 
+1 substitution on 1 line
+['alpha p', 'q', 'eta gamma', 'x1 y22 z333'] 3 1 0 
+'aa\bc abc' 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['x1 y22 z333', '', 'alpha beta gamma', '  foo bar foo', 'last line'] 4 1 0 E486: Pattern not found: x
+3 substitutions on 1 line
+['x1 y22 z333', '', 'alpha beta gamma', '  ', '1 ', '1 ', '1', 'last line'] 7 1 0 
+1 substitution on 1 line
+['x1 y22 z333', '', 'alpha beta gamma', '  ', '1 ', '1 ', '\1', 'last line'] 7 1 0 
+'' []
+"---
+
+'日本 ünï10' 
+'abc abc' 
+2 substitutions on 2 lines
+['日本1.5ünï', '1.5ast line'] 2 1 0 
+'' []
+"---
+
+'  foo b0r foo' 
+1 substitution on 1 line
+['日本 ünï', 'alpha beta gamma', '', '  foo bar foo'] 3 1 0 
+'alpha beta gamma' 
+'' []
+"---
+
+3 matches on 3 lines
+['日本 ünï', 'last line', 'a-b-c'] 3 1 0 
+Error in {file}:
+line   19:
+E486: Pattern not found: zzz
+['日本 ünï', 'last line', 'a-b-c'] 3 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+'abc abc' 
+Error in {file}:
+line   18:
+E486: Pattern not found: zzz
+['alpha beta gamma', 'last line', ''] 3 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+'  foo bar foo' 
+4 matches on 4 lines
+['日本 ünï', '', '  foo bar foo', 'x1 y22 z333'] 3 3 0 
+Error in {file}:
+line   21:
+E486: Pattern not found: foo
+['日本 ünï', '', '  foo bar foo', 'x1 y22 z333'] 3 3 0 E486: Pattern not found: foo
+'' []
+"---
+
+'last line' 
+Error in {file}:
+line   18:
+E486: Pattern not found: [0-9][0-9]*
+['  foo bar foo', '日本 ünï', 'alpha beta gamma', 'last line'] 4 1 0 E486: Pattern not found: [0-9][0-9]*
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: a
+['日本 ünï', 'x1 y22 z333', '', 'last line'] 2 0 E486: Pattern not found: a
+'{''k'': ''x''}1 y22 z333' 
+'' []
+"---
+
+'x1 y22 z333' 
+1 match on 1 line
+['alpha beta gamma', 'x1 y22 z333'] 1 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: b
+['日本 ünï', '', 'last line', 'x1 y22 z333', 'a-b-c'] 4 1 0 E486: Pattern not found: b
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: foo
+['last line', 'x1 y22 z333', '日本 ünï'] 3 1 0 E486: Pattern not found: foo
+'['''', '''', '''', '''', '''', '''', '''', '''', '''', '''']x1 y22 z333' 
+'' []
+"---
+
+'last line' 
+3 substitutions on 1 line
+['  foo bar foo', 'last line', '日本 ünï', 'a-b-c', 'x1 y22 z333'] 5 1 0 
+Error in {file}:
+line   21:
+E486: Pattern not found: [0-9][0-9]*
+['  foo bar foo', 'last line', '日本 ünï', 'a-b-c', 'x1 y22 z333'] 5 1 0 E486: Pattern not found: [0-9][0-9]*
+'' []
+"---
+
+'abc abc0' 
+'' []
+"---
+
+'last line' 
+Error in {file}:
+line   18:
+E48: Not allowed in sandbox
+1 match on 1 line
+['alpha beta gamma', 'last line', '  foo bar foo'] 3 3 0 E48: Not allowed in sandbox
+'' []
+"---
+
+1 match on 1 line
+['  foo bar foo', 'a-b-c', 'alpha beta gamma', '', 'last line'] 2 1 0 
+'' []
+"---
+
+Error in {file}:
+line   16:
+E33: No previous substitute regular expression
+['a-b-c', 'x1 y22 z333', 'alpha beta gamma'] 3 0 E33: No previous substitute regular expression
+'abc abc' 
+'' []
+"---
+
+'10abc abc' 
+'{''k'': ''a''}bc abc' 
+2 substitutions on 1 line
+['a-b-c', '日本 ünï', 'alpha beta gamma'] 3 1 0 
+'' []
+"---
+
+'1  foo bar foo' 
+'  foo bar foo' 
+Error in {file}:
+line   20:
+E486: Pattern not found: zzz
+['', '  foo bar foo', 'a-b-c'] 2 1 0 E486: Pattern not found: zzz
+'' []
+"---
+
+Error in {file}:
+line   16:
+E486: Pattern not found: x
+['', '  foo bar foo'] 1 1 0 E486: Pattern not found: x
+Error in {file}:
+line   19:
+E486: Pattern not found: x
+['', '  foo bar foo'] 1 0 E486: Pattern not found: x
+'' []
+"---
+
+Error in {file}:
+line    3:
+E565: Not allowed to change text or change window
+['a1c'] E565: Not allowed to change text or change window
+"---
+
+Error in {file}:
+line    3:
+E486: Pattern not found: e
+['aBc', 'df']
+"---
+
+['aX', 'cd']
+"---
+
+3 substitutions on 2 lines
+['0ne! tw0', 'three!']
+"---
+
+['a[''b'', ''cd'', ''e'']''b', 'cd', 'e''f']
+"---
+
+['a10', 'b2', 'a30'] 3 1
+"---
+
+['x1', '2', '', 'y1', '2', ''] 6
+"---
+
+['aa\\b\c']
+"---
+
+['a/|b']
+"---
+
+aX['X']bX['X']c
+ab!c
+Error in {file}:
+line    3:
+E730: Using a List as a String
+ac
+1a1b1c1
+abc
+line    6:
+E117: Unknown function: Nope
+ac
+a/B.c

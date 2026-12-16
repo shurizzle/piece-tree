@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::{LineEnding, Regex, Text};
+use crate::{LineEnding, Regex, Text, search::{Groups, Rep}};
 
 /// One change between two versions: `old_len` bytes at `start` became `new_len` bytes.
 ///
@@ -311,17 +311,33 @@ impl Document {
     /// take it (a `\n` at the end of the last line, as Vim's `:s` does). The edit that takes it is cut short by
     /// one byte, so it ends at the end of the text.
     pub fn plan_replace_eol(&self, re: &Regex, rep: &str, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
-        self.plan_eol(re, rep, &mut keep)
+        self.plan_eol(re, Rep::Template(rep), &mut keep)
+    }
+
+    /// [`Document::plan_replace`] with the replacement of each match the text `rep` makes of its groups (byte ranges in
+    /// the text, see [`Groups`]), taken as it is: no `$` is expanded.
+    pub fn plan_replace_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+        let (next, edits) = self.text().replace_edits_by(re, &mut rep, &mut keep);
+        Replacement { base: self.text().clone(), next, edits }
+    }
+
+    /// [`Document::plan_replace_eol`] with the replacements of [`Document::plan_replace_by`]; the groups are in the text with
+    /// the line break after it.
+    pub fn plan_replace_eol_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+        self.plan_eol(re, Rep::By(&mut rep), &mut keep)
     }
 
     /// `plan_replace_eol` without the generic closure: one instantiation, so every branch is counted once.
-    fn plan_eol(&self, re: &Regex, rep: &str, keep: &mut dyn FnMut(Range<usize>) -> bool) -> Replacement {
+    fn plan_eol(&self, re: &Regex, rep: Rep<'_>, keep: &mut dyn FnMut(Range<usize>) -> bool) -> Replacement {
         let base = self.text().clone();
         // An empty match after the line break is past the end of the text.
         let end = base.len();
         let mut padded = base.clone();
         padded.insert(end, "\n");
-        let (mut next, mut edits) = padded.replace_matching_edits(re, rep, |m| m.start <= end && keep(m));
+        let (mut next, mut edits) = match rep {
+            Rep::Template(rep) => padded.replace_matching_edits(re, rep, |m| m.start <= end && keep(m)),
+            Rep::By(rep) => padded.replace_edits_by(re, rep, &mut |m| m.start <= end && keep(m)),
+        };
         // A match that reaches the end of the text took the line break; the edits are in the text left by the ones before.
         match edits.last_mut() {
             Some(e) if e.old_len > 0 && e.start + e.new_len == next.len() => e.old_len -= 1,

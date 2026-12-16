@@ -681,6 +681,49 @@ fn a_replacement_can_take_the_line_break_after_the_last_line() {
 }
 
 #[test]
+fn replacements_made_from_the_groups_of_each_match() {
+    let re = Regex::new("(a)|(b)").unwrap();
+    let doc = Document::new("ab\r\nca");
+    // Each replacement is the text the function makes, taken as it is (no `$`), its line endings normalized.
+    let mut seen = Vec::new();
+    let plan = doc.plan_replace_by(&re, |g| {
+        seen.push(g.clone());
+        if g[1].is_some() { "$1\r\n".into() } else { String::new() }
+    }, |m| m.start != 4);
+    assert_eq!(seen, [vec![Some(0..1), Some(0..1), None], vec![Some(1..2), None, Some(1..2)]]);
+    assert_eq!(plan.text().to_string(), "$1\n\nca");
+    assert_eq!(plan.edits(), [Edit { start: 0, old_len: 1, new_len: 3 }, Edit { start: 3, old_len: 1, new_len: 0 }]);
+    // With the line break after the last line: the groups are in that longer text.
+    let nl = Regex::new("(.)\n").unwrap();
+    let doc = Document::new("a\nb");
+    let plan = doc.plan_replace_eol_by(&nl, |g| format!("<{}>", g[1].clone().unwrap().start), |_| true);
+    assert_eq!(plan.text().to_string(), "<0><2>");
+    assert_eq!(plan.edits(), [Edit { start: 0, old_len: 2, new_len: 3 }, Edit { start: 3, old_len: 1, new_len: 3 }]);
+    // Nothing kept: the text as it was, no edit, and the function is not called.
+    // An empty match after the line break is past the end: not one of the text.
+    let plan = doc.plan_replace_eol_by(&Regex::new("(?m)$").unwrap(), |_| "!".into(), |_| true);
+    assert_eq!(plan.text().to_string(), "a!\nb!");
+    let plan = doc.plan_replace_by(&nl, |_| unreachable!("no match is kept"), |_| false);
+    assert_eq!((plan.text().to_string(), plan.edits().len()), ("a\nb".to_string(), 0));
+}
+
+#[test]
+fn the_groups_of_the_matches_from_an_offset() {
+    let t = Text::from("xa1 b2");
+    let re = Regex::new("\\b([a-z])(\\d)?").unwrap();
+    // The text before the offset is seen by `\b`: no match starts inside the word.
+    assert_eq!(t.captures_from(&re, 2).collect::<Vec<_>>(), [vec![Some(4..6), Some(4..5), Some(5..6)]]);
+    assert_eq!(t.captures_from(&re, 0).count(), 2);
+    assert_eq!(t.captures_from(&re, 6).count(), 0);
+}
+
+#[test]
+#[should_panic(expected = "out of bounds")]
+fn the_groups_from_past_the_end_are_refused() {
+    let _ = Text::from("a").captures_from(&Regex::new("a").unwrap(), 2).count();
+}
+
+#[test]
 #[should_panic(expected = "the text changed")]
 fn a_stale_replacement_is_refused() {
     let re = Regex::new("a").unwrap();
