@@ -225,6 +225,10 @@ impl Editor {
             self.fold_bad_lnum.borrow_mut().push(lnum);
             return 1;
         }
+        // `width <= 0`: bigger than the number of screen lines.
+        if self.no_text_room() {
+            return 32000;
+        }
         let line = self.buf.doc.text().line(lnum as usize - 1);
         Rows::new(self.wrap_w_any(), self.buf.opts.tabs()).height_to(&line, usize::MAX) as i64
     }

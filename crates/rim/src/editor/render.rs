@@ -720,6 +720,9 @@ impl Editor {
         if !self.win.opts.wrap {
             return 1;
         }
+        if self.no_text_room() {
+            return cap.min(32000);
+        }
         let inl = self.inline_of(n);
         let text = self.buf.doc.text();
         // A line that is not the cursor or the top line and has no rows kept is read before anything else: a short line of printable ASCII
@@ -1420,20 +1423,27 @@ impl Editor {
                 r.ensure(s, skip + want - 1);
                 // A 'showbreak' as wide as the text of a row leaves no cell for it: `win_line` draws the first row, one row of 'showbreak' and then
                 // `@` in every row left of the window (the line "is too long for the window", `win_draw_end`).
+                // No cell for the text: a line that is not empty goes on after its first row with nothing drawn, and `win_line` draws `@`
+                // rows to the end of the window ("the window is too narrow", `wlv.col <= leftcols_width`).
+                if wrap && self.no_text_room() && !s.is_empty() && stuck_at.is_none() {
+                    stuck_at = Some(rows.len() + 1);
+                    stuck_top = n == self.win.top;
+                    stuck_line = n;
+                }
                 if wrap && ww.head() > 0 && ww.head() >= ww.rest && r.len() > skip.max(1) + usize::from(skip == 0) && stuck_at.is_none() {
                     stuck_at = Some(rows.len() + if skip == 0 { 2 } else { 1 });
                     stuck_top = n == self.win.top;
                     stuck_line = n;
                 }
-                // A wide char that does not fit the cell a row has after 'showbreak' is never placed: every row from where it would go is the
-                // 'showbreak' and the `>` it leaves (`win_line` goes to the next row with the same char).
+                // A wide char that does not fit the cell a row has (after 'showbreak', or in a window one cell wide) is never placed: every row
+                // from where it would go is the 'showbreak' and the `>` it leaves (`win_line` goes to the next row with the same char). A first
+                // row of one cell holds none either.
                 if wrap
                     && stuck_at.is_none()
-                    && ww.head() > 0
                     && ww.rest > ww.head()
                     && ww.rest - ww.head() < 2
                     && ww.bri_cells == 0
-                    && let Some(c) = graphemes::cells(s, 0, 0, tabs, ww, usize::MAX).find(|c| !s[c.a..].starts_with(|ch: char| ch.is_ascii()) && graphemes::width(&s[c.a..c.e], tabs.ts) >= 2 && (c.vcol >= ww.first || c.filler > 0))
+                    && let Some(c) = graphemes::cells(s, 0, 0, tabs, ww, usize::MAX).find(|c| !s[c.a..].starts_with(|ch: char| ch.is_ascii()) && graphemes::width(&s[c.a..c.e], tabs.ts) >= 2 && (c.vcol >= ww.first || c.filler > 0 || ww.first < 2))
                 {
                     // (The `>` of a wide char at the end of a row is in that row: the rows after it are the ones that repeat.)
                     stuck_at = Some(rows.len() + (ww.row_of(c.vcol) + usize::from(c.filler > 0)).saturating_sub(skip));
@@ -1733,8 +1743,12 @@ impl Editor {
                 // (`win_draw_end` with the margin: the columns of the numbers stay blank, the `@` is in the first column of the text.)
                 // (With 'cpoptions' `n` the rows after the first start under the number column: nothing is left of the `@`.)
                 let g = if ww.rest > ww.first { 0 } else { gutter.min(w) };
-                let mut row = vec![Span { style: Style::Number, text: " ".repeat(g) }, Span { style: Style::NonText, text: "@".into() }];
-                row.push(Span { style: Style::NonText, text: " ".repeat(w.saturating_sub(g + 1)) });
+                // (The `@` goes only in a cell the margin leaves: `if (n < view_width)`.)
+                let mut row = vec![Span { style: Style::Number, text: " ".repeat(g) }];
+                if g < w {
+                    row.push(Span { style: Style::NonText, text: "@".into() });
+                    row.push(Span { style: Style::NonText, text: " ".repeat(w - g - 1) });
+                }
                 if stuck_wide {
                     // The cells of 'showbreak' and the `>` in the cell that is left.
                     row = vec![Span { style: Style::Number, text: " ".repeat(g) }, Span { style: Style::NonText, text: format!("{sbr_shown}>") }];
@@ -3850,17 +3864,19 @@ fn arabic_shape_row(row: &mut Vec<Span>) {
 }
 
 /// `<<<` at the start of the first row when the top line is scrolled (`w_skipcol`), after the digits of the number with both 'number' and
-/// 'relativenumber', in `NonText`; the second half of a wide char it breaks is a blank.
+/// 'relativenumber', in `NonText`; the second half of a wide char it breaks is a blank. Only the cells the row draws take it:
+/// `wlv_put_linebuf` writes the marker into the line buffer and puts it up to `endcol`, where the text of a last row ends.
 fn skipcol_marker(row: &mut Vec<Span>, w: usize, digits_stay: bool) {
+    let endcol: usize = row.iter().map(|s| str_width(&s.text)).sum::<usize>().min(w);
     let mut off = 0;
     if digits_stay {
         let text: String = row.iter().flat_map(|s| s.text.chars()).take(w).collect();
         off = text.chars().take_while(char::is_ascii_digit).count();
     }
-    if off >= w {
+    if off >= endcol {
         return;
     }
-    let n = 3.min(w - off);
+    let n = 3.min(endcol - off);
     let mut out = take_cols(row, 0, off);
     out.push(Span { style: Style::NonText, text: "<".repeat(n) });
     out.extend(take_cols(row, off + n, w));

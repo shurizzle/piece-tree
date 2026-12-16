@@ -1343,7 +1343,7 @@ impl Editor {
         let mut wrow = cline_row + self.fill_rows(cur);
         let mut skipcol = self.skipcol();
         let (mut did_sub_skipcol, mut width2) = (false, 0);
-        if self.win.width != usize::MAX && self.win.width as isize <= gutter {
+        if self.no_text_room() {
             // No room for text: the cursor is in the last cell of the window, on its last row (without 'wrap' the last that is not
             // empty).
             wcol = self.win.width as isize - 1;
@@ -1712,6 +1712,12 @@ impl Editor {
     }
 
     /// The width of the number column (`win_col_off`).
+    /// `wp->w_view_width - win_col_off(wp) <= 0`: the columns before the text take the whole window, no cell is left for the text.
+    /// A line then takes every row (`plines_win_nofold` gives 32000) and the cursor is in the last cell of the window.
+    pub(super) fn no_text_room(&self) -> bool {
+        self.win.width != usize::MAX && self.win.width <= self.gutter()
+    }
+
     pub(super) fn gutter(&self) -> usize {
         self.gutter_cols(self.line_count(), self.win.rows)
     }
