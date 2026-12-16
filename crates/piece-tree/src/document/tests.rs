@@ -738,6 +738,17 @@ fn a_replacement_searched_from_an_offset() {
 }
 
 #[test]
+fn a_template_expanded_over_the_groups_of_a_match() {
+    let t = Text::from("xa1 b\r\n");
+    let re = Regex::new("(?<l>[a-z])(\\d)?(x)?").unwrap();
+    let g = t.captures_from(&re, 4).next().unwrap();
+    // `$2` took part in no match, `$9` does not exist, `${l}` is by name, `$$` a dollar; line breaks are the text's.
+    assert_eq!(t.expand_groups(&re, &g, "<$1|$2|$9|${l}|$$>\r\n"), "<b|||b|$>\n");
+    let g = t.captures_from(&re, 0).next().unwrap();
+    assert_eq!(t.expand_groups(&re, &g, "$1$2${nope}"), "x");
+}
+
+#[test]
 fn the_groups_of_the_matches_from_an_offset() {
     let t = Text::from("xa1 b2");
     let re = Regex::new("\\b([a-z])(\\d)?").unwrap();

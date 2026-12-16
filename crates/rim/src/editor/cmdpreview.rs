@@ -6,6 +6,7 @@
 //! gets no 'incsearch'), and leaves what Neovim leaves (the `[Preview]` buffer and its lines, the id the preview window took,
 //! `v:errmsg`, an emptied 'inccommand' after 'redrawtime'); the frame drawn next makes it again to draw it.
 
+use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use std::time::Instant;
 
@@ -27,6 +28,75 @@ pub(super) struct PreviewLines {
     pub subresults: Vec<SubResult>,
     pub hl: Vec<Range<usize>>,
     pub range: (usize, usize),
+}
+
+/// Where `do_sub` stops looking for matches for the preview: at a line past `w_botline` once the matches so far need more lines than
+/// 'cmdwinheight' (`lines_needed`, grown by `PUSH_PREVIEW_LINES`). The lines are those of the text as substituted so far: a
+/// replacement that breaks lines moves the lines after it down, a match that takes lines moves them up.
+pub(super) struct PreviewCut {
+    cwh: isize,
+    botline: isize,
+    /// `lines_needed`: a match of a count has its end on line 0, so it takes lines away.
+    needed: Cell<isize>,
+    /// `kv_last(preview_lines.subresults).end.lnum`.
+    last_end: Cell<Option<isize>>,
+    /// The lines the substitutions so far added (below 0: removed).
+    shift: Cell<isize>,
+    stopped: Cell<bool>,
+    /// The match kept whose replacement is not made yet: its line (in the text before the command) and the line breaks it takes.
+    pub pending: Cell<(usize, usize)>,
+    /// The matches kept before their `\=` expressions are evaluated: their line, whether the loop over the lines comes to a new one
+    /// with them, the line breaks they take.
+    pub deferred: RefCell<Vec<(usize, bool, usize)>>,
+}
+
+impl PreviewCut {
+    pub fn new(cwh: usize, botline: usize) -> Self {
+        Self {
+            cwh: cwh as isize,
+            botline: botline as isize,
+            needed: Cell::new(0),
+            last_end: Cell::new(None),
+            shift: Cell::new(0),
+            stopped: Cell::new(false),
+            pending: Cell::new((0, 0)),
+            deferred: RefCell::new(Vec::new()),
+        }
+    }
+
+    /// Whether the loop of `do_sub` comes to line `l` (0-based, in the text before the command): the condition of the `for` over the
+    /// lines, which ends it for good.
+    pub fn reaches(&self, l: usize) -> bool {
+        if !self.stopped.get() && self.needed.get() > self.cwh && l as isize + self.shift.get() + 1 > self.botline {
+            self.stopped.set(true);
+        }
+        !self.stopped.get()
+    }
+
+    /// `PUSH_PREVIEW_LINES` of a match from line `start` to `end` (1-based): a match that starts on the line the last one ended on
+    /// needs one line less.
+    fn push(&self, start: isize, end: isize) {
+        let merged = self.last_end.get() == Some(start);
+        self.needed.set(self.needed.get() + end - start + 1 - isize::from(merged));
+        self.last_end.set(Some(end));
+    }
+
+    /// A match on line `l` that takes `takes` line breaks, replaced by text with `crs`: it ends where its replacement does.
+    pub fn substituted(&self, l: usize, takes: usize, crs: usize) {
+        let start = l as isize + self.shift.get() + 1;
+        self.push(start, start + crs as isize);
+        self.shift.set(self.shift.get() + crs as isize - takes as isize);
+    }
+
+    /// A match of a count (`n`) on line `l`: `current_match.end` stays 0.
+    pub fn counted(&self, l: usize) {
+        self.push(l as isize + 1, 0);
+    }
+
+    /// A match of a pattern without its second delimiter, from line `l` to line `end` (0-based, the line of the end of the match).
+    pub fn found(&self, l: usize, end: usize) {
+        self.push(l as isize + 1, end as isize + 1);
+    }
 }
 
 /// The command line the key made a preview for (`cmdpreview`).

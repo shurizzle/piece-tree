@@ -587,6 +587,23 @@ impl Text {
         (Text::from_parts(root, add), changes)
     }
 
+    /// What `rep` becomes for a match whose `groups` (byte ranges in this text, as [`Text::captures_from`] gives them) `re` found:
+    /// `$n`, `${name}` and `$$` expanded like [`Text::replace_all`], a group that took part in no match or does not exist empty.
+    pub fn expand_groups(&self, re: &Regex, groups: &Groups, rep: &str) -> String {
+        let mut out = String::new();
+        interpolate::string(
+            &normalize(rep),
+            |i, dst| {
+                if let Some(Some(r)) = groups.get(i) {
+                    self.push_range(r.clone(), dst);
+                }
+            },
+            |name| re.0.group_info().to_index(regex_cursor::regex_automata::PatternID::ZERO, name),
+            &mut out,
+        );
+        out
+    }
+
     /// The groups of each non-overlapping leftmost match starting at or after `off`, with the text before `off` still
     /// visible to look-behind assertions (as [`Text::find_from`]).
     pub fn captures_from<'a>(&'a self, re: &'a Regex, off: usize) -> impl Iterator<Item = Groups> + 'a {

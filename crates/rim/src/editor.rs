@@ -5977,7 +5977,8 @@ impl Editor {
     /// (the line it ended in is joined to it), and the lines the replacements break off before that go above the line at once.
     /// So an expression sees the lines above substituted and its own line as it was, the cursor on the match in it. With
     /// `count` (`n`) nothing is substituted. The text and the cursor are put back after.
-    fn sub_expr_reps(&mut self, hay: &Text, re: &piece_tree::Regex, src: &str, found: &[Range<usize>], count: bool) -> Vec<String> {
+    /// With `cut`, the preview: the matches it keeps (`cut.deferred`) stop at the line the loop of `do_sub` does not come to.
+    fn sub_expr_reps(&mut self, hay: &Text, re: &piece_tree::Regex, src: &str, found: &[Range<usize>], count: bool, cut: Option<&cmdpreview::PreviewCut>) -> Vec<String> {
         let cursor = (self.win.line, self.win.col);
         let base = self.buf.doc.text().clone();
         // The buffer as `do_sub` has it; offsets of `base` from the line being substituted on are `delta` further in it.
@@ -5987,7 +5988,13 @@ impl Editor {
         let (mut ls, mut copy, mut acc) = (0, 0, String::new());
         let mut prev: Option<&Range<usize>> = None;
         let mut out = Vec::with_capacity(found.len());
-        for m in found {
+        for (i, m) in found.iter().enumerate() {
+            let gate = cut.map(|c| (c, c.deferred.borrow()[i]));
+            if let Some((c, (l, true, _))) = gate
+                && !c.reaches(l)
+            {
+                break;
+            }
             let groups = hay.captures_from(re, m.start).next().filter(|g| g[0].as_ref() == Some(m)).unwrap_or_else(|| vec![Some(m.clone())]);
             let groups = groups.iter().map(|g| g.clone().map(|r| hay.slice(r).into_owned())).collect();
             let start = m.start.min(base.len());
@@ -6008,6 +6015,9 @@ impl Editor {
             }
             (self.win.line, self.win.col) = self.pos_of(at);
             let rep = self.sub_expr(&script::statefuncs::SubExpr::Src(src), script::statefuncs::SubMatch { groups, lines: true }).unwrap_or_default();
+            if let Some((c, (l, _, takes))) = gate {
+                c.substituted(l, takes, rep.matches(['\r', '\n']).count() - rep.matches("\r\n").count());
+            }
             if !count {
                 acc.push_str(&view.slice(copy..at));
                 acc.push_str(&rep.replace("\r\n", "\n").replace('\r', "\n"));
@@ -6225,13 +6235,11 @@ impl Editor {
             }
             return false;
         }
-        // The preview looks at no more lines than the window shows once the preview window would be full: `lines_needed` past
-        // 'cmdwinheight' and the line past `w_botline`.
-        // shortcut: the lines a match needs are counted in the text before the substitution (Neovim counts the substituted text,
-        // which differs when the replacement breaks lines), when a preview listing has to stop on the same line for such a pattern.
-        let (cwh, botline) = (self.buf.opts.cmdwinheight, self.win.view.botline.max(1) as usize);
-        let mut lines_needed = 0usize;
-        let mut last_end: Option<usize> = None;
+        // The preview looks at no more lines than the window shows once the preview window would be full.
+        let cut = cmdpreview::PreviewCut::new(self.buf.opts.cmdwinheight, self.win.view.botline.max(1) as usize);
+        let expr = s.rep.strip_prefix(substitute::SUB_EXPR).map(str::to_string);
+        // The matches of a `\=` are kept before their expressions are evaluated: the evaluation follows the end of the preview.
+        let defer = preview && expr.is_some() && second_delim && !s.count;
         // A match belongs to the line it starts on; without `g` only the first per line counts.
         let mut lines: Vec<usize> = Vec::new();
         let mut reach = 0;
@@ -6240,22 +6248,29 @@ impl Editor {
                 return false;
             }
             let l = text.offset_to_line(m.start);
-            if preview && lines_needed > cwh && l + 1 > botline {
+            // A match that starts in a line an earlier match took (`do_again`) goes on the same output line.
+            let new_line = lines.last() != Some(&l) && !(lines.last().is_some() && reach >= l);
+            if preview && !defer && new_line && !cut.reaches(l) {
                 return false;
             }
             if !s.all && lines.last() == Some(&l) {
                 return false;
             }
-            // A match that starts in a line an earlier match took (`do_again`) goes on the same output line.
-            if lines.last() != Some(&l) && !(lines.last().is_some() && reach >= l) {
+            if new_line {
                 lines.push(l);
             }
             reach = text.offset_to_line(m.end.min(text.len()));
             if preview {
-                // `PUSH_PREVIEW_LINES`: a match that starts on the line the last one ended on needs one line less.
-                let (l0, l1) = (l, text.offset_to_line(m.end.saturating_sub(1).max(m.start).min(text.len())));
-                lines_needed += l1 - l0 + 1 - usize::from(last_end == Some(l0));
-                last_end = Some(l1);
+                let takes = hay.offset_to_line(m.end) - hay.offset_to_line(m.start);
+                if s.count {
+                    cut.counted(l);
+                } else if !second_delim {
+                    cut.found(l, hay.offset_to_line(m.end));
+                } else if defer {
+                    cut.deferred.borrow_mut().push((l, new_line, takes));
+                } else {
+                    cut.pending.set((l, takes));
+                }
             }
             true
         };
@@ -6264,7 +6279,9 @@ impl Editor {
             let found: Vec<Range<usize>> = hay.find_iter_in(&search.re, start..end).filter(|m| pick(m.clone())).collect();
             for m in &found {
                 let (sl, sc) = self.pos_of(m.start);
-                let (el, ec) = self.pos_of(m.end.min(text.len()));
+                // A match that takes the line break of the last line ends on the line below it (`sub_firstlnum + nmatch`): the listing
+                // shows that line, empty.
+                let (el, ec) = if m.end > text.len() { (text.line_count(), 0) } else { self.pos_of(m.end) };
                 // A count leaves the match without its columns (`last_match.end.lnum` may be 0 using 'n' flag).
                 pv.subresults.push(if s.count { cmdpreview::SubResult { start: (sl + 1, 0), end: (0, 0), pre_match: 0 } } else { cmdpreview::SubResult { start: (sl + 1, sc), end: (el + 1, ec), pre_match: 0 } });
                 pv.hl.push(if s.count { 0..0 } else { m.start..m.end.min(text.len()) });
@@ -6277,7 +6294,6 @@ impl Editor {
             }
             return true;
         }
-        let expr = s.rep.strip_prefix(substitute::SUB_EXPR).map(str::to_string);
         if s.count {
             // (Every match from the first line of the range: an empty one at the end of the text is in the range too.) `do_count`
             // substitutes nothing, so a match that takes a line break leaves the next line to be searched from its start.
@@ -6305,7 +6321,7 @@ impl Editor {
             if let Some(src) = &expr {
                 let ma = std::mem::replace(&mut self.buf.opts.modifiable, false);
                 self.scripts.sandbox += 1;
-                self.sub_expr_reps(&hay, &search.re, src, &found, true);
+                self.sub_expr_reps(&hay, &search.re, src, &found, true, None);
                 self.scripts.sandbox -= 1;
                 self.buf.opts.modifiable = ma;
             }
@@ -6335,12 +6351,24 @@ impl Editor {
         let plan = if let Some(src) = &expr {
             // The matches first, then their replacements in order (each expression on the text as `do_sub` has it at its match),
             // then the plan made of them.
-            let kept: Vec<Range<usize>> = hay.captures_from(&search.re, start).filter_map(|g| g[0].clone()).filter(|m| pick(m.clone())).collect();
-            let mut reps = self.sub_expr_reps(&hay, &search.re, src, &kept, false).into_iter();
+            let mut kept: Vec<Range<usize>> = hay.captures_from(&search.re, start).filter_map(|g| g[0].clone()).filter(|m| pick(m.clone())).collect();
+            let reps = self.sub_expr_reps(&hay, &search.re, src, &kept, false, defer.then_some(&cut));
+            // The preview ended before the last of them.
+            kept.truncate(reps.len());
+            let mut reps = reps.into_iter();
             let mut next = kept.iter().peekable();
             let keep = |m: Range<usize>| next.next_if(|k| **k == m).is_some();
             let rep = |_: &piece_tree::Groups| reps.next().unwrap_or_default();
             if virt { self.buf.doc.plan_replace_eol_by(&search.re, rep, start, keep) } else { self.buf.doc.plan_replace_by(&search.re, rep, start, keep) }
+        } else if preview {
+            // The lines of a replacement move the lines the preview looks at.
+            let rep = |g: &piece_tree::Groups| {
+                let r = hay.expand_groups(&search.re, g, &s.rep);
+                let (l, takes) = cut.pending.get();
+                cut.substituted(l, takes, memchr::memchr_iter(b'\n', r.as_bytes()).count());
+                r
+            };
+            if virt { self.buf.doc.plan_replace_eol_by(&search.re, rep, start, pick) } else { self.buf.doc.plan_replace_by(&search.re, rep, start, pick) }
         } else if virt {
             self.buf.doc.plan_replace_eol(&search.re, &s.rep, start, pick)
         } else {
@@ -6614,7 +6642,7 @@ impl Editor {
                         hay.insert(text.len(), "\n");
                     }
                     let src = src.to_string();
-                    self.sub_expr_reps(&hay, &re, &src, std::slice::from_ref(&m), false).pop().unwrap_or_default().replace("\r\n", "\n").replace('\r', "\n")
+                    self.sub_expr_reps(&hay, &re, &src, std::slice::from_ref(&m), false, None).pop().unwrap_or_default().replace("\r\n", "\n").replace('\r', "\n")
                 }
                 None => rep,
             };
