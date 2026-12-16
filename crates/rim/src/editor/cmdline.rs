@@ -1018,7 +1018,8 @@ impl Editor {
                     self.find_match_until(&s.re, forward, cur, Some(deadline))
                 };
                 match r {
-                    Ok(Some((m, _))) => {
+                    // (Without 'wrapscan' a match found past the other end is none.)
+                    Ok(Some((m, wrapped))) if !wrapped || self.buf.opts.wrapscan => {
                         cur = m.start;
                         found = Some(m);
                     }
@@ -1115,7 +1116,8 @@ impl Editor {
                 (_, false, _, None) => self.find_match_until(&re, false, self.offset_of(match_start), Some(deadline)),
             };
             match r {
-                Ok(Some((m, _))) => found = Some(m),
+                // (Without 'wrapscan' a match found past the other end is none.)
+                Ok(Some((m, wrapped))) if !wrapped || self.buf.opts.wrapscan => found = Some(m),
                 _ => {
                     found = None;
                     break;

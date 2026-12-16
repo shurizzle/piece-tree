@@ -1,0 +1,2508 @@
+NVIM v0.12.7
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+4 1 '' 'E35: No previous regular expression' ['  foo bar foo', 'beta alpha', 'alpha beta gamma', '']
+"---
+
+[['current', 1], ['exact_match', 1], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+1 3 '' '' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'last foo line']
+[4, 7]
+4 7 '' '' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'last foo line']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: bar
+4 7 'bar' 'E384: Search hit TOP without match for: bar' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'last foo line']
+7 1 'gamma' '' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: o
+4 1 'o' 'E385: Search hit BOTTOM without match for: o' ['bar', 'last foo line', 'gamma foo  bar', '', 'alpha beta gamma']
+3 9 'o' '' ['bar', 'last foo line', 'gamma foo  bar', '', 'alpha beta gamma']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: o
+3 9 'o' 'E385: Search hit BOTTOM without match for: o' ['bar', 'last foo line', 'gamma foo  bar', '', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 9 '' 'E35: No previous regular expression' ['last foo line', 'x alpha y beta z', '  foo bar foo', 'bar', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+2 9 '' 'E35: No previous regular expression' ['last foo line', 'x alpha y beta z', '  foo bar foo', 'bar', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 10 '' 'E35: No previous regular expression' ['beta alpha', 'gamma foo  bar', 'last foo line', '  foo bar foo', '', 'alpha beta gamma']
+3 8 'o' '' ['beta alpha', 'gamma foo  bar', 'last foo line', '  foo bar foo', '', 'alpha beta gamma']
+1 line less
+4 1 'foo' '' ['beta alpha', 'gamma foo  bar', 'last foo line', '', 'alpha beta gamma']
+5
+5 12 'foo' '' ['beta alpha', 'gamma foo  bar', 'last foo line', '', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: o
+3 6 'o' 'E384: Search hit TOP without match for: o' ['  foo bar foo', 'alpha beta gamma', 'last foo line', '', 'x alpha y beta z', 'bar', 'gamma foo  bar', 'beta alpha']
+3 7 'o' '' ['  foo bar foo', 'alpha beta gamma', 'last foo line', '', 'x alpha y beta z', 'bar', 'gamma foo  bar', 'beta alpha']
+"---
+
+0
+5 4 '' '' ['last foo line', 'bar', '  foo bar foo', 'beta alpha', 'alpha beta gamma']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: foo
+5 4 'foo' 'E385: Search hit BOTTOM without match for: foo' ['last foo line', 'bar', '  foo bar foo', 'beta alpha', 'alpha beta gamma']
+[4, 1]
+4 1 'foo' '' ['last foo line', 'bar', '  foo bar foo', 'beta alpha', 'alpha beta gamma']
+1 line less
+3 1 'foo' '' ['last foo line', 'bar', 'beta alpha', 'alpha beta gamma']
+"---
+
+[8, 1]
+8 1 'foo' '' ['x alpha y beta z', 'bar', 'last foo line', '', 'alpha beta gamma', 'beta alpha', '  foo bar foo', 'gamma foo  bar']
+8 7 'foo' '' ['x alpha y beta z', 'bar', 'last foo line', '', 'alpha beta gamma', 'beta alpha', '  foo bar foo', 'gamma foo  bar']
+1 line less
+6 3 'alpha' '' ['x alpha y beta z', 'bar', 'last foo line', '', 'alpha beta gamma', '  foo bar foo', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+2 10 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['bar', '  foo bar foo', 'x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', '']
+[0, 0]
+2 10 '^b' '' ['bar', '  foo bar foo', 'x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', '']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: ^b
+2 10 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['bar', '  foo bar foo', 'x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', '']
+Error in {file}:
+line   14:
+E385: Search hit BOTTOM without match for: ^b
+2 10 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['bar', '  foo bar foo', 'x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', '']
+"---
+
+3 lines yanked
+1 4 'beta' '' ['beta alpha', '  foo bar foo', 'bar']
+1 10 'alpha' '' ['beta alpha', '  foo bar foo', 'bar']
+"---
+
+1 line less
+4 1 'beta' '' ['x alpha y beta z', 'gamma foo  bar', 'last foo line', 'bar']
+1 11 'beta' '' ['x alpha y beta z', 'gamma foo  bar', 'last foo line', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 5 '' 'E35: No previous regular expression' ['last foo line', 'alpha beta gamma', 'gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'bar']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: zzz
+1 4 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['alpha beta gamma', 'gamma foo  bar', 'x alpha y beta z', 'bar', 'last foo line']
+0
+1 4 'zzz' '' ['alpha beta gamma', 'gamma foo  bar', 'x alpha y beta z', 'bar', 'last foo line']
+"---
+
+3 1 'beta' '' ['bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'last foo line', 'x alpha y beta z', '', 'gamma foo  bar']
+2 1 '^b' '' ['bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'last foo line', 'x alpha y beta z', '', 'gamma foo  bar']
+4 5 'o' '' ['bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'last foo line', 'x alpha y beta z', '', 'gamma foo  bar']
+n [0, 4, 5, 0] [0, 4, 5, 0]
+4 5 'o' '' ['bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'last foo line', 'x alpha y beta z', '', 'gamma foo  bar']
+"---
+
+3 5 'alpha' '' ['x alpha y beta z', '  foo bar foo', 'betaalpha']
+"---
+
+5 1 'foo' '' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'beta alpha', 'bar', '', 'gamma foo  bar']
+8 1 'gamma' '' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'beta alpha', 'bar', '', 'gamma foo  bar']
+8
+8 12 'gamma' '' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'beta alpha', 'bar', '', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+1 8 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['last foo line', 'gamma foo  bar', '  foo bar foo', 'alpha beta gamma', 'x alpha y beta z']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: ^b
+1 8 '^b' 'E384: Search hit TOP without match for: ^b' ['last foo line', 'gamma foo  bar', '  foo bar foo', 'alpha beta gamma', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: ^b
+1 8 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['last foo line', 'gamma foo  bar', '  foo bar foo', 'alpha beta gamma', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 5 '' 'E35: No previous regular expression' ['x alpha y beta z', 'gamma foo  bar', '  foo bar foo']
+1 5 'alpha' '' ['x alpha y beta z', 'gamma foo  bar', '  foo bar foo']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: ^b
+1 5 '^b' 'E384: Search hit TOP without match for: ^b' ['x alpha y beta z', 'gamma foo  bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+5 9 '' 'E35: No previous regular expression' ['', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'beta alpha', 'x alpha y beta z', 'bar', '  foo bar foo']
+5 1 '^b' '' ['', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'beta alpha', 'x alpha y beta z', 'bar', '  foo bar foo']
+n [0, 5, 1, 0] [0, 5, 1, 0]
+5 1 '^b' '' ['', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'Xeta alpha', 'x alpha y beta z', 'bar', '  foo bar foo']
+[['current', 1], ['exact_match', 0], ['incomplete', 2], ['maxcount', 2], ['total', 3]]
+5 1 '^b' '' ['', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'Xeta alpha', 'x alpha y beta z', 'bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 3 '' 'E35: No previous regular expression' ['gamma foo  bar', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+n [0, 5, 8, 0] [0, 5, 8, 0]
+5 8 'foo' '' ['beta alpha', 'bar', '', '  foo bar foo', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+1 line less
+3 1 'beta' '' ['bar', 'gamma foo  bar', 'x alpha y beta z']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: beta
+3 1 'beta' 'E384: Search hit TOP without match for: beta' ['bar', 'gamma foo  bar', 'x alpha y beta z']
+"---
+
+4 1 'alpha' '' ['x alpha y beta z', '', 'last foo line', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+4 6 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma', '']
+[0, 0]
+4 6 '^b' '' ['x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma', '']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: ^b
+4 6 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma', '']
+n [0, 4, 1, 0] [0, 4, 1, 0]
+4 1 '^b' '' ['x alpha y beta z', 'last foo line', 'gamma foo  bar', 'betalpha', 'alpha beta gamma', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 1 '' 'E35: No previous regular expression' ['alpha beta gamma', 'x alpha y beta z', '', 'gamma foo  bar', 'last foo line']
+"---
+
+[6, 1]
+6 1 '' '' ['alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'bar', 'beta alpha']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+6 1 '' 'E35: No previous regular expression' ['alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'bar', 'beta alpha']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+6 1 '' 'E35: No previous regular expression' ['alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'bar', 'beta alpha']
+[]
+6 1 '' '' ['alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'bar', 'beta alpha']
+"---
+
+1 line less
+1 1 'bar' '' ['x alpha y beta z', '', 'alpha beta gamma', 'bar']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: o
+1 1 'o' 'E384: Search hit TOP without match for: o' ['x alpha y beta z', '', 'alpha beta gamma', 'bar']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: alpha
+1 1 'alpha' 'E384: Search hit TOP without match for: alpha' ['x alpha y beta z', '', 'alpha beta gamma', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 2, 7, 0] [0, 2, 7, 0]
+2 7 '' 'E35: No previous regular expression' ['gamma foo  bar', 'beta al', 'bar', '  foo bar foo', '']
+0
+2 7 '' '' ['gamma foo  bar', 'beta al', 'bar', '  foo bar foo', '']
+Error in {file}:
+line   12:
+E385: Search hit BOTTOM without match for: zzz
+2 7 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['gamma foo  bar', 'beta al', 'bar', '  foo bar foo', '']
+"---
+
+2 12 'bar' '' ['bar', 'gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'last foo line', 'alpha beta gamma']
+3 14 'beta' '' ['bar', 'gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'last foo line', 'alpha beta gamma']
+n [0, 3, 16, 0] [0, 3, 16, 0]
+3 16 'beta' '' ['bar', 'gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'last foo line', 'alpha beta gamma']
+5 4 'beta' '' ['bar', 'gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'last foo line', 'alpha beta gamma']
+"---
+
+0
+2 3 '' '' ['', 'bar', '  foo bar foo']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: gamma
+2 3 'gamma' 'E384: Search hit TOP without match for: gamma' ['', 'bar', '  foo bar foo']
+"---
+
+[0, 0]
+2 7 '' '' ['alpha beta gamma', 'last foo line', 'bar']
+[2, 6]
+2 6 '' '' ['alpha beta gamma', 'last foo line', 'bar']
+2 6 'foo' '' ['alpha beta gamma', 'last foo line', 'bar']
+"---
+
+[2, 11]
+2 11 'foo' '' ['bar', 'x alpha y beta z', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 3, 3, 0] [0, 3, 3, 0]
+3 3 '' 'E35: No previous regular expression' ['', 'alpha beta gamma', 'bar']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: bar
+3 3 'bar' 'E384: Search hit TOP without match for: bar' ['', 'alpha beta gamma', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 1 '' 'E35: No previous regular expression' ['beta alpha', 'bar', '']
+[1, 1]
+1 1 '' '' ['beta alpha', 'bar', '']
+[['current', 1], ['exact_match', 1], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+1 1 '' '' ['beta alpha', 'bar', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 1 '' 'E35: No previous regular expression' ['  foo bar foo', 'bar', 'alpha beta gamma', 'last foo line']
+3 1 'alpha' '' ['  foo bar foo', 'bar', 'alpha beta gamma', 'last foo line']
+[['current', 1], ['exact_match', 1], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+3 1 'alpha' '' ['  foo bar foo', 'bar', 'alpha beta gamma', 'last foo line']
+4 8 'o' '' ['  foo bar foo', 'bar', 'alpha beta gamma', 'last foo line']
+"---
+
+[0, 0]
+4 9 '' '' ['gamma foo  bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'bar', 'alpha beta gamma', '']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: ^b
+4 9 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['gamma foo  bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'bar', 'alpha beta gamma', '']
+3 1 '^b' '' ['gamma foo  bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'bar', 'alpha beta gamma', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+5 3 '' 'E35: No previous regular expression' ['beta alpha', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+5 3 '' 'E35: No previous regular expression' ['beta alpha', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'bar']
+[2, 8]
+2 8 '' '' ['beta alpha', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'bar']
+"---
+
+7 1 '^b' '' ['  foo bar foo', '', 'beta alpha', 'last foo line', 'gamma foo  bar', 'bar', 'x alpha y beta z']
+4 1 '^b' '' ['  foo bar foo', '', 'beta alpha', 'last foo line', 'gamma foo  bar', 'bar', 'x alpha y beta z']
+"---
+
+6
+6 1 '' '' ['beta alpha', 'alpha beta gamma', '  foo bar foo', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 2 '' 'E35: No previous regular expression' ['gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'bar']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: o
+1 2 'o' 'E384: Search hit TOP without match for: o' ['gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 1 '' 'E35: No previous regular expression' ['last foo line', '', 'x alpha y beta z', 'beta alpha']
+1 line less
+3 1 '^b' '' ['last foo line', '', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: ^b
+3 1 '^b' 'E384: Search hit TOP without match for: ^b' ['last foo line', '', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+6 6 '' 'E35: No previous regular expression' ['alpha beta gamma', '  foo bar foo', 'beta alpha', 'bar', 'gamma foo  bar', 'last foo line']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+6 6 '' 'E35: No previous regular expression' ['alpha beta gamma', '  foo bar foo', 'beta alpha', 'bar', 'gamma foo  bar', 'last foo line']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+6 6 '' 'E35: No previous regular expression' ['alpha beta gamma', '  foo bar foo', 'beta alpha', 'bar', 'gamma foo  bar', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 2 '' 'E35: No previous regular expression' ['alpha beta gamma', '', 'x alpha y beta z', 'gamma foo  bar', 'bar', '  foo bar foo', 'beta alpha', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 1 '' 'E35: No previous regular expression' ['bar', 'last foo line', 'beta alpha', '', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z']
+[0, 0]
+3 1 '' '' ['bar', 'last foo line', 'beta alpha', '', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z']
+[5, 1]
+5 1 '' '' ['bar', 'last foo line', 'beta alpha', '', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+2 1 'foo' '' ['gamma foo  bar', '', 'beta alpha', 'last foo line', '  foo bar foo', 'x alpha y beta z', 'bar', 'alpha beta gamma']
+3 1 'beta' '' ['gamma foo  bar', '', 'beta alpha', 'last foo line', '  foo bar foo', 'x alpha y beta z', 'bar', 'alpha beta gamma']
+"---
+
+[2, 1]
+2 1 '' '' ['alpha beta gamma', 'gamma foo  bar', '  foo bar foo', 'last foo line', '', 'x alpha y beta z', 'bar']
+"---
+
+4 1 '^b' '' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'bar', '', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: ^b
+4 1 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'bar', '', 'gamma foo  bar']
+[6, 12]
+6 12 '^b' '' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'bar', '', 'gamma foo  bar']
+[0, 0]
+6 12 '^b' '' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'bar', '', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: zzz
+5 1 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['x alpha y beta z', 'bar', 'beta alpha', 'alpha beta gamma', '', '  foo bar foo', 'gamma foo  bar', 'last foo line']
+1 line less
+5 1 'gamma' '' ['x alpha y beta z', 'bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'gamma foo  bar', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 3 '' 'E35: No previous regular expression' ['bar', '  foo bar foo', 'beta alpha', 'last foo line', 'gamma foo  bar', 'x alpha y beta z', '']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+1 3 '' 'E35: No previous regular expression' ['bar', '  foo bar foo', 'beta alpha', 'last foo line', 'gamma foo  bar', 'x alpha y beta z', '']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: beta
+1 9 'beta' 'E384: Search hit TOP without match for: beta' ['beta alpha', '  foo bar foo', 'x alpha y beta z']
+"---
+
+5 1 'bar' '' ['', 'gamma foo  bar', 'last foo line', 'beta alpha', 'bar', '  foo bar foo', 'alpha beta gamma']
+6 4 'o' '' ['', 'gamma foo  bar', 'last foo line', 'beta alpha', 'bar', '  foo bar foo', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: zzz
+3 9 'zzz' 'E384: Search hit TOP without match for: zzz' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 3 '' 'E35: No previous regular expression' ['x alpha y beta z', 'alpha beta gamma', 'beta alpha']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+3 3 '' 'E35: No previous regular expression' ['x alpha y beta z', 'alpha beta gamma', 'beta alpha']
+[2, 12]
+2 12 '' '' ['x alpha y beta z', 'alpha beta gamma', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 3 '' 'E35: No previous regular expression' ['  foo bar foo', 'bar', 'last foo line']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: beta
+2 3 'beta' 'E384: Search hit TOP without match for: beta' ['  foo bar foo', 'bar', 'last foo line']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: beta
+2 3 'beta' 'E384: Search hit TOP without match for: beta' ['  foo bar foo', 'bar', 'last foo line']
+"---
+
+3 13 'foo' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'bar', 'last foo line', 'gamma foo  bar']
+3 5 'foo' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'bar', 'last foo line', 'gamma foo  bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 0]]
+3 5 'foo' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'bar', 'last foo line', 'gamma foo  bar']
+[0, 0]
+3 5 'foo' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'bar', 'last foo line', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+7 2 '' 'E35: No previous regular expression' ['bar', 'alpha beta gamma', 'last foo line', '', 'x alpha y beta z', 'beta alpha', 'gamma foo  bar']
+7
+7 12 '' '' ['bar', 'alpha beta gamma', 'last foo line', '', 'x alpha y beta z', 'beta alpha', 'gamma foo  bar']
+3 8 'o' '' ['bar', 'alpha beta gamma', 'last foo line', '', 'x alpha y beta z', 'beta alpha', 'gamma foo  bar']
+"---
+
+1 line less
+7 1 'foo' '' ['x alpha y beta z', 'beta alpha', 'bar', 'alpha beta gamma', '', '  foo bar foo', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: beta
+7 1 'beta' 'E385: Search hit BOTTOM without match for: beta' ['x alpha y beta z', 'beta alpha', 'bar', 'alpha beta gamma', '', '  foo bar foo', 'gamma foo  bar']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 8]]
+3 6 '' '' ['alpha beta gamma', '', '  foo bar foo', 'last foo line', 'x alpha y beta z', 'gamma foo  bar', 'bar']
+n [0, 3, 8, 0] [0, 3, 8, 0]
+3 8 '' '' ['alpha beta gamma', '', '  foognXar foo', 'last foo line', 'x alpha y beta z', 'gamma foo  bar', 'bar']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: ^b
+3 8 '^b' 'E384: Search hit TOP without match for: ^b' ['alpha beta gamma', '', '  foognXar foo', 'last foo line', 'x alpha y beta z', 'gamma foo  bar', 'bar']
+Error in {file}:
+line   15:
+E384: Search hit TOP without match for: ^b
+3 8 '^b' 'E384: Search hit TOP without match for: ^b' ['alpha beta gamma', '', '  foognXar foo', 'last foo line', 'x alpha y beta z', 'gamma foo  bar', 'bar']
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+3 1 'zzz' 'E486: Pattern not found: zzz' ['bar', 'last foo line', '', 'gamma foo  bar']
+[2, 6]
+2 6 'zzz' '' ['bar', 'last foo line', '', 'gamma foo  bar']
+2 6 'foo' '' ['bar', 'last foo line', '', 'gamma foo  bar']
+"---
+
+6 3 '^b' '' ['alpha beta gamma', 'gamma foo  bar', '  foo bar foo', '', 'x alpha y beta z', 'bar', 'beta alpha']
+"---
+
+1 line less
+2 1 'beta' '' ['  foo bar foo', '', 'alpha beta gamma', 'bar', 'gamma foo  bar', 'beta alpha']
+[0, 0]
+2 1 'beta' '' ['  foo bar foo', '', 'alpha beta gamma', 'bar', 'gamma foo  bar', 'beta alpha']
+"---
+
+[]
+5 3 '' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'bar', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma']
+"---
+
+2 lines yanked
+1 3 'beta' '' ['gamma foo  bar', 'beta alpha', 'last foo line', '', 'x alpha y beta z']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: zzz
+1 3 'zzz' 'E384: Search hit TOP without match for: zzz' ['gamma foo  bar', 'beta alpha', 'last foo line', '', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: zzz
+1 3 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['gamma foo  bar', 'beta alpha', 'last foo line', '', 'x alpha y beta z']
+"---
+
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 2]]
+2 5 'beta' '' ['beta alpha', 'gamma foo  bar', 'last foo line', '  foo bar foo', 'alpha beta gamma', '']
+4 fewer lines
+2 1 'foo' '' ['beta alpha', '']
+Error in {file}:
+line   12:
+E486: Pattern not found: o
+2 1 'o' 'E486: Pattern not found: o' ['beta alpha', '']
+"---
+
+[]
+1 2 '' '' ['alpha beta gamma', 'bar', 'beta alpha', '  foo bar foo', 'gamma foo  bar']
+[2, 1]
+2 1 '' '' ['alpha beta gamma', 'bar', 'beta alpha', '  foo bar foo', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E486: Pattern not found: zzz
+7 8 'zzz' 'E486: Pattern not found: zzz' ['beta alpha', 'last foo line', 'x alpha y beta z', 'gamma foo  bar', 'bar', '', 'alpha beta gamma', '  foo bar foo']
+1 1 'beta' '' ['beta alpha', 'last foo line', 'x alpha y beta z', 'gamma foo  bar', 'bar', '', 'alpha beta gamma', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: foo
+6 1 'foo' 'E385: Search hit BOTTOM without match for: foo' ['', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma']
+5 4 'beta' '' ['', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma']
+[6, 12]
+6 12 'beta' '' ['', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma']
+4 1 'gamma' '' ['', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'beta alpha', 'alpha beta gamma']
+"---
+
+1 line less
+4 1 'gamma' '' ['x alpha y beta z', '', 'alpha beta gamma', 'last foo line']
+[4, 7]
+4 7 'gamma' '' ['x alpha y beta z', '', 'alpha beta gamma', 'last foo line']
+"---
+
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+1 6 '' '' ['alpha beta gamma', 'gamma foo  bar', 'last foo line', 'bar', 'x alpha y beta z', 'beta alpha']
+1 line less
+4 1 '^b' '' ['alpha beta gamma', 'gamma foo  bar', 'last foo line', 'x alpha y beta z', 'beta alpha']
+5
+5 1 '^b' '' ['alpha beta gamma', 'gamma foo  bar', 'last foo line', 'x alpha y beta z', 'beta alpha']
+"---
+
+2
+2 13 '' '' ['alpha beta gamma', '  foo bar foo', 'beta alpha', 'x alpha y beta z', 'last foo line', 'bar', 'gamma foo  bar']
+1 line less
+3 1 'alpha' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'last foo line', 'bar', 'gamma foo  bar']
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+3 1 'alpha' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'last foo line', 'bar', 'gamma foo  bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 2], ['total', 0]]
+3 1 'alpha' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'last foo line', 'bar', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: beta
+2 5 'beta' 'E384: Search hit TOP without match for: beta' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'bar', 'beta alpha']
+5
+5 1 'beta' '' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'bar', 'beta alpha']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: gamma
+5 1 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'bar', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: bar
+3 1 'bar' 'E385: Search hit BOTTOM without match for: bar' ['x alpha y beta z', '', 'bar']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: bar
+3 1 'bar' 'E384: Search hit TOP without match for: bar' ['x alpha y beta z', '', 'bar']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: o
+3 1 'o' 'E385: Search hit BOTTOM without match for: o' ['x alpha y beta z', '', 'bar']
+Error in {file}:
+line   14:
+E385: Search hit BOTTOM without match for: alpha
+3 1 'alpha' 'E385: Search hit BOTTOM without match for: alpha' ['x alpha y beta z', '', 'bar']
+"---
+
+n [0, 2, 11, 0] [0, 2, 11, 0]
+2 11 'foo' '' ['', '  foo bar foo', 'bar', 'beta alpha', 'last foo line', 'x alpha y beta z', 'gamma foo  bar']
+1 line less
+5 1 'o' '' ['', '  foo bar foo', 'bar', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 3, 1, 0] [0, 3, 1, 0]
+3 1 '' 'E35: No previous regular expression' ['alpha beta gamma', 'bar', 'x alpha y beta z', 'gamma foo  bar', '', 'beta alpha']
+Error in {file}:
+line    9:
+E35: No previous regular expression
+n [0, 3, 7, 0] [0, 3, 7, 0]
+3 7 '' 'E35: No previous regular expression' ['alpha beta gamma', 'bar', 'x alpha y beta z', 'gamma foo  bar', '', 'beta alpha']
+"---
+
+2 fewer lines
+2 7 'bar' '' ['bar', '  foo   bar', 'x alpha y beta z', '']
+1 1 '^b' '' ['bar', '  foo   bar', 'x alpha y beta z', '']
+1 line less
+2 1 'o' '' ['bar', 'x alpha y beta z', '']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: beta
+5 1 'beta' 'E385: Search hit BOTTOM without match for: beta' ['alpha beta gamma', 'beta alpha', '', 'bar', 'last foo line']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: foo
+5 1 'foo' 'E384: Search hit TOP without match for: foo' ['alpha beta gamma', 'beta alpha', '', 'bar', 'last foo line']
+[0, 0]
+5 1 'foo' '' ['alpha beta gamma', 'beta alpha', '', 'bar', 'last foo line']
+"---
+
+4 12 'gamma' '' ['last foo line', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: gamma
+4 12 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['last foo line', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: gamma
+4 12 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['last foo line', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma']
+4 7 'beta' '' ['last foo line', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma']
+"---
+
+1 13 'foo' '' ['  foo bar foo', 'x alpha y beta z', '', 'alpha beta gamma', 'bar']
+4 1 'alpha' '' ['  foo bar foo', 'x alpha y beta z', '', 'alpha beta gamma', 'bar']
+"---
+
+3 12 'gamma' '' ['x alpha y beta z', 'beta alpha', 'alpha beta gamma']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: ^b
+3 12 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['x alpha y beta z', 'beta alpha', 'alpha beta gamma']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: foo
+3 12 'foo' 'E385: Search hit BOTTOM without match for: foo' ['x alpha y beta z', 'beta alpha', 'alpha beta gamma']
+"---
+
+3 1 'beta' '' ['  foo bar foo', 'alpha beta gamma', 'beta alpha', 'bar', 'last foo line']
+4 1 'alpha' '' ['  foo bar foo', 'alpha beta gamma', 'beta alpha', 'bar', 'last foo line']
+1 line less
+1 1 'bar' '' ['alpha beta gamma', 'beta alpha', 'bar', 'last foo line']
+"---
+
+5
+5 1 '' '' ['gamma foo  bar', 'last foo line', '  foo bar foo', 'beta alpha', 'bar', 'x alpha y beta z', '', 'alpha beta gamma']
+[4, 1]
+4 1 '' '' ['gamma foo  bar', 'last foo line', '  foo bar foo', 'beta alpha', 'bar', 'x alpha y beta z', '', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 6 '' 'E35: No previous regular expression' ['last foo line', 'beta alpha', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+2 6 '' 'E35: No previous regular expression' ['last foo line', 'beta alpha', 'gamma foo  bar']
+1 line less
+1 1 'foo' '' ['beta alpha', 'gamma foo  bar']
+"---
+
+1 line less
+3 3 'foo' '' ['beta alpha', '  foo bar foo', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+2 lines yanked
+2 13 'foo' '' ['beta alpha', '  foo bar foo', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+1 line less
+4 1 'foo' '' ['beta alpha', '  foo bar foo', 'alpha beta gamma', 'bar']
+"---
+
+1 line less
+1 1 'beta' '' ['beta alpha', 'bar', 'alpha beta gamma', '  foo bar foo', '', 'gamma foo  bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+1 1 'beta' '' ['beta alpha', 'bar', 'alpha beta gamma', '  foo bar foo', '', 'gamma foo  bar']
+n [0, 2, 3, 0] [0, 2, 3, 0]
+2 3 '$' '' ['beta alpha', 'bar', 'alpha beta gamma', '  foo bar foo', '', 'gamma foo  bar']
+"---
+
+1 line less
+3 1 'o' '' ['gamma foo  bar', '  foo bar foo', 'x alpha y beta z', 'alpha beta gamma', 'bar', 'beta alpha']
+2 13 'o' '' ['gamma foo  bar', '  foo bar foo', 'x alpha y beta z', 'alpha beta gamma', 'bar', 'beta alpha']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: bar
+3 3 'bar' 'E385: Search hit BOTTOM without match for: bar' ['beta alpha', '  foo bar foo', 'last foo line', 'alpha beta gamma']
+"---
+
+4 3 'foo' '' ['', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'alpha beta gamma', 'bar']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: beta
+4 3 'beta' 'E384: Search hit TOP without match for: beta' ['', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'alpha beta gamma', 'bar']
+3 4 'beta' '' ['', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'alpha beta gamma', 'bar']
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 1 'zzz' 'E486: Pattern not found: zzz' ['', 'beta alpha', 'last foo line', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+5 10 '' 'E35: No previous regular expression' ['gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'last foo line', '', 'alpha beta gamma']
+[0, 0]
+5 10 '' '' ['gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'beta alpha', 'last foo line', '', 'alpha beta gamma']
+"---
+
+5 lines yanked
+3 10 '^b' '' ['', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'bar']
+6
+6 1 '^b' '' ['', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'bar']
+n [0, 8, 1, 0] [0, 8, 1, 0]
+8 1 '^b' '' ['', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'bar']
+7 13 'foo' '' ['', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'bar']
+"---
+
+3 16 'gamma' '' ['bar', '', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo', 'beta alpha', 'x alpha y beta z']
+4
+4 1 'gamma' '' ['bar', '', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo', 'beta alpha', 'x alpha y beta z']
+1 line less
+3 1 'gamma' '' ['bar', '', 'gamma foo  bar', '  foo bar foo', 'beta alpha', 'x alpha y beta z']
+Error in {file}:
+line   15:
+E384: Search hit TOP without match for: gamma
+3 1 'gamma' 'E384: Search hit TOP without match for: gamma' ['bar', '', 'gamma foo  bar', '  foo bar foo', 'beta alpha', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+6 9 '' 'E35: No previous regular expression' ['', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'bar']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: beta
+6 9 'beta' 'E385: Search hit BOTTOM without match for: beta' ['', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'bar']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: beta
+6 9 'beta' 'E385: Search hit BOTTOM without match for: beta' ['', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'bar']
+1 line less
+5 1 'beta' '' ['', 'beta alpha', 'x alpha y beta z', '  foo bar foo', 'gamma foo  bar', 'bar']
+"---
+
+1 7 'foo' '' ['gamma foo  bar', 'beta alpha', '  foo bar foo', 'bar', 'last foo line', 'alpha beta gamma']
+[2, 1]
+2 1 'foo' '' ['gamma foo  bar', 'beta alpha', '  foo bar foo', 'bar', 'last foo line', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: o
+3 1 'o' 'E384: Search hit TOP without match for: o' ['bar', 'beta alpha', '']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: foo
+3 1 'foo' 'E385: Search hit BOTTOM without match for: foo' ['bar', 'beta alpha', '']
+3 1 'beta' '' ['bar', 'beta alpha', '']
+1 line less
+2 1 'beta' '' ['bar', '']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: gamma
+3 5 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['last foo line', '', 'x alpha y beta z']
+3 lines yanked
+1 8 'o' '' ['last foo line', '', 'x alpha y beta z']
+[1, 7]
+1 7 'o' '' ['last foo line', '', 'x alpha y beta z']
+Error in {file}:
+line   14:
+E385: Search hit BOTTOM without match for: o
+1 7 'o' 'E385: Search hit BOTTOM without match for: o' ['last foo line', '', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: alpha
+5 4 'alpha' 'E384: Search hit TOP without match for: alpha' ['last foo line', 'bar', 'gamma foo  bar', '  foo bar foo', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: o
+3 3 'o' 'E384: Search hit TOP without match for: o' ['', 'beta alpha', 'bar', 'x alpha y beta z', '  foo bar foo']
+2 fewer lines
+3 3 'o' '' ['', 'beta alpha', 'bao bar foo']
+"---
+
+5 9 'foo' '' ['beta alpha', '', 'last foo line', 'bar', 'gamma foo  bar']
+3 6 'foo' '' ['beta alpha', '', 'last foo line', 'bar', 'gamma foo  bar']
+"---
+
+1 line less
+3 1 'bar' '' ['  foo bar foo', 'bar', '', 'last foo line', 'alpha beta gamma', 'x alpha y beta z', 'beta alpha']
+"---
+
+[3, 7]
+3 7 '' '' ['alpha beta gamma', 'x alpha y beta z', 'last foo line', 'beta alpha']
+"---
+
+6 12 'bar' '' ['bar', 'x alpha y beta z', 'beta alpha', '  foo bar foo', '', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: bar
+6 12 'bar' 'E385: Search hit BOTTOM without match for: bar' ['bar', 'x alpha y beta z', 'beta alpha', '  foo bar foo', '', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 2, 5, 0] [0, 2, 5, 0]
+2 5 '' 'E35: No previous regular expression' ['beta alpha', 'last foo line', 'gamma foo  bar']
+[]
+2 5 '' '' ['beta alpha', 'last foo line', 'gamma foo  bar']
+"---
+
+1 11 'beta' '' ['x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'bar', '', 'last foo line', '  foo bar foo']
+"---
+
+7
+7 4 'beta' '' ['last foo line', 'alpha beta gamma', '', 'gamma foo  bar', 'bar', 'x alpha y beta z', '  foo bar foo']
+5 1 'bar' '' ['last foo line', 'alpha beta gamma', '', 'gamma foo  bar', 'bar', 'x alpha y beta z', '  foo bar foo']
+[7, 7]
+7 7 'bar' '' ['last foo line', 'alpha beta gamma', '', 'gamma foo  bar', 'bar', 'x alpha y beta z', '  foo bar foo']
+n [0, 7, 1, 0] [0, 7, 1, 0]
+7 1 '^  ' '' ['last foo line', 'alpha beta gamma', '', 'gamma foo  bar', 'bar', 'x alpha y beta z', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: o
+4 1 'o' 'E384: Search hit TOP without match for: o' ['bar', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', '']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 2], ['total', 0]]
+5 1 '' '' ['alpha beta gamma', 'beta alpha', 'gamma foo  bar', '  foo bar foo', '', 'x alpha y beta z']
+1 line less
+2 1 '^b' '' ['alpha beta gamma', 'gamma foo  bar', '  foo bar foo', '', 'x alpha y beta z']
+4 fewer lines
+1 1 'beta' '' ['alpha beta gamma']
+0
+1 1 'beta' '' ['alpha beta gamma']
+"---
+
+1 line less
+1 1 'foo' '' ['gamma foo  bar', 'bar', '']
+1 line less
+1 1 'gamma' '' ['bar', '']
+0
+1 1 'gamma' '' ['bar', '']
+"---
+
+1 line less
+7 3 'alpha' '' ['gamma foo  bar', 'x alpha y beta z', 'bar', 'alpha beta gamma', '', 'last foo line', '  foo bar foo']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: beta
+7 3 'beta' 'E385: Search hit BOTTOM without match for: beta' ['gamma foo  bar', 'x alpha y beta z', 'bar', 'alpha beta gamma', '', 'last foo line', '  foo bar foo']
+1 line less
+3 1 'bar' '' ['gamma foo  bar', 'x alpha y beta z', 'alpha beta gamma', '', 'last foo line', '  foo bar foo']
+"---
+
+[0, 0]
+3 3 'foo' '' ['x alpha y beta z', 'bar', 'gamma foo  bar']
+"---
+
+1 line less
+2 6 'alpha' '' ['last foo line', 'gamma ']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: zzz
+4 6 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['', '  foo bar foo', 'alpha beta gamma', 'beta alpha']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: gamma
+4 6 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['', '  foo bar foo', 'alpha beta gamma', 'beta alpha']
+"---
+
+3 8 'o' '' ['alpha beta gamma', '  foo bar foo', 'last foo line', '', 'bar', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: gamma
+3 7 'gamma' 'E384: Search hit TOP without match for: gamma' ['last foo line', 'bar', 'alpha beta gamma', '', '  foo bar foo', 'gamma foo  bar']
+"---
+
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 2]]
+1 9 '' '' ['beta alpha', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'bar']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 0]]
+2 1 '' '' ['gamma foo  bar', '  foo bar foo', 'alpha beta gamma']
+2
+2 7 '' '' ['gamma foo  bar', '  foo bar foo', 'alpha beta gamma']
+"---
+
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+4 2 'foo' '' ['alpha beta gamma', '', 'gamma foo  bar', 'bar', '  foo bar foo', 'beta alpha']
+3
+3 1 'foo' '' ['alpha beta gamma', '', 'gamma foo  bar', 'bar', '  foo bar foo', 'beta alpha']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: ^b
+3 1 '^b' 'E384: Search hit TOP without match for: ^b' ['alpha beta gamma', '', 'gamma foo  bar', 'bar', '  foo bar foo', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 9 '' 'E35: No previous regular expression' ['', '  foo bar foo', 'x alpha y beta z', 'last foo line', 'beta alpha']
+[2, 7]
+2 7 '' '' ['', '  foo bar foo', 'x alpha y beta z', 'last foo line', 'beta alpha']
+[2, 11]
+2 11 '' '' ['', '  foo bar foo', 'x alpha y beta z', 'last foo line', 'beta alpha']
+"---
+
+5
+5 12 'foo' '' ['last foo line', '  foo bar foo', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+[['current', 1], ['exact_match', 1], ['incomplete', 0], ['maxcount', 2], ['total', 1]]
+5 12 'foo' '' ['last foo line', '  foo bar foo', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+[3, 1]
+3 1 'foo' '' ['last foo line', '  foo bar foo', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+4 11 'beta' '' ['last foo line', '  foo bar foo', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: o
+2 1 'o' 'E384: Search hit TOP without match for: o' ['beta alpha', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'bar']
+1 line less
+6 1 '^b' '' ['beta alpha', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z']
+4 8 'o' '' ['beta alpha', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: ^b
+1 8 '^b' 'E384: Search hit TOP without match for: ^b' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 9 '' 'E35: No previous regular expression' ['alpha beta gamma', '  foo bar foo', 'last foo line', 'bar', 'gamma foo  bar', '', 'x alpha y beta z']
+[0, 0]
+1 9 '' '' ['alpha beta gamma', '  foo bar foo', 'last foo line', 'bar', 'gamma foo  bar', '', 'x alpha y beta z']
+"---
+
+6
+6 6 '' '' ['bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', '', 'last foo line', 'gamma foo  bar']
+"---
+
+1 line less
+4 1 'alpha' '' ['last foo line', 'alpha beta gamma', '', 'gamma foo  bar']
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+4 1 'zzz' 'E486: Pattern not found: zzz' ['last foo line', 'alpha beta gamma', '', 'gamma foo  bar']
+1 line less
+1 1 'foo' '' ['alpha beta gamma', '', 'gamma foo  bar']
+Error in {file}:
+line   15:
+E486: Pattern not found: ^b
+1 1 '^b' 'E486: Pattern not found: ^b' ['alpha beta gamma', '', 'gamma foo  bar']
+"---
+
+[0, 0]
+2 4 '' '' ['  foo bar foo', 'last foo line', 'alpha beta gamma', 'gamma foo  bar']
+"---
+
+2
+2 1 '' '' ['beta alpha', 'bar', 'gamma foo  bar']
+[3, 8]
+3 8 '' '' ['beta alpha', 'bar', 'gamma foo  bar']
+"---
+
+[5, 7]
+5 7 '' '' ['', 'bar', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha', 'last foo line']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+5 7 '' 'E35: No previous regular expression' ['', 'bar', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha', 'last foo line']
+2 lines yanked
+5 7 'o' '' ['', 'bar', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha', 'last foo line']
+n [0, 5, 12, 0] [0, 5, 12, 0]
+5 12 'o' '' ['', 'bar', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha', 'last foo line']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: foo
+5 3 'foo' 'E384: Search hit TOP without match for: foo' ['gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'last foo line', 'bar', '']
+[6, 1]
+6 1 'foo' '' ['gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'last foo line', 'bar', '']
+"---
+
+5 7 'o' '' ['bar', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', '', '  foo bar foo']
+5 8 'o' '' ['bar', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', '', '  foo bar foo']
+[7, 7]
+7 7 'o' '' ['bar', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', '', '  foo bar foo']
+"---
+
+1
+1 12 'beta' '' ['alpha beta gamma', '  foo bar foo', 'beta alpha', 'bar', '', 'x alpha y beta z']
+2 fewer lines
+1 10 'alpha' '' ['beta alpha', 'bar', '', 'x alpha y beta z']
+"---
+
+[4, 1]
+4 1 'foo' '' ['x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'bar', '', 'beta alpha']
+[6, 1]
+6 1 'foo' '' ['x alpha y beta z', 'gamma foo  bar', 'alpha beta gamma', 'bar', '', 'beta alpha']
+1 line less
+3 1 'gamma' '' ['x alpha y beta z', 'gamma foo  bar', 'bar', '', 'beta alpha']
+"---
+
+3 7 'beta' '' ['', 'beta alpha', 'alpha beta gamma', 'x alpha y beta z', 'last foo line']
+1 line less
+3 7 'beta' '' ['', 'beta alpha', 'alpha beta z', 'last foo line']
+3 1 '^b' '' ['', 'beta alpha', 'alpha beta z', 'last foo line']
+[0, 0]
+3 1 '^b' '' ['', 'beta alpha', 'alpha beta z', 'last foo line']
+"---
+
+5 1 'alpha' '' ['  foo bar foo', 'bar', 'x alpha y beta z', '', 'beta alpha']
+1 line less
+1 1 'foo' '' ['bar', 'x alpha y beta z', '', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 3, 3, 0] [0, 3, 3, 0]
+3 3 '' 'E35: No previous regular expression' ['  foo bar foo', 'gamma foo  bar', 'bar', '', 'x alpha y beta z', 'last foo line', 'alpha beta gamma', 'beta alpha']
+2 fewer lines
+3 3 'bar' '' ['  foo bar foo', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'alpha beta gamma', 'beta alpha']
+[4, 7]
+4 7 'bar' '' ['  foo bar foo', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'alpha beta gamma', 'beta alpha']
+"---
+
+n [0, 1, 10, 0] [0, 1, 10, 0]
+1 10 'beta' '' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'gamma foo  bar', '', 'bar', 'beta alpha']
+Error in {file}:
+line   10:
+E384: Search hit TOP without match for: beta
+1 10 'beta' 'E384: Search hit TOP without match for: beta' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'gamma foo  bar', '', 'bar', 'beta alpha']
+Error in {file}:
+line   13:
+E384: Search hit TOP without match for: beta
+1 10 'beta' 'E384: Search hit TOP without match for: beta' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'gamma foo  bar', '', 'bar', 'beta alpha']
+1 1 'alpha' '' ['alpha beta gamma', 'last foo line', '  foo bar foo', 'gamma foo  bar', '', 'bar', 'beta alpha']
+"---
+
+[8, 3]
+8 3 '' '' ['bar', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', '', '  foo bar foo', 'x alpha y beta z']
+"---
+
+0
+7 5 '' '' ['last foo line', 'bar', 'beta alpha', '  foo bar foo', '', 'x alpha y beta z', 'alpha beta gamma']
+[]
+7 5 '' '' ['last foo line', 'bar', 'beta alpha', '  foo bar foo', '', 'x alpha y beta z', 'alpha beta gamma']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 2], ['total', 0]]
+7 5 '' '' ['last foo line', 'bar', 'beta alpha', '  foo bar foo', '', 'x alpha y beta z', 'alpha beta gamma']
+[0, 0]
+7 5 '' '' ['last foo line', 'bar', 'beta alpha', '  foo bar foo', '', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+1 10 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['beta alpha', '', 'last foo line', 'gamma foo  bar', '  foo bar foo']
+4 5 'gamma' '' ['beta alpha', '', 'last foo line', 'gamma foo  bar', '  foo bar foo']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: gamma
+4 5 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['beta alpha', '', 'last foo line', 'gamma foo  bar', '  foo bar foo']
+Error in {file}:
+line   14:
+E385: Search hit BOTTOM without match for: beta
+4 5 'beta' 'E385: Search hit BOTTOM without match for: beta' ['beta alpha', '', 'last foo line', 'gamma foo  bar', '  foo bar foo']
+"---
+
+1 line less
+3 1 '^b' '' ['beta alpha', 'last foo line', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo']
+1 1 '^b' '' ['beta alpha', 'last foo line', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 2], ['total', 1]]
+1 1 '' '' ['  foo bar foo', 'x alpha y beta z', 'alpha beta gamma', 'last foo line', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: zzz
+6 1 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['gamma foo  bar', '', 'last foo line', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'bar']
+[['current', 2], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+6 1 'zzz' '' ['gamma foo  bar', '', 'last foo line', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'bar']
+[5, 11]
+5 11 'zzz' '' ['gamma foo  bar', '', 'last foo line', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'bar']
+[4, 1]
+4 1 'zzz' '' ['gamma foo  bar', '', 'last foo line', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'bar']
+"---
+
+2 1 'bar' '' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma']
+[1, 1]
+1 1 'bar' '' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma']
+8 1 'bar' '' ['bar', 'beta alpha', 'x alpha y beta z', '  foo bar foo', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: gamma
+1 1 'gamma' 'E384: Search hit TOP without match for: gamma' ['', 'alpha beta gamma', 'bar']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: gamma
+1 1 'gamma' 'E384: Search hit TOP without match for: gamma' ['', 'alpha beta gamma', 'bar']
+"---
+
+3 1 'alpha' '' ['', 'beta alpha', 'x alpha y beta z', '  foo bar foo']
+[0, 0]
+3 1 'alpha' '' ['', 'beta alpha', 'x alpha y beta z', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: alpha
+3 5 'alpha' 'E384: Search hit TOP without match for: alpha' ['gamma foo  bar', 'last foo line', 'beta alpha', 'bar', 'alpha beta gamma', '  foo bar foo', '']
+"---
+
+1 line less
+n [0, 1, 8, 0] [0, 1, 8, 0]
+1 8 'foo' '' ['last foo line', 'gamma foo  bar', 'bar', 'beta alpha', '  foo bar foo', 'x alpha y beta z']
+[0, 0]
+1 8 'foo' '' ['last foo line', 'gamma foo  bar', 'bar', 'beta alpha', '  foo bar foo', 'x alpha y beta z']
+n [0, 2, 9, 0] [0, 2, 9, 0]
+2 9 'foo' '' ['last fo line', 'gamma foo  bar', 'bar', 'beta alpha', '  foo bar foo', 'x alpha y beta z']
+3 1 'gamma' '' ['last fo line', 'gamma foo  bar', 'bar', 'beta alpha', '  foo bar foo', 'x alpha y beta z']
+"---
+
+3 1 '^b' '' ['gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'bar']
+[['current', 1], ['exact_match', 1], ['incomplete', 0], ['maxcount', 999], ['total', 2]]
+3 1 '^b' '' ['gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'bar']
+3 6 'alpha' '' ['gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 6 '' 'E35: No previous regular expression' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: ^b
+3 6 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma']
+"---
+
+[2, 1]
+2 1 '' '' ['beta alpha', 'alpha beta gamma', 'last foo line', '', 'gamma foo  bar']
+2 lines yanked
+2 1 'o' '' ['beta alpha', 'alpha beta gamma', 'last foo line', '', 'gamma foo  bar']
+[5, 7]
+5 7 'o' '' ['beta alpha', 'alpha beta gamma', 'last foo line', '', 'gamma foo  bar']
+1 line less
+1 1 '^b' '' ['alpha beta gamma', 'last foo line', '', 'gamma foo  bar']
+"---
+
+n [0, 4, 5, 0] [0, 4, 5, 0]
+4 5 'o' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', 'bar']
+6 12 'gamma' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', 'bar']
+1 line less
+7 1 'gamma' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'beta alpha', 'alpha beta gamma', 'bar']
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+7 1 'gamma' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'beta alpha', 'alpha beta gamma', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: zzz
+5 7 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['beta alpha', 'gamma foo  bar', 'x alpha y beta z', '  foo bar foo', 'alpha beta gamma']
+"---
+
+6 1 'gamma' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'bar']
+1 line less
+5 1 'bar' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'alpha beta gamma', 'beta alpha', 'bar']
+1 line less
+6 1 'alpha' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'alpha beta gamma', 'bar']
+4 13 'foo' '' ['last foo line', 'x alpha y beta z', '', '  foo bar foo', 'alpha beta gamma', 'bar']
+"---
+
+[3, 4]
+3 4 '' '' ['gamma foo  bar', 'beta alpha', '  foo bar foo', 'last foo line', '', 'alpha beta gamma']
+[['current', 3], ['exact_match', 1], ['incomplete', 2], ['maxcount', 2], ['total', 3]]
+3 4 '' '' ['gamma foo  bar', 'beta alpha', '  foo bar foo', 'last foo line', '', 'alpha beta gamma']
+2 fewer lines
+1 5 'gamma' '' ['gammo bar foo', 'last foo line', '', 'alpha beta gamma']
+"---
+
+0
+3 1 'foo' '' ['alpha beta gamma', 'bar', 'beta alpha', 'last foo line', '', 'gamma foo  bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 2]]
+3 1 'foo' '' ['alpha beta gamma', 'bar', 'beta alpha', 'last foo line', '', 'gamma foo  bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 0]]
+3 1 'foo' '' ['alpha beta gamma', 'bar', 'beta alpha', 'last foo line', '', 'gamma foo  bar']
+[1, 7]
+1 7 'foo' '' ['alpha beta gamma', 'bar', 'beta alpha', 'last foo line', '', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+4 1 '' 'E35: No previous regular expression' ['x alpha y beta z', 'beta alpha', 'gamma foo  bar', '', 'bar', 'alpha beta gamma', '  foo bar foo', 'last foo line']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+Error in {file}:
+line    8:
+E35: No previous regular expression
+n [0, 4, 1, 0] [0, 4, 1, 0]
+4 1 '' 'E35: No previous regular expression' ['x alpha y beta z', 'beta alpha', 'gamma foo  bar', '', 'bar', 'alpha beta gamma', '  foo bar foo', 'last foo line']
+1 line less
+2 1 '^b' '' ['x alpha y beta z', 'gamma foo  bar', '', 'bar', 'alpha beta gamma', '  foo bar foo', 'last foo line']
+2 12 'bar' '' ['x alpha y beta z', 'gamma foo  bar', '', 'bar', 'alpha beta gamma', '  foo bar foo', 'last foo line']
+"---
+
+3 5 'foo' '' ['x alpha y beta z', 'beta alpha', '  foo bar foo']
+2
+2 1 'foo' '' ['x alpha y beta z', 'beta alpha', '  foo bar foo']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: ^b
+2 1 '^b' 'E384: Search hit TOP without match for: ^b' ['x alpha y beta z', 'beta alpha', '  foo bar foo']
+3 3 'foo' '' ['x alpha y beta z', 'beta alpha', '  foo bar foo']
+"---
+
+[0, 0]
+5 3 '' '' ['x alpha y beta z', 'alpha beta gamma', 'beta alpha', 'gamma foo  bar', 'bar', 'last foo line', '  foo bar foo']
+[]
+5 3 '' '' ['x alpha y beta z', 'alpha beta gamma', 'beta alpha', 'gamma foo  bar', 'bar', 'last foo line', '  foo bar foo']
+"---
+
+2 1 '^b' '' ['last foo line', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', '  foo bar foo', 'alpha beta gamma']
+1 line less
+5 3 'gamma' '' ['last foo line', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', '  foo bar foo']
+5 7 'bar' '' ['last foo line', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', '  foo bar foo']
+1 line less
+4 3 'bar' '' ['last foo line', 'beta alpha', 'x alpha y beta z', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+8 6 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['alpha beta gamma', '', '  foo bar foo', 'bar', 'beta alpha', 'last foo line', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+[4, 12]
+4 12 '' '' ['last foo line', 'alpha beta gamma', 'x alpha y beta z', 'gamma foo  bar', '']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: beta
+1 3 'beta' 'E384: Search hit TOP without match for: beta' ['beta alpha', '', 'x alpha y beta z']
+"---
+
+[6, 1]
+6 1 'beta' '' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'bar']
+6 lines yanked
+1 7 'alpha' '' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'bar']
+3 5 'alpha' '' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '', 'bar']
+"---
+
+0
+6 1 '' '' ['alpha beta gamma', 'last foo line', 'x alpha y beta z', '  foo bar foo', 'beta alpha', '', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+6 1 '' 'E35: No previous regular expression' ['alpha beta gamma', 'last foo line', 'x alpha y beta z', '  foo bar foo', 'beta alpha', '', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+6 1 '' 'E35: No previous regular expression' ['alpha beta gamma', 'last foo line', 'x alpha y beta z', '  foo bar foo', 'beta alpha', '', 'gamma foo  bar']
+0
+6 1 '' '' ['alpha beta gamma', 'last foo line', 'x alpha y beta z', '  foo bar foo', 'beta alpha', '', 'gamma foo  bar']
+"---
+
+[1, 6]
+1 6 '' '' ['beta alpha', 'bar', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '']
+0
+1 6 '' '' ['beta alpha', 'bar', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+n [0, 1, 6, 0] [0, 1, 6, 0]
+1 6 '' 'E35: No previous regular expression' ['beta alpha', 'bar', 'x alpha y beta z', '  foo bar foo', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: foo
+4 4 'foo' 'E384: Search hit TOP without match for: foo' ['x alpha y beta z', 'beta alpha', '', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: foo
+4 4 'foo' 'E384: Search hit TOP without match for: foo' ['x alpha y beta z', 'beta alpha', '', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: foo
+4 4 'foo' 'E384: Search hit TOP without match for: foo' ['x alpha y beta z', 'beta alpha', '', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+"---
+
+2 fewer lines
+1 11 'foo' '' ['  foo bar  beta gamma', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 1 '' 'E35: No previous regular expression' ['x alpha y beta z', 'last foo line', '', 'beta alpha', 'gamma foo  bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: gamma
+3 10 'gamma' 'E384: Search hit TOP without match for: gamma' ['', '  foo bar foo', 'x alpha y beta z']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 0]]
+3 10 'gamma' '' ['', '  foo bar foo', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+5 9 '' 'E35: No previous regular expression' ['x alpha y beta z', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: zzz
+1 5 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['  foo bar foo', 'beta alpha', 'bar', '', 'alpha beta gamma', 'x alpha y beta z', 'last foo line']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: zzz
+1 5 'zzz' 'E384: Search hit TOP without match for: zzz' ['  foo bar foo', 'beta alpha', 'bar', '', 'alpha beta gamma', 'x alpha y beta z', 'last foo line']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: zzz
+1 5 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['  foo bar foo', 'beta alpha', 'bar', '', 'alpha beta gamma', 'x alpha y beta z', 'last foo line']
+"---
+
+2 lines yanked
+3 1 'bar' '' ['beta alpha', '  foo bar foo', 'bar', 'gamma foo  bar', 'alpha beta gamma', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 10 '' 'E35: No previous regular expression' ['alpha beta gamma', '  foo bar foo', '', 'beta alpha', 'gamma foo  bar', 'x alpha y beta z']
+1 line less
+2 1 'foo' '' ['alpha beta gamma', '', 'beta alpha', 'gamma foo  bar', 'x alpha y beta z']
+"---
+
+[6, 11]
+6 11 'foo' '' ['', '  foo bar foo', 'alpha beta gamma', 'beta alpha', 'last foo line', 'x alpha y beta z', 'bar', 'gamma foo  bar']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: gamma
+6 11 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['', '  foo bar foo', 'alpha beta gamma', 'beta alpha', 'last foo line', 'x alpha y beta z', 'bar', 'gamma foo  bar']
+"---
+
+5 1 'gamma' '' ['last foo line', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z']
+n [0, 4, 12, 0] [0, 4, 12, 0]
+4 12 'gamma' '' ['last foo line', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z']
+2 fewer lines
+3 12 'alpha' '' ['last foo line', 'beta alpha', 'gamma foo  bar']
+"---
+
+1 5 'gamma' '' ['gamma foo  bar', 'beta alpha', '', 'x alpha y beta z']
+"---
+
+[]
+8 8 '' '' ['last foo line', '', 'x alpha y beta z', 'bar', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'beta alpha']
+n [0, 8, 7, 0] [0, 8, 7, 0]
+8 7 '^' '' ['last foo line', '', 'x alpha y beta z', 'bar', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'beta al']
+[0, 0]
+8 7 '^' '' ['last foo line', '', 'x alpha y beta z', 'bar', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'beta al']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 2, 9, 0] [0, 2, 9, 0]
+2 9 '' 'E35: No previous regular expression' ['beta alpha', 'last foo line', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo']
+Error in {file}:
+line    9:
+E35: No previous regular expression
+n [0, 2, 13, 0] [0, 2, 13, 0]
+2 13 '' 'E35: No previous regular expression' ['beta alpha', 'last foo line', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo']
+Error in {file}:
+line   13:
+E385: Search hit BOTTOM without match for: ^b
+2 13 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['beta alpha', 'last foo line', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo']
+0
+2 13 '^b' '' ['beta alpha', 'last foo line', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo']
+"---
+
+1 line less
+3 1 'o' '' ['bar', 'alpha beta gamma', 'beta alpha', '']
+Error in {file}:
+line    8:
+E486: Pattern not found: zzz
+3 1 'zzz' 'E486: Pattern not found: zzz' ['bar', 'alpha beta gamma', 'beta alpha', '']
+"---
+
+2 fewer lines
+2 12 'gamma' '' ['beta alpha', 'alpha beta oo bar foo']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: foo
+2 12 'foo' 'E385: Search hit BOTTOM without match for: foo' ['beta alpha', 'alpha beta oo bar foo']
+[2, 19]
+2 19 'foo' '' ['beta alpha', 'alpha beta oo bar foo']
+"---
+
+2 12 'gamma' '' ['  foo bar foo', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', 'last foo line']
+1 5 'foo' '' ['  foo bar foo', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', 'last foo line']
+"---
+
+4 1 'alpha' '' ['alpha beta gamma', 'last foo line', 'beta alpha', 'bar', 'gamma foo  bar']
+1 line less
+3 1 'alpha' '' ['alpha beta gamma', 'last foo line', 'bar', 'gamma foo  bar']
+[2, 8]
+2 8 'alpha' '' ['alpha beta gamma', 'last foo line', 'bar', 'gamma foo  bar']
+[4, 7]
+4 7 'alpha' '' ['alpha beta gamma', 'last foo line', 'bar', 'gamma foo  bar']
+"---
+
+[0, 0]
+5 5 '' '' ['gamma foo  bar', '', 'x alpha y beta z', 'bar', 'alpha beta gamma', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: foo
+3 2 'foo' 'E384: Search hit TOP without match for: foo' ['', 'alpha beta gamma', 'bar', 'beta alpha', 'last foo line']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: beta
+3 2 'beta' 'E385: Search hit BOTTOM without match for: beta' ['', 'alpha beta gamma', 'bar', 'beta alpha', 'last foo line']
+"---
+
+3 fewer lines
+3 3 'beta' '' ['bar', '', 'bebeta gamma', 'x alpha y beta z']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: beta
+3 3 'beta' 'E384: Search hit TOP without match for: beta' ['bar', '', 'bebeta gamma', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+6 4 '' 'E35: No previous regular expression' ['last foo line', 'gamma foo  bar', 'x alpha y beta z', 'bar', '', '  foo bar foo', 'beta alpha']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: zzz
+6 4 'zzz' 'E384: Search hit TOP without match for: zzz' ['last foo line', 'gamma foo  bar', 'x alpha y beta z', 'bar', '', '  foo bar foo', 'beta alpha']
+4 1 '^b' '' ['last foo line', 'gamma foo  bar', 'x alpha y beta z', 'bar', '', '  foo bar foo', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: zzz
+1 3 'zzz' 'E384: Search hit TOP without match for: zzz' ['alpha beta gamma', 'last foo line', 'bar']
+"---
+
+1 7 'bar' '' ['  foo bar foo', 'beta alpha', 'alpha beta gamma', '', 'gamma foo  bar', 'bar']
+"---
+
+1 line less
+2 1 'alpha' '' ['gamma foo  bar', 'beta alpha', '  foo bar foo', '']
+"---
+
+1 3 'foo' '' ['  foo bar foo', 'bar', 'beta alpha', 'gamma foo  bar', '']
+[1, 7]
+1 7 'foo' '' ['  foo bar foo', 'bar', 'beta alpha', 'gamma foo  bar', '']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: foo
+5 3 'foo' 'E384: Search hit TOP without match for: foo' ['beta alpha', 'bar', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', '  foo bar foo', '']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: foo
+5 3 'foo' 'E384: Search hit TOP without match for: foo' ['beta alpha', 'bar', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', '  foo bar foo', '']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: foo
+5 3 'foo' 'E384: Search hit TOP without match for: foo' ['beta alpha', 'bar', 'alpha beta gamma', 'x alpha y beta z', 'last foo line', 'gamma foo  bar', '  foo bar foo', '']
+"---
+
+2 3 'foo' '' ['x alpha y beta z', '  foo bar foo', 'last foo line', '', 'bar', 'beta alpha']
+[6, 1]
+6 1 'foo' '' ['x alpha y beta z', '  foo bar foo', 'last foo line', '', 'bar', 'beta alpha']
+6 1 '^b' '' ['x alpha y beta z', '  foo bar foo', 'last foo line', '', 'bar', 'beta alpha']
+"---
+
+2
+2 13 '' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'beta alpha', 'last foo line']
+0
+2 13 '' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'beta alpha', 'last foo line']
+[0, 0]
+2 13 '' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'beta alpha', 'last foo line']
+2 1 'gamma' '' ['alpha beta gamma', '  foo bar foo', 'x alpha y beta z', 'beta alpha', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 10 '' 'E35: No previous regular expression' ['beta alpha', 'last foo line', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+5 7 'foo' '' ['beta alpha', 'last foo line', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: foo
+5 7 'foo' 'E385: Search hit BOTTOM without match for: foo' ['beta alpha', 'last foo line', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+[1, 1]
+1 1 'foo' '' ['beta alpha', 'last foo line', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+"---
+
+4 8 'o' '' ['x alpha y beta z', 'bar', 'beta alpha', 'last foo line', 'alpha beta gamma']
+[['current', 2], ['exact_match', 1], ['incomplete', 0], ['maxcount', 999], ['total', 2]]
+4 8 'o' '' ['x alpha y beta z', 'bar', 'beta alpha', 'last foo line', 'alpha beta gamma']
+1 line less
+4 1 'o' '' ['x alpha y beta z', 'bar', 'beta alpha', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+4 7 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['x alpha y beta z', '  foo bar foo', 'bar', 'alpha beta gamma']
+4 1 'alpha' '' ['x alpha y beta z', '  foo bar foo', 'bar', 'alpha beta gamma']
+"---
+
+4 12 'gamma' '' ['bar', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: alpha
+4 12 'alpha' 'E385: Search hit BOTTOM without match for: alpha' ['bar', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo']
+[['current', 1], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 2]]
+4 12 'alpha' '' ['bar', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo']
+[0, 0]
+4 12 'alpha' '' ['bar', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', '', 'x alpha y beta z', '  foo bar foo']
+"---
+
+1 line less
+5 1 'alpha' '' ['x alpha y beta z', 'bar', '  foo bar foo', '', 'gamma foo  bar']
+"---
+
+3 1 'gamma' '' ['x alpha y beta z', '', 'gamma foo  bar', '  foo bar foo']
+"---
+
+[1, 1]
+1 1 'beta' '' ['bar', '', 'beta alpha', 'x alpha y beta z', 'last foo line', 'alpha beta gamma']
+2 fewer lines
+1 1 '^b' '' ['eta alpha', 'x alpha y beta z', 'last foo line', 'alpha beta gamma']
+[0, 0]
+1 1 '^b' '' ['eta alpha', 'x alpha y beta z', 'last foo line', 'alpha beta gamma']
+[0, 0]
+1 1 '^b' '' ['eta alpha', 'x alpha y beta z', 'last foo line', 'alpha beta gamma']
+"---
+
+2 3 'foo' '' ['x alpha y beta z', '  foo bar foo', '']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: foo
+2 3 'foo' 'E384: Search hit TOP without match for: foo' ['x alpha y beta z', '  foo bar foo', '']
+2 11 'foo' '' ['x alpha y beta z', '  foo bar foo', '']
+Error in {file}:
+line   15:
+E385: Search hit BOTTOM without match for: zzz
+2 11 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['x alpha y beta z', '  foo bar foo', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+6 5 '' 'E35: No previous regular expression' ['bar', 'last foo line', 'gamma foo  bar', '  foo bar foo', '', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z']
+"---
+
+2
+2 7 'beta' '' ['gamma foo  bar', '  foo bar foo', 'beta alpha', '', 'x alpha y beta z', 'last foo line']
+"---
+
+5 6 'foo' '' ['gamma foo  bar', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'last foo line', '  foo bar foo', 'bar']
+"---
+
+1 line less
+2 1 'foo' '' ['', 'beta alpha', 'last foo line', 'gamma foo  bar', 'bar']
+"---
+
+[0, 0]
+1 3 'beta' '' ['bar', 'beta alpha', '', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: gamma
+1 3 'gamma' 'E384: Search hit TOP without match for: gamma' ['bar', 'beta alpha', '', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+1 line less
+5 1 'gamma' '' ['bar', 'beta alpha', '', 'x alpha y beta z', 'gamma foo  bar']
+[['current', 2], ['exact_match', 0], ['incomplete', 0], ['maxcount', 2], ['total', 2]]
+5 1 'gamma' '' ['bar', 'beta alpha', '', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+[2, 1]
+2 1 '' '' ['last foo line', 'alpha beta gamma', 'x alpha y beta z', '  foo bar foo']
+[2, 7]
+2 7 '' '' ['last foo line', 'alpha beta gamma', 'x alpha y beta z', '  foo bar foo']
+"---
+
+[0, 0]
+8 5 '' '' ['x alpha y beta z', 'alpha beta gamma', 'bar', 'gamma foo  bar', 'beta alpha', '  foo bar foo', '', 'last foo line']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+8 5 '' 'E35: No previous regular expression' ['x alpha y beta z', 'alpha beta gamma', 'bar', 'gamma foo  bar', 'beta alpha', '  foo bar foo', '', 'last foo line']
+6 11 'foo' '' ['x alpha y beta z', 'alpha beta gamma', 'bar', 'gamma foo  bar', 'beta alpha', '  foo bar foo', '', 'last foo line']
+Error in {file}:
+line   14:
+E385: Search hit BOTTOM without match for: zzz
+6 11 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['x alpha y beta z', 'alpha beta gamma', 'bar', 'gamma foo  bar', 'beta alpha', '  foo bar foo', '', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: o
+2 1 'o' 'E384: Search hit TOP without match for: o' ['alpha beta gamma', '', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'bar', '  foo bar foo']
+2 lines yanked
+2 1 'foo' '' ['alpha beta gamma', '', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'bar', '  foo bar foo']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 4]]
+2 1 'foo' '' ['alpha beta gamma', '', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'bar', '  foo bar foo']
+3
+3 12 'foo' '' ['alpha beta gamma', '', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 7 '' 'E35: No previous regular expression' ['bar', 'last foo line', 'beta alpha', '', 'gamma foo  bar', 'x alpha y beta z', 'alpha beta gamma']
+6 1 'bar' '' ['bar', 'last foo line', 'beta alpha', '', 'gamma foo  bar', 'x alpha y beta z', 'alpha beta gamma']
+7 1 'beta' '' ['bar', 'last foo line', 'beta alpha', '', 'gamma foo  bar', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+n [0, 2, 1, 0] [0, 2, 1, 0]
+2 1 '$' '' ['bar', '', 'last foo line', 'gamma foo  bar', 'alpha beta gamma', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: bar
+1 5 'bar' 'E385: Search hit BOTTOM without match for: bar' ['gamma foo  bar', 'last foo line', '', 'beta alpha']
+1 7 'foo' '' ['gamma foo  bar', 'last foo line', '', 'beta alpha']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: foo
+1 7 'foo' 'E384: Search hit TOP without match for: foo' ['gamma foo  bar', 'last foo line', '', 'beta alpha']
+[0, 0]
+1 7 'foo' '' ['gamma foo  bar', 'last foo line', '', 'beta alpha']
+"---
+
+3 16 'gamma' '' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'last foo line']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: alpha
+3 16 'alpha' 'E385: Search hit BOTTOM without match for: alpha' ['x alpha y beta z', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'last foo line']
+"---
+
+5 1 '^b' '' ['alpha beta gamma', 'last foo line', '', 'beta alpha', '  foo bar foo', 'gamma foo  bar', 'bar', 'x alpha y beta z']
+1 line less
+4 3 'alpha' '' ['alpha beta gamma', 'last foo line', '', '  foo bar foo', 'gamma foo  bar', 'bar', 'x alpha y beta z']
+4 lines yanked
+4 3 '^b' '' ['alpha beta gamma', 'last foo line', '', '  foo bar foo', 'gamma foo  bar', 'bar', 'x alpha y beta z']
+[4, 11]
+4 11 '^b' '' ['alpha beta gamma', 'last foo line', '', '  foo bar foo', 'gamma foo  bar', 'bar', 'x alpha y beta z']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 2], ['total', 2]]
+1 1 'foo' '' ['last foo line', 'beta alpha', 'alpha beta gamma', 'x alpha y beta z', 'gamma foo  bar', '  foo bar foo', '', 'bar']
+"---
+
+4 7 'beta' '' ['bar', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', '', 'last foo line']
+3 lines yanked
+2 1 'beta' '' ['bar', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', '', 'last foo line']
+1 line less
+7 1 'o' '' ['bar', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', '']
+1 line less
+3 1 'gamma' '' ['bar', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'x alpha y beta z', '']
+"---
+
+[0, 0]
+1 7 'foo' '' ['last foo line', '  foo bar foo', '', 'bar']
+[0, 0]
+1 7 'foo' '' ['last foo line', '  foo bar foo', '', 'bar']
+"---
+
+[0, 0]
+6 4 '' '' ['x alpha y beta z', '', 'last foo line', 'bar', '  foo bar foo', 'beta alpha', 'gamma foo  bar', 'alpha beta gamma']
+"---
+
+2 11 'beta' '' ['  foo bar foo', 'x alpha y beta z', 'bar', 'last foo line', 'beta alpha']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: gamma
+2 11 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['  foo bar foo', 'x alpha y beta z', 'bar', 'last foo line', 'beta alpha']
+"---
+
+[5, 1]
+5 1 '' '' ['', 'beta alpha', 'last foo line', '  foo bar foo', 'alpha beta gamma']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+2 2 '' '' ['last foo line', 'beta alpha', 'gamma foo  bar', 'x alpha y beta z']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['last foo line', 'beta alpha', 'gamma foo  bar', 'x alpha y beta z']
+"---
+
+[4, 1]
+4 1 'beta' '' ['gamma foo  bar', 'alpha beta gamma', '', 'bar', 'x alpha y beta z', 'last foo line', 'beta alpha']
+[2, 7]
+2 7 'beta' '' ['gamma foo  bar', 'alpha beta gamma', '', 'bar', 'x alpha y beta z', 'last foo line', 'beta alpha']
+[0, 0]
+2 7 'beta' '' ['gamma foo  bar', 'alpha beta gamma', '', 'bar', 'x alpha y beta z', 'last foo line', 'beta alpha']
+2
+2 12 'beta' '' ['gamma foo  bar', 'alpha beta gamma', '', 'bar', 'x alpha y beta z', 'last foo line', 'beta alpha']
+"---
+
+[3, 7]
+3 7 '' '' ['beta alpha', 'last foo line', '  foo bar foo', '', 'alpha beta gamma', 'gamma foo  bar']
+"---
+
+[2, 7]
+2 7 '' '' ['x alpha y beta z', 'last foo line', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E486: Pattern not found: ^b
+2 7 '^b' 'E486: Pattern not found: ^b' ['x alpha y beta z', 'last foo line', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: ^b
+2 7 '^b' 'E486: Pattern not found: ^b' ['x alpha y beta z', 'last foo line', 'gamma foo  bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+2 7 '^b' '' ['x alpha y beta z', 'last foo line', 'gamma foo  bar']
+"---
+
+1 line less
+1 1 'alpha' '' ['bar', 'x alpha y beta z', 'alpha beta gamma', 'last foo line', '  foo bar foo']
+5
+5 7 'alpha' '' ['bar', 'x alpha y beta z', 'alpha beta gamma', 'last foo line', '  foo bar foo']
+1 line yanked
+5 1 'o' '' ['bar', 'x alpha y beta z', 'alpha beta gamma', 'last foo line', '  foo bar foo']
+5 1 'o' '' ['bar', 'x alpha y beta z', 'alpha beta gamma', 'last foo line', '  foo bar foo']
+"---
+
+[4, 12]
+4 12 'beta' '' ['x alpha y beta z', 'beta alpha', 'bar', 'gamma foo  bar', '', '  foo bar foo']
+1 line less
+3 1 'bar' '' ['x alpha y beta z', 'beta alpha', 'gamma foo  bar', '', '  foo bar foo']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: zzz
+3 1 'zzz' 'E384: Search hit TOP without match for: zzz' ['x alpha y beta z', 'beta alpha', 'gamma foo  bar', '', '  foo bar foo']
+"---
+
+1 line less
+1 9 'o' '' ['last foooo bar foo', 'x alpha y beta z']
+"---
+
+2 8 'gamma' '' ['beta alpha', 'alpha beta gamma', 'x alpha y beta z', '', 'last foo line', 'gamma foo  bar']
+5 fewer lines
+1 8 'foo' '' ['beta alpha']
+n [0, 1, 8, 0] [0, 1, 8, 0]
+1 8 'foo' '' ['beta alpha']
+"---
+
+2 1 'bar' '' ['', 'bar', 'last foo line', 'alpha beta gamma', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 9 '' 'E35: No previous regular expression' ['  foo bar foo', '', 'gamma foo  bar', 'last foo line']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: alpha
+3 9 'alpha' 'E384: Search hit TOP without match for: alpha' ['  foo bar foo', '', 'gamma foo  bar', 'last foo line']
+"---
+
+2 lines yanked
+3 7 'bar' '' ['last foo line', '', 'beta alpha', 'gamma foo  bar', 'bar']
+"---
+
+1 line less
+1 1 'beta' '' ['last foo line', '  foo bar foo']
+Error in {file}:
+line    8:
+E486: Pattern not found: gamma
+1 1 'gamma' 'E486: Pattern not found: gamma' ['last foo line', '  foo bar foo']
+"---
+
+n [0, 1, 3, 0] [0, 1, 3, 0]
+1 3 'foo' '' ['bar', '  foo bar foo', 'last foo line']
+Error in {file}:
+line   10:
+E385: Search hit BOTTOM without match for: zzz
+1 3 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['bar', '  foo bar foo', 'last foo line']
+Error in {file}:
+line   13:
+E384: Search hit TOP without match for: foo
+1 3 'foo' 'E384: Search hit TOP without match for: foo' ['bar', '  foo bar foo', 'last foo line']
+Error in {file}:
+line   16:
+E384: Search hit TOP without match for: foo
+1 3 'foo' 'E384: Search hit TOP without match for: foo' ['bar', '  foo bar foo', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E486: Pattern not found: zzz
+2 1 'zzz' 'E486: Pattern not found: zzz' ['x alpha y beta z', '', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma']
+0
+2 1 'zzz' '' ['x alpha y beta z', '', '  foo bar foo', 'gamma foo  bar', 'alpha beta gamma']
+3 fewer lines
+2 1 'beta' '' ['x alpha y beta z', 'beta gamma']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+5 4 '' '' ['last foo line', 'gamma foo  bar', '', 'alpha beta gamma', '  foo bar foo', 'bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+5 4 '' 'E35: No previous regular expression' ['last foo line', 'gamma foo  bar', '', 'alpha beta gamma', '  foo bar foo', 'bar']
+5 3 'foo' '' ['last foo line', 'gamma foo  bar', '', 'alpha beta gamma', '  foo bar foo', 'bar']
+[4, 7]
+4 7 'foo' '' ['last foo line', 'gamma foo  bar', '', 'alpha beta gamma', '  foo bar foo', 'bar']
+"---
+
+5 lines yanked
+4 1 'o' '' ['last foo line', 'x alpha y beta z', '  foo bar foo', '', 'beta alpha', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+4 1 'o' '' ['last foo line', 'x alpha y beta z', '  foo bar foo', '', 'beta alpha', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+"---
+
+[['current', 3], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+6 3 'foo' '' ['last foo line', 'x alpha y beta z', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'bar']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: foo
+6 3 'foo' 'E385: Search hit BOTTOM without match for: foo' ['last foo line', 'x alpha y beta z', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'bar']
+Error in {file}:
+line   12:
+E385: Search hit BOTTOM without match for: zzz
+6 3 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['last foo line', 'x alpha y beta z', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'bar']
+Error in {file}:
+line   15:
+E385: Search hit BOTTOM without match for: zzz
+6 3 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['last foo line', 'x alpha y beta z', 'beta alpha', 'alpha beta gamma', '  foo bar foo', 'bar']
+"---
+
+4 1 '^b' '' ['  foo bar foo', 'bar', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: foo
+2 1 'foo' 'E384: Search hit TOP without match for: foo' ['', 'alpha beta gamma', 'beta alpha', 'bar']
+1 line less
+3 1 'bar' '' ['', 'alpha beta gamma', 'beta alpha']
+"---
+
+[1, 6]
+1 6 'foo' '' ['last foo line', 'beta alpha', 'bar', '']
+n [0, 1, 6, 0] [0, 1, 6, 0]
+1 6 'foo' '' ['last foo line', 'beta alpha', 'bar', '']
+1 line less
+3 1 'bar' '' ['last foo line', 'beta alpha', '']
+"---
+
+[2, 1]
+2 1 '' '' ['last foo line', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+2 1 '' 'E35: No previous regular expression' ['last foo line', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+2 1 '' 'E35: No previous regular expression' ['last foo line', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+Error in {file}:
+line   14:
+E486: Pattern not found: zzz
+2 1 'zzz' 'E486: Pattern not found: zzz' ['last foo line', 'bar', 'x alpha y beta z', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: ^b
+3 8 '^b' 'E384: Search hit TOP without match for: ^b' ['gamma foo  bar', 'alpha beta gamma', 'last foo line', 'bar', 'beta alpha', 'x alpha y beta z']
+"---
+
+[0, 0]
+1 4 '' '' ['  foo bar foo', 'bar', 'beta alpha', 'x alpha y beta z']
+4 1 '^b' '' ['  foo bar foo', 'bar', 'beta alpha', 'x alpha y beta z']
+2 fewer lines
+2 1 'bar' '' ['  foo bar foo', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+6 9 '' 'E35: No previous regular expression' ['  foo bar foo', 'alpha beta gamma', '', 'beta alpha', 'gamma foo  bar', 'last foo line']
+0
+6 9 '' '' ['  foo bar foo', 'alpha beta gamma', '', 'beta alpha', 'gamma foo  bar', 'last foo line']
+0
+6 9 '' '' ['  foo bar foo', 'alpha beta gamma', '', 'beta alpha', 'gamma foo  bar', 'last foo line']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: gamma
+2 2 'gamma' 'E384: Search hit TOP without match for: gamma' ['last foo line', 'alpha beta gamma', 'beta alpha', 'bar', '', 'gamma foo  bar', '  foo bar foo']
+1 line less
+6 3 'o' '' ['last foo line', 'alpha beta gamma', 'beta alpha', 'bar', '', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['last foo line', '  foo bar foo', '', 'beta alpha']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['last foo line', '  foo bar foo', '', 'beta alpha']
+2
+2 7 '' '' ['last foo line', '  foo bar foo', '', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+6 7 '' 'E35: No previous regular expression' ['x alpha y beta z', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo', 'last foo line', 'bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+n [0, 6, 7, 0] [0, 6, 7, 0]
+6 7 '' 'E35: No previous regular expression' ['x alpha y beta z', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo', 'last foo line', 'bar']
+Error in {file}:
+line   12:
+E384: Search hit TOP without match for: zzz
+6 7 'zzz' 'E384: Search hit TOP without match for: zzz' ['x alpha y beta z', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', '  foo bar foo', 'last foo line', 'bar']
+"---
+
+[]
+5 3 '' '' ['alpha beta gamma', '  foo bar foo', 'bar', '', 'x alpha y beta z', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 1 '' 'E35: No previous regular expression' ['', 'bar', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', 'beta alpha']
+0
+1 1 '' '' ['', 'bar', 'gamma foo  bar', 'alpha beta gamma', 'last foo line', 'beta alpha']
+"---
+
+[6, 7]
+6 7 '' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', 'bar', 'last foo line', 'alpha beta gamma', '']
+2 1 'alpha' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', 'bar', 'last foo line', 'alpha beta gamma', '']
+3 5 'foo' '' ['beta alpha', 'x alpha y beta z', '  foo bar foo', 'bar', 'last foo line', 'alpha beta gamma', '']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 0]]
+1 1 'foo' '' ['', 'bar', 'beta alpha', '  foo bar foo', 'x alpha y beta z', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+5 3 '' 'E35: No previous regular expression' ['', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'bar', 'beta alpha', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+4 7 '' 'E35: No previous regular expression' ['alpha beta gamma', '  foo bar foo', 'bar', 'last foo line']
+[2, 3]
+2 3 '' '' ['alpha beta gamma', '  foo bar foo', 'bar', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: ^b
+1 3 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['bar', 'beta alpha', 'x alpha y beta z', 'alpha beta gamma', '', 'last foo line']
+6
+6 6 '^b' '' ['bar', 'beta alpha', 'x alpha y beta z', 'alpha beta gamma', '', 'last foo line']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: foo
+6 6 'foo' 'E385: Search hit BOTTOM without match for: foo' ['bar', 'beta alpha', 'x alpha y beta z', 'alpha beta gamma', '', 'last foo line']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: ^b
+3 9 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['x alpha y beta z', '', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: gamma
+5 8 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['alpha beta gamma', 'gamma foo  bar', '', '  foo bar foo', 'last foo line', 'bar', 'x alpha y beta z']
+[7, 11]
+7 11 'gamma' '' ['alpha beta gamma', 'gamma foo  bar', '', '  foo bar foo', 'last foo line', 'bar', 'x alpha y beta z']
+"---
+
+2 5 'gamma' '' ['x alpha y beta z', 'gamma foo  bar', '', 'last foo line', 'beta alpha', '  foo bar foo', 'bar']
+2 5 'gamma' '' ['x alpha y beta z', 'gamma foo  bar', '', 'last foo line', 'beta alpha', '  foo bar foo', 'bar']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: gamma
+3 10 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['gamma foo  bar', '', '  foo bar foo']
+1 12 'bar' '' ['gamma foo  bar', '', '  foo bar foo']
+Error in {file}:
+line   12:
+E385: Search hit BOTTOM without match for: ^b
+1 12 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['gamma foo  bar', '', '  foo bar foo']
+"---
+
+[4, 3]
+4 3 '' '' ['', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'beta alpha', 'last foo line']
+[5, 6]
+5 6 '' '' ['', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'beta alpha', 'last foo line']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+5 6 '' 'E35: No previous regular expression' ['', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'beta alpha', 'last foo line']
+[3, 7]
+3 7 '' '' ['', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'beta alpha', 'last foo line']
+"---
+
+1 line less
+1 1 '^b' '' ['gamma foo  bar', '  foo bar foo', 'x alpha y beta z', '', 'last foo line', 'beta alpha', 'alpha beta gamma']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: zzz
+1 2 'zzz' 'E384: Search hit TOP without match for: zzz' ['bar', 'alpha beta gamma', '']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: ^b
+1 2 '^b' 'E384: Search hit TOP without match for: ^b' ['bar', 'alpha beta gamma', '']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: beta
+1 2 'beta' 'E384: Search hit TOP without match for: beta' ['bar', 'alpha beta gamma', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 4, 3, 0] [0, 4, 3, 0]
+4 3 '' 'E35: No previous regular expression' ['last foo line', '  foo bar foo', '', 'bar', 'x alpha y beta z', 'alpha beta gamma', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+3 8 '' 'E35: No previous regular expression' ['  foo bar foo', 'gamma foo  bar', 'beta alpha']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+3 8 '' 'E35: No previous regular expression' ['  foo bar foo', 'gamma foo  bar', 'beta alpha']
+"---
+
+2 fewer lines
+4 7 'alpha' '' ['beta alpha', 'alpha beta gamma', '', 'x alpho line', 'gamma foo  bar']
+1 line less
+4 1 'gamma' '' ['beta alpha', 'alpha beta gamma', '', 'x alpho line']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: zzz
+4 1 'zzz' 'E384: Search hit TOP without match for: zzz' ['beta alpha', 'alpha beta gamma', '', 'x alpho line']
+"---
+
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 0]]
+3 5 'foo' '' ['beta alpha', 'bar', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'x alpha y beta z']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: ^b
+3 5 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['beta alpha', 'bar', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'x alpha y beta z']
+"---
+
+1 line less
+1 1 '^b' '' ['eta alpha', '  foo bar foo', 'x alpha y beta z', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E486: Pattern not found: ^b
+1 1 '^b' 'E486: Pattern not found: ^b' ['eta alpha', '  foo bar foo', 'x alpha y beta z', 'gamma foo  bar']
+1 line less
+2 1 'bar' '' ['eta alpha', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+[7, 1]
+7 1 'beta' '' ['x alpha y beta z', '', 'last foo line', 'gamma foo  bar', '  foo bar foo', 'alpha beta gamma', 'bar']
+[['current', 3], ['exact_match', 0], ['incomplete', 2], ['maxcount', 2], ['total', 3]]
+7 1 'beta' '' ['x alpha y beta z', '', 'last foo line', 'gamma foo  bar', '  foo bar foo', 'alpha beta gamma', 'bar']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: o
+5 9 'o' 'E385: Search hit BOTTOM without match for: o' ['', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', 'last foo line']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: o
+5 9 'o' 'E385: Search hit BOTTOM without match for: o' ['', 'beta alpha', 'alpha beta gamma', 'gamma foo  bar', 'last foo line']
+"---
+
+0
+3 5 'beta' '' ['last foo line', 'bar', 'x alpha y beta z', '']
+[0, 0]
+3 5 'beta' '' ['last foo line', 'bar', 'x alpha y beta z', '']
+[1, 8]
+1 8 'beta' '' ['last foo line', 'bar', 'x alpha y beta z', '']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 1 '' 'E35: No previous regular expression' ['  foo bar foo', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', 'last foo line', 'alpha beta gamma', 'bar', '']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: zzz
+2 1 'zzz' 'E384: Search hit TOP without match for: zzz' ['  foo bar foo', 'beta alpha', 'x alpha y beta z', 'gamma foo  bar', 'last foo line', 'alpha beta gamma', 'bar', '']
+"---
+
+2 5 'gamma' '' ['  foo bar foo', 'gamma foo  bar', 'beta alpha', '', 'bar', 'last foo line']
+2 lines yanked
+2 5 '^b' '' ['  foo bar foo', 'gamma foo  bar', 'beta alpha', '', 'bar', 'last foo line']
+"---
+
+2 5 'gamma' '' ['x alpha y beta z', 'gamma foo  bar', '', 'alpha beta gamma', '  foo bar foo']
+[0, 0]
+2 5 'gamma' '' ['x alpha y beta z', 'gamma foo  bar', '', 'alpha beta gamma', '  foo bar foo']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: foo
+2 8 'foo' 'E385: Search hit BOTTOM without match for: foo' ['x alpha y beta z', 'gamma foo  bar', 'last foo line', 'alpha beta gamma']
+2 8 'o' '' ['x alpha y beta z', 'gamma foo  bar', 'last foo line', 'alpha beta gamma']
+"---
+
+2 2 'foo' '' ['x alpha y beta z', 'lfoo line', 'bar', 'gamma foo  bar', '  foo bar foo']
+[['current', 1], ['exact_match', 1], ['incomplete', 0], ['maxcount', 999], ['total', 4]]
+2 2 'foo' '' ['x alpha y beta z', 'lfoo line', 'bar', 'gamma foo  bar', '  foo bar foo']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: alpha
+2 2 'alpha' 'E385: Search hit BOTTOM without match for: alpha' ['x alpha y beta z', 'lfoo line', 'bar', 'gamma foo  bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: zzz
+3 3 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['', 'last foo line', 'bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 3]]
+3 3 'zzz' '' ['', 'last foo line', 'bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: zzz
+3 3 'zzz' 'E384: Search hit TOP without match for: zzz' ['', 'last foo line', 'bar', 'alpha beta gamma', '  foo bar foo', 'beta alpha']
+"---
+
+[0, 0]
+2 2 '' '' ['', 'bar', 'gamma foo  bar', 'last foo line']
+0
+2 2 '' '' ['', 'bar', 'gamma foo  bar', 'last foo line']
+1 line less
+3 1 'o' '' ['', 'bar', 'last foo line']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: zzz
+8 10 'zzz' 'E384: Search hit TOP without match for: zzz' ['x alpha y beta z', '', 'gamma foo  bar', 'last foo line', 'bar', '  foo bar foo', 'alpha beta gamma', 'beta alpha']
+"---
+
+3
+3 1 'beta' '' ['last foo line', 'gamma foo  bar', 'bar', 'alpha beta gamma', 'x alpha y beta z', '', '  foo bar foo']
+"---
+
+1 line less
+3 1 'bar' '' ['beta alpha', 'last foo line', 'gamma foo  bar']
+Error in {file}:
+line    9:
+E385: Search hit BOTTOM without match for: ^b
+3 1 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['beta alpha', 'last foo line', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: zzz
+5 5 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['', '  foo bar foo', 'x alpha y beta z', 'bar', 'alpha beta gamma']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: foo
+5 5 'foo' 'E384: Search hit TOP without match for: foo' ['', '  foo bar foo', 'x alpha y beta z', 'bar', 'alpha beta gamma']
+Error in {file}:
+line   12:
+E385: Search hit BOTTOM without match for: ^b
+5 5 '^b' 'E385: Search hit BOTTOM without match for: ^b' ['', '  foo bar foo', 'x alpha y beta z', 'bar', 'alpha beta gamma']
+[0, 0]
+5 5 '^b' '' ['', '  foo bar foo', 'x alpha y beta z', 'bar', 'alpha beta gamma']
+"---
+
+6
+6 3 '' '' ['gamma foo  bar', '  foo bar foo', 'beta alpha', 'last foo line', 'bar', 'x alpha y beta z', 'alpha beta gamma', '']
+"---
+
+Error in {file}:
+line    6:
+E385: Search hit BOTTOM without match for: alpha
+3 2 'alpha' 'E385: Search hit BOTTOM without match for: alpha' ['alpha beta gamma', 'x alpha y beta z', 'bar', 'gamma foo  bar', '  foo bar foo']
+1 line less
+4 3 'bar' '' ['alpha beta gamma', 'x alpha y beta z', 'bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+1 8 '' 'E35: No previous regular expression' ['last foo line', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+1 8 '' 'E35: No previous regular expression' ['last foo line', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: foo
+1 8 'foo' 'E384: Search hit TOP without match for: foo' ['last foo line', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', '']
+2 fewer lines
+1 8 'alpha' '' ['last fo beta gamma', 'gamma foo  bar', '']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: beta
+1 3 'beta' 'E384: Search hit TOP without match for: beta' ['last foo line', 'alpha beta gamma', 'x alpha y beta z']
+Error in {file}:
+line    8:
+E384: Search hit TOP without match for: beta
+1 3 'beta' 'E384: Search hit TOP without match for: beta' ['last foo line', 'alpha beta gamma', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: beta
+1 3 'beta' 'E384: Search hit TOP without match for: beta' ['last foo line', 'alpha beta gamma', 'x alpha y beta z']
+1 3 'foo' '' ['last foo line', 'alpha beta gamma', 'x alpha y beta z']
+"---
+
+[6, 7]
+6 7 '' '' ['', 'last foo line', '  foo bar foo', 'bar', 'alpha beta gamma', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: beta
+6 7 'beta' 'E385: Search hit BOTTOM without match for: beta' ['', 'last foo line', '  foo bar foo', 'bar', 'alpha beta gamma', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E384: Search hit TOP without match for: zzz
+6 7 'zzz' 'E384: Search hit TOP without match for: zzz' ['', 'last foo line', '  foo bar foo', 'bar', 'alpha beta gamma', 'gamma foo  bar']
+[5, 1]
+5 1 'zzz' '' ['', 'last foo line', '  foo bar foo', 'bar', 'alpha beta gamma', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['bar', '  foo bar foo', 'beta alpha', '', 'alpha beta gamma', 'gamma foo  bar', 'last foo line', 'x alpha y beta z']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['bar', '  foo bar foo', 'beta alpha', '', 'alpha beta gamma', 'gamma foo  bar', 'last foo line', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['bar', '  foo bar foo', 'beta alpha', '', 'alpha beta gamma', 'gamma foo  bar', 'last foo line', 'x alpha y beta z']
+Error in {file}:
+line   14:
+E35: No previous regular expression
+2 2 '' 'E35: No previous regular expression' ['bar', '  foo bar foo', 'beta alpha', '', 'alpha beta gamma', 'gamma foo  bar', 'last foo line', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: foo
+4 3 'foo' 'E486: Pattern not found: foo' ['alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'bar']
+0
+4 3 'foo' '' ['alpha beta gamma', 'beta alpha', 'x alpha y beta z', 'bar']
+"---
+
+Error in {file}:
+line    6:
+E384: Search hit TOP without match for: alpha
+1 4 'alpha' 'E384: Search hit TOP without match for: alpha' ['beta alpha', 'last foo line', 'gamma foo  bar', '  foo bar foo', '']
+"---
+
+Error in {file}:
+line    5:
+E385: Search hit BOTTOM without match for: gamma
+4 1 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['alpha beta gamma', 'last foo line', 'gamma foo  bar', '', 'x alpha y beta z', 'beta alpha', 'bar', '  foo bar foo']
+5 lines yanked
+4 1 'o' '' ['alpha beta gamma', 'last foo line', 'gamma foo  bar', '', 'x alpha y beta z', 'beta alpha', 'bar', '  foo bar foo']
+Error in {file}:
+line   11:
+E385: Search hit BOTTOM without match for: gamma
+4 1 'gamma' 'E385: Search hit BOTTOM without match for: gamma' ['alpha beta gamma', 'last foo line', 'gamma foo  bar', '', 'x alpha y beta z', 'beta alpha', 'bar', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+5 7 '' 'E35: No previous regular expression' ['  foo bar foo', 'bar', '', 'x alpha y beta z', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+5 7 '' 'E35: No previous regular expression' ['  foo bar foo', 'bar', '', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+[1, 6]
+1 6 'foo' '' ['beta alpha', '', 'bar']
+Error in {file}:
+line    9:
+E384: Search hit TOP without match for: foo
+1 6 'foo' 'E384: Search hit TOP without match for: foo' ['beta alpha', '', 'bar']
+0
+1 6 'foo' '' ['beta alpha', '', 'bar']
+"---
+
+n [0, 3, 10, 0] [0, 3, 10, 0]
+3 10 'foo' '' ['last foo line', 'x alpha y beta z', '  foo bar ', 'bar', 'beta alpha']
+1 7 'o' '' ['last foo line', 'x alpha y beta z', '  foo bar ', 'bar', 'beta alpha']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: gamma
+5 4 'gamma' 'E384: Search hit TOP without match for: gamma' ['alpha beta gamma', 'x alpha y beta z', 'bar', 'last foo line', '  foo bar foo', '', 'gamma foo  bar']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: zzz
+5 4 'zzz' 'E385: Search hit BOTTOM without match for: zzz' ['alpha beta gamma', 'x alpha y beta z', 'bar', 'last foo line', '  foo bar foo', '', 'gamma foo  bar']
+[0, 0]
+5 4 'zzz' '' ['alpha beta gamma', 'x alpha y beta z', 'bar', 'last foo line', '  foo bar foo', '', 'gamma foo  bar']
+[5, 5]
+5 5 'zzz' '' ['alpha beta gamma', 'x alpha y beta z', 'bar', 'last foo line', '  foo bar foo', '', 'gamma foo  bar']
+"---
+
+n [0, 5, 4, 0] [0, 5, 4, 0]
+5 4 '' '' ['', 'beta alpha', 'gamma foo  bar', 'last foo line', 'bgnXr', 'x alpha y beta z', '  foo bar foo']
+Error in {file}:
+line    9:
+E35: No previous regular expression
+5 4 '' 'E35: No previous regular expression' ['', 'beta alpha', 'gamma foo  bar', 'last foo line', 'bgnXr', 'x alpha y beta z', '  foo bar foo']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: beta
+1 3 'beta' 'E384: Search hit TOP without match for: beta' ['bar', 'alpha beta gamma', '', 'gamma foo  bar', 'x alpha y beta z', 'last foo line']
+Error in {file}:
+line    8:
+E385: Search hit BOTTOM without match for: beta
+1 3 'beta' 'E385: Search hit BOTTOM without match for: beta' ['bar', 'alpha beta gamma', '', 'gamma foo  bar', 'x alpha y beta z', 'last foo line']
+"---
+
+1 line less
+3 11 'beta' '' ['gamma foo  bar', 'last foo line', 'x alpha y  beta gamma']
+2 8 'foo' '' ['gamma foo  bar', 'last foo line', 'x alpha y  beta gamma']
+1 line less
+1 1 'bar' '' ['last foo line', 'x alpha y  beta gamma']
+"---
+
+4 fewer lines
+1 5 '^b' '' ['beta ', 'bar', 'alpha beta gamma', 'x alpha y beta z']
+[0, 0]
+1 5 '^b' '' ['beta ', 'bar', 'alpha beta gamma', 'x alpha y beta z']
+3 lines yanked
+1 5 'gamma' '' ['beta ', 'bar', 'alpha beta gamma', 'x alpha y beta z']
+Error in {file}:
+line   15:
+E384: Search hit TOP without match for: ^b
+1 5 '^b' 'E384: Search hit TOP without match for: ^b' ['beta ', 'bar', 'alpha beta gamma', 'x alpha y beta z']
+"---
+
+1 line less
+3 1 'alpha' '' ['  foo bar foo', 'gamma foo  bar', 'beta alpha', 'bar']
+[['current', 0], ['exact_match', 0], ['incomplete', 0], ['maxcount', 999], ['total', 1]]
+3 1 'alpha' '' ['  foo bar foo', 'gamma foo  bar', 'beta alpha', 'bar']
+[['current', 3], ['exact_match', 0], ['incomplete', 2], ['maxcount', 2], ['total', 3]]
+3 1 'alpha' '' ['  foo bar foo', 'gamma foo  bar', 'beta alpha', 'bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+Error in {file}:
+line    5:
+E35: No previous regular expression
+n [0, 5, 10, 0] [0, 5, 10, 0]
+5 10 '' 'E35: No previous regular expression' ['beta alpha', 'x alpha y beta z', 'alpha beta gamma', '', '  foo bar foo']
+3
+3 7 '' '' ['beta alpha', 'x alpha y beta z', 'alpha beta gamma', '', '  foo bar foo']
+5 1 'bar' '' ['beta alpha', 'x alpha y beta z', 'alpha beta gamma', '', '  foo bar foo']
+"---
+
+2 fewer lines
+1 8 'foo' '' ['last fo gamma', 'x alpha y beta z']
+"---
+
+Error in {file}:
+line    5:
+E384: Search hit TOP without match for: gamma
+2 2 'gamma' 'E384: Search hit TOP without match for: gamma' ['bar', 'last foo line', '  foo bar foo', 'alpha beta gamma', 'x alpha y beta z', 'gamma foo  bar']
+"---
+
+Error in {file}:
+line    5:
+E35: No previous regular expression
+8 8 '' 'E35: No previous regular expression' ['', 'bar', 'alpha beta gamma', 'x alpha y beta z', '  foo bar foo', 'gamma foo  bar', 'beta alpha', 'last foo line']
+Error in {file}:
+line    8:
+E35: No previous regular expression
+8 8 '' 'E35: No previous regular expression' ['', 'bar', 'alpha beta gamma', 'x alpha y beta z', '  foo bar foo', 'gamma foo  bar', 'beta alpha', 'last foo line']

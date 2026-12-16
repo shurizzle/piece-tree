@@ -2787,7 +2787,7 @@ impl Editor {
             return self.operate_pending(key, from, to, Kind::Linewise);
         }
         if matches!(key, G_NEXT | G_PREV) {
-            return self.select_match(op, key == G_NEXT);
+            return self.select_match(op, key == G_NEXT, n);
         }
         if let (Some(op), '/' | '?') = (op, key) {
             // `d/pat`: the search is typed, then the operator runs up to where it lands.
@@ -4491,7 +4491,7 @@ impl Editor {
             {
                 self.set_vcount(cmd.count);
                 if matches!(cmd.key, G_NEXT | G_PREV) {
-                    self.select_match(None, cmd.key == G_NEXT);
+                    self.select_match(None, cmd.key == G_NEXT, cmd.count.unwrap_or(1));
                 } else if matches!(cmd.key, G_SELECT_CHAR | G_SELECT_LINE | G_SELECT_BLOCK) {
                     // `gh`, `gH` and `g CTRL-H` in Visual mode: `v`, `V` or `CTRL-V` that goes to Select mode (`nv_visual`: `VIsual_select = cap->arg`).
                     self.select = true;
@@ -6357,56 +6357,32 @@ impl Editor {
 
     /// `gn`/`gN`: the match under the cursor, else the next/previous one, as an operator target
     /// or a Visual selection.
-    fn select_match(&mut self, op: Option<char>, forward: bool) {
+    fn select_match(&mut self, op: Option<char>, forward: bool, count: usize) {
         // 'selection' exclusive: the cursor is one char past the end of the area, so the search starts from the char before.
         if op.is_none() && matches!(self.mode, Mode::Visual(_)) && self.sel_exclusive() && self.anchor < (self.win.line, self.win.col) {
             let mut p = (self.win.line, self.win.col);
             self.dec_cur(&mut p);
             (self.win.line, self.win.col) = p;
         }
-        let Some(s) = self.last_search.clone() else { return self.error("E35: No previous regular expression") };
-        self.hl = true;
-        let text = self.buf.doc.text().clone();
-        let cur = self.offset();
-        let after = text.char_to_offset((text.offset_to_char(cur) + 1).min(text.char_count()));
-        // In Visual the match must reach past the cursor, so a repeated `gn`/`gN` moves on.
-        let visual = matches!(self.mode, Mode::Visual(_));
-        let here = search::find_backward(&text, &s.re, after).filter(|(m, w)| {
-            !w && m.end > cur && !(visual && if forward { m.end <= after } else { m.start >= cur })
-        });
-        let found = here.or_else(|| if forward { search::find_forward(&text, &s.re, cur, after) } else { search::find_backward(&text, &s.re, cur) });
-        let Some((m, _)) = found.filter(|(m, _)| !m.is_empty()) else { return self.error(format!("E486: Pattern not found: {}", s.pat)) };
-        let (a, b) = (self.pos_of(m.start), self.pos_of(m.end));
-        match op {
-            Some(op) => {
-                if op != 'y' {
-                    (self.win.line, self.win.col) = a;
-                }
-                self.operate(op, a, b, Kind::Exclusive)
+        if self.last_search.is_some() {
+            self.hl = true;
+        }
+        // `nv_g_cmd`: `clearopbeep` when there is no match (the mode and the cursor are as they were).
+        if !script::searchfuncs::current_search(self, count, forward) {
+            return self.vim_beep("error");
+        }
+        if let Some(op) = op {
+            // The operator takes the Visual area `current_search` made (`do_pending_operator`).
+            let (a, b) = (self.anchor.min((self.win.line, self.win.col)), self.anchor.max((self.win.line, self.win.col)));
+            self.mode = Mode::Normal;
+            if op != 'y' {
+                (self.win.line, self.win.col) = a;
             }
-            // In Visual, the selection is extended to the match's end (`gN`: its start), like vim.
-            None => {
-                if matches!(self.mode, Mode::Visual(_)) {
-                    (self.win.line, self.win.col) = if forward { self.pos_of(text.floor_char_boundary(m.end - 1)) } else { a };
-                } else {
-                    self.anchor = a;
-                    self.mode = Mode::Visual(VKind::Char);
-                    (self.win.line, self.win.col) = self.pos_of(text.floor_char_boundary(m.end - 1));
-                }
-                self.win.want_set = true;
-                // `current_search`: the correction for an exclusive selection depends on the direction.
-                if self.sel_exclusive() {
-                    let mut cur = (self.win.line, self.win.col);
-                    if forward && self.anchor <= cur {
-                        self.inc_cur(&mut cur);
-                        (self.win.line, self.win.col) = cur;
-                    } else if !forward && cur <= self.anchor {
-                        let mut v = self.anchor;
-                        self.inc_cur(&mut v);
-                        self.anchor = v;
-                    }
-                }
+            // An inclusive end on the end of a line (`$`) takes its line break.
+            if !self.sel_exclusive() && b.1 >= self.line_chars(b.0) && b.0 + 1 < self.line_count() {
+                return self.operate(op, a, (b.0 + 1, 0), Kind::Exclusive);
             }
+            self.operate(op, a, b, if self.sel_exclusive() { Kind::Exclusive } else { Kind::Inclusive })
         }
     }
 

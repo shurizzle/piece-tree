@@ -825,9 +825,14 @@ impl Editor {
                 self.find_match(&s.re, forward, cur)
             };
             let Some((m, wrapped)) = r else {
-                self.error(format!("E486: Pattern not found: {}", s.pat));
+                // (`searchit`: without 'wrapscan' the end it stopped at is the error.)
+                self.error(if self.buf.opts.wrapscan { format!("E486: Pattern not found: {}", s.pat) } else { search::no_wrap_error(!forward, &s.pat) });
                 return None;
             };
+            if wrapped && !self.buf.opts.wrapscan {
+                self.error(search::no_wrap_error(!forward, &s.pat));
+                return None;
+            }
             if wrapped {
                 any_wrapped = true;
                 self.warn(if forward { "search hit BOTTOM, continuing at TOP" } else { "search hit TOP, continuing at BOTTOM" });
@@ -954,11 +959,22 @@ impl Editor {
         }
         // Past the char at `cur`; on a line end that is the next line's start.
         let (line, col) = self.pos_of(cur);
-        let next = if col < self.line_chars(line) {
+        let mut next = if col < self.line_chars(line) {
             self.offset_of((line, col + 1))
         } else {
             (cur + 1).min(text.len())
         };
+        // `searchit`: a match on the NUL of the cursor line counts as on the char before it, where the cursor would be put; from its
+        // last char (or an empty last line) the one at the end of the line is not after the cursor (`/$` does not get stuck).
+        let end = text.line_end(line);
+        if next == end && text.find_from(re, next).is_some_and(|m| m.start == end) {
+            if end == text.len() {
+                // (The last line: nothing is after it, the search wraps.)
+                let first = deadline.map_or_else(|| Ok(text.find_from(re, 0)), |d| text.find_from_until(re, 0, d))?;
+                return Ok(first.map(|m| (m, true)));
+            }
+            next = end + 1;
+        }
         search::find_forward_until(text, re, cur, next, deadline)
     }
 }

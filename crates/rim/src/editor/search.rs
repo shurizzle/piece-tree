@@ -83,6 +83,11 @@ impl Search {
     }
 }
 
+/// `searchit` without 'wrapscan': the end of the text was reached without a match.
+pub(super) fn no_wrap_error(back: bool, pat: &str) -> String {
+    if back { format!("E384: Search hit TOP without match for: {pat}") } else { format!("E385: Search hit BOTTOM without match for: {pat}") }
+}
+
 /// One search of a `/` or `?` command: its pattern (empty for the last one), whether it goes backward, its offset (none when nothing
 /// was typed for it, `/<CR>`: the last offset stays).
 pub(super) type Segment<'a> = (&'a str, bool, Option<Offset>);

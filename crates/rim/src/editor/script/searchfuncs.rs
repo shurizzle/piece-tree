@@ -76,6 +76,8 @@ struct Search<'a> {
     timed_out: bool,
     /// 'cpoptions' has `c`: a search goes on from the end of a match.
     from_match_end: bool,
+    /// `end_pos` of the last match found: its end, or its start with `SEARCH_END`.
+    end_pos: Pos,
 }
 
 impl Search<'_> {
@@ -331,6 +333,7 @@ impl Search<'_> {
                 return None;
             }
         }
+        self.end_pos = if options.end && m.start != m.end { (l + m.start.0, m.start.1) } else { (l + m.end.0, m.end.1) };
         if options.end && !(m.start.0 == m.end.0 && m.start.1 == m.end.1) {
             *pos = (l + m.end.0, m.end.1);
             if m.end.1 == 0 {
@@ -436,7 +439,8 @@ fn deadline(ms: i64) -> Option<Instant> {
 /// the byte column (from 1) of the match.
 fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) -> i64 {
     let pat = e.tv_str(&a[0]);
-    let mut wrap = true;
+    // (`p_ws`, unless the flags say otherwise.)
+    let mut wrap = e.buf.opts.wrapscan;
     let Some(forward) = get_search_arg(e, a.get(1), Some(flags), &mut wrap) else { return 0 };
     let options = Opts { start: flags.start, end: flags.end, col: flags.column };
     let (mut lnum_stop, mut time_limit, mut use_skip) = (0, 0, false);
@@ -461,7 +465,7 @@ fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) 
     let Some(p) = compile(e, &pat) else { return 0 };
     let text = e.buf.doc.text().clone();
     let from_match_end = e.buf.opts.cpoptions.contains('c');
-    let mut s = Search { text: &text, pat: &p, wrap, stop_lnum: lnum_stop as usize, deadline: deadline(time_limit), timed_out: false, from_match_end };
+    let mut s = Search { text: &text, pat: &p, wrap, stop_lnum: lnum_stop as usize, deadline: deadline(time_limit), timed_out: false, from_match_end, end_pos: (0, 0) };
     let save_cursor = e.cursor_pos();
     let mut pos = save_cursor;
     let mut firstpos: Pos = (0, 0);
@@ -553,7 +557,8 @@ pub(super) fn f_searchpos(e: &mut Editor, a: &[Value]) -> Value {
 fn searchpair_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos) -> i64 {
     let (Some(spat), Some(mpat), Some(epat)) = (e.str_chk(&a[0]), e.str_chk(&a[1]), e.str_chk(&a[2])) else { return 0 };
     let mut flags = Sp::default();
-    let mut wrap = true;
+    // (`p_ws`, unless the flags say otherwise.)
+    let mut wrap = e.buf.opts.wrapscan;
     let Some(forward) = get_search_arg(e, a.get(3), Some(&mut flags), &mut wrap) else { return 0 };
     if flags.end || flags.subpat || (flags.nomove && flags.setpcmark) {
         let f = e.tv_str(&a[3]);
@@ -610,7 +615,7 @@ fn do_searchpair(e: &mut Editor, (spat, mpat, epat): (&str, &str, &str), forward
     let (mut nest, mut retval) = (1i64, 0i64);
     loop {
         let pat = if inner { &p2 } else { &p3 };
-        let mut s = Search { text: &text, pat, wrap, stop_lnum: lnum_stop, deadline: dl, timed_out: false, from_match_end: false };
+        let mut s = Search { text: &text, pat, wrap, stop_lnum: lnum_stop, deadline: dl, timed_out: false, from_match_end: false, end_pos: (0, 0) };
         let n = s.searchit(&mut pos, forward, options);
         let Some(n) = n.filter(|_| !(firstpos.0 != 0 && pos == firstpos)) else { break };
         if firstpos.0 == 0 {
@@ -689,6 +694,119 @@ fn decl(text: &Text, (l, c): Pos) -> Pos {
         return (l, graphemes::prev(&line, c.min(line.len())));
     }
     if l > 1 { (l - 1, text.line(l - 2).len()) } else { (l, c) }
+}
+
+/// `current_search` of `gn` and `gN` (and `dgn`...): the next (previous) match of the last search pattern, or the one under the cursor,
+/// becomes a Visual area; in Visual mode the area is extended to it. False when there is none (the caller beeps), the cursor left as
+/// it was. 'wrapscan' applies only to the second search, the first one starts again from the other end of the text.
+pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: bool) -> bool {
+    let visual = matches!(e.mode, crate::editor::Mode::Visual(_));
+    // ('selection' exclusive: the cursor one char past the end of the area is the caller's to correct first.)
+    let Some(p) = compile(e, "") else { return false };
+    let text = e.buf.doc.text().clone();
+    let cursor = e.cursor_pos();
+    let to_pos_t = |(l, c): crate::editor::Pos| (l + 1, graphemes::byte_of(&text.line(l), c));
+    let anchor = to_pos_t(e.anchor);
+    let skip_first_backward = forward && visual && cursor < anchor;
+    let mut pos = cursor;
+    if visual {
+        pos = if forward { inc_vim(&text, pos, true) } else { dec_vim(&text, pos, true) };
+    }
+    let wrap = e.buf.opts.wrapscan;
+    let mut s = Search { text: &text, pat: &p, wrap, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: e.buf.opts.cpoptions.contains('c'), end_pos: (0, 0) };
+    // `is_zero_width`: the first match of the text, from its start.
+    let mut z = (0, 0);
+    if s.searchit(&mut z, true, Opts::default()).is_none() {
+        return false;
+    }
+    let zero_width = match s.exec(z.0, z.1) {
+        Ok(f) => f.start == (0, z.1) && f.end == (0, z.1),
+        Err(_) => false,
+    };
+    let mut end_pos = pos;
+    for i in 0..2 {
+        if forward && i == 0 && skip_first_backward {
+            continue;
+        }
+        // The trick is to search backward first and then forward, so that a match under the cursor is found (`gN` the other way).
+        let dir = if forward { i == 1 } else { i == 0 };
+        let opts = Opts { end: !dir && !zero_width, ..Opts::default() };
+        end_pos = pos;
+        // (No wrapping in the first round.)
+        s.wrap = i == 1 && wrap;
+        let mut found = true;
+        for _ in 0..if i == 1 { count } else { 1 } {
+            if s.searchit(&mut pos, dir, opts).is_none() {
+                found = false;
+                break;
+            }
+        }
+        if found {
+            end_pos = s.end_pos;
+        } else if i == 1 {
+            return false;
+        } else {
+            // From the other end of the text.
+            pos = if forward { (0, 0) } else { (text.line_count(), text.line(text.line_count() - 1).len()) };
+        }
+    }
+    let from_pos_t = |(l, c): Pos| {
+        let l = l.clamp(1, text.line_count()) - 1;
+        let line = text.line(l);
+        (l, graphemes::col_of(&line, c.min(line.len())))
+    };
+    let start_pos = pos;
+    let mut va = if visual { anchor } else { start_pos };
+    let mut cur = end_pos;
+    if va < end_pos && forward {
+        cur = if skip_first_backward { pos } else { dec_vim(&text, cur, false) };
+    } else if visual && cur < va && forward {
+        cur = pos;
+    }
+    // ('selection' exclusive: the correction depends on the direction.)
+    if e.sel_exclusive() {
+        if forward && va <= cur {
+            cur = inc_vim(&text, cur, false);
+        } else if !forward && cur <= va {
+            va = inc_vim(&text, va, false);
+        }
+    }
+    e.anchor = from_pos_t(va);
+    (e.win.line, e.win.col) = from_pos_t(cur);
+    e.mode = crate::editor::Mode::Visual(crate::editor::VKind::Char);
+    e.win.want_set = true;
+    true
+}
+
+/// `inc`, or `incl` (`skip_nul`: past the end of a line to the next one).
+fn inc_vim(text: &Text, (l, c): Pos, skip_nul: bool) -> Pos {
+    let line = text.line(l - 1);
+    if c < line.len() {
+        let n = graphemes::next(&line, c);
+        if n < line.len() || !skip_nul {
+            return (l, n);
+        }
+        // (`incl`: on from the NUL too.)
+        return if l < text.line_count() { (l + 1, 0) } else { (l, n) };
+    }
+    if l < text.line_count() { (l + 1, 0) } else { (l, c) }
+}
+
+/// `dec`, or `decl` (`skip_nul`: to the last char of the line above, not its end).
+fn dec_vim(text: &Text, (l, c): Pos, skip_nul: bool) -> Pos {
+    if c > 0 {
+        let line = text.line(l - 1);
+        return (l, graphemes::prev(&line, c.min(line.len())));
+    }
+    if l > 1 {
+        let line = text.line(l - 2);
+        let n = line.len();
+        if skip_nul && n > 0 {
+            return (l - 1, graphemes::prev(&line, n));
+        }
+        return (l - 1, n);
+    }
+    (l, c)
 }
 
 /// `searchpair({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {timeout}]]]])`.
@@ -790,7 +908,7 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
         if st.lastpos == pos && st.cur < st.cnt {
             // `cur += 0`.
         } else {
-            let mut s = Search { text: &text, pat: &p, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: cpo_c };
+            let mut s = Search { text: &text, pat: &p, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: cpo_c, end_pos: (0, 0) };
             let limit = deadline(timeout);
             let mut done_search = false;
             let mut lastpos = st.lastpos;
@@ -909,7 +1027,7 @@ fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool
     let mut cursor = (e.win.line + 1, 0);
     let mut found_pos: Pos = (0, 0);
     let mut options = Opts::default();
-    let mut s = Search { text: &text, pat: &p, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: e.buf.opts.cpoptions.contains('c') };
+    let mut s = Search { text: &text, pat: &p, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: e.buf.opts.cpoptions.contains('c'), end_pos: (0, 0) };
     let mut t;
     loop {
         t = s.searchit(&mut cursor, true, options).is_some();

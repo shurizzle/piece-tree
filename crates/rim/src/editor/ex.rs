@@ -25,8 +25,9 @@ pub(super) enum Base {
     Line(usize),
     /// `'x`
     Mark(char),
-    /// `/pat/`, or `?pat?` when `back`; an empty pattern is the last search.
-    Search { pat: String, back: bool },
+    /// `/pat/`, or `?pat?` when `back`; an empty pattern is the last search. `off` is the offset `do_search` reads after it (a line
+    /// offset only: `get_address` gives no `SEARCH_OPT`), which becomes the one of the last search.
+    Search { pat: String, back: bool, off: search::Offset },
     /// `\/` and `\?`: the last search pattern; `\&` (`sub`): the last substitute pattern.
     Again { back: bool, sub: bool },
 }
@@ -113,7 +114,8 @@ fn addr(s: &mut &str) -> Result<Option<Addr>, String> {
     } else if let Some(d) = s.chars().next().filter(|c| matches!(c, '/' | '?')) {
         *s = &s[1..];
         let (pat, _) = field(s, d, keep_escape);
-        Some(Base::Search { pat, back: d == '?' })
+        let off = if s.starts_with(['+', '-']) || s.starts_with(|c: char| c.is_ascii_digit()) { search::Offset::parse(s) } else { search::Offset::None };
+        Some(Base::Search { pat, back: d == '?', off })
     } else if let Some(c) = s.strip_prefix('\\').and_then(|r| r.chars().next()).filter(|c| matches!(c, '/' | '?' | '&')) {
         *s = &s[2..];
         Some(Base::Again { back: c == '?', sub: c == '&' })
@@ -1233,12 +1235,14 @@ impl Editor {
             Base::Last => count,
             Base::Line(n) => *n,
             Base::Mark(m) => self.pos_of(self.mark(*m).ok_or("E20: Mark not set")?).0 + 1,
-            Base::Search { pat, back } => {
+            Base::Search { pat, back, off } => {
                 // `SEARCH_HIS` of the address: a pattern given goes into the search history.
                 if !pat.is_empty() {
                     self.history.add(super::cmdhist::HIST_SEARCH, pat, '\0', Some(self.maptick));
                 }
-                self.address_search(pat, *back, cur)?
+                let r = self.address_search(pat, *back, cur);
+                self.address_search_dir(*back, *off);
+                r?
             }
             Base::Again { back, sub } => self.address_again(*back, *sub, cur)?,
         };
@@ -1256,8 +1260,21 @@ impl Editor {
         };
         let mut s = Search::new(&format!("(?m){}", self.buf.opts.case_pattern(&pat)))?;
         s.pat = pat;
+        // (`save_re_pat` keeps the pattern only: the direction and the offset of the last search stay.)
+        if let Some(old) = &self.last_search {
+            (s.back, s.offset) = (old.back, old.offset);
+        }
         self.set_last_search(Some(s.clone()));
         Ok(s)
+    }
+
+    /// `do_search` of a `/pat/` or `?pat?` address: its direction is the one `n` goes in (`v:searchforward`), with the offset after the
+    /// pattern.
+    pub(super) fn address_search_dir(&mut self, back: bool, off: search::Offset) {
+        self.set_vim_var_nr("searchforward", i64::from(!back));
+        if let Some(s) = &mut self.last_search {
+            (s.back, s.offset) = (back, off);
+        }
     }
 
     /// `/pat/`: the next line (after 1-based `cur`) with a match, wrapping; `?pat?`: the previous.
@@ -1278,7 +1295,10 @@ impl Editor {
             let from = if cur < text.line_count() { text.line_to_offset(cur) } else { text.len() };
             search::find_forward(text, &s.re, from, from)
         };
-        let (m, _) = found.ok_or_else(|| format!("E486: Pattern not found: {}", s.pat))?;
+        let (m, wrapped) = found.ok_or_else(|| if self.buf.opts.wrapscan { format!("E486: Pattern not found: {}", s.pat) } else { search::no_wrap_error(back, &s.pat) })?;
+        if wrapped && !self.buf.opts.wrapscan {
+            return Err(search::no_wrap_error(back, &s.pat));
+        }
         Ok(text.offset_to_line(m.start) + 1)
     }
 
@@ -3353,8 +3373,8 @@ mod tests {
         assert_eq!(range("+,++d"), two(at(Base::Current, 1), at(Base::Current, 2)));
         assert_eq!(range(" :2,3d"), two(at(Base::Line(2), 0), at(Base::Line(3), 0)));
         assert_eq!(range("d"), Ok(None));
-        let search = |pat: &str, back| at(Base::Search { pat: pat.into(), back }, 0);
-        assert_eq!(range("/a\\/b/+1;?c?d"), Ok(Some(LineRange { first: at(Base::Search { pat: "a/b".into(), back: false }, 1), last: Some(search("c", true)), semi: true })));
+        let search = |pat: &str, back| at(Base::Search { pat: pat.into(), back, off: search::Offset::None }, 0);
+        assert_eq!(range("/a\\/b/+1;?c?d"), Ok(Some(LineRange { first: at(Base::Search { pat: "a/b".into(), back: false, off: search::Offset::Lines(1) }, 1), last: Some(search("c", true)), semi: true })));
         assert_eq!(range("/x"), Ok(Some(LineRange { first: search("x", false), last: None, semi: false })));
         assert_eq!(range(r"\/,\?"), two(at(Base::Again { back: false, sub: false }, 0), at(Base::Again { back: true, sub: false }, 0)));
         assert_eq!(range(r"\/;\&p"), Ok(Some(LineRange { first: at(Base::Again { back: false, sub: false }, 0), last: Some(at(Base::Again { back: false, sub: true }, 0)), semi: true })));

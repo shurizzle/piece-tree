@@ -137,7 +137,9 @@ impl Editor {
                             Some(l) if l > 0 => l.min(self.line_count() as i64),
                             _ => cur,
                         };
-                        match self.address_search(&pat, d == b'?', from.max(0) as usize) {
+                        let r = self.address_search(&pat, d == b'?', from.max(0) as usize);
+                        self.address_search_dir(d == b'?', line_off.map_or(crate::editor::search::Offset::None, |o| crate::editor::search::Offset::Lines(o as isize)));
+                        match r {
                             Ok(l) => lnum = Some(line_off.map_or(l as i64, |o| (l as i64 + o).clamp(1, self.line_count() as i64))),
                             Err(e) => {
                                 self.error(e);

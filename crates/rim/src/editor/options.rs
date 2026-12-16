@@ -197,6 +197,8 @@ pub(super) struct Options {
     /// Matches of the last search are highlighted; incsearch: the pattern being typed is.
     pub hlsearch: bool,
     pub incsearch: bool,
+    /// 'wrapscan': a search goes on at the other end of the text.
+    pub wrapscan: bool,
     /// Lines kept above and below the cursor when scrolling.
     pub scrolloff: usize,
     /// `'sidescrolloff'`, `'sidescroll'`, `'scrolljump'`, `'window'`; `scroll` and `win_height` are the scratch of the window's `'scroll'` and height.
@@ -500,6 +502,7 @@ impl Default for Options {
             smartcase: false,
             hlsearch: true,
             incsearch: true,
+            wrapscan: true,
             scrolloff: 0,
             sidescrolloff: 0,
             sidescroll: 1,
@@ -749,6 +752,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("smartcase", Some("scs"), true),
     ("hlsearch", Some("hls"), true),
     ("incsearch", Some("is"), true),
+    ("wrapscan", Some("ws"), true),
     ("scrolloff", Some("so"), false),
     ("sidescrolloff", Some("siso"), false),
     ("sidescroll", Some("ss"), false),
@@ -903,7 +907,7 @@ impl Options {
     pub fn copy_global(&self, to: &mut Options) {
         (to.background, to.termguicolors, to.report, to.modelines, to.verbose) = (self.background, self.termguicolors, self.report, self.modelines, self.verbose);
         (to.maxsearchcount, to.history) = (self.maxsearchcount, self.history);
-        (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase);
+        (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase, to.wrapscan) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase, self.wrapscan);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
         (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
         (to.autocompletedelay, to.autocompletetimeout, to.completetimeout) = (self.autocompletedelay, self.autocompletetimeout, self.completetimeout);
@@ -1281,6 +1285,7 @@ impl Options {
             "smartcase" => Some(&mut self.smartcase),
             "hlsearch" => Some(&mut self.hlsearch),
             "incsearch" => Some(&mut self.incsearch),
+            "wrapscan" => Some(&mut self.wrapscan),
             "termguicolors" => Some(&mut self.termguicolors),
             "showmode" => Some(&mut self.showmode),
             "showmatch" => Some(&mut self.showmatch),
@@ -1369,6 +1374,7 @@ impl Options {
             "smartcase" => on(self.smartcase, name),
             "hlsearch" => on(self.hlsearch, name),
             "incsearch" => on(self.incsearch, name),
+            "wrapscan" => on(self.wrapscan, name),
             "termguicolors" => on(self.termguicolors, name),
             "showmode" => on(self.showmode, name),
             "showmatch" => on(self.showmatch, name),
