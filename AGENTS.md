@@ -51,6 +51,7 @@ python3 -I tools/keymaps.py <neovim runtime> > crates/rim/src/editor/keymaps.rs 
 python3 -I tools/wrap_cases.py conceal > crates/rim/src/editor/script/cases/conceal.vim   # the corpus of 'conceallevel' and 'concealcursor' (record it with `tools/vimscript_oracle.py`)
 python3 -I tools/wrap_cases.py tshl > crates/rim/src/editor/script/cases/tshl.vim   # the corpus of search and window matches over the colors of a tree-sitter query (`cases/tshl.scm`, Lua) (record it with `tools/vimscript_oracle.py`)
 python3 -I tools/conceal_oracle.py crates/rim/src/editor/conceal.cases   # re-record what Neovim draws for hidden text in each mode (needs nvim, runs it in a pty); replayed by `concealcursor_modes_draw_as_neovim_does`
+tools/oracle_parsers.sh ~/src/neovim/build   # put rim's grammars (the crates of Cargo.lock: c, lua, markdown) into the Neovim of the oracle; again after updating one, then record the tree-sitter corpora
 python3 -I tools/vimscript_oracle.py       # re-record Neovim's output for crates/rim/src/editor/script/cases/*.vim (needs nvim 0.12.7: `NVIM=<path>` and `VIMRUNTIME=<runtime>` name a build; the golden files say which one they came from; only when cases change)
 ```
 
