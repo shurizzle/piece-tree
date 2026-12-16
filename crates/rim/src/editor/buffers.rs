@@ -691,11 +691,16 @@ impl Editor {
         match self.buf.path.clone().map(|p| if nofileread { Ok((Document::new(""), true, false)) } else { read_doc(&p) }) {
             Some(Ok((doc, endofline, had_bytes))) => {
                 self.buf.load(doc, endofline, had_bytes);
+                // `readfile` with `BF_CHECK_RO`: a file this process may not write makes the buffer 'readonly'.
+                if !nofileread && self.buf.path.as_deref().is_some_and(|p| p.is_file() && super::script::sysfuncs::file_readonly(p)) {
+                    self.buf.opts.readonly = true;
+                }
                 self.dir_message();
             }
             Some(Err(_)) => {
                 self.buf.load(Document::new(""), true, false);
                 self.denied_message();
+                self.au.read_failed = true;
             }
             None => self.buf.load(Document::new(""), true, false),
         }
@@ -704,6 +709,10 @@ impl Editor {
     /// `readfile` when the file cannot be opened: `[Permission Denied]`, and the buffer is 'readonly' (`w!` is needed).
     pub(super) fn denied_message(&mut self) {
         self.buf.opts.readonly = true;
+        // (`filemess` gives nothing under `:silent`, a redirection does not get it either.)
+        if self.scripts.msg_silent != 0 {
+            return;
+        }
         let name = self.buf_short_name();
         // `filemess`: with `O` in 'shortmess' the message overwrites the line a message left (`msg_scroll` off: `\r`).
         let cr = if self.msgs.redir_col != 0 && self.buf.opts.shortmess('O') { "\r" } else { "" };

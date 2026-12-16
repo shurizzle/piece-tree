@@ -224,3 +224,22 @@ line    4:          W10: Warning: Changing a readonly file
 "f.x" [readonly] --No lines in buffer-- ['']
 
   1 %a=  "f.x"                          line 1
+"---
+
+"f.x" [Permission Denied]
+['BufLeave', 'BufWinLeave', 'BufEnter'] 1 1 f.x
+"---
+
+['BufLeave', 'BufWinLeave', 'BufEnter'] 1 1 f.x 
+"---
+
+"f.x" [Permission Denied]
+['BufEnter'] 1 1 f.x 2
+"---
+
+1
+"---
+
+"f.x" [Permission Denied]
+"f.x" [Permission Denied]
+['BufEnter'] 1 1

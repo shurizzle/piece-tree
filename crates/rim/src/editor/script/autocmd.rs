@@ -149,6 +149,8 @@ pub(in crate::editor) struct Autocmds {
     pub(in crate::editor) freed: Option<usize>,
     /// The buffer just entered was read from its file: `BufReadPre`/`BufReadPost` wait for `enter_events`.
     pub(in crate::editor) read: bool,
+    /// The file of the buffer entered could not be opened (`readfile` failed): `open_buffer` gives only `BufEnter`.
+    pub(in crate::editor) read_failed: bool,
 }
 
 /// A deferred event: its number, its pattern, its buffer and its `v:event`.
@@ -188,6 +190,7 @@ impl Default for Autocmds {
             left: None,
             freed: None,
             read: false,
+            read_failed: false,
         };
         for g in DEFAULT_GROUPS {
             a.augroup_add(g);
@@ -2015,6 +2018,15 @@ impl Editor {
     pub(in crate::editor) fn enter_events(&mut self) {
         if let Some(l) = self.au.left {
             self.au_win_leave(l, false);
+        }
+        if std::mem::take(&mut self.au.read_failed) {
+            self.au.read = false;
+            if std::mem::take(&mut self.buf.kmap_init) {
+                let _ = self.keymap_init();
+            }
+            let id = self.buf.id;
+            self.au_buf(EVENT_BUFENTER, id);
+            return;
         }
         if std::mem::take(&mut self.au.read) && !self.read_pre() {
             self.read_post();

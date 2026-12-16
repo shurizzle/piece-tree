@@ -300,3 +300,57 @@ call setfperm('f.x', '---------')
 e
 echo execute('file') getline(1, '$')
 echo execute('ls')
+
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+let g:ev = []
+for e in ["BufReadPre","BufReadPost","BufEnter","BufNew","BufAdd","FileType","BufWinEnter","BufNewFile","BufRead","BufLeave","BufWinLeave"]
+  execute 'au ' .. e .. ' * call add(g:ev, "' .. e .. '")'
+endfor
+badd f.x
+let g:ev = []
+b f.x
+echo g:ev &ro line('$') bufname('%')
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+let g:ev = []
+for e in ["BufReadPre","BufReadPost","BufEnter","BufNew","BufAdd","FileType","BufWinEnter","BufNewFile","BufRead","BufLeave","BufWinLeave"]
+  execute 'au ' .. e .. ' * call add(g:ev, "' .. e .. '")'
+endfor
+argadd f.x
+let g:ev = []
+silent! last
+echo g:ev &ro line('$') bufname('%') v:errmsg
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', '---------')
+let g:ev = []
+for e in ["BufReadPre","BufReadPost","BufEnter","BufWinEnter","BufRead"]
+  execute 'au ' .. e .. ' * call add(g:ev, "' .. e .. '")'
+endfor
+badd f.x
+let g:ev = []
+sbuffer f.x
+echo g:ev &ro line('$') bufname('%') winnr('$')
+"---
+call writefile(["a"], "f.x")
+call setfperm('f.x', 'r--------')
+badd f.x
+b f.x
+echo &ro
+"---
+call writefile(["a"], "f.x")
+call writefile(["b"], "g.x")
+call setfperm('f.x', '---------')
+let g:ev = []
+for e in ["BufReadPre","BufReadPost","BufEnter","BufWinEnter","BufRead","BufUnload"]
+  execute 'au ' .. e .. ' * call add(g:ev, "' .. e .. '")'
+endfor
+e f.x
+e g.x
+bunload f.x
+let g:ev = []
+b f.x
+echo g:ev &ro line('$')
