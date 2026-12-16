@@ -5978,7 +5978,11 @@ impl Editor {
     /// So an expression sees the lines above substituted and its own line as it was, the cursor on the match in it. With
     /// `count` (`n`) nothing is substituted. The text and the cursor are put back after.
     /// With `cut`, the preview: the matches it keeps (`cut.deferred`) stop at the line the loop of `do_sub` does not come to.
-    fn sub_expr_reps(&mut self, hay: &Text, re: &piece_tree::Regex, src: &str, found: &[Range<usize>], count: bool, cut: Option<&cmdpreview::PreviewCut>) -> Vec<String> {
+    /// An expression that leaves `aborting()` true (an error in `:try` or under `abort`, once a function is called after it:
+    /// `update_force_abort`) ends the command: its match is not substituted (`sublen == 0 || aborting()`) and the loop over the
+    /// lines stops. A count has counted it already, and the matches after it on its line too; the list is then shorter than `found`, and
+    /// the second value is where the cursor was put for that match (`curwin->w_cursor`, where `do_sub` leaves it).
+    fn sub_expr_reps(&mut self, hay: &Text, re: &piece_tree::Regex, src: &str, found: &[Range<usize>], count: bool, cut: Option<&cmdpreview::PreviewCut>) -> (Vec<String>, Option<(usize, usize)>) {
         let cursor = (self.win.line, self.win.col);
         let base = self.buf.doc.text().clone();
         // The buffer as `do_sub` has it; offsets of `base` from the line being substituted on are `delta` further in it.
@@ -5988,6 +5992,7 @@ impl Editor {
         let (mut ls, mut copy, mut acc) = (0, 0, String::new());
         let mut prev: Option<&Range<usize>> = None;
         let mut out = Vec::with_capacity(found.len());
+        let mut aborted = None;
         for (i, m) in found.iter().enumerate() {
             let gate = cut.map(|c| (c, c.deferred.borrow()[i]));
             if let Some((c, (l, true, _))) = gate
@@ -6015,6 +6020,15 @@ impl Editor {
             }
             (self.win.line, self.win.col) = self.pos_of(at);
             let rep = self.sub_expr(&script::statefuncs::SubExpr::Src(src), script::statefuncs::SubMatch { groups, lines: true }).unwrap_or_default();
+            if self.aborting() {
+                aborted = Some((self.win.line, self.win.col));
+                if count {
+                    // (The expressions of the rest of the line find `aborting()`: their functions are not called.)
+                    let line = base.offset_to_line(start);
+                    out.extend(found[i..].iter().take_while(|f| base.offset_to_line(f.start.min(base.len())) == line).map(|_| String::new()));
+                }
+                break;
+            }
             if let Some((c, (l, _, takes))) = gate {
                 c.substituted(l, takes, rep.matches(['\r', '\n']).count() - rep.matches("\r\n").count());
             }
@@ -6036,7 +6050,7 @@ impl Editor {
             self.buf.doc.swap_text(base);
         }
         (self.win.line, self.win.col) = cursor;
-        out
+        (out, aborted)
     }
 
     /// `do_sub`; with `pv`, the 'inccommand' preview (`cmdpreview_ns > 0`): nothing is remembered, nothing said, the text changed
@@ -6316,15 +6330,16 @@ impl Editor {
                     }
                 }
             }
-            let n = found.len();
             // `do_count`: an expression is evaluated for each match all the same, in the sandbox and with 'modifiable' off.
             if let Some(src) = &expr {
                 let ma = std::mem::replace(&mut self.buf.opts.modifiable, false);
                 self.scripts.sandbox += 1;
-                self.sub_expr_reps(&hay, &search.re, src, &found, true, None);
+                let counted = self.sub_expr_reps(&hay, &search.re, src, &found, true, None).0.len();
+                found.truncate(counted);
                 self.scripts.sandbox -= 1;
                 self.buf.opts.modifiable = ma;
             }
+            let n = found.len();
             self.set_last_search(Some(search));
             self.hl = true;
             if n == 0 {
@@ -6347,14 +6362,22 @@ impl Editor {
             }
             return false;
         }
+        // Where an expression that aborts left the cursor.
+        let mut aborted = None;
         // The saves `do_sub` makes, line by line, before the text changes.
         let plan = if let Some(src) = &expr {
             // The matches first, then their replacements in order (each expression on the text as `do_sub` has it at its match),
             // then the plan made of them.
             let mut kept: Vec<Range<usize>> = hay.captures_from(&search.re, start).filter_map(|g| g[0].clone()).filter(|m| pick(m.clone())).collect();
-            let reps = self.sub_expr_reps(&hay, &search.re, src, &kept, false, defer.then_some(&cut));
-            // The preview ended before the last of them.
+            let reps;
+            (reps, aborted) = self.sub_expr_reps(&hay, &search.re, src, &kept, false, defer.then_some(&cut));
+            // The preview or an expression that aborts ended before the last of them.
             kept.truncate(reps.len());
+            if aborted.is_some() {
+                // Only the lines substituted on count (`sub_nlines`).
+                let last = kept.last().map(|m| text.offset_to_line(m.start.min(text.len())));
+                lines.retain(|l| last.is_some_and(|last| *l <= last));
+            }
             let mut reps = reps.into_iter();
             let mut next = kept.iter().peekable();
             let keep = |m: Range<usize>| next.next_if(|k| **k == m).is_some();
@@ -6442,6 +6465,11 @@ impl Editor {
         self.set_last_search(Some(search));
         self.hl = true;
         if n == 0 {
+            // The match an expression aborted at was found (`got_match`): no error, the cursor stays where that match put it.
+            if let Some(at) = aborted {
+                (self.win.line, self.win.col) = at;
+                return preview;
+            }
             // Inside `:global` a line without a match is no error, and the `e` flag silences it too.
             if s.error && !self.scripts.global_busy {
                 self.error(format!("E486: Pattern not found: {pat}"));
@@ -6471,7 +6499,8 @@ impl Editor {
         // The line where the last replacement ends (the edits are in order, each in the text
         // left by the previous ones, so the last one is already in final coordinates).
         let last_edit = last_planned.expect("n > 0");
-        let l = self.buf.doc.text().offset_to_line(last_edit.start + last_edit.new_len);
+        // (An expression that aborted leaves it on the line of its match.)
+        let l = aborted.map_or_else(|| self.buf.doc.text().offset_to_line(last_edit.start + last_edit.new_len), |a| a.0);
         self.win.line = l;
         self.set_col(self.first_non_blank(l));
         self.clamp_normal();
@@ -6642,7 +6671,11 @@ impl Editor {
                         hay.insert(text.len(), "\n");
                     }
                     let src = src.to_string();
-                    self.sub_expr_reps(&hay, &re, &src, std::slice::from_ref(&m), false, None).pop().unwrap_or_default().replace("\r\n", "\n").replace('\r', "\n")
+                    // An expression that aborts ends the command.
+                    match self.sub_expr_reps(&hay, &re, &src, std::slice::from_ref(&m), false, None).0.pop() {
+                        Some(r) => r.replace("\r\n", "\n").replace('\r', "\n"),
+                        None => return self.confirm_finish(),
+                    }
                 }
                 None => rep,
             };

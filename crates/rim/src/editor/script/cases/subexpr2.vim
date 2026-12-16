@@ -3597,3 +3597,1271 @@ let v:errmsg = ''
 silent! 1,2s/$/X\rY/g
 echo string(g:log)
 echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  %s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y' . "\r"/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'éa', 'xax'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+try | %s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y'/g | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'xax', 'ab', 'xax', 'aa b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! %s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y'/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'ab', 'a', 'éa'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  %s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y' . "Z\rW"/gn
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'xax', 'xax'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run()
+  %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y' . "\r"/ge
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'ba'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | %s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? 1 + : 'Y' . "Z\rW"/g | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'ba', 'éa'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+silent! s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch . toupper('x') : 'Y'/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'ba', 'ab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y'/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'b', 'bab', 'b', 'ab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y' . "\r"/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'ab', 'éa'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y' . "Z\rW"/n
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'éa', 'aa b', 'ba'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+%s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y'/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'ba', 'b', 'xax', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y' . "\r"/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | %s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch . toupper('x') : 'Y' . "\r"/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', '', 'ab', 'éa'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+try | %s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y'/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', ''])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', ''])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+%s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? 1 + : 'Y'/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'a', 'b', 'a', 'éa'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+try | %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [{}][0] . line('.') : 'Y'/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'ab', '', ''])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [{}][0] . line('.') : 'Y' . "Z\rW"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'ba', ''])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y' . "\r"/ge
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! %s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? 1 + : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'ba'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y'/e | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? function('tr') : 'Y' . "\r"/gn
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | %s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch . toupper('x') : 'Y' . "Z\rW"/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+%s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y' . "Z\rW"/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'aa b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? 1 + : 'Y' . "\r"/n
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'aa b', 'bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch : 'Y' . "\r"/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'aa b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! %s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y' . "Z\rW"/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'a', 'aa b', 'xax'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y' . "Z\rW"/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'a'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [{}][0] . line('.') : 'Y' . "Z\rW"/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'xax', 'a', 'ab'])
+let g:log = []
+call cursor(4, 1)
+let v:errmsg = ''
+%s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'aa b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! %s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? 1 + : 'Y'/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'ab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/b\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y'/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'a', 'bab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [{}][0] . line('.') : 'Y'/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'b', '', 'ab', ''])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch . toupper('x') : 'Y' . "\r"/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y' . "\r"/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'aa b', 'b'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+silent! %s/b$/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? {'a': 1} : 'Y'/ge
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'bab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+%s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch : 'Y' . "Z\rW"/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y' . "Z\rW"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'aa b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+%s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [{}][0] . line('.') : 'Y'/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y'/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'ba', '', 'ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! %s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? function('tr') : 'Y' . "\r"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+try | %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch . toupper('x') : 'Y'/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'b', 'aa b'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run()
+  s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [1, [2]] : 'Y' . "\r"/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+%s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? function('tr') : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'aa b', 'aa b', 'ba', 'a'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y' . "\r"/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  %s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? 1 + : 'Y'/
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'a', 'xax', 'ab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? 1 + : 'Y' . "Z\rW"/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? function('tr') : 'Y' . "Z\rW"/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'aa b', 'ab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [{}][0] . line('.') : 'Y' . "Z\rW"/e | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! %s/b\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [1, [2]] : 'Y' . "\r"/ge
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'b', '', 'ab', 'b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', '', 'éa', 'a'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y'/g
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'ab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | %s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [1, [2]] : 'Y'/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'ba', 'b', 'xax', 'aa b'])
+let g:log = []
+call cursor(5, 1)
+let v:errmsg = ''
+silent! %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? {'a': 1} : 'Y' . "Z\rW"/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'ab', 'aa b', 'b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! %s/b\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y' . "Z\rW"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'a', 'a', 'aa b'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+try | %s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? function('tr') : 'Y' . "Z\rW"/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'ba', 'a'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | s/b$/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y'/gn | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'xax', 'a'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+%s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [{}][0] . line('.') : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'a', 'bab', 'a'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch . toupper('x') : 'Y'/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'bab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y'/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'éa', 'éa', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! %s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? {'a': 1} : 'Y' . "\r"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y'/e
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'a'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y'/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'éa', 'ab', '', 'bab'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+silent! s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y' . "Z\rW"/ge
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'bab', 'a'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+%s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y' . "\r"/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [1, [2]] : 'Y' . "\r"/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'bab', 'aa b', 'éa'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? {'a': 1} : 'Y'/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', '', 'a', 'éa'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  %s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? 1 + : 'Y' . "Z\rW"/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'bab', 'xax'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run()
+  %s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? 1 + : 'Y' . "\r"/
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'bab', 'b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? function('tr') : 'Y'/ge
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'ba', 'a'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch . toupper('x') : 'Y' . "\r"/ge
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', '', ''])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+try | s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y'/ge | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+%s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? function('tr') : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y' . "Z\rW"/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'a', 'a', 'ba', 'ab'])
+let g:log = []
+call cursor(5, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y' . "Z\rW"/gn
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', '', 'éa'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y'/
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'a', 'bab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? 1 + : 'Y'/
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', '', 'xax', 'éa', 'xax'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run()
+  s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y'/ge
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'b', 'xax', 'éa'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+silent! s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? function('tr') : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', '', 'ba'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y' . "Z\rW"/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'xax', 'xax', 'ba', 'xax'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/b\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y'/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'a', 'ba', 'ab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+%s/b\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y' . "Z\rW"/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'xax', 'éa', 'ba', ''])
+let g:log = []
+call cursor(4, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y' . "Z\rW"/gn
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'bab', 'xax', 'b', 'ab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+try | %s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? {'a': 1} : 'Y' . "Z\rW"/gn | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'ab', 'b', 'aa b', 'bab'])
+let g:log = []
+call cursor(5, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch . toupper('x') : 'Y'/e
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'éa', 'ab', 'ba'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+%s/a/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? {'a': 1} : 'Y' . "\r"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'ab'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+silent! s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y' . "\r"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'ba', '', 'b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  %s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y' . "Z\rW"/ge
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! %s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? {'a': 1} : 'Y'/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'bab', 'a', 'aa b', 'éa'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch . toupper('x') : 'Y' . "\r"/e | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! %s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? function('tr') : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'a', '', 'bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+s/b$/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'éa', 'aa b', 'bab', 'bab'])
+let g:log = []
+call cursor(4, 1)
+let v:errmsg = ''
+%s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y' . "\r"/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'aa b', ''])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  s/b$/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch : 'Y' . "\r"/
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y'/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'xax'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y'/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'a', 'aa b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'bab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y'/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'ba', 'bab', 'a'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? nosuch : 'Y' . "Z\rW"/g | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  s/[ab]\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch : 'Y'/n
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+function! Run()
+  %s/\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y'/ge
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ab', 'b', '', 'éa', 'ab'])
+let g:log = []
+call cursor(4, 1)
+let v:errmsg = ''
+function! Run()
+  s/b/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [{}][0] . line('.') : 'Y'/g
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'ab'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+try | s/$/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [1, [2]] : 'Y'/g | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', '', 'bab'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+%s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? function('tr') : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'ab', ''])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [1, [2]] : 'Y' . "Z\rW"/
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', '', 'a', 'bab'])
+let g:log = []
+call cursor(4, 1)
+let v:errmsg = ''
+silent! s/x\na/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch : 'Y'/gn
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['b', 'aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run() abort
+  %s/b\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? [{}][0] . line('.') : 'Y'/n
+  let g:log += ['after']
+endfunction
+silent! call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+try | %s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch . toupper('x') : 'Y'/e | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['', 'éa'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+silent! s/\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? [{}][0] . line('.') : 'Y'/e
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'ba', ''])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+function! Run()
+  %s/b$/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y' . "\r"/gn
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b', 'xax', 'aa b', 'ba', 'b'])
+let g:log = []
+call cursor(5, 1)
+let v:errmsg = ''
+function! Run()
+  %s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch : 'Y'/e
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['éa', 'ab', 'xax', 'xax'])
+let g:log = []
+call cursor(4, 1)
+let v:errmsg = ''
+function! Run()
+  s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch . toupper('x') : 'Y'/e
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['ba', 'b', 'b'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | %s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? {'a': 1} : 'Y'/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'xax', 'a', 'ba', 'xax'])
+let g:log = []
+call cursor(2, 1)
+let v:errmsg = ''
+try | %s/a./\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? [{}][0] . line('.') : 'Y' . "\r"/ | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['xax', '', 'ab', 'ba', 'bab'])
+let g:log = []
+call cursor(5, 1)
+let v:errmsg = ''
+%s/a\n/\=len(add(g:log, line('.') . ':' . col('.'))) == 3 ? 1 + : 'Y'/g
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+function! Run()
+  s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? 1 + : 'Y' . "\r"/e
+  let g:log += ['after']
+endfunction
+call Run()
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['a', 'aa b'])
+let g:log = []
+call cursor(1, 1)
+let v:errmsg = ''
+try | %s/a*\nb/\=len(add(g:log, line('.') . ':' . col('.'))) == 1 ? nosuch . toupper('x') : 'Y'/e | catch | let g:log += ['caught ' . v:exception] | endtry
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg
+"---
+set report=0
+call setline(1, ['bab', 'a', 'ab', 'b', 'bab'])
+let g:log = []
+call cursor(3, 1)
+let v:errmsg = ''
+%s/^/\=len(add(g:log, line('.') . ':' . col('.'))) == 2 ? nosuch : 'Y' . "Z\rW"/ge
+echo string(g:log)
+echo string(getline(1, '$')) line('.') col('.') v:errmsg

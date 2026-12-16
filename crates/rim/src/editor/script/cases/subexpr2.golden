@@ -2226,3 +2226,711 @@ E486: Pattern not found: [ab]\n
 2 substitutions on 2 lines
 []
 ['baX', 'Y', 'bX', 'Y'] 4 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: x\na
+['after']
+['ba', 'b'] 2 1 E486: Pattern not found: x\na
+"---
+
+3 substitutions on 3 lines
+['1:1', '2:1', '3:1']
+['Ybab', 'Yéa', '1', '[2]', 'xax'] 5 1 
+"---
+
+Error in {file}:
+line    6:
+E121: Undefined variable: nosuch
+5 substitutions on 1 line
+['1:2', '1:5', '1:8', '1:12', '1:17']
+['bxaxYabYxaxYaa bY'] 1 1 E121: Undefined variable: nosuch
+"---
+
+2 matches on 2 lines
+['3:1', '4:3', 'after']
+['xax', 'ab', 'a', 'éa'] 1 1 
+"---
+
+['after']
+['b', 'xax', 'xax'] 3 1 
+"---
+
+1 substitution on 1 line
+['1:1', 'caught Vim(substitute):E109: Missing '':'' after ''?''']
+['b', 'ba'] 2 1 
+"---
+
+[]
+['', 'ba', 'éa'] 3 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E731: Using a Dictionary as a String
+3 substitutions on 3 lines
+['1:1', '2:1', '3:1', 'after']
+['Y', 'Yba', 'ab'] 3 1 E731: Using a Dictionary as a String
+"---
+
+1 substitution on 1 line
+['1:3']
+['éY', 'b', 'bab', 'b', 'ab'] 2 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: a*\nb
+['after']
+['b', 'ab', 'éa'] 2 1 E486: Pattern not found: a*\nb
+"---
+
+2 matches on 2 lines
+['1:2', '3:1']
+['bab', 'éa', 'aa b', 'ba'] 2 1 
+"---
+
+1 substitution on 1 line
+['2:2', 'after']
+['aa b', 'bY', '', 'b', 'xax', 'xax'] 3 1 
+"---
+
+['caught Vim(substitute):E486: Pattern not found: \nb']
+['b', 'xax'] 2 1 
+"---
+
+1 substitution on 1 line
+['4:3']
+['aa b', '', 'ab', 'éY'] 4 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: a.
+[]
+['ba', ''] 2 1 E486: Pattern not found: a.
+"---
+
+Error in {file}:
+line    6:
+E109: Missing ':' after '?'
+1 substitution on 1 line
+['1:2']
+['a', ''] 1 1 E109: Missing ':' after '?'
+"---
+
+1 substitution on 1 line
+['2:1']
+['a', 'Y', 'a', 'éa'] 2 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: a.
+[]
+['', 'ab', '', ''] 3 1 E486: Pattern not found: a.
+"---
+
+2 substitutions on 1 line
+['1:3', '2:2', 'after']
+['éY', 'bY', ''] 3 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: \nb
+[]
+['ba', 'xax'] 2 1 E486: Pattern not found: \nb
+"---
+
+1 substitution on 1 line
+['2:3']
+['ab', 'baY'] 2 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: a*\nb
+['after']
+['ba'] 1 1 E486: Pattern not found: a*\nb
+"---
+
+2 substitutions on 1 line
+['1:1', '2:5', 'caught Vim(substitute):E121: Undefined variable: nosuch']
+['YZ', 'Wxax'] 2 1 
+"---
+
+1 substitution on 1 line
+['1:3']
+['baYZ', 'W'] 2 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: a*\nb
+['after']
+['a', 'aa b'] 2 1 E486: Pattern not found: a*\nb
+"---
+
+1 substitution on 1 line
+['1:5']
+['aa bY', 'aa b', 'bab'] 2 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: a\n
+[]
+['', 'aa b'] 2 1 E486: Pattern not found: a\n
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: :
+1 substitution on 1 line
+['1:5', 'after']
+['aa ba', 'aa b', 'xax'] 1 1 E121: Undefined variable: :
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E731: Using a Dictionary as a String
+1 substitution on 1 line
+['1:2', 'after']
+['x', 'a'] 1 1 E731: Using a Dictionary as a String
+"---
+
+4 substitutions on 4 lines
+['1:2', '3:4', '5:2', '6:3']
+['bYZ', 'W', 'xaxYZ', 'W', 'a{''a'': 1}', 'abYZ', 'W'] 7 1 
+"---
+
+Error in {file}:
+line    6:
+E109: Missing ':' after '?'
+Error in {file}:
+line    6:
+E121: Undefined variable: :
+2 substitutions on 1 line
+['1:3', '1:7']
+['abaa b'] 1 1 E121: Undefined variable: :
+"---
+
+['after']
+['', 'ab'] 1 1 
+"---
+
+1 substitution on 1 line
+['2:1', 'after']
+['b', 'Ybab'] 2 1 
+"---
+
+['after']
+['', 'b', '', 'ab', ''] 1 1 
+"---
+
+1 substitution on 1 line
+['1:1', 'after']
+['Y', ''] 2 1 
+"---
+
+3 substitutions on 3 lines
+['1:4', '2:4', '3:1']
+['aa {''a'': 1}', 'aa Y', 'Y'] 3 1 
+"---
+
+1 substitution on 1 line
+['1:4']
+['babYZ', 'Wab'] 2 1 
+"---
+
+1 substitution on 1 line
+['1:1']
+['YZ', 'Wba'] 2 1 
+"---
+
+Error in {file}:
+line    6:
+E731: Using a Dictionary as a String
+2 substitutions on 2 lines
+['1:4', '2:5']
+['éaY', 'aa b'] 2 1 E731: Using a Dictionary as a String
+"---
+
+2 substitutions on 1 line
+['1:2', '1:6', 'after']
+['aYaa Y'] 1 1 
+"---
+
+Error in {file}:
+line    6:
+E729: Using a Funcref as a String
+3 substitutions on 2 lines
+['1:3', '1:4', '3:2']
+['ébY', '', 'bY', ''] 4 1 E729: Using a Funcref as a String
+"---
+
+2 substitutions on 1 line
+['1:2', '1:5', 'caught Vim(substitute):E121: Undefined variable: nosuch']
+['bYba'] 1 1 
+"---
+
+2 substitutions on 1 line
+['3:1', '5:2', 'after']
+['bab', 'b', '1', '[2]', 'Y', ' b'] 6 2 
+"---
+
+Error in {file}:
+line    6:
+E729: Using a Funcref as a String
+2 substitutions on 1 line
+['1:2', '1:5']
+['aaa YZ', 'W'] 2 1 E729: Using a Funcref as a String
+"---
+
+1 substitution on 1 line
+['2:1', 'after']
+['bab', 'Y', ' b', 'aa b', 'ba', 'a'] 3 2 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E109: Missing ':' after '?'
+E121: Undefined variable: :
+2 substitutions on 2 lines
+['1:1', '2:1', 'after']
+['ba', 'b'] 2 1 E121: Undefined variable: :
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: \nb
+[]
+['éa', 'a', 'xax', 'ab'] 2 1 E486: Pattern not found: \nb
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: a.
+['after']
+['b'] 1 1 E486: Pattern not found: a.
+"---
+
+[]
+['b', 'aa b', 'ab'] 2 1 
+"---
+
+[]
+['xax', 'bab'] 1 1 
+"---
+
+Error in {file}:
+line    6:
+E121: Undefined variable: :
+1 substitution on 1 line
+['2:2']
+['b', 'b', '', 'ab', 'b'] 2 1 E121: Undefined variable: :
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+4 substitutions on 3 lines
+['1:1', '1:2', '3:3', '4:1', 'after']
+['Y b', '', 'éY', 'Y'] 4 1 E121: Undefined variable: nosuch
+"---
+
+2 substitutions on 2 lines
+['1:1', '4:1']
+['1', '[2]', 'a', 'Yab'] 4 1 
+"---
+
+4 matches on 4 lines
+['1:1', '2:2', '3:1', '5:4']
+['a', 'ba', 'b', 'xax', 'aa b'] 5 1 
+"---
+
+1 substitution on 1 line
+['3:4']
+['ba', 'ab', 'aa YZ', 'W'] 4 1 
+"---
+
+2 substitutions on 1 line
+['1:3', '2:3', 'caught Vim(substitute):E729: Using a Funcref as a String']
+['baYZ', 'Waa', 'aa b'] 2 1 
+"---
+
+['caught Vim(substitute):E486: Pattern not found: b$']
+['xax', 'ba', 'a'] 2 1 
+"---
+
+1 substitution on 1 line
+['3:1']
+['ab', 'xax', 'Y'] 3 1 
+"---
+
+1 substitution on 1 line
+['1:4']
+['aa Ya', 'bab', 'a'] 1 1 
+"---
+
+['caught Vim(substitute):E486: Pattern not found: \nb']
+['ba', 'bab'] 2 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: x\na
+[]
+['b', 'éa', 'éa', 'xax'] 2 1 E486: Pattern not found: x\na
+"---
+
+['after']
+['a', 'ba'] 1 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: a*\nb
+[]
+['éa', 'a'] 2 1 E486: Pattern not found: a*\nb
+"---
+
+[]
+['éa', 'éa', 'ab', '', 'bab'] 3 1 
+"---
+
+Error in {file}:
+line    6:
+E121: Undefined variable: nosuch
+1 match on 1 line
+['1:2']
+['b', 'bab', 'a'] 3 1 E121: Undefined variable: nosuch
+"---
+
+1 substitution on 1 line
+['1:1', 'after']
+['1', '[2]', 'b', 'b'] 3 1 
+"---
+
+1 substitution on 1 line
+['1:2', 'after']
+['a{''a'': 1}', 'bab', 'aa b', 'éa'] 1 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: b
+['after']
+['', '', 'a', 'éa'] 2 1 E486: Pattern not found: b
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: x\na
+['after']
+['xax', 'bab', 'xax'] 3 1 E486: Pattern not found: x\na
+"---
+
+1 substitution on 1 line
+['2:3']
+['éa', 'baYb'] 2 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+3 substitutions on 1 line
+['1:2', '2:2', '3:1', 'after']
+['aY', 'bY', ''] 3 1 E121: Undefined variable: nosuch
+"---
+
+1 substitution on 1 line
+['1:1']
+['Yba', '', ''] 1 1 
+"---
+
+1 substitution on 1 line
+['1:2']
+['bY'] 1 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+2 substitutions on 1 line
+['1:3', '1:6', 'after']
+['éaa YZ', 'W'] 2 1 E121: Undefined variable: nosuch
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+5 matches on 5 lines
+['1:2', '2:1', '3:1', '4:2', '5:1', 'after']
+['bab', 'a', 'a', 'ba', 'ab'] 5 1 E121: Undefined variable: nosuch
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: x\na
+['after']
+['a', '', 'éa'] 3 1 E486: Pattern not found: x\na
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E109: Missing ':' after '?'
+1 substitution on 1 line
+['2:1', 'after']
+['bab', 'ab'] 2 1 E109: Missing ':' after '?'
+"---
+
+['after']
+['b', '', 'xax', 'éa', 'xax'] 3 1 
+"---
+
+Error in {file}:
+line    6:
+E729: Using a Funcref as a String
+1 substitution on 1 line
+['3:4']
+['', 'b', 'xaxéa'] 3 1 E729: Using a Funcref as a String
+"---
+
+2 substitutions on 2 lines
+['1:2', '3:2', 'after']
+['bYZ', 'W', 'bYZ', 'W'] 4 1 
+"---
+
+['after']
+['b', 'xax', 'xax', 'ba', 'xax'] 1 1 
+"---
+
+[]
+['éa', 'a', 'ba', 'ab'] 1 1 
+"---
+
+1 match on 1 line
+['4:1', 'after']
+['a', 'xax', 'éa', 'ba', ''] 4 1 
+"---
+
+1 substitution on 1 line
+['1:2']
+['bYZ', 'Wb'] 2 1 
+"---
+
+5 matches on 5 lines
+['1:1', '2:1', '3:1', '4:1', '5:1']
+['ba', 'bab', 'xax', 'b', 'ab'] 1 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+1 substitution on 1 line
+['5:2', 'after']
+['bab', 'ab', 'b', 'aa b', 'bb'] 5 1 E121: Undefined variable: nosuch
+"---
+
+4 substitutions on 4 lines
+['1:2', '2:3', '4:1', '6:2']
+['b{''a'': 1}b', 'éY', '', 'Y', 'b', 'bY', ''] 7 1 
+"---
+
+1 substitution on 1 line
+['2:2']
+['xax', 'aY', ''] 3 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: :
+1 substitution on 1 line
+['2:2', 'after']
+['b', 'b', 'b'] 2 1 E121: Undefined variable: :
+"---
+
+1 substitution on 1 line
+['1:2']
+['bY'] 1 1 
+"---
+
+1 substitution on 1 line
+['2:3', 'caught Vim(substitute):E121: Undefined variable: nosuch']
+['xax', 'baa', 'aa b', 'éa'] 2 1 
+"---
+
+1 substitution on 1 line
+['1:2']
+['bY'] 1 1 
+"---
+
+1 substitution on 1 line
+['1:4']
+['aa YZ', 'W', 'a', '', 'bab'] 2 1 
+"---
+
+2 substitutions on 1 line
+['1:2', '2:3']
+['bY', 'éY', 'aa b', 'bab', 'bab'] 3 1 
+"---
+
+1 substitution on 1 line
+['2:4', 'after']
+['xax', 'aa Y', '', ''] 3 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: a*\nb
+[]
+['ba'] 1 1 E486: Pattern not found: a*\nb
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: \nb
+['after']
+['aa b', 'xax'] 1 1 E486: Pattern not found: \nb
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: a*\nb
+[]
+['éa', 'a', 'aa b'] 2 1 E486: Pattern not found: a*\nb
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: b
+[]
+['', 'bab'] 1 1 E486: Pattern not found: b
+"---
+
+1 substitution on 1 line
+['2:3']
+['', 'baYZ', 'W', 'bab', 'a'] 3 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+1 match on 1 line
+['1:2', 'after']
+['ba'] 1 1 E121: Undefined variable: nosuch
+"---
+
+2 substitutions on 1 line
+['1:4', '1:8', 'after']
+['xaxYxaxY'] 1 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: b
+['after']
+['ab', 'b', '', 'éa', 'ab'] 4 1 E486: Pattern not found: b
+"---
+
+1 substitution on 1 line
+['1:1']
+['Y', 'ab'] 1 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: x\na
+[]
+['b', '', 'bab'] 3 1 E486: Pattern not found: x\na
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: \nb
+[]
+['ba', 'aa b'] 1 1 E486: Pattern not found: \nb
+"---
+
+1 substitution on 1 line
+['3:1']
+['éa', 'ab', 'YZ', 'W'] 4 1 
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: x\na
+[]
+['xax', '', 'a', 'bab'] 4 1 E486: Pattern not found: x\na
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E486: Pattern not found: b\nb
+['after']
+['b', 'aa b'] 1 1 E486: Pattern not found: b\nb
+"---
+
+[]
+['ba'] 1 1 
+"---
+
+[]
+['', 'éa'] 1 1 
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: :
+1 match on 1 line
+['1:3', 'after']
+['bab', 'ba', ''] 3 1 E121: Undefined variable: :
+"---
+
+Error in {file}[10]..function Run:
+line    1:
+E121: Undefined variable: nosuch
+5 substitutions on 5 lines
+['1:1', '2:1', '3:1', '4:1', '5:1', 'after']
+['Yaa b', 'xax', 'Yaa b', 'Yba', 'Yb'] 5 1 E121: Undefined variable: nosuch
+"---
+
+1 substitution on 1 line
+['4:1', 'after']
+['éa', 'ab', 'xax', 'Yxax'] 4 1 
+"---
+
+['caught Vim(substitute):E486: Pattern not found: a.']
+['ba', 'b', 'b'] 2 1 
+"---
+
+1 substitution on 1 line
+['1:2', 'caught Vim(substitute):E731: Using a Dictionary as a String']
+['b', 'xax', 'a', 'ba', 'xax'] 2 1 
+"---
+
+Error in {file}:
+line    6:
+E109: Missing ':' after '?'
+1 substitution on 1 line
+['4:2']
+['xax', '', 'ab', 'bbab'] 4 1 E109: Missing ':' after '?'
+"---
+
+['after']
+['aa b'] 1 1 
+"---
+
+[]
+['a', 'aa b'] 1 1 
+"---
+
+Error in {file}:
+line    6:
+E121: Undefined variable: nosuch
+5 substitutions on 5 lines
+['1:1', '3:1', '4:1', '6:1', '8:1']
+['YZ', 'Wbab', 'a', 'YZ', 'Wab', 'YZ', 'Wb', 'YZ', 'Wbab'] 9 1 E121: Undefined variable: nosuch
