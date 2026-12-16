@@ -1403,6 +1403,10 @@ impl Editor {
             let mut cut_here = false;
             // The virtual text of the marks of this line (`draw_virt_text`), and where the text of the last row ended (`eol_col`).
             let mut vt_items = self.virt_text_items(n);
+            let blend_ui = vt_items.iter().any(super::virttext::VtItem::blends).then(|| {
+                let env = self.buf.opts.env();
+                (hl::Ui::new(&self.hl_groups, env), hl::Ui::new(&self.hl_groups, hl::Env { gui: !env.gui, ..env }), env.gui)
+            });
             let mut vt_eol: Option<usize> = None;
             // The inline virtual text of the line takes cells of the text: `cells` knows how many, and they are painted over blanks.
             let inl_line = self.inline_of(n);
@@ -1669,7 +1673,7 @@ impl Editor {
                             true if left > 0 => graphemes::cells(s, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).find(|c| c.end() > left).map_or(s.len(), |c| c.a),
                             true => 0,
                         };
-                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, start_byte, last, w, gutter: gut_cells, cell_of: &cell_of, tabs };
+                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, start_byte, last, w, gutter: gut_cells, cell_of: &cell_of, tabs, ui: blend_ui.as_ref().map(|(a, b, g)| (a, b, *g)), cul: n == self.win.line && self.win.opts.cursorline && !matches!(self.mode, Mode::Visual(_)) };
                 super::virttext::draw_virt_row(&mut spans, &mut vt_items, &mut vt_eol, &vrow);
                     }
                     // `linehl` of a sign: the whole line gets the group, to the end of the window.

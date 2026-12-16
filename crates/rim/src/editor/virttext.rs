@@ -2,7 +2,6 @@
 //!
 //! The text goes over the cells of the rows of its line after they are made: after the last row (`eol`, `eol_right_align`), on the row of
 //! the mark (`overlay`, `right_align`, `win_col`). It takes no cell of the text, so the rows of a line do not change.
-// shortcut: `hl_mode` `blend` combines, upgrade with a corpus of it.
 
 use super::{
     graphemes,
@@ -47,6 +46,10 @@ pub(super) struct VtRow<'a> {
     /// The cell of the cluster that starts at a byte of this row, when it is drawn here.
     pub cell_of: &'a dyn Fn(usize) -> Option<usize>,
     pub tabs: graphemes::Tabs<'a>,
+    /// For `hl_mode` `blend`: the groups in the color plane drawn and in the other one, and whether the one drawn is the RGB one.
+    pub ui: Option<(&'a hl::Ui, &'a hl::Ui, bool)>,
+    /// Whether the row has the background of 'cursorline' (under the cells that are not virtual text).
+    pub cul: bool,
 }
 
 impl super::Editor {
@@ -178,7 +181,43 @@ fn draw_item(spans: &mut Vec<Span>, item: &VtItem, col: usize, row: &VtRow) -> u
             let cells = if is_tab { row.tabs.pad(at.saturating_sub(row.gutter)).min(maxcells) } else { graphemes::width(g, 1) };
             // `combine` goes over what the cell had (the background of 'cursorline' too, when the text of the row is there); `replace` has nothing of it.
             let own = c.style.unwrap_or((hl::Style::default(), hl::Style::default()));
-            let style = if item.hl_mode >= 2 && c.style.is_none() && matches!(cell_style(spans, at), Some(Style::NonText | Style::NonTextEdge | Style::SpecialKey | Style::Whitespace)) {
+            // `hl_blend_attrs`: a group with `blend` mixes with the cell under it, and a blank of it shows the char there; without one it replaces.
+            if let (3, Some((ui, alt, gui))) = (item.hl_mode, row.ui)
+                && own.0.blend > 0
+                && !is_tab
+            {
+                let under = cell_style(spans, at).unwrap_or(Style::Plain);
+                let (mut b0, mut b1) = (super::screen::plane(under, ui, false), super::screen::plane(under, alt, true));
+                // (The cell under it has the background of 'cursorline' as `screen.rs` `resolve` gives it.)
+                if row.cul && !matches!(under, Style::Virt(..) | Style::NonTextEdge) {
+                    let over = b0.bg.is_none();
+                    b0.bg = b0.bg.or(ui.cursor_line.bg);
+                    b1.bg = if over { alt.cursor_line.bg.or(b1.bg) } else { b1.bg.or(alt.cursor_line.bg) };
+                }
+                let ratio = i32::from(own.0.blend);
+                let through = g == " ";
+                let blend = |b, f, rgb, ui: &hl::Ui| super::pum::blend_plane(ratio, b, f, through, rgb, ui.normal);
+                // (`Virt`: what is drawn is all there is, 'cursorline' does not go over it.)
+                let style = Style::Virt(blend(b0, own.0, gui, ui), blend(b1, own.1, !gui, alt));
+                // (The char under a blank stays; a wide one cut by it is a blank.)
+                let text = if through {
+                    let t: String = take_cols(spans, at, at + 1).into_iter().map(|s| s.text).collect();
+                    if t.is_empty() { " ".into() } else { t }
+                } else {
+                    g.to_string()
+                };
+                if cells > maxcells {
+                    pieces.push((" ".into(), style));
+                    at += 1;
+                    break 'chunks;
+                }
+                pieces.push((text, style));
+                at += cells;
+                continue;
+            }
+            let style = if item.hl_mode == 3 {
+                Style::Virt(own.0, own.1)
+            } else if item.hl_mode >= 2 && c.style.is_none() && matches!(cell_style(spans, at), Some(Style::NonText | Style::NonTextEdge | Style::SpecialKey | Style::Whitespace)) {
                 // A chunk without a group over the cells of a char of 'listchars' leaves them as they are (`combine` of nothing).
                 cell_style(spans, at).unwrap_or(Style::Plain)
             } else if item.hl_mode >= 2 {
@@ -228,6 +267,11 @@ pub(super) struct InlinePaint {
 }
 
 impl VtItem {
+    /// `hl_mode` `blend`.
+    pub(super) fn blends(&self) -> bool {
+        self.hl_mode == 3
+    }
+
     /// The cells of the text (a Tab is the two of `^I`).
     pub(super) fn width(&self) -> usize {
         self.chunks.iter().map(|c| graphemes::iter(&c.text).map(|g| if g == "\t" { 2 } else { graphemes::width(g, 1) }).sum::<usize>()).sum()
@@ -456,7 +500,7 @@ impl super::Editor {
             c.text = kept;
         }
         let item = VtItem { pos: VPos::Eol, col: 0, hl_mode: 1, repeat: false, hide: false, byte: 0, width: 0, chunks, draw: None };
-        let row = VtRow { end_byte: usize::MAX, start_byte: 0, last: true, w, gutter: start, cell_of: &|_| None, tabs };
+        let row = VtRow { end_byte: usize::MAX, start_byte: 0, last: true, w, gutter: start, cell_of: &|_| None, tabs, ui: None, cul: false };
         draw_item(&mut spans, &item, start, &row);
         spans
     }

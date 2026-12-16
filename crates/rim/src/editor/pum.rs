@@ -900,7 +900,7 @@ fn forced(s: hl::Style, normal: hl::Style) -> (i32, i32, hl::Attrs) {
 }
 
 /// `hl_blend_attrs` for one color plane: `rgb` is the plane of RGB colors, else the `cterm` one.
-fn blend_plane(ratio: i32, back: hl::Style, front: hl::Style, through: bool, rgb: bool, normal: hl::Style) -> hl::Style {
+pub(super) fn blend_plane(ratio: i32, back: hl::Style, front: hl::Style, through: bool, rgb: bool, normal: hl::Style) -> hl::Style {
     if rgb {
         let (bfg, bbg, battrs) = forced(back, normal);
         let (ffg, fbg, fattrs) = forced(front, normal);

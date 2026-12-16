@@ -23512,3 +23512,4638 @@ call cursor(1, 11)
 normal! 3zl
 let g:d = Win()
 echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [[' ', 'VbB'], ['  ', 'VbD'], ['  ', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['x'], ['  ', 'Search'], ['a b', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '  indented line', 'tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 8, {'virt_text': [['x']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 2, 6, {'virt_text': [['a\tb', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'tab	here	x', '  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 7, {'virt_text': [['x', 'VbE'], ['x', 'VbC'], ['  ', 'VbB']], 'virt_text_win_col': 6, 'strict': v:false, 'hl_mode': 'replace', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 2, 4, {'virt_text': [['a\tb', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['a b', 'Todo'], ['日本', 'VbE']], 'virt_text_win_col': 14, 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbA', 'end_col': 22})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', '  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['a\tb', 'VbC'], ['  ', 'Search'], ['a b', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [[' ', 'VbC'], ['日本', 'Search']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 10, 'priority': 10})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [[' ', 'Todo'], ['a\tb', 'VbC'], ['a\tb', 'Search']], 'virt_text_win_col': 20, 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbA', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['x'], ['abc', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'Todo', 'end_col': 25, 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [[' ', 'Todo'], ['x', 'VbC']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 0, 10, {'virt_text': [['  ', 'VbE'], ['abc', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 25, 'priority': 4096})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', '  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 12, {'virt_text': [['  ', 'VbD'], ['ZZZZ', 'Search'], ['a\tb', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['abc', 'Search'], ['日本'], ['  ', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 3, {'virt_text': [['  ', 'VbC'], [' ', 'VbB'], ['a\tb', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 15})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [[' ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['  '], ['日本', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['a\tb', 'Todo'], ['a\tb', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['abc', 'Todo']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['  '], ['ZZZZ', 'VbC'], [' ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 15, {'virt_text': [[' ', 'VbE'], ['日本', 'Search']], 'virt_text_win_col': 0, 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 17, {'virt_text': [['a\tb', 'VbD'], [' ', 'VbD']], 'virt_text_win_col': 18, 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 1, 25, {'virt_text': [[' ', 'Todo'], [' ', 'VbB']], 'virt_text_win_col': 4, 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbB', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['a\tb', 'VbC'], ['a\tb', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', 'dddddddddddddddddddddddddddddd', '  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['ZZZZ', 'Todo'], ['a\tb', 'VbB'], ['a b', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 30})
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [['日本', 'VbE']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 1, 25, {'virt_text': [['a b', 'VbB'], ['  ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 30, 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['a\tb', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 10, 'priority': 4096})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['日本', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['  ', 'Search'], ['ZZZZ', 'Todo'], ['a b', 'VbE']], 'virt_text_win_col': 5, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 10})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['a b', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbA', 'end_col': 22, 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 1, 8, {'virt_text': [['日本', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 7, {'virt_text': [['a\tb', 'VbB'], ['abc', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 16, {'virt_text': [['abc']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 27, {'virt_text': [['  ', 'VbE'], ['  ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 30})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['a b', 'VbD'], ['abc', 'VbD'], ['日本']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', '', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 3, {'virt_text': [['x', 'VbE'], ['  ', 'VbD'], ['日本', 'VbB']], 'virt_text_win_col': 3, 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['abc'], ['日本', 'Todo'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 0, 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 29, {'virt_text': [['日本', 'VbA'], ['x', 'Todo'], ['ZZZZ', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 26, {'virt_text': [['a\tb']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbA', 'end_col': 30, 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['a\tb', 'Search'], ['abc']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['x', 'Search']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'Todo', 'end_col': 30, 'priority': 4096})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 29, {'virt_text': [['  ', 'VbB'], ['日本', 'Todo']], 'virt_text_win_col': 1, 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['a\tb', 'VbE']], 'virt_text_win_col': 2, 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['  ', 'VbD'], ['  ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 30})
+call nvim_buf_set_extmark(0, ns, 0, 25, {'virt_text': [['a b', 'VbC'], [' ', 'VbB']], 'virt_text_win_col': 7, 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 10, {'virt_text': [['  ', 'Todo'], ['abc', 'VbB'], [' ', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 1, 21, {'virt_text': [[' ', 'VbB'], ['abc', 'VbA'], ['abc', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 1, 17, {'virt_text': [['x'], ['a\tb'], ['x', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['ZZZZ', 'VbC'], ['日本', 'Search'], ['日本', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [['x'], ['abc', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'Todo', 'end_col': 10})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['a\tb', 'VbC'], ['abc', 'Todo']], 'virt_text_win_col': 3, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['abc', 'VbC'], ['  ', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 0, 10, {'virt_text': [['ZZZZ', 'Search'], ['ZZZZ', 'VbC'], ['a b', 'VbA']], 'virt_text_win_col': 10, 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbA', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 1, 8, {'virt_text': [['  ', 'VbE'], [' ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'alpha beta gamma delta', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 12, {'virt_text': [['日本', 'VbE'], [' ', 'Todo'], ['  ', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['abc', 'Todo'], ['a b'], ['日本', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 11, {'virt_text': [['ZZZZ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbE', 'end_col': 15})
+call matchadd('Search', 'a')
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['a b', 'VbA'], ['abc', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 24, {'virt_text': [['a\tb', 'VbA']], 'virt_text_win_col': 9, 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['ZZZZ', 'VbA'], ['abc', 'Todo']], 'virt_text_win_col': 15, 'strict': v:false, 'hl_mode': 'blend', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['x', 'VbC']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['ZZZZ', 'VbC'], [' ', 'VbC']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['ZZZZ', 'Search'], ['a\tb', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 22, {'virt_text': [['abc', 'Search'], ['  ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 1, 6, {'virt_text': [['a b', 'Todo'], ['日本']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 22, 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['日本', 'Todo'], ['日本', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 9, {'virt_text': [['日本'], ['abc', 'Search'], ['abc', 'Search']], 'virt_text_win_col': 16, 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['abc'], ['a\tb', 'VbD']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['日本', 'Todo'], ['  ', 'Todo'], ['  ', 'VbD']], 'virt_text_win_col': 8, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 6, {'virt_text': [['x', 'VbA'], ['x', 'VbC']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [[' ', 'VbB'], ['a\tb', 'VbE'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 22, {'virt_text': [['  ', 'VbD'], [' ', 'Search'], ['x', 'VbC']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['  ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['ZZZZ', 'Todo'], ['  ', 'Search'], [' ', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbA', 'end_col': 22})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['  ', 'VbD']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 0})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['日本'], ['a\tb', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['x'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a\tb', 'VbD'], ['ZZZZ']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbA', 'end_col': 0})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['x', 'VbC'], [' ', 'Search'], ['a b', 'VbB']], 'virt_text_win_col': 19, 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'Todo', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 0, 11, {'virt_text': [['x', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 10, {'virt_text': [['x', 'VbE'], ['a\tb', 'VbE'], [' ', 'VbC']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a\tb', 'VbC'], ['ZZZZ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['ZZZZ', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 22})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'tab	here	x', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 22, {'virt_text': [['a\tb']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 30})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['日本'], ['日本', 'VbD'], ['a b', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [[' ', 'VbA'], ['a\tb', 'VbC'], [' ', 'VbC']], 'virt_text_win_col': 1, 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['a\tb', 'Todo'], [' ', 'Search']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 1, 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['abc', 'Todo']], 'virt_text_win_col': 10, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 30, 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'tab	here	x', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['ZZZZ', 'VbC'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 11, {'virt_text': [['x', 'VbC'], ['a\tb', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 22, 'priority': 4096})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['日本'], ['x', 'Search'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['日本', 'VbE'], ['ZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', '日本語 text ünï wide', 'tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['ZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 10})
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['  ', 'VbA'], ['ZZZZ', 'VbD'], ['x', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['  '], ['x', 'VbA'], ['a\tb', 'Todo']], 'virt_text_win_col': 16, 'strict': v:false, 'hl_mode': 'combine'})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 22, {'virt_text': [[' ', 'VbD'], ['日本', 'VbD'], [' ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['日本', 'VbD']], 'virt_text_win_col': 15, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 30, 'priority': 4096})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [['日本', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['a b', 'VbD']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '日本語 text ünï wide', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [[' '], ['a\tb', 'Todo'], ['ZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['ZZZZ', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 0})
+call nvim_buf_set_extmark(0, ns, 1, 21, {'virt_text': [['日本'], ['  ', 'VbD']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbA', 'end_col': 25})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'tab	here	x', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 6, {'virt_text': [['  '], ['x', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'priority': 5000})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 10, {'virt_text': [['x', 'Todo'], ['  ', 'VbC']], 'virt_text_win_col': 10, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['a\tb', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['a b', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '日本語 text ünï wide', ''])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['  ', 'VbA'], ['日本', 'VbA'], ['a\tb', 'VbD']], 'virt_text_win_col': 20, 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', '  indented line', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['abc', 'Search']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['a\tb', 'Todo']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'combine', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['abc', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 10})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['a\tb', 'VbC'], ['  ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [[' ', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['abc', 'Search']], 'virt_text_win_col': 15, 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 27, {'virt_text': [['a b'], [' ', 'VbD'], ['x', 'Search']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine'})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [[' ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbB', 'end_col': 15})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 28, {'virt_text': [['a b', 'Search'], ['ZZZZ'], ['a b']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 30, 'priority': 5000})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['abc', 'VbA']], 'virt_text_win_col': 10, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['a\tb', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['x', 'VbC']], 'virt_text_win_col': 13, 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'Todo', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['  ', 'Todo'], ['日本', 'VbD']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a\tb', 'Search'], ['ZZZZ', 'VbB'], [' ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'dddddddddddddddddddddddddddddd', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['日本', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['ZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['ZZZZ', 'VbA'], ['x', 'VbA'], ['abc', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbB', 'end_col': 1, 'priority': 5000})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 25, {'virt_text': [[' ', 'VbD'], ['a\tb', 'VbC']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 25, 'priority': 5000})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['日本', 'Todo'], [' ', 'VbE']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbA', 'end_col': 15})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', 'alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 16, {'virt_text': [['日本', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 23, {'virt_text': [['a\tb', 'Todo'], ['ZZZZ', 'VbB'], ['abc', 'Search']], 'virt_text_win_col': 9, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 25})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'dddddddddddddddddddddddddddddd', '  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 24, {'virt_text': [['  ', 'VbE']], 'virt_text_win_col': 3, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 11, {'virt_text': [['x', 'Search']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbD', 'end_col': 15})
+call nvim_buf_set_extmark(0, ns, 1, 27, {'virt_text': [['日本', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 1, 16, {'virt_text': [['a\tb', 'VbB'], ['  ', 'VbC']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['  ', 'Todo'], ['a\tb']], 'virt_text_win_col': 10, 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'Todo', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [[' ', 'VbC'], ['abc', 'Todo']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['ZZZZ', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd', 'tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['a\tb', 'Search'], ['a b', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['x', 'VbD'], ['  ', 'Todo'], ['a b', 'Search']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['ZZZZ', 'Search'], [' ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['  '], ['x', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'combine', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['abc', 'VbD']], 'virt_text_win_col': 17, 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbB', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 1, 2, {'virt_text': [['日本', 'VbC']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 22})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 24, {'virt_text': [['  ', 'VbA'], ['a\tb', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 1, 8, {'virt_text': [['a b', 'Search'], [' '], [' ', 'VbE']], 'virt_text_win_col': 2, 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 1, 13, {'virt_text': [['a\tb', 'Todo'], ['abc', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 1, 3, {'virt_text': [['日本', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine'})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['  ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [[' ', 'Search'], ['abc', 'VbE'], ['a\tb', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['a b', 'Todo'], [' ', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 15, 'priority': 10})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['x', 'VbE'], ['a b', 'VbE'], ['x', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['日本', 'VbE'], ['a b', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['a b', 'VbE'], ['a\tb', 'VbA'], [' ', 'VbA']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['a\tb', 'VbE'], [' ', 'Search'], ['a\tb', 'VbE']], 'virt_text_win_col': 14, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 22})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [[' ', 'VbE'], ['a b'], ['  ', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', 'alpha beta gamma delta', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['a b', 'VbB'], ['abc', 'Todo'], ['a\tb', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', '日本語 text ünï wide', 'tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['x', 'VbD'], ['ZZZZ', 'Search'], [' ', 'VbC']], 'virt_text_win_col': 16, 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 1, 17, {'virt_text': [['  ', 'VbE'], ['a\tb', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['a\tb', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['  ', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['abc', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 0, 11, {'virt_text': [['x', 'VbA'], ['日本', 'Search'], ['a b', 'VbA']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['ZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbC', 'end_col': 22})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'tab	here	x', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a b', 'VbC'], ['ZZZZ']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['x']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['ZZZZ', 'VbC'], ['a b'], ['  ', 'Search']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['a b'], ['日本', 'VbB'], ['a b']], 'virt_text_win_col': 5, 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a b', 'VbE'], ['日本', 'Todo'], ['  ', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'Search', 'end_col': 10, 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['  ', 'VbA'], ['ZZZZ', 'VbB'], ['a\tb', 'VbA']], 'virt_text_win_col': 3, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 10})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', 'alpha beta gamma delta', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['ZZZZ', 'VbB'], ['a\tb', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 30})
+call nvim_buf_set_extmark(0, ns, 0, 26, {'virt_text': [['ZZZZ']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine'})
+call matchadd('Search', 'a')
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 1, {'virt_text': [['  '], ['x', 'Search'], ['x']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'Search', 'end_col': 1})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['  ', 'Todo']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['x'], ['abc', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a b', 'VbB'], ['a b', 'Todo']], 'virt_text_win_col': 8, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbA', 'end_col': 0})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'alpha beta gamma delta', ''])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [['ZZZZ', 'VbB'], [' ', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 18, {'virt_text': [['日本', 'Todo'], ['ZZZZ']], 'virt_text_win_col': 9, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 18, {'virt_text': [['x'], ['日本', 'VbA'], [' ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 29, {'virt_text': [['a b'], ['a\tb']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['abc', 'VbA'], ['ZZZZ', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'priority': 5000})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['a b', 'Todo']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['日本', 'VbA'], ['a b', 'VbE']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 16, {'virt_text': [['a\tb', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 30})
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [['a b', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbC', 'end_col': 30})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['a\tb', 'VbE'], [' ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [['a\tb', 'VbA'], ['ZZZZ', 'Todo']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 10, {'virt_text': [['  '], ['a b'], ['  ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['abc', 'VbA'], ['a b', 'Todo'], ['abc', 'VbC']], 'virt_text_win_col': 15, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['a\tb', 'VbE'], ['  ', 'VbC'], ['a b']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 15})
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['  ', 'Search']], 'virt_text_win_col': 13, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', ''])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 20, {'virt_text': [['a\tb', 'Search'], [' ', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 14, {'virt_text': [['日本', 'Search'], ['ZZZZ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'priority': 10})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 15, {'virt_text': [['abc', 'VbB'], ['日本'], [' ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 25, 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 16, {'virt_text': [['a\tb', 'VbD']], 'virt_text_win_col': 9, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['a b', 'VbD'], ['日本', 'Search'], ['a b', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbC', 'end_col': 15})
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [[' ', 'Search'], ['abc', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 15, 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [[' ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['abc'], ['  ', 'VbC'], ['a b', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 15})
+call matchadd('Search', 'a')
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', '日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a\tb', 'Todo'], ['abc']], 'virt_text_win_col': 10, 'strict': v:false, 'hl_mode': 'combine', 'priority': 10})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 15, {'virt_text': [['abc', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['x', 'VbD'], ['ZZZZ', 'VbD'], ['a\tb', 'Search']], 'virt_text_win_col': 15, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['x', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 5, {'virt_text': [['a b', 'Todo'], ['日本', 'VbD'], ['a\tb', 'VbD']], 'virt_text_win_col': 7, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 15})
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [[' ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'alpha beta gamma delta', 'tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 22, {'virt_text': [['x']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['a\tb', 'Todo'], ['ZZZZ', 'VbE'], [' ', 'Search']], 'virt_text_win_col': 6, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 15, 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [[' '], ['ZZZZ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbB', 'end_col': 15, 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['  ', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [[' ', 'VbB'], ['x', 'Todo'], ['a\tb', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbE', 'end_col': 30, 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['abc', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [['abc', 'VbB'], ['a\tb', 'Todo'], ['abc', 'Search']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['abc', 'VbE'], ['a b', 'VbA'], ['abc', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', '', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['a\tb', 'VbE'], [' ', 'VbC']], 'virt_text_win_col': 5, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 25})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['ZZZZ', 'Search'], ['x', 'Todo']], 'virt_text_win_col': 19, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 11, {'virt_text': [['x', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [[' ', 'VbE'], ['x', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbA', 'end_col': 22, 'priority': 5000})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['  ', 'Todo']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 25, {'virt_text': [['x', 'Todo'], [' ', 'VbD'], ['x', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 0, 17, {'virt_text': [['ZZZZ', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 26, {'virt_text': [['a b', 'VbA'], ['abc', 'Search']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'tab	here	x', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 15, {'virt_text': [['ZZZZ'], ['  ', 'VbA'], ['ZZZZ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['a b'], ['a b', 'VbA']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['a b']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [[' ', 'VbB'], ['x', 'Search']], 'virt_text_win_col': 6, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [[' ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbD', 'end_col': 10})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [[' ', 'Todo'], ['a\tb', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['abc', 'VbD'], ['  ']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', ''])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [['日本', 'Todo'], [' ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 1, {'virt_text': [['x', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['a b', 'Todo']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 22, {'virt_text': [['abc', 'VbB'], ['日本', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', '  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['a b', 'VbA']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbA', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 1, 12, {'virt_text': [['x', 'Search'], ['日本', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'tab	here	x', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [[' '], [' ', 'Todo']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'replace'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['ZZZZ', 'Todo']], 'virt_text_win_col': 16, 'strict': v:false, 'hl_mode': 'combine', 'priority': 5000})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['x', 'VbC'], ['ZZZZ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['日本', 'VbD'], ['a\tb', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [[' ', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbB', 'end_col': 10})
+call nvim_buf_set_extmark(0, ns, 0, 7, {'virt_text': [['abc', 'Todo'], ['  ', 'Search'], ['a b', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbB', 'end_col': 10, 'priority': 5000})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x', 'dddddddddddddddddddddddddddddd', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 20, {'virt_text': [['a b', 'VbC'], ['a b']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbE', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 1, 22, {'virt_text': [['日本', 'VbC']], 'virt_text_win_col': 15, 'strict': v:false, 'hl_mode': 'combine', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 2, 2, {'virt_text': [['x', 'VbC']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 21, {'virt_text': [['x', 'VbC'], ['ZZZZ']], 'virt_text_win_col': 12, 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', '', '  indented line'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['ZZZZ', 'Search'], ['abc', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 11, {'virt_text': [[' ', 'VbD'], ['  ', 'Todo'], ['ZZZZ', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['ZZZZ', 'VbA']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Todo', 'end_col': 0})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 28, {'virt_text': [[' ', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['  ', 'VbE'], ['a b', 'VbE']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['dddddddddddddddddddddddddddddd', '', 'tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['  ', 'Search']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['a b', 'VbE'], ['x', 'VbA'], ['abc', 'VbE']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 2, 7, {'virt_text': [['a b', 'VbC']], 'virt_text_win_col': 5, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 8, {'virt_text': [['x'], ['日本', 'VbA'], [' ', 'VbA']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 10})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', ''])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['a\tb', 'VbE'], ['日本', 'VbD']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'Search', 'end_col': 0})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set cul
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['abc', 'VbA']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbE', 'end_col': 15, 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['a b', 'Search'], ['a b', 'VbC']], 'virt_text_win_col': 18, 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'Search', 'end_col': 15})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', '', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['x', 'Search'], ['abc', 'Todo'], ['ZZZZ', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 0})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['日本', 'VbA'], ['  ', 'VbB']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta', ''])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 0, {'virt_text': [['x', 'Search'], ['日本', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbA', 'end_col': 0})
+call nvim_buf_set_extmark(0, ns, 0, 12, {'virt_text': [[' ', 'VbE'], ['abc', 'Search'], ['x', 'Todo']], 'virt_text_win_col': 11, 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbE', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 0, 25, {'virt_text': [['abc'], ['  ', 'Todo'], ['  ', 'VbC']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 25, {'virt_text': [['abc', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 2, {'virt_text': [['a b', 'Todo'], ['  ']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 13, {'virt_text': [['abc', 'VbD'], ['  ', 'Search'], ['  ', 'VbB']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '  indented line', 'dddddddddddddddddddddddddddddd'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [[' '], ['日本', 'Search'], ['a b', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 2, 9, {'virt_text': [['  ', 'VbE'], ['  ', 'Search']], 'virt_text_win_col': 8, 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(3, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', '', 'alpha beta gamma delta'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['日本', 'VbC'], ['  ', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['x'], ['日本', 'VbC'], [' ', 'VbB']], 'virt_text_win_col': 17, 'strict': v:false, 'hl_mode': 'blend', 'hl_group': 'VbD', 'end_col': 0, 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 2, 11, {'virt_text': [['x', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine'})
+call matchadd('Search', 'a')
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['', 'tab	here	x', '日本語 text ünï wide'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 1, 4, {'virt_text': [['  ', 'Todo'], ['日本', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 2, 24, {'virt_text': [[' ', 'VbA'], ['  ', 'VbE']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 0, {'virt_text': [['abc', 'VbC']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'tab	here	x', ''])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 15, {'virt_text': [['a b', 'VbA']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'priority': 5000})
+call nvim_buf_set_extmark(0, ns, 1, 5, {'virt_text': [['ZZZZ', 'VbE'], ['日本', 'Todo'], ['x', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 0, {'virt_text': [['日本'], ['ZZZZ', 'Todo']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'VbE', 'end_col': 10})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['alpha beta gamma delta', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 19, {'virt_text': [['日本', 'VbB']], 'virt_text_pos': 'right_align', 'strict': v:false, 'hl_mode': 'blend', 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 0, 9, {'virt_text': [['x'], ['日本', 'VbE']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 1, 24, {'virt_text': [['ZZZZ', 'VbB'], ['  ', 'VbA']], 'virt_text_win_col': 14, 'strict': v:false, 'hl_mode': 'combine'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+set nu
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['tab	here	x'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['  ', 'Todo'], ['a\tb', 'Todo']], 'virt_text_win_col': 18, 'strict': v:false, 'hl_mode': 'blend'})
+call nvim_buf_set_extmark(0, ns, 0, 6, {'virt_text': [[' ', 'Search']], 'virt_text_win_col': 18, 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbA', 'end_col': 10, 'priority': 10})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['日本語 text ünï wide', 'alpha beta gamma delta'])
+vsplit
+vertical resize 20
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [[' ', 'VbB'], ['ZZZZ', 'VbA'], ['a b', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbA', 'end_col': 25, 'priority': 10})
+call nvim_buf_set_extmark(0, ns, 1, 8, {'virt_text': [['ZZZZ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'combine', 'hl_group': 'Search', 'end_col': 22})
+call nvim_buf_set_extmark(0, ns, 0, 21, {'virt_text': [['a\tb', 'VbE'], ['ZZZZ', 'VbD']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'replace'})
+call nvim_buf_set_extmark(0, ns, 0, 3, {'virt_text': [['a\tb', 'Search']], 'virt_text_win_col': 1, 'strict': v:false, 'hl_mode': 'blend'})
+call cursor(1, 1)
+let g:d = Win()
+echo g:d
+"---
+set nonu noru nosc
+set tgc
+set cul
+hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40
+hi VbB guibg=#802020 ctermbg=1 blend=100
+hi VbC guifg=#10e010 blend=70 gui=bold
+hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0
+hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000
+function! Win() abort
+  echo ''
+  redraw
+  let [r0, c0] = win_screenpos(0)
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  let out = []
+  for r in range(r0, r0 + winheight(0) - 1)
+    let t = '' | let a = ''
+    for k in range(c0, c0 + winwidth(0) - 1)
+      let t .= screenstring(r, k)
+      let a .= Att(screenattr(r, k))
+    endfor
+    call add(out, t . '|' . a)
+  endfor
+  return out
+endfunction
+function! Where() abort
+  let sp = screenpos(win_getid(), line('.'), col('.'))
+  return [line('.'), col('.'), virtcol('.'), wincol(), winline(), [sp.row, sp.col, sp.curscol, sp.endcol], winsaveview().leftcol, winsaveview().topline]
+endfunction
+call setline(1, ['  indented line', 'alpha beta gamma delta', '日本語 text ünï wide'])
+vsplit
+vertical resize 30
+let ns = nvim_create_namespace('t')
+call nvim_buf_set_extmark(0, ns, 2, 14, {'virt_text': [['  ', 'VbE'], ['x', 'VbA'], ['x', 'VbC']], 'virt_text_pos': 'eol', 'strict': v:false, 'hl_mode': 'replace', 'hl_group': 'VbD', 'end_col': 25})
+call nvim_buf_set_extmark(0, ns, 1, 19, {'virt_text': [['ZZZZ'], ['ZZZZ', 'VbE']], 'virt_text_win_col': 16, 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 0, 4, {'virt_text': [['日本'], ['a b', 'Todo']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call nvim_buf_set_extmark(0, ns, 0, 8, {'virt_text': [['ZZZZ', 'Search']], 'virt_text_pos': 'overlay', 'strict': v:false, 'hl_mode': 'blend', 'priority': 4096})
+call cursor(2, 1)
+let g:d = Win()
+echo g:d

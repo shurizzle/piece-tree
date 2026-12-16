@@ -1199,6 +1199,40 @@ def virttext_cases():
             b += ["call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.randint(1, 50)), "normal! %s" % rnd.choice(["zs", "ze", "3zl", "zh"])]
         b += ["let g:d = Win()", "echo g:d"]
         cases.append("\n".join(b))
+    # `hl_mode` `blend`: groups with `blend` over text, matches, 'cursorline' and other groups
+    rnd = random.Random(212)
+    BG = ["hi VbA guifg=#ffcc00 guibg=#203040 ctermfg=3 ctermbg=4 blend=40", "hi VbB guibg=#802020 ctermbg=1 blend=100", "hi VbC guifg=#10e010 blend=70 gui=bold",
+          "hi VbD guifg=#e0e0e0 guibg=#000080 ctermfg=7 ctermbg=17 blend=0", "hi VbE guibg=#406040 blend=20 gui=underline guisp=#ff0000"]
+    BGROUPS = ["VbA", "VbB", "VbC", "VbD", "VbE", "Todo", "Search"]
+    BLINES = ["alpha beta gamma delta", "日本語 text ünï wide", "tab\there\tx", "d" * 30, "  indented line", ""]
+    for _ in range(120):
+        lines = rnd.sample(BLINES, rnd.randint(1, 3))
+        if lines == [""]:
+            lines = ["", "x"]
+        b = ["set nonu noru nosc"] + (["set tgc"] if rnd.random() < 0.6 else []) + (["set cul"] if rnd.random() < 0.2 else []) + (["set nu"] if rnd.random() < 0.2 else [])
+        b += BG + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+        b += ["vsplit", "vertical resize %d" % rnd.choice([20, 30])]
+        b.append("let ns = nvim_create_namespace('t')")
+        for _ in range(rnd.randint(1, 4)):
+            row = rnd.randint(0, len(lines) - 1)
+            col = rnd.choice([len(lines[row][:i].encode()) for i in range(len(lines[row]) + 1)])
+            cs = []
+            for _ in range(rnd.randint(1, 3)):
+                t = rnd.choice(["x", "  ", "abc", "a b", "日本", " ", "a\\tb", "ZZZZ"])
+                cs.append("[%s, %s]" % (q(t), q(rnd.choice(BGROUPS))) if rnd.random() < 0.85 else "[%s]" % q(t))
+            pos = rnd.choice(["overlay", "overlay", "eol", "right_align", "win_col"])
+            o = ["'virt_text': [%s]" % ", ".join(cs), "'virt_text_pos': " + q(pos) if pos != "win_col" else "'virt_text_win_col': %d" % rnd.randint(0, 20), "'strict': v:false"]
+            o.append("'hl_mode': " + q(rnd.choice(["blend", "blend", "blend", "combine", "replace"])))
+            if rnd.random() < 0.3:
+                o.append("'hl_group': " + q(rnd.choice(BGROUPS)))
+                o.append("'end_col': %d" % len(lines[row].encode()))
+            if rnd.random() < 0.3:
+                o.append("'priority': %d" % rnd.choice([10, 4096, 5000]))
+            b.append("call nvim_buf_set_extmark(0, ns, %d, %d, {%s})" % (row, col, ", ".join(o)))
+        if rnd.random() < 0.25:
+            b.append("call matchadd('Search', 'a')")
+        b += ["call cursor(%d, 1)" % rnd.randint(1, len(lines)), "let g:d = Win()", "echo g:d"]
+        cases.append("\n".join(b))
     return cases
 
 
