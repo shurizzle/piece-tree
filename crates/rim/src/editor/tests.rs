@@ -1471,11 +1471,11 @@ fn substitute_confirm_count_and_repeat() {
     assert_eq!(text(&run(s, ":%s/a/x/gc\nl")), "xa aa\nb\naa");
     assert_eq!(text(&run(s, ":%s/a/x/gc\ny\x1b")), "xa aa\nb\naa");
     assert_eq!(text(&run(s, ":%s/a/x/gc\nq")), s);
-    // The match being asked about is drawn reversed, the others as matches.
+    // The match being asked about is drawn as `IncSearch` (`highlight_match`), the others as matches.
     let mut e = run("ab ab\ncd", ":%s/b\\ncd|b/X/gc\n");
-    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 a[b] a{b}", "1 {cd}"]);
+    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 a{!b} a{b}", "1 {cd}"]);
     feed(&mut e, "y");
-    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 aX a[b ]", "1 [cd]"]);
+    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 aX a{!b }", "1 {!cd}"]);
     assert_eq!(run(s, ":s/q/x/c\n").msg(), "E486: Pattern not found: q");
     // Empty matches advance; replacements that grow the text keep the range.
     assert_eq!(text(&run("ab", ":s/x*/-/gc\nyyy")), "-a-b-");
@@ -7767,14 +7767,14 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
         let (vcol0, left, width, last) = (next(12), next(10), 1 + next(70), next(2) == 0);
         let style_at = |i: usize, _: usize, _: usize| {
             if sel.contains(&i) {
-                Style::Reverse
+                super::render::visual_over(syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s))
             } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
                 super::render::over_syntax(syntax.get(i).copied().flatten(), *s)
             } else {
                 syntax.get(i).copied().flatten().map_or(Style::Plain, Style::Syntax)
             }
         };
-        let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax);
+        let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax, false);
         let by_clusters = row_spans(&line, &line, 0, vcol0, style_at, None, left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         let by_runs = row_spans(&line, &line, 0, vcol0, style_at, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");

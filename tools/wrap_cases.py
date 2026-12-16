@@ -1319,7 +1319,6 @@ def tshl_cases():
     """A search match, a window match (`:match`, `matchadd()`) and 'cursorline' over the colors of a tree-sitter grammar: Neovim combines
     the syntax attribute under the match (`hl_combine_attr`), a group with only a background or an underline keeps the syntax foreground.
     The Lua grammar of Neovim with the query of `cases/tshl.scm`, the same file rim is given."""
-    rnd = random.Random(250)
     cases = []
     POOL = [
         'local x = "hello world" -- a comment',
@@ -1334,29 +1333,37 @@ def tshl_cases():
     GROUPS = ["ctermbg=4 guibg=Blue", "cterm=underline gui=underline", "ctermfg=1 guifg=Red", "ctermbg=4 guibg=Blue cterm=bold gui=bold",
               "guibg=Blue", "cterm=reverse gui=reverse", "ctermfg=1 ctermbg=2 guifg=Red guibg=Green"]
     PATS = ["o", "l", "a", "local", "1", "end", "\\<x\\>", "[\"']", "--.*", "n"]
-    for _ in range(200):
-        # ('termguicolors': the colors of the syntax are in the plane drawn only, see `Style::Syntax`.)
-        opts = ["set nonu noru nosc nosmd tgc"]
-        for o, pr in [("set nu", 0.2), ("set cul", 0.35), ("set list", 0.1)]:
-            if rnd.random() < pr:
-                opts.append(o)
-        lines = rnd.sample(POOL, rnd.randint(1, 5))
-        b = list(opts) + ["set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
-        if rnd.random() < 0.4:
-            b.append("hi clear Search | hi Search " + rnd.choice(GROUPS))
-        if rnd.random() < 0.3:
-            b.append("hi CurSearch " + rnd.choice(GROUPS))
-        if rnd.random() < 0.7:
-            b.append("set hls | let @/ = %s" % q(rnd.choice(PATS)))
-        if rnd.random() < 0.6:
-            b.append("hi M1 " + rnd.choice(GROUPS))
-            b.append(rnd.choice(["match M1 /%s/" % rnd.choice(PATS), "call matchadd('M1', %s, %d)" % (q(rnd.choice(PATS)), rnd.choice([-1, 0, 10, 20]))]))
-        if rnd.random() < 0.3:
-            b.append("hi M2 " + rnd.choice(GROUPS))
-            b.append("2match M2 /%s/" % rnd.choice(PATS))
-        b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20])))
-        b += ["redraw!", "let g:d = Win()", "echo g:d"]
-        cases.append("\n".join(b))
+    # Then the same with a Visual area (`hl_combine_attr(syntax_attr, area_attr)`), from a seed of its own: the cases above stay as they were.
+    for seed, n, visual in [(250, 200, False), (251, 100, True)]:
+        rnd = random.Random(seed)
+        for _ in range(n):
+            # ('termguicolors': the colors of the syntax are in the plane drawn only, see `Style::Syntax`.)
+            opts = ["set nonu noru nosc nosmd tgc"]
+            for o, pr in [("set nu", 0.2), ("set cul", 0.35), ("set list", 0.1)]:
+                if rnd.random() < pr:
+                    opts.append(o)
+            lines = rnd.sample(POOL, rnd.randint(1, 5))
+            b = list(opts) + ["set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+            if rnd.random() < 0.4:
+                b.append("hi clear Search | hi Search " + rnd.choice(GROUPS))
+            if rnd.random() < 0.3:
+                b.append("hi CurSearch " + rnd.choice(GROUPS))
+            if rnd.random() < 0.7:
+                b.append("set hls | let @/ = %s" % q(rnd.choice(PATS)))
+            if rnd.random() < 0.6:
+                b.append("hi M1 " + rnd.choice(GROUPS))
+                b.append(rnd.choice(["match M1 /%s/" % rnd.choice(PATS), "call matchadd('M1', %s, %d)" % (q(rnd.choice(PATS)), rnd.choice([-1, 0, 10, 20]))]))
+            if rnd.random() < 0.3:
+                b.append("hi M2 " + rnd.choice(GROUPS))
+                b.append("2match M2 /%s/" % rnd.choice(PATS))
+            b.append("call cursor(%d, %d)" % (rnd.randint(1, len(lines)), rnd.choice([1, 2, 5, 12, 20])))
+            if visual:
+                v = rnd.choice(["", "", "ctermbg=4 guibg=Blue", "cterm=reverse gui=reverse", "ctermfg=1 guifg=Red"])
+                if v:
+                    b.append("hi clear Visual | hi Visual " + v)
+                b.append("call feedkeys(%s, 'xt')" % q(rnd.choice(["v", "vl", "v3l", "vj", "V", "vje", "\\<C-v>jl", "ve"])))
+            b += ["redraw!", "let g:d = Win()", "echo g:d"]
+            cases.append("\n".join(b))
     return cases
 
 
