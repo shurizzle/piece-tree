@@ -9,7 +9,10 @@ cargo clippy --workspace --all-targets
 cargo +nightly-2026-11-20 llvm-cov -p piece-tree --lib --branch --show-missing-lines
 cargo +nightly-2026-11-20 miri test -p piece-tree --lib    # tests that reach unsafe, ~4 min
 cargo +nightly-2026-11-20 miri test -p piece-tree --lib -- -Z unstable-options --report-time   # per-test time
+cargo test --profile fastdev -p rim [filter]   # the editor's suite: `dev` checks, optimized code
 ```
+
+`fastdev` (in the workspace `Cargo.toml`) inherits `dev` with `opt-level = 3`: debug assertions and overflow checks stay, the code is optimized, the output goes to `target/fastdev/`. Iterate on rim's tests with it. The suite of rim under plain `dev` takes over 20 minutes on an M1 Pro (the layout tests over lines of 256 KB and more, the golden corpora); under `fastdev` 173 s (82 s to build it from scratch), release 165 s. `dev` stays unoptimized for the debugger and for coverage.
 
 Miri needs the component once: `rustup component add miri --toolchain nightly-2026-11-20`.
 

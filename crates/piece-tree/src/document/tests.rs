@@ -28,6 +28,21 @@ fn converts_eol_on_output() {
 }
 
 #[test]
+fn swap_text_shows_another_text_without_a_version() {
+    let mut doc = Document::new("one\ntwo");
+    doc.insert(0, "x");
+    let (seq, len) = (doc.seq(), doc.history_len());
+    let old = doc.swap_text(Text::from("other"));
+    assert_eq!(doc.text().to_string(), "other");
+    assert_eq!((doc.seq(), doc.history_len()), (seq, len));
+    let shown = doc.swap_text(old.clone());
+    assert_eq!(shown.to_string(), "other");
+    assert!(doc.text().ptr_eq(&old));
+    assert!(doc.undo());
+    assert_eq!(doc.text().to_string(), "one\ntwo");
+}
+
+#[test]
 fn undo_redo_restore_exact_versions() {
     let mut doc = Document::new("hello world");
     let v0 = doc.text().clone();
@@ -642,7 +657,7 @@ fn a_planned_replacement_is_the_same_as_replacing() {
     let re = Regex::new("a").unwrap();
     let mut planned = Document::new("banana\nand a");
     let mut direct = Document::new("banana\nand a");
-    let plan = planned.plan_replace(&re, "xy", |m| m.start != 3);
+    let plan = planned.plan_replace(&re, "xy", 0, |m| m.start != 3);
     assert_eq!(plan.edits().len(), 4);
     assert_eq!(plan.text().to_string(), "bxynanxy\nxynd xy");
     assert_eq!(planned.text().to_string(), "banana\nand a", "planning changes nothing");
@@ -657,26 +672,26 @@ fn a_replacement_can_take_the_line_break_after_the_last_line() {
     let nl = Regex::new("\\n").unwrap();
     // The line break that is not in the text is replaced too: the edit ends at the end of the text.
     let mut doc = Document::new("a\nb");
-    let plan = doc.plan_replace_eol(&nl, "-", |_| true);
+    let plan = doc.plan_replace_eol(&nl, "-", 0, |_| true);
     assert_eq!(plan.text().to_string(), "a-b-");
     assert_eq!(plan.edits(), [Edit { start: 1, old_len: 1, new_len: 1 }, Edit { start: 3, old_len: 0, new_len: 1 }]);
     assert_eq!(doc.apply_replacement(plan), 2);
     assert_eq!(doc.text().to_string(), "a-b-");
     // Emptied by the replacement: the text ends where the match began.
     let mut doc = Document::new("a\nb");
-    let plan = doc.plan_replace_eol(&nl, "", |_| true);
+    let plan = doc.plan_replace_eol(&nl, "", 0, |_| true);
     assert_eq!(plan.text().to_string(), "ab");
     doc.apply_replacement(plan);
     assert_eq!((doc.text().to_string(), doc.last_edits().len()), ("ab".to_string(), 2));
     // A match that does not reach the end leaves the text without the extra line break.
     let doc = Document::new("a\nb");
-    let plan = doc.plan_replace_eol(&nl, "-", |m| m.start == 1);
+    let plan = doc.plan_replace_eol(&nl, "-", 0, |m| m.start == 1);
     assert_eq!(plan.text().to_string(), "a-b");
     // Nothing matches: no edits, the text as it was.
-    let plan = doc.plan_replace_eol(&Regex::new("z").unwrap(), "-", |_| true);
+    let plan = doc.plan_replace_eol(&Regex::new("z").unwrap(), "-", 0, |_| true);
     assert_eq!((plan.text().to_string(), plan.edits().len()), ("a\nb".to_string(), 0));
     // An empty match after the last line break is not a match of the line break.
-    let plan = doc.plan_replace_eol(&Regex::new("(?m)$").unwrap(), "!", |_| true);
+    let plan = doc.plan_replace_eol(&Regex::new("(?m)$").unwrap(), "!", 0, |_| true);
     assert_eq!(plan.text().to_string(), "a!\nb!");
 }
 
@@ -689,22 +704,37 @@ fn replacements_made_from_the_groups_of_each_match() {
     let plan = doc.plan_replace_by(&re, |g| {
         seen.push(g.clone());
         if g[1].is_some() { "$1\r\n".into() } else { String::new() }
-    }, |m| m.start != 4);
+    }, 0, |m| m.start != 4);
     assert_eq!(seen, [vec![Some(0..1), Some(0..1), None], vec![Some(1..2), None, Some(1..2)]]);
     assert_eq!(plan.text().to_string(), "$1\n\nca");
     assert_eq!(plan.edits(), [Edit { start: 0, old_len: 1, new_len: 3 }, Edit { start: 3, old_len: 1, new_len: 0 }]);
     // With the line break after the last line: the groups are in that longer text.
     let nl = Regex::new("(.)\n").unwrap();
     let doc = Document::new("a\nb");
-    let plan = doc.plan_replace_eol_by(&nl, |g| format!("<{}>", g[1].clone().unwrap().start), |_| true);
+    let plan = doc.plan_replace_eol_by(&nl, |g| format!("<{}>", g[1].clone().unwrap().start), 0, |_| true);
     assert_eq!(plan.text().to_string(), "<0><2>");
     assert_eq!(plan.edits(), [Edit { start: 0, old_len: 2, new_len: 3 }, Edit { start: 3, old_len: 1, new_len: 3 }]);
     // Nothing kept: the text as it was, no edit, and the function is not called.
     // An empty match after the line break is past the end: not one of the text.
-    let plan = doc.plan_replace_eol_by(&Regex::new("(?m)$").unwrap(), |_| "!".into(), |_| true);
+    let plan = doc.plan_replace_eol_by(&Regex::new("(?m)$").unwrap(), |_| "!".into(), 0, |_| true);
     assert_eq!(plan.text().to_string(), "a!\nb!");
-    let plan = doc.plan_replace_by(&nl, |_| unreachable!("no match is kept"), |_| false);
+    let plan = doc.plan_replace_by(&nl, |_| unreachable!("no match is kept"), 0, |_| false);
     assert_eq!((plan.text().to_string(), plan.edits().len()), ("a\nb".to_string(), 0));
+}
+
+#[test]
+fn a_replacement_searched_from_an_offset() {
+    // From 0 the match of the first line takes the `b` the second one starts with; from the second line it is the second's.
+    let re = Regex::new("b\nb").unwrap();
+    let doc = Document::new("ab\nb\nb");
+    assert_eq!(doc.plan_replace(&re, "X", 0, |_| true).text().to_string(), "aX\nb");
+    assert_eq!(doc.plan_replace(&re, "X", 3, |_| true).text().to_string(), "ab\nX");
+    assert_eq!(doc.plan_replace(&re, "$0", 3, |_| true).text().to_string(), "ab\nb\nb");
+    assert_eq!(doc.plan_replace_by(&re, |_| "X".into(), 3, |_| true).text().to_string(), "ab\nX");
+    // The text before the offset is seen by `^` and `\b`; with the line break after the last line too.
+    let nl = Regex::new("(?m)^b\n").unwrap();
+    assert_eq!(doc.plan_replace_eol(&nl, "-", 4, |_| true).text().to_string(), "ab\nb\n-");
+    assert_eq!(doc.plan_replace_eol_by(&nl, |_| "-".into(), 4, |_| true).text().to_string(), "ab\nb\n-");
 }
 
 #[test]
@@ -728,7 +758,7 @@ fn the_groups_from_past_the_end_are_refused() {
 fn a_stale_replacement_is_refused() {
     let re = Regex::new("a").unwrap();
     let mut doc = Document::new("a");
-    let plan = doc.plan_replace(&re, "b", |_| true);
+    let plan = doc.plan_replace(&re, "b", 0, |_| true);
     doc.insert(1, "c");
     doc.apply_replacement(plan);
 }

@@ -546,16 +546,18 @@ impl Text {
     /// every match in order, by byte range; rejected matches stay as they are and
     /// do not count. This is what an editor's ranged or first-per-line substitute needs.
     pub fn replace_matching(&self, re: &Regex, rep: &str, keep: impl FnMut(Range<usize>) -> bool) -> (Text, usize) {
-        let (text, edits) = self.replace_matching_edits(re, rep, keep);
+        let (text, edits) = self.replace_matching_edits(re, rep, 0, keep);
         (text, edits.len())
     }
 
     /// [`Text::replace_matching`] with one [`Edit`] per replaced match, in order (each start is
-    /// in the text left by the previous replacements).
+    /// in the text left by the previous replacements), the matches searched from `from` (the text
+    /// before it still visible to look-behind assertions, as [`Text::captures_from`]).
     pub(crate) fn replace_matching_edits(
         &self,
         re: &Regex,
         rep: &str,
+        from: usize,
         mut keep: impl FnMut(Range<usize>) -> bool,
     ) -> (Text, Vec<Edit>) {
         let rep = normalize(rep);
@@ -564,9 +566,9 @@ impl Text {
         let mut edits: Vec<(Range<usize>, Range<usize>)> = Vec::new();
         if memchr::memchr(b'$', rep.as_bytes()).is_none() {
             out.push_str(&rep);
-            edits.extend(self.find_iter(re).filter(|m| keep(m.clone())).map(|m| (m, 0..rep.len())));
+            edits.extend(re.0.find_iter(Input::new(self.cursor_at(from)).range(from..)).map(|m| m.range()).filter(|m| keep(m.clone())).map(|m| (m, 0..rep.len())));
         } else {
-            for caps in re.0.captures_iter(Input::new(self.cursor())) {
+            for caps in re.0.captures_iter(Input::new(self.cursor_at(from)).range(from..)) {
                 let m = caps.get_match().expect("yielded captures always match").range();
                 if !keep(m.clone()) {
                     continue;
@@ -593,10 +595,10 @@ impl Text {
     }
 
     /// [`Text::replace_matching_edits`] with the replacement of each match the text `rep` makes of its groups, taken as it is.
-    pub(crate) fn replace_edits_by(&self, re: &Regex, rep: &mut dyn FnMut(&Groups) -> String, keep: &mut dyn FnMut(Range<usize>) -> bool) -> (Text, Vec<Edit>) {
+    pub(crate) fn replace_edits_by(&self, re: &Regex, rep: &mut dyn FnMut(&Groups) -> String, from: usize, keep: &mut dyn FnMut(Range<usize>) -> bool) -> (Text, Vec<Edit>) {
         let mut out = String::new();
         let mut edits: Vec<(Range<usize>, Range<usize>)> = Vec::new();
-        for groups in self.captures_from(re, 0) {
+        for groups in self.captures_from(re, from) {
             let m = groups[0].clone().expect("the whole match is always there");
             if !keep(m.clone()) {
                 continue;

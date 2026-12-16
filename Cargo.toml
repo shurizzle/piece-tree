@@ -17,3 +17,8 @@ debug = "line-tables-only"
 lto = "fat"
 codegen-units = 1
 debug = "line-tables-only"
+
+# `cargo test --profile fastdev`: the checks of `dev` (debug assertions, overflow) with optimized code, for the editor's suite.
+[profile.fastdev]
+inherits = "dev"
+opt-level = 3

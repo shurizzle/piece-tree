@@ -128,6 +128,13 @@ impl Document {
         &self.states[self.cur].text
     }
 
+    /// Puts `text` in place of the current version's text, without making a version or recording an edit, and returns the
+    /// text it replaces. For a caller that shows another text for a moment (an editor's `:s` expression reads the lines it
+    /// has substituted so far) and puts the returned one back before any edit or history move: they assume the version's text.
+    pub fn swap_text(&mut self, text: Text) -> Text {
+        std::mem::replace(&mut self.states[self.cur].text, text)
+    }
+
     pub fn eol(&self) -> LineEnding {
         self.eol
     }
@@ -294,49 +301,51 @@ impl Document {
     /// [`Text::replace_matching`] as a single undo step; returns the replaced count.
     /// [`Document::last_edits`] lists one edit per replaced match.
     pub fn replace_matching(&mut self, re: &Regex, rep: &str, keep: impl FnMut(Range<usize>) -> bool) -> usize {
-        let (next, edits) = self.text().replace_matching_edits(re, rep, keep);
+        let (next, edits) = self.text().replace_matching_edits(re, rep, 0, keep);
         let n = edits.len();
         self.apply(next, &edits);
         n
     }
 
     /// What [`Document::replace_matching`] would do, without doing it, for a caller that has to
-    /// prepare (an editor saves undo information line by line before the text changes).
-    pub fn plan_replace(&self, re: &Regex, rep: &str, keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
-        let (next, edits) = self.text().replace_matching_edits(re, rep, keep);
+    /// prepare (an editor saves undo information line by line before the text changes). The matches are searched from `from`
+    /// (the text before it still visible to look-behind assertions): a match that starts before it cannot take one after it
+    /// (an editor's `:s` over a range searches from the first line of the range).
+    pub fn plan_replace(&self, re: &Regex, rep: &str, from: usize, keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+        let (next, edits) = self.text().replace_matching_edits(re, rep, from, keep);
         Replacement { base: self.text().clone(), next, edits }
     }
 
     /// [`Document::plan_replace`] where the last line ends with a line break that is not in the text: a match can
     /// take it (a `\n` at the end of the last line, as Vim's `:s` does). The edit that takes it is cut short by
     /// one byte, so it ends at the end of the text.
-    pub fn plan_replace_eol(&self, re: &Regex, rep: &str, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
-        self.plan_eol(re, Rep::Template(rep), &mut keep)
+    pub fn plan_replace_eol(&self, re: &Regex, rep: &str, from: usize, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+        self.plan_eol(re, Rep::Template(rep), from, &mut keep)
     }
 
     /// [`Document::plan_replace`] with the replacement of each match the text `rep` makes of its groups (byte ranges in
     /// the text, see [`Groups`]), taken as it is: no `$` is expanded.
-    pub fn plan_replace_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
-        let (next, edits) = self.text().replace_edits_by(re, &mut rep, &mut keep);
+    pub fn plan_replace_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, from: usize, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+        let (next, edits) = self.text().replace_edits_by(re, &mut rep, from, &mut keep);
         Replacement { base: self.text().clone(), next, edits }
     }
 
     /// [`Document::plan_replace_eol`] with the replacements of [`Document::plan_replace_by`]; the groups are in the text with
     /// the line break after it.
-    pub fn plan_replace_eol_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
-        self.plan_eol(re, Rep::By(&mut rep), &mut keep)
+    pub fn plan_replace_eol_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, from: usize, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+        self.plan_eol(re, Rep::By(&mut rep), from, &mut keep)
     }
 
     /// `plan_replace_eol` without the generic closure: one instantiation, so every branch is counted once.
-    fn plan_eol(&self, re: &Regex, rep: Rep<'_>, keep: &mut dyn FnMut(Range<usize>) -> bool) -> Replacement {
+    fn plan_eol(&self, re: &Regex, rep: Rep<'_>, from: usize, keep: &mut dyn FnMut(Range<usize>) -> bool) -> Replacement {
         let base = self.text().clone();
         // An empty match after the line break is past the end of the text.
         let end = base.len();
         let mut padded = base.clone();
         padded.insert(end, "\n");
         let (mut next, mut edits) = match rep {
-            Rep::Template(rep) => padded.replace_matching_edits(re, rep, |m| m.start <= end && keep(m)),
-            Rep::By(rep) => padded.replace_edits_by(re, rep, &mut |m| m.start <= end && keep(m)),
+            Rep::Template(rep) => padded.replace_matching_edits(re, rep, from, |m| m.start <= end && keep(m)),
+            Rep::By(rep) => padded.replace_edits_by(re, rep, from, &mut |m| m.start <= end && keep(m)),
         };
         // A match that reaches the end of the text took the line break; the edits are in the text left by the ones before.
         match edits.last_mut() {
