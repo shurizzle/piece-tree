@@ -2877,7 +2877,6 @@ impl Editor {
     }
 
     /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir` (`ex_cd`): none is the home directory.
-    // shortcut: 'cdpath' is not used, upgrade with `find_directory_in_path`
     fn cd_cmd(&mut self, arg: &str, scope: &str) -> Result<(), String> {
         // On Unix `:cd` without an argument goes home.
         let target = if arg.is_empty() { std::env::var("HOME").unwrap_or_default() } else { arg.to_string() };
@@ -2920,12 +2919,11 @@ impl Editor {
             // `find_directory_in_path` of an empty name (only `chdir('')` gives one) finds the home directory; `DirChangedPre` got
             // the empty one.
             let target = if target.is_empty() { std::env::var("HOME").unwrap_or_default() } else { target };
-            if !std::path::Path::new(&target).is_dir() {
-                // `find_directory_in_path` says so, then `changedir_func` fails.
-                self.error(format!("E344: Can't find directory \"{target}\" in cdpath"));
+            // `vim_chdir`: a relative name is looked for in 'cdpath' (`find_directory_in_path` gives `E344`), then `changedir_func` fails.
+            let Some(target) = super::script::filesearch::find_directory_in_path(self, &target) else {
                 self.error("E472: Command failed");
                 return false;
-            }
+            };
             if self.buf.opts.verbose >= 5 {
                 self.verbose_msg(format!("chdir({target})"));
             }

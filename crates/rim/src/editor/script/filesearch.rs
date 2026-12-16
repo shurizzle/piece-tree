@@ -506,7 +506,7 @@ fn findfilendir(e: &mut Editor, a: &[Value], what: What) -> Value {
         // A name is not looked for relative to a URL.
         let rel = e.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string()).filter(|r| !path_with_url(r));
         let suffixes = if what == What::Dir { String::new() } else { e.buf.opts.suffixesadd.clone() };
-        let mut st = Find { file_to_find: expand_env_opt(&fname, true, false, false), dir: path, ctx: None, visited: Vec::new(), dir_visited: Vec::new() };
+        let mut st = Find { file_to_find: expand_env_opt(&fname, true, false, true), dir: path, ctx: None, visited: Vec::new(), dir_visited: Vec::new() };
         let mut first = true;
         loop {
             result = e.find_in_path(&mut st, first, what, &suffixes, rel.as_deref());
@@ -526,6 +526,21 @@ fn findfilendir(e: &mut Editor, a: &[Value], what: What) -> Value {
         }
     }
     if list { Value::list(out) } else { Value::Str(result.unwrap_or_default().into()) }
+}
+
+/// `find_directory_in_path` with `FNAME_MESS`: the directory `name` names, looked for in 'cdpath' (relative to the current file for a
+/// `./` entry); `E344` when there is none. (An empty name is none, without a message.)
+pub(in crate::editor) fn find_directory_in_path(e: &mut Editor, name: &str) -> Option<String> {
+    if name.is_empty() {
+        return None;
+    }
+    let rel = e.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string()).filter(|r| !path_with_url(r));
+    let mut st = Find { file_to_find: expand_env_opt(name, true, false, true), dir: e.global_opts.cdpath.clone(), ctx: None, visited: Vec::new(), dir_visited: Vec::new() };
+    let found = e.find_in_path(&mut st, true, What::Dir, "", rel.as_deref());
+    if found.is_none() {
+        e.error(format!("E344: Can't find directory \"{}\" in cdpath", st.file_to_find));
+    }
+    found
 }
 
 /// `findfile({name} [, {path} [, {count}]])`.

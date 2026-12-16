@@ -1,0 +1,3457 @@
+NVIM v0.12.7
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   12:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+R R ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+Error in {file}:
+line   14:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   11:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+R/a R/a ''
+"---
+
+R/a/b R ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/a/b R/a/b ''
+R/a/b R/a/b ''
+"---
+
+R/a R/a ''
+Error in {file}:
+line   12:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b/x R/a/b/x ''
+Error in {file}:
+line   15:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b/x R/a/b/x 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b/x R/a/b/x ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/a/b/x R/a/b/x ''
+Error in {file}:
+line   13:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R/a/b/x R/a/b/x 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   12:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   16:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/c/d R/c/d ''
+Error in {file}:
+line   15:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/c R/c ''
+"---
+
+R/a R/a ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+R/c/d R/c/d ''
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+R/c R ''
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+R/c/d R/c/d ''
+"---
+
+Error in {file}:
+line    8:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+R R ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R ''
+Error in {file}:
+line   15:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+"---
+
+R/c/x,y R/c/x,y ''
+Error in {file}:
+line   13:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R/c/x,y R/c/x,y 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d R/c/d ''
+Error in {file}:
+line   15:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/a/b R/a/b ''
+R/a R/a ''
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+R/a/b R/a/b ''
+"---
+
+R/c R/c ''
+R/a R/a ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   16:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/x,y R/c/x,y ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b/x R/a/b/x ''
+"---
+
+R/a/b R/a/b ''
+R/a R/a/b ''
+R/a/b R/a/b ''
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/c/x,y R/c/x,y ''
+Error in {file}:
+line   14:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/c/x,y R/c/x,y 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+R/a R/a ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   16:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c/x,y R/c/x,y ''
+R/c/x,y/b R/c/x,y/b ''
+Error in {file}:
+line   16:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R/c/x,y/b R/c/x,y/b 'E472: Command failed'
+"---
+
+R/a R/a ''
+Error in {file}:
+line   13:
+E186: No previous directory
+R/a R/a 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R ''
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a R 'E472: Command failed'
+R/a/b R ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/c/d R/c/d ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   16:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d e R/c/d e ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/a R/a ''
+R/a/b R/a/b ''
+R/a R/a ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+Error in {file}:
+line   16:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c/d R/c/d ''
+Error in {file}:
+line   12:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   13:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/a R/a ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b/x R/a/b/x ''
+R/a R/a ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   14:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b/x R/a/b/x ''
+R/c/d e R/c/d e ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+Error in {file}:
+line   14:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R ''
+R/c/d e R/c/d e ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   12:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/c R/c ''
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+R/a/b/x R/a/b/x ''
+"---
+
+R/a R/a ''
+R/a/b R/a/b ''
+"---
+
+R/a/b R/a/b ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b/x R/a/b/x ''
+Error in {file}:
+line   15:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b/x R/a/b/x 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+R/c/d R/c/d ''
+"---
+
+R/c/d e R ''
+R/a R ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   16:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+R/c R/c ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+R/a/b/x R/a/b/x ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c/x,y R/c/x,y ''
+Error in {file}:
+line   12:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c/x,y R/c/x,y 'E472: Command failed'
+"---
+
+R/a/b/x R ''
+"---
+
+R/a R/a ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R ''
+Error in {file}:
+line   11:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R/a R 'E472: Command failed'
+Error in {file}:
+line   14:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/a R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+Error in {file}:
+line   15:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+"---
+
+R/a R/a ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b/x R/a/b/x ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R R ''
+Error in {file}:
+line   15:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+R/c R/c ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   14:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/x,y R/c/x,y ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/a/b/x R/a/b/x ''
+Error in {file}:
+line   15:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b/x R/a/b/x 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+Error in {file}:
+line   16:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+Error in {file}:
+line   16:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E186: No previous directory
+R/a/b R/a/b 'E186: No previous directory'
+Error in {file}:
+line   15:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b/x R/a/b/x ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+R/a R/a ''
+Error in {file}:
+line   15:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   11:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d R/c/d ''
+Error in {file}:
+line   15:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/c/x,y R/c/x,y ''
+R/a R/a ''
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+Error in {file}:
+line   14:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d R/c/d ''
+Error in {file}:
+line   16:
+E186: No previous directory
+R/c/d R/c/d 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+R/c R/c ''
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+Error in {file}:
+line   15:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/a R ''
+Error in {file}:
+line   13:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R/a R 'E472: Command failed'
+"---
+
+R/c/d e R/c/d e ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   13:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   13:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+R/a R/a ''
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+R R ''
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R ''
+"---
+
+R/a/b/x R/a/b/x ''
+"---
+
+R/c/d e R/c/d e ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+R/a R/a ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   11:
+E344: Can't find directory "x,y" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c/d R/c/d ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/c/d R/c/d ''
+Error in {file}:
+line   15:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R ''
+R/a R/a ''
+R/a R/a ''
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+R/c/d R/c/d ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/a R/a ''
+Error in {file}:
+line   16:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/a/b R/a ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+R R ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d e R/c/d e ''
+"---
+
+R/a R/a ''
+Error in {file}:
+line   13:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b/x R/a/b/x ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+"---
+
+R/c/d R/c/d ''
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c/d R/c/d 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+R/c R ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   14:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d e R/c/d e ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+"---
+
+R/c/d R/c/d ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+"---
+
+R/c R/c ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+Error in {file}:
+line   15:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   11:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   14:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+"---
+
+R/c R ''
+R R ''
+Error in {file}:
+line   15:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+R/c/x,y R/c/x,y ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d R/c/d ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+Error in {file}:
+line   16:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+R/a/b R/a/b ''
+"---
+
+R/a/b R ''
+R/a/b R/a/b ''
+R/c/x,y R/c/x,y ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d R/c/d ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+R/a/b/x R/c ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   16:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   16:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R ''
+R/a R/a ''
+R/a R/a ''
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c/x,y R/c/x,y ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a/b R/a/b ''
+Error in {file}:
+line   11:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   11:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+Error in {file}:
+line   14:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+R/c/d R/c/d ''
+R/c R/c ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c/d e R/c/d e ''
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/a R/a ''
+R/a/b R/a/b ''
+Error in {file}:
+line   15:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a/b R/a/b 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "x" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/a R/a ''
+"---
+
+R/a R/a ''
+Error in {file}:
+line   12:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R/a R/a 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "../c" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "c" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line   10:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   13:
+E344: Can't find directory "d" in cdpath
+Error in {file}:
+line   13:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+R/c R/c ''
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "b" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+Error in {file}:
+line   14:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/c R/c 'E472: Command failed'
+"---
+
+Error in {file}:
+line    9:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+Error in {file}:
+line    9:
+E344: Can't find directory "$NOPE/a" in cdpath
+Error in {file}:
+line    9:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   12:
+E344: Can't find directory "a/b" in cdpath
+Error in {file}:
+line   12:
+E472: Command failed
+R R 'E472: Command failed'
+Error in {file}:
+line   15:
+E344: Can't find directory "./b" in cdpath
+Error in {file}:
+line   15:
+E472: Command failed
+R R 'E472: Command failed'
+"---
+
+Error in {file}:
+line   10:
+E186: No previous directory
+R R 'E186: No previous directory'
+"---
+
+R/a R ''
+"---
+
+Error in {file}:
+line    8:
+E344: Can't find directory "d e" in cdpath
+Error in {file}:
+line    8:
+E472: Command failed
+R R 'E472: Command failed'
+R/c R/c ''
+Error in {file}:
+line   14:
+E344: Can't find directory "nope" in cdpath
+Error in {file}:
+line   14:
+E472: Command failed
+R/c R/c 'E472: Command failed'

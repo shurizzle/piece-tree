@@ -14,7 +14,7 @@ mod strfuncs;
 pub(in crate::editor) mod sysfuncs;
 pub(in crate::editor) mod hlfuncs;
 pub(in crate::editor) mod fuzzy;
-mod filesearch;
+pub(in crate::editor) mod filesearch;
 mod statefuncs;
 mod miscfuncs;
 mod context;

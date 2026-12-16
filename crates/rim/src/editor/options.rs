@@ -346,6 +346,8 @@ pub(super) struct Options {
     pub viewoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
+    /// 'cdpath': the directories `:cd` looks for a relative name in (global).
+    pub cdpath: String,
     /// `'eventignore'`: the events whose autocommands do not run (`check_ei`).
     pub eventignore: String,
     /// `'timeout'`, `'ttimeout'`: a mapping that is only started waits for the rest of its keys for `timeoutlen` ms (`ttimeoutlen` is how long a lone `ESC` waits to be the start of a key).
@@ -588,6 +590,7 @@ impl Default for Options {
             viewoptions: "folds,cursor,curdir".into(),
             wildignore: String::new(),
             wildignorecase: false,
+            cdpath: default_cdpath(),
             eventignore: String::new(),
             timeout: true,
             ttimeout: true,
@@ -820,6 +823,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("shada", Some("sd"), false),
     ("viewoptions", Some("vop"), false),
     ("wildignore", Some("wig"), false),
+    ("cdpath", Some("cd"), false),
     ("wildignorecase", Some("wic"), true),
     ("eventignore", Some("ei"), false),
     ("eventignorewin", Some("eiw"), false),
@@ -936,7 +940,7 @@ impl Options {
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.undodir = self.undodir.clone();
         (to.directory, to.shada) = (self.directory.clone(), self.shada.clone());
-        (to.wildignore, to.wildignorecase) = (self.wildignore.clone(), self.wildignorecase);
+        (to.wildignore, to.wildignorecase, to.cdpath) = (self.wildignore.clone(), self.wildignorecase, self.cdpath.clone());
         to.eventignore = self.eventignore.clone();
         (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
         to.updatetime = self.updatetime;
@@ -1439,6 +1443,7 @@ impl Options {
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
+            "cdpath" => format!("cdpath={}", self.cdpath),
             "eventignore" => format!("eventignore={}", self.eventignore),
             "wildchar" => format!("wildchar={}", key_name(self.wildchar)),
             "wildcharm" => format!("wildcharm={}", key_name(self.wildcharm)),
@@ -1731,6 +1736,7 @@ impl Options {
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildignore" => self.wildignore = value.to_string(),
+            "cdpath" => self.cdpath = value.to_string(),
             // `did_set_eventignore`: `check_ei`.
             "eventignore" => self.eventignore = super::script::autocmd::check_ei(value, false).then(|| value.to_string()).ok_or_else(invalid)?,
             "eventignorewin" => self.fold.eventignorewin = super::script::autocmd::check_ei(value, true).then(|| value.to_string()).ok_or_else(invalid)?,
@@ -2297,6 +2303,24 @@ impl Default for SetCtx {
     }
 }
 
+/// `set_init_default_cdpath`: ",," unless `$CDPATH` is set, then the current directory and its directories (a blank or a comma in
+/// them escaped).
+fn default_cdpath() -> String {
+    let Some(env) = std::env::var_os("CDPATH").map(|v| v.to_string_lossy().into_owned()).filter(|v| !v.is_empty()) else { return ",,".into() };
+    let mut out = String::from(",");
+    for c in env.chars() {
+        if c == ':' {
+            out.push(',');
+        } else {
+            if c == ' ' || c == ',' {
+                out.push('\\');
+            }
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// `kOptFlagSecure` (`secure = true` in `options.lua`): the option cannot be changed in the sandbox or from a modeline.
 pub(super) fn is_secure(name: &str) -> bool {
     const SECURE: &[&str] = &[
@@ -2599,7 +2623,7 @@ fn meta(name: &str) -> Meta {
         "undodir" | "directory" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "path" => Meta { comma: true, nodup: true, expand: true, ..m },
+        "path" | "cdpath" => Meta { comma: true, nodup: true, expand: true, ..m },
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },

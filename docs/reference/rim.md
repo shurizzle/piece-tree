@@ -469,6 +469,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `wildmenu` | `wmnu` | on | the menu while completing (Completion) |
 | `wildmode` | `wim` | `full` | what each press of `wildchar` does |
 | `wildoptions` | `wop` | `pum,tagfile` | `pum` popup menu, `fuzzy` matching |
+| `cdpath` | `cd` | `,,` (`$CDPATH` after a `,` when it is set) | the directories `:cd`, `:lcd`, `:tcd` and `chdir()` look for a relative name in (`find_directory_in_path`, the search of `finddir()`: `**`, `;` stop directories, `./` relative to the current file); `E344: Can't find directory "x" in cdpath` and `E472` when none has it; global |
 | `wildignore` | `wig` | | comma separated globs (`*.o,target/**`) that file completion, `glob()`, `globpath()` and `findfile()` leave out (their case matters, 'wildignorecase' is for completion) |
 | `path` | `pa` | `.,,` | (global-local) the directories `findfile()` and `finddir()` search: `.` the directory of the current file, an empty entry the current one, `*`, `**`/`**N` below, `;` then stop directories for a search upward |
 | `suffixesadd` | `sua` | | (buffer) suffixes `findfile()` tries on a name it does not find, comma separated |
