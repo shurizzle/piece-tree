@@ -772,9 +772,6 @@ pub struct Editor {
     /// The operator waiting for the search typed after it (`d/pat`): operator, register, where it started, count.
     search_op: Option<(char, Option<char>, Pos, usize)>,
     search_back: bool,
-    /// Where the last search offset left the cursor and the match it came from, so `n` after
-    /// `/pat/e` continues from the match rather than from the moved cursor.
-    search_landing: Option<(Pos, usize)>,
     /// Last `f`/`F`/`t`/`T`, for `;`, `,` and `getcharsearch()`.
     last_find: motion::CharSearch,
     /// What `searchcount()` counted last (`update_search_stat`).
@@ -1179,7 +1176,6 @@ impl Editor {
             search_origin: (0, 0),
             search_op: None,
             search_back: false,
-            search_landing: None,
             last_find: motion::CharSearch { ch: None, tail: parse::Tail::default(), forward: true, until: true },
             search_stat: Default::default(),
             rec: Vec::new(),
@@ -3946,7 +3942,8 @@ impl Editor {
                 self.put_mark('.', 0, 0);
                 self.dot_set = true;
             }
-            if self.ml_empty && old_lines > 1 {
+            // (`set_keep_msg` keeps nothing under `:silent`: then the report is given.)
+            if self.ml_empty && old_lines > 1 && self.scripts.msg_silent == 0 {
                 let keep = self.buf.opts.msg_history;
                 self.msgs.show_with(messages::Level::Info, "--No lines in buffer--".into(), keep, false);
                 // `ml_delete_int`: `set_keep_msg`, so a "more lines" message that follows is not shown over it.

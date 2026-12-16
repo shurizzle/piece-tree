@@ -774,46 +774,72 @@ impl Editor {
         // `nv_search`: the search sets the `''` mark only when the cursor did not move.
         let mark = (self.win.line, self.win.col) == self.search_origin;
         self.inc_search = None;
-        let (pat, off) = search::split_typed(typed, if self.search_back { '?' } else { '/' });
-        let offset = search::Offset::parse(off);
-        if !pat.is_empty() {
-            match self.new_search(pat) {
-                Ok(s) => self.set_last_search(Some(s)),
-                Err(e) => {
-                    self.error(e);
-                    return self.clamp_normal();
+        let (segs, bad_chain) = search::segments(typed, if self.search_back { '?' } else { '/' });
+        // `set_vv_searchforward`: the direction of the first search.
+        self.set_vim_var_nr("searchforward", i64::from(!self.search_back));
+        let n = if search_op.is_some() { search_op.map_or(1, |o| o.3) } else { self.inc_is.count.max(1) };
+        // `do_search`: each search starts where the one before put the cursor; the cursor moves only when all of them found a match.
+        let mut from: Option<usize> = None;
+        let mut target = None;
+        for (i, &(pat, back, offset)) in segs.iter().enumerate() {
+            if !pat.is_empty() {
+                match self.new_search(pat) {
+                    Ok(s) => self.set_last_search(Some(s)),
+                    Err(e) => {
+                        self.error(e);
+                        return self.clamp_normal();
+                    }
                 }
             }
+            // A new `/` or `?` sets the offset of the last search, also when it reuses the pattern (`//e`), not when nothing was typed
+            // (`/<CR>`); the direction remembered is the one of the first search.
+            if let Some(s) = &mut self.last_search {
+                s.back = back;
+                if let Some(offset) = offset {
+                    s.offset = offset;
+                }
+            }
+            // (It gives the error: `E35`, `E486`.)
+            let Some((to, kind)) = self.search_motion(!back, n, from) else {
+                target = None;
+                break;
+            };
+            target = Some((to, kind));
+            // (After a line offset the next search starts at the start of the line.)
+            let lines = self.last_search.as_ref().is_some_and(|s| matches!(s.offset, search::Offset::Lines(_)));
+            from = Some(self.offset_of(if lines { (to.0, 0) } else { to }));
+            if i + 1 == segs.len() && bad_chain {
+                self.error("E386: Expected '?' or '/'  after ';'");
+                target = None;
+            }
         }
-        // A new `/` or `?` sets the direction and offset of the last search, also
-        // when it reuses the pattern (`//e`).
         if let Some(s) = &mut self.last_search {
-            (s.back, s.offset) = (self.search_back, offset);
+            s.back = self.search_back;
         }
-        self.search_landing = None;
-        if let Some((op, reg, from, n)) = search_op {
+        // `normal_search`: `check_cursor`, an offset past the end of the line is on its last char, the motion stays exclusive.
+        let target = target.map(|(to, kind)| ((to.0, to.1.min(self.line_chars(to.0).saturating_sub(1))), kind));
+        if let Some((op, reg, from, _)) = search_op {
             // `d/pat`: from where the operator started to the match, searched from where the line left the cursor (`Ctrl+G` moves
             // it).
-            if let Some((to, kind)) = self.search_motion(!self.search_back, n, None) {
+            if let Some((to, kind)) = target {
                 let (from, to) = self.include_folds(from, to, kind);
                 let (from, to, kind) = self.exclusive_rule(from, to, kind);
                 let kind = self.delete_rule(op, from, to, kind);
                 self.cur_reg = reg;
                 self.operate_pending(op, from, to, kind);
                 self.end_command();
-            } else if self.last_search.is_none() {
-                self.error("E35: No previous regular expression");
             }
-        } else if let Some((to, _)) = self.search_motion(!self.search_back, self.inc_is.count.max(1), None) {
+        } else if let Some((to, _)) = target {
             // `setpcmark` does nothing under `:global`: the mark stays.
             let busy = self.scripts.global_busy;
             self.scripts.global_busy |= !mark;
             self.move_to('n', to);
             self.scripts.global_busy = busy;
-        } else if self.last_search.is_none() {
-            self.error("E35: No previous regular expression");
         }
-        self.clamp_normal();
+        // (`c/pat` left Insert mode on the column the change starts at, the end of the line too.)
+        if self.mode != Mode::Insert {
+            self.clamp_normal();
+        }
     }
 
     /// After a key on the command or search line (`command_line_changed`): the 'incsearch' preview; once the line was left with Esc,

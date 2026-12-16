@@ -1,0 +1,3811 @@
+NVIM v0.12.7
+
+1 3 1 'o' '' ''
+1 10 ''
+1 3 ''
+"---
+
+2 fewer lines
+3 1 0 'alpha' '' '
+beta alpha
+  foo bar foo
+'
+['alpha beta gamma', 'x alpha y beta z', '', 'gamma foo  bar', 'bar']
+3 1 ''
+2 1 ''
+"---
+
+1 line less
+3 2 0 '^b' '' 'r
+last '
+['x alpha y beta z', '  foo bar foo', 'bafoo line']
+3 3 ''
+3 3 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+5 1 0 'zzz' 'E486: Pattern not found: zzz' ''
+['  foo bar foo', 'x alpha y beta z', 'beta alpha', 'gamma foo  bar', '']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+5 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+5 1 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+3 3 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+3 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+3 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+6 9 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+6 9 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+6 9 'E486: Pattern not found: zzz'
+"---
+
+4 3 0 'alpha' '' ''
+1 5 ''
+4 3 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+1 10 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 10 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 10 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    7:
+E386: Expected '?' or '/'  after ';'
+7 4 1 'alpha' 'E386: Expected ''?'' or ''/''  after '';''' ''
+1 1 ''
+7 4 ''
+"---
+
+6 1 0 'gamma' '' ''
+6 1 ''
+6 1 ''
+"---
+
+2 5 1 'a' '' ''
+2 13 ''
+2 5 ''
+"---
+
+8 2 0 'bar' '' ''
+3 8 ''
+8 2 ''
+"---
+
+5 10 1 'a' '' ''
+6 3 ''
+5 10 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 2 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+4 2 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+4 2 'E486: Pattern not found: zzz'
+"---
+
+1 line less
+1 1 1 'beta' '' '  foo bar foo
+beta a'
+['lpha', 'last foo line', 'x alpha y beta z', 'alpha beta gamma', 'bar', 'gamma foo  bar']
+3 16 ''
+4 12 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: ^b
+2 3 1 '^b' 'E486: Pattern not found: ^b' ''
+['', '  foo bar foo', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: ^b
+2 3 'E486: Pattern not found: ^b'
+Error in {file}:
+line   14:
+E486: Pattern not found: ^b
+2 3 'E486: Pattern not found: ^b'
+"---
+
+1 line less
+1 1 0 'bar' '' '  foo bar foo
+'
+['bar', 'x alpha y beta z', 'beta alpha', 'alpha beta gamma']
+1 1 ''
+1 1 ''
+"---
+
+5 1 0 'r$' '' ''
+1 1 ''
+1 1 ''
+"---
+
+2 1 1 'beta' '' ''
+5 1 ''
+5 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 6 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+"---
+
+1 line yanked
+3 1 1 'al' '' '  foo bar foo
+'
+3 1 ''
+1 1 ''
+"---
+
+7 4 0 'al' '' ''
+6 2 ''
+7 4 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+4 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+4 1 'E486: Pattern not found: zzz'
+"---
+
+5 lines yanked
+1 1 0 'gamma' '' 'gamma foo  bar
+x alpha y beta z
+  foo bar foo
+alpha beta gamma
+ba'
+4 10 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: r$
+3 7 1 'r$' 'E486: Pattern not found: r$' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: r$
+3 7 'E486: Pattern not found: r$'
+Error in {file}:
+line   12:
+E486: Pattern not found: r$
+3 7 'E486: Pattern not found: r$'
+"---
+
+1 line less
+2 2 1 'o' '' 'gamma foo  bar
+'
+['beta alpha', 'last foo line']
+2 1 ''
+2 1 ''
+"---
+
+1 1 1 'al' '' ''
+5 1 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: r$
+2 1 1 'r$' 'E486: Pattern not found: r$' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: r$
+2 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   12:
+E486: Pattern not found: r$
+2 1 'E486: Pattern not found: r$'
+"---
+
+4 lines yanked
+1 2 0 'gamma' '' 'last foo line
+gamma foo  bar
+x alpha y beta z
+beta alpha
+'
+4 1 ''
+4 1 ''
+"---
+
+6 1 1 '^b' '' 'et'
+['', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'ba alpha', '  foo bar foo']
+6 2 ''
+2 2 ''
+"---
+
+3 fewer lines
+3 1 1 'alpha' '' 'lpha beta gamma
+
+  foo bar foo
+beta alph'
+['gamma foo  bar', 'x alpha y beta z', 'aa', 'bar', 'last foo line']
+2 6 ''
+2 6 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+6 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+6 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+6 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: gamma
+3 9 0 'gamma' 'E486: Pattern not found: gamma' ''
+['beta alpha', 'bar', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E486: Pattern not found: gamma
+3 9 'E486: Pattern not found: gamma'
+Error in {file}:
+line   14:
+E486: Pattern not found: gamma
+3 9 'E486: Pattern not found: gamma'
+"---
+
+3 lines yanked
+2 7 1 'bar' '' 'bar foo
+alpha beta gamma
+last foo '
+1 12 ''
+2 7 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+3 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+['gamma foo  bar', 'alpha beta gamma', 'last foo line', '  foo bar foo', '', 'bar', 'beta alpha', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E486: Pattern not found: zzz
+3 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   14:
+E486: Pattern not found: zzz
+3 1 'E486: Pattern not found: zzz'
+"---
+
+1 3 0 '^b' '' ''
+1 1 ''
+1 3 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+1 1 0 'r$' 'E386: Expected ''?'' or ''/''  after '';''' ''
+1 1 ''
+1 1 ''
+"---
+
+3 lines yanked
+1 8 0 'alpha' '' 'last foo line
+beta alpha
+  foo bar foo
+'
+3 1 ''
+3 1 ''
+"---
+
+3 fewer lines
+1 1 0 'r$' '' 'alpha beta gamma
+beta alpha
+bar
+
+'
+['']
+Error in {file}:
+line   11:
+E486: Pattern not found: r$
+1 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   14:
+E486: Pattern not found: r$
+1 1 'E486: Pattern not found: r$'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: ^b
+2 6 1 '^b' 'E486: Pattern not found: ^b' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: ^b
+2 6 'E486: Pattern not found: ^b'
+Error in {file}:
+line   12:
+E486: Pattern not found: ^b
+2 6 'E486: Pattern not found: ^b'
+"---
+
+2 fewer lines
+1 1 0 'beta' '' 'gamma foo  bar
+  foo bar foo
+alpha beta g'
+['amma']
+Error in {file}:
+line   10:
+E486: Pattern not found: beta
+1 1 'E486: Pattern not found: beta'
+Error in {file}:
+line   13:
+E486: Pattern not found: beta
+1 1 'E486: Pattern not found: beta'
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+5 1 1 'a' 'E386: Expected ''?'' or ''/''  after '';''' ''
+5 3 ''
+4 16 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+2 9 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+2 9 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+2 9 'E35: No previous regular expression'
+"---
+
+4 1 1 'r$' '' ''
+4 1 ''
+4 1 ''
+"---
+
+1 line less
+2 8 1 'a' '' 'ha
+bar'
+['last foo line', 'beta alp', 'x alpha y beta z', 'gamma foo  bar']
+3 2 ''
+2 5 ''
+"---
+
+5 2 0 'al' '' ''
+3 4 ''
+5 2 ''
+"---
+
+1 2 1 'beta' '' 'ta '
+['bealpha', 'alpha beta gamma', '  foo bar foo', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'last foo line']
+2 11 ''
+5 15 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 4 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 4 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 4 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+6 9 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+6 9 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+6 9 'E486: Pattern not found: zzz'
+"---
+
+5 lines yanked
+2 1 0 'al' '' 'alpha beta gamma
+beta alpha
+
+bar
+gamma foo  bar
+'
+2 1 ''
+2 1 ''
+"---
+
+3 1 0 'beta' '' ''
+1 1 ''
+2 1 ''
+"---
+
+1 9 0 'o' '' ' line'
+1 8 ''
+1 9 ''
+"---
+
+4 8 1 'foo' '' ''
+5 9 ''
+4 8 ''
+"---
+
+3 1 1 'r$' '' ''
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+2 5 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+2 5 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+2 5 'E35: No previous regular expression'
+"---
+
+2 fewer lines
+3 1 1 'al' '' 'x alpha y beta z
+beta alpha
+gamma foo  bar
+'
+['  foo bar foo', 'alpha beta gamma', '', 'last foo line']
+3 1 ''
+3 1 ''
+"---
+
+3 1 0 'alpha' '' ''
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+4 3 0 'zzz' 'E486: Pattern not found: zzz' ''
+['beta alpha', 'x alpha y beta z', '  foo bar foo', 'bar', '']
+Error in {file}:
+line   11:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   14:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+"---
+
+3 1 1 'r$' '' ''
+3 1 ''
+3 1 ''
+"---
+
+1 1 1 'r$' '' ''
+1 1 ''
+1 1 ''
+"---
+
+2 10 0 'beta' '' ''
+1 14 ''
+2 10 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+3 5 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+3 5 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+3 5 'E486: Pattern not found: zzz'
+"---
+
+4 fewer lines
+1 1 1 'gamma' '' '
+x alpha y beta z
+beta alpha
+gamma foo  bar
+  foo bar foo
+'
+['']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+1 1 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+1 1 'E486: Pattern not found: gamma'
+"---
+
+3 fewer lines
+1 2 1 'gamma' '' 'r
+  foo bar foo
+
+alpha beta gamma'
+['ba', 'beta alpha']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+1 2 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+1 2 'E486: Pattern not found: gamma'
+"---
+
+3 fewer lines
+1 10 1 '^b' '' 'last foo line
+bar
+
+'
+['x alpha y beta z']
+Error in {file}:
+line   11:
+E486: Pattern not found: ^b
+1 10 'E486: Pattern not found: ^b'
+Error in {file}:
+line   14:
+E486: Pattern not found: ^b
+1 10 'E486: Pattern not found: ^b'
+"---
+
+3 1 0 'al' '' ''
+3 1 ''
+3 1 ''
+"---
+
+1 line less
+1 2 1 'a' '' 'r
+last foo line'
+['ba', 'x alpha y beta z', '  foo bar foo', 'gamma foo  bar']
+2 1 ''
+1 1 ''
+"---
+
+8 14 1 'r$' '' ''
+4 2 ''
+8 14 ''
+"---
+
+5 1 1 'a' '' ''
+5 1 ''
+5 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: foo
+4 4 0 'foo' 'E486: Pattern not found: foo' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: foo
+4 4 'E486: Pattern not found: foo'
+Error in {file}:
+line   12:
+E486: Pattern not found: foo
+4 4 'E486: Pattern not found: foo'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: ^b
+1 2 0 '^b' 'E486: Pattern not found: ^b' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: ^b
+1 2 'E486: Pattern not found: ^b'
+Error in {file}:
+line   12:
+E486: Pattern not found: ^b
+1 2 'E486: Pattern not found: ^b'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+3 4 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+3 4 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+3 4 'E486: Pattern not found: zzz'
+"---
+
+2 fewer lines
+1 1 1 'gamma' '' 'last foo line
+alpha beta gamma
+gamma foo  bar
+'
+['']
+Error in {file}:
+line   11:
+E486: Pattern not found: gamma
+1 1 'E486: Pattern not found: gamma'
+Error in {file}:
+line   14:
+E486: Pattern not found: gamma
+1 1 'E486: Pattern not found: gamma'
+"---
+
+3 fewer lines
+2 1 0 'gamma' '' 'amma foo  bar
+  foo bar foo
+last foo line
+bar'
+['beta alpha', 'g', '']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+2 1 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+2 1 'E486: Pattern not found: gamma'
+"---
+
+4 10 1 'bar' '' ''
+2 1 ''
+4 10 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: alpha
+3 3 0 'alpha' 'E486: Pattern not found: alpha' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: alpha
+3 3 'E486: Pattern not found: alpha'
+Error in {file}:
+line   12:
+E486: Pattern not found: alpha
+3 3 'E486: Pattern not found: alpha'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+2 3 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+2 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+2 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 7 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 7 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 7 'E486: Pattern not found: zzz'
+"---
+
+3 fewer lines
+4 1 1 '^b' '' 'last foo line
+  foo bar foo
+beta alpha
+
+'
+['gamma foo  bar', 'x alpha y beta z', 'alpha beta gamma', '', 'bar']
+5 1 ''
+5 1 ''
+"---
+
+3 1 1 'al' '' ''
+5 1 ''
+5 1 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+3 1 0 'alpha' 'E386: Expected ''?'' or ''/''  after '';''' ''
+['last foo line', 'alpha beta gamma', '']
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+5 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+5 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+5 1 'E486: Pattern not found: zzz'
+"---
+
+6 1 0 'o' '' ''
+6 1 ''
+7 1 ''
+"---
+
+1 1 1 'gamma' '' ''
+1 1 ''
+1 1 ''
+"---
+
+3 1 0 'o' '' ''
+3 1 ''
+2 1 ''
+"---
+
+2 lines yanked
+3 10 1 'foo' '' '  bar
+las'
+4 9 ''
+3 10 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: gamma
+3 6 1 'gamma' 'E486: Pattern not found: gamma' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+3 6 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+3 6 'E486: Pattern not found: gamma'
+"---
+
+5 13 0 'o' '' ''
+5 6 ''
+5 13 ''
+"---
+
+3 1 0 '^b' '' ''
+3 1 ''
+8 1 ''
+"---
+
+4 8 1 'beta' '' ''
+4 8 ''
+4 8 ''
+"---
+
+2 lines yanked
+1 1 1 '^b' '' '  foo bar foo
+bar
+'
+1 1 ''
+1 1 ''
+"---
+
+6 1 1 'foo' '' ''
+8 1 ''
+8 1 ''
+"---
+
+2 lines yanked
+3 2 1 'r$' '' 'ar
+bet'
+3 2 ''
+3 2 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+5 1 0 'alpha' 'E386: Expected ''?'' or ''/''  after '';''' ''
+3 6 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    7:
+E386: Expected '?' or '/'  after ';'
+4 4 1 'alpha' 'E386: Expected ''?'' or ''/''  after '';''' ''
+['alpha beta gamma', 'gamma foo  bar', 'bar', 'last foo line', '  foo bar foo']
+2 1 ''
+2 1 ''
+"---
+
+2 2 1 'foo' '' 'st '
+['  foo bar foo', 'lafoo line', 'bar', 'x alpha y beta z']
+2 3 ''
+1 11 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: foo
+3 1 0 'foo' 'E486: Pattern not found: foo' ''
+['', 'alpha beta gamma', 'x alpha y beta z', 'beta alpha']
+Error in {file}:
+line   10:
+E486: Pattern not found: foo
+3 1 'E486: Pattern not found: foo'
+Error in {file}:
+line   13:
+E486: Pattern not found: foo
+3 1 'E486: Pattern not found: foo'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: gamma
+1 5 0 'gamma' 'E486: Pattern not found: gamma' ''
+['  foo bar foo', 'last foo line', 'x alpha y beta z']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+1 5 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+1 5 'E486: Pattern not found: gamma'
+"---
+
+1 line less
+6 3 1 'a' '' '  foo bar foo
+'
+['last foo line', 'bar', 'x alpha y beta z', '', 'alpha beta gamma', 'gamma foo  bar', 'beta alpha']
+5 1 ''
+2 1 ''
+"---
+
+4 1 0 '^b' '' ''
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: gamma
+2 1 1 'gamma' 'E486: Pattern not found: gamma' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+2 1 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+2 1 'E486: Pattern not found: gamma'
+"---
+
+3 lines yanked
+2 1 1 'al' '' 'alpha beta gamma
+bar
+  foo bar foo
+'
+2 1 ''
+2 1 ''
+"---
+
+2 fewer lines
+2 5 1 'foo' '' ' bar foo
+beta alpha
+x al'
+['alpha beta gamma', '  foopha y beta z']
+2 6 ''
+2 6 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+3 10 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+3 10 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+3 10 'E486: Pattern not found: zzz'
+"---
+
+1 5 0 'a' '' ''
+3 14 ''
+1 5 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+5 6 1 'beta' 'E386: Expected ''?'' or ''/''  after '';''' ''
+['x alpha y beta z', '  foo bar foo', '', 'alpha beta gamma', 'beta alpha', 'bar', 'last foo line']
+1 11 ''
+5 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+6 10 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+6 10 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+6 10 'E486: Pattern not found: zzz'
+"---
+
+3 lines yanked
+1 1 0 'a' '' '
+alpha beta gamma
+x alp'
+6 10 ''
+2 3 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+1 3 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+1 3 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+1 3 'E35: No previous regular expression'
+"---
+
+1 1 1 '^b' '' ''
+1 1 ''
+1 1 ''
+"---
+
+1 line less
+4 2 1 '^b' '' 'ta alpha
+  foo ba'
+['bar', 'gamma foo  bar', 'last foo line', 'ber foo', 'x alpha y beta z']
+4 3 ''
+1 3 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+1 3 0 '' 'E35: No previous regular expression' ''
+['bar', 'beta alpha', '  foo bar foo', 'alpha beta gamma', 'gamma foo  bar', 'last foo line', '']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+1 3 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+1 3 'E35: No previous regular expression'
+"---
+
+1 line less
+1 9 0 'foo' '' 'ta gamma
+las'
+['alpha bet foo line', 'x alpha y beta z']
+1 9 ''
+1 9 ''
+"---
+
+2 fewer lines
+1 7 1 'foo' '' 'o line
+gamma foo  bar
+x a'
+['last folpha y beta z', '', '  foo bar foo', 'bar', 'alpha beta gamma']
+3 5 ''
+3 13 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: foo
+4 8 0 'foo' 'E486: Pattern not found: foo' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: foo
+4 8 'E486: Pattern not found: foo'
+Error in {file}:
+line   12:
+E486: Pattern not found: foo
+4 8 'E486: Pattern not found: foo'
+"---
+
+6 lines yanked
+1 1 1 'a' '' 'x alpha y beta z
+bar
+gamma foo  bar
+beta alpha
+
+  foo bar foo
+'
+1 1 ''
+6 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: foo
+2 1 0 'foo' 'E486: Pattern not found: foo' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: foo
+2 1 'E486: Pattern not found: foo'
+Error in {file}:
+line   12:
+E486: Pattern not found: foo
+2 1 'E486: Pattern not found: foo'
+"---
+
+3 16 0 'a' '' ''
+3 13 ''
+3 16 ''
+"---
+
+1 1 0 'foo' '' ''
+2 5 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+2 1 1 '' 'E35: No previous regular expression' ''
+['x alpha y beta z', 'gamma foo  bar', 'bar', 'beta alpha']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+2 1 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+2 1 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+3 6 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+3 6 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+3 6 'E35: No previous regular expression'
+"---
+
+2 fewer lines
+1 6 0 'alpha' '' 'a y beta z
+alpha beta gamma
+'
+['x alph', 'gamma foo  bar', 'bar', 'beta alpha']
+4 10 ''
+4 10 ''
+"---
+
+3 1 0 '^b' '' ''
+3 1 ''
+5 1 ''
+"---
+
+5 1 0 'al' '' ''
+2 4 ''
+5 1 ''
+"---
+
+2 fewer lines
+1 1 0 'bar' '' 'bar
+gamma foo  bar
+last foo line
+'
+['']
+Error in {file}:
+line   11:
+E486: Pattern not found: bar
+1 1 'E486: Pattern not found: bar'
+Error in {file}:
+line   14:
+E486: Pattern not found: bar
+1 1 'E486: Pattern not found: bar'
+"---
+
+4 fewer lines
+1 2 1 'al' '' 'alpha y beta z
+alpha beta gamma
+last foo line
+beta alpha
+bar'
+['x ', '', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: al
+1 2 'E486: Pattern not found: al'
+Error in {file}:
+line   14:
+E486: Pattern not found: al
+1 2 'E486: Pattern not found: al'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+4 4 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+4 4 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+4 4 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+"---
+
+1 line less
+3 1 0 'r$' '' 'bar
+alpha beta gamma
+'
+['x alpha y beta z', '  foo bar foo', '', 'last foo line']
+Error in {file}:
+line   10:
+E486: Pattern not found: r$
+3 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   13:
+E486: Pattern not found: r$
+3 1 'E486: Pattern not found: r$'
+"---
+
+4 1 1 'foo' '' ''
+8 1 ''
+8 1 ''
+"---
+
+3 11 1 'o' '' ''
+2 5 ''
+3 11 ''
+"---
+
+1 7 0 'a' '' 'lp'
+1 6 ''
+1 8 ''
+"---
+
+4 1 1 'o' '' ''
+4 1 ''
+4 1 ''
+"---
+
+2 fewer lines
+1 4 1 '^b' '' 'x alpha y beta z
+bar
+'
+['gamma foo  bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: ^b
+1 4 'E486: Pattern not found: ^b'
+Error in {file}:
+line   13:
+E486: Pattern not found: ^b
+1 4 'E486: Pattern not found: ^b'
+"---
+
+2 lines yanked
+6 2 1 'beta' '' 'eta alpha
+  '
+5 8 ''
+6 2 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+1 6 1 'o' 'E386: Expected ''?'' or ''/''  after '';''' ''
+2 1 ''
+2 1 ''
+"---
+
+2 lines yanked
+2 3 0 'alpha' '' 'r
+a'
+3 2 ''
+3 2 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: r$
+3 5 1 'r$' 'E486: Pattern not found: r$' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: r$
+3 5 'E486: Pattern not found: r$'
+Error in {file}:
+line   12:
+E486: Pattern not found: r$
+3 5 'E486: Pattern not found: r$'
+"---
+
+1 line less
+3 3 1 'bar' '' 'a alpha
+gamma foo  bar'
+['x alpha y beta z', 'bar', 'bet', 'alpha beta gamma', 'last foo line', '  foo bar foo']
+6 9 ''
+2 3 ''
+"---
+
+4 1 0 '^b' '' ''
+4 1 ''
+4 1 ''
+"---
+
+4 fewer lines
+1 2 0 'o' '' 'beta alpha
+alpha beta gamma
+x alpha y beta z
+gamma foo  bar
+'
+['bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: o
+1 2 'E486: Pattern not found: o'
+Error in {file}:
+line   13:
+E486: Pattern not found: o
+1 2 'E486: Pattern not found: o'
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+2 4 0 'gamma' 'E386: Expected ''?'' or ''/''  after '';''' ''
+2 15 ''
+2 15 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 8 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 8 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 8 'E486: Pattern not found: zzz'
+"---
+
+3 lines yanked
+1 1 0 'foo' '' 'x alpha y beta z
+gamma foo  bar
+alpha beta gamma
+'
+3 1 ''
+3 1 ''
+"---
+
+2 lines yanked
+2 4 1 '^b' '' 'ma foo  bar
+b'
+2 13 ''
+3 2 ''
+"---
+
+2 14 1 'r$' '' ''
+2 14 ''
+2 14 ''
+"---
+
+5 fewer lines
+2 1 1 'o' '' 'bar
+  foo bar foo
+alpha beta gamma
+x alpha y beta z
+
+'
+['last foo line', 'beta alpha', 'gamma foo  bar']
+2 1 ''
+1 1 ''
+"---
+
+5 4 1 'o' '' ''
+5 5 ''
+5 4 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+3 9 1 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+3 9 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+3 9 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+1 5 0 'a' 'E386: Expected ''?'' or ''/''  after '';''' ''
+['  foo bar foo', 'x alpha y beta z', 'alpha beta gamma', 'last foo line', 'gamma foo  bar', 'bar']
+6 3 ''
+1 9 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 1 'E486: Pattern not found: zzz'
+"---
+
+7 6 0 'al' '' ''
+6 3 ''
+7 6 ''
+"---
+
+4 1 1 'o' '' ''
+6 1 ''
+6 1 ''
+"---
+
+4 1 1 'a' '' ''
+4 1 ''
+2 1 ''
+"---
+
+2 1 1 'alpha' '' ''
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 4 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 4 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 4 'E486: Pattern not found: zzz'
+"---
+
+2 lines yanked
+3 4 0 'al' '' 't foo line
+x '
+2 1 ''
+4 3 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+5 1 0 '^b' 'E386: Expected ''?'' or ''/''  after '';''' ''
+4 1 ''
+2 1 ''
+"---
+
+3 1 0 'al' '' 'x alpha y'
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+2 9 1 '' 'E35: No previous regular expression' ''
+['x alpha y beta z', '  foo bar foo', '', 'bar']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+2 9 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+2 9 'E35: No previous regular expression'
+"---
+
+2 4 1 'o' '' ''
+2 5 ''
+2 4 ''
+"---
+
+2 1 1 'al' '' 'alpha bet'
+2 1 ''
+2 1 ''
+"---
+
+2 fewer lines
+1 1 0 '^b' '' 'bar
+alpha beta gamma
+'
+['last foo line']
+Error in {file}:
+line   10:
+E486: Pattern not found: ^b
+1 1 'E486: Pattern not found: ^b'
+Error in {file}:
+line   13:
+E486: Pattern not found: ^b
+1 1 'E486: Pattern not found: ^b'
+"---
+
+4 9 1 'foo' '' ''
+6 4 ''
+4 9 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+6 4 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+6 4 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+6 4 'E486: Pattern not found: zzz'
+"---
+
+2 1 1 'foo' '' ''
+2 1 ''
+4 1 ''
+"---
+
+5 9 0 'o' '' ''
+5 1 ''
+5 9 ''
+"---
+
+6 6 0 'o' '' ''
+6 5 ''
+6 6 ''
+"---
+
+1 line less
+4 1 1 'o' '' ' foo bar foo
+gamma foo'
+['alpha beta gamma', 'bar', '', '   bar', 'x alpha y beta z', 'beta alpha']
+Error in {file}:
+line   10:
+E486: Pattern not found: o
+4 1 'E486: Pattern not found: o'
+Error in {file}:
+line   13:
+E486: Pattern not found: o
+4 1 'E486: Pattern not found: o'
+"---
+
+7 7 0 'o' '' ''
+2 13 ''
+7 7 ''
+"---
+
+4 2 0 '^b' '' ''
+4 2 ''
+4 2 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+7 5 1 'zzz' 'E486: Pattern not found: zzz' ''
+['  foo bar foo', 'alpha beta gamma', 'beta alpha', 'last foo line', '', 'gamma foo  bar', 'x alpha y beta z']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+7 5 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+7 5 'E486: Pattern not found: zzz'
+"---
+
+1 line less
+4 2 1 '^b' '' 'pha beta gamma
+beta alp'
+['', 'gamma foo  bar', 'last foo line', 'alha', 'bar']
+4 3 ''
+4 3 ''
+"---
+
+1 12 0 '^b' '' ''
+3 16 ''
+1 12 ''
+"---
+
+3 fewer lines
+1 3 0 'r$' '' 'foo bar foo
+beta alpha
+bar
+gamma foo  ba'
+['  r', 'x alpha y beta z']
+1 3 ''
+1 3 ''
+"---
+
+5 fewer lines
+1 12 1 '^b' '' 'e
+bar
+gamma foo  bar
+  foo bar foo
+alpha beta gamma
+beta al'
+['last foo linpha', 'x alpha y beta z']
+Error in {file}:
+line   11:
+E486: Pattern not found: ^b
+1 12 'E486: Pattern not found: ^b'
+Error in {file}:
+line   14:
+E486: Pattern not found: ^b
+1 12 'E486: Pattern not found: ^b'
+"---
+
+4 lines yanked
+3 3 1 'r$' '' 'foo bar foo
+gamma foo  bar
+alpha beta gamma
+ba'
+4 13 ''
+6 2 ''
+"---
+
+1 16 0 'a' '' ''
+1 13 ''
+1 16 ''
+"---
+
+2 fewer lines
+4 5 1 'foo' '' 'last foo line
+
+'
+['alpha beta gamma', 'bar', 'beta alpha', 'gamma foo  bar']
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+4 1 1 '' 'E35: No previous regular expression' ''
+['x alpha y beta z', 'gamma foo  bar', '', 'bar', 'alpha beta gamma']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+4 1 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+4 1 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+3 6 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+3 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+3 6 'E486: Pattern not found: zzz'
+"---
+
+1 1 1 'beta' '' ''
+2 1 ''
+1 1 ''
+"---
+
+3 fewer lines
+4 9 1 'r$' '' 'gamma foo  bar
+bar
+last foo line
+'
+['x alpha y beta z', 'alpha beta gamma', 'beta alpha', '  foo bar foo']
+Error in {file}:
+line   10:
+E486: Pattern not found: r$
+4 9 'E486: Pattern not found: r$'
+Error in {file}:
+line   13:
+E486: Pattern not found: r$
+4 9 'E486: Pattern not found: r$'
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+3 10 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+3 10 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+3 10 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: gamma
+3 3 0 'gamma' 'E486: Pattern not found: gamma' ''
+['', 'last foo line', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+3 3 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+3 3 'E486: Pattern not found: gamma'
+"---
+
+3 fewer lines
+4 6 0 'bar' '' '  foo bar foo
+bar
+beta alpha
+'
+['alpha beta gamma', 'x alpha y beta z', '', 'gamma foo  bar']
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+1 6 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 6 'E486: Pattern not found: zzz'
+"---
+
+4 2 0 'al' '' 'lp'
+2 7 ''
+4 2 ''
+"---
+
+2 fewer lines
+1 6 1 'bar' '' 'lpha
+
+gamma foo'
+['beta a  bar']
+1 7 ''
+1 7 ''
+"---
+
+5 fewer lines
+1 10 1 'gamma' '' 'last foo line
+
+beta alpha
+alpha beta gamma
+bar
+'
+['  foo bar foo']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+1 10 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+1 10 'E486: Pattern not found: gamma'
+"---
+
+3 6 1 'foo' '' 'f'
+3 7 ''
+1 8 ''
+"---
+
+2 1 0 'gamma' '' ''
+2 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+3 1 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+3 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+3 1 'E486: Pattern not found: zzz'
+"---
+
+2 8 1 'a' '' ''
+3 2 ''
+2 8 ''
+"---
+
+3 1 0 'beta' '' ''
+1 1 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 10 1 'zzz' 'E486: Pattern not found: zzz' ''
+['alpha beta gamma', 'last foo line', 'x alpha y beta z', '  foo bar foo', 'gamma foo  bar', 'beta alpha']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+4 10 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+4 10 'E486: Pattern not found: zzz'
+"---
+
+2 fewer lines
+4 2 1 'al' '' 'bar
+alpha beta gamma
+'
+['  foo bar foo', '', 'gamma foo  bar', 'beta alpha']
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+3 8 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+3 8 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+3 8 'E486: Pattern not found: zzz'
+"---
+
+2 fewer lines
+1 12 0 '^b' '' 'oo
+beta alpha
+x'
+['  foo bar f alpha y beta z']
+Error in {file}:
+line   10:
+E486: Pattern not found: ^b
+1 12 'E486: Pattern not found: ^b'
+Error in {file}:
+line   13:
+E486: Pattern not found: ^b
+1 12 'E486: Pattern not found: ^b'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: ^b
+3 9 1 '^b' 'E486: Pattern not found: ^b' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: ^b
+3 9 'E486: Pattern not found: ^b'
+Error in {file}:
+line   13:
+E486: Pattern not found: ^b
+3 9 'E486: Pattern not found: ^b'
+"---
+
+2 lines yanked
+1 3 1 'gamma' '' 'pha beta gamma
+ '
+2 1 ''
+3 6 ''
+"---
+
+4 1 1 '^b' '' ''
+5 1 ''
+4 1 ''
+"---
+
+1 12 1 'bar' '' ''
+1 12 ''
+1 12 ''
+"---
+
+2 fewer lines
+2 5 0 'gamma' '' 'alpha beta gamma
+  foo bar foo
+'
+['bar', 'beta alpha']
+Error in {file}:
+line   11:
+E486: Pattern not found: gamma
+2 5 'E486: Pattern not found: gamma'
+Error in {file}:
+line   14:
+E486: Pattern not found: gamma
+2 5 'E486: Pattern not found: gamma'
+"---
+
+1 line less
+3 15 1 '^b' '' ' z
+beta al'
+['bar', '  foo bar foo', 'x alpha y betapha', '', 'alpha beta gamma', 'last foo line']
+1 1 ''
+1 1 ''
+"---
+
+1 1 1 'al' '' ''
+1 1 ''
+2 1 ''
+"---
+
+3 fewer lines
+1 1 0 'r$' '' 'bar
+x alpha y beta z
+beta alpha
+last foo line
+'
+['']
+Error in {file}:
+line   11:
+E486: Pattern not found: r$
+1 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   14:
+E486: Pattern not found: r$
+1 1 'E486: Pattern not found: r$'
+"---
+
+1 7 1 'foo' '' ''
+6 3 ''
+1 7 ''
+"---
+
+5 fewer lines
+1 4 1 'beta' '' ' foo line
+bar
+  foo bar foo
+beta alpha
+
+x alpha y '
+['lastbeta z']
+1 5 ''
+1 5 ''
+"---
+
+5 4 1 'foo' '' ''
+1 5 ''
+5 4 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+1 5 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 5 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 5 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 8 0 'zzz' 'E486: Pattern not found: zzz' ''
+['bar', 'last foo line', 'gamma foo  bar', 'beta alpha', '  foo bar foo', 'alpha beta gamma']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+2 8 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+2 8 'E486: Pattern not found: zzz'
+"---
+
+3 1 1 'gamma' '' ''
+3 1 ''
+3 1 ''
+"---
+
+4 1 1 'foo' '' ''
+5 1 ''
+5 1 ''
+"---
+
+2 fewer lines
+2 4 0 'foo' '' 't foo line
+  foo bar foo
+alpha be'
+['bar', 'lasta gamma']
+Error in {file}:
+line   10:
+E486: Pattern not found: foo
+2 4 'E486: Pattern not found: foo'
+Error in {file}:
+line   13:
+E486: Pattern not found: foo
+2 4 'E486: Pattern not found: foo'
+"---
+
+2 lines yanked
+4 1 0 'alpha' '' '  foo bar foo
+gamma foo  bar
+'
+5 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: beta
+3 3 0 'beta' 'E486: Pattern not found: beta' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: beta
+3 3 'E486: Pattern not found: beta'
+Error in {file}:
+line   13:
+E486: Pattern not found: beta
+3 3 'E486: Pattern not found: beta'
+"---
+
+1 1 0 'alpha' '' ''
+7 1 ''
+6 1 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+2 5 0 'al' 'E386: Expected ''?'' or ''/''  after '';''' ''
+1 3 ''
+4 8 ''
+"---
+
+6 fewer lines
+2 3 0 'o' '' 'alpha beta gamma
+x alpha y beta z
+last foo line
+gamma foo  bar
+  foo bar foo
+
+'
+['beta alpha', 'bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: o
+2 3 'E486: Pattern not found: o'
+Error in {file}:
+line   14:
+E486: Pattern not found: o
+2 3 'E486: Pattern not found: o'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: bar
+2 1 0 'bar' 'E486: Pattern not found: bar' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: bar
+2 1 'E486: Pattern not found: bar'
+Error in {file}:
+line   12:
+E486: Pattern not found: bar
+2 1 'E486: Pattern not found: bar'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: r$
+2 2 1 'r$' 'E486: Pattern not found: r$' ''
+['', 'last foo line', 'alpha beta gamma']
+Error in {file}:
+line   10:
+E486: Pattern not found: r$
+2 2 'E486: Pattern not found: r$'
+Error in {file}:
+line   13:
+E486: Pattern not found: r$
+2 2 'E486: Pattern not found: r$'
+"---
+
+4 fewer lines
+4 1 0 'r$' '' 'bar
+beta alpha
+alpha beta gamma
+x alpha y beta z
+gamma foo  bar
+'
+['  foo bar foo', 'last foo line', '', '']
+Error in {file}:
+line   11:
+E486: Pattern not found: r$
+4 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   14:
+E486: Pattern not found: r$
+4 1 'E486: Pattern not found: r$'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: foo
+1 10 0 'foo' 'E486: Pattern not found: foo' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: foo
+1 10 'E486: Pattern not found: foo'
+Error in {file}:
+line   12:
+E486: Pattern not found: foo
+1 10 'E486: Pattern not found: foo'
+"---
+
+3 fewer lines
+3 3 0 'gamma' '' 'ma foo  bar
+beta alpha
+x alpha y beta z
+'
+['bar', 'last foo line', 'gam', '  foo bar foo']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+3 3 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+3 3 'E486: Pattern not found: gamma'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 6 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+"---
+
+2 fewer lines
+1 4 0 'gamma' '' 'ma foo  bar
+bar
+  f'
+['gamoo bar foo', '', 'last foo line', 'alpha beta gamma', 'beta alpha', 'x alpha y beta z']
+4 15 ''
+4 15 ''
+"---
+
+3 lines yanked
+1 5 1 'beta' '' 'a beta gamma
+  foo bar foo
+g'
+1 5 ''
+1 5 ''
+"---
+
+2 fewer lines
+1 1 1 'foo' '' 'beta alpha
+last foo line
+
+'
+['', 'x alpha y beta z', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: foo
+1 1 'E486: Pattern not found: foo'
+Error in {file}:
+line   13:
+E486: Pattern not found: foo
+1 1 'E486: Pattern not found: foo'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: o
+3 5 0 'o' 'E486: Pattern not found: o' ''
+['beta alpha', '', 'alpha beta gamma', 'x alpha y beta z']
+Error in {file}:
+line   10:
+E486: Pattern not found: o
+3 5 'E486: Pattern not found: o'
+Error in {file}:
+line   13:
+E486: Pattern not found: o
+3 5 'E486: Pattern not found: o'
+"---
+
+2 fewer lines
+3 1 0 'o' '' 'last foo line
+beta alpha
+'
+['gamma foo  bar', 'x alpha y beta z', '', 'bar']
+3 1 ''
+3 1 ''
+"---
+
+5 1 0 'r$' '' ''
+5 1 ''
+2 1 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+4 6 0 'o' 'E386: Expected ''?'' or ''/''  after '';''' ''
+3 13 ''
+3 4 ''
+"---
+
+2 2 1 'o' '' ''
+5 9 ''
+2 2 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: ^b
+3 1 0 '^b' 'E486: Pattern not found: ^b' ''
+['alpha beta gamma', 'last foo line', '', '  foo bar foo', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: ^b
+3 1 'E486: Pattern not found: ^b'
+Error in {file}:
+line   14:
+E486: Pattern not found: ^b
+3 1 'E486: Pattern not found: ^b'
+"---
+
+3 lines yanked
+2 1 0 '^b' '' '
+beta alpha
+last foo line
+'
+2 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 8 1 'zzz' 'E486: Pattern not found: zzz' ''
+['x alpha y beta z', '  foo bar foo', 'last foo line', 'alpha beta gamma', 'beta alpha', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+4 8 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+4 8 'E486: Pattern not found: zzz'
+"---
+
+1 line less
+1 1 1 'o' '' 'lpha beta gamma
+gamma foo'
+['a  bar', 'x alpha y beta z', 'last foo line']
+3 9 ''
+3 10 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+3 5 1 'foo' 'E386: Expected ''?'' or ''/''  after '';''' ''
+4 1 ''
+4 1 ''
+"---
+
+6 12 0 'bar' '' ''
+5 1 ''
+6 12 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 7 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+4 7 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+4 7 'E486: Pattern not found: zzz'
+"---
+
+4 1 0 'r$' '' 'gamma foo  bar
+'
+['last foo line', 'beta alpha', '  foo bar foo', '']
+Error in {file}:
+line   10:
+E486: Pattern not found: r$
+4 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   13:
+E486: Pattern not found: r$
+4 1 'E486: Pattern not found: r$'
+"---
+
+4 10 1 'beta' '' ''
+5 14 ''
+4 10 ''
+"---
+
+2 4 0 'foo' '' ''
+1 5 ''
+2 4 ''
+"---
+
+4 fewer lines
+2 7 0 'alpha' '' 'a y beta z
+  foo bar foo
+
+bar
+beta'
+['gamma foo  bar', 'x alph alpha', 'alpha beta gamma', 'last foo line']
+3 5 ''
+2 12 ''
+"---
+
+1 1 0 'foo' '' 'gamma '
+['foo  bar', '  foo bar foo', 'x alpha y beta z', 'alpha beta gamma']
+2 11 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+3 5 1 '' 'E35: No previous regular expression' ''
+['bar', 'beta alpha', 'alpha beta gamma', '']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+3 5 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+3 5 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+1 1 0 'foo' 'E386: Expected ''?'' or ''/''  after '';''' ''
+1 7 ''
+1 7 ''
+"---
+
+3 3 0 'a' '' ''
+2 15 ''
+3 3 ''
+"---
+
+4 lines yanked
+2 1 0 'al' '' '
+beta alpha
+gamma foo  bar
+a'
+5 2 ''
+3 7 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+"---
+
+5 6 0 'a' '' ' bar'
+4 4 ''
+5 10 ''
+"---
+
+4 1 0 'a' '' ''
+3 14 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+['  foo bar foo', 'last foo line', '', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 9 0 'zzz' 'E486: Pattern not found: zzz' ''
+['last foo line', 'bar', 'x alpha y beta z', 'beta alpha', 'gamma foo  bar', '']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 9 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 9 'E486: Pattern not found: zzz'
+"---
+
+1 6 0 'al' '' ''
+4 1 ''
+1 6 ''
+"---
+
+3 lines yanked
+1 1 1 'foo' '' 'last foo line
+gamma foo  bar
+x alpha y beta z
+'
+1 1 ''
+1 1 ''
+"---
+
+5 2 0 'a' '' ''
+3 8 ''
+5 2 ''
+"---
+
+4 2 0 'al' '' ''
+3 7 ''
+4 2 ''
+"---
+
+5 fewer lines
+1 1 0 'al' '' 'x alpha y beta z
+beta alpha
+bar
+alpha beta gamma
+  foo bar foo
+'
+['']
+Error in {file}:
+line   10:
+E486: Pattern not found: al
+1 1 'E486: Pattern not found: al'
+Error in {file}:
+line   13:
+E486: Pattern not found: al
+1 1 'E486: Pattern not found: al'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 3 0 'zzz' 'E486: Pattern not found: zzz' ''
+['', 'beta alpha', 'alpha beta gamma', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 3 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+"---
+
+3 1 1 'bar' '' ''
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+4 3 0 '' 'E35: No previous regular expression' ''
+['last foo line', 'alpha beta gamma', '', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'beta alpha']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+4 3 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+4 3 'E35: No previous regular expression'
+"---
+
+3 1 0 'o' '' ''
+1 1 ''
+1 1 ''
+"---
+
+5 lines yanked
+1 4 1 'bar' '' 'last foo line
+bar
+x alpha y beta z
+gamma foo  bar
+alpha beta gamma
+'
+3 1 ''
+3 1 ''
+"---
+
+4 13 0 'gamma' '' ''
+2 2 ''
+4 13 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+4 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+['last foo line', 'x alpha y beta z', '  foo bar foo', 'bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   14:
+E486: Pattern not found: zzz
+4 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+4 2 1 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+4 2 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+4 2 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 8 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+4 8 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+4 8 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+4 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+4 1 'E486: Pattern not found: zzz'
+"---
+
+4 2 1 '^b' '' 'ar'
+4 2 ''
+4 2 ''
+"---
+
+5 8 1 'al' '' ''
+3 3 ''
+5 8 ''
+"---
+
+1 line less
+4 1 0 'beta' '' 'last foo line
+bar
+'
+['gamma foo  bar', 'beta alpha', 'x alpha y beta z', '', 'alpha beta gamma']
+5 1 ''
+5 1 ''
+"---
+
+1 line less
+6 10 0 'bar' '' '  bar
+x alp'
+['beta alpha', '  foo bar foo', 'bar', 'last foo line', '', 'gamma fooha y beta z', 'alpha beta gamma']
+2 12 ''
+2 5 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+7 7 0 'zzz' 'E486: Pattern not found: zzz' ''
+['  foo bar foo', 'x alpha y beta z', 'last foo line', '', 'bar', 'alpha beta gamma', 'beta alpha']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+7 7 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+7 7 'E486: Pattern not found: zzz'
+"---
+
+2 lines yanked
+1 4 0 'beta' '' 'a alpha
+last foo l'
+4 14 ''
+1 4 ''
+"---
+
+2 fewer lines
+3 1 0 'a' '' 'beta alpha
+gamma foo  bar
+  foo bar foo
+'
+['alpha beta gamma', '', '', 'last foo line', 'bar', 'x alpha y beta z']
+3 1 ''
+6 1 ''
+"---
+
+2 6 1 'a' '' 'ha y beta'
+['alpha beta gamma', 'x alp z', '', 'bar', '  foo bar foo', 'last foo line']
+4 3 ''
+2 4 ''
+"---
+
+4 12 0 'foo' '' ''
+4 4 ''
+4 12 ''
+"---
+
+3 7 1 'foo' '' ''
+1 6 ''
+3 7 ''
+"---
+
+1 1 0 'alpha' '' ''
+4 3 ''
+1 1 ''
+"---
+
+1 3 0 'gamma' '' ''
+5 14 ''
+1 3 ''
+"---
+
+4 fewer lines
+1 3 0 'foo' '' '
+last foo line
+alpha beta gamma
+beta alpha
+'
+['bar', 'x alpha y beta z', 'gamma foo  bar']
+2 1 ''
+2 1 ''
+"---
+
+2 lines yanked
+4 1 1 '^b' '' 'bar
+
+'
+4 1 ''
+4 1 ''
+"---
+
+2 lines yanked
+5 1 0 'r$' '' 'bar
+last foo '
+6 1 ''
+5 1 ''
+"---
+
+2 fewer lines
+1 1 0 'al' '' 'gamma foo  bar
+x alpha y beta z
+last foo line
+'
+['', '  foo bar foo', 'alpha beta gamma', 'beta alpha', 'bar', '']
+5 1 ''
+4 1 ''
+"---
+
+1 line less
+4 8 0 'beta' '' 'y beta z
+  '
+['gamma foo  bar', 'alpha beta gamma', 'bar', 'x alpha foo bar foo']
+2 5 ''
+2 5 ''
+"---
+
+2 lines yanked
+1 4 1 'o' '' 'last foo line
+  foo bar foo
+'
+2 1 ''
+2 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: alpha
+3 7 1 'alpha' 'E486: Pattern not found: alpha' ''
+['last foo line', 'bar', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: alpha
+3 7 'E486: Pattern not found: alpha'
+Error in {file}:
+line   14:
+E486: Pattern not found: alpha
+3 7 'E486: Pattern not found: alpha'
+"---
+
+5 5 0 'o' '' ''
+5 13 ''
+5 5 ''
+"---
+
+3 fewer lines
+1 13 1 'r$' '' 'ar
+last foo line
+bar
+ '
+['gamma foo  b foo bar foo']
+Error in {file}:
+line   10:
+E486: Pattern not found: r$
+1 13 'E486: Pattern not found: r$'
+Error in {file}:
+line   13:
+E486: Pattern not found: r$
+1 13 'E486: Pattern not found: r$'
+"---
+
+4 6 0 'gamma' '' ''
+3 1 ''
+4 6 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: r$
+1 1 0 'r$' 'E486: Pattern not found: r$' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: r$
+1 1 'E486: Pattern not found: r$'
+Error in {file}:
+line   12:
+E486: Pattern not found: r$
+1 1 'E486: Pattern not found: r$'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: gamma
+3 1 0 'gamma' 'E486: Pattern not found: gamma' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: gamma
+3 1 'E486: Pattern not found: gamma'
+Error in {file}:
+line   12:
+E486: Pattern not found: gamma
+3 1 'E486: Pattern not found: gamma'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 2 0 'zzz' 'E486: Pattern not found: zzz' ''
+['alpha beta gamma', 'beta alpha', 'bar', '  foo bar foo', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', '']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 2 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 2 'E486: Pattern not found: zzz'
+"---
+
+1 6 0 'gamma' '' ' beta gamma'
+2 1 ''
+1 12 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+3 8 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+3 8 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+3 8 'E35: No previous regular expression'
+"---
+
+5 1 1 'o' '' ''
+4 1 ''
+5 1 ''
+"---
+
+1 line less
+1 3 0 'alpha' '' 'r
+a'
+['balpha beta gamma', '']
+1 3 ''
+1 3 ''
+"---
+
+7 9 0 'beta' '' ''
+4 13 ''
+7 9 ''
+"---
+
+1 line less
+5 1 1 'gamma' '' '
+'
+['beta alpha', 'alpha beta gamma', 'x alpha y beta z', 'bar', 'gamma foo  bar', 'last foo line']
+1 1 ''
+4 1 ''
+"---
+
+2 2 1 'r$' '' 'ast foo'
+['gamma foo  bar', 'l line', 'alpha beta gamma', 'beta alpha', '', 'x alpha y beta z', '  foo bar foo']
+2 2 ''
+2 2 ''
+"---
+
+4 1 1 'r$' '' 'ba'
+['beta alpha', '', 'alpha beta gamma', 'r', 'last foo line', 'gamma foo  bar']
+6 12 ''
+3 15 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+6 7 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+6 7 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+6 7 'E486: Pattern not found: zzz'
+"---
+
+1 3 0 'bar' '' ''
+3 9 ''
+1 3 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 3 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+4 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+['beta alpha', 'gamma foo  bar', 'alpha beta gamma', '']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+4 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+4 1 'E486: Pattern not found: zzz'
+"---
+
+3 2 1 'a' '' ''
+3 5 ''
+3 2 ''
+"---
+
+2 2 0 '^b' '' ''
+5 2 ''
+2 2 ''
+"---
+
+1 1 0 'alpha' '' 'x alp'
+1 1 ''
+1 1 ''
+"---
+
+3 lines yanked
+3 7 0 'foo' '' 'oo line
+gamma foo  bar
+bar'
+1 12 ''
+3 7 ''
+"---
+
+2 1 1 'al' '' ''
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 10 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 10 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 10 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+6 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+6 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+6 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 7 1 'zzz' 'E486: Pattern not found: zzz' ''
+['', 'alpha beta gamma', 'beta alpha', '  foo bar foo']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+2 7 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+2 7 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 6 1 'zzz' 'E486: Pattern not found: zzz' ''
+['beta alpha', '', 'bar', 'gamma foo  bar', 'x alpha y beta z', 'last foo line', 'alpha beta gamma', '  foo bar foo']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 6 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+['alpha beta gamma', 'bar', 'x alpha y beta z', '', 'last foo line']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+2 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+2 3 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: gamma
+2 7 1 'gamma' 'E486: Pattern not found: gamma' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: gamma
+2 7 'E486: Pattern not found: gamma'
+Error in {file}:
+line   12:
+E486: Pattern not found: gamma
+2 7 'E486: Pattern not found: gamma'
+"---
+
+1 10 0 'o' '' ''
+1 9 ''
+1 10 ''
+"---
+
+3 fewer lines
+1 6 1 'o' '' 'foo  bar
+  foo bar foo
+x alpha y beta z
+'
+['gamma ', 'beta alpha', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: o
+1 6 'E486: Pattern not found: o'
+Error in {file}:
+line   13:
+E486: Pattern not found: o
+1 6 'E486: Pattern not found: o'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+7 6 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+7 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+7 6 'E486: Pattern not found: zzz'
+"---
+
+2 1 1 'r$' '' ''
+2 1 ''
+2 1 ''
+"---
+
+3 1 0 'gamma' '' ''
+3 1 ''
+3 1 ''
+"---
+
+2 2 0 'r$' '' ''
+['beta alpha', 'bar', 'last foo line']
+2 3 ''
+2 3 ''
+"---
+
+4 1 0 'r$' '' ''
+4 1 ''
+4 1 ''
+"---
+
+2 1 1 'al' '' ''
+2 1 ''
+2 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 6 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+"---
+
+2 lines yanked
+1 1 0 '^b' '' 'alpha beta gamma
+bar
+'
+1 1 ''
+1 1 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+3 3 0 'r$' 'E386: Expected ''?'' or ''/''  after '';''' ''
+3 1 ''
+4 12 ''
+"---
+
+4 3 1 'bar' '' ''
+5 9 ''
+4 3 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: ^b
+3 5 0 '^b' 'E486: Pattern not found: ^b' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: ^b
+3 5 'E486: Pattern not found: ^b'
+Error in {file}:
+line   12:
+E486: Pattern not found: ^b
+3 5 'E486: Pattern not found: ^b'
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+1 2 0 '' 'E35: No previous regular expression' ''
+['alpha beta gamma', 'last foo line', 'gamma foo  bar', '', 'beta alpha', 'x alpha y beta z']
+Error in {file}:
+line   10:
+E35: No previous regular expression
+1 2 'E35: No previous regular expression'
+Error in {file}:
+line   13:
+E35: No previous regular expression
+1 2 'E35: No previous regular expression'
+"---
+
+4 lines yanked
+2 2 1 'r$' '' 'lpha beta gamma
+  foo bar foo
+beta alpha
+l'
+2 2 ''
+2 2 ''
+"---
+
+1 line less
+2 1 1 'o' '' 'gamma foo  bar
+last foo line
+'
+['', '', '  foo bar foo']
+2 1 ''
+2 1 ''
+"---
+
+1 line less
+4 5 1 'r$' '' ' bar foo
+gamma foo  ba'
+['x alpha y beta z', 'last foo line', 'bar', '  foor']
+4 6 ''
+3 3 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: ^b
+3 1 0 '^b' 'E486: Pattern not found: ^b' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: ^b
+3 1 'E486: Pattern not found: ^b'
+Error in {file}:
+line   12:
+E486: Pattern not found: ^b
+3 1 'E486: Pattern not found: ^b'
+"---
+
+2 lines yanked
+1 2 0 'gamma' '' 'amma foo  bar
+alpha'
+2 13 ''
+1 2 ''
+"---
+
+1 line less
+1 1 0 'o' '' '
+last '
+['foo line', 'beta alpha', 'bar', 'x alpha y beta z']
+1 1 ''
+1 1 ''
+"---
+
+2 4 0 'a' '' ''
+2 1 ''
+2 4 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: ^b
+2 1 1 '^b' 'E486: Pattern not found: ^b' ''
+['gamma foo  bar', '', 'last foo line']
+Error in {file}:
+line   10:
+E486: Pattern not found: ^b
+2 1 'E486: Pattern not found: ^b'
+Error in {file}:
+line   13:
+E486: Pattern not found: ^b
+2 1 'E486: Pattern not found: ^b'
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+1 4 1 'beta' 'E386: Expected ''?'' or ''/''  after '';''' ''
+1 15 ''
+1 15 ''
+"---
+
+1 2 0 'al' '' 'lp'
+['aha beta gamma', '', 'x alpha y beta z', 'gamma foo  bar', '  foo bar foo', 'bar', 'beta alpha', 'last foo line']
+7 7 ''
+3 4 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 6 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+"---
+
+2 9 1 'o' '' ''
+['last foo line', 'gamma foo  bar', 'bar', 'beta alpha', '  foo bar foo']
+5 4 ''
+2 9 ''
+"---
+
+1 13 0 'a' '' ''
+1 5 ''
+1 13 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: r$
+3 9 1 'r$' 'E486: Pattern not found: r$' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: r$
+3 9 'E486: Pattern not found: r$'
+Error in {file}:
+line   13:
+E486: Pattern not found: r$
+3 9 'E486: Pattern not found: r$'
+"---
+
+6 1 1 '^b' '' ''
+6 1 ''
+6 1 ''
+"---
+
+3 lines yanked
+1 1 1 'gamma' '' 'bar
+
+alpha beta gamma'
+3 16 ''
+6 5 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: al
+2 1 1 'al' 'E486: Pattern not found: al' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: al
+2 1 'E486: Pattern not found: al'
+Error in {file}:
+line   12:
+E486: Pattern not found: al
+2 1 'E486: Pattern not found: al'
+"---
+
+2 lines yanked
+4 8 1 'foo' '' 'oo  bar
+ba'
+4 8 ''
+4 8 ''
+"---
+
+2 3 1 'a' '' ''
+3 3 ''
+2 3 ''
+"---
+
+7 6 1 'a' '' ''
+1 1 ''
+7 6 ''
+"---
+
+1 5 1 'beta' '' 'alph'
+['beta a', 'x alpha y beta z', '  foo bar foo', '', 'gamma foo  bar', 'alpha beta gamma']
+1 6 ''
+6 12 ''
+"---
+
+4 1 1 'foo' '' ''
+4 1 ''
+4 1 ''
+"---
+
+2 14 0 'a' '' ''
+2 11 ''
+2 14 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 6 0 'zzz' 'E486: Pattern not found: zzz' ''
+['', '  foo bar foo', 'bar']
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+2 6 'E486: Pattern not found: zzz'
+"---
+
+2 lines yanked
+3 1 1 'al' '' '
+bar
+'
+5 1 ''
+1 6 ''
+"---
+
+2 lines yanked
+3 9 1 'o' '' 'gamma foo  bar
+beta alpha
+'
+6 1 ''
+4 1 ''
+"---
+
+4 1 1 'a' '' 'last foo line
+'
+['alpha beta gamma', 'bar', '', '']
+2 1 ''
+2 1 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+7 3 0 'bar' 'E386: Expected ''?'' or ''/''  after '';''' ''
+6 1 ''
+6 1 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+2 1 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+2 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+2 1 'E486: Pattern not found: zzz'
+"---
+
+3 4 0 'o' '' ''
+5 9 ''
+3 4 ''
+"---
+
+6 7 0 'bar' '' ''
+3 12 ''
+6 7 ''
+"---
+
+2 lines yanked
+2 9 0 'alpha' '' 'y beta z
+a'
+3 7 ''
+2 9 ''
+"---
+
+4 1 1 'foo' '' ''
+4 1 ''
+4 1 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+2 4 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+2 4 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+2 4 'E486: Pattern not found: zzz'
+"---
+
+2 6 0 'al' '' ''
+1 1 ''
+2 6 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+1 1 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+1 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+1 1 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: zzz
+1 8 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: zzz
+1 8 'E486: Pattern not found: zzz'
+Error in {file}:
+line   12:
+E486: Pattern not found: zzz
+1 8 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: alpha
+2 4 0 'alpha' 'E486: Pattern not found: alpha' ''
+Error in {file}:
+line    9:
+E486: Pattern not found: alpha
+2 4 'E486: Pattern not found: alpha'
+Error in {file}:
+line   12:
+E486: Pattern not found: alpha
+2 4 'E486: Pattern not found: alpha'
+"---
+
+5 1 0 'foo' '' ''
+5 1 ''
+7 1 ''
+"---
+
+4 16 1 '^b' '' ''
+4 16 ''
+4 16 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+5 8 0 'alpha' 'E386: Expected ''?'' or ''/''  after '';''' ''
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+3 3 0 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+3 3 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+3 3 'E35: No previous regular expression'
+"---
+
+Error in {file}:
+line    7:
+E386: Expected '?' or '/'  after ';'
+5 8 0 'alpha' 'E386: Expected ''?'' or ''/''  after '';''' ''
+3 3 ''
+1 8 ''
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+6 1 1 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+6 1 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+6 1 'E486: Pattern not found: zzz'
+"---
+
+3 fewer lines
+1 2 0 'a' '' 'ta alpha
+alpha beta gamma
+last foo line
+gamma'
+['be foo  bar', '']
+1 10 ''
+1 10 ''
+"---
+
+4 4 1 'o' '' ''
+4 5 ''
+4 4 ''
+"---
+
+Error in {file}:
+line    6:
+E386: Expected '?' or '/'  after ';'
+2 7 0 'o' 'E386: Expected ''?'' or ''/''  after '';''' ''
+['bar', 'gamma foo  bar', '']
+3 1 ''
+3 1 ''
+"---
+
+2 fewer lines
+1 3 0 'a' '' 'r
+x alpha y beta z
+gamma foo  ba'
+['bar']
+1 3 ''
+1 3 ''
+"---
+
+1 line less
+4 1 0 '^b' '' 'alpha beta gamma
+gamma foo  bar
+'
+['last foo line', 'x alpha y beta z', 'bar', '', '']
+5 1 ''
+5 1 ''
+"---
+
+4 1 0 'gamma' '' ''
+1 12 ''
+4 1 ''
+"---
+
+3 6 1 'alpha' '' 'a y'
+['beta alpha', 'gamma foo  bar', 'x alph beta z', 'last foo line', '', 'bar', 'alpha beta gamma', '  foo bar foo']
+7 7 ''
+2 2 ''
+"---
+
+3 1 1 'foo' '' ''
+5 1 ''
+5 1 ''
+"---
+
+1 line yanked
+2 1 1 'foo' '' 'bar
+'
+2 1 ''
+2 1 ''
+"---
+
+1 2 0 'a' '' ''
+6 3 ''
+1 2 ''
+"---
+
+3 4 1 '^b' '' 'lpha y beta'
+3 15 ''
+3 15 ''
+"---
+
+2 lines yanked
+3 3 0 'r$' '' 'r
+alpha be'
+2 14 ''
+3 3 ''
+"---
+
+Error in {file}:
+line    7:
+E386: Expected '?' or '/'  after ';'
+1 10 1 'o' 'E386: Expected ''?'' or ''/''  after '';''' ''
+['last foo line', 'gamma foo  bar', 'bar']
+3 1 ''
+3 1 ''
+"---
+
+1 line less
+4 7 1 'r$' '' 'o line
+gamma foo  ba'
+['  foo bar foo', '', 'bar', 'last for', 'alpha beta gamma', 'x alpha y beta z', 'beta alpha']
+3 2 ''
+4 7 ''
+"---
+
+1 1 0 '^b' '' 'beta alpha
+'
+['', '', '  foo bar foo', 'bar', 'x alpha y beta z', 'gamma foo  bar', 'last foo line', 'alpha beta gamma']
+3 1 ''
+3 1 ''
+"---
+
+Error in {file}:
+line    6:
+E35: No previous regular expression
+2 8 1 '' 'E35: No previous regular expression' ''
+Error in {file}:
+line    9:
+E35: No previous regular expression
+2 8 'E35: No previous regular expression'
+Error in {file}:
+line   12:
+E35: No previous regular expression
+2 8 'E35: No previous regular expression'
+"---
+
+3 1 1 'bar' '' 'ba'
+['last foo line', 'alpha beta gamma', 'r']
+Error in {file}:
+line   10:
+E486: Pattern not found: bar
+3 1 'E486: Pattern not found: bar'
+Error in {file}:
+line   13:
+E486: Pattern not found: bar
+3 1 'E486: Pattern not found: bar'
+"---
+
+3 1 1 'alpha' '' ''
+3 1 ''
+1 1 ''
+"---
+
+2 fewer lines
+3 3 1 'foo' '' 'oo bar foo
+beta alpha
+l'
+['', 'x alpha y beta z', '  fast foo line', 'alpha beta gamma', 'bar']
+3 9 ''
+3 9 ''
+"---
+
+5 10 1 'bar' '' ''
+7 1 ''
+5 10 ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: gamma
+4 10 1 'gamma' 'E486: Pattern not found: gamma' ''
+['', 'last foo line', 'bar', 'beta alpha']
+Error in {file}:
+line   10:
+E486: Pattern not found: gamma
+4 10 'E486: Pattern not found: gamma'
+Error in {file}:
+line   13:
+E486: Pattern not found: gamma
+4 10 'E486: Pattern not found: gamma'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+3 6 0 'zzz' 'E486: Pattern not found: zzz' ''
+Error in {file}:
+line   10:
+E486: Pattern not found: zzz
+3 6 'E486: Pattern not found: zzz'
+Error in {file}:
+line   13:
+E486: Pattern not found: zzz
+3 6 'E486: Pattern not found: zzz'
+"---
+
+Error in {file}:
+line    7:
+E486: Pattern not found: zzz
+1 3 1 'zzz' 'E486: Pattern not found: zzz' ''
+['alpha beta gamma', 'x alpha y beta z', '', 'beta alpha', 'last foo line', 'gamma foo  bar']
+Error in {file}:
+line   11:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'
+Error in {file}:
+line   14:
+E486: Pattern not found: zzz
+1 3 'E486: Pattern not found: zzz'

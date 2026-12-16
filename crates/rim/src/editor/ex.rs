@@ -2337,7 +2337,8 @@ impl Editor {
         // Substitutions are reported, else the lines that were added or taken away.
         if !self.do_sub_msg(false) {
             // Taking every line leaves "--No lines in buffer--" to be shown, which keeps the report back.
-            if self.ml_empty && old_lines > 1 {
+            // (`set_keep_msg` keeps nothing under `:silent`: then the report is given.)
+            if self.ml_empty && old_lines > 1 && self.scripts.msg_silent == 0 {
                 let keep = self.buf.opts.msg_history;
                 self.msgs.show_with(super::messages::Level::Info, "--No lines in buffer--".into(), keep, false);
             } else {

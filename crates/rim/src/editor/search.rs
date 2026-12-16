@@ -22,32 +22,40 @@ pub(super) enum Offset {
 impl Offset {
     /// Parses the part after the closing delimiter (`e`, `s-1`, `+2`, empty) as `do_search` does:
     /// what follows the offset is ignored (`/a/x` has none, `/a/e+x` is `e+1`).
-    // shortcut: a `;` after the offset does not start another search, add it with `;` chaining.
     pub fn parse(s: &str) -> Offset {
+        Offset::parse_len(s).0
+    }
+
+    /// [`Offset::parse`] and the bytes the offset takes (a `;` after them chains another search).
+    pub fn parse_len(s: &str) -> (Offset, usize) {
         let b = s.as_bytes();
         let (kind, mut i): (fn(isize) -> Offset, usize) = match b.first() {
             Some(b'+' | b'-' | b'0'..=b'9') => (Offset::Lines, 0),
             Some(b'e') => (Offset::End, 1),
             Some(b's' | b'b') => (Offset::Start, 1),
-            _ => return Offset::None,
+            _ => return (Offset::None, 0),
         };
         let n = match b.get(i) {
             Some(&c @ (b'+' | b'-' | b'0'..=b'9')) => {
                 let neg = c == b'-';
-                if c != b'+' && c != b'-' || b.get(i + 1).is_some_and(u8::is_ascii_digit) {
+                let n = if c != b'+' && c != b'-' || b.get(i + 1).is_some_and(u8::is_ascii_digit) {
                     // `atol`: the digits after the sign, saturating.
-                    i += usize::from(!c.is_ascii_digit());
-                    let n = b[i..].iter().take_while(|c| c.is_ascii_digit()).fold(0isize, |n, &d| n.saturating_mul(10).saturating_add(isize::from(d - b'0')));
+                    let d = i + usize::from(!c.is_ascii_digit());
+                    let n = b[d..].iter().take_while(|c| c.is_ascii_digit()).fold(0isize, |n, &d| n.saturating_mul(10).saturating_add(isize::from(d - b'0')));
                     if neg { -n } else { n }
                 } else if neg {
                     -1
                 } else {
                     1
-                }
+                };
+                // (The sign or first digit, then the digits after it.)
+                i += 1;
+                i += b[i..].iter().take_while(|c| c.is_ascii_digit()).count();
+                n
             }
             _ => 0,
         };
-        kind(n)
+        (kind(n), i)
     }
 }
 
@@ -72,6 +80,28 @@ impl Search {
     pub fn word(word: &str, whole: bool, ignore_case: bool) -> Search {
         let b = if whole { r"\b" } else { "" };
         Search::new(&format!("{}{b}{}{b}", if ignore_case { "(?i)" } else { "" }, regex::escape(word))).expect("an escaped word is a valid pattern")
+    }
+}
+
+/// One search of a `/` or `?` command: its pattern (empty for the last one), whether it goes backward, its offset (none when nothing
+/// was typed for it, `/<CR>`: the last offset stays).
+pub(super) type Segment<'a> = (&'a str, bool, Option<Offset>);
+
+/// The searches of what was typed after `/` (or `?`, `delim`): `/pat/;/foo/+3;?bar` is three (`do_search`), each from where the one
+/// before put the cursor. The flag is a `;` followed by neither `/` nor `?` after the last one (`E386` once they are done).
+pub(super) fn segments(typed: &str, delim: char) -> (Vec<Segment<'_>>, bool) {
+    let (mut rest, mut delim) = (typed, delim);
+    let mut out = Vec::new();
+    loop {
+        let (pat, off) = split_typed(rest, delim);
+        let (offset, n) = Offset::parse_len(off);
+        out.push((pat, delim == '?', (!rest.is_empty()).then_some(offset)));
+        let Some(next) = off[n..].strip_prefix(';') else { return (out, false) };
+        delim = match next.chars().next() {
+            Some(d @ ('/' | '?')) => d,
+            _ => return (out, true),
+        };
+        rest = &next[1..];
     }
 }
 
@@ -260,6 +290,12 @@ mod tests {
         assert_eq!(split_typed(r"a\\/e", '/'), (r"a\\", "e"));
         assert_eq!(split_typed("a?", '?'), ("a", ""));
         assert_eq!(split_typed("abc", '/'), ("abc", ""));
+        for (s, want) in [("e+2;", 3), ("-;", 1), ("12x", 2), ("s", 1), (";", 0), ("b-x", 2)] {
+            assert_eq!(Offset::parse_len(s).1, want, "{s}");
+        }
+        assert_eq!(segments("a/e;?b?+1;/", '/'), (vec![("a", false, Some(Offset::End(0))), ("b", true, Some(Offset::Lines(1))), ("", false, None)], false));
+        assert_eq!(segments("a/;x", '/'), (vec![("a", false, Some(Offset::None))], true));
+        assert_eq!(segments("a/x;/b", '/'), (vec![("a", false, Some(Offset::None))], false));
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

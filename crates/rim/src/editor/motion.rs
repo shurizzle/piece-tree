@@ -606,7 +606,18 @@ impl Editor {
             }
             'n' | 'N' => {
                 let back = self.last_search.as_ref().is_some_and(|s| s.back);
-                self.search_motion(back == (key == 'N'), n, None)?
+                let forward = back == (key == 'N');
+                let (to, kind, wrapped) = self.search_motion_wrapped(forward, n, None)?;
+                // `nv_next`: an offset that puts the cursor back where it was (on the last char of the text) does not get stuck there: the
+                // search is done again with one more.
+                let shown = (to.0, to.1.min(self.line_chars(to.0).saturating_sub(1)));
+                if !wrapped && kind != Kind::Linewise && shown == (self.win.line, self.win.col) {
+                    let (to, kind) = self.search_motion(forward, n + 1, None)?;
+                    ((to.0, to.1.min(self.line_chars(to.0).saturating_sub(1))), kind)
+                } else {
+                    // (`normal_search`: `check_cursor`, an offset past the end of the line is on its last char, the motion stays exclusive.)
+                    (shown, kind)
+                }
             }
             '*' | '#' => {
                 let Some((word, start, ident)) = self.word_under_cursor() else {
@@ -630,6 +641,7 @@ impl Editor {
                 let mut s = search::Search::word(&word, ident, self.buf.opts.ignorecase);
                 s.back = key == '#';
                 self.set_last_search(Some(s));
+                self.set_vim_var_nr("searchforward", i64::from(key == '*'));
                 let from = self.offset_of((line, start));
                 self.search_motion(key == '*', n, Some(from))?
             }
@@ -777,6 +789,11 @@ impl Editor {
     /// The `n`-th match of `last_search` forward or backward from byte `from` (the cursor by
     /// default), wrapping, with the search offset applied. Sets the wrap or not-found message.
     pub(super) fn search_motion(&mut self, forward: bool, n: usize, from: Option<usize>) -> Option<(Pos, Kind)> {
+        self.search_motion_wrapped(forward, n, from).map(|(p, k, _)| (p, k))
+    }
+
+    /// [`Editor::search_motion`], and whether the search wrapped around the end of the text.
+    pub(super) fn search_motion_wrapped(&mut self, forward: bool, n: usize, from: Option<usize>) -> Option<(Pos, Kind, bool)> {
         let Some(s) = self.last_search.clone() else {
             self.error("E35: No previous regular expression");
             return None;
@@ -784,16 +801,29 @@ impl Editor {
         self.set_no_hlsearch(false);
         // `SEARCH_END`: forward with an `e` offset, the end of a match has to be after the cursor.
         let end_fwd = forward && matches!(s.offset, search::Offset::End(_));
-        // Repeating after an offset moved the cursor off the match: continue from the match.
-        let mut cur = match (from, self.search_landing) {
-            (Some(f), _) => f,
-            (None, Some((p, start))) if p == (self.win.line, self.win.col) && !end_fwd => start,
-            _ => self.offset(),
+        let end_back = !forward && matches!(s.offset, search::Offset::End(_));
+        // `do_search`: a char offset is taken back from where the search starts, so `?pat?e+2` or `/pat/s-2` does not find the match it
+        // is on again; past the start or the end of the text, every match is after (before) it.
+        let start = from.map_or((self.win.line, self.win.col), |f| self.pos_of(f));
+        let k = match s.offset {
+            search::Offset::Start(k) | search::Offset::End(k) => k,
+            _ => 0,
         };
+        let (start, edge) = self.step_chars_edge(start, -k);
+        let mut cur = self.offset_of(start);
         let mut found = None;
         let mut any_wrapped = false;
-        for _ in 0..n {
-            let r = if end_fwd { self.find_match_end(&s.re, cur) } else { self.find_match(&s.re, forward, cur) };
+        for i in 0..n {
+            let text = self.buf.doc.text();
+            let r = if i == 0 && edge && forward == (k > 0) {
+                if forward { text.find_from(&s.re, 0).map(|m| (m, false)) } else { search::find_backward(text, &s.re, text.len()) }
+            } else if end_fwd {
+                self.find_match_end(&s.re, cur)
+            } else if end_back {
+                self.find_match_end_back(&s.re, cur)
+            } else {
+                self.find_match(&s.re, forward, cur)
+            };
             let Some((m, wrapped)) = r else {
                 self.error(format!("E486: Pattern not found: {}", s.pat));
                 return None;
@@ -802,7 +832,8 @@ impl Editor {
                 any_wrapped = true;
                 self.warn(if forward { "search hit BOTTOM, continuing at TOP" } else { "search hit TOP, continuing at BOTTOM" });
             }
-            cur = m.start;
+            // (`searchit` goes on from the end of a match with `SEARCH_END`: its last char.)
+            cur = if (end_fwd || end_back) && !m.is_empty() { self.buf.doc.text().floor_char_boundary(m.end - 1) } else { m.start };
             found = Some(m);
         }
         let m = found?;
@@ -810,28 +841,59 @@ impl Editor {
         if any_wrapped {
             self.apply_autocmds(super::script::auevents::EVENT_SEARCHWRAPPED, None, None, false, None);
         }
-        let target = self.offset_target(&m, s.offset);
-        let landing = (target.0.0, target.0.1.min(self.line_chars(target.0.0).saturating_sub(1)));
-        self.search_landing = Some((landing, m.start));
-        Some(target)
+        let (p, k) = self.offset_target(&m, s.offset);
+        Some((p, k, any_wrapped))
     }
 
     /// Where the search offset `offset` puts the cursor for match `m` (`do_search` after `searchit`), and the kind of motion.
     pub(super) fn offset_target(&self, m: &std::ops::Range<usize>, offset: search::Offset) -> (Pos, Kind) {
         let text = self.buf.doc.text();
-        let at_char = |c: isize| self.pos_of(text.char_to_offset(c.clamp(0, text.char_count() as isize) as usize));
         match offset {
             search::Offset::None => (self.pos_of(m.start), Kind::Exclusive),
-            search::Offset::Start(k) => (at_char(text.offset_to_char(m.start) as isize + k), Kind::Exclusive),
+            search::Offset::Start(k) => (self.step_chars(self.pos_of(m.start), k), Kind::Exclusive),
             search::Offset::End(k) => {
-                let last = text.offset_to_char(m.end).saturating_sub(usize::from(!m.is_empty()));
-                (at_char(last as isize + k), Kind::Inclusive)
+                let last = if m.is_empty() { m.end } else { text.char_to_offset(text.offset_to_char(m.end) - 1) };
+                (self.step_chars(self.pos_of(last), k), Kind::Inclusive)
             }
             search::Offset::Lines(k) => {
+                // (In column 1, not at the first non-blank: `do_search` sets `pos.col = 0`.)
                 let l = self.pos_of(m.start).0.saturating_add_signed(k).min(self.line_count() - 1);
-                ((l, self.first_non_blank(l)), Kind::Linewise)
+                ((l, 0), Kind::Linewise)
             }
         }
+    }
+
+    /// `k` chars from `p` as `incl`/`decl` step: over the line ends, where a line that is not empty has no position of its own; at the
+    /// start of the text, or past the last char of the text, it stops.
+    pub(super) fn step_chars(&self, p: Pos, k: isize) -> Pos {
+        self.step_chars_edge(p, k).0
+    }
+
+    /// [`Editor::step_chars`], and whether it stopped short at the start or the end of the text.
+    pub(super) fn step_chars_edge(&self, (mut line, mut col): Pos, k: isize) -> (Pos, bool) {
+        let last = self.line_count() - 1;
+        for _ in 0..k.unsigned_abs() {
+            let len = self.line_chars(line);
+            if k > 0 {
+                if col + 1 < len {
+                    col += 1;
+                } else if line < last {
+                    (line, col) = (line + 1, 0);
+                } else {
+                    // (`inc` reaches the NUL of the last line and stops there.)
+                    col = len;
+                    return ((line, col), true);
+                }
+            } else if col > 0 {
+                col -= 1;
+            } else if line > 0 {
+                line -= 1;
+                col = self.line_chars(line).saturating_sub(1);
+            } else {
+                return ((line, col), true);
+            }
+        }
+        ((line, col), false)
     }
 
     /// `searchit` with `SEARCH_END` forward: from the start of the line of byte `cur`, the first match whose last char is after
@@ -850,6 +912,27 @@ impl Editor {
             }
         }
         text.find_from(re, 0).map(|m| (m, true))
+    }
+
+    /// `searchit` with `SEARCH_END` backward: the last match whose last char is before byte `cur` (an empty one at or before it); else the
+    /// last of the text (wrapped).
+    pub(super) fn find_match_end_back(&self, re: &piece_tree::Regex, cur: usize) -> Option<(std::ops::Range<usize>, bool)> {
+        let text = self.buf.doc.text();
+        let (mut before, mut any) = (None, None);
+        let mut p = 0;
+        while let Some(m) = text.find_from(re, p) {
+            let ok = if m.is_empty() { m.start <= cur } else { text.char_to_offset(text.offset_to_char(m.end) - 1) < cur };
+            if ok {
+                before = Some(m.clone());
+            }
+            p = if m.is_empty() { text.char_to_offset((text.offset_to_char(m.end) + 1).min(text.char_count())) } else { m.end };
+            let at_end = p >= text.len() && m.is_empty();
+            any = Some(m);
+            if at_end {
+                break;
+            }
+        }
+        before.map(|m| (m, false)).or_else(|| any.map(|m| (m, true)))
     }
 
     /// The match of `re` after byte `cur` (or the last before it), and whether it wrapped.
