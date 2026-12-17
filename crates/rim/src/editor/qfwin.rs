@@ -399,6 +399,7 @@ impl Editor {
             // not enough room for window
             return false;
         }
+        self.reset_binding();
         if !is_qf {
             // For the location list window, create a reference to the location list stack from the window 'win'.
             self.win.llist_ref = Some(qi);
@@ -434,6 +435,7 @@ impl Editor {
             let _ = self.set_cmd_in("noswapfile", Local);
             let _ = self.set_cmd_in("buftype=quickfix", Local);
             let _ = self.set_cmd_in("bufhidden=hide", Local);
+            self.reset_binding();
             let _ = self.set_cmd_in("foldmethod=manual", Local);
         }
         // Only set the height when still in the same tab page and there is no window to the side.

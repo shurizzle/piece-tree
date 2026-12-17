@@ -326,6 +326,7 @@ impl Editor {
             if !self.split_window(false, 0) {
                 return;
             }
+            self.reset_binding();
         } else {
             // With 'hidden' only the same file is checked for changes.
             let other = !self.buf_hide() || !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&name, false))));
@@ -659,6 +660,13 @@ impl Editor {
                         // If jumping to the next quickfix entry fails, quit here.
                         if self.qf_get_cur_idx(loclist) == qf_idx {
                             break;
+                        }
+                    }
+                    if windo && execute {
+                        // The cursor may have moved: required when 'scrollbind' has been set.
+                        self.validate_cursor();
+                        if self.win.opts.scrollbind {
+                            self.do_check_scrollbind(true);
                         }
                     }
                     if (windo || tabdo) && i + 1 > line2 {

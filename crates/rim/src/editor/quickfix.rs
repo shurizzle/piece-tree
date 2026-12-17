@@ -1864,6 +1864,7 @@ impl Editor {
                     return false;
                 }
             }
+            self.reset_binding();
         }
         if fnum == self.buf.id {
             // `getfile` of the current buffer: the pc mark, then the line.
@@ -1988,6 +1989,7 @@ impl Editor {
         }
         // don't split again
         self.global_opts.switchbuf.clear();
+        self.reset_binding();
         self.qf.swb_cleared = true;
         if let Some(l) = ll_ref {
             // The new window should use the location list from the location list window

@@ -205,7 +205,7 @@ impl Editor {
             wp = self.swbuf_goto_win_with_buf(buf);
         }
         if wp.is_none() && self.split_window(false, 0) {
-            // shortcut: no `RESET_BINDING`, when 'scrollbind' and 'cursorbind' are ported
+            self.reset_binding();
             match self.ecmd(&ptr, false) {
                 Ok(()) => wp = Some(self.win.id),
                 Err(e) => {

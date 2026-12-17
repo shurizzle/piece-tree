@@ -2072,7 +2072,7 @@ impl Editor {
                 if !ok {
                     break 'erret;
                 }
-                // shortcut: no `RESET_BINDING`, when 'scrollbind' and 'cursorbind' are ported
+                self.reset_binding();
             }
             if getfile_result == Getf::Unused {
                 getfile_result = self.getfile_tag(&fname, forceit);

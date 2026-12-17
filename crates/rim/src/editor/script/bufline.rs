@@ -64,6 +64,8 @@ impl Editor {
         // The window starts at the first line with the options of the current window (`aucmd_prepbuf`).
         let mut w = crate::editor::windows::Window::new(aw, id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
+        // `win_alloc_aucmd_win`: `RESET_BINDING`.
+        (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
         self.windows.push(w);
         // `aucmd_prepbuf`: no local directory of the tab page and no global one while it runs, so entering it changes nothing.
         let saved_dirs = (self.tp_localdir.take(), self.globaldir.take());

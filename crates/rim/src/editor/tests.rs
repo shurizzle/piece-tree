@@ -1452,6 +1452,16 @@ fn confirm_evaluates_an_expression_only_for_the_matches_replaced() {
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn substitute_confirm_moves_cursorbind_windows_to_each_match() {
+    // `do_sub`: `do_check_cursorbind` before each question.
+    let mut e = run("a\nb\nc x\nd\ne y", ":split\n:windo set crb\n:%s/[xy]/z/c\n");
+    assert_eq!(script(&mut e, &["echo getcurpos(win_getid(2))[1:2]"]), "[3, 3]");
+    feed(&mut e, "n");
+    assert_eq!(script(&mut e, &["echo getcurpos(win_getid(2))[1:2]"]), "[5, 3]");
+}
+
 #[test]
 fn substitute_confirm_count_and_repeat() {
     let s = "aa aa\nb\naa";

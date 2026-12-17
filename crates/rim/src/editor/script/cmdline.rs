@@ -213,6 +213,8 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("vs", "vsplit", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
 
     c("e", "edit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
+    c("vie", "view", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
+    c("sv", "sview", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
 
     c("fin", "find", RANGE | BANG | XFILE | EXTRA | NOSPC | CMDARG | ARGOPT | TRLBAR | NEEDARG),
 
@@ -388,6 +390,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("colo", "colorscheme", EXTRA | TRLBAR),
 
     c("noh", "nohlsearch", TRLBAR),
+    c("sync", "syncbind", TRLBAR),
     c("dif", "diffupdate", BANG | TRLBAR),
     c("sig", "sign", NEEDARG | RANGE | EXTRA),
     c("mkvie", "mkview", BANG | XFILE | NOSPC | TRLBAR),
@@ -714,7 +717,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "tabdo" | "tab" | "tabclose" | "tabedit" | "tabfind" | "tabmove" | "tabnext" | "tabnew" | "tabonly" => super::range::AddrType::Tabs,
         "tabprevious" | "tabNext" => super::range::AddrType::TabsRelative,
         "all" | "sall" | "snext" | "sNext" | "sprevious" => Other,
-        "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
+        "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "sview" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
         "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,

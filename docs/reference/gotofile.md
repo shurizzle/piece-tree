@@ -19,5 +19,5 @@ their own, all match).
 - 'modelineexpr': without it a modeline may not set the expression options ('includeexpr', 'foldexpr', 'formatexpr',
   'indentexpr', 'statusline'... `E992`); a modeline that sets one marks it insecure.
 
-Shortcuts: no 'autowrite' before the buffer is left, no `RESET_BINDING` ('scrollbind'), `;` and `**N` of 'path' as Neovim keeps
+Shortcuts: no 'autowrite' before the buffer is left, `;` and `**N` of 'path' as Neovim keeps
 them ([limitations.md](limitations.md)). `CTRL-W gf`/`gF` open a tab page ([tabpages.md](tabpages.md)).

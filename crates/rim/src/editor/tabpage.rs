@@ -325,6 +325,11 @@ impl Editor {
         r
     }
 
+    /// `b_nwindows`: the windows of every tab page that show buffer `buf`.
+    pub(super) fn win_list_all_tabs_showing(&self, buf: usize) -> usize {
+        self.all_tab_windows().into_iter().filter(|&w| self.win_buf(w) == buf).count()
+    }
+
     /// `FOR_ALL_TAB_WINDOWS`: the windows of every tab page, the tab pages in order.
     pub(super) fn all_tab_windows(&self) -> Vec<usize> {
         (0..self.tabs.len()).flat_map(|i| self.tab_win_list(i)).collect()
@@ -570,6 +575,8 @@ impl Editor {
         (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        // We don't want cursor- and scroll-binding in the first window.
+        (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
         let id = w.id;
         let mut tp = TabPage::new(handle, id, self.buf.opts.cmdheight, self.buf.opts.laststatus);
         tp.localdir = self.tabs[old].localdir.clone();
@@ -611,6 +618,8 @@ impl Editor {
         (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        // We don't want cursor- and scroll-binding in the first window.
+        (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
         let id = w.id;
         let mut tp = TabPage::new(handle, id, self.buf.opts.cmdheight, self.buf.opts.laststatus);
         tp.localdir = self.tabs[old].localdir.clone();

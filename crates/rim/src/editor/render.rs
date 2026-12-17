@@ -3107,6 +3107,10 @@ impl Editor {
         for o in [&mut self.buf.opts, &mut self.global_opts] {
             (o.lines, o.columns) = (h, w);
         }
+        // `screen_resize`, redrawing right now: the bound windows follow.
+        if self.win.opts.scrollbind {
+            self.do_check_scrollbind(true);
+        }
     }
 
     /// The process was stopped and continued: the terminal was used by something else, so the next frame is written whole.

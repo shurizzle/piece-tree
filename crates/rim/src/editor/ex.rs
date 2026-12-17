@@ -283,9 +283,19 @@ impl Editor {
         if !self.split_window(false, if addr_count > 0 { line2.max(0) as usize } else { 0 }) {
             return Ok(());
         }
+        self.splitview_binding(arg);
         let r = self.edit_file(&fname, forceit, false);
         self.old_window_alt(old, &fname);
         r
+    }
+
+    /// `ex_splitview` after the split: 'scrollbind' and 'cursorbind' go when another file is edited, `:split` alone keeps them.
+    fn splitview_binding(&mut self, arg: &str) {
+        if arg.is_empty() {
+            self.do_check_scrollbind(false);
+        } else {
+            self.reset_binding();
+        }
     }
 
     fn old_window_alt(&mut self, old: usize, arg: &str) {
@@ -451,6 +461,9 @@ impl Editor {
         // `did_set_smoothscroll`: no part of the top line is skipped without it.
         if old.smoothscroll && !o.smoothscroll {
             self.win.top_sub = 0;
+        }
+        if named.contains(&"scrollbind") {
+            self.did_set_scrollbind();
         }
         // `check_redraw` of the options that redraw the window (`kOptFlagRedrWin`): the cursor, the bottom line and the top line are
         // worked out again.
@@ -994,6 +1007,12 @@ impl Editor {
         // Only blanks and tabs: a carriage return is not white space to Neovim (`:let x = 1^M` is `E488`).
         let a = arg.trim_end_matches([' ', '\t']);
         let (n, r) = (c.name, c.range.as_ref());
+        // `do_exedit` of `:view` and `:sview`: `:edit` and `:split` with `readonlymode` set.
+        let view = abbr(n, "vie", "view") || abbr(n, "sv", "sview");
+        let n = if !view { n } else if n.starts_with('s') { "split" } else { "edit" };
+        // `:view` of the buffer it has reads it again: `readfile` with `readonlymode` sets 'readonly'.
+        let view_reload = view && n == "edit" && (a.is_empty() || self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))));
+        let before = self.buf.id;
         if self.cmdwin.is_some() && CMDWIN_REFUSES.iter().any(|(short, long)| abbr(n, short, long)) {
             self.error(super::cmdwin::E11);
             return true;
@@ -1141,6 +1160,7 @@ impl Editor {
                 let old = self.win.id;
                 let size = std::mem::take(&mut self.scripts.ea_size);
                 if self.split_window(n.starts_with('v'), size) {
+                    self.splitview_binding(a);
                     let r = if a.is_empty() { self.enew(bang, true, true) } else { self.edit_file(a, bang, false) };
                     self.old_window_alt(old, a);
                     r
@@ -1152,6 +1172,7 @@ impl Editor {
                 let old = self.win.id;
                 let size = std::mem::take(&mut self.scripts.ea_size);
                 if self.split_window(n.starts_with('v'), size) {
+                    self.splitview_binding(a);
                     let r = if a.is_empty() {
                         // `do_exedit` without a file: `check_arg_idx(curwin)` for the new window.
                         self.check_arg_idx();
@@ -1203,6 +1224,10 @@ impl Editor {
             _ if abbr(n, "mat", "match") => {
                 let id = self.window_arg(r).unwrap_or(1);
                 self.ex_match(id, a)
+            }
+            _ if abbr(n, "sync", "syncbind") => {
+                self.ex_syncbind();
+                Ok(())
             }
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.set_no_hlsearch(true);
@@ -1312,6 +1337,10 @@ impl Editor {
             }
             _ => Err(format!("E492: Not an editor command: {}", line.trim())),
         };
+        // A buffer visited before does not get 'readonly' from the reading: `:view` wants it, unless another window shows it.
+        if view && res.is_ok() && ((view_reload && self.buf.id == before) || self.win_list_all_tabs_showing(self.buf.id) == 1) {
+            self.buf.opts.readonly = true;
+        }
         // An empty message: the error was reported already (a search that found nothing).
         if let Err(e) = res
             && !e.is_empty()

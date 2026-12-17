@@ -3,6 +3,7 @@
 //! Key handling never touches the terminal, and rendering builds a `Frame`
 //! before drawing it, so both are tested without a terminal.
 
+mod bind;
 mod block;
 mod cmdpreview;
 mod conceal;
@@ -475,6 +476,8 @@ pub struct Editor {
     tl_h: usize,
     /// `tab_page_click_defs`: what a click on each cell of the tab pages line does.
     tab_click_defs: Vec<stl::ClickDef>,
+    /// The statics of `do_check_scrollbind` and `do_check_cursorbind`, `did_syncbind` (`bind.rs`).
+    bind: bind::BindState,
     /// `in_tab_line` of `do_mouse`: the button went down on the tab pages line, a drag moves the tab page.
     in_tab_line: bool,
     /// `postponed_split_tab`, `tabpage_move_disallowed`, the `recursive` flag of `trigger_tabclosedpre`.
@@ -1062,6 +1065,7 @@ impl Editor {
             last_tab_handle: 1,
             tl_h: 0,
             tab_click_defs: Vec::new(),
+            bind: Default::default(),
             in_tab_line: false,
             postponed_split_tab: 0,
             tabpage_move_disallowed: 0,
@@ -2420,6 +2424,10 @@ impl Editor {
         if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty() {
             self.finish_op = false;
             self.may_trigger_modechanged();
+        }
+        // `normal_end` after a command and the loop of `edit` before each key: the bound windows follow.
+        if matches!(self.mode, Mode::Normal | Mode::Visual(_) | Mode::Insert) && self.pending.is_empty() {
+            self.check_binds();
         }
         if one {
             self.insert_one_done();
@@ -6698,6 +6706,9 @@ impl Editor {
         self.info(ask);
         (self.win.line, self.win.col) = (l, col);
         self.win.want_set = true;
+        if self.win.opts.cursorbind {
+            self.do_check_cursorbind();
+        }
         true
     }
 

@@ -579,6 +579,9 @@ impl Editor {
                     self.win_out(self.opt_local, scrolloff, sidescrolloff);
                     self.on_global(|g| g.set_flag(name, n != 0));
                     self.share_global();
+                    if super::options::long(name) == Some("scrollbind") {
+                        self.did_set_scrollbind();
+                    }
                     Ok(None)
                 } else {
                     self.on_global(|g| { let _ = g.set_number(name, n); });

@@ -849,6 +849,8 @@ impl Editor {
         }
         self.fold_update_all();
         self.win.reset_view();
+        // `do_ecmd`: `w_scbind_pos` is the top line `update_topline` gives, which rim works out when it is needed.
+        self.win.scbind_pos = super::bind::SCBIND_AT_TOP;
         (self.win.line, self.win.col) = self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
         // `buflist_getfpos`: on line 1 in the indent, the line the window (else the first one) last had in the buffer.
         if self.win.line == 0 && self.inindent() {
@@ -1203,6 +1205,10 @@ impl Editor {
         self.switch_buffer(buf, unload);
         self.unload_if_unused(prev, unload);
         self.enter_events();
+        // Reset 'scrollbind' and 'cursorbind'.
+        if split {
+            self.reset_binding();
+        }
         true
     }
 
@@ -1255,6 +1261,11 @@ impl Editor {
 
     /// `nv_hat` -> `buflist_getfile(count, 0, GETF_SETMARK | GETF_ALT, false)`: buffer `n`, the alternate one for 0.
     pub(super) fn alternate_buffer(&mut self, n: usize) {
+        self.alternate_buffer_ext(n, true);
+    }
+
+    /// `buflist_getfile(n, 0, GETF_ALT, false)`, with `GETF_SETMARK` when `setpm`.
+    pub(super) fn alternate_buffer_ext(&mut self, n: usize, setpm: bool) {
         let id = if n == 0 { self.win.alt.filter(|&id| self.buffer(id).is_some()) } else { self.buffer(n).map(|b| b.id) };
         let Some(id) = id else {
             return self.error(if n == 0 { "E23: No alternate file".to_string() } else { format!("E92: Buffer {n} not found") });
@@ -1266,7 +1277,9 @@ impl Editor {
         if !self.buf_hide() && self.buf_nwindows() == 1 && self.buf.is_dirty() {
             return self.error(ex::DIRTY);
         }
-        self.set_jump();
+        if setpm {
+            self.set_jump();
+        }
         let (prev, unload) = (self.buf.id, !self.buf_hide() && !self.buf.is_dirty());
         if self.enter_buffer_msg(id, unload) {
             self.unload_if_unused(prev, unload);

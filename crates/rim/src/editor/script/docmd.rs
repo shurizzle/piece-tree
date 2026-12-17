@@ -1028,7 +1028,7 @@ impl Editor {
             // `text_locked`: a command that changes the text or the windows is refused (`E565`).
             if self.scripts.textlock > 0 && !skip {
                 const NAMED: &[&str] = &[
-                    "update", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "sargument", "snext", "sNext", "sprevious", "srewind", "sfirst", "slast", "argdedupe", "all", "sall", "argdo", "bufdo", "windo", "tabdo", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
+                    "update", "view", "sview", "syncbind", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "sargument", "snext", "sNext", "sprevious", "srewind", "sfirst", "slast", "argdedupe", "all", "sall", "argdo", "bufdo", "windo", "tabdo", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
                 ];
                 const PLAIN: &[&str] = &["earlier", "later", "undo", "redo", "delete", "put", "read", "join", "copy", "t", "move", ">", "<", "substitute", "&", "&&", "~", "global", "vglobal"];
                 if NAMED.contains(&long) {
@@ -1585,7 +1585,7 @@ impl Editor {
                 }
                 _ if skip => Ok(()),
                 _ => {
-                    if matches!(long, "split" | "vsplit" | "new" | "vnew") && range.addr_count > 0 {
+                    if matches!(long, "split" | "vsplit" | "new" | "vnew" | "sview") && range.addr_count > 0 {
                         self.scripts.ea_size = range.line2.max(1) as usize;
                     }
                     // `ex_splitview`: a `:split` in the quickfix window works like `:new` (not two quickfix windows), unless with `:tab`.

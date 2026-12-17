@@ -95,7 +95,7 @@ impl Editor {
         if self.showing_match { 0 } else { self.win.opts.scrolloff.unwrap_or(self.global_opts.scrolloff) as isize }
     }
 
-    fn nlines(&self) -> isize {
+    pub(super) fn nlines(&self) -> isize {
         self.line_count() as isize
     }
 
@@ -277,7 +277,7 @@ impl Editor {
         }
     }
 
-    fn clear_valid(&mut self, bits: u8) {
+    pub(super) fn clear_valid(&mut self, bits: u8) {
         self.win.view.valid &= !bits;
     }
 
@@ -397,6 +397,7 @@ impl Editor {
             (self.win.top, self.win.top_sub) = (0, 0);
             let v = &mut self.win.view;
             (v.botline, v.valid) = (2, v.valid | VALID_BOTLINE | VALID_BOTLINE_AP);
+            self.win.scbind_pos = 1;
         } else {
             let mut check_topline = false;
             if old_top > 1 || self.win.top_sub > 0 {
@@ -514,6 +515,10 @@ impl Editor {
             }
         }
         self.win.view.valid |= VALID_TOPLINE;
+        // `do_ecmd` takes `w_scbind_pos` once the top line of the buffer entered is known.
+        if self.win.scbind_pos == super::bind::SCBIND_AT_TOP {
+            self.win.scbind_pos = self.plines_m_win_fill(1, self.win.top as i64 + 1);
+        }
 
         // The top line changed: no part of it is skipped now, and the row of the cursor is known when the cursor is on it.
         if self.win.top as isize + 1 != old_top {
@@ -721,7 +726,7 @@ impl Editor {
         if line_count >= h && line_count > min_scroll {
             self.scroll_cursor_halfway(false, true);
         } else if line_count > 0 {
-            self.scrollup(if self.sms_on() { scrolled } else { line_count });
+            self.scrollup(if self.sms_on() { scrolled } else { line_count }, true);
         }
         // If the top line did not change `w_botline` and `w_empty_rows` are put back (they were changed).
         if self.win.top == old_top && self.win.top_sub == old_sub && set_topbot {
@@ -797,12 +802,12 @@ impl Editor {
         }
     }
 
-    /// `scrollup` (not by fold): the top line goes down `line_count` lines (`line_count` screen lines with 'smoothscroll'); the cursor
-    /// follows when it is left above it.
-    pub(super) fn scrollup(&mut self, line_count: isize) {
+    /// `scrollup(curwin, line_count, byfold)`: the top line goes down `line_count` lines (`line_count` screen lines with 'smoothscroll';
+    /// with `byfold` a closed fold is one line); the cursor follows when it is left above it.
+    pub(super) fn scrollup(&mut self, line_count: isize, byfold: bool) {
         let nl = self.nlines();
         let do_sms = self.sms_on();
-        if do_sms || self.win_lines_concealed() || self.win_may_fill() {
+        if do_sms || (byfold && self.win_lines_concealed()) || self.win_may_fill() {
             // 'smoothscroll': the skipped part grows by a screen line until it goes over the end of the line, then the next
             // line is the top one. Folding: each sequence of folded lines counts as one logical line.
             let (width1, width2) = if do_sms { self.widths() } else { (0, 0) };
@@ -820,7 +825,7 @@ impl Editor {
                     continue;
                 }
                 // For a closed fold: go to the last line in the fold.
-                let mut lnum = self.has_folding(top as i64).map_or(top, |(_, last)| last as isize);
+                let mut lnum = if byfold { self.has_folding(top as i64).map_or(top, |(_, last)| last as isize) } else { top };
                 if lnum == top && do_sms {
                     let w = if skipcol > 0 { width2 } else { width1 };
                     skipcol += w;
@@ -869,9 +874,9 @@ impl Editor {
         }
     }
 
-    /// `scrolldown` (not by fold): the top line goes up `line_count` lines (`Ctrl+Y`; screen lines with 'smoothscroll'); the cursor
-    /// moves up to stay in the window.
-    fn scrolldown(&mut self, line_count: usize) {
+    /// `scrolldown(curwin, line_count, byfold)`: the top line goes up `line_count` lines (`Ctrl+Y`; screen lines with 'smoothscroll';
+    /// without `byfold` the lines of a closed fold count one by one); the cursor moves up to stay in the window.
+    pub(super) fn scrolldown(&mut self, line_count: usize, byfold: bool) {
         let h = self.view_height();
         // Make sure the top line is at the first of a sequence of folded lines.
         if let Some((first, _)) = self.has_folding(self.win.top as i64 + 1) {
@@ -906,6 +911,9 @@ impl Editor {
                 // A sequence of folded lines only counts for one logical line.
                 if let Some((first, _)) = self.has_folding(self.win.top as i64 + 1) {
                     done += isize::from(!self.decor_conceal_line(first as usize - 1, false));
+                    if !byfold {
+                        todo -= self.win.top as isize + 1 - first as isize - 1;
+                    }
                     self.win.view.botline -= self.win.top as isize + 1 - first as isize;
                     self.win.top = first as usize - 1;
                 } else if self.decor_conceal_line(self.win.top, false) {
@@ -986,9 +994,9 @@ impl Editor {
     pub(super) fn scroll_redraw(&mut self, up: bool, count: usize) {
         let (prev_top, prev_sub, prev_fill, prev_line) = (self.win.top, self.win.top_sub, self.win.topfill, self.win.line);
         if up {
-            self.scrollup(count as isize);
+            self.scrollup(count as isize, true);
         } else {
-            self.scrolldown(count);
+            self.scrolldown(count, true);
         }
         if self.so_value() > 0 {
             // `'scrolloff'` context for the cursor. `VALID_TOPLINE` is set, otherwise the screen jumps back at the end of the file.
@@ -1467,7 +1475,7 @@ impl Editor {
 
     /// `cursor_correct`: the cursor line is brought to a part of the window that is `'scrolloff'` lines from its top and
     /// bottom, or as `scroll_cursor_halfway` would put it when that is not possible. The top line must be valid.
-    fn cursor_correct(&mut self) {
+    pub(super) fn cursor_correct(&mut self) {
         let (h, nl, top) = (self.view_height(), self.nlines(), self.win.top as isize + 1);
         let (mut above_wanted, mut below_wanted) = (self.so_value(), self.so_value());
         if top == 1 {

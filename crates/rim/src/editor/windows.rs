@@ -99,6 +99,8 @@ pub(super) struct Window {
     pub prev_fraction_row: Option<isize>,
     /// The `w_valid` flags and the values they vouch for (`w_botline`, `w_cline_row`...).
     pub(super) view: super::topline::View,
+    /// `w_scbind_pos`: the top line (with filler lines) 'scrollbind' last saw, the relative offset to the other windows.
+    pub(super) scbind_pos: i64,
     /// `w_topfill` (no diff mode, so only what `winrestview()` set and `update_topline` takes away again).
     pub(super) topfill: i64,
     /// `w_last_width`, `w_last_height`, `w_last_topline`, `w_last_topfill`, `w_last_leftcol`, `w_last_skipcol`: the last snapshot
@@ -180,6 +182,7 @@ impl Window {
             prev_fraction_row: None,
             view: Default::default(),
             topfill: 0,
+            scbind_pos: 1,
             last_scroll: [0; 6],
             coladd: (0, 0, 0),
             fold: Default::default(),
@@ -1139,6 +1142,12 @@ impl Editor {
 
     /// Parks the current window and brings back `id`, with its buffer.
     pub(super) fn park_and_take(&mut self, id: usize) {
+        self.park_and_take_ext(id, true);
+    }
+
+    /// `park_and_take`; without `clamp` the cursor of the window taken stays past the end of its line in Normal mode, as a visit
+    /// (`switch_win`) leaves `w_cursor` alone.
+    fn park_and_take_ext(&mut self, id: usize, clamp: bool) {
         self.win.off = self.mark_at(self.offset());
         let i = self.windows.iter().position(|w| w.id == id).expect("a known window");
         mem::swap(&mut self.win, &mut self.windows[i]);
@@ -1153,7 +1162,7 @@ impl Editor {
         // (The top line may be the one after the last when it shows only the filler lines of the last line, `zb`.)
         self.win.top = self.win.top.min(self.line_count() - 1 + usize::from(self.win.topfill > 0));
         // Insert mode keeps a cursor past the line end (drawing the other windows swaps back).
-        if self.mode != Mode::Insert {
+        if self.mode != Mode::Insert && clamp {
             self.clamp_normal();
         }
     }
@@ -1284,7 +1293,9 @@ impl Editor {
         if before_rows != h {
             self.comp_scroll();
         }
-        if h < self.line_count() || self.win.top > 0 {
+        // A 'scrollbind' window that is not the current one keeps its top line (`curwin`: the window `with_window` left).
+        let curwin = self.actual_cur.is_none_or(|(w, _)| w == self.win.id);
+        if (!self.win.opts.scrollbind || curwin) && (h < self.line_count() || self.win.top > 0) {
             let mult = FRACTION_MULT as isize;
             let (line1, h_i) = ((self.win.line + 1) as isize, h as isize);
             let mut wrow = (self.win.fraction as isize * h_i - 1) / mult;
@@ -1383,6 +1394,9 @@ impl Editor {
         self.update_topline();
         self.prevwin = Some(self.win.id);
         self.park_and_take(id);
+        // `changed_line_abv_curs`: assume the cursor position needs updating.
+        use super::topline::{VALID_CHEIGHT, VALID_CROW, VALID_TOPLINE, VALID_VIRTCOL, VALID_WCOL, VALID_WROW};
+        self.clear_valid(VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CROW | VALID_CHEIGHT | VALID_TOPLINE);
         self.win_fix_current_dir();
         // The end of `win_enter_ext`: the window gets at least 'winheight' rows and 'winwidth' columns.
         self.enforce_win_size();
@@ -1417,7 +1431,7 @@ impl Editor {
         }
         let back = self.win.id;
         let actual = self.actual_cur.replace(self.actual_cur.unwrap_or((back, self.buf.id)));
-        self.park_and_take(id);
+        self.park_and_take_ext(id, false);
         let r = f(self);
         self.actual_cur = actual;
         // `restore_win`: the window comes back unless autocommands closed it or it is in another tab page (a window out of the layout
@@ -1547,6 +1561,8 @@ impl Editor {
         if !self.split_window(false, usize::try_from(height).unwrap_or(0)) {
             return false;
         }
+        // Don't take over 'scrollbind' and 'cursorbind'.
+        self.reset_binding();
         for o in [&mut self.win.opts, &mut self.win.all_opts] {
             (o.previewwindow, o.winfixheight) = (true, true);
             // no 'foldcolumn'
@@ -2442,6 +2458,8 @@ impl Editor {
             self.win_equal(cur, false, 'b', &[]);
             return;
         }
+        // `win_new_height` of each window: it keeps the cursor where it was (`scroll_to_fraction`).
+        let before = (self.window_ids().len() > 1).then(|| self.win_rects());
         if self.window_ids().len() > 1 {
             let (fr, _) = self.run_frames(|fr, cx| fr.screen_size(cx, area.w as isize, self.default_top(area.h) as isize));
             let mut split = self.split.clone();
@@ -2452,6 +2470,11 @@ impl Editor {
         self.screen = area;
         if self.window_ids().len() == 1 {
             self.reset_top();
+        }
+        if let Some(before) = before {
+            self.layout_cur = Some(self.win.id);
+            self.layout_changed(&before, true);
+            self.layout_cur = None;
         }
     }
 
@@ -2735,6 +2758,20 @@ impl Editor {
                     self.win_enter(id);
                 }
                 Ok(())
+            }
+            // split current window and edit alternate file
+            '^' | '\x1e' => {
+                self.end_visual_mode();
+                let nr = count.unwrap_or(0);
+                let exists = if nr == 0 { self.win.alt.is_some_and(|id| self.buffer(id).is_some()) } else { self.buffer(nr).is_some() };
+                if !exists {
+                    Err(if nr == 0 { "E23: No alternate file".to_string() } else { format!("E92: Buffer {nr} not found") })
+                } else {
+                    if !self.curbuf_locked() && self.split_window(false, 0) {
+                        self.alternate_buffer_ext(nr, false);
+                    }
+                    Ok(())
+                }
             }
             't' => {
                 let id = self.window_ids()[0];
