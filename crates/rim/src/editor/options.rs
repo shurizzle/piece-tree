@@ -75,6 +75,8 @@ pub(super) struct Options {
     pub cursorline: bool,
     /// `'winfixheight'` and `'winfixwidth'`: the window keeps its height or width when the others are laid out.
     pub winfixheight: bool,
+    /// `'winfixbuf'`: the window keeps its buffer (`E1513`, `check_can_set_curbuf_forceit`).
+    pub winfixbuf: bool,
     pub winfixwidth: bool,
     /// `'previewwindow'`: the preview window (one at most, `E590`); it stays with the window, as 'winfixheight' does.
     pub previewwindow: bool,
@@ -438,6 +440,7 @@ impl Default for Options {
             cursorline: false,
             winfixheight: false,
             winfixwidth: false,
+            winfixbuf: false,
             previewwindow: false,
             pvw_elsewhere: false,
             rightleft: false,
@@ -704,6 +707,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("winfixheight", Some("wfh"), true),
     ("previewwindow", Some("pvw"), true),
     ("winfixwidth", Some("wfw"), true),
+    ("winfixbuf", Some("wfb"), true),
     ("rightleft", Some("rl"), true),
     ("rightleftcmd", Some("rlc"), false),
     ("linebreak", Some("lbr"), true),
@@ -1000,7 +1004,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "smoothscroll", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1266,6 +1270,7 @@ impl Options {
             "winfixheight" => Some(&mut self.winfixheight),
             "previewwindow" => Some(&mut self.previewwindow),
             "winfixwidth" => Some(&mut self.winfixwidth),
+            "winfixbuf" => Some(&mut self.winfixbuf),
             "rightleft" => Some(&mut self.rightleft),
             "linebreak" => Some(&mut self.linebreak),
             "arabic" => Some(&mut self.arabic),
@@ -1324,6 +1329,7 @@ impl Options {
             "winfixheight" => on(self.winfixheight, name),
             "previewwindow" => on(self.previewwindow, name),
             "winfixwidth" => on(self.winfixwidth, name),
+            "winfixbuf" => on(self.winfixbuf, name),
             "rightleft" => on(self.rightleft, name),
             "rightleftcmd" => format!("rightleftcmd={}", self.rightleftcmd),
             "linebreak" => on(self.linebreak, name),
@@ -2337,7 +2343,7 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
@@ -2994,6 +3000,7 @@ pub struct WinOpts {
     pub smoothscroll: bool,
     pub winfixheight: bool,
     pub winfixwidth: bool,
+    pub winfixbuf: bool,
     pub previewwindow: bool,
     pub rightleft: bool,
     pub rightleftcmd: String,
@@ -3027,14 +3034,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3089,6 +3096,9 @@ impl WinOpts {
                 copy(&mut self.fold, &from.fold);
             }
         }
+        if has("winfixbuf") {
+            self.winfixbuf = from.winfixbuf;
+        }
         if has("winfixwidth") {
             self.winfixwidth = from.winfixwidth;
         }
@@ -3126,7 +3136,7 @@ impl WinOpts {
     pub fn store(&self, o: &mut Options, global: &Options) {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
         (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
-        o.previewwindow = self.previewwindow;
+        (o.previewwindow, o.winfixbuf) = (self.previewwindow, self.winfixbuf);
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
         (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
         (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());

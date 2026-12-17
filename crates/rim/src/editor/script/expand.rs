@@ -128,7 +128,7 @@ pub(in crate::editor) fn backslash_halve(s: &str) -> String {
 }
 
 /// 'fileignorecase' (`p_fic`): on where file names ignore case (macOS, Windows).
-const FIC: bool = cfg!(any(target_os = "macos", windows));
+pub(in crate::editor) const FIC: bool = cfg!(any(target_os = "macos", windows));
 
 /// `pathcmp(p, q, -1)`: names in order, a path separator before any other char, a trailing slash ignored.
 fn pathcmp(p: &str, q: &str) -> Ordering {

@@ -173,6 +173,8 @@ pub(super) fn parse(cmd: &str) -> Result<ExCmd<'_>, String> {
 
 /// `name` is `long` or an abbreviation of it at least as long as `short` (vim's `:d[elete]`).
 pub(super) const DIRTY: &str = "E37: No write since last change (add ! to override)";
+/// `e_winfixbuf_cannot_go_to_buffer`.
+pub(super) const WINFIXBUF: &str = "E1513: Cannot switch buffer. 'winfixbuf' is enabled";
 
 pub(super) fn abbr(name: &str, short: &str, long: &str) -> bool {
     name.len() >= short.len() && long.starts_with(name)
@@ -1040,6 +1042,8 @@ impl Editor {
             _ if abbr(n, "redi", "redir") => self.redir_cmd(bang, a),
             _ if abbr(n, "dig", "digraphs") => self.digraphs_cmd(a, bang),
             _ if abbr(n, "res", "resize") => self.resize_cmd(self.scripts.cmod_split & script::cmdline::WSP_VERT != 0, a),
+            // `ex_edit`: `:enew` is always another buffer.
+            _ if abbr(n, "ene", "enew") && !self.check_can_set_curbuf(bang) => Ok(()),
             _ if abbr(n, "ene", "enew") => {
                 let hide = self.buf_hide();
                 self.enew(bang, hide, false)
@@ -1072,6 +1076,8 @@ impl Editor {
                     Ok(())
                 }
             }
+            // `ex_edit`: `is_other_file(0, ffname)`.
+            _ if abbr(n, "e", "edit") && !a.is_empty() && !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))) && !self.check_can_set_curbuf(bang) => Ok(()),
             _ if abbr(n, "e", "edit") && !a.is_empty() => self.edit_file(a, bang, true),
             _ if abbr(n, "ls", "ls") || abbr(n, "buffers", "buffers") || abbr(n, "files", "files") => {
                 let rows = self.list_buffers(bang, a);

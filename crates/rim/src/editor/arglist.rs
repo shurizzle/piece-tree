@@ -1,6 +1,6 @@
-//! The argument list: `:args`, `:argadd`, `:argdelete`, `:argedit`, `:argument`, `:next`, `:previous`, `:first`, `:last`, and
-//! `argc()`, `argv()`, `argidx()`, `##` (`arglist.c`).
-// shortcut: no `:argdo`, `:all`, `:argdedupe` and `s` forms, when needed
+//! The argument list: `:args`, `:argadd`, `:argdelete`, `:argedit`, `:argument`, `:next`, `:previous`, `:first`, `:last`, their split
+//! forms (`:sargument`, `:snext`...), `:argdedupe`, `:all`, `:sall`, and `argc()`, `argv()`, `argidx()`, `##` (`arglist.c`); `:argdo`,
+//! `:bufdo`, `:windo`, `:tabdo` (`ex_listdo` of `ex_cmds2.c`).
 
 use super::{Editor, script::full_name};
 
@@ -34,6 +34,11 @@ fn do_one_arg(s: &str) -> (String, &str) {
         i += l;
     }
     (out, s[i..].trim_start_matches([' ', '\t']))
+}
+
+/// `path_fnamecmp(a, b) == 0`: the same name, ignoring case where file names do ('fileignorecase').
+fn same_fname(a: &str, b: &str) -> bool {
+    if super::script::expand::FIC { a.chars().flat_map(char::to_lowercase).eq(b.chars().flat_map(char::to_lowercase)) } else { a == b }
 }
 
 /// `editing_arg_idx`: the buffer is the one of the entry the window is at, or has the file of it.
@@ -123,7 +128,7 @@ impl Editor {
     /// `alist_unlink` of the list of window `alist`: a local list that no window uses any more is freed (the reference count is the
     /// number of windows that have it).
     pub(super) fn alist_unlink_check(&mut self, alist: usize) {
-        if alist != 0 && self.win.alist != alist && !self.windows.iter().any(|w| w.alist == alist) {
+        if alist != 0 && alist != self.alist_held && self.win.alist != alist && !self.windows.iter().any(|w| w.alist == alist) {
             self.alists.remove(&alist);
         }
     }
@@ -233,6 +238,8 @@ impl Editor {
                         self.buf.sfname = Some(f.clone());
                         self.buf.unloaded = true;
                         self.buf.listed = true;
+                        // `clear_wininfo` and the entry of `buflist_new` for the window, at line 0.
+                        self.buf.wininfo = vec![super::buffers::WinInfo { win: Some(self.win.id), opts: None, lnum: 0, col: 0 }];
                         self.buf.id
                     } else {
                         self.buflist_add_listed(f)
@@ -257,6 +264,7 @@ impl Editor {
                         self.buf.path = Some(std::path::PathBuf::from(full_name(f, false)));
                         self.buf.sfname = Some(f.clone());
                         self.buf.unloaded = true;
+                        self.buf.wininfo = vec![super::buffers::WinInfo { win: Some(self.win.id), opts: None, lnum: 0, col: 0 }];
                         self.buf.id
                     } else {
                         self.buflist_add_listed(f)
@@ -294,7 +302,8 @@ impl Editor {
     }
 
     /// `do_argfile`: edit entry `argn`.
-    fn do_argfile(&mut self, argn: isize, bang: bool) {
+    /// `do_argfile`: `split` for the forms that split the window first (`*eap->cmd == 's'`), `argdo` for `:argdo` (no `''` mark).
+    fn do_argfile(&mut self, argn: isize, bang: bool, split: bool, argdo: bool) {
         let old = self.win.arg_idx;
         let count = self.alist().len() as isize;
         if argn < 0 || argn >= count {
@@ -307,21 +316,31 @@ impl Editor {
             }
             return;
         }
+        if !split && self.alist()[argn as usize].fnum != self.buf.id && !self.check_can_set_curbuf(bang) {
+            return;
+        }
         self.set_jump();
         let name = self.alist_name(&self.alist()[argn as usize]);
-        // With 'hidden' only the same file is checked for changes.
-        let other = !self.buf_hide() || !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&name, false))));
-        if (!self.buf_hide() || !other) && !bang && self.buf.is_dirty() && (!other || self.buf_nwindows() <= 1) {
-            self.error(super::ex::DIRTY);
-            return;
+        if split {
+            if !self.split_window(false, 0) {
+                return;
+            }
+        } else {
+            // With 'hidden' only the same file is checked for changes.
+            let other = !self.buf_hide() || !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&name, false))));
+            if (!self.buf_hide() || !other) && !bang && self.buf.is_dirty() && (!other || self.buf_nwindows() <= 1) {
+                self.error(super::ex::DIRTY);
+                return;
+            }
         }
         self.win.arg_idx = argn as usize;
         if argn == count - 1 && self.win.alist == 0 {
             self.arg_had_last = true;
         }
-        if self.edit_file_ex(&name, bang, true, true).is_err() {
+        if let Err(e) = self.edit_file_ex(&name, bang, true, true) {
+            self.error(e);
             self.win.arg_idx = old;
-        } else {
+        } else if !argdo {
             self.set_jump();
         }
     }
@@ -329,6 +348,9 @@ impl Editor {
     /// `ex_next` and its relatives: `:next [files]`, `:Next`, `:previous`, `:first`, `:last`, `:rewind`, `:argument`.
     pub(super) fn ex_arglist_cmd(&mut self, name: &str, bang: bool, addr_count: u32, line1: i64, line2: i64, arg: &str) -> Result<(), String> {
         let count = self.alist().len() as isize;
+        // The split forms: the same command in a new window.
+        let split = matches!(name, "sargument" | "snext" | "sNext" | "sprevious" | "srewind" | "sfirst" | "slast");
+        let name = if split { &name[1..] } else { name };
         match name {
             // `:argglobal` makes the window use the global list, which every window does here; with files it is `:next`.
             "argglobal" | "arglocal" => {
@@ -349,9 +371,12 @@ impl Editor {
                 }
                 return self.ex_arglist_cmd("next", bang, addr_count, line1, line2, arg);
             }
+            "argdedupe" => self.ex_argdedupe(),
+            // `ex_all`: no count is every entry.
+            "all" | "sall" => self.do_arg_all(if addr_count == 0 { 9999 } else { line2 }, bang),
             "next" => {
                 // Changes to the buffer are checked first.
-                if !self.buf_hide() && !bang && self.buf.is_dirty() {
+                if !self.buf_hide() && !split && !bang && self.buf.is_dirty() {
                     self.error(super::ex::DIRTY);
                     return Ok(());
                 }
@@ -363,22 +388,22 @@ impl Editor {
                     }
                     0
                 };
-                self.do_argfile(i, bang);
+                self.do_argfile(i, bang, split, false);
             }
             "previous" | "Next" => {
                 let i = self.win.arg_idx as isize - line2 as isize;
                 // Past the last one already: the last one.
                 if i >= count {
-                    self.do_argfile(count - 1, bang);
+                    self.do_argfile(count - 1, bang, split, false);
                 } else {
-                    self.do_argfile(i, bang);
+                    self.do_argfile(i, bang, split, false);
                 }
             }
-            "rewind" | "first" => self.do_argfile(0, bang),
-            "last" => self.do_argfile(count - 1, bang),
+            "rewind" | "first" => self.do_argfile(0, bang, split, false),
+            "last" => self.do_argfile(count - 1, bang, split, false),
             "argument" => {
                 let i = if addr_count > 0 { line2 as isize - 1 } else { self.win.arg_idx as isize };
-                self.do_argfile(i, bang);
+                self.do_argfile(i, bang, split, false);
             }
             "argadd" => {
                 let after = if addr_count > 0 { line2 as usize } else { self.win.arg_idx + 1 };
@@ -394,7 +419,7 @@ impl Editor {
                     i = 0;
                 }
                 if i < self.alist().len() {
-                    self.do_argfile(i as isize, bang);
+                    self.do_argfile(i as isize, bang, false, false);
                 }
             }
             _ => {
@@ -460,6 +485,313 @@ impl Editor {
     /// The names of the argument list of window `id`.
     pub(super) fn win_arg_names(&self, id: usize) -> Option<Vec<String>> {
         Some(self.alist_of(id)?.iter().map(|a| self.alist_name(a)).collect())
+    }
+}
+
+impl Editor {
+    /// `ex_argdedupe`: an entry whose full name an earlier one has goes; the window stays at the entry it was at (the earlier one
+    /// for a removed one).
+    fn ex_argdedupe(&mut self) {
+        let mut i = 0;
+        while i < self.alist().len() {
+            let first = full_name(&self.alist()[i].fname, false);
+            let mut j = i + 1;
+            while j < self.alist().len() {
+                if same_fname(&first, &full_name(&self.alist()[j].fname, false)) {
+                    self.alist_mut().remove(j);
+                    if self.win.arg_idx == j {
+                        self.win.arg_idx = i;
+                    } else if self.win.arg_idx > j {
+                        self.win.arg_idx -= 1;
+                    }
+                } else {
+                    j += 1;
+                }
+            }
+            i += 1;
+        }
+    }
+
+    /// `ex_listdo` of `:argdo`, `:bufdo`, `:windo` and `:tabdo`: `cmd` runs in each entry, listed buffer, window or tab page from
+    /// `line1` to `line2` (one tab page here).
+    pub(super) fn ex_listdo(&mut self, name: &str, forceit: bool, line1: i64, line2: i64, cmd: &str) {
+        use super::buffers::BufStart;
+        let (windo, tabdo, argdo, bufdo) = (name == "windo", name == "tabdo", name == "argdo", name == "bufdo");
+        // A window that keeps its buffer: the previous window, else a new one.
+        if self.win.opts.winfixbuf {
+            if let Some(p) = self.prevwin.filter(|&p| self.win_list().contains(&p) && self.window_by_id(p).is_some_and(|w| !w.opts.winfixbuf)) {
+                self.win_enter(p);
+            }
+            if self.win.opts.winfixbuf {
+                self.split_window(false, 0);
+                // Autocommands set 'winfixbuf' or took the cursor to a window with it, or the split failed.
+                if self.win.opts.winfixbuf {
+                    self.error(super::ex::WINFIXBUF);
+                    return;
+                }
+            }
+        }
+        // A file message does not overwrite the output of the command.
+        self.scripts.listdo_overwrite += 1;
+        // No `Syntax` autocommands while buffers are gone through.
+        let save_ei = (!windo && !tabdo).then(|| self.au_event_disable(",Syntax"));
+        // `check_changed(curbuf, CCGD_AW | CCGD_EXCMD)`: a changed buffer in no other window stops it (without `!` or 'hidden').
+        if !windo && !tabdo && !self.buf_hide() && !forceit && self.buf.is_dirty() && self.buf_nwindows() <= 1 {
+            self.error(super::ex::DIRTY);
+        } else {
+            // Start at the `line1`th entry, window or tab page.
+            let mut i: i64 = 0;
+            let mut wp = None;
+            let mut tp = true;
+            if windo {
+                let list = self.win_list();
+                i = (line1 - 1).clamp(0, list.len() as i64);
+                wp = list.get(i as usize).copied();
+            } else if tabdo {
+                (i, tp) = if line1 > 1 { (1, false) } else { (0, true) };
+            } else if argdo {
+                i = line1 - 1;
+            }
+            let mut go = true;
+            if bufdo {
+                // The first listed buffer from `line1` (one past `line2` that is not it ends the search).
+                let mut found = None;
+                for b in self.all_buffers() {
+                    if b.id as i64 >= line1 && b.listed {
+                        found = Some(b.id);
+                        break;
+                    }
+                    if b.id as i64 > line2 {
+                        break;
+                    }
+                }
+                match found {
+                    Some(id) => {
+                        self.do_buffer_goto(false, BufStart::First, true, id as i64, forceit);
+                    }
+                    None => go = false,
+                }
+            } else {
+                self.set_jump();
+            }
+            // (The marks of the jumps from here are not set.)
+            self.scripts.listcmd_busy = true;
+            if go {
+                loop {
+                    let mut execute = true;
+                    let mut next_buf = None;
+                    if argdo {
+                        if i == self.alist().len() as i64 {
+                            break;
+                        }
+                        // Not when the window is at the entry already: `do_argfile` would read the file again.
+                        if self.win.arg_idx as i64 != i || !editing_arg_idx(self.alist(), self.win.arg_idx, &self.buf, |a| self.alist_name(a)) {
+                            self.do_argfile(i as isize, forceit, false, true);
+                        }
+                        if self.win.arg_idx as i64 != i {
+                            break;
+                        }
+                    } else if windo {
+                        let Some(w) = wp.filter(|w| self.win_list().contains(w)) else { break };
+                        // A float that is hidden or cannot be focused is skipped.
+                        execute = self.window_by_id(w).is_some_and(|x| x.float.is_none() || (!x.config.hide && x.config.focusable));
+                        if execute {
+                            self.win_enter(w);
+                            if self.win.id != w {
+                                break;
+                            }
+                        }
+                        let list = self.win_list();
+                        wp = list.iter().position(|&x| x == w).and_then(|p| list.get(p + 1)).copied();
+                    } else if tabdo {
+                        if !tp {
+                            break;
+                        }
+                        tp = false;
+                    } else {
+                        // The next listed buffer, in case the command wipes it or autocommands do something strange.
+                        let cur = self.buf.id;
+                        next_buf = self.all_buffers().iter().find(|b| b.id > cur && b.listed).map(|b| b.id);
+                    }
+                    i += 1;
+                    // `do_cmdline(.., DOCMD_VERBOSE | DOCMD_NOWAIT)`, which runs nothing while an exception or an error aborts.
+                    if execute && !self.aborting() && !self.do_cmdline(Some(cmd.to_string()), false, false, true) {
+                        self.quit = true;
+                    }
+                    if bufdo {
+                        let Some(next) = next_buf.filter(|&n| n as i64 <= line2) else { break };
+                        if self.buffer(next).is_none() {
+                            break;
+                        }
+                        self.do_buffer_goto(false, BufStart::First, true, next as i64, forceit);
+                        // Autocommands took it elsewhere.
+                        if self.buf.id != next {
+                            break;
+                        }
+                    }
+                    if (windo || tabdo) && i + 1 > line2 {
+                        break;
+                    }
+                    if argdo && i >= line2 {
+                        break;
+                    }
+                }
+            }
+            self.scripts.listcmd_busy = false;
+        }
+        self.scripts.listdo_overwrite -= 1;
+        if let Some(ei) = save_ei {
+            self.au_event_restore(ei);
+        }
+    }
+
+    /// `do_arg_all` of `:all` and `:sall`: a window for each of the first `count` entries (9999: all). The windows of files that are
+    /// not in the list, and those that are not the whole width, are closed (when their buffer can go: 'hidden', `!`, another window or
+    /// no change); the window of the first entry is the current one at the end.
+    fn do_arg_all(&mut self, count: i64, forceit: bool) {
+        if self.alist().is_empty() {
+            // No error: `:all` may be in an init file.
+            return;
+        }
+        self.set_jump();
+        let alist = self.win.alist;
+        let n = self.alist().len();
+        let mut opened = vec![0u8; n];
+        // The list stays while the windows that have it close.
+        let held = std::mem::replace(&mut self.alist_held, alist);
+        if matches!(self.mode, super::Mode::Visual(_)) {
+            self.end_visual_mode();
+        }
+        let (old_cur, mut new_cur, mut use_firstwin) = (self.win.id, None::<usize>, false);
+        // The floats first, from the last, then the windows of the layout.
+        let order = |e: &Editor| e.floats.iter().rev().copied().chain(e.window_ids()).collect::<Vec<usize>>();
+        let mut list = order(self);
+        let mut k = 0;
+        while k < list.len() {
+            let (wp, next) = (list[k], list.get(k + 1).copied());
+            k += 1;
+            let Some(w) = self.window_by_id(wp) else { continue };
+            let (bid, floating, walist) = (w.buf, w.float.is_some(), w.alist);
+            let width = if floating { w.config.width.max(0) as usize } else { self.win_rects().iter().find(|(id, _)| *id == wp).map_or(0, |(_, r)| r.w) };
+            let nwin = self.win_list().iter().filter(|&&x| self.window_by_id(x).is_some_and(|y| y.buf == bid)).count();
+            let Some(buf) = self.buffer(bid) else { continue };
+            let (path, hide, changed) = (buf.path.clone(), self.buf_hide_of(buf), buf.is_dirty());
+            let mut i = n;
+            if path.is_some() && nwin <= 1 && width == self.cols && !(floating && self.aucmd_win != Some(wp)) {
+                let entries = self.alist_of_id(alist).clone();
+                for (x, a) in entries.iter().enumerate().take(n) {
+                    let same = a.fnum == bid || path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&self.alist_name(a), false))));
+                    if !same {
+                        continue;
+                    }
+                    let weight = 2 + u8::from(old_cur == wp);
+                    if weight > opened[x] {
+                        opened[x] = weight;
+                        if x == 0 {
+                            if let Some(nc) = new_cur.and_then(|nc| self.window_mut_any(nc)) {
+                                nc.arg_idx = n;
+                            }
+                            new_cur = Some(wp);
+                        }
+                    }
+                    // Every window with a file of the list uses the list.
+                    if walist != alist {
+                        if let Some(x) = self.window_mut_any(wp) {
+                            x.alist = alist;
+                        }
+                        self.alist_unlink_check(walist);
+                    }
+                    i = x;
+                    break;
+                }
+            }
+            if let Some(x) = self.window_mut_any(wp) {
+                x.arg_idx = i;
+            }
+            if i == n && (hide || forceit || nwin > 1 || !changed) {
+                if self.win_list().len() == 1 {
+                    // The last window stays, it gets the first file.
+                    use_firstwin = true;
+                } else {
+                    let _ = self.win_close(wp, !hide && !changed);
+                    // Autocommands closed the next window: start all over.
+                    if next.is_some_and(|x| self.window_by_id(x).is_none()) {
+                        list = order(self);
+                        k = 0;
+                    }
+                }
+            }
+        }
+        let count = if count > n as i64 || count <= 0 { n } else { count as usize };
+        // No `WinEnter`, `BufEnter`, `WinLeave`, `BufLeave` here.
+        self.au_no_enter += 1;
+        self.au_no_leave += 1;
+        if let Some(&last) = self.window_ids().last() {
+            self.win_enter(last);
+        }
+        let mut split_ok = true;
+        let mut i = 0;
+        while i < count {
+            if alist == 0 && i + 1 == self.arglist.len() {
+                self.arg_had_last = true;
+            }
+            if opened[i] > 0 {
+                // The window that has it moves below the current one.
+                if self.win.arg_idx != i {
+                    let found = self.win_list().into_iter().find(|&w| self.window_by_id(w).is_some_and(|x| x.arg_idx == i));
+                    if let Some(w) = found.filter(|&w| !self.is_float(w)) {
+                        self.win_move_after(w);
+                        if self.win.id != w {
+                            self.error("E249: Window layout changed unexpectedly");
+                            i = count;
+                        }
+                    }
+                }
+            } else if split_ok {
+                if !use_firstwin {
+                    // Room from all the windows.
+                    let ea = std::mem::replace(&mut self.buf.opts.equalalways, true);
+                    let gea = std::mem::replace(&mut self.global_opts.equalalways, true);
+                    split_ok = self.split_window_flags(false, 0, super::script::cmdline::WSP_ROOM | super::script::cmdline::WSP_BELOW);
+                    (self.buf.opts.equalalways, self.global_opts.equalalways) = (ea, gea);
+                    if !split_ok {
+                        i += 1;
+                        continue;
+                    }
+                } else {
+                    // The first window: the autocommands for leaving its buffer.
+                    self.au_no_leave -= 1;
+                }
+                self.win.arg_idx = i;
+                if i == 0 {
+                    new_cur = Some(self.win.id);
+                }
+                let Some(a) = self.alist_of_id(alist).get(i).cloned() else { break };
+                let name = self.alist_name(&a);
+                // `do_ecmd(.., ECMD_ONE, ECMD_HIDE when the buffer may be hidden or is changed, ECMD_OLDBUF)`.
+                let hide = self.buf_hide() || self.buf.is_dirty();
+                self.ecmd_hide = hide;
+                let _ = self.edit_file_noj(&name);
+                self.ecmd_hide = false;
+                if use_firstwin {
+                    self.au_no_leave += 1;
+                }
+                use_firstwin = false;
+            }
+            i += 1;
+        }
+        self.alist_held = held;
+        self.alist_unlink_check(alist);
+        self.au_no_enter -= 1;
+        if let Some(w) = new_cur.filter(|&w| self.window_by_id(w).is_some()) {
+            self.win_enter(w);
+        }
+        self.au_no_leave -= 1;
+    }
+
+    /// The argument list with id `alist` (0: the global one).
+    fn alist_of_id(&self, alist: usize) -> &Vec<ArgEntry> {
+        if alist == 0 { &self.arglist } else { self.alists.get(&alist).unwrap_or(&self.arglist) }
     }
 }
 

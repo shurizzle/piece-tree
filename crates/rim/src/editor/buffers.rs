@@ -715,7 +715,7 @@ impl Editor {
         }
         let name = self.buf_short_name();
         // `filemess`: with `O` in 'shortmess' the message overwrites the line a message left (`msg_scroll` off: `\r`).
-        let cr = if self.msgs.redir_col != 0 && self.buf.opts.shortmess('O') { "\r" } else { "" };
+        let cr = if self.msgs.redir_col != 0 && self.buf.opts.shortmess('O') && self.scripts.listdo_overwrite == 0 { "\r" } else { "" };
         self.info(format!("{cr}\"{name}\" [Permission Denied]"));
     }
 
@@ -825,7 +825,7 @@ impl Editor {
             self.save_winopts(self.buffers[i].id, self.win.id, self.win.opts.clone(), (self.win.line + 1, self.win.col));
         }
         // 'winfixheight' and 'winfixwidth' belong to the window, not to the buffer it shows.
-        let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow);
+        let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow, self.win.opts.winfixbuf);
         // 'scroll' is the window's own (`w_p_scr` is not in `winopt_T`): it stays.
         let scroll = self.win.opts.scroll;
         self.win.opts = self.get_winopts(self.win.id, id);
@@ -833,7 +833,7 @@ impl Editor {
         if self.win.config.minimal {
             self.win_set_minimal_style(self.win.id);
         }
-        (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow) = fixed;
+        (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow, self.win.opts.winfixbuf) = fixed;
         // `get_winopts`: `clearFolding`, 'foldlevel' set to 'foldlevelstart' when that is not negative, and the folds are worked out
         // later (`enter_buffer`: `foldUpdateAll`).
         self.win.fold = super::fold::FoldState::default();
@@ -943,6 +943,16 @@ impl Editor {
         r
     }
 
+    /// `do_ecmd` of `:all`: no `setpcmark` (that is `do_exedit`'s).
+    pub(super) fn edit_file_noj(&mut self, file: &str) -> Result<(), String> {
+        let r = self.edit_file_inner(file, false, false, true);
+        if r.is_ok() {
+            self.check_arg_idx();
+            self.buf.last_used = super::undo::now();
+        }
+        r
+    }
+
     fn edit_file_inner(&mut self, file: &str, bang: bool, reload: bool, leave: bool) -> Result<(), String> {
         let path = super::fname(file);
         // `expand_filename` expands wildcards for `:e`/`:sp`: a `~user` there is no user for leaves
@@ -956,7 +966,7 @@ impl Editor {
             return Ok(());
         }
         // `do_ecmd`: the buffer left is unloaded when it is not hidden (`ECMD_HIDE`), and refuses to go when it is changed.
-        let (hide, prev) = (self.buf_hide(), self.buf.id);
+        let (hide, prev) = (self.buf_hide() || self.ecmd_hide, self.buf.id);
         let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id);
         if found != Some(prev) && !bang && !hide && self.buf_nwindows() == 1 && self.buf.is_dirty() {
             // `setaltfname`: the file the command wanted becomes the alternate one, in a buffer made for it when it has none.
@@ -975,6 +985,8 @@ impl Editor {
                     return Err(ex::DIRTY.into());
                 }
                 self.reload();
+                // `do_ecmd`: `set_buflisted(true)` for the buffer edited.
+                self.list_buffer(id);
                 return Ok(());
             }
             // The current buffer was made over for this file: it is read now.
@@ -1142,6 +1154,10 @@ impl Editor {
             }
             return false;
         };
+        // No other buffer in a window with 'winfixbuf' (`DOBUF_GOTO` only).
+        if !split && buf != self.buf.id && !self.check_can_set_curbuf(forceit) {
+            return false;
+        }
         if split && !self.split_window(false, 0) {
             return false;
         }
@@ -1201,6 +1217,15 @@ impl Editor {
         Ok(())
     }
 
+    /// `check_can_set_curbuf_forceit`: false, with `E1513`, when the window keeps its buffer ('winfixbuf') and there is no `!`.
+    pub(super) fn check_can_set_curbuf(&mut self, forceit: bool) -> bool {
+        if !forceit && self.win.opts.winfixbuf {
+            self.error(ex::WINFIXBUF);
+            return false;
+        }
+        true
+    }
+
     /// `nv_hat` -> `buflist_getfile(count, 0, GETF_SETMARK | GETF_ALT, false)`: buffer `n`, the alternate one for 0.
     pub(super) fn alternate_buffer(&mut self, n: usize) {
         let id = if n == 0 { self.win.alt.filter(|&id| self.buffer(id).is_some()) } else { self.buffer(n).map(|b| b.id) };
@@ -1208,7 +1233,7 @@ impl Editor {
             return self.error(if n == 0 { "E23: No alternate file".to_string() } else { format!("E92: Buffer {n} not found") });
         };
         // `getfile`: the same buffer is nothing to do; another one may not leave a changed buffer behind.
-        if id == self.buf.id {
+        if id == self.buf.id || !self.check_can_set_curbuf(false) {
             return;
         }
         if !self.buf_hide() && self.buf_nwindows() == 1 && self.buf.is_dirty() {

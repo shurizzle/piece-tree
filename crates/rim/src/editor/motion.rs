@@ -679,7 +679,8 @@ impl Editor {
                 };
                 // A file mark of another buffer takes the window there.
                 if let Some(id) = self.file_mark_elsewhere(m) {
-                    if op.is_some() {
+                    // `buflist_getfile` -> `getfile`.
+                    if op.is_some() || !self.check_can_set_curbuf(false) {
                         return None;
                     }
                     self.set_jump();
@@ -778,8 +779,8 @@ impl Editor {
 
     /// Records the cursor as the `''` mark and in the jump list before a jump.
     pub(super) fn set_jump(&mut self) {
-        // `setpcmark`: for `:global` the mark is set only once, by `:global` itself.
-        if self.scripts.global_busy {
+        // `setpcmark`: for `:global` the mark is set only once, by `:global` itself; `:argdo` and its relatives set it before they run.
+        if self.scripts.global_busy || self.scripts.listcmd_busy {
             return;
         }
         self.put_off('\'', self.offset());

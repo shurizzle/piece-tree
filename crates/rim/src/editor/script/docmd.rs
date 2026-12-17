@@ -299,6 +299,10 @@ pub(in crate::editor) struct State {
     pub equal_limit: usize,
     /// `global_busy`: a `:global` runs its commands; their reports come once at the end.
     pub global_busy: bool,
+    /// `listcmd_busy`: `:argdo`, `:bufdo`, `:windo` or `:tabdo` runs its command; the jumps it makes leave no `''` mark.
+    pub listcmd_busy: bool,
+    /// `msg_listdo_overwrite`: the same commands run; a file message does not overwrite the output of the command ('shortmess' `O`).
+    pub listdo_overwrite: u32,
     /// `global_need_beginline`: a `:s` ran inside `:global`, which ends with the cursor on the first non-blank.
     pub global_need_beginline: bool,
     /// `called_emsg`: errors given so far, also when they were not shown (`:silent!`).
@@ -1005,7 +1009,7 @@ impl Editor {
             // `text_locked`: a command that changes the text or the windows is refused (`E565`).
             if self.scripts.textlock > 0 && !skip {
                 const NAMED: &[&str] = &[
-                    "update", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
+                    "update", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "sargument", "snext", "sNext", "sprevious", "srewind", "sfirst", "slast", "argdedupe", "all", "sall", "argdo", "bufdo", "windo", "tabdo", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
                 ];
                 const PLAIN: &[&str] = &["earlier", "later", "undo", "redo", "delete", "put", "read", "join", "copy", "t", "move", ">", "<", "substitute", "&", "&&", "~", "global", "vglobal"];
                 if NAMED.contains(&long) {
@@ -1311,17 +1315,26 @@ impl Editor {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_badd(long == "balt", arg)
                 }
-                "args" | "argglobal" | "arglocal" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" if !skip => {
+                "args" | "argglobal" | "arglocal" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" | "sargument" | "snext" | "sNext" | "sprevious" | "srewind" | "sfirst" | "slast" | "argdedupe" | "all" | "sall" if !skip => {
                     let (mut addr_count, mut line2) = (range.addr_count, range.line2);
                     if let Some(n) = self.scripts.ea.count {
                         (line2, addr_count) = (n as i64, addr_count.max(1));
                     }
                     // `ADDR_OTHER`: the default is 1.
-                    if matches!(long, "next" | "previous" | "Next") && addr_count == 0 {
+                    if matches!(long, "next" | "previous" | "Next" | "snext" | "sprevious" | "sNext") && addr_count == 0 {
                         line2 = 1;
                     }
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_arglist_cmd(long, forceit, addr_count, range.line1, line2, arg)
+                }
+                "argdo" | "bufdo" | "windo" | "tabdo" if !skip => {
+                    // `correct_range`, then `EX_DFLALL`: every entry, buffer, window or tab page.
+                    let (mut line1, mut line2) = (range.line1.max(1), range.line2.max(1));
+                    if range.addr_count == 0 {
+                        (line1, line2) = self.dflall_range(addr_t);
+                    }
+                    self.ex_listdo(long, forceit, line1, line2, rest);
+                    Ok(())
                 }
                 "bdelete" | "bwipeout" | "bunload" if !skip => {
                     if self.cmdwin.is_some() {

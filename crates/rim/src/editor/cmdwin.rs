@@ -63,7 +63,8 @@ impl Editor {
         w.alt = Some(self.buf.id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
         for o in [&mut w.opts, &mut w.all_opts] {
-            (o.winfixheight, o.winfixwidth, o.previewwindow) = (false, false, false);
+            // `copy_winopt` leaves 'winfixbuf' out: a new window does not have it.
+            (o.winfixheight, o.winfixwidth, o.previewwindow, o.winfixbuf) = (false, false, false, false);
         }
         self.windows.push(w);
         let (split, screen, ids) = (self.split.clone(), self.screen, self.window_ids());

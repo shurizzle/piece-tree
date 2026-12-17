@@ -2,7 +2,7 @@
 
 use std::{cell::RefCell, mem};
 
-use super::script::cmdline::{WSP_ABOVE, WSP_BELOW, WSP_BOT, WSP_TOP, WSP_VERT};
+use super::script::cmdline::{WSP_ABOVE, WSP_BELOW, WSP_BOT, WSP_ROOM, WSP_TOP, WSP_VERT};
 use super::{Editor, MatchCache, Mode, buffers::{Buffer, Mark}, ex, layout, options::WinOpts};
 
 /// One view of a buffer: cursor and scroll state.
@@ -705,6 +705,22 @@ impl Split {
         v.iter_mut().any(|c| c.node.add_height(id, delta))
     }
 
+    /// `win_move_after`: window `win1` goes right after `win2`, with its size; false (and nothing moves) when they are not in the same
+    /// row or column (`fr_parent`).
+    pub fn move_after(&mut self, win1: usize, win2: usize) -> bool {
+        if win1 == win2 {
+            return true;
+        }
+        let Some((v, i)) = self.parent_of(win1) else { return false };
+        let Some(j) = v.iter().position(|c| c.node == Split::Win(win2)) else { return false };
+        if j + 1 != i {
+            let c = v.remove(i);
+            let j = if i < j { j - 1 } else { j };
+            v.insert(j + 1, c);
+        }
+        true
+    }
+
     pub fn exchange(&mut self, cur: usize, count: usize) -> Option<usize> {
         let (v, i) = self.parent_of(cur)?;
         let j = if count > 0 { count - 1 } else if i + 1 < v.len() { i + 1 } else { i.checked_sub(1)? };
@@ -1346,6 +1362,21 @@ impl Editor {
         }
     }
 
+    /// `win_move_after(win1, curwin)`: window `win1` goes below (or right of) the current one and is entered; nothing happens when
+    /// they are not in the same row or column.
+    pub(super) fn win_move_after(&mut self, win1: usize) {
+        let (before, before_status) = (self.win_rects(), true);
+        let old_below = self.all_below();
+        if !self.split.move_after(win1, self.win.id) {
+            return;
+        }
+        self.refix_below(&old_below);
+        self.layout_cur = Some(self.win.id);
+        self.layout_changed(&before, before_status);
+        self.layout_cur = None;
+        self.win_enter(win1);
+    }
+
     /// Runs `f` with window `id` current, then restores the current window (drawing).
     pub(super) fn with_window<R>(&mut self, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
         if id == self.win.id {
@@ -1594,6 +1625,12 @@ impl Editor {
 
     /// `:sp`/`:vs`: a new window on the current buffer and cursor, before the current one.
     pub(super) fn split_window(&mut self, row: bool, size: usize) -> bool {
+        self.split_window_flags(row, size, 0)
+    }
+
+    /// `win_split(size, flags)`: [`Editor::split_window`] with flags of its own (`WSP_BELOW`, `WSP_ROOM`) besides those of `:vertical`
+    /// and the like.
+    pub(super) fn split_window_flags(&mut self, row: bool, size: usize, extra: u8) -> bool {
         if self.check_split_disallowed() {
             return false;
         }
@@ -1608,7 +1645,7 @@ impl Editor {
         self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
         (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
         // `flags |= cmdmod.cmod_split`: `:vertical` makes any split a side by side one.
-        let flags = self.scripts.cmod_split;
+        let flags = self.scripts.cmod_split | extra;
         let row = row || flags & WSP_VERT != 0;
         let flags = flags & !WSP_VERT;
         if flags & (WSP_TOP | WSP_BOT) != 0 {
@@ -1620,7 +1657,7 @@ impl Editor {
     /// `win_split_ins` beside the current window: a new window made like it, or `moving`, a window taken out of the layout
     /// (`win_splitmove`) with the direction its removal gave room in. `size` is what the window gets, 0 for half.
     fn split_ins(&mut self, row: bool, flags: u8, moving: Option<(usize, char)>, size: usize) -> bool {
-        let (fits, available, min) = self.split_has_room(row);
+        let (fits, available, min) = self.split_has_room(row, flags & WSP_ROOM != 0);
         if !fits {
             self.error("E36: Not enough room");
             return false;
@@ -1781,7 +1818,7 @@ impl Editor {
             let mut rects = self.win_rects();
             let Some(&(_, ro)) = rects.iter().find(|(id, _)| *id == old) else { return false };
             let mut room = (true, 0, 0);
-            let _ = self.run_frames(|fr, cx| room = fr.split_room(cx, &[], vertical, false, need_status));
+            let _ = self.run_frames(|fr, cx| room = fr.split_room(cx, &[], vertical, false, need_status, 0));
             // `E36`: not enough room, or a single window of 'winminheight' rows that cannot get a status row.
             if !room.0 || (!vertical && need_status == 1 && ro.h as isize <= wmh) {
                 self.error("E36: Not enough room");
@@ -1881,7 +1918,8 @@ impl Editor {
         let mut w = Window::new(self.next_win, self.buf.id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
         for o in [&mut w.opts, &mut w.all_opts] {
-            (o.winfixheight, o.winfixwidth, o.previewwindow) = (false, false, false);
+            // `copy_winopt` leaves 'winfixbuf' out: a new window does not have it.
+            (o.winfixheight, o.winfixwidth, o.previewwindow, o.winfixbuf) = (false, false, false, false);
         }
         w.alt = self.win.alt;
         // `win_init_some`: the new window uses the argument list of the old one.
@@ -1986,7 +2024,8 @@ impl Editor {
     }
 
     /// `win_split_ins`'s check that there is room for the new window (`E36`).
-    fn split_has_room(&mut self, row: bool) -> (bool, isize, isize) {
+    /// With `room` (`WSP_ROOM`) the new window needs 'winheight' rows ('winwidth' columns) instead of 'winminheight'.
+    fn split_has_room(&mut self, row: bool, room: bool) -> (bool, isize, isize) {
         if !self.screen_drawn {
             return (true, isize::MAX / 4, 0);
         }
@@ -1994,10 +2033,18 @@ impl Editor {
         // A single window gets a status row when it is split with 'laststatus' 1.
         let need_status = isize::from(n == 1 && self.buf.opts.laststatus == 1);
         let (id, ea) = (self.win.id, self.buf.opts.equalalways);
+        let (wh, wiw) = (self.buf.opts.winheight as isize, self.buf.opts.winwidth as isize);
         let mut ok = (true, isize::MAX / 4, 0);
         let _ = self.run_frames(|fr, cx| {
             if let Some(path) = fr.path_to(id) {
-                ok = fr.split_room(cx, &path, row, ea, need_status);
+                let extra = if !room {
+                    0
+                } else if row {
+                    wiw - cx.wmw.max(1)
+                } else {
+                    wh - cx.wmh.max(1)
+                };
+                ok = fr.split_room(cx, &path, row, ea, need_status, extra);
             }
         });
         ok

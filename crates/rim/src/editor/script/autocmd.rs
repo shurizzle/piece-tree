@@ -2055,13 +2055,23 @@ impl Editor {
     /// `:noautocmd`: 'eventignore' is "all" while the command runs; the old value is returned.
     pub(in crate::editor) fn au_event_disable_all(&mut self) -> String {
         let old = std::mem::replace(&mut self.buf.opts.eventignore, "all".into());
-        self.global_opts.eventignore = "all".into();
+        // A global option: every buffer has the value.
+        self.share_global();
+        old
+    }
+
+    /// `au_event_disable(what)`: `what` (`",Syntax"`) is added to 'eventignore' (without its comma when that is empty); the old value
+    /// is returned.
+    pub(in crate::editor) fn au_event_disable(&mut self, what: &str) -> String {
+        let old = self.global_opts.eventignore.clone();
+        self.buf.opts.eventignore = if old.is_empty() { what.strip_prefix(',').unwrap_or(what).to_string() } else { format!("{old}{what}") };
+        self.share_global();
         old
     }
 
     pub(in crate::editor) fn au_event_restore(&mut self, old: String) {
-        self.global_opts.eventignore.clone_from(&old);
         self.buf.opts.eventignore = old;
+        self.share_global();
     }
 }
 

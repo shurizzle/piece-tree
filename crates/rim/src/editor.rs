@@ -540,6 +540,10 @@ pub struct Editor {
  /// The local argument lists (`:arglocal`) by their id (`alist_T.id`), and the last id given (`max_alist_id`).
  alists: std::collections::HashMap<usize, Vec<arglist::ArgEntry>>,
  max_alist_id: usize,
+ /// The list `:all` works on (`al_refcount++`): it stays while no window has it.
+ alist_held: usize,
+ /// `ECMD_HIDE` of the `do_ecmd` of `:all`: the buffer left is hidden, not unloaded, whatever 'hidden' says.
+ ecmd_hide: bool,
     msgs: messages::Messages,
     mode: Mode,
     /// Visual-mode selection end opposite the cursor.
@@ -1061,6 +1065,8 @@ impl Editor {
  stuck_scrolled: false,
  alists: std::collections::HashMap::new(),
  max_alist_id: 0,
+ alist_held: 0,
+ ecmd_hide: false,
             msgs: messages::Messages::default(),
             mode: Mode::Normal,
             anchor: (0, 0),

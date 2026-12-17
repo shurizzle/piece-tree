@@ -820,7 +820,7 @@ impl Frame {
 
     /// The room check of `win_split_ins`: whether the window at `path` can be split side by side (`vertical`) or one above the other.
     /// `need_status` is the status row a single window gets then; with `ea` ('equalalways') all the windows can give room.
-    pub fn split_room(&mut self, cx: &FrameCtx, path: &[usize], vertical: bool, ea: bool, need_status: isize) -> (bool, isize, isize) {
+    pub fn split_room(&mut self, cx: &FrameCtx, path: &[usize], vertical: bool, ea: bool, need_status: isize, room: isize) -> (bool, isize, isize) {
         let nowin = cx.nowin();
         let cx = &nowin;
         let right = self.is_right(path);
@@ -849,7 +849,7 @@ impl Frame {
             } else {
                 own.w
             };
-            (available, needed) = (avail, wmw1 + 1 + min);
+            (available, needed) = (avail, wmw1 + 1 + min + room);
         } else {
             let wmh1 = cx.wmh.max(1);
             min = own.min_height(cx) + need_status;
@@ -870,7 +870,7 @@ impl Frame {
                 own.h
             };
             // `cmdheight` 0: the last window needs its status row.
-            (available, needed) = (avail, wmh1 + 1 + min + isize::from(cx.cmdheight.get() < 1));
+            (available, needed) = (avail, wmh1 + 1 + min + room + isize::from(cx.cmdheight.get() < 1));
         }
         (available >= needed, available, min)
     }

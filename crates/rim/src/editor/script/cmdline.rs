@@ -149,6 +149,34 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("rew", "rewind", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
 
+    c("sa", "sargument", BANG | RANGE | COUNT | EXTRA | CMDARG | ARGOPT | TRLBAR),
+
+    c("sn", "snext", RANGE | BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
+
+    c("sN", "sNext", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
+
+    c("sp", "sprevious", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
+
+    c("sre", "srewind", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
+
+    c("sfir", "sfirst", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
+
+    c("sl", "slast", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
+
+    c("argded", "argdedupe", TRLBAR),
+
+    c("al", "all", BANG | RANGE | COUNT | TRLBAR),
+
+    c("sal", "sall", BANG | RANGE | COUNT | TRLBAR),
+
+    c("argdo", "argdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+
+    c("bufdo", "bufdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+
+    c("windo", "windo", NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+
+    c("tabdo", "tabdo", NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+
     c("winc", "wincmd", NEEDARG | EXTRA | NOSPC | RANGE | COUNT),
 
     c("on", "only", BANG | RANGE | COUNT | TRLBAR),
@@ -560,7 +588,11 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
     use super::range::AddrType::{Arguments, Buffers, Lines, LoadedBuffers, None, Other, Windows};
     match long {
         "quit" | "close" | "only" | "hide" => Windows,
-        "argadd" | "argdelete" | "argedit" | "argument" => Arguments,
+        "argadd" | "argdelete" | "argedit" | "argument" | "sargument" | "argdo" => Arguments,
+        "bufdo" => Buffers,
+        "windo" => Windows,
+        "tabdo" => super::range::AddrType::Tabs,
+        "all" | "sall" | "snext" | "sNext" | "sprevious" => Other,
         "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
         "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
@@ -704,6 +736,8 @@ pub(in crate::editor) const WSP_ABOVE: u8 = 4;
 pub(in crate::editor) const WSP_BELOW: u8 = 8;
 /// `:vertical`: the commands that split a window split it side by side.
 pub(in crate::editor) const WSP_VERT: u8 = 16;
+/// `WSP_ROOM`: the split needs room for 'winheight' rows ('winwidth' columns) in the new window, not 'winminheight'.
+pub(in crate::editor) const WSP_ROOM: u8 = 32;
 
 /// `parse_command_modifiers`: what is left of `text` after the modifiers, or where the line goes on
 /// when it has no command (`Err`: a comment, an empty command, a newline).
