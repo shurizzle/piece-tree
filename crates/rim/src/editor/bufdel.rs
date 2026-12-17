@@ -148,6 +148,15 @@ impl Editor {
                         w.jumps.remove(i);
                     }
                 }
+                // Remove all tag stack entries that match the deleted buffer.
+                for i in (0..w.tagstack.len()).rev() {
+                    if w.tagstack[i].fmark.fnum == id {
+                        if w.tagstackidx > i {
+                            w.tagstackidx -= 1;
+                        }
+                        w.tagstack.remove(i);
+                    }
+                }
             }
         } else if del {
             // `free_buffer_stuff(buf, kBffClearWinInfo | kBffInitChangedtick)`, `b_p_bl = false`.

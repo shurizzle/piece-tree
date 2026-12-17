@@ -237,6 +237,10 @@ impl Editor {
             _ => row[2],
         };
         let mut start = last;
+        // `EXPAND_TAGS_LISTFILES` only with `tagfile` in 'wildoptions' (the table was made with the default).
+        if kind == "tag_listfiles" && !self.buf.opts.wildoptions.split(',').any(|o| o == "tagfile") {
+            kind = "tag";
+        }
         if matches!(long, "bdelete" | "bunload" | "bwipeout") || kind == "arglist" {
             start = s[at..].rfind([' ', '\t']).map_or(at, |i| at + i + 1);
         }
@@ -261,6 +265,8 @@ impl Editor {
                 kind = "environment";
                 start += 1;
             }
+            // `set_context_by_cmdname`: 'findfunc' lists the files of `:find` (`EXPAND_FINDFUNC`, a kind without a name).
+            "file_in_path" if matches!(long, "find" | "sfind" | "tabfind") && !self.get_findfunc().0.is_empty() => kind = "findfunc",
             _ => {}
         }
         // A command that takes no argument it completes has its whole line as the pattern (an empty one when nothing follows it).
@@ -268,7 +274,7 @@ impl Editor {
             start = if s[a..].trim_start_matches([' ', '\t']).is_empty() { s.len() } else { p };
         } else if matches!(long, "function" | "delfunction" | "delcommand" | "profile") {
             start = at;
-        } else if !matches!(kind, "" | "arglist" | "checkhealth" | "dir_in_path" | "dir" | "file" | "file_in_path" | "lua" | "runtime" | "shellcmd" | "environment")
+        } else if !matches!(kind, "" | "arglist" | "checkhealth" | "dir_in_path" | "dir" | "file" | "file_in_path" | "findfunc" | "lua" | "runtime" | "shellcmd" | "environment")
             && !(kind == "buffer" && matches!(long, "bdelete" | "bunload" | "bwipeout"))
         {
             // The other kinds complete the whole argument, not its last word (after the arguments of a mapping).
@@ -646,7 +652,7 @@ impl Editor {
         match &self.mode {
             Mode::Command(s) if self.input_line.is_none() && self.cmdline_type() == Some(':') => {
                 let ctx = self.set_cmd_context(&s[..pos.min(s.len())]);
-                Some((ctx.kind, s[ctx.start.min(s.len())..].to_string()))
+                Some((if ctx.kind == "findfunc" { "" } else { ctx.kind }, s[ctx.start.min(s.len())..].to_string()))
             }
             Mode::Expr(s) => {
                 let ctx = self.expression_context("", &s[..pos.min(s.len())], 0);

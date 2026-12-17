@@ -370,7 +370,7 @@ fn same_file(a: &std::fs::Metadata, b: Option<&std::fs::Metadata>) -> bool {
 }
 
 /// `simplify_filename`: "./" and "//" are removed, "dir/.." too when it means the same file (Unix rules).
-pub(super) fn simplify_filename(f: &mut Vec<u8>) {
+pub(in crate::editor) fn simplify_filename(f: &mut Vec<u8>) {
     let mut components = 0;
     let mut stripping_disabled = false;
     let mut relative = true;

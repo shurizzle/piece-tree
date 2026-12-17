@@ -351,6 +351,7 @@ impl Editor {
             Mode::Visual(_) => Some(if self.select { super::mapping::SELECT } else { VISUAL }),
             Mode::Insert => Some(INSERT | if lang_insert { LANGMAP } else { 0 }),
             Mode::Search(_) => Some(CMDLINE | if lang_search { LANGMAP } else { 0 }),
+            Mode::Command(_) if self.input_line.as_ref().is_some_and(|i| i.no_mapping) => None,
             Mode::Command(_) => Some(CMDLINE | if self.cmd_lang { LANGMAP } else { 0 }),
             Mode::Expr(_) => Some(CMDLINE),
             Mode::Confirm => None,
@@ -484,6 +485,11 @@ impl Editor {
             return Abbr::No;
         }
         let Some(ev) = t.ev else { return Abbr::No };
+        let ctrl_rsb = (matches!(ev.code, KeyCode::Char(']' | '5')) && ev.modifiers.contains(KeyModifiers::CONTROL)) || ev.code == KeyCode::Char('\x1d');
+        // `Ctrl+]` after `Ctrl+X` is the completion of tags (`ins_compl_prep`, then `docomplete` of `insert_handle_key`).
+        if ctrl_rsb && self.mode == Mode::Insert && matches!(self.compl.mode, super::insexpand::Cx::NotDefinedYet | super::insexpand::Cx::Tags) {
+            return Abbr::No;
+        }
         let (state, before, mincol) = match &self.mode {
             Mode::Insert => {
                 let text = self.buf.doc.text();
@@ -500,7 +506,6 @@ impl Editor {
             _ => return Abbr::No,
         };
         let plain = !ev.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
-        let ctrl_rsb = (matches!(ev.code, KeyCode::Char(']' | '5')) && ev.modifiers.contains(KeyModifiers::CONTROL)) || ev.code == KeyCode::Char('\x1d');
         let kw = self.buf.opts.kw;
         let keyword = |c: char| super::wordclass::iswordc(c, &kw);
         // What ends a word: a char that is not a keyword one; in Insert mode also `<Esc>`, `<CR>`, `<Tab>` and `Ctrl+O`; `Ctrl+]` always.

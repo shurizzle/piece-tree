@@ -2977,7 +2977,10 @@ impl Editor {
         };
         let n = wi.items.len();
         if wi.list {
-            let rows = super::wild::list_rows(&wi.items, w, cmd_start);
+            let rows = match &wi.details {
+                Some(d) => super::wild::listfiles_rows(&wi.items, d, w, cmd_start),
+                None => super::wild::list_rows(&wi.items, w, cmd_start),
+            };
             let k = rows.len();
             return rows.into_iter().enumerate().map(|(i, r)| (cmd_start - k + i, 0, vec![Span { style: Style::Plain, text: pad(&r, w) }])).collect();
         }

@@ -201,6 +201,10 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("e", "edit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
 
+    c("fin", "find", RANGE | BANG | XFILE | EXTRA | NOSPC | CMDARG | ARGOPT | TRLBAR | NEEDARG),
+
+    c("sf", "sfind", BANG | XFILE | EXTRA | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR | NEEDARG),
+
     c("int", "intro", TRLBAR),
 
     c("redr", "redraw", BANG | TRLBAR),
@@ -234,6 +238,32 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("pb", "pbuffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
     c("pc", "pclose", BANG | TRLBAR),
     c("ped", "pedit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
+
+    c("ta", "tag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
+    c("tags", "tags", TRLBAR),
+    c("po", "pop", RANGE | BANG | COUNT | TRLBAR | ZEROR),
+    c("pp", "ppop", RANGE | BANG | COUNT | TRLBAR | ZEROR),
+    c("tn", "tnext", RANGE | BANG | TRLBAR | ZEROR),
+    c("tN", "tNext", RANGE | BANG | TRLBAR | ZEROR),
+    c("tp", "tprevious", RANGE | BANG | TRLBAR | ZEROR),
+    c("tr", "trewind", RANGE | BANG | TRLBAR | ZEROR),
+    c("tf", "tfirst", RANGE | BANG | TRLBAR | ZEROR),
+    c("tl", "tlast", BANG | TRLBAR),
+    c("ts", "tselect", BANG | TRLBAR | EXTRA | NOSPC),
+    c("tj", "tjump", BANG | TRLBAR | EXTRA | NOSPC),
+    c("sts", "stselect", BANG | TRLBAR | EXTRA | NOSPC),
+    c("stj", "stjump", BANG | TRLBAR | EXTRA | NOSPC),
+    c("pts", "ptselect", BANG | TRLBAR | EXTRA | NOSPC),
+    c("ptj", "ptjump", BANG | TRLBAR | EXTRA | NOSPC),
+    c("lt", "ltag", BANG | TRLBAR | EXTRA | NOSPC),
+    c("sta", "stag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
+    c("pt", "ptag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
+    c("ptn", "ptnext", RANGE | BANG | TRLBAR | ZEROR),
+    c("ptN", "ptNext", RANGE | BANG | TRLBAR | ZEROR),
+    c("ptp", "ptprevious", RANGE | BANG | TRLBAR | ZEROR),
+    c("ptr", "ptrewind", RANGE | BANG | TRLBAR | ZEROR),
+    c("ptf", "ptfirst", RANGE | BANG | TRLBAR | ZEROR),
+    c("ptl", "ptlast", BANG | TRLBAR),
 
     c("sbn", "sbnext", RANGE | COUNT | CMDARG | TRLBAR),
 
@@ -593,7 +623,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "windo" => Windows,
         "tabdo" => super::range::AddrType::Tabs,
         "all" | "sall" | "snext" | "sNext" | "sprevious" => Other,
-        "file" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
+        "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
         "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
         n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,
@@ -1257,6 +1287,11 @@ fn skip_anyof(s: &str, mut p: usize) -> usize {
 /// `skip_regexp_ex` with 'magic': the end of the pattern in `s` from `start`, at the delimiter
 /// `dirc` (or the end of `s`).
 pub(in crate::editor) fn skip_regexp(s: &str, start: usize, dirc: u8) -> usize {
+    skip_regexp_magic(s, start, dirc, true)
+}
+
+/// `skip_regexp_ex` with the 'magic' the pattern starts with (tags files: without).
+pub(in crate::editor) fn skip_regexp_magic(s: &str, start: usize, dirc: u8, magic_on: bool) -> usize {
     #[derive(PartialEq, PartialOrd)]
     enum Magic {
         None,
@@ -1264,7 +1299,7 @@ pub(in crate::editor) fn skip_regexp(s: &str, start: usize, dirc: u8) -> usize {
         On,
         All,
     }
-    let mut magic = Magic::On;
+    let mut magic = if magic_on { Magic::On } else { Magic::Off };
     let b = s.as_bytes();
     let mut p = start;
     while p < b.len() {

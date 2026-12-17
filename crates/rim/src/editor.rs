@@ -46,6 +46,8 @@ mod intro;
 mod layout;
 mod literal;
 mod getchar;
+mod gotofile;
+mod tag;
 mod cmdhist;
 mod arabic;
 mod keymap;
@@ -142,6 +144,12 @@ const G_INSERT: char = parse::g_key('i');
 const G_VREPLACE: char = parse::g_key('R');
 const G_VREPLACE_ONE: char = parse::g_key('r');
 const G_JOIN: char = parse::g_key('J');
+/// `gf` and `gF`: edit the file under the cursor.
+const G_FILE: char = parse::g_key('f');
+/// `g]` and `g Ctrl+]`.
+const G_TAG_SELECT: char = parse::g_key(']');
+const G_TAG_JUMP: char = parse::g_key('\x1d');
+const G_FILE_LNUM: char = parse::g_key('F');
 const G_PASTE: char = parse::g_key('p');
 const G_PASTE_BEFORE: char = parse::g_key('P');
 const G_OLDER_CHANGE: char = parse::g_key(';');
@@ -921,6 +929,8 @@ pub struct Editor {
     got_typed: bool,
     /// A dialog (`confirm()`, `inputlist()`) waits for its answer: its rows are not a message to dismiss.
     pub dialog: bool,
+    /// The state of the tag commands between them (`tag.c`).
+    tags: tag::TagState,
     /// The row of the click that answered it (`DIALOG_MOUSE_KEY` was read).
     pub dialog_click: Option<usize>,
     line_over: bool,
@@ -1264,6 +1274,7 @@ impl Editor {
             input_saved: Vec::new(),
             got_typed: true,
             dialog: false,
+            tags: tag::TagState::default(),
             dialog_click: None,
             line_over: false,
             line_id: 0,
@@ -2877,6 +2888,7 @@ impl Editor {
             'Y' => self.normal(Cmd { op: Some('y'), key: 'y', arg: None, ..cmd }),
             'J' => self.join_cmd_normal(n, true),
             G_JOIN => self.join_cmd_normal(n, false),
+            G_FILE | G_FILE_LNUM => self.nv_gotofile(n, key == G_FILE_LNUM),
             'p' => {
                 self.paste(true, n);
             }
@@ -2896,7 +2908,10 @@ impl Editor {
             }
             ']' | '[' => {
                 // `nv_brackets`: `[z` and `]z` move to the start or the end of the open fold; `]p` puts with the indent adjusted.
-                if arg() == 'z' {
+                if arg() == 'f' {
+                    // "[f" or "]f": Edit file under the cursor (same as "gf").
+                    self.nv_gotofile(n, false);
+                } else if arg() == 'z' {
                     if !self.fold_move_to(false, key == ']', n) {
                         self.beep_flush();
                     }
@@ -3165,17 +3180,15 @@ impl Editor {
                 }
                 self.host_request = Some(HostRequest::Suspend);
             }
+            '\x17' if matches!(arg(), 'g' | '\x07') => self.window_g_cmd(cmd.tail.chars().first().copied(), count),
             '\x17' => self.window_cmd(arg(), count),
-            // `nv_ident` for `Ctrl+]` is `:tag {identifier}`; rim reads no tags file, and Neovim's answer without one is E433.
-            '\x1d' => match self.word_under_cursor() {
-                Some(_) => self.error("E433: No tags file"),
-                None => {
-                    self.error("E349: No identifier under cursor");
-                    self.beep_flush();
-                }
-            },
-            // `Ctrl+T` pops the tag stack, which no command here can fill.
-            '\x14' => self.error("E73: Tag stack empty"),
+            // `nv_ident` for `Ctrl+]`: `:tag {identifier}` (`NV_NCW`).
+            '\x1d' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.nv_tag_ident('\x1d', false, count.unwrap_or(0)),
+            '\x1d' => {}
+            // `nv_tagpop`: `Ctrl+T` goes back in the tag stack (`NV_NCW`).
+            '\x14' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.do_tag("", tag::Dt::Pop, n as i64, false, true),
+            '\x14' => {}
+            G_TAG_SELECT | G_TAG_JUMP => self.nv_tag_ident(if key == G_TAG_SELECT { ']' } else { '\x1d' }, true, count.unwrap_or(0)),
             // `NV_NCW`.
             '\x1e' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.alternate_buffer(count.unwrap_or(0)),
             '\x1e' => {}
@@ -4487,6 +4500,12 @@ impl Editor {
                     };
                     self.visual_op(v, kind, 1);
                     self.may_trigger_modechanged();
+                } else if matches!(cmd.key, '\x1d' | G_TAG_SELECT | G_TAG_JUMP) || (cmd.key == '\x17' && matches!(cmd.arg, Some(']' | '\x1d' | '}' | 'g' | '\x07'))) {
+                    // `CTRL-]`, `g]`, `g CTRL-]` and their `CTRL-W` forms take the text of the area as the tag (`nv_ident`).
+                    self.normal(cmd);
+                } else if matches!(cmd.key, G_FILE | G_FILE_LNUM) || (matches!(cmd.key, '[' | ']') && cmd.arg == Some('f')) || (cmd.key == '\x17' && matches!(cmd.arg, Some('f' | 'F' | '\x06'))) {
+                    // `gf`, `[f` and `CTRL-W f` take the text of the area.
+                    self.normal(cmd);
                 } else if cmd.key == G_VISUAL || matches!(cmd.key, '\x05' | '\x19' | '\x06' | '\x02' | '\x04' | '\x15' | 'z') {
                     self.normal(cmd);
                 } else if matches!(cmd.key, '\x0f' | '\x09') {

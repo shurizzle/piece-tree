@@ -1083,6 +1083,17 @@ def popup_cases():
      "  call add(g:all, [mode(1), ci.selected, pumvisible(), map(['row', 'col', 'height', 'width', 'size'], {_, k -> get(pum_getpos(), k, -1)}), winnr(), winnr('$'), win_getid(), map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winheight(v)]}), f, getline('.'), col('.')])",
      "endfunction",
      "inoremap <F2> <Cmd>call Dump()<CR>",
+     "function! Set(i, o) abort",
+     "  try",
+     "    let r = nvim__complete_set(a:i, a:o)",
+     "  catch",
+     "    call add(g:all, ['set', v:exception])",
+     "    return",
+     "  endtry",
+     "  let w = get(r, 'winid', 0)",
+     "  call add(g:all, ['set', sort(keys(r)), w == win_getid(), w == 0 ? [] : [getbufline(get(r, 'bufnr', 0), 1, '$'), getwinvar(w, '&wfb'), map(['row', 'col', 'width', 'height', 'hide'], {_, k -> nvim_win_get_config(w)[k]}), get(complete_info(['selected']), 'preview_winid', 0) == w]])",
+     "endfunction",
+     "inoremap <F3> <Cmd>call Set(g:set_i, g:set_o)<CR>",
      "function! CF(findstart, base) abort",
      "  if a:findstart",
      "    let line = getline('.')",
@@ -1132,6 +1143,20 @@ def popup_cases():
         b += ['silent call feedkeys("A%s\\<Esc>", \'xt\')' % seq, "echo g:all", "echo g:ev", "echo winnr('$') winnr() getline(1, '$')"]
         b += rnd.choice(POST)
         cases.append("\n".join(b))
+    # `nvim__complete_set()`: the info of the selected item set from a mapping (`pum_set_info`).
+    SETS = ["{'info': 'set info'}", "{'info': \"two\\nset lines\"}", "{'info': ''}", "{}", "{'info': 3}", "{'nope': 1}", "[]"]
+    for _ in range(80):
+        b = ["set nonu noru nosc"] + HELP + ["set cot=" + rnd.choice(COT + ["menuone", "menu,preview"])] + [items()]
+        b += rnd.choice(LAYOUT)
+        b += ["call setline(1, ['first', %s])" % rnd.choice(LINE), "normal! G$"]
+        b += ["let g:set_i = %s" % rnd.choice(["0", "0", "1", "-1", "2", "'x'"]), "let g:set_o = %s" % rnd.choice(SETS)]
+        keys = [X, U] + rnd.sample([r"\<F3>", N, P, r"\<F3>", ""], 3) + [r"\<F3>"]
+        seq = "".join(k + r"\<F2>" for k in keys)
+        b += ['silent call feedkeys("A%s\\<Esc>", \'xt\')' % seq, "echo g:all", "echo g:ev", "echo winnr('$') winnr() getline(1, '$')"]
+        b += rnd.choice(POST)
+        cases.append("\n".join(b))
+    # Outside of completion.
+    cases.append("\n".join(["set cot=menu,popup", "echo nvim__complete_set(0, {'info': 'x'})", "set cot=menu", "try | call nvim__complete_set(0, {'info': 'x'}) | catch | echo v:exception | endtry"]))
     return cases
 
 

@@ -366,6 +366,32 @@ impl Editor {
         resized
     }
 
+    /// `pum_set_info` of `nvim__complete_set()`: the info of item `selected` (the selected one only) in the float of `popup`, made (not
+    /// entered, 'winfixbuf' set) when there is none. The float, or None when the menu is not shown or there is no room beside it.
+    pub(super) fn pum_set_info(&mut self, selected: i64, info: &str) -> Option<usize> {
+        if !self.pum.visible || !self.compl_match_curr_select(selected) {
+            return None;
+        }
+        // `block_autocmds()`
+        let saved = self.au_event_disable_all();
+        let wp = match self.win_float_find_preview() {
+            Some(wp) => Some(wp),
+            None => self.win_float_create_preview(false, true).inspect(|&wp| {
+                if let Some(w) = self.window_mut_any(wp) {
+                    (w.top, w.opts.winfixbuf) = (0, true);
+                }
+            }),
+        };
+        let shown = wp.filter(|&wp| {
+            self.with_window(wp, |e| {
+                let (_, max_info_width) = e.pum_preview_set_text(info);
+                e.pum_adjust_info_position(max_info_width)
+            })
+        });
+        self.au_event_restore(saved);
+        shown
+    }
+
     /// `pum_adjust_info_position`: the float of `popup` goes right of the menu or left of it, as wide as the widest line of the info if there
     /// is room, as tall as its lines; hidden when there are less than 10 columns on both sides.
     fn pum_adjust_info_position(&mut self, width: usize) -> bool {
@@ -428,6 +454,7 @@ impl Editor {
             let len = self.buf.doc.text().len();
             self.edit_replace(0..len, &lines.join("\n"));
         }
+        self.buf.opts.modifiable = false;
         (lines.len(), lines.iter().map(|l| self.str_cells(l, 0)).max().unwrap_or(0))
     }
 

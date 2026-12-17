@@ -343,6 +343,14 @@ impl Editor {
             for j in w.jumps.iter_mut().filter(|j| j.0 == id) {
                 adjust_pos(&mut j.1, first, end, amount, after, Adj::NoDel);
             }
+            // The marks of the tag stack, of the windows that show the buffer (only their line).
+            if w.buf == id {
+                for t in w.tagstack.iter_mut().filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0) {
+                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: 0 };
+                    adjust_pos(&mut mk, first, end, amount, after, Adj::NoDel);
+                    t.fmark.lnum = mk.line as i64 + 1;
+                }
+            }
         }
         for c in &mut self.buf.changes {
             adjust_pos(c, first, end, amount, after, Adj::NoDel);
@@ -405,6 +413,13 @@ impl Editor {
         for w in self.windows.iter_mut().chain([&mut self.win]) {
             for j in w.jumps.iter_mut().filter(|j| j.0 == id) {
                 one(&mut j.1);
+            }
+            if w.buf == id {
+                for t in w.tagstack.iter_mut().filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0) {
+                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: t.fmark.col.max(0) as usize };
+                    one(&mut mk);
+                    (t.fmark.lnum, t.fmark.col) = (mk.line as i64 + 1, mk.col as i64);
+                }
             }
         }
         for c in &mut self.buf.changes {

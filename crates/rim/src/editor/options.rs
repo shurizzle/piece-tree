@@ -16,7 +16,7 @@ pub enum Background {
 pub(super) struct OptCb(pub Option<super::script::Value>);
 
 /// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
-pub(super) const GLOBAL_LOCAL: [&str; 5] = ["path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc"];
+pub(super) const GLOBAL_LOCAL: [&str; 8] = ["path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase"];
 
 impl Options {
     /// The value and the buffer's own value (`local_*`) of the global-local option `name` (of `GLOBAL_LOCAL`).
@@ -27,6 +27,9 @@ impl Options {
             "dictionary" => (&mut self.dictionary, &mut self.local_dictionary),
             "thesaurus" => (&mut self.thesaurus, &mut self.local_thesaurus),
             "thesaurusfunc" => (&mut self.thesaurusfunc, &mut self.local_thesaurusfunc),
+            "findfunc" => (&mut self.findfunc, &mut self.local_findfunc),
+            "tags" => (&mut self.tags, &mut self.local_tags),
+            "tagcase" => (&mut self.tagcase, &mut self.local_tagcase),
             _ => return None,
         })
     }
@@ -39,6 +42,9 @@ impl Options {
             "dictionary" => &self.local_dictionary,
             "thesaurus" => &self.local_thesaurus,
             "thesaurusfunc" => &self.local_thesaurusfunc,
+            "findfunc" => &self.local_findfunc,
+            "tags" => &self.local_tags,
+            "tagcase" => &self.local_tagcase,
             _ => return None,
         })
     }
@@ -142,6 +148,24 @@ pub(super) struct Options {
     pub thesaurusfunc: String,
     pub local_thesaurusfunc: String,
     pub tsrfu_cb: OptCb,
+    /// `'findfunc'` (global-local as 'path'): the function `:find` asks for the files; `ffu_cb` its Funcref as `tsrfu_cb`.
+    pub findfunc: String,
+    pub local_findfunc: String,
+    pub ffu_cb: OptCb,
+    /// `'tags'` and `'tagcase'` (global-local as 'path'): the tags files and how a tag name matches its case.
+    pub tags: String,
+    pub local_tags: String,
+    pub tagcase: String,
+    pub local_tagcase: String,
+    /// `'tagbsearch'`, `'taglength'`, `'tagrelative'`, `'tagstack'`, `'showfulltag'` (global).
+    pub tagbsearch: bool,
+    pub taglength: i64,
+    pub tagrelative: bool,
+    pub tagstack: bool,
+    pub showfulltag: bool,
+    /// `'tagfunc'` (buffer): the function that finds the tags; `tfu_cb` its Funcref (`b_tfu_cb`) as `cfu_cb`.
+    pub tagfunc: String,
+    pub tfu_cb: OptCb,
     /// `'complete'` (buffer, with a global value as 'tabstop'): where Ctrl-N and Ctrl-P look for matches.
     pub complete: String,
     /// `'infercase'` (buffer): a match takes the case of what was typed.
@@ -156,6 +180,12 @@ pub(super) struct Options {
     pub splitright: bool,
     /// `'hidden'` (global): a buffer that leaves its last window stays loaded.
     pub hidden: bool,
+    /// `'modelineexpr'` (global): a modeline may set the options that are expressions (`kOptFlagMLE`).
+    pub modelineexpr: bool,
+    /// `'includeexpr'` (buffer): the expression that turns the name `gf` takes (`v:fname`) into a file name.
+    pub includeexpr: String,
+    /// `kOptFlagInsecure` of 'includeexpr': it was set from a modeline or in the sandbox, so it is evaluated in the sandbox.
+    pub includeexpr_insecure: bool,
     /// `'smarttab'` (global): Tab and Backspace in an indent work by `shiftwidth`.
     pub smarttab: bool,
     /// 'startofline' (global): `G`, `gg`, `dd` and the like go to the first non-blank, not the column the cursor wanted.
@@ -337,6 +367,8 @@ pub(super) struct Options {
     pub wildoptions: String,
     /// `'jumpoptions'` (global): `clean` is the one that is read (`:bdelete`); `stack` and `view` are kept as set.
     pub jumpoptions: String,
+    /// `'switchbuf'` (global): `useopen` and `usetab` make `:sbuffer` and `Ctrl+W f` go to a window that has the buffer.
+    pub switchbuf: String,
     /// `'viewdir'` and `'viewoptions'` (global): where `:mkview` writes and what it saves.
     pub viewdir: String,
     /// `'undodir'` (global): where the undo files are (`undofile()`; rim writes none).
@@ -466,6 +498,9 @@ impl Default for Options {
             smarttab: true,
             startofline: false,
             hidden: true,
+            modelineexpr: false,
+            includeexpr: String::new(),
+            includeexpr_insecure: false,
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
             runtimepath: String::new(),
             verbosefile: String::new(),
@@ -482,6 +517,20 @@ impl Default for Options {
             thesaurusfunc: String::new(),
             local_thesaurusfunc: String::new(),
             tsrfu_cb: OptCb::default(),
+            findfunc: String::new(),
+            local_findfunc: String::new(),
+            ffu_cb: OptCb::default(),
+            tags: "./tags;,tags".into(),
+            local_tags: String::new(),
+            tagcase: "followic".into(),
+            local_tagcase: String::new(),
+            tagbsearch: true,
+            taglength: 0,
+            tagrelative: true,
+            tagstack: true,
+            showfulltag: false,
+            tagfunc: String::new(),
+            tfu_cb: OptCb::default(),
             complete: ".,w,b,u,t".into(),
             infercase: false,
             suffixesadd: String::new(),
@@ -586,6 +635,7 @@ impl Default for Options {
             wildmode: "full".into(),
             wildoptions: "pum,tagfile".into(),
             jumpoptions: "clean".into(),
+            switchbuf: "uselast".into(),
             viewdir: default_viewdir(),
             undodir: default_state_dir("undo"),
             directory: default_state_dir("swap"),
@@ -726,6 +776,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("smarttab", Some("sta"), true),
     ("startofline", Some("sol"), true),
     ("hidden", Some("hid"), true),
+    ("modelineexpr", Some("mle"), true),
+    ("includeexpr", Some("inex"), false),
     ("modifiable", Some("ma"), true),
     ("readonly", Some("ro"), true),
     ("bufhidden", Some("bh"), false),
@@ -741,6 +793,15 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("dictionary", Some("dict"), false),
     ("thesaurus", Some("tsr"), false),
     ("thesaurusfunc", Some("tsrfu"), false),
+    ("findfunc", Some("ffu"), false),
+    ("tags", Some("tag"), false),
+    ("tagcase", Some("tc"), false),
+    ("tagbsearch", Some("tbs"), true),
+    ("taglength", Some("tl"), false),
+    ("tagrelative", Some("tr"), true),
+    ("tagstack", Some("tgst"), true),
+    ("showfulltag", Some("sft"), true),
+    ("tagfunc", Some("tfu"), false),
     ("infercase", Some("inf"), true),
     ("suffixesadd", Some("sua"), false),
     ("splitbelow", Some("sb"), true),
@@ -821,6 +882,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("wildmode", Some("wim"), false),
     ("wildoptions", Some("wop"), false),
     ("jumpoptions", Some("jop"), false),
+    ("switchbuf", Some("swb"), false),
     ("viewdir", Some("vdir"), false),
     ("undodir", Some("udir"), false),
     ("directory", Some("dir"), false),
@@ -890,7 +952,7 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
 }
 
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
-const STR_DIGITS: &[&str] = &["vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword"];
+const STR_DIGITS: &[&str] = &["vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase"];
 
 impl Options {
     /// `can_bs`: Backspace may delete over `what` (`indent`, `eol`, `start`, `nostop`).
@@ -930,6 +992,8 @@ impl Options {
         to.smarttab = self.smarttab;
         to.startofline = self.startofline;
         to.hidden = self.hidden;
+        to.modelineexpr = self.modelineexpr;
+        (to.tagbsearch, to.taglength, to.tagrelative, to.tagstack, to.showfulltag) = (self.tagbsearch, self.taglength, self.tagrelative, self.tagstack, self.showfulltag);
         (to.shell, to.suffixes, to.isfname, to.runtimepath, to.verbosefile) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone(), self.runtimepath.clone(), self.verbosefile.clone());
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.undoreload = self.undoreload;
@@ -941,6 +1005,7 @@ impl Options {
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
+        to.switchbuf = self.switchbuf.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.undodir = self.undodir.clone();
         (to.directory, to.shada) = (self.directory.clone(), self.shada.clone());
@@ -1284,6 +1349,11 @@ impl Options {
             "smarttab" => Some(&mut self.smarttab),
             "startofline" => Some(&mut self.startofline),
             "hidden" => Some(&mut self.hidden),
+            "modelineexpr" => Some(&mut self.modelineexpr),
+            "tagbsearch" => Some(&mut self.tagbsearch),
+            "tagrelative" => Some(&mut self.tagrelative),
+            "tagstack" => Some(&mut self.tagstack),
+            "showfulltag" => Some(&mut self.showfulltag),
             "modifiable" => Some(&mut self.modifiable),
             "readonly" => Some(&mut self.readonly),
             "splitbelow" => Some(&mut self.splitbelow),
@@ -1369,6 +1439,15 @@ impl Options {
             "smarttab" => on(self.smarttab, name),
             "startofline" => on(self.startofline, name),
             "hidden" => on(self.hidden, name),
+            "modelineexpr" => on(self.modelineexpr, name),
+            "tagbsearch" => on(self.tagbsearch, name),
+            "tagrelative" => on(self.tagrelative, name),
+            "tagstack" => on(self.tagstack, name),
+            "showfulltag" => on(self.showfulltag, name),
+            "taglength" => format!("taglength={}", self.taglength),
+            "tags" => format!("tags={}", self.tags),
+            "tagcase" => format!("tagcase={}", self.tagcase),
+            "tagfunc" => format!("tagfunc={}", self.tagfunc),
             "modifiable" => on(self.modifiable, name),
             "readonly" => on(self.readonly, name),
             "splitbelow" => on(self.splitbelow, name),
@@ -1427,6 +1506,7 @@ impl Options {
             "wildmode" => format!("wildmode={}", self.wildmode),
             "wildoptions" => format!("wildoptions={}", self.wildoptions),
             "jumpoptions" => format!("jumpoptions={}", self.jumpoptions),
+            "switchbuf" => format!("switchbuf={}", self.switchbuf),
             "viewdir" => format!("viewdir={}", self.viewdir),
             "undodir" => format!("undodir={}", self.undodir),
             "directory" => format!("directory={}", self.directory),
@@ -1445,7 +1525,9 @@ impl Options {
             "dictionary" => format!("dictionary={}", self.dictionary),
             "thesaurus" => format!("thesaurus={}", self.thesaurus),
             "thesaurusfunc" => format!("thesaurusfunc={}", self.thesaurusfunc),
+            "findfunc" => format!("findfunc={}", self.findfunc),
             "suffixesadd" => format!("suffixesadd={}", self.suffixesadd),
+            "includeexpr" => format!("includeexpr={}", self.includeexpr),
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
@@ -1720,11 +1802,23 @@ impl Options {
                 self.completeopt = value.to_string();
             }
             "suffixesadd" => self.suffixesadd = value.to_string(),
+            "includeexpr" => self.includeexpr = value.to_string(),
             // `check_illegal_path_names` (`kOptFlagNDname`): no wildcards and no chars a file name seldom has.
             "dictionary" | "thesaurus" if value.contains(['*', '?', '[', '|', ';', '&', '<', '>', '\r', '\n']) => return Err(invalid()),
             "dictionary" => self.dictionary = value.to_string(),
             "thesaurus" => self.thesaurus = value.to_string(),
             "thesaurusfunc" => self.thesaurusfunc = value.to_string(),
+            "findfunc" => self.findfunc = value.to_string(),
+            "tags" => self.tags = value.to_string(),
+            // `did_set_tagcase`: the values of `opt_tc_values`; an empty local value is the global one (`set_one` refuses an empty global one).
+            "tagcase" => {
+                if !value.is_empty() && !opt_strings_flags(value, &["followic", "ignore", "match", "followscs", "smart"], false) {
+                    return Err(invalid());
+                }
+                self.tagcase = value.to_string();
+            }
+            "tagfunc" => self.tagfunc = value.to_string(),
+            "taglength" => self.taglength = value.parse().map_err(|_| invalid())?,
             // `did_set_iskeyword`: `buf_init_chartab` refuses a bad list and the option keeps its value.
             "iskeyword" => {
                 self.kw = super::wordclass::Chartab::parse(value).ok_or_else(invalid)?;
@@ -1740,6 +1834,7 @@ impl Options {
             // `did_set_str_generic` with the values of 'sessionoptions'.
             "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
+            "switchbuf" => self.switchbuf = opt_strings_flags(value, &["useopen", "usetab", "split", "newtab", "vsplit", "uselast"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildignore" => self.wildignore = value.to_string(),
             "cdpath" => self.cdpath = value.to_string(),
@@ -2067,7 +2162,7 @@ impl Options {
 
     /// `do_one_set_option`: one argument of `:set`, `s` from its first character. The text it shows goes to `shown`. Returns
     /// where `do_set` goes on from (`*argp`) and the error message (the argument is added by the caller).
-    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>, scope: Scope, sandbox: bool) -> (usize, Result<(), Cow<'static, str>>) {
+    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>, scope: Scope, sandbox: bool, modeline: bool) -> (usize, Result<(), Cow<'static, str>>) {
         const E_INVARG: &str = "E474: Invalid argument";
         const E_TRAILING: &str = "E488: Trailing characters";
         let at = |i: usize| s.as_bytes().get(i).copied().unwrap_or(0);
@@ -2108,6 +2203,13 @@ impl Options {
         // `validate_opt_idx`: only a flag has a prefix.
         if !is_flag && prefix != Prefix::None {
             return (argp, Err(E_INVARG.into()));
+        }
+        // `validate_opt_idx`: some options cannot be changed from a modeline.
+        if modeline && is_secure(name) {
+            return (argp, Err("E520: Not allowed in a modeline".into()));
+        }
+        if modeline && MODELINE_EXPR.contains(&name) && !self.modelineexpr {
+            return (argp, Err("E992: Not allowed in a modeline when 'modelineexpr' is off".into()));
         }
         // `validate_opt_idx`: a secure option is not even shown in the sandbox.
         if sandbox && is_secure(name) {
@@ -2215,6 +2317,9 @@ impl Options {
         let old = self.show(name).split_once('=').map(|x| x.1.to_string()).unwrap_or_default();
         let (new, used) = stropt_get_newval(meta(name), &old, value, op);
         argp = p + 1 + used;
+        if name == "tagcase" && new.is_empty() && scope != Scope::Local {
+            return (argp, Err(E_INVARG.into()));
+        }
         (argp, self.set_value(name, &new))
     }
 
@@ -2261,7 +2366,7 @@ impl Options {
                 }
             } else {
                 let startarg = arg;
-                let (argp, res) = self.set_one(&args[arg..], &mut shown, global, ctx.scope, ctx.sandbox);
+                let (argp, res) = self.set_one(&args[arg..], &mut shown, global, ctx.scope, ctx.sandbox, ctx.modeline);
                 arg += argp;
                 // Advance: skip to a blank, taking care of backslashes, and skip the blanks; and one "=val" argument.
                 for _ in 0..2 {
@@ -2269,6 +2374,14 @@ impl Options {
                     arg = skipwhite(arg);
                     if b.get(arg) != Some(&b'=') {
                         break;
+                    }
+                }
+                // `set_option`: a value set from a modeline or in the sandbox is marked insecure.
+                let word = &args[startarg..];
+                if res.is_ok() && set_word_option(word) == Some("includeexpr") {
+                    let n = word.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(word.len());
+                    if word[n..].starts_with(['=', ':', '+', '-', '^', '&', '<']) {
+                        self.includeexpr_insecure = ctx.modeline || ctx.sandbox;
                     }
                 }
                 if let Err(m) = res {
@@ -2327,6 +2440,12 @@ fn default_cdpath() -> String {
     out
 }
 
+/// `kOptFlagMLE` (`modelineexpr = true` in `options.lua`): a modeline sets them only with 'modelineexpr'.
+const MODELINE_EXPR: &[&str] = &[
+    "complete", "foldexpr", "foldtext", "formatexpr", "guitablabel", "guitabtooltip", "iconstring", "includeexpr", "indentexpr", "rulerformat",
+    "statusline", "tabline", "titlestring", "winbar",
+];
+
 /// `kOptFlagSecure` (`secure = true` in `options.lua`): the option cannot be changed in the sandbox or from a modeline.
 pub(super) fn is_secure(name: &str) -> bool {
     const SECURE: &[&str] = &[
@@ -2345,7 +2464,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
     )
 }
 
@@ -2630,10 +2749,11 @@ fn meta(name: &str) -> Meta {
         "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" | "cdpath" => Meta { comma: true, nodup: true, expand: true, ..m },
+        "tags" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "suffixes" | "wildoptions" | "jumpoptions" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "suffixes" | "wildoptions" | "jumpoptions" | "switchbuf" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },

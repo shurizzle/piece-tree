@@ -191,6 +191,10 @@ const FUNCS: &[Func] = &[
     func("setmatches", 1, 2, super::hlfuncs::f_setmatches),
     func("matcharg", 1, 1, super::hlfuncs::f_matcharg),
     func("findfile", 1, 3, super::filesearch::f_findfile),
+    func("taglist", 1, 2, crate::editor::tag::f_taglist),
+    func("tagfiles", 0, 0, crate::editor::tag::f_tagfiles),
+    func("gettagstack", 0, 1, crate::editor::tag::f_gettagstack),
+    func("settagstack", 2, 3, crate::editor::tag::f_settagstack),
     func("finddir", 1, 3, super::filesearch::f_finddir),
     func("globpath", 2, 5, super::filesearch::f_globpath),
     func("matchfuzzy", 2, 3, super::fuzzy::f_matchfuzzy),
@@ -223,7 +227,7 @@ const FUNCS: &[Func] = &[
     func("haslocaldir", 0, 2, f_haslocaldir),
     func("isdirectory", 1, 1, |e, a| int(i64::from(std::path::Path::new(&e.tv_str(&a[0])).is_dir()))),
     func("mkdir", 1, 3, |e, a| secure(e, a, f_mkdir)),
-    func("writefile", 2, 3, |e, a| secure(e, a, f_writefile)),
+    func("writefile", 2, 3, |e, a| if e.check_secure() { int(-1) } else { f_writefile(e, a) }),
     func("foreach", 2, 2, |e, a| filter_map(e, a, FilterMap::Foreach)),
     func("floor", 1, 1, |e, a| float_op(e, a, f64::floor)),
     func("bufexists", 1, 1, f_bufexists),
@@ -275,7 +279,7 @@ const FUNCS: &[Func] = &[
     func("matchstr", 2, 4, f_matchstr),
     func("matchstrpos", 2, 4, f_matchstrpos),
     func("reduce", 2, 3, f_reduce),
-    func("delete", 1, 2, |e, a| secure(e, a, f_delete)),
+    func("delete", 1, 2, |e, a| if e.check_secure() { int(-1) } else { f_delete(e, a) }),
     func("blob2list", 1, 1, f_blob2list),
     func("list2blob", 1, 1, f_list2blob),
     func("readblob", 1, 3, f_readblob),
@@ -307,6 +311,7 @@ const FUNCS: &[Func] = &[
     func("complete_add", 1, 1, super::complfuncs::f_complete_add),
     func("complete_check", 0, 0, super::complfuncs::f_complete_check),
     func("complete_info", 0, 1, super::complfuncs::f_complete_info),
+    func("nvim__complete_set", 2, 2, super::complfuncs::f_nvim_complete_set),
     func("pumvisible", 0, 0, super::complfuncs::f_pumvisible),
     func("pum_getpos", 0, 0, super::complfuncs::f_pum_getpos),
     func("getcmdwintype", 0, 0, super::charfuncs::f_getcmdwintype),
@@ -3955,7 +3960,7 @@ fn get_col(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
 /// `find_win_by_nr_or_id`: a Number from `FIRST_WIN_ID` is a window id, any other is a window number of the current tab
 /// (0 is the current window, then the windows in layout order, a negative one or one past the last is none). The
 /// number is read twice, as the C code does, so a List or a Dictionary gives its error twice.
-pub(super) fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Option<usize> {
+pub(in crate::editor) fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Option<usize> {
     // `(int)tv_get_number_chk(vp, NULL)`: 32 bits, -1 after an error.
     let nr = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
     if nr >= crate::editor::FIRST_WIN_ID as i64 {

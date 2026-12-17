@@ -29,7 +29,7 @@ pub(super) const CTRL_END_KEY: char = '\u{E0F4}';
 /// The same keys as register text.
 const CTRL_HOME_CHAR: char = '\u{E320}';
 const CTRL_END_CHAR: char = '\u{E321}';
-pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08Rr";
+pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08RrfF]\x1d";
 
 /// Internal key for `g<c>`: a private-use char, so it never collides with a typed key.
 pub(super) const fn g_key(c: char) -> char {
@@ -278,6 +278,11 @@ pub(super) fn parse(s: &str) -> Parse {
     };
     // `normal_get_additional_char`: the char of a command that takes text takes the composing chars that follow it.
     let mut tail = Tail::default();
+    // `CTRL-W g` reads one more char (`plain_vgetc`): `CTRL-W g]`, `CTRL-W g}`...
+    if key == '\x17' && matches!(arg, Some('g' | '\x07')) {
+        let Some(x) = it.next() else { return Parse::Incomplete };
+        tail.push(x);
+    }
     if let (Some(a), true) = (arg, matches!(key, 'f' | 'F' | 't' | 'T' | 'r') || key == g_key('r')) {
         while let Some(&n) = it.peek() {
             let all: String = std::iter::once(a).chain(tail.chars().iter().copied()).chain(std::iter::once(n)).collect();

@@ -16,10 +16,36 @@ use crate::editor::{Editor, buffers::cwd};
 const MAX_STAR_STAR: u8 = 30;
 
 #[derive(Clone, Copy, PartialEq)]
-enum What {
+pub(in crate::editor) enum What {
     File,
     Dir,
+    /// `FINDFILE_BOTH`: a file or a directory.
+    Both,
 }
+
+impl What {
+    /// What a name that exists must be to be found.
+    fn takes(self, m: &std::fs::Metadata) -> bool {
+        match self {
+            What::Both => true,
+            What::Dir => m.is_dir(),
+            What::File => !m.is_dir(),
+        }
+    }
+}
+
+/// `FNAME_MESS`: an error when the file is not found.
+pub(in crate::editor) const FNAME_MESS: u8 = 1;
+/// `FNAME_UNESC`: `\ ` is a blank.
+pub(in crate::editor) const FNAME_UNESC: u8 = 2;
+/// `FNAME_REL`: `./name` and `../name` are first looked for next to the current file.
+pub(in crate::editor) const FNAME_REL: u8 = 4;
+/// `FNAME_EXP`: the name is looked for in 'path'.
+pub(in crate::editor) const FNAME_EXP: u8 = 8;
+/// `FNAME_HYP`: a hypertext link (`file:/`, `scheme://`).
+pub(in crate::editor) const FNAME_HYP: u8 = 16;
+/// `FNAME_INCL`: 'includeexpr' first.
+pub(in crate::editor) const FNAME_INCL: u8 = 32;
 
 /// `ff_stack_T`: a directory to search.
 struct Dir {
@@ -59,10 +85,12 @@ struct Ctx {
     level: i32,
     stopdirs: Option<Vec<String>>,
     what: What,
+    /// `ffsc_tagfile`: a tags file is looked for, without 'suffixesadd'.
+    tagfile: bool,
 }
 
 /// The state `find_file_in_path_option` keeps between calls: the rest of the option, the search, the visited lists.
-struct Find {
+pub(in crate::editor) struct Find {
     file_to_find: String,
     dir: String,
     ctx: Option<Ctx>,
@@ -289,7 +317,7 @@ impl Editor {
             }
         }
         let stack = vec![Dir::new(&expand, &wc_path, 100, false)];
-        Some(Ctx { stack, file_to_search: filename.to_string(), start_dir, fix_path, wc_path, level: 100, stopdirs, what })
+        Some(Ctx { stack, file_to_search: filename.to_string(), start_dir, fix_path, wc_path, level: 100, stopdirs, what, tagfile: false })
     }
 
     /// `vim_findfile`: the next file of the search, depth first, then in the directories above the start one.
@@ -357,11 +385,11 @@ impl Editor {
                             }
                             let base = format!("{}{}", with_sep(f), ctx.file_to_search);
                             let mut fp = base.clone();
-                            let sua = self.buf.opts.suffixesadd.clone();
+                            let sua = if ctx.tagfile { String::new() } else { self.buf.opts.suffixesadd.clone() };
                             let mut suf = sua.as_str();
                             loop {
                                 let url = path_with_url(&fp);
-                                let found = url || std::fs::metadata(&fp).is_ok_and(|m| (ctx.what == What::Dir) == m.is_dir());
+                                let found = url || std::fs::metadata(&fp).is_ok_and(|m| ctx.what.takes(&m));
                                 if found && check_visited(visited, &fp, b"") {
                                     sp.cur = i + 1;
                                     ctx.stack.push(sp);
@@ -422,6 +450,11 @@ impl Editor {
 
     /// `find_file_in_path_option` with no options: the first (`first`) or next match of the name in `path_option`.
     fn find_in_path(&mut self, st: &mut Find, first: bool, what: What, suffixes: &str, rel_fname: Option<&str>) -> Option<String> {
+        self.find_in_path_opt(st, first, what, suffixes, rel_fname, 0)
+    }
+
+    /// `find_file_in_path_option` with `FNAME_REL` in `options`.
+    fn find_in_path_opt(&mut self, st: &mut Find, first: bool, what: What, suffixes: &str, rel_fname: Option<&str>, options: u8) -> Option<String> {
         let f = st.file_to_find.clone();
         let fb = f.as_bytes();
         let rel_to_curdir = fb.first() == Some(&b'.') && (matches!(fb.get(1), None | Some(b'/')) || (fb.get(1) == Some(&b'.') && matches!(fb.get(2), None | Some(b'/'))));
@@ -433,17 +466,22 @@ impl Editor {
             if path_with_url(&f) {
                 return Some(f);
             }
-            let mut name = f.clone();
-            let mut suf = suffixes;
-            loop {
-                if std::fs::metadata(&name).is_ok_and(|m| (what == What::Dir) == m.is_dir()) {
-                    return Some(name);
+            // With `FNAME_REL` a name of the current directory is first looked for in the directory of the file.
+            let rel = rel_fname.filter(|_| rel_to_curdir && options & FNAME_REL != 0).map(|r| format!("{}{f}", &r[..path_tail(r)]));
+            for base in rel.into_iter().chain([f.clone()]) {
+                let mut name = base.clone();
+                let mut suf = suffixes;
+                loop {
+                    if std::fs::metadata(&name).is_ok_and(|m| what.takes(&m)) {
+                        return Some(name);
+                    }
+                    if suf.is_empty() {
+                        break;
+                    }
+                    name = format!("{base}{}", copy_option_part(&mut suf, ","));
                 }
-                if suf.is_empty() {
-                    return None;
-                }
-                name = format!("{f}{}", copy_option_part(&mut suf, ","));
             }
+            return None;
         }
         loop {
             if let Some(mut ctx) = st.ctx.take() {
@@ -528,6 +566,100 @@ fn findfilendir(e: &mut Editor, a: &[Value], what: What) -> Value {
     if list { Value::list(out) } else { Value::Str(result.unwrap_or_default().into()) }
 }
 
+impl Editor {
+    /// `find_file_in_path`: the first (`first`, `name` set) or the next match (`name` None, `st` of the first call) of a file in
+    /// 'path' (relative to the current file for a `./` entry), with 'suffixesadd'; `FNAME_MESS` gives `E345` or `E347` when there is
+    /// none.
+    pub(in crate::editor) fn find_file_in_path(&mut self, st: &mut Find, name: Option<&str>, options: u8) -> Option<String> {
+        let first = name.is_some();
+        if let Some(name) = name {
+            if name.is_empty() {
+                return None;
+            }
+            let mut f = expand_env_opt(name, true, false, true);
+            if options & FNAME_UNESC != 0 {
+                f = f.replace("\\ ", " ");
+            }
+            *st = Find { file_to_find: f, dir: self.effective_path(), ctx: None, visited: Vec::new(), dir_visited: Vec::new() };
+        }
+        let rel = self.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string()).filter(|r| !path_with_url(r));
+        let suffixes = self.buf.opts.suffixesadd.clone();
+        let found = self.find_in_path_opt(st, first, What::Both, &suffixes, rel.as_deref(), options);
+        if found.is_none() && options & FNAME_MESS != 0 {
+            let f = &st.file_to_find;
+            self.error(if first { format!("E345: Can't find file \"{f}\" in path") } else { format!("E347: No more file \"{f}\" found in path") });
+        }
+        found
+    }
+}
+
+/// `tagname_T`: where `get_tagfname` is in 'tags': the rest of the option, the search of the entry, and the visited lists, which the
+/// entries share (`vim_findfile_init` is not asked to free them).
+pub(in crate::editor) struct TagNames {
+    np: String,
+    ctx: Option<Ctx>,
+    /// `ff_get_visited_list`: the visited files and directories of each file name looked for, the current one first.
+    lists: Vec<(String, Visited, Visited)>,
+}
+
+impl TagNames {
+    /// The state before the first call: the value of 'tags' (`tn_tags`).
+    pub(in crate::editor) fn new(tags: &str) -> Self {
+        TagNames { np: tags.to_string(), ctx: None, lists: Vec::new() }
+    }
+}
+
+impl Editor {
+    /// `get_tagfname` for a buffer that is not help: the next tags file of 'tags', each entry looked for as `findfile()` does
+    /// (`;` goes up, `**` down, `./` is the directory of the current file); none when all are done.
+    pub(in crate::editor) fn next_tagfname(&mut self, tn: &mut TagNames) -> Option<String> {
+        loop {
+            if let Some(mut ctx) = tn.ctx.take() {
+                let (_, v, dv) = &mut tn.lists[0];
+                let r = self.findfile_next(&mut ctx, v, dv);
+                if r.is_some() {
+                    tn.ctx = Some(ctx);
+                    return r;
+                }
+            } else {
+                // Stop when used all parts of 'tags'.
+                if tn.np.is_empty() {
+                    return None;
+                }
+                let mut rest = tn.np.as_str();
+                let buf = copy_option_part(&mut rest, " ,");
+                tn.np = rest.to_string();
+                let (entry, stop) = split_stopdir(&buf);
+                let tail = path_tail(&entry);
+                let rel = self.buf.path.as_ref().map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string());
+                let name = &entry[tail..];
+                match tn.lists.iter().position(|l| l.0 == name) {
+                    Some(i) => {
+                        let l = tn.lists.remove(i);
+                        tn.lists.insert(0, l);
+                    }
+                    None => tn.lists.insert(0, (name.to_string(), Vec::new(), Vec::new())),
+                }
+                match self.findfile_init(&entry[..tail], name, stop.as_deref(), What::File, rel.as_deref()) {
+                    Some(mut c) => {
+                        c.tagfile = true;
+                        tn.ctx = Some(c);
+                    }
+                    // `vim_findfile_init` frees the context, and its visited lists, when it fails.
+                    None => tn.lists.clear(),
+                }
+            }
+        }
+    }
+}
+
+impl Find {
+    /// The state before the first call of [`Editor::find_file_in_path`].
+    pub(in crate::editor) fn empty() -> Self {
+        Find { file_to_find: String::new(), dir: String::new(), ctx: None, visited: Vec::new(), dir_visited: Vec::new() }
+    }
+}
+
 /// `find_directory_in_path` with `FNAME_MESS`: the directory `name` names, looked for in 'cdpath' (relative to the current file for a
 /// `./` entry); `E344` when there is none. (An empty name is none, without a message.)
 pub(in crate::editor) fn find_directory_in_path(e: &mut Editor, name: &str) -> Option<String> {
@@ -578,4 +710,179 @@ pub(super) fn f_globpath(e: &mut Editor, a: &[Value]) -> Value {
         found.extend(e.expand_wildcards_eval(&format!("{}{file}", with_sep(&dir)), flags).unwrap_or_default());
     }
     if list { Value::list(found.into_iter().map(|f| Value::Str(f.into())).collect()) } else { Value::Str(found.join("\n").into()) }
+}
+
+/// `expand_path_option`: the entries of 'path' or 'cdpath' as full names: `.` and `./dir` relative to the directory of the current
+/// file, an empty one the current directory, the others relative to it; backticks and URLs go.
+// shortcut: as in Neovim, `;` and `**N` are kept as they are written (its TODO), until Neovim expands them
+fn expand_path_option(e: &Editor, curdir: &str, path_option: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = path_option;
+    while !rest.is_empty() {
+        let buf = copy_option_part(&mut rest, " ,");
+        // do not expand backticks, could have been set via a modeline
+        if buf.contains('`') {
+            continue;
+        }
+        let b = buf.as_bytes();
+        let full = if b.first() == Some(&b'.') && matches!(b.get(1), None | Some(b'/')) {
+            // Relative to current buffer: "/path/file" + "." -> "/path/", "/path/file" + "./subdir" -> "/path/subdir".
+            let Some(ffname) = e.buf.path.as_ref().map(|p| full_name(&p.display().to_string(), false)) else { continue };
+            let head = &ffname[..path_tail(&ffname)];
+            let mut v = format!("{head}{}", &buf[if b.len() == 1 { 1 } else { 2 }..]).into_bytes();
+            simplify_filename(&mut v);
+            String::from_utf8_lossy(&v).into_owned()
+        } else if buf.is_empty() {
+            curdir.to_string()
+        } else if path_with_url(&buf) {
+            continue;
+        } else if !buf.starts_with('/') {
+            let mut v = format!("{curdir}/{buf}").into_bytes();
+            simplify_filename(&mut v);
+            String::from_utf8_lossy(&v).into_owned()
+        } else {
+            buf
+        };
+        out.push(full);
+    }
+    out
+}
+
+/// `path_shorten_fname`: what is left of `full` after the directory `dir` and a separator; none when it is not under it.
+fn path_shorten_fname<'a>(full: &'a str, dir: &str) -> Option<&'a str> {
+    if dir == "/" {
+        return Some(&full[1.min(full.len())..]);
+    }
+    full.strip_prefix(dir).and_then(|r| r.strip_prefix('/'))
+}
+
+/// `is_unique`: no other name of `names` ends in `maybe` at a path separator.
+fn is_unique(maybe: &str, names: &[String], i: usize) -> bool {
+    !names.iter().enumerate().any(|(j, other)| j != i && other.len() >= maybe.len() && {
+        let at = other.len() - maybe.len();
+        other.is_char_boundary(at) && &other[at..] == maybe && (at == 0 || other.as_bytes()[at - 1] == b'/')
+    })
+}
+
+/// `gettail_dir`: where the directory part of a name ends (its last separator).
+fn gettail_dir(f: &str) -> usize {
+    let (mut dir_end, mut next_dir_end, mut look_for_sep) = (0, 0, true);
+    for (i, c) in f.bytes().enumerate() {
+        if c == b'/' {
+            if look_for_sep {
+                next_dir_end = i;
+                look_for_sep = false;
+            }
+        } else {
+            if !look_for_sep {
+                dir_end = next_dir_end;
+            }
+            look_for_sep = true;
+        }
+    }
+    dir_end
+}
+
+impl Editor {
+    /// `expand_in_path`: `globpath()` of `pattern` in the entries of 'path' (of 'cdpath' with `cdpath`, directories only), made full.
+    pub(in crate::editor) fn expand_in_path(&mut self, pattern: &str, flags: u32, cdpath: bool) -> Vec<String> {
+        let Some(curdir) = cwd() else { return Vec::new() };
+        let path_option = if cdpath { self.global_opts.cdpath.clone() } else { self.effective_path() };
+        let dirs = expand_path_option(self, &curdir, &path_option);
+        let mut found = Vec::new();
+        for dir in dirs {
+            // `globpath`: `ExpandFromContext` of `EXPAND_FILES` (`EXPAND_DIRECTORIES` for 'cdpath').
+            let what = if cdpath { EW_DIR } else { EW_FILE | EW_DIR };
+            let f = what | EW_SILENT | (flags & (super::expand::EW_ICASE | EW_ADDSLASH));
+            found.extend(self.expand_wildcards_eval(&format!("{}{pattern}", with_sep(&dir)), f).unwrap_or_default());
+        }
+        found
+    }
+
+    /// `uniquefy_paths`: the full names `expand_in_path` gave, sorted without duplicates, each cut to the shortest end that still
+    /// matches `pattern` and no other name ends with (or relative to the current directory).
+    pub(in crate::editor) fn uniquefy_paths(&self, names: &mut Vec<String>, pattern: &str, cdpath: bool) {
+        names.sort();
+        names.dedup();
+        let Ok(pat) = crate::editor::bufarg::file_pat_to_reg_pat(&format!("*{pattern}")) else { return };
+        // always ignore case
+        let Some(re) = crate::editor::bufarg::vim_regex_ic(&pat, true) else { return };
+        let Some(curdir) = cwd() else { return };
+        let path_option = if cdpath { self.global_opts.cdpath.clone() } else { self.effective_path() };
+        let path_ga = expand_path_option(self, &curdir, &path_option);
+        let mut sort_again = false;
+        let mut in_curdir: Vec<Option<String>> = vec![None; names.len()];
+        for i in 0..names.len() {
+            let path = names[i].clone();
+            let dir_end = gettail_dir(&path);
+            if path.as_bytes()[..dir_end] == *curdir.as_bytes() && curdir.len() == dir_end {
+                in_curdir[i] = Some(path.clone());
+            }
+            // `get_path_cutoff`: the name after the longest entry of the path it starts with.
+            let mut cutoff = None;
+            let mut maxlen = 0;
+            for part in &path_ga {
+                let j = path.bytes().zip(part.bytes()).take_while(|(a, b)| a == b).count();
+                if j > maxlen {
+                    maxlen = j;
+                    cutoff = Some(j);
+                }
+            }
+            let cutoff = cutoff.map(|mut c| {
+                while path.as_bytes().get(c) == Some(&b'/') {
+                    c += 1;
+                }
+                while !path.is_char_boundary(c) {
+                    c += 1;
+                }
+                c
+            });
+            let mut new = path.clone();
+            // Don't assume all files can be reached without path when search pattern starts with **/, so only remove path_cutoff
+            // when possible.
+            if pattern.starts_with("**/")
+                && let Some(c) = cutoff
+                && re.is_match(&path[c..])
+                && is_unique(&path[c..], names, i)
+            {
+                sort_again = true;
+                new = path[c..].to_string();
+            } else {
+                // Here all files can be reached without path, so get shortest unique path. We start at the end of the path.
+                // (`find_previous_pathsep`: a separator at the end is skipped, one at the start is none.)
+                let mut end = path.len().saturating_sub(1);
+                while let Some(s) = path[..end].rfind('/').filter(|&s| s > 0) {
+                    end = s;
+                    if re.is_match(&path[s + 1..]) && is_unique(&path[s + 1..], names, i) && cutoff.is_some_and(|c| s + 1 >= c) {
+                        sort_again = true;
+                        new = path[s + 1..].to_string();
+                        break;
+                    }
+                }
+            }
+            // Last resort: shorten relative to curdir if possible.
+            if new.starts_with('/')
+                && let Some(short) = path_shorten_fname(&new, &curdir)
+                && new.len() - short.len() > 1
+            {
+                new = format!("./{short}");
+            }
+            names[i] = new;
+        }
+        // Shorten filenames in /in/current/directory/{filename}: `./{filename}` when it is not unique.
+        for i in 0..names.len() {
+            let Some(path) = in_curdir[i].take() else { continue };
+            let short = path_shorten_fname(&path, &curdir).unwrap_or(&path).to_string();
+            if is_unique(&short, names, i) {
+                names[i] = short;
+                continue;
+            }
+            names[i] = format!("./{short}");
+            sort_again = true;
+        }
+        if sort_again {
+            names.sort();
+            names.dedup();
+        }
+    }
 }

@@ -1134,7 +1134,7 @@ impl Editor {
     }
 
     /// `buflist_findname_exp`: the buffer of a file name.
-    fn buflist_findname_exp(&mut self, fname: &str) -> Option<usize> {
+    pub(super) fn buflist_findname_exp(&mut self, fname: &str) -> Option<usize> {
         let path = super::fname(&super::script::docmd::expand_env(fname));
         self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id)
     }

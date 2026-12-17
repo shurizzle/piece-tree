@@ -84,7 +84,7 @@ fn after_pathsep(s: &str, b: usize, p: usize) -> bool {
 }
 
 /// `path_tail`: where the last component of a path starts.
-pub(super) fn path_tail(s: &str) -> usize {
+pub(in crate::editor) fn path_tail(s: &str) -> usize {
     let head = s.len() - s.trim_start_matches('/').len();
     s[head..].rfind('/').map_or(head, |i| head + i + 1)
 }
@@ -108,9 +108,78 @@ fn path_is_url(p: &str) -> bool {
 }
 
 /// `path_has_drive_letter`.
-fn path_has_drive_letter(p: &str) -> bool {
+pub(in crate::editor) fn path_has_drive_letter(p: &str) -> bool {
     let b = p.as_bytes();
     b.len() >= 2 && b[0].is_ascii_alphabetic() && matches!(b[1], b':' | b'|') && (b.len() == 2 || matches!(b[2], b'/' | b'\\' | b'?' | b'#'))
+}
+
+/// `file_name_in_line` up to `find_file_name_in_path`: where the name under or after byte `col` of `line` starts and ends (`hyp`:
+/// `FNAME_HYP`, a URL), and with `want_lnum` the line number written after it (`file_lnum`: ` line 12`, `:12`, `(12)`...). None when
+/// there is no name (`E446`).
+pub(in crate::editor) fn file_name_span(line: &str, col: usize, tab: &[bool; 256], hyp: bool, want_lnum: bool) -> Option<(usize, usize, Option<i64>)> {
+    let isfilec = |c: u8| tab[c as usize];
+    let b = line.as_bytes();
+    let mut p = col.min(b.len());
+    // Search forward for what could be the start of a file name.
+    while p < b.len() && !isfilec(b[p]) {
+        p = graphemes::next(line, p);
+    }
+    if p >= b.len() {
+        return None;
+    }
+    // Search backward for the first char of the name; a multibyte char always belongs to it. Go one char back to the `:` of `://`.
+    while p > 0 {
+        let q = prev_char(line, p);
+        if q + 1 < p || isfilec(b[p - 1]) || (hyp && path_is_url(&line[p - 1..])) {
+            p = q;
+        } else {
+            break;
+        }
+    }
+    // Search forward for the last char of the name; `:`, `?`, `&` and `=` belong to a URL after its scheme.
+    let (mut in_type, mut is_url) = (true, false);
+    let mut len = if path_has_drive_letter(&line[p..]) { 2 } else { 0 };
+    let at = |i: usize| b.get(p + i).copied().unwrap_or(0);
+    while isfilec(at(len)) || (at(len) == b'\\' && at(len + 1) == b' ') || (hyp && path_is_url(&line[p + len..])) || (is_url && b":?&=".contains(&at(len))) {
+        if at(len).is_ascii_alphabetic() {
+            if in_type && path_is_url(&line[(p + len + 1).min(line.len())..]) {
+                is_url = true;
+            }
+        } else {
+            in_type = false;
+        }
+        if at(len) == b'\\' && at(len + 1) == b' ' {
+            len += 1;
+        }
+        len = graphemes::next(line, p + len) - p;
+    }
+    // Trailing punctuation goes, but not `..`.
+    if len > 2 && b".,:;!".contains(&at(len - 1)) && at(len - 2) != b'.' {
+        len -= 1;
+    }
+    let mut lnum = None;
+    if want_lnum {
+        // The number after the name and a separator char; also " line 999", as `last_set_msg` writes it.
+        let mut q = p + len;
+        if line[q..].starts_with(" line ") {
+            q += 6;
+        } else {
+            q += b[q..].iter().take_while(|&&c| c == b' ' || c == b'\t').count();
+        }
+        if q < b.len() {
+            if !b[q].is_ascii_digit() {
+                // skip the separator
+                q += 1;
+            }
+            q += b[q..].iter().take_while(|&&c| c == b' ' || c == b'\t').count();
+            let n = b[q..].iter().take_while(|c| c.is_ascii_digit()).count();
+            if n > 0 {
+                // `getdigits_long` (0 when it does not fit), stored in a `linenr_T`.
+                lnum = Some(line[q..q + n].parse::<i64>().map_or(0, |v| i64::from(v as i32)));
+            }
+        }
+    }
+    Some((p, p + len, lnum))
 }
 
 /// `buf_init_chartab` for `'isfname'`: which bytes a file name is made of. The bytes of a multibyte char (0xA0 and up) are
@@ -434,59 +503,13 @@ impl Editor {
         f.cur().to_string()
     }
 
-    /// `file_name_in_line` with `FNAME_MESS | FNAME_HYP`: the name under or after the cursor (`<cfile>`).
-    fn file_name_at_cursor(&self) -> Result<String, String> {
+    /// `file_name_at_cursor(FNAME_MESS | FNAME_HYP)`: the name under or after the cursor (`<cfile>`).
+    fn file_name_at_cursor(&mut self) -> Result<String, String> {
         let tab = isfname_table(&self.buf.opts.isfname).unwrap_or([false; 256]);
-        let isfilec = |c: u8| tab[c as usize];
-        let line = self.buf.doc.text().line(self.win.line);
-        let b = line.as_bytes();
-        let mut p = self.line_byte(self.win.line, self.win.col);
-        // Search forward for what could be the start of a file name.
-        while p < b.len() && !isfilec(b[p]) {
-            p = graphemes::next(&line, p);
-        }
-        if p >= b.len() {
-            return Err("E446: No file name under cursor".into());
-        }
-        // Search backward for the first char of the name; a multibyte char always belongs to it. Go one char back to the `:` of `://`.
-        while p > 0 {
-            let q = prev_char(&line, p);
-            if q + 1 < p || isfilec(b[p - 1]) || path_is_url(&line[p - 1..]) {
-                p = q;
-            } else {
-                break;
-            }
-        }
-        // Search forward for the last char of the name; `:`, `?`, `&` and `=` belong to a URL after its scheme.
-        let (mut in_type, mut is_url) = (true, false);
-        let mut len = if path_has_drive_letter(&line[p..]) { 2 } else { 0 };
-        let at = |i: usize| b.get(p + i).copied().unwrap_or(0);
-        while isfilec(at(len)) || (at(len) == b'\\' && at(len + 1) == b' ') || path_is_url(&line[p + len..]) || (is_url && b":?&=".contains(&at(len))) {
-            if at(len).is_ascii_alphabetic() {
-                if in_type && path_is_url(&line[(p + len + 1).min(line.len())..]) {
-                    is_url = true;
-                }
-            } else {
-                in_type = false;
-            }
-            if at(len) == b'\\' && at(len + 1) == b' ' {
-                len += 1;
-            }
-            len = graphemes::next(&line, p + len) - p;
-        }
-        // Trailing punctuation goes, but not `..`.
-        if len > 2 && b".,:;!".contains(&at(len - 1)) && at(len - 2) != b'.' {
-            len -= 1;
-        }
-        let mut name = &line[p..p + len];
-        if name.is_empty() {
-            return Err(String::new());
-        }
-        // `file:/path` is a hypertext link.
-        if name.len() > 6 && name.starts_with("file:/") && name.as_bytes()[6] != b'/' {
-            name = &name[if path_has_drive_letter(&name[6..]) { 6 } else { 5 }..];
-        }
-        Ok(name.to_string())
+        let line = self.buf.doc.text().line(self.win.line).to_string();
+        let col = self.line_byte(self.win.line, self.win.col);
+        let (s, e, _) = file_name_span(&line, col, &tab, true, false).ok_or("E446: No file name under cursor")?;
+        self.find_file_name_in_path(&line[s..e], super::filesearch::FNAME_MESS | super::filesearch::FNAME_HYP, 1).ok_or_else(String::new)
     }
 
     /// `estack_sfile`: `which` is 0 for `<stack>`, 1 for `<sfile>`, 2 for `<script>`.

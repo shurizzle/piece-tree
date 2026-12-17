@@ -60,7 +60,7 @@ impl Editor {
     }
 
     /// The getter of `kind` (`get_command_name`, `expand_get_event_name`...), None for a kind that is not a list of names.
-    // shortcut: `checkhealth`, `locale`, `syntax`, `mapping`, `help`, `tag`, `lua` and the runtime directories (`compiler`,
+    // shortcut: `checkhealth`, `locale`, `syntax`, `mapping`, `help`, `lua` and the runtime directories (`compiler`,
     // `filetype`, `keymap`, `packadd`, `runtime`) list nothing, `sign` only its subcommands, until rim has what they list.
     fn generic(&self, kind: &str, pat: &str) -> Option<Generic> {
         let g = |items: Vec<String>, ic: bool, escaped: bool| Generic { items, ic, escaped, sort: true, funcsort: false };
@@ -98,7 +98,7 @@ impl Editor {
                 v.extend(self.var_names(pat));
                 Generic { items: v, ic: false, escaped: true, sort: true, funcsort: true }
             }
-            "checkhealth" | "locale" | "syntax" | "mapping" | "help" | "tag" | "tag_listfiles" | "lua" | "compiler" | "filetype" | "keymap" | "packadd" | "runtime" => g(Vec::new(), true, false),
+            "checkhealth" | "locale" | "syntax" | "mapping" | "help" | "lua" | "compiler" | "filetype" | "keymap" | "packadd" | "runtime" => g(Vec::new(), true, false),
             _ => return None,
         })
     }
@@ -208,9 +208,8 @@ pub(super) fn f_getcompletion(e: &mut Editor, a: &[Value]) -> Value {
         return fail;
     }
     let kind = e.tv_str(&a[1]);
-    if let Some(f) = a.get(2) {
-        e.nr(f);
-    }
+    // For filtered results, 'wildignore' is used.
+    let filtered = a.get(2).is_some_and(|f| e.nr(f) != 0);
     let Value::Str(pat) = &a[0] else {
         e.error("E474: Invalid argument");
         return fail;
@@ -218,7 +217,10 @@ pub(super) fn f_getcompletion(e: &mut Editor, a: &[Value]) -> Value {
     let pat = pat.to_string();
     let list = |items: Vec<String>| Value::list(items.into_iter().map(|n| Value::Str(n.into())).collect());
     if kind == "cmdline" {
-        return list(e.candidates(&pat).map(|c| c.items).unwrap_or_default());
+        return list(e.path_candidates(&pat, !filtered).or_else(|| e.candidates(&pat)).map(|c| c.items).unwrap_or_default());
+    }
+    if let Some(c) = e.path_kind_candidates(&kind, &pat, 0, !filtered) {
+        return list(c.items);
     }
     let custom = kind.strip_prefix("custom,").map(|f| (false, f)).or_else(|| kind.strip_prefix("customlist,").map(|f| (true, f)));
     if let Some((is_list, func)) = custom {

@@ -22,6 +22,8 @@ pub(super) struct InputLine {
     pub secret: bool,
     /// The `{completion}` of `input()`: the kind and the function of `custom` and `customlist`.
     pub complete: Option<(&'static str, Option<String>)>,
+    /// `prompt_for_input` (the number of `:tselect`): the keys are not mapped (`no_mapping`).
+    pub no_mapping: bool,
     pub result: Option<Option<String>>,
 }
 

@@ -1217,7 +1217,7 @@ impl Editor {
     /// `get_cmdline_compl_info`: the line up to the cursor is a command line; what it completes starts where `set_cmd_context`
     /// says (at the cursor when nothing is completed there).
     fn get_cmdline_compl_info(&mut self, line: &str, curs_col: usize) {
-        match self.candidates(&line[..curs_col]) {
+        match self.path_candidates(&line[..curs_col], false).or_else(|| self.candidates(&line[..curs_col])) {
             Some(c) => {
                 self.compl.col = c.start.min(curs_col);
                 self.compl.cmd_items = c.items;
@@ -1550,8 +1550,13 @@ impl Editor {
         }
     }
 
+    /// `ctrl_x_mode_not_default`.
+    pub(super) fn ctrl_x_mode_not_default(&self) -> bool {
+        self.compl.mode != Cx::Normal
+    }
+
     /// `ins_compl_interrupted`: a typed key or the time of the source stops the search.
-    fn ins_compl_interrupted(&self) -> bool {
+    pub(super) fn ins_compl_interrupted(&self) -> bool {
         self.compl.interrupted || self.compl.time_slice_expired
     }
 
@@ -1718,7 +1723,7 @@ impl Editor {
     }
 
     /// The value of a global-local option the buffer sees: its own, else the global one.
-    fn gl_value(&self, name: &str) -> String {
+    pub(super) fn gl_value(&self, name: &str) -> String {
         match self.buf.opts.gl_local(name) {
             Some(l) if !l.is_empty() => l.to_string(),
             _ => self.global_opts.clone().gl_pair(name).map(|(v, _)| v.clone()).unwrap_or_default(),
@@ -1732,6 +1737,16 @@ impl Editor {
     }
 
     /// `compl_get_info`: the pattern, the column and the length of the text the mode completes; false when it failed.
+    /// `compl_match_curr_select`: `selected` is the index, among the matches that are not the original text, of the current one.
+    pub(super) fn compl_match_curr_select(&self, selected: i64) -> bool {
+        if selected < 0 || self.compl.list.is_empty() {
+            return false;
+        }
+        let cur = self.compl.list[self.compl.curr].number;
+        let selected_idx = (0..self.compl.list.len()).filter(|&i| !self.compl.orig_at(i)).position(|i| self.compl.list[i].number == cur);
+        selected_idx.is_some_and(|i| i as i64 == selected)
+    }
+
     fn compl_get_info(&mut self, line: &str, startcol: usize, curs_col: usize) -> bool {
         let m = self.compl.mode;
         if m == Cx::Normal || m == Cx::Register || (m.want_ident() && !self.thesaurus_func_complete(m)) {
@@ -2514,9 +2529,8 @@ impl Editor {
             let dict = (rest.len() > 1 && !rest[1..].starts_with(',')).then(|| rest[1..].to_string());
             Some(Src::Dict(f == 's', dict))
         } else if matches!(flag, Some(']' | 't')) && !skip_source {
-            // (rim has no tags: the scan finds nothing.)
             self.compl_scanning_msg("Scanning tags.".into());
-            None
+            Some(Src::Mode(Cx::Tags))
         } else {
             None
         };
@@ -2631,10 +2645,8 @@ impl Editor {
                     let tsr = *m == Cx::Thesaurus;
                     self.get_next_dict_tsr_completion(tsr, None);
                 }
-                // `find_tags` with `TAG_VERBOSE`: rim reads no tags file.
-                Src::Mode(Cx::Tags) => self.error("E433: No tags file".to_string()),
-                // shortcut: rim has no tags, include files, 'define', 'dictionary', 'thesaurus', spelling or completion functions: no match,
-                // when rim gets them.
+                Src::Mode(Cx::Tags) => self.get_next_tag_completion(),
+                // shortcut: rim has no include files, 'define' or spelling: no match, when rim gets them.
                 Src::Mode(_) => {}
             }
             // check if compl_curr_match has changed, (e.g. other type of expansion added something)
@@ -2819,6 +2831,26 @@ impl Editor {
             return;
         }
         self.ins_compl_longest_insert(&prefix);
+    }
+
+    /// `get_next_tag_completion`: the names of the tags that match the pattern (`TAG_MANY` at most), 'ignorecase' as `ignorecase()`
+    /// says for the pattern.
+    fn get_next_tag_completion(&mut self) {
+        let pat = self.compl.pat.vim_pattern();
+        let save_p_ic = self.buf.opts.ignorecase;
+        let ic = self.ignorecase_of(&pat, save_p_ic, self.buf.opts.smartcase);
+        self.buf.opts.ignorecase = ic;
+        // Find up to TAG_MANY matches.  Avoids that an enormous number of matches is found when compl_pattern is empty
+        self.tags.at_cursor = true;
+        use super::tag::{TAG_INS_COMP, TAG_MANY, TAG_NAMES, TAG_NOIC, TAG_REGEXP, TAG_VERBOSE};
+        let flags = TAG_REGEXP | TAG_NAMES | TAG_NOIC | TAG_INS_COMP | if self.ctrl_x_mode_not_default() { TAG_VERBOSE } else { 0 };
+        let ffname = self.buf.path.as_ref().map(|p| p.to_string_lossy().into_owned());
+        let found = self.find_tags(&pat, flags, TAG_MANY, ffname.as_deref());
+        if found.ok && !found.matches.is_empty() {
+            self.ins_compl_add_matches(found.matches.into_iter().map(|m| m.line).collect(), ic);
+        }
+        self.tags.at_cursor = false;
+        self.buf.opts.ignorecase = save_p_ic;
     }
 
     /// `ins_compl_add_matches`: the first match goes where the direction says, the others after it.
@@ -4005,30 +4037,51 @@ impl Editor {
     }
 
     /// The values of 'completefunc' and 'omnifunc', local and global, before a `:set`.
-    pub(super) fn compl_funcs_save(&self) -> [String; 7] {
+    pub(super) fn compl_funcs_save(&self) -> [String; 12] {
         let (b, g) = (&self.buf.opts, &self.global_opts);
-        [b.completefunc.clone(), b.omnifunc.clone(), g.completefunc.clone(), g.omnifunc.clone(), b.thesaurusfunc.clone(), b.local_thesaurusfunc.clone(), g.thesaurusfunc.clone()]
+        [
+            b.completefunc.clone(),
+            b.omnifunc.clone(),
+            g.completefunc.clone(),
+            g.omnifunc.clone(),
+            b.thesaurusfunc.clone(),
+            b.local_thesaurusfunc.clone(),
+            g.thesaurusfunc.clone(),
+            b.findfunc.clone(),
+            b.local_findfunc.clone(),
+            g.findfunc.clone(),
+            b.tagfunc.clone(),
+            g.tagfunc.clone(),
+        ]
     }
 
-    pub(super) fn compl_funcs_restore(&mut self, [bc, bo, gc, go, bt, bl, gt]: [String; 7]) {
+    pub(super) fn compl_funcs_restore(&mut self, [bc, bo, gc, go, bt, bl, gt, bf, blf, gf, btf, gtf]: [String; 12]) {
         (self.buf.opts.completefunc, self.buf.opts.omnifunc) = (bc, bo);
         (self.global_opts.completefunc, self.global_opts.omnifunc) = (gc, go);
         (self.buf.opts.thesaurusfunc, self.buf.opts.local_thesaurusfunc, self.global_opts.thesaurusfunc) = (bt, bl, gt);
+        (self.buf.opts.findfunc, self.buf.opts.local_findfunc, self.global_opts.findfunc) = (bf, blf, gf);
+        (self.buf.opts.tagfunc, self.global_opts.tagfunc) = (btf, gtf);
     }
 
-    /// `did_set_completefunc`, `did_set_omnifunc`: the Funcref of the new value, for the buffer (`:setlocal`), the global value
-    /// (`:setglobal`) or both (`:set`). False when a value is no function.
+    /// `did_set_completefunc`, `did_set_omnifunc`, `did_set_tagfunc`: the Funcref of the new value, for the buffer (`:setlocal`), the
+    /// global value (`:setglobal`) or both (`:set`). False when a value is no function.
     pub(super) fn did_set_compl_funcs(&mut self, names: &[&str], scope: super::options::Scope) -> bool {
         use super::options::Scope;
-        for omni in [false, true] {
-            if !names.contains(&if omni { "omnifunc" } else { "completefunc" }) {
+        fn slot3(o: &mut super::options::Options, which: usize) -> (&mut String, &mut super::options::OptCb) {
+            match which {
+                0 => (&mut o.completefunc, &mut o.cfu_cb),
+                1 => (&mut o.omnifunc, &mut o.ofu_cb),
+                _ => (&mut o.tagfunc, &mut o.tfu_cb),
+            }
+        }
+        for (which, name) in ["completefunc", "omnifunc", "tagfunc"].into_iter().enumerate() {
+            if !names.contains(&name) {
                 continue;
             }
-            let o = if scope == Scope::Global { &self.global_opts } else { &self.buf.opts };
-            let val = if omni { o.omnifunc.clone() } else { o.completefunc.clone() };
+            let val = slot3(if scope == Scope::Global { &mut self.global_opts } else { &mut self.buf.opts }, which).0.clone();
             let Ok(cb) = self.option_set_callback_func(&val) else { return false };
             let cb = super::options::OptCb(cb);
-            let set = |o: &mut super::options::Options| *(if omni { &mut o.ofu_cb } else { &mut o.cfu_cb }) = cb.clone();
+            let set = |o: &mut super::options::Options| *slot3(o, which).1 = cb.clone();
             if scope != Scope::Global {
                 set(&mut self.buf.opts);
             }
@@ -4036,21 +4089,33 @@ impl Editor {
                 set(&mut self.global_opts);
             }
         }
-        // `did_set_thesaurusfunc`: `:setlocal` makes the buffer's Funcref, `:set` and `:setglobal` the global one (`:set` drops the
-        // buffer's).
-        if names.contains(&"thesaurusfunc") {
-            let val = if scope == Scope::Local { self.buf.opts.local_thesaurusfunc.clone() } else { self.global_opts.thesaurusfunc.clone() };
+        // `did_set_thesaurusfunc`, `did_set_findfunc`: `:setlocal` makes the buffer's Funcref, `:set` and `:setglobal` the global one
+        // (`:set` drops the buffer's).
+        for ffu in [false, true] {
+            if !names.contains(&if ffu { "findfunc" } else { "thesaurusfunc" }) {
+                continue;
+            }
+            let (b, g) = (&self.buf.opts, &self.global_opts);
+            let val = match (scope == Scope::Local, ffu) {
+                (true, false) => b.local_thesaurusfunc.clone(),
+                (true, true) => b.local_findfunc.clone(),
+                (false, false) => g.thesaurusfunc.clone(),
+                (false, true) => g.findfunc.clone(),
+            };
             let cb = self.option_set_callback_func(&val);
+            fn slot(o: &mut super::options::Options, ffu: bool) -> &mut super::options::OptCb {
+                if ffu { &mut o.ffu_cb } else { &mut o.tsrfu_cb }
+            }
             // when using :set, free the local callback (also when the value is wrong)
             if scope == Scope::Both {
-                self.buf.opts.tsrfu_cb = super::options::OptCb::default();
+                *slot(&mut self.buf.opts, ffu) = super::options::OptCb::default();
             }
             let Ok(cb) = cb else { return false };
             let cb = super::options::OptCb(cb);
             if scope == Scope::Local {
-                self.buf.opts.tsrfu_cb = cb;
+                *slot(&mut self.buf.opts, ffu) = cb;
             } else {
-                self.global_opts.tsrfu_cb = cb;
+                *slot(&mut self.global_opts, ffu) = cb;
             }
         }
         true

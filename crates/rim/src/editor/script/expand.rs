@@ -13,7 +13,11 @@ pub(in crate::editor) const EW_NOTFOUND: u32 = 4;
 pub(in crate::editor) const EW_ADDSLASH: u32 = 8;
 pub(in crate::editor) const EW_KEEPALL: u32 = 16;
 pub(in crate::editor) const EW_SILENT: u32 = 32;
+/// `EW_PATH`: a relative pattern is looked for in 'path' (`:find` completion).
+pub(in crate::editor) const EW_PATH: u32 = 0x80;
 pub(in crate::editor) const EW_ICASE: u32 = 256;
+/// `EW_CDPATH`: a relative pattern is looked for in 'cdpath'.
+pub(in crate::editor) const EW_CDPATH: u32 = 0x20000;
 pub(in crate::editor) const EW_NOERROR: u32 = 512;
 /// `EW_NOTWILD`: a name that starts with the component as written matches too (it may hold wildcard chars to take literally).
 pub(in crate::editor) const EW_NOTWILD: u32 = 1024;
@@ -24,7 +28,7 @@ const SPECIAL_WILDCHAR: &str = "`'{";
 const SHELL_SPECIAL: &str = "\t \"&'$;<>()\\|\n";
 
 /// `path_has_wildcard`.
-pub(super) fn path_has_wildcard(p: &str) -> bool {
+pub(in crate::editor) fn path_has_wildcard(p: &str) -> bool {
     let b = p.as_bytes();
     let mut i = 0;
     while i < b.len() {
@@ -465,6 +469,7 @@ impl Editor {
             }
         }
         let mut ga: Vec<String> = Vec::new();
+        let mut did_expand_in_path = false;
         for pat in pats {
             let mut add_pat: i32 = -1;
             let mut p = (*pat).to_string();
@@ -483,13 +488,24 @@ impl Editor {
                     p = e;
                 }
                 if path_has_exp_wildcard(&p) || flags & EW_ICASE != 0 {
-                    let mut depth = 0;
-                    add_pat = self.do_path_expand(&mut ga, &p, 0, flags, false, &mut depth) as i32;
+                    if flags & (EW_PATH | EW_CDPATH) != 0 && !p.starts_with(['/', '~']) && !p.starts_with("./") && !p.starts_with("../") {
+                        // :find completion where 'path' is used.
+                        let found = self.expand_in_path(&p, flags, flags & EW_CDPATH != 0);
+                        add_pat = found.len() as i32;
+                        ga.extend(found);
+                        did_expand_in_path = true;
+                    } else {
+                        let mut depth = 0;
+                        add_pat = self.do_path_expand(&mut ga, &p, 0, flags, false, &mut depth) as i32;
+                    }
                 }
             }
             if add_pat == -1 || (add_pat == 0 && flags & EW_NOTFOUND != 0) {
                 let t = backslash_halve(&p);
                 self.addfile(&mut ga, &t, if flags & EW_NOTFOUND != 0 { flags | EW_DIR | EW_FILE } else { flags });
+            }
+            if did_expand_in_path && !ga.is_empty() && flags & (EW_PATH | EW_CDPATH) != 0 {
+                self.uniquefy_paths(&mut ga, &p, flags & EW_CDPATH != 0);
             }
         }
         if ga.is_empty() { None } else { Some(ga) }

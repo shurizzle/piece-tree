@@ -109,7 +109,10 @@ pub(in crate::editor) use docmd::expand_env;
 pub(in crate::editor) use docmd::expand_env_opt;
 pub(in crate::editor) use keycodes::{ALT, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name, simplify_key, special_codes, special_key_name, special_key_name_mods, table_name, unsimplify_key};
 pub(in crate::editor) use funcs::bsd_qsort;
-pub(in crate::editor) use evalvars::{full_name, isfname_table, strtoimax};
+pub(in crate::editor) use strfuncs::simplify_filename;
+pub(in crate::editor) use inputfuncs::prompt_line;
+pub(in crate::editor) use evalvars::path_tail;
+pub(in crate::editor) use evalvars::{file_name_span, full_name, isfname_table, path_has_drive_letter, strtoimax};
 pub(in crate::editor) use shada::home_replace;
 pub(super) use value::{List, Lock, Value, str_to_int};
 
@@ -624,7 +627,7 @@ impl Editor {
                 if r.is_none() && long == "complete" {
                     self.set_cpt_callbacks(if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both });
                 }
-                if r.is_none() && matches!(long, "completefunc" | "omnifunc" | "thesaurusfunc") {
+                if r.is_none() && matches!(long, "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc") {
                     let scope = if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both };
                     if !self.did_set_compl_funcs(&[long], scope) {
                         self.compl_funcs_restore(old_funcs);

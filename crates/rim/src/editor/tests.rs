@@ -1906,8 +1906,8 @@ fn set_options() {
     assert_eq!(run("a", ":set all&\n:set\n").msg(), "--- Options ---");
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{}", "  ignorecase", "  shiftwidth=5", "  tabstop=3"));
     // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); a global-local
-    // option without a local value is listed empty (`completeopt=`, `path=`), as in Neovim.
-    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{:<20}{:<20}{}", "  completeopt=", "  path=", "  shiftwidth=5", "  tabstop=3"));
+    // option without a local value is listed empty (`completeopt=`, `path=`, `tags=`), as in Neovim.
+    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{:<20}{}\n{:<20}{:<20}{}", "  completeopt=", "  shiftwidth=5", "  tagcase=", "  path=", "  tabstop=3", "  tags="));
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setglobal\n").msg(), format!("--- Global option values ---\n{:<20}{}", "  shiftwidth=5", "  tabstop=3"));
     // tabstop: display, Tab key and shifts.
     let mut e = run("\tx", ":set ts=2\n");
@@ -9356,6 +9356,23 @@ fn wildmode_longest_beeps_when_it_cannot_go_on() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn ctrl_d_lists_tags_with_their_kind_and_file() {
+    let dir = temp_dir("taglist");
+    fs::write(dir.join("tags"), "foo\ta.c\t1;\"\tv\nfoo\tsub/b.c\t2\nfoobar\ta.c\t3;\"\tfunction\n").unwrap();
+    let mut e = ed("a");
+    feed(&mut e, &format!(":set tags={}/tags\n:tag fo\x04", dir.display()));
+    let rows = screen(&e.frame(40, 8));
+    assert_eq!(rows[3..7], ["tagname kind file", "foo    v a.c", "foo    f sub/b.c", "foobar f a.c"].map(String::from));
+    // Without `tagfile` in 'wildoptions' the names alone, side by side.
+    feed(&mut e, "\x1b:set wop-=tagfile\n:tag fo\x04");
+    assert_eq!(screen(&e.frame(40, 8))[6], "foo     foobar");
+    feed(&mut e, "\x15ta fooba\t");
+    assert_eq!(line(&e).0, "ta foobar");
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn ctrl_click_jumps_to_a_tag_and_ctrl_right_click_pops_one() {
     use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
     let mut e = ed("foo bar\n");
@@ -9363,9 +9380,10 @@ fn ctrl_click_jumps_to_a_tag_and_ctrl_right_click_pops_one() {
     e.frame(20, 5);
     let click = |e: &mut Editor, b, x| e.mouse(MouseEvent { kind: MouseEventKind::Down(b), column: x, row: 0, modifiers: KeyModifiers::CONTROL }, std::time::Instant::now());
     click(&mut e, MouseButton::Left, 5);
-    assert_eq!((e.win.col, e.msg()), (3, "E433: No tags file"));
+    assert_eq!((e.win.col, e.msg()), (3, "E433: No tags file\nE426: Tag not found: bar"));
+    // The tag not found is on the stack, its entry the current one.
     click(&mut e, MouseButton::Right, 0);
-    assert_eq!(e.msg(), "E73: Tag stack empty");
+    assert_eq!(e.msg(), "E555: At bottom of tag stack");
     // Another button with Ctrl does nothing.
     e.msgs.clear();
     click(&mut e, MouseButton::Middle, 0);

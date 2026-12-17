@@ -1,0 +1,2464 @@
+NVIM v0.12.7
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 3
+b.c 4 1 1 1 ['b.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 3
+tag 3 of 3
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 3
+tag 3 of 3
+Error in {file}:
+line   12:
+E428: Cannot go beyond last matching tag
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 3
+tag 1 of 3
+
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E425: Cannot go before first matching tag
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 3 of 3
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+tag 3 of 3
+tag 1 of 3
+
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 3 of 3
+tag 1 of 3
+
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 3 of 3
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E425: Cannot go before first matching tag
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E556: At top of tag stack
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 3 2
+[['foo', 1, 'a.c', [1, 1, 0]], ['main', 1, 'a.c', [11, 1, 0]]]
+"---
+
+a.c 2 1 1 1 ['a.c'] 2 1
+[['helper', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['helper', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['helper', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 1 1 1 1 ['a.c'] 1 2
+[['helper', 1, 'a.c', [1, 1, 0]], ['main', 1, 'a.c', [2, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E555: At bottom of tag stack
+a.c 1 1 1 1 ['a.c'] 1 2
+[['helper', 1, 'a.c', [1, 1, 0]], ['main', 1, 'a.c', [2, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 2 1 1 1 ['a.c'] 2 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+a.c 8 10 1 1 ['a.c'] 1 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['foo', 2, 'a.c', [11, 5, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E349: No identifier under cursor
+a.c 3 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: nosuch
+a.c 1 1 1 1 ['a.c'] 1 1
+[['nosuch', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E429: File "nofile.c" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['missing', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E434: Can't find tag pattern
+a.c 1 1 1 1 ['a.c'] 2 1
+[['nopat', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E434: Can't find tag pattern
+a.c 1 1 1 1 ['a.c'] 2 1
+[['nopat_x', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 5 1 1 1 ['b.c'] 2 1
+[['MAXV', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 14 1 1 1 ['a.c'] 2 1
+[['path', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['up', 1, 'a.c', [1, 1, 0]]]
+"---
+
+sub/c.h 2 1 1 1 ['sub/c.h'] 2 1
+[['s', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 1 1 1 1 ['b.c'] 2 1
+[['other', 1, 'a.c', [1, 1, 0]]]
+"---
+
+E435: Couldn't find tag, just guessing!
+a.c 12 1 1 1 ['a.c'] 2 1
+[['getname', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['/^m', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 10 1 1 1 ['a.c'] 2 1
+[['/o', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 8
+tag 3 of 8
+Error in {file}:
+line   11:
+E434: Can't find tag pattern
+a.c 11 1 1 1 ['a.c'] 2 1
+[['/o', 3, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: ^nosuch
+a.c 1 1 1 1 ['a.c'] 1 1
+[['/^nosuch', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: [
+after
+a.c 1 1 1 1 ['a.c'] 1 1
+[['/[', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 6 1 1 1 ['b.c'] 2 1
+[['FOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 6 1 1 1 ['b.c'] 2 1
+[['FOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 5  Using tag with different case!
+
+a.c 10 1 1 1 ['a.c'] 2 1
+[['FOO', 2, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 6 1 1 1 ['b.c'] 2 1
+[['FOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 10 1 1 1 ['a.c'] 2 1
+[['fOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: fOO
+a.c 1 1 1 1 ['a.c'] 1 1
+[['fOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 6 1 1 1 ['b.c'] 2 1
+[['FOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: fOO
+a.c 1 1 1 1 ['a.c'] 1 1
+[['fOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 5 of 5  Using tag with different case!
+b.c 6 1 1 1 ['b.c'] 2 1
+[['foo', 5, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 10 1 1 1 ['a.c'] 2 1
+[['Foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E474: Invalid argument: tc=nosuch
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+followic 
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E474: Invalid argument: tc=
+followic
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 11 1 1 1 ['a.c'] 2 1
+[['fo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['mainx', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['alpha', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 1 1 1 1 ['b.c'] 2 1
+[['zeta', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: beta
+a.c 1 1 1 1 ['a.c'] 1 1
+[['beta', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 2 1 1 1 ['a.c'] 2 1
+[['Beta', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 1 1 1 1 ['b.c'] 2 1
+[['gamma', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 5 1 1 1 ['b.c'] 2 1
+[['n250', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 1 1 1 1 ['b.c'] 2 1
+[['n000', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['n399', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: n400
+a.c 1 1 1 1 ['a.c'] 1 1
+[['n400', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['n123', 1, 'a.c', [1, 1, 0]]]
+"---
+
+100
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E433: No tags file
+E426: Tag not found: foo
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E433: No tags file
+E426: Tag not found: foo
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+sub/c.h 3 1 1 1 ['sub/c.h'] 2 1
+[['bar', 1, 'a.c', [1, 1, 0]]]
+"---
+
+sub/c.h 3 1 1 1 ['sub/c.h'] 2 1
+[['bar', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E429: File "c.h" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['bar', 1, 'a.c', [1, 1, 0]]]
+"---
+
+sub/c.h 3 1 1 1 ['sub/c.h'] 2 1
+[['bar', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+['sub/tags', 'tags']
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 0
+[]
+"---
+
+['tags']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['sub/tags', 'tags']
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 0
+[]
+"---
+
+['tags', 'tags-u']
+tag 4 of 4
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 4, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 2 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+^int main(void)$
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+x
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+  # TO tag         FROM line  in file/text
+  1  1 main                1  #include <stdio.h>
+>
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 3
+
+  # TO tag         FROM line  in file/text
+  1  2 foo                 1  #include <stdio.h>
+  2  1 main                4  b.c
+>
+a.c 6 1 1 1 ['a.c'] 3 2
+[['foo', 2, 'a.c', [1, 1, 0]], ['main', 1, 'b.c', [4, 1, 0]]]
+"---
+
+  # TO tag         FROM line  in file/text
+  1  1 foo                 1  #include <stdio.h>
+> 2  1 main               11  int foo = 2;
+a.c 11 1 1 1 ['a.c'] 2 2
+[['foo', 1, 'a.c', [1, 1, 0]], ['main', 1, 'a.c', [11, 1, 0]]]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+
+  # TO tag         FROM line  in file/text
+  1  1 main                1  b.c
+>
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'b.c', [1, 1, 0]]]
+"---
+
+[[['cmd', '/^int main(void)$/'], ['filename', 'a.c'], ['kind', 'f'], ['name', 'main'], ['signature', '(void)'], ['static', 0]]]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[[['cmd', '/^int foo = 2;$/'], ['filename', 'a.c'], ['kind', 'v'], ['name', 'foo'], ['static', 0]], [['cmd', '/^int foo = 3;$/'], ['filename', 'b.c'], ['kind', 'v'], ['name', 'foo'], ['static', 0]], [['cmd', '/^int foo;$/'], ['filename', 'sub/c.h'], ['kind', 'v'], ['name', 'foo'], ['static', 1]]]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[[['cmd', '/^int foo = 3;$/'], ['filename', 'b.c'], ['kind', 'v'], ['name', 'foo'], ['static', 0]], [['cmd', '/^int foo = 2;$/'], ['filename', 'a.c'], ['kind', 'v'], ['name', 'foo'], ['static', 0]], [['cmd', '/^int foo;$/'], ['filename', 'sub/c.h'], ['kind', 'v'], ['name', 'foo'], ['static', 1]]]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[[['cmd', '/^int foo;$/'], ['filename', 'sub/c.h'], ['kind', 'v'], ['name', 'foo'], ['static', 1]], [['cmd', '/^int foo = 2;$/'], ['filename', 'a.c'], ['kind', 'v'], ['name', 'foo'], ['static', 0]], [['cmd', '/^int foo = 3;$/'], ['filename', 'b.c'], ['kind', 'v'], ['name', 'foo'], ['static', 0]]]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+0
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[[['cmd', '/^struct s { int a; };$/'], ['filename', 'sub/c.h'], ['kind', 's'], ['name', 's'], ['static', 0]]] [[['cmd', '5'], ['filename', 'b.c'], ['kind', 'd'], ['name', 'MAXV'], ['static', 0]]] [[['cmd', '/^void other(void)$/'], ['filename', 'b.c'], ['kind', 'f'], ['line', '1'], ['name', 'other'], ['static', 0]]]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['FOO', 'Foo', 'MAXV', 'foo', 'foo', 'getname', 'main', 'missing', 'nopat', 'nopat_x', 'other', 'path', 's', 'up', 'foo', 'helper']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['zeta', 'alpha']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[[['cmd', '?^int main?'], ['filename', 'a.c'], ['kind', ''], ['name', 'up'], ['static', 0]]]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[['curidx', 2], ['items', [[['bufnr', 1], ['from', [1, 1, 1, 0]], ['matchnr', 1], ['tagname', 'main']]]], ['length', 1]]
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+[['curidx', 2], ['items', [[['bufnr', 1], ['from', [1, 1, 1, 0]], ['matchnr', 1], ['tagname', 'main']]]], ['length', 1]] [] [['curidx', 2], ['items', [[['bufnr', 1], ['from', [1, 1, 1, 0]], ['matchnr', 1], ['tagname', 'main']]]], ['length', 1]]
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+[['curidx', 2], ['items', [[['bufnr', 1], ['from', [1, 1, 1, 0]], ['matchnr', 1], ['tagname', 'main']]]], ['length', 1]]
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+0
+[['x', 1, 'a.c', [3, 2, 0]]]
+a.c 3 1 1 1 ['a.c'] 1 1
+[['x', 1, 'a.c', [3, 2, 0]]]
+"---
+
+[['x', 1, 'a.c', [3, 2, 0]], ['y', 1, 'a.c', [5, 1, 0]]]
+3
+a.c 3 1 1 1 ['a.c'] 1 2
+[['x', 1, 'a.c', [3, 2, 0]], ['y', 1, 'a.c', [5, 1, 0]]]
+"---
+
+[['main', 1, 'a.c', [1, 1, 0]], ['z', 1, 'a.c', [1, 1, 0]]]
+a.c 6 1 1 1 ['a.c'] 3 2
+[['main', 1, 'a.c', [1, 1, 0]], ['z', 1, 'a.c', [1, 1, 0]]]
+"---
+
+[['main', 1, 'a.c', [1, 1, 0]], ['z', 1, 'a.c', [1, 1, 0]]]
+a.c 6 1 1 1 ['a.c'] 3 2
+[['main', 1, 'a.c', [1, 1, 0]], ['z', 1, 'a.c', [1, 1, 0]]]
+"---
+
+[['main', 1, 'a.c', [1, 1, 0]], ['helper', 1, 'a.c', [6, 1, 0]]]
+a.c 2 1 1 1 ['a.c'] 1 2
+[['main', 1, 'a.c', [1, 1, 0]], ['helper', 1, 'a.c', [6, 1, 0]]]
+"---
+
+[['main', 1, 'a.c', [1, 1, 0]], ['helper', 1, 'a.c', [6, 1, 0]]]
+a.c 2 1 1 1 ['a.c'] 3 2
+[['main', 1, 'a.c', [1, 1, 0]], ['helper', 1, 'a.c', [6, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E962: Invalid action: 'x'
+-1
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E714: List required
+-1
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E1206: Dictionary required for argument 2
+-1
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+-1
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E1174: String required for argument 3
+-1
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+[]
+a.c 6 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['zzz', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgcy_oush/a.c']]]
+b.c 4 1 1 1 ['b.c'] 2 1
+[['zzz', 1, 'a.c', [1, 1, 0]]]
+"---
+
+['main', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyy_u9mi5/a.c']]]
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   13:
+E987: Invalid return value from tagfunc
+E426: Tag not found: main
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   13:
+E987: Invalid return value from tagfunc
+E426: Tag not found: main
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   13:
+E987: Invalid return value from tagfunc
+E426: Tag not found: main
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   13:
+E426: Tag not found: main
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}[14]..function TF:
+line    1:
+E986: Cannot modify the tag stack within tagfunc
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}[14]..function TF:
+line    1:
+E986: Cannot modify the tag stack within tagfunc
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+['helper', 'c', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpirgx9mzm/a.c']]]
+a.c 2 1 1 1 ['a.c'] 2 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+['ma', 'r']
+a.c 6 1 1 1 ['a.c'] 2 1
+[['/ma', 1, 'a.c', [1, 1, 0]]]
+"---
+
+['u', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4k9yja2j/a.c']]]
+[['bufnr', 1], ['from', [1, 1, 1, 0]], ['matchnr', 1], ['tagname', 'u'], ['user_data', 'ud']]
+a.c 3 1 1 1 ['a.c'] 3 2
+[['u', 1, 'a.c', [1, 1, 0]], ['u', 1, 'a.c', [3, 1, 0]]]
+"---
+
+tag 2 of 2
+[[['cmd', '2'], ['filename', 'a.c'], ['kind', ''], ['name', 'x'], ['static', 0]], [['cmd', '2'], ['filename', 'b.c'], ['kind', ''], ['name', 'x'], ['static', 0]]]
+b.c 2 1 1 1 ['b.c'] 2 1
+[['x', 2, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 5 1 1 ['a.c'] 2 1
+[['qq', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E117: Unknown function: Nosuch
+E426: Tag not found: main
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+TF TF
+
+b.c 1 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: nosuch
+a.c 1 1 1 1 ['a.c'] 1 1
+[['nosuch', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E429: File "nofile.c" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['missing', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+tag 2 of 3
+b.c 4 1 1 2 ['b.c', 'a.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 1 1 2 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E555: At bottom of tag stack
+a.c 1 1 2 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+tag 2 of 3
+tag 3 of 3
+a.c 1 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpivz821pc/sub/c.h', 'a.c'] 1 0
+[]
+"---
+
+tag 3 of 3
+tag 1 of 3
+
+a.c 1 1 2 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+b.c 1 1 1 2 ['b.c', 'a.c'] 1 0
+[]
+"---
+
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 2 1 1 2 ['a.c', 'a.c'] 2 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+a.c 2 1 1 2 ['a.c', 'a.c'] 2 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+a.c 2 1 1 2 ['a.c', 'a.c'] 2 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+a.c 8 10 2 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+a.c 8 10 2 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+  # pri kind tag               file
+  1 FSC f    helper            a.c
+               static int helper(int x)
+
+a.c 8 10 1 1 ['a.c'] 1 1
+[['helper', 1, 'a.c', [0, 1, 0]]]
+"---
+
+a.c 2 1 1 2 ['a.c', 'a.c'] 2 1
+[['helper', 1, 'a.c', [8, 10, 0]]]
+"---
+
+a.c 8 10 2 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E1513: Cannot switch buffer. 'winfixbuf' is enabled
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+b.c 1 1 1 1 ['b.c'] 2 1
+[['other', 1, 'a.c', [1, 1, 0]]]
+"---
+
+0 b.c
+b.c 1 1 1 1 ['b.c'] 2 1
+[['other', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['other', 1, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C f    main              a.c
+               signature:(void)
+               int main(void)
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    Foo               a.c
+               int Foo = 1;
+  2 F C v    foo               a.c
+               int foo = 2;
+  3 F C f    nopat             a.c
+               this is not there
+  4 F C      nopat_x           a.c
+               int nopat_y;
+  5 F   v    foo               b.c
+               int foo = 3;
+  6 F   f    other             b.c
+               line:1
+               void other(void)
+  7 FS  v    foo               sub/c.h
+               int foo;
+  8     v    FOO               b.c
+               int FOO = 4;
+
+Error in {file}:
+line   10:
+E434: Can't find tag pattern
+a.c 1 1 1 1 ['a.c'] 2 1
+[['/o', 3, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: nosuch
+a.c 1 1 1 1 ['a.c'] 1 1
+[['nosuch', 1, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+> 1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+3
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+b.c 4 1 1 1 ['b.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+b.c 4 1 1 2 ['b.c', 'a.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+b.c 4 1 1 2 ['b.c', 'a.c'] 2 1
+[['foo', 2, 'a.c', [1, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 1 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnr22x9kv/b.c', 'a.c'] 1 0
+[]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 11 5 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 11 5 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [6, 5, 0]]]
+"---
+
+  # pri kind tag               file
+  1 F C v    foo               a.c
+               int foo = 2;
+  2 F   v    foo               b.c
+               int foo = 3;
+  3 FS  v    foo               sub/c.h
+               int foo;
+
+a.c 11 7 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
+"---
+
+a.c 2 1 1 1 ['a.c'] 2 1
+[['helper', 1, 'a.c', [8, 15, 0]]]
+"---
+
+a.c 9 2 1 1 ['a.c'] 1 0
+[]
+"---
+
+tag 1 of 3
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+['helper', 'Foo', 'foo', 'getname', 'main', 'nopat', 'nopat_x', 'path', 'up', 'FOO', 'MAXV', 'foo', 'missing', 'other', 's', 'foo']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['main', 'missing'] ['MAXV'] ['getname', 'main', 'nopat', 'nopat_x', 'path', 'MAXV']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['foo', 'foo', 'foo']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['main', 'missing'] ['foo', 'foo', 'foo'] ['nopat', 'nopat_x']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+tag_listfiles tag_listfiles
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+tag
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E433: No tags file
+[]
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+['Foo', 'FOO', 'foo', 'foo', 'foo']
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+"tag main
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+"tag foo foo foo
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+main
+a.c 15 4 1 1 ['a.c'] 1 0
+[]
+"---
+
+fo
+a.c 15 2 1 1 ['a.c'] 1 0
+[]
+"---
+
+nopat
+a.c 15 5 1 1 ['a.c'] 1 0
+[]
+"---
+
+xyz
+a.c 15 3 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E433: No tags file
+m
+a.c 15 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+main
+a.c 15 4 1 1 ['a.c'] 1 0
+[]
+"---
+
+helper
+a.c 15 6 1 1 ['a.c'] 1 0
+[]
+"---
+
+main
+a.c 15 4 1 1 ['a.c'] 1 0
+[]
+"---
+
+tfname ['\<t\k', 'cir']
+a.c 15 6 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+sub/c.h 1 1 1 3 ['sub/c.h', 'sub/c.h', 'sub/c.h'] 2 1
+[['foo', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E429: File "nofile.c" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['missing', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 2 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+2
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+b.c 6 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: include
+a.c 1 2 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: alpha
+  # TO tag         FROM line  in file/text
+>
+line   11:
+E426: Tag not found: alpha
+line   12:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: include
+line   10:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: void
+line   11:
+E425: Cannot go before first matching tag
+
+a.c 6 1 1 1 ['a.c'] 3 2
+[['other', 1, 'b.c', [1, 1, 0]], ['/^m', 1, 'b.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+  # TO tag         FROM line  in file/text
+>
+a.c 11 2 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 2, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 6 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+Error in {file}:
+line   12:
+E73: Tag stack empty
+line   13:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E426: Tag not found: alpha
+a.c 1 1 1 1 ['a.c'] 1 1
+[['alpha', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+b.c 6 1 1 2 ['b.c', 'a.c'] 2 1
+[['FOO', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: zeta
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 1
+[['zeta', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+line   13:
+E429: File "nofile.c" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['missing', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: bar
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: include
+b.c 6 1 1 1 ['b.c'] 2 1
+[['MAXV', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E434: Can't find tag pattern
+a.c 1 1 1 2 ['a.c', 'a.c'] 2 1
+[['nopat', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+2
+b.c 1 1 1 2 ['b.c', 'b.c'] 1 0
+[]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   12:
+E426: Tag not found: zeta
+b.c 5 1 1 2 ['b.c', 'a.c'] 2 2
+[['MAXV', 1, 'a.c', [1, 1, 0]], ['zeta', 1, 'b.c', [5, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: include
+line   12:
+E555: At bottom of tag stack
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: alpha
+line   12:
+E426: Tag not found: nosuch
+1
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 2
+[['up', 1, 'a.c', [1, 1, 0]], ['nosuch', 1, 'a.c', [6, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E434: Can't find tag pattern
+line   12:
+E426: Tag not found: alpha
+a.c 1 1 1 1 ['a.c'] 2 1
+[['nopat', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: void
+line   11:
+E426: Tag not found: void
+line   12:
+E426: Tag not found: void
+b.c 1 1 1 1 ['b.c'] 1 1
+[['void', 1, 'b.c', [1, 1, 0]]]
+"---
+
+a.c 7 1 1 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+a.c 2 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+tag 5 of 5  Using tag with different case!
+b.c 6 1 1 1 ['b.c'] 2 1
+[['/^f', 5, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+b.c 1 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+line   13:
+E426: Tag not found: changed
+a.c 1 1 1 1 ['a.c'] 1 1
+[['changed', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+b.c 1 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+line   13:
+E426: Tag not found: include
+line   14:
+E555: At bottom of tag stack
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+b.c 1 1 2 2 ['b.c', 'b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: include
+line   12:
+E429: File "nofile.c" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['missing', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+
+line   11:
+E434: Can't find tag pattern
+sub/c.h 1 1 2 2 ['a.c', 'sub/c.h'] 2 1
+[['/o', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: alpha
+line   10:
+E426: Tag not found: alpha
+line   11:
+E555: At bottom of tag stack
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   12:
+E73: Tag stack empty
+line   13:
+E429: File "nofile.c" does not exist
+line   14:
+E426: Tag not found: include
+a.c 1 2 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 2, 0]]]
+"---
+
+1
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['up', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 2 1 1 2 ['a.c', 'a.c'] 2 1
+[['helper', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+line   13:
+E73: Tag stack empty
+b.c 1 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
+[['foo', 3, 'a.c', [1, 1, 0]]]
+"---
+
+1
+Error in {file}:
+line   10:
+E426: Tag not found: bar
+line   11:
+E426: Tag not found: include
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: bar
+line   10:
+E426: Tag not found: bar
+line   12:
+E426: Tag not found: int
+b.c 6 1 1 1 ['b.c'] 2 2
+[['FOO', 1, 'a.c', [1, 1, 0]], ['int', 1, 'b.c', [6, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 1 2 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+b.c 1 1 1 1 ['b.c'] 2 1
+[['other', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: zeta
+sub/c.h 1 5 1 1 ['sub/c.h'] 1 0
+[]
+"---
+
+3
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: alpha
+line   11:
+E426: Tag not found: a$
+1
+a.c 1 1 1 1 ['a.c'] 1 1
+[['/a$', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E427: There is only one matching tag
+b.c 5 1 1 2 ['b.c', 'a.c'] 2 1
+[['MAXV', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E426: Tag not found: include
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+  # TO tag         FROM line  in file/text
+>
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+b.c 1 6 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: int
+line   11:
+E555: At bottom of tag stack
+line   12:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: include
+line   10:
+E426: Tag not found: include
+line   12:
+E426: Tag not found: int
+b.c 6 1 1 1 ['b.c'] 2 2
+[['FOO', 1, 'a.c', [1, 1, 0]], ['int', 1, 'b.c', [6, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+a.c 4 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+b.c 1 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   12:
+E426: Tag not found: int
+line   13:
+E555: At bottom of tag stack
+1
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   12:
+E426: Tag not found: include
+a.c 1 2 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 2, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+b.c 4 1 2 2 ['b.c', 'b.c'] 3 2
+[['FOO', 1, 'a.c', [1, 1, 0]], ['/^f', 1, 'b.c', [6, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+a.c 13 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+  # TO tag         FROM line  in file/text
+>
+a.c 7 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+b.c 1 1 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: nosuch
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: a$
+7
+a.c 1 1 1 1 ['a.c'] 1 1
+[['/a$', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E434: Can't find tag pattern
+a.c 1 1 1 1 ['a.c'] 2 1
+[['/x', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+line   11:
+E426: Tag not found: include
+line   12:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 1 ['a.c'] 2 1
+[['/^m', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+8
+line   13:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+line   13:
+E429: File "nofile.c" does not exist
+a.c 1 1 1 1 ['a.c'] 2 1
+[['missing', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: include
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 2, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: bar
+line   12:
+E426: Tag not found: include
+a.c 6 1 1 1 ['a.c'] 2 1
+[['/^m', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   12:
+E427: There is only one matching tag
+line   13:
+E426: Tag not found: struct
+line   14:
+E427: There is only one matching tag
+sub/c.h 2 1 1 1 ['sub/c.h'] 2 2
+[['s', 1, 'b.c', [1, 1, 0]], ['struct', 1, 'sub/c.h', [2, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+b.c 1 6 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+line   13:
+E73: Tag stack empty
+b.c 1 6 1 1 ['b.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: alpha
+line   11:
+E426: Tag not found: alpha
+a.c 1 1 1 1 ['a.c'] 1 1
+[['alpha', 2147483647, 'a.c', [1, 1, 0]]]
+"---
+
+3
+sub/c.h 2 1 1 1 ['sub/c.h'] 2 1
+[['s', 1, 'a.c', [1, 2, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['/^m', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: zeta
+3
+a.c 10 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn67w58y1/b.c', 'a.c'] 2 1
+[['Foo', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+a.c 1 2 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: changed
+line   11:
+E425: Cannot go before first matching tag
+E426: Tag not found: changed
+a.c 1 1 1 1 ['a.c'] 1 1
+[['changed', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+  # TO tag         FROM line  in file/text
+>
+line   12:
+E434: Can't find tag pattern
+a.c 1 1 1 2 ['a.c', 'a.c'] 2 1
+[['nopat', 1, 'a.c', [1, 1, 0]]]
+"---
+
+a.c 6 1 1 2 ['a.c', 'a.c'] 2 1
+[['main', 1, 'a.c', [1, 1, 0]]]
+"---
+
+7
+b.c 1 1 1 2 ['b.c', 'a.c'] 3 2
+[['main', 1, 'a.c', [1, 1, 0]], ['other', 1, 'a.c', [7, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E429: File "nofile.c" does not exist
+b.c 6 1 1 1 ['b.c'] 2 1
+[['FOO', 1, 'a.c', [3, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+b.c 6 1 1 1 ['b.c'] 2 1
+[['FOO', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+Error in {file}:
+line   11:
+E434: Can't find tag pattern
+a.c 1 1 1 1 ['a.c'] 2 1
+[['/x', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+  # TO tag         FROM line  in file/text
+>
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+b.c 1 1 1 2 ['b.c', 'a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   12:
+E73: Tag stack empty
+line   13:
+E426: Tag not found: include
+a.c 1 2 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 2, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: include
+line   12:
+E73: Tag stack empty
+line   13:
+E426: Tag not found: include
+line   14:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 2, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 2147483647, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E426: Tag not found: a$
+b.c 1 1 1 1 ['b.c'] 1 1
+[['/a$', 1, 'b.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: bar
+line   11:
+E73: Tag stack empty
+line   12:
+E426: Tag not found: include
+line   13:
+E555: At bottom of tag stack
+a.c 1 1 1 2 ['a.c', 'a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+  # TO tag         FROM line  in file/text
+>
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+4
+Error in {file}:
+line   12:
+E73: Tag stack empty
+a.c 1 1 1 2 ['a.c', 'a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   11:
+E73: Tag stack empty
+a.c 11 1 1 1 ['a.c'] 2 1
+[['/o', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E73: Tag stack empty
+line   13:
+E426: Tag not found: void
+b.c 1 1 1 1 ['b.c'] 2 2
+[['other', 1, 'a.c', [1, 1, 0]], ['void', 1, 'b.c', [1, 1, 0]]]
+"---
+
+  # TO tag         FROM line  in file/text
+>
+a.c 1 1 1 1 ['a.c'] 1 0
+[]
+"---
+
+Error in {file}:
+line   14:
+E428: Cannot go beyond last matching tag
+sub/c.h 1 1 1 2 ['sub/c.h', 'a.c'] 3 2
+[['/^f', 1, 'a.c', [1, 2, 0]], ['foo', 3, 'a.c', [11, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E73: Tag stack empty
+line   11:
+E426: Tag not found: include
+a.c 10 1 2 2 ['a.c', 'a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: int
+line   12:
+E426: Tag not found: int
+sub/c.h 1 1 1 1 ['sub/c.h'] 1 1
+[['int', 1, 'sub/c.h', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E426: Tag not found: alpha
+a.c 1 1 1 1 ['a.c'] 1 1
+[['alpha', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   10:
+E426: Tag not found: include
+line   11:
+E426: Tag not found: include
+line   12:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   11:
+E426: Tag not found: include
+a.c 1 2 2 2 ['a.c', 'a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line   12:
+E426: Tag not found: include
+a.c 1 1 1 1 ['a.c'] 1 1
+[['include', 1, 'a.c', [1, 1, 0]]]
+"---
+
+Error in {file}:
+line    9:
+E73: Tag stack empty
+line   10:
+E73: Tag stack empty
+a.c 1 1 1 1 ['a.c'] 1 0
+[]

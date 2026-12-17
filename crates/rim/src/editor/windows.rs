@@ -74,6 +74,9 @@ pub(super) struct Window {
     /// jump `ctxpop()` brings back.
     pub jumps: Vec<(usize, Mark, i64)>,
     pub jump_idx: usize,
+    /// The tag stack (`w_tagstack`, at most `TAGSTACKSIZE` entries) and the entry the next tag goes to (`w_tagstackidx`).
+    pub tagstack: Vec<super::tag::Taggy>,
+    pub tagstackidx: usize,
     /// Window-local options (`w_onebuf_opt`): what the window shows now, and (`all_opts`, `w_allbuf_opt`) the values a buffer
     /// that was never in this window gets. `:set` writes both, a modeline the first one only.
     pub opts: WinOpts,
@@ -158,6 +161,8 @@ impl Window {
             off: Mark { line: 0, col: 0 },
             jumps: Vec::new(),
             jump_idx: 0,
+            tagstack: Vec::new(),
+            tagstackidx: 0,
             opts: WinOpts::default(),
             all_opts: WinOpts::default(),
             vars: Default::default(),
@@ -1585,6 +1590,7 @@ impl Editor {
         let fl = self.win.id;
         let mut w = self.new_split_window();
         (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+        (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         // `win_init`: the float's frame is not the new window's.
         (w.config, w.float) = (Default::default(), None);
         let last = *self.window_ids().last().expect("a window");
@@ -1671,6 +1677,7 @@ impl Editor {
                 let mut w = self.new_split_window();
                 // `win_init`: `copy_jumplist`.
                 (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+                (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
                 w
             }))
         };
@@ -2701,6 +2708,16 @@ impl Editor {
             }
             'v' => {
                 self.split_window(true, count.unwrap_or(0));
+                Ok(())
+            }
+            // split window and jump to tag under cursor (`}`: in the preview window)
+            ']' | '\x1d' | '}' => {
+                self.window_tag(c, count);
+                Ok(())
+            }
+            // edit file name under cursor in a new window
+            'f' | 'F' | '\x06' => {
+                self.win_gotofile(n, c == 'F');
                 Ok(())
             }
             _ => Ok(()),

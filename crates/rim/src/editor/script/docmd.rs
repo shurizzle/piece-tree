@@ -279,6 +279,8 @@ pub(in crate::editor) struct State {
     pub cmod_filter: Option<(regex::Regex, bool)>,
     /// `sandbox`: `:sandbox`, or a function defined in it, is running: what could do harm is refused (`E48`).
     pub sandbox: u32,
+    /// `secure`: the command of a tags file is running (1); 2 once it tried something `check_secure` refuses (`E12`).
+    pub secure: u8,
     /// `cmdmod.cmod_split` of the command being run (`cmdline::WSP_*`).
     pub cmod_split: u8,
     /// `eap->line2` of `:{N}split`, `:{N}new` and their `v` forms, when there is a count: the size `win_split()` gets (0: half).
@@ -448,8 +450,13 @@ fn has_loop_cmd(line: &str) -> bool {
 }
 
 impl Editor {
-    /// `check_secure`: in the sandbox `E48` is given and the caller does nothing.
+    /// `check_secure`: in secure mode (the command of a tags file) `E12` is given, in the sandbox `E48`, and the caller does nothing.
     pub(in crate::editor) fn check_secure(&mut self) -> bool {
+        if self.scripts.secure != 0 {
+            self.scripts.secure = 2;
+            self.error("E12: Command not allowed in secure mode in current dir or tag search");
+            return true;
+        }
         if self.scripts.sandbox > 0 {
             self.error("E48: Not allowed in sandbox");
             return true;
@@ -1326,6 +1333,25 @@ impl Editor {
                     }
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_arglist_cmd(long, forceit, addr_count, range.line1, line2, arg)
+                }
+                "tag" | "pop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "tlast" | "tselect" | "tjump" | "stag" | "stselect" | "stjump" | "ptag" | "ppop" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "ptlast" | "ptselect" | "ptjump" | "ltag" if !skip => {
+                    let (mut addr_count, mut line2) = (range.addr_count, range.line2);
+                    if let Some(n) = self.scripts.ea.count {
+                        (line2, addr_count) = (n as i64, addr_count.max(1));
+                    }
+                    self.ex_tag_cmd(long, forceit, if addr_count > 0 { line2 } else { 1 }, rest);
+                    Ok(())
+                }
+                "tags" if !skip => {
+                    self.do_tags();
+                    Ok(())
+                }
+                "find" | "sfind" if !skip => {
+                    let (mut addr_count, mut line2) = (range.addr_count, range.line2);
+                    if let Some(n) = self.scripts.ea.count {
+                        (line2, addr_count) = (n as i64, addr_count.max(1));
+                    }
+                    self.ex_find(long == "sfind", forceit, addr_count, line2, expanded.as_deref().unwrap_or(rest))
                 }
                 "argdo" | "bufdo" | "windo" | "tabdo" if !skip => {
                     // `correct_range`, then `EX_DFLALL`: every entry, buffer, window or tab page.

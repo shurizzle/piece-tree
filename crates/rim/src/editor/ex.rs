@@ -212,6 +212,82 @@ pub(super) const FILE_COMMANDS: &[(&str, &str)] =
 
 impl Editor {
     /// `ex_splitview`: when `:split file` worked, the window it came from has the new buffer as its alternate file.
+    /// `get_findfunc`: the buffer's 'findfunc', else the global one.
+    pub(super) fn get_findfunc(&self) -> (String, Option<script::Value>) {
+        let o = &self.buf.opts;
+        if o.local_findfunc.is_empty() { (self.global_opts.findfunc.clone(), self.global_opts.ffu_cb.0.clone()) } else { (o.local_findfunc.clone(), o.ffu_cb.0.clone()) }
+    }
+
+    /// `call_findfunc`: the List 'findfunc' gives for `pat` (`cmdcomplete`: for the completion of the command line); `E1514` when it
+    /// gives something else, None when it failed.
+    pub(super) fn call_findfunc(&mut self, pat: &str, cmdcomplete: bool) -> Option<Vec<script::Value>> {
+        let cb = self.get_findfunc().1?;
+        // Lock the text to prevent weird things from happening.
+        self.scripts.textlock += 1;
+        let r = self.call_value(&cb, vec![script::Value::Str(pat.into()), script::Value::Bool(cmdcomplete)], None);
+        self.scripts.textlock -= 1;
+        match r {
+            Ok(script::Value::List(l)) => Some(l.borrow().to_vec()),
+            Ok(_) => {
+                self.error("E1514: 'findfunc' did not return a List type");
+                None
+            }
+            Err(m) => {
+                if !m.is_empty() {
+                    self.error(m);
+                }
+                None
+            }
+        }
+    }
+
+    /// `findfunc_find_file`: the `count`th name 'findfunc' gives for `arg`; `E345` when it gives none, `E347` when it gives less.
+    fn findfunc_find_file(&mut self, arg: &str, count: i64) -> Option<String> {
+        // (A call that failed is an empty List.)
+        let list = self.call_findfunc(arg, false).unwrap_or_default();
+        if list.is_empty() {
+            self.error(format!("E345: Can't find file \"{arg}\" in path"));
+        } else if count > list.len() as i64 {
+            self.error(format!("E347: No more file \"{arg}\" found in path"));
+        } else if let Some(script::Value::Str(s)) = list.get((count - 1).max(0) as usize) {
+            return Some(s.to_string());
+        }
+        None
+    }
+
+    /// `ex_find` (`:find`, `:sfind`): the file `arg` in 'path' (the `count`th one: `line2` with a range), or what 'findfunc' gives,
+    /// edited; `:sfind` splits first (the range is the size of the new window).
+    pub(super) fn ex_find(&mut self, split: bool, forceit: bool, addr_count: u32, line2: i64, arg: &str) -> Result<(), String> {
+        if !split && !self.check_can_set_curbuf(forceit) {
+            return Ok(());
+        }
+        let count = if addr_count > 0 { line2 } else { 1 };
+        let fname = if !self.get_findfunc().0.is_empty() {
+            self.findfunc_find_file(arg, count)
+        } else {
+            let mut st = script::filesearch::Find::empty();
+            let mut f = self.find_file_in_path(&mut st, Some(arg), script::filesearch::FNAME_MESS);
+            // Repeat finding the file "count" times (`:sfind` finds the first one).
+            let mut count = if split { 1 } else { count };
+            while f.is_some() && count > 1 {
+                count -= 1;
+                f = self.find_file_in_path(&mut st, None, script::filesearch::FNAME_MESS);
+            }
+            f
+        };
+        let Some(fname) = fname else { return Ok(()) };
+        if !split {
+            return self.edit_file(&fname, forceit, true);
+        }
+        let old = self.win.id;
+        if !self.split_window(false, if addr_count > 0 { line2.max(0) as usize } else { 0 }) {
+            return Ok(());
+        }
+        let r = self.edit_file(&fname, forceit, false);
+        self.old_window_alt(old, &fname);
+        r
+    }
+
     fn old_window_alt(&mut self, old: usize, arg: &str) {
         let cur = self.buf.id;
         if !arg.is_empty() && old != self.win.id && self.win_list().contains(&old) {
@@ -1705,7 +1781,7 @@ impl Editor {
         }
         if err.is_none() && !self.did_set_compl_funcs(&set_names, scope) {
             self.compl_funcs_restore(old_funcs);
-            set_names.retain(|n| !matches!(*n, "completefunc" | "omnifunc"));
+            set_names.retain(|n| !matches!(*n, "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc"));
             err = Some(format!("E474: Invalid argument: {arg}"));
         }
         // `:setglobal` runs its autocommands once the local values are back (`setglobal_cmd`).

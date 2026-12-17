@@ -723,7 +723,13 @@ pub(in crate::editor) fn api_err(e: &mut Editor, m: impl std::fmt::Display) -> V
 
 /// The keys of a `Dict(...)` argument (`api_dict_to_keydict`): an unknown key is an error.
 pub(in crate::editor) fn keydict(d: &Value, keys: &[&str]) -> Result<Vec<(String, Value)>, String> {
-    let Value::Dict(d) = d else { return Err(String::new()) };
+    // `vim_to_object`: an empty List is an empty Dict (`api_dict_to_keydict` takes an empty Array).
+    let Value::Dict(d) = d else {
+        return match d {
+            Value::List(l) if l.borrow().is_empty() => Ok(Vec::new()),
+            _ => Err(String::new()),
+        };
+    };
     let items: Vec<(String, Value)> = d.borrow().iter().map(|(k, v)| (k.to_string(), v.clone())).collect();
     if let Some((k, _)) = items.iter().find(|(k, _)| !keys.contains(&k.as_str())) {
         return Err(format!("Invalid key: '{k}'"));

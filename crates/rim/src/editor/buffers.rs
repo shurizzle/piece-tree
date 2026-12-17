@@ -996,6 +996,15 @@ impl Editor {
                 (self.win.line, self.win.col) = (0, 0);
                 return Ok(());
             }
+            // `ECMD_OLDBUF` on the file of the buffer ("re-edit same file, nothing changes"): `curwin_init` puts the cursor on the first
+            // line, `beginline(BL_WHITE | BL_FIX)` on its first non-blank.
+            if id == prev {
+                self.list_buffer(id);
+                self.win.reset_view();
+                self.first_line(0);
+                self.oldbuf_message();
+                return Ok(());
+            }
             // `buflist_new(.., BLN_LISTED)` of a buffer that exists lists it.
             self.list_buffer(id);
             let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
@@ -1157,6 +1166,10 @@ impl Editor {
         // No other buffer in a window with 'winfixbuf' (`DOBUF_GOTO` only).
         if !split && buf != self.buf.id && !self.check_can_set_curbuf(forceit) {
             return false;
+        }
+        // If 'switchbuf' is set jump to the window containing "buf".
+        if split && self.swbuf_goto_win_with_buf(Some(buf)).is_some() {
+            return true;
         }
         if split && !self.split_window(false, 0) {
             return false;

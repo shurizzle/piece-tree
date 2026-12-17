@@ -593,6 +593,47 @@ impl Editor {
         })
     }
 
+    /// The kinds of `set_cmd_context` whose list needs `&mut self` (they search or call): `file_in_path`, `dir_in_path`, `findfunc`.
+    /// `keep_all`: `WILD_KEEP_ALL` (`getcompletion()` without `filtered`): 'wildignore' and 'suffixes' are not applied to the list.
+    pub(in crate::editor) fn path_candidates(&mut self, line: &str, keep_all: bool) -> Option<Cand> {
+        let ctx = self.set_cmd_context(line);
+        let start = ctx.start.min(line.len());
+        self.path_kind_candidates(ctx.kind, &line[start..], start, keep_all)
+    }
+
+    /// `ExpandFromContext` of `EXPAND_FILES_IN_PATH`, `EXPAND_DIRS_IN_CDPATH` (`expand_wildcards` with `EW_PATH` or `EW_CDPATH` of the
+    /// pattern with a `*` added) and `EXPAND_FINDFUNC` (the List 'findfunc' gives for the text as typed).
+    pub(in crate::editor) fn path_kind_candidates(&mut self, kind: &str, token: &str, start: usize, keep_all: bool) -> Option<Cand> {
+        use super::script::expand::{EW_ADDSLASH, EW_CDPATH, EW_DIR, EW_FILE, EW_KEEPALL, EW_NOERROR, EW_PATH, EW_SILENT};
+        let items = match kind {
+            "findfunc" => {
+                let list = self.call_findfunc(token, true).unwrap_or_default();
+                list.into_iter().filter_map(|v| if let super::script::Value::Str(s) = v { Some(s.to_string()) } else { None }).collect()
+            }
+            "file_in_path" | "dir_in_path" => {
+                let pat = unescape_fname(token);
+                // `addstar`: no `*` after one, after `~` alone, a `$` in the tail or a backtick.
+                let tail = &pat[pat.rfind('/').map_or(0, |i| i + 1)..];
+                let star = !(pat.starts_with('~') && tail.len() == pat.len()) && !pat.ends_with('*') && !tail.contains('$') && !pat.contains('`');
+                let pat = if star { format!("{pat}*") } else { pat };
+                let base = EW_DIR | EW_SILENT | EW_NOERROR | EW_ADDSLASH | if keep_all { EW_KEEPALL } else { 0 };
+                let flags = if kind == "file_in_path" { base | EW_FILE | EW_PATH } else { (base | EW_CDPATH) & !EW_FILE };
+                self.expand_wildcards_eval(&pat, flags).unwrap_or_default()
+            }
+            // `EXPAND_TAGS`, `EXPAND_TAGS_LISTFILES`: `addstar` makes the pattern a regexp unless it is one (`/`).
+            "tag" | "tag_listfiles" => {
+                let pat = if token.starts_with('/') { token.to_string() } else { super::script::cmdexpand::addstar(token, false) };
+                let found = self.expand_tags(kind == "tag", &pat);
+                if kind == "tag_listfiles" {
+                    self.tags.listfiles = Some(found.iter().map(|f| (f.1.clone(), f.2.clone())).collect());
+                }
+                found.into_iter().map(|f| f.0).collect()
+            }
+            _ => return None,
+        };
+        Some(Cand { start, items })
+    }
+
     /// `-complete=custom,{func}` and `customlist,{func}` of the user command on `line`: the function gets the word, the
     /// line and the cursor position; `custom` returns lines, kept when they start with the word, `customlist` a List
     /// taken as it is (`ExpandUserDefined`, `ExpandUserList`).
@@ -639,6 +680,8 @@ pub(super) struct Wild {
     /// The names go on the line with a backslash before what the command line takes for something else: `Some(false)` file names,
     /// `Some(true)` the arguments of a shell command; none for the other kinds.
     escape: Option<bool>,
+    /// `EXPAND_TAGS_LISTFILES`: the kind and the file of each item, listed with it.
+    pub details: Option<Vec<(String, String)>>,
 }
 
 impl Wild {
@@ -651,10 +694,27 @@ impl Wild {
 impl Editor {
     fn start_wild(&mut self) -> bool {
         let (line, pos) = (self.line_buf().clone(), self.line_pos);
-        let c = if self.input_line.is_some() { self.input_candidates(&line[..pos]) } else { self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.candidates(&line[..pos])) };
-        let Some(c) = c.filter(|c| !c.items.is_empty()) else { return false };
+        let c = if self.input_line.is_some() {
+            self.input_candidates(&line[..pos])
+        } else {
+            self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.path_candidates(&line[..pos], false)).or_else(|| self.candidates(&line[..pos]))
+        };
+        let details = self.tags.listfiles.take();
+        let Some(mut c) = c.filter(|c| !c.items.is_empty()) else { return false };
         let typed = line[c.start..pos].to_string();
         let escape = self.escape_of(&line[..pos]);
+        // `ExpandEscape`: a backslash before what would end a tag name of `:tag`.
+        if self.input_line.is_none() && self.set_cmd_context_at(&line[..pos]).0.kind == "tag" {
+            for i in &mut c.items {
+                *i = i.chars().fold(String::new(), |mut o, ch| {
+                    if matches!(ch, '\\' | '|' | '"') {
+                        o.push('\\');
+                    }
+                    o.push(ch);
+                    o
+                });
+            }
+        }
         self.wild = Some(Wild {
             items: c.items,
             sel: None,
@@ -667,6 +727,7 @@ impl Editor {
             menu: false,
             list: false,
             escape,
+            details,
         });
         true
     }
@@ -896,6 +957,36 @@ impl Editor {
         self.wild_apply();
         true
     }
+}
+
+/// `showmatches` of `EXPAND_TAGS_LISTFILES`: a title, then each tag on a row of its own with its kind and its file (`maxlen` is the widest
+/// name), at most `rows` rows.
+pub(super) fn listfiles_rows(items: &[String], details: &[(String, String)], width: usize, rows: usize) -> Vec<String> {
+    let w = |s: &str| unicode_width::UnicodeWidthStr::width(s);
+    let maxlen = items.iter().map(|i| w(i)).max().unwrap_or(0);
+    let pad = |s: &mut String, col: usize| {
+        let col = col.min(width.saturating_sub(1));
+        while w(s) < col {
+            s.push(' ');
+        }
+    };
+    let mut out = Vec::new();
+    let mut title = "tagname".to_string();
+    pad(&mut title, maxlen.saturating_sub(3));
+    title.push_str(" kind file");
+    out.push(title);
+    for (i, (kind, file)) in items.iter().zip(details) {
+        let mut r = i.clone();
+        pad(&mut r, maxlen + 1);
+        r.push_str(kind);
+        pad(&mut r, maxlen + 3);
+        r.push_str(file);
+        out.push(r);
+    }
+    // (The last rows are the ones left on the screen.)
+    let skip = out.len().saturating_sub(rows);
+    out.drain(..skip);
+    out
 }
 
 /// Rows of `items` in columns, like `:ls` in vim: `width` cells wide, at most `rows` rows.

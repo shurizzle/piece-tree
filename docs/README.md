@@ -16,6 +16,8 @@ One topic per file. Fetch only what the task needs.
 | [reference/folds.md](reference/folds.md) | You touch folds in `rim`: `fold.rs`/`foldops.rs`, the `z` commands, `:fold*`, the options, how the editor follows `fold.c`, what is not ported yet |
 | [reference/mappings.md](reference/mappings.md) | You touch `:map` and its family, the typeahead (`getchar.rs`), `'timeout'`/`'timeoutlen'`, or how keys are looked up in mappings: what follows `mapping.c` and `getchar.c`, what is not the same |
 | [reference/menus.md](reference/menus.md) | You touch `:menu` and its relatives, `:emenu`, `:popup`, `menu_get()`, `menu_info()`, the pop-up menu of the right button, the default `PopUp` items, or `CTRL-\ CTRL-N/G/O` |
+| [reference/tags.md](reference/tags.md) | You touch tags in `rim` (`editor/tag.rs`): tags files, 'tags', 'tagcase', 'tagfunc', tag stack, `:tag` family, `Ctrl+]`, `taglist()`, tag completion |
+| [reference/gotofile.md](reference/gotofile.md) | You touch `gf`, `gF`, `CTRL-W f`, `:find`, `:sfind`, 'includeexpr', 'findfunc', 'switchbuf', 'modelineexpr' (`editor/gotofile.rs`) |
 | [reference/signs.md](reference/signs.md) | You touch `:sign`, the `sign_*()` functions or the sign column: how signs follow the text, 'signcolumn', what is not the same as Neovim |
 | [reference/statusline.md](reference/statusline.md) | You touch 'statusline', 'ruler', 'rulerformat', 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, status line, ruler, width rules, clicks |
 | [reference/autocmd.md](reference/autocmd.md) | You touch `:autocmd`, `:augroup`, `:doautocmd`, the events and where they fire (`script/autocmd.rs`, `auevents.rs`), `'eventignore'`, `<afile>`/`<abuf>`/`<amatch>` |

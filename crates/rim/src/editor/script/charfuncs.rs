@@ -194,7 +194,9 @@ pub(super) fn f_getcompletiontype(e: &mut Editor, a: &[Value]) -> Value {
         return string("");
     }
     let line = e.tv_str(&a[0]);
-    string(e.set_cmd_context(&line).kind)
+    // (`EXPAND_FINDFUNC` has no name.)
+    let kind = e.set_cmd_context(&line).kind;
+    string(if kind == "findfunc" { "" } else { kind })
 }
 
 /// `getcmdcompltype()`: the kind of completion the command line being typed asks for at the cursor, empty for none.

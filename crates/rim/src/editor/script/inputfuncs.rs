@@ -15,11 +15,13 @@ struct Ask {
     default: String,
     cancel: Option<String>,
     complete: Option<(&'static str, Option<String>)>,
+    /// `prompt_for_input`: `no_mapping` while the line is typed.
+    no_mapping: bool,
 }
 
 /// The arguments of `input()` and its relatives; none after an error.
 fn ask_of(e: &mut Editor, a: &[Value], dialog: bool, secret: bool) -> Option<Ask> {
-    let mut ask = Ask { prompt: String::new(), default: String::new(), cancel: None, complete: None };
+    let mut ask = Ask { prompt: String::new(), default: String::new(), cancel: None, complete: None, no_mapping: false };
     if let Value::Dict(d) = &a[0] {
         if a.len() > 1 {
             e.error("E5050: {opts} must be the only argument");
@@ -82,7 +84,7 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
     };
     // The line it was started from, and the `:normal` that reads keys from the terminal (`ex_normal_busy` is 0 here).
     let saved = (mem_take_mode(e), e.line_pos, e.new_cmdpos.take(), std::mem::take(&mut e.exec_normal), e.key_typed);
-    e.input_line = Some(InputLine { prompt, secret, complete: ask.complete.clone(), result: None });
+    e.input_line = Some(InputLine { prompt, secret, complete: ask.complete.clone(), no_mapping: ask.no_mapping, result: None });
     e.enter_line(Mode::Command(String::new()));
     // The default goes in as typed keys do (`stuffReadbuffSpec`): a `CmdlineChanged` for each.
     for c in ask.default.chars() {
@@ -100,6 +102,12 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
     let result = e.input_line.take().and_then(|i| i.result).flatten();
     (e.mode, e.line_pos, e.new_cmdpos, e.exec_normal, e.key_typed) = (saved.0, saved.1, saved.2, saved.3, saved.4);
     result
+}
+
+/// `getcmdline_prompt` with `prompt` and no default or completion (`prompt_for_input`): the line typed, none when cancelled.
+pub(in crate::editor) fn prompt_line(e: &mut Editor, prompt: &str) -> Option<String> {
+    let ask = Ask { prompt: prompt.to_string(), default: String::new(), cancel: None, complete: None, no_mapping: true };
+    typed_line(e, &ask, false)
 }
 
 fn mem_take_mode(e: &mut Editor) -> Mode {
