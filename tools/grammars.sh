@@ -29,6 +29,7 @@ json        tree-sitter/tree-sitter-json                  .                     
 bash        tree-sitter/tree-sitter-bash                  .                          master  -
 lua         tree-sitter-grammars/tree-sitter-lua          .                          main  -
 vim         tree-sitter-grammars/tree-sitter-vim          .                          master  -
+fennel      alexmozaidze/tree-sitter-fennel               .                          main    -
 gitignore   shunsambongi/tree-sitter-gitignore            .                          main    git-ignore
 gitattributes ObserverOfTime/tree-sitter-gitattributes    .                          master  git-attributes
 gitconfig   the-mikedavis/tree-sitter-git-config       .                          main    git-config

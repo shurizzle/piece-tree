@@ -603,6 +603,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "calloop",
+ "cc",
  "dumpster",
  "konomanoasa-tree-sitter-gitattributes",
  "konomanoasa-tree-sitter-gitconfig",

@@ -508,7 +508,7 @@ impl Syntax {
     }
 
     /// The `n`th smallest `kind` object (`function`, `class`, `parameter`) holding byte `off`, from the main tree and
-    /// the layers holding it; a parameter `around` takes its comma.
+    /// the layers holding it (the captures of a match joined into one); a parameter `around` takes its comma.
     pub fn object(&self, text: &Text, kind: &str, around: bool, off: usize, n: usize) -> Option<Range<usize>> {
         let name = format!("{kind}.{}", if around { "around" } else { "inside" });
         let trees = iter::once((&*self.lang, self.tree.as_ref()?)).chain(self.layers.iter().filter(|l| l.ranges.iter().any(|r| r.start <= off && off < r.end)).map(|l| (&*l.lang, &l.tree)));
@@ -519,7 +519,9 @@ impl Syntax {
             let mut cursor = QueryCursor::new();
             let mut it = cursor.matches(query, tree.root_node(), Nodes(text));
             while let Some(m) = it.next() {
-                found.extend(m.captures().iter().filter(|c| c.index == idx).map(|c| c.node.byte_range()).filter(|r| r.start <= off && off < r.end));
+                // The captures of one match are one object (a quantified `item: _+ @function.inside`), as helix and nvim-treesitter join them.
+                let r = m.captures().iter().filter(|c| c.index == idx).map(|c| c.node.byte_range()).reduce(|a, b| a.start.min(b.start)..a.end.max(b.end));
+                found.extend(r.filter(|r| r.start <= off && off < r.end));
             }
         }
         found.sort_by_key(|r| (r.len(), r.start));

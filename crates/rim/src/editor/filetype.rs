@@ -4,7 +4,7 @@ use std::path::Path;
 
 /// The filetypes `detect` gives (for completion).
 pub(super) const ALL: &[&str] = &[
-    "rust", "c", "cpp", "python", "javascript", "javascriptreact", "typescript", "typescriptreact", "go", "java", "ruby", "php", "lua", "vim", "sh", "zsh", "fish", "html", "css",
+    "rust", "c", "cpp", "python", "javascript", "javascriptreact", "typescript", "typescriptreact", "go", "java", "ruby", "php", "lua", "fennel", "vim", "sh", "zsh", "fish", "html", "css",
     "scss", "json", "toml", "yaml", "xml", "markdown", "sql", "make", "dockerfile", "gitignore", "gitattributes", "gitconfig", "text",
 ];
 
@@ -31,6 +31,7 @@ pub(super) fn detect(path: &Path) -> &'static str {
         "Makefile" | "makefile" | "GNUmakefile" => return "make",
         "Dockerfile" => return "dockerfile",
         "Cargo.lock" => return "toml",
+        "fennelrc" | ".fennelrc" => return "fennel",
         ".gitignore" | ".dockerignore" => return "gitignore",
         ".gitattributes" => return "gitattributes",
         ".gitconfig" | ".gitmodules" | "gitconfig" => return "gitconfig",
@@ -53,6 +54,7 @@ pub(super) fn detect(path: &Path) -> &'static str {
         "rb" => "ruby",
         "php" => "php",
         "lua" => "lua",
+        "fnl" | "fnlm" => "fennel",
         "vim" => "vim",
         "sh" | "bash" => "sh",
         "zsh" => "zsh",
@@ -97,6 +99,7 @@ fn shebang(line: &str) -> &'static str {
         "ruby" => "ruby",
         "node" | "nodejs" | "ts-node" => "javascript",
         "lua" => "lua",
+        "fennel" => "fennel",
         "php" => "php",
         _ => "",
     }
@@ -114,6 +117,8 @@ mod tests {
             ("X.PY", "python"),
             ("Makefile", "make"),
             ("Cargo.lock", "toml"),
+            ("~/.fennelrc", "fennel"),
+            ("x/fennelrc", "fennel"),
             ("a/.gitignore", "gitignore"),
             (".gitattributes", "gitattributes"),
             ("x/.gitmodules", "gitconfig"),
@@ -131,7 +136,7 @@ mod tests {
         // Every extension arm resolves.
         for ext in [
             "rs", "c", "h", "cc", "cpp", "cxx", "hpp", "hh", "hxx", "py", "pyi", "js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "go", "java",
-            "rb", "php", "lua", "vim", "sh", "bash", "zsh", "fish", "html", "htm", "css", "scss", "json", "toml", "yaml", "yml", "xml", "md", "markdown",
+            "rb", "php", "lua", "fnl", "fnlm", "vim", "sh", "bash", "zsh", "fish", "html", "htm", "css", "scss", "json", "toml", "yaml", "yml", "xml", "md", "markdown",
             "sql", "mk", "txt",
         ] {
             assert!(!detect(Path::new(&format!("f.{ext}"))).is_empty(), "{ext}");
@@ -156,6 +161,7 @@ mod tests {
             ("#!/usr/bin/env fish", "fish"),
             ("#!/usr/bin/ruby", "ruby"),
             ("#!/usr/bin/env lua", "lua"),
+            ("#!/usr/bin/env fennel", "fennel"),
             ("#!/usr/bin/php", "php"),
             ("#!/usr/bin/env -S bash -e", "sh"),
             ("#!/usr/bin/env FOO=1 python", "python"),

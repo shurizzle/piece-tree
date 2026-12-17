@@ -1,12 +1,22 @@
 //! Grammars linked into the binary: the fallback when none is installed in the runtime directory.
 //!
 //! Highlights, locals and injections come from the grammar crates; text objects and (where the
-//! crate has none) locals from `queries/`. Each language is a cargo feature (`lang-rust`, …; `grammars`, on by
+//! crate has none) locals from `queries/`. Fennel has no crate: `build.rs` compiles its C sources, and its queries are in `queries/`. Each language is a cargo feature (`lang-rust`, …; `grammars`, on by
 //! default, enables all).
 
 use tree_sitter::Language;
 
 use super::syntax::{Lang, Queries};
+
+#[cfg(feature = "lang-fennel")]
+unsafe extern "C" {
+    fn tree_sitter_fennel() -> *const ();
+}
+
+// SAFETY: `tree_sitter_fennel` is the entry point tree-sitter generates in the grammar's `parser.c` (compiled and linked by
+// `build.rs`): it takes nothing and returns a pointer to its static `TSLanguage`.
+#[cfg(feature = "lang-fennel")]
+const FENNEL: tree_sitter_language::LanguageFn = unsafe { tree_sitter_language::LanguageFn::from_raw(tree_sitter_fennel) };
 
 /// Built-in grammar `name`; `None` when there is none.
 // Without any `lang-*` feature the match has no arm but the last.
@@ -26,10 +36,11 @@ pub(super) fn lang(name: &str) -> Option<Result<Lang, String>> {
             "css" => include_str!("queries/textobjects/css.scm").into(),
             "bash" => include_str!("queries/textobjects/bash.scm").into(),
             "vim" => include_str!("queries/textobjects/vim.scm").into(),
+            "fennel" => include_str!("queries/textobjects/fennel.scm").into(),
             _ => String::new(),
         }
     };
-    // `folds.scm`: Neovim's own for c, lua, markdown and vim (its runtime ships only these); ours for the others, which no parser of Neovim checks.
+    // `folds.scm`: Neovim's own for c, lua, markdown and vim (its runtime ships only these), nvim-treesitter's for fennel; ours for the others, which no parser of Neovim checks.
     let folds = |n: &str| -> String {
         match n {
             "c" => include_str!("queries/folds/c.scm").into(),
@@ -48,6 +59,7 @@ pub(super) fn lang(name: &str) -> Option<Result<Lang, String>> {
             "json" => include_str!("queries/folds/json.scm").into(),
             "bash" => include_str!("queries/folds/bash.scm").into(),
             "gitconfig" => include_str!("queries/folds/gitconfig.scm").into(),
+            "fennel" => include_str!("queries/folds/fennel.scm").into(),
             _ => String::new(),
         }
     };
@@ -97,6 +109,13 @@ pub(super) fn lang(name: &str) -> Option<Result<Lang, String>> {
         "lua" => (tree_sitter_lua::LANGUAGE.into(), tree_sitter_lua::HIGHLIGHTS_QUERY.into(), tree_sitter_lua::LOCALS_QUERY.into(), tree_sitter_lua::INJECTIONS_QUERY.into()),
         #[cfg(feature = "lang-vim")]
         "vim" => (tree_sitter_vim::language(), tree_sitter_vim::HIGHLIGHTS_QUERY.into(), String::new(), tree_sitter_vim::INJECTIONS_QUERY.into()),
+        #[cfg(feature = "lang-fennel")]
+        "fennel" => (
+            FENNEL.into(),
+            include_str!("queries/highlights/fennel.scm").into(),
+            include_str!("queries/locals/fennel.scm").into(),
+            include_str!("queries/injections/fennel.scm").into(),
+        ),
         #[cfg(feature = "lang-gitignore")]
         "gitignore" => (
             konomanoasa_tree_sitter_gitignore::LANGUAGE.into(),
@@ -143,6 +162,7 @@ pub(super) fn names() -> Vec<&'static str> {
         ("lang-bash", "bash"),
         ("lang-lua", "lua"),
         ("lang-vim", "vim"),
+        ("lang-fennel", "fennel"),
         ("lang-gitignore", "gitignore"),
         ("lang-gitattributes", "gitattributes"),
         ("lang-gitconfig", "gitconfig"),

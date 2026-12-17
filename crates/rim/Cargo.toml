@@ -54,7 +54,7 @@ default = ["grammars"]
 grammars = [
     "lang-rust", "lang-python", "lang-javascript", "lang-typescript", "lang-tsx", "lang-c", "lang-cpp",
     "lang-markdown", "lang-toml", "lang-html", "lang-css", "lang-json", "lang-bash", "lang-lua", "lang-vim",
-    "lang-git"
+    "lang-fennel", "lang-git"
 ]
 lang-rust = ["dep:tree-sitter-rust"]
 lang-python = ["dep:tree-sitter-python"]
@@ -71,10 +71,14 @@ lang-json = ["dep:tree-sitter-json"]
 lang-bash = ["dep:tree-sitter-bash"]
 lang-lua = ["dep:tree-sitter-lua"]
 lang-vim = ["dep:tree-sitter-vim"]
+# No crate: build.rs fetches the C sources with git and compiles them.
+lang-fennel = []
 lang-git = ["lang-gitignore", "lang-gitattributes", "lang-gitconfig"]
 lang-gitignore = ["dep:konomanoasa-tree-sitter-gitignore"]
 lang-gitattributes = ["dep:konomanoasa-tree-sitter-gitattributes"]
 lang-gitconfig = ["dep:konomanoasa-tree-sitter-gitconfig"]
 
+[build-dependencies]
+cc = "1.2"
 
 [dev-dependencies]

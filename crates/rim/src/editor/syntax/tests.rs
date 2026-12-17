@@ -215,6 +215,7 @@ fn every_builtin_grammar_compiles_and_parses() {
         ("bash", "f() { echo \"$1\"; }\n"),
         ("lua", "local function f(x) return x end\n"),
         ("vim", "function! F(x)\n  return a:x\nendfunction\n"),
+        ("fennel", "(fn f [x]\n  (+ x $1))\n"),
         ("gitignore", "# c\n*.o\n!keep/\n"),
         ("gitattributes", "*.rs text eol=lf\n"),
         ("gitconfig", "[user]\n\tname = a\n"),
@@ -234,7 +235,7 @@ fn every_builtin_grammar_compiles_and_parses() {
 #[test]
 fn builtin_folds_follow_each_grammar() {
     type Levels = &'static [(i64, bool)];
-    let samples: [(&str, &str, Levels); 17] = [
+    let samples: [(&str, &str, Levels); 18] = [
         ("rust", "fn a() {\n    if x {\n        y();\n    }\n}\nuse a;\nuse b;\n", &[(1, true), (2, true), (2, false), (2, false), (1, false), (1, true), (1, false)]),
         ("python", "def f():\n    if x:\n        y\n    return 1\nz = 1\n", &[(1, true), (2, true), (2, false), (1, false), (0, false)]),
         ("javascript", "function f() {\n  return {\n    a: 1,\n  };\n}\n", &[(1, true), (2, true), (2, false), (2, false), (1, false)]),
@@ -251,6 +252,7 @@ fn builtin_folds_follow_each_grammar() {
         ("lua", "local function f()\n  return 1\nend\n", &[(1, true), (1, false), (1, false)]),
         ("vim", "function! F()\n  return 1\nendfunction\n", &[(1, true), (1, false), (1, false)]),
         ("gitconfig", "[user]\n\tname = a\n\temail = b\n", &[(1, true), (1, false), (1, false)]),
+        ("fennel", "(fn f [x]\n  (let [y x]\n    y))\n", &[(1, true), (2, true), (2, false)]),
         ("gitignore", "# c\n*.o\n", &[(0, false), (0, false)]),
     ];
     for (name, src, want) in samples {
@@ -812,6 +814,22 @@ fn text_objects_per_grammar() {
                 ("function", false, "x + y", None),
                 ("parameter", true, "a,", Some("a, ")),
                 ("parameter", true, "b = 1", Some(", b = 1")),
+            ],
+        ),
+        (
+            "fennel",
+            "(fn f [a b]\n  \"doc\"\n  (print a)\n  b)\n(lambda [x] x)\n(fn e [])\n(macro m [y] `(+ ,y 1))\n",
+            &[
+                ("function", true, "print", Some("(fn f [a b]\n  \"doc\"\n  (print a)\n  b)")),
+                ("function", false, "print", Some("(print a)\n  b")),
+                ("function", false, "doc", None),
+                ("function", true, "x)", Some("(lambda [x] x)")),
+                ("function", false, "x)", Some("x")),
+                ("function", true, "e [", Some("(fn e [])")),
+                ("function", false, "e [", None),
+                ("function", false, "(+", Some("`(+ ,y 1)")),
+                ("parameter", true, "b]", Some("b")),
+                ("parameter", false, "y]", Some("y")),
             ],
         ),
         (

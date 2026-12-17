@@ -1439,7 +1439,6 @@ fn multi_line_matches_are_highlighted() {
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
-#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn confirm_evaluates_an_expression_only_for_the_matches_replaced() {
     // `\=` is shown as typed; the expression runs when the answer is `y`, on the line of the match, not for `n`.
@@ -1452,6 +1451,7 @@ fn confirm_evaluates_an_expression_only_for_the_matches_replaced() {
     assert_eq!(text(&e), "1a b a\n2a\n[1, 2]");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn substitute_confirm_count_and_repeat() {
     let s = "aa aa\nb\naa";
@@ -10058,14 +10058,6 @@ fn the_search_line_is_drawn_from_the_right_with_rightleftcmd() {
     feed(&mut e, "\x1b:abc");
     let f = e.frame(30, 6);
     assert!(f.rows.last().unwrap().iter().map(|s| s.text.as_str()).collect::<String>().starts_with(":abc"));
-}
-
-#[test]
-fn tmp_hist_debug() {
-    let mut e = ed("a\n");
-    script(&mut e, &["call feedkeys(\":foo\\<Esc>\", 'xt')", "call feedkeys(\"/bar\\<Esc>\", 'xt')", "let g:r = [histget(':'), histget('/')]"]);
-    let out = script(&mut e, &["echo g:r"]);
-    eprintln!("HIST {out:?}");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
