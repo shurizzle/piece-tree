@@ -85,6 +85,8 @@ mod wild;
 mod frames;
 mod topline;
 mod viewopts;
+#[allow(dead_code)] // shortcut: used by the tests only until diff mode calls it, remove with the diff.c port
+mod xdiff;
 mod wordclass;
 mod words;
 mod windows;
