@@ -1198,8 +1198,8 @@ impl Editor {
             _ if abbr(n, "e", "edit") && a.is_empty() => {
                 self.wait_saves();
                 self.set_jump();
-                if !bang && self.is_dirty() {
-                    Err(DIRTY.into())
+                if self.ecmd_check_changed(false, false, bang) {
+                    Err(String::new())
                 } else {
                     self.reload();
                     Ok(())
@@ -1317,7 +1317,7 @@ impl Editor {
                 Some(_) => self.filter(r, c.arg),
             },
             _ if abbr(n, "st", "stop") || abbr(n, "sus", "suspend") => {
-                self.host_request = Some(super::HostRequest::Suspend);
+                self.ex_stop(bang);
                 Ok(())
             }
             _ if abbr(n, "sav", "saveas") => self.save_as(bang, a),
@@ -2670,19 +2670,24 @@ impl Editor {
     fn write_all(&mut self, bang: bool) -> bool {
         let mut ids: Vec<usize> = std::iter::once(&self.buf).chain(&self.buffers).map(|b| b.id).collect();
         ids.sort_unstable();
-        let mut ok = true;
+        let (mut ok, mut forceit) = (true, bang);
         for id in ids {
             let Some(b) = self.buffer(id) else { continue };
             if !b.is_dirty() || b.opts.bt_dontwrite() {
                 continue;
             }
-            if b.path.is_none() {
+            let (path, name) = (b.path.clone(), b.path_name().unwrap_or_default());
+            // Check if there is a reason the buffer cannot be written: 'write', no file name, 'readonly' (even after a dialog),
+            // overwriting (even after a dialog).
+            if self.not_writing() {
+                return false;
+            }
+            let Some(path) = path else {
                 self.error(format!("E141: No file name for buffer {id}"));
                 ok = false;
-            } else if b.opts.readonly && !bang {
-                self.error("E45: 'readonly' option is set (add ! to override)");
-                ok = false;
-            } else if !self.save_buffer_in(id, true, true, bang) {
+                continue;
+            };
+            if self.check_readonly(&mut forceit, id) || !self.check_overwrite(id, &path, &name, false, &mut forceit, false) || !self.save_buffer_in(id, true, true, forceit) {
                 ok = false;
             }
         }
@@ -2848,9 +2853,19 @@ impl Editor {
         Ok(cmd)
     }
 
+    /// `ex_stop`: `:stop`, `:suspend`, `Ctrl+Z` (`nv_suspend` runs `:stop`): the changed buffers are written by 'autowrite' unless
+    /// `!`, then the process stops.
+    pub(super) fn ex_stop(&mut self, forceit: bool) {
+        if !forceit {
+            self.autowrite_all();
+        }
+        self.host_request = Some(super::HostRequest::Suspend);
+    }
+
     /// `:!cmd` (`do_bang` without a range): runs the command in `'shell'` on a pipe, not a terminal, and shows what it wrote (standard
     /// output and error) under the command, then `shell returned N` if it failed.
     fn bang(&mut self, arg: &str) -> Result<(), String> {
+        self.autowrite_all();
         let cmd = self.bang_command(arg)?;
         if cmd.is_empty() {
             return Ok(());
@@ -3224,9 +3239,9 @@ impl Editor {
             // `ex_quit`: a changed buffer that is not hidden and in no other window refuses (`check_changed`); `!` unloads it.
             let id = self.window_by_number(wnr);
             let buf = if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(self.buf.id, |w| w.buf) };
-            let nwindows = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
-            if !self.buf_hide() && !bang && nwindows <= 1 && self.buffer(buf).is_some_and(super::buffers::Buffer::is_dirty) {
-                self.error(DIRTY);
+            let hide = self.buffer(buf).is_some_and(|b| self.buf_hide_of(b));
+            let flags = self.ccgd_awa() | if bang { super::autowrite::CCGD_FORCEIT } else { 0 } | super::autowrite::CCGD_EXCMD;
+            if !hide && self.check_changed(buf, flags) {
                 return true;
             }
             if !self.check_more(true, bang) || (last && self.check_changed_any(bang, true)) {
@@ -3246,8 +3261,8 @@ impl Editor {
         }
         // `ex_quit` on the last window: the buffer shown refuses when it is not hidden, then more files to edit, then any buffer
         // that is changed.
-        if !self.buf_hide() && !bang && self.buf.is_dirty() {
-            self.error(DIRTY);
+        let flags = self.ccgd_awa() | if bang { super::autowrite::CCGD_FORCEIT } else { 0 } | super::autowrite::CCGD_EXCMD;
+        if !self.buf_hide() && self.check_changed(self.buf.id, flags) {
             return true;
         }
         if !self.check_more(true, bang) {
@@ -3263,6 +3278,10 @@ impl Editor {
         let n = count as isize - self.win.arg_idx as isize - 1;
         if !forceit && self.only_one_window() && count > 1 && !self.arg_had_last && n > 0 && self.quitmore == 0 {
             if message {
+                if self.confirm_on() && self.buf.path.is_some() {
+                    let msg = if n == 1 { "1 more file to edit.  Quit anyway?".to_string() } else { format!("{n} more files to edit.  Quit anyway?") };
+                    return super::script::inputfuncs::do_dialog(self, &msg, "&Yes\n&No", 1) == 1;
+                }
                 self.error(if n == 1 { "E173: 1 more file to edit".to_string() } else { format!("E173: {n} more files to edit") });
                 self.quitmore = 2;
             }
@@ -3283,14 +3302,23 @@ impl Editor {
         order.extend(self.all_buffers().iter().map(|b| b.id));
         let mut seen = Vec::new();
         order.retain(|id| !seen.contains(id) && { seen.push(*id); true });
-        let found = order.into_iter().find(|&id| {
-            let shown = usize::from(self.win.buf == id) + self.windows.iter().filter(|w| w.buf == id).count();
-            (!hidden || shown == 0) && self.buffer(id).is_some_and(super::buffers::Buffer::is_dirty)
-        });
+        let mut found = None;
+        for id in order {
+            if (!hidden || self.nwindows_of(id) == 0) && self.buf_changed(id) {
+                // Try auto-writing the buffer. If this fails but the buffer no longer exists it's not changed, that's OK.
+                let flags = self.ccgd_awa() | super::autowrite::CCGD_MULTWIN | super::autowrite::CCGD_ALLBUF;
+                if self.check_changed(id, flags) && self.buffer(id).is_some() {
+                    found = Some(id);
+                    break;
+                }
+            }
+        }
         let Some(id) = found else { return false };
-        self.error("E37: No write since last change");
-        let name = self.buffer(id).map_or_else(String::new, |b| b.name());
-        self.error(format!("E162: No write since last change for buffer \"{name}\""));
+        // When ":confirm" used, don't give an error message.
+        if !self.confirm_on() {
+            let name = self.buffer(id).map_or_else(String::new, |b| b.name());
+            self.error(format!("E162: No write since last change for buffer \"{name}\""));
+        }
         // The buffer is opened in the current window (a window that shows it gets the cursor first).
         if id != self.buf.id {
             // Try to find a window that contains the buffer (`FOR_ALL_TAB_WINDOWS`).
@@ -3311,6 +3339,14 @@ impl Editor {
     /// `:w`, `:w!`, `:[range]w[!] file`, `:w >> file`. Writing to another file leaves the buffer's
     /// file and modified state alone; an existing other file needs `!`.
     fn write_cmd(&mut self, r: Option<&LineRange>, bang: bool, arg: &str) -> Result<(), String> {
+        self.write_cmd_ex(r, &mut bang.clone(), arg)
+    }
+
+    /// `do_write`: `write_cmd`, `bang` set when a dialog said yes. A failure that gave its message is an empty error.
+    pub(super) fn write_cmd_ex(&mut self, r: Option<&LineRange>, bang: &mut bool, arg: &str) -> Result<(), String> {
+        if self.not_writing() {
+            return Err(String::new());
+        }
         let (append, file) = match arg.strip_prefix(">>") {
             Some(f) => (true, f.trim()),
             None => (false, arg),
@@ -3327,12 +3363,12 @@ impl Editor {
         // A buffer without a name takes the one it is written to, like vim.
         // `buf_write`: an unnamed buffer takes the name it is written to ('cpoptions' `F`), but not one whose name is no file name.
         if self.buf.path.is_none() && r.is_none() && !append && !self.buf.opts.bt_nofilename() {
-            if !bang && path.exists() {
-                return Err("E13: File exists (add ! to override)".into());
+            if !self.check_overwrite(self.buf.id, &path, file, true, bang, false) {
+                return Err(String::new());
             }
             self.buf.path = Some(path);
             self.buf.opts.filetype = self.buf.path.as_deref().map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text())).into();
-            self.save_other(false, bang);
+            self.save_other(false, *bang);
             return Ok(());
         }
         let own = self.buf.path.as_ref() == Some(&path);
@@ -3341,31 +3377,39 @@ impl Editor {
             self.setaltfname(&path, file);
         }
         // `check_readonly`: the file of a 'readonly' buffer is not written without `!`.
-        if own && self.buf.opts.readonly && !bang {
-            return Err("E45: 'readonly' option is set (add ! to override)".into());
+        if own && self.check_readonly(bang, self.buf.id) {
+            return Err(String::new());
+        }
+        // Not writing the whole file is only allowed with '!' ('writeany', or 'confirm' asks).
+        if r.is_some() && own && !append && !*bang && !self.buf.opts.writeany {
+            if !self.confirm_on() {
+                return Err("E140: Use ! to write partial buffer".into());
+            }
+            if super::script::inputfuncs::do_dialog(self, "Write partial file?", "&Yes\n&No", 2) != 1 {
+                return Err(String::new());
+            }
+            *bang = true;
+        }
+        let name = if own { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
+        if !self.check_overwrite(self.buf.id, &path, &name, !own, bang, append) {
+            return Err(String::new());
         }
         if r.is_none() && own && !append {
-            self.save(false, bang);
+            self.save(false, *bang);
             return Ok(());
         }
-        if r.is_some() && own && !append && !bang {
-            return Err("E140: Use ! to write partial buffer".into());
-        }
-        if !own && !append && !bang && path.exists() {
-            return Err("E13: File exists (add ! to override)".into());
-        }
         // `buf_write`: appending needs the file, `!` creates it.
-        if append && !bang && !path.exists() {
+        if append && !*bang && !path.exists() {
             return Err("E212: Can't open file for writing: no such file or directory".into());
         }
         let (a, b) = self.range0(r, true)?;
         let whole = a == 0 && b + 1 >= self.line_count();
         let id = self.buf.id;
         let sfname = if own { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
-        match self.write_pre(id, &sfname, append, whole, own, bang) {
+        match self.write_pre(id, &sfname, append, whole, own, *bang) {
             super::script::autocmd::WriteAu::Write => {}
             super::script::autocmd::WriteAu::Done => return Ok(()),
-            super::script::autocmd::WriteAu::Fail => return Ok(()),
+            super::script::autocmd::WriteAu::Fail => return Err(String::new()),
         }
         let (a, b) = (a.min(self.line_count() - 1), b.min(self.line_count() - 1));
         let text = self.buf.doc.text();
@@ -3387,7 +3431,7 @@ impl Editor {
         let msg = written_msg(&name, new, eol, !final_eol, lines, bytes);
         // `buf_write`: `_(" appended")` in place of `_(" written")`.
         self.info(if append { format!("{} appended", msg.trim_end_matches(" written")) } else { msg });
-        self.write_post(id, &sfname, append, whole, bang);
+        self.write_post(id, &sfname, append, whole, *bang);
         Ok(())
     }
 

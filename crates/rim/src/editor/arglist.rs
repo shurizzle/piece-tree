@@ -330,8 +330,9 @@ impl Editor {
         } else {
             // With 'hidden' only the same file is checked for changes.
             let other = !self.buf_hide() || !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&name, false))));
-            if (!self.buf_hide() || !other) && !bang && self.buf.is_dirty() && (!other || self.buf_nwindows() <= 1) {
-                self.error(super::ex::DIRTY);
+            use super::autowrite::{CCGD_AW, CCGD_EXCMD, CCGD_FORCEIT, CCGD_MULTWIN};
+            let flags = CCGD_AW | if other { 0 } else { CCGD_MULTWIN } | if bang { CCGD_FORCEIT } else { 0 } | CCGD_EXCMD;
+            if (!self.buf_hide() || !other) && self.check_changed(self.buf.id, flags) {
                 return;
             }
         }
@@ -375,11 +376,21 @@ impl Editor {
             }
             "argdedupe" => self.ex_argdedupe(),
             // `ex_all`: no count is every entry.
-            "all" | "sall" => self.do_arg_all(if addr_count == 0 { 9999 } else { line2 }, bang),
+            "all" | "sall" => self.do_arg_all(if addr_count == 0 { 9999 } else { line2 }, bang, false),
+            "drop" => self.ex_drop(bang, arg),
+            "wnext" | "wNext" | "wprevious" => {
+                let i = if name == "wnext" { self.win.arg_idx as isize + line2 as isize } else { self.win.arg_idx as isize - line2 as isize };
+                // `do_write` of the whole buffer (to the file argument), then `do_argfile` with the `!` a dialog may have set.
+                let mut forceit = bang;
+                match self.write_cmd_ex(None, &mut forceit, arg) {
+                    Ok(()) => self.do_argfile(i, forceit, false, false),
+                    Err(e) => self.error(e),
+                }
+            }
             "next" => {
                 // Changes to the buffer are checked first.
-                if !self.buf_hide() && !split && !bang && self.buf.is_dirty() {
-                    self.error(super::ex::DIRTY);
+                use super::autowrite::{CCGD_AW, CCGD_EXCMD, CCGD_FORCEIT};
+                if !self.buf_hide() && !split && self.check_changed(self.buf.id, CCGD_AW | if bang { CCGD_FORCEIT } else { 0 } | CCGD_EXCMD) {
                     return Ok(());
                 }
                 let i = if arg.is_empty() {
@@ -544,8 +555,8 @@ impl Editor {
         // No `Syntax` autocommands while buffers are gone through.
         let save_ei = (!windo && !tabdo).then(|| self.au_event_disable(",Syntax"));
         // `check_changed(curbuf, CCGD_AW | CCGD_EXCMD)`: a changed buffer in no other window stops it (without `!` or 'hidden').
-        if !windo && !tabdo && !self.buf_hide() && !forceit && self.buf.is_dirty() && self.buf_nwindows() <= 1 {
-            self.error(super::ex::DIRTY);
+        use super::autowrite::{CCGD_AW, CCGD_EXCMD, CCGD_FORCEIT};
+        if !windo && !tabdo && !self.buf_hide() && self.check_changed(self.buf.id, CCGD_AW | if forceit { CCGD_FORCEIT } else { 0 } | CCGD_EXCMD) {
         } else {
             // Start at the `line1`th entry, window or tab page.
             let mut i: i64 = 0;
@@ -688,7 +699,43 @@ impl Editor {
     /// `do_arg_all` of `:all` and `:sall`: a window for each of the first `count` entries (9999: all). The windows of files that are
     /// not in the list, and those that are not the whole width, are closed (when their buffer can go: 'hidden', `!`, another window or
     /// no change); the window of the first entry is the current one at the end.
-    fn do_arg_all(&mut self, count: i64, forceit: bool) {
+    /// `ex_drop`: `:drop file...`: the argument list becomes the files; the first one is gone to in the window that shows it, else
+    /// edited in the current window when its buffer may be left, else in a new one. `:tab drop` opens a tab page for each file no
+    /// window shows (`:tab all` that keeps the windows).
+    fn ex_drop(&mut self, bang: bool, arg: &str) {
+        if !self.do_arglist(arg, What::Set, 0, true) || self.alist().is_empty() {
+            return;
+        }
+        if self.scripts.cmod_tab != 0 {
+            self.do_arg_all(9999, bang, true);
+            self.scripts.cmod_tab = 0;
+            self.do_argfile(0, bang, false, false);
+            return;
+        }
+        let buf = self.alist()[0].fnum;
+        let found = (0..self.tabs.len()).find_map(|t| self.tab_win_list(t).into_iter().find(|&w| self.win_buf(w) == buf).map(|w| (t, w)));
+        if let Some((t, w)) = found {
+            self.goto_tabpage_win(t, w);
+            self.win.arg_idx = 0;
+            // shortcut: no `buf_check_timestamp` of a buffer that is not changed ('autoread'), when rim checks timestamps
+            if self.buf.ml_empty() {
+                self.do_argfile(0, bang, false, false);
+            }
+            return;
+        }
+        // Check whether the current buffer is changed. If so, we will need to split the current window or data could be lost.
+        let mut split = false;
+        if !self.buf_hide() {
+            self.scripts.emsg_skip += 1;
+            split = self.check_changed(self.buf.id, super::autowrite::CCGD_AW | super::autowrite::CCGD_EXCMD);
+            self.scripts.emsg_skip -= 1;
+        }
+        // Fake a ":sfirst" or ":first" command edit the first argument.
+        self.do_argfile(0, bang, split, false);
+    }
+
+    /// `keep_tabs`: `:tab drop`, the windows and tab pages stay, a window of a file of the list is only gone to.
+    fn do_arg_all(&mut self, count: i64, forceit: bool, keep_tabs: bool) {
         if self.alist().is_empty() {
             // No error: `:all` may be in an init file.
             return;
@@ -730,7 +777,7 @@ impl Editor {
                 let Some(buf) = self.buffer(bid) else { continue };
                 let (path, hide, changed) = (buf.path.clone(), self.buf_hide_of(buf), buf.is_dirty());
                 let mut i = n;
-                if path.is_some() && nwin <= 1 && width == self.cols && !(floating && self.aucmd_win != Some(wp)) {
+                if path.is_some() && (keep_tabs || (nwin <= 1 && width == self.cols && !(floating && self.aucmd_win != Some(wp)))) {
                     let entries = self.alist_of_id(alist).clone();
                     for (x, a) in entries.iter().enumerate().take(n) {
                         let same = a.fnum == bid || path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&self.alist_name(a), false))));
@@ -739,6 +786,7 @@ impl Editor {
                         }
                         let here = self.tabs[self.cur_tab].handle == old_tab;
                         let weight = 1 + u8::from(here) + u8::from(here && old_cur == wp);
+                        let mut x = x;
                         if weight > opened[x] {
                             opened[x] = weight;
                             if x == 0 {
@@ -748,6 +796,8 @@ impl Editor {
                                 new_cur = Some(wp);
                                 new_tab = Some(self.tabs[self.cur_tab].handle);
                             }
+                        } else if keep_tabs {
+                            x = n;
                         }
                         // Every window with a file of the list uses the list.
                         if walist != alist {
@@ -763,7 +813,19 @@ impl Editor {
                 if let Some(x) = self.window_mut_any(wp) {
                     x.arg_idx = i;
                 }
-                if i == n && (hide || forceit || nwin > 1 || !changed) {
+                if i == n && !keep_tabs && (hide || forceit || nwin > 1 || !changed) {
+                    // If the buffer was changed, and we would like to hide it, try autowriting.
+                    let mut changed = changed;
+                    if !hide && nwin <= 1 && changed {
+                        self.autowrite(bid, false);
+                        changed = self.buf_changed(bid);
+                        // Check if autocommands removed the window.
+                        if !self.win_list().contains(&wp) || self.buffer(bid).is_none() {
+                            list = order(self);
+                            k = 0;
+                            continue;
+                        }
+                    }
                     // don't close last window
                     if self.win_list().len() == 1 && (self.tabs.len() == 1 || had_tab == 0) {
                         // The last window stays, it gets the first file.
@@ -793,6 +855,9 @@ impl Editor {
         if let Some(&last) = self.window_ids().last() {
             self.win_enter(last);
         }
+        // ":tab drop file" should re-use an empty window to avoid "--remote-tab" leaving an empty tab page when executed locally.
+        let tab_drop_empty_window = keep_tabs && self.buf.doc.text().is_empty() && self.buf_nwindows() == 1 && self.buf.path.is_none() && !self.buf.modified;
+        use_firstwin |= tab_drop_empty_window;
         let mut split_ok = true;
         let mut i = 0;
         while i < count {
@@ -803,7 +868,10 @@ impl Editor {
                 // The window that has it moves below the current one.
                 if self.win.arg_idx != i {
                     let found = self.win_list().into_iter().find(|&w| self.window_by_id(w).is_some_and(|x| x.arg_idx == i));
-                    if let Some(w) = found.filter(|&w| !self.is_float(w)) {
+                    if let Some(w) = found.filter(|_| keep_tabs) {
+                        new_cur = Some(w);
+                        new_tab = Some(self.tabs[self.cur_tab].handle);
+                    } else if let Some(w) = found.filter(|&w| !self.is_float(w)) {
                         self.win_move_after(w);
                         if self.win.id != w {
                             self.error("E249: Window layout changed unexpectedly");
@@ -812,6 +880,10 @@ impl Editor {
                     }
                 }
             } else if split_ok {
+                // trigger events for tab drop
+                if tab_drop_empty_window && i + 1 == count {
+                    self.au_no_enter -= 1;
+                }
                 if !use_firstwin {
                     // Room from all the windows.
                     let ea = std::mem::replace(&mut self.buf.opts.equalalways, true);
@@ -838,6 +910,9 @@ impl Editor {
                 self.ecmd_hide = hide;
                 let _ = self.edit_file_noj(&name);
                 self.ecmd_hide = false;
+                if tab_drop_empty_window && i + 1 == count {
+                    self.au_no_enter += 1;
+                }
                 if use_firstwin {
                     self.au_no_leave += 1;
                 }

@@ -512,6 +512,22 @@ fn temp_dir(name: &str) -> PathBuf {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn shell_and_stop_autowrite_changed_buffers() {
+    // `autowrite_all` before `:!` (without a range), `:stop` (not `:stop!`) and `Ctrl+Z`.
+    let dir = temp_dir("autowrite");
+    let path = dir.join("f.txt");
+    for (keys, written) in [(":!true\n", true), (":set noaw\n:!true\n", false), (":stop!\n", false), (":stop\n", true), ("\x1a", true)] {
+        fs::write(&path, "one\n").unwrap();
+        let mut e = Editor::open(path.clone()).unwrap();
+        feed(&mut e, ":set aw\nx");
+        feed(&mut e, keys);
+        assert_eq!(fs::read_to_string(&path).unwrap() == "ne\n", written, "{keys:?}");
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn reload_from_disk() {
     let dir = temp_dir("reload");
     let path = dir.join("f.txt");

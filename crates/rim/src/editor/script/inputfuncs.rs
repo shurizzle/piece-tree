@@ -196,6 +196,19 @@ fn confirm(e: &mut Editor, a: &[Value]) -> Value {
     if buttons.is_empty() {
         buttons = "&Ok".into();
     }
+    int(do_dialog_in(e, &msg, &buttons, default))
+}
+
+/// `do_dialog`: the number of the button picked (`buttons` split by `\n`, `&` before the hotkey), `default` for Enter, 0 for Esc
+/// and `Ctrl+C`.
+pub(in crate::editor) fn do_dialog(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
+    let saved = std::mem::replace(&mut e.dialog, true);
+    let r = do_dialog_in(e, msg, buttons, default);
+    e.dialog = saved;
+    r
+}
+
+fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
     // Each button has a hotkey: the char after `&`, else its first one; the default one is shown in `[]`, the others in `()`.
     let (mut hotkeys, mut shown) = (Vec::new(), String::new());
     for (i, b) in buttons.split('\n').enumerate() {
@@ -222,7 +235,7 @@ fn confirm(e: &mut Editor, a: &[Value]) -> Value {
     e.show_echo(format!("{msg}\n{shown}: "));
     let mut hit = None;
     while hit.is_none() {
-        let Some(ev) = dialog_key(e) else { return int(default) };
+        let Some(ev) = dialog_key(e) else { return default };
         use crate::keys::KeyCode;
         let ctrl = ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL);
         hit = match ev.code {
@@ -239,7 +252,7 @@ fn confirm(e: &mut Editor, a: &[Value]) -> Value {
     }
     // The answer is all there is to read: no hit-enter prompt after the dialog (`no_wait_return`).
     e.msgs.clear();
-    int(hit.unwrap_or(0))
+    hit.unwrap_or(0)
 }
 
 /// `inputlist({textlist})`: the items are shown, then a number is asked for (`prompt_for_number`, `get_number`): Esc, `q`, `Ctrl+C`

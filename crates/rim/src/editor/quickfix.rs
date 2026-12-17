@@ -2704,7 +2704,7 @@ impl Editor {
             return;
         }
         let wp = is_loclist_cmd(name).then_some(self.win.id);
-        // shortcut: no `autowrite_all`, rim has no 'autowrite'; when it is ported
+        self.autowrite_all();
         let Some(fname) = self.get_mef_name() else { return };
         // in case it's not unique
         let _ = std::fs::remove_file(&fname);

@@ -149,7 +149,10 @@ impl Editor {
             return;
         }
         let (Some(ptr), file_lnum) = self.grab_file_name(count) else { return };
-        // shortcut: no 'autowrite' (`autowrite(curbuf)` before the buffer is left), when 'autowrite' is ported
+        // do autowrite if necessary
+        if self.buf.is_dirty() && self.nwindows_of(self.buf.id) <= 1 && !self.buf_hide() {
+            self.autowrite(self.buf.id, false);
+        }
         self.set_jump();
         match self.ecmd(&ptr, true) {
             Ok(()) => {
@@ -164,9 +167,10 @@ impl Editor {
     /// `do_ecmd(0, name, NULL, NULL, ..)` without an `eap`: `E37` does not ask for `!`; an empty name is the file of the buffer again.
     /// `leave`: the window remembers its place in the buffer it leaves (an `oldwin`).
     fn ecmd(&mut self, name: &str, leave: bool) -> Result<(), String> {
+        let saved = std::mem::replace(&mut self.ecmd_no_eap, true);
         let r = if name.is_empty() {
-            if self.is_dirty() {
-                Err(super::ex::DIRTY.into())
+            if self.ecmd_check_changed(false, false, false) {
+                Err(String::new())
             } else {
                 self.wait_saves();
                 self.reload();
@@ -179,7 +183,8 @@ impl Editor {
             (self.win.jumps, self.win.jump_idx) = jumps;
             r
         };
-        r.map_err(|e| if e == super::ex::DIRTY { "E37: No write since last change".into() } else { e })
+        self.ecmd_no_eap = saved;
+        r
     }
 
     /// `curwin->w_cursor.lnum = lnum; check_cursor_lnum(); beginline(BL_SOL | BL_FIX)`.

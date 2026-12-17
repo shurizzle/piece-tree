@@ -1951,8 +1951,7 @@ impl Editor {
             return false;
         }
         // `getfile`: another buffer may not leave a changed one behind.
-        if !forceit && self.buf_nwindows() == 1 && !self.buf_hide() && self.buf.is_dirty() {
-            self.error(super::ex::DIRTY);
+        if !self.getfile_abandon(forceit) {
             return false;
         }
         self.set_jump();
@@ -1974,8 +1973,7 @@ impl Editor {
         }
         let path = super::fname(fname);
         let other = !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path));
-        if other && !forceit && self.buf_nwindows() == 1 && !self.buf_hide() && self.buf.is_dirty() {
-            self.error(super::ex::DIRTY);
+        if other && !self.getfile_abandon(forceit) {
             return Getf::Error;
         }
         if !other {
@@ -1985,10 +1983,13 @@ impl Editor {
             return Getf::SameFile;
         }
         // (`edit_file_ex` does `setpcmark` itself.)
-        match self.edit_file_ex(fname, forceit, false, true) {
+        let saved = std::mem::replace(&mut self.ecmd_no_eap, true);
+        let r = self.edit_file_ex(fname, forceit, false, true);
+        self.ecmd_no_eap = saved;
+        match r {
             Ok(()) => Getf::OpenOther,
             Err(e) => {
-                self.error(if e == super::ex::DIRTY { "E37: No write since last change".to_string() } else { e });
+                self.error(e);
                 Getf::Error
             }
         }

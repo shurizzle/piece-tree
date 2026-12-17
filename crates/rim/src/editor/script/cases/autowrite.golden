@@ -1,0 +1,724 @@
+NVIM v0.12.7
+
+0 0 1 0 0
+1 1 0 1 1
+0 0 1 0 0
+ [['', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+1
+ [['', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    6:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+ [['', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+a.x [['a.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+a.x [['a.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+ [['a.x', 0, 0, 0], ['', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 1, 1, 1], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+c.x [['a.x', 0, 0, 0], ['b.x', 0, 0, 0], ['c.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+c.x [['a.x', 0, 0, 0], ['b.x', 0, 0, 0], ['c.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"c.x" 
+"c.x" 3L, 26B written
+a.x [['a.x', 0, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'changed', '-'] 1 1
+"---
+
+b.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 22B written
+
+"b.x" 
+"b.x" 3L, 22B written
+c.x [['a.x', 0, 0, 0], ['b.x', 0, 0, 0], ['c.x', 1, 1, 0]] ['all', 'all', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    3:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0], ['c.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 3 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+c.x [['a.x', 0, 0, 0], ['b.x', 0, 0, 0], ['c.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"c.x" 
+"c.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'changed', '-'] 1 1
+"---
+
+
+"c.x" 
+"c.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'changed', '-'] 1 1
+"---
+
+
+"d.x" 
+"d.x" [New] 3L, 26B written
+Error in {file}:
+line    4:
+E37: No write since last change (add ! to override)
+['changed', 'a.x two', 'a.x three']
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0], ['d.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E13: File exists (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"b.x" 
+"b.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'changed', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E45: 'readonly' option is set (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+'readonly' option is set for "a.x".
+Do you wish to write anyway?
+
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E142: File not written: Writing is disabled by 'write' option
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"c.x" 
+"c.x" 3L, 26B written
+Error in {file}:
+line    5:
+E165: Cannot go beyond last file
+c.x [['a.x', 0, 0, 0], ['b.x', 0, 0, 0], ['c.x', 0, 1, 0]] ['a.x one', 'b.x one', 'changed', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+
+"b.x" 
+"b.x" 3L, 26B written
+
+"a.x" 
+"a.x" 3L, 26B written
+Error in {file}:
+line    5:
+E164: Cannot go before first file
+0
+a.x [['a.x', 0, 1, 0], ['b.x', 0, 0, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+['b.x', 'c.x'] 1
+b.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+b.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+['b.x', 'c.x'] 0
+b.x [['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+2
+b.x [['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+['b.x', 'c.x']
+b.x [['a.x', 0, 1, 0], ['b.x', 0, 1, 0], ['c.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 3
+"---
+
+b.x [['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+1
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 1, 0], ['c.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 3
+"---
+
+b.x [['a.x', 1, 1, 1], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    2:
+E471: Argument required: drop
+ [['', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['b.x', 0, 1, 0], ['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['b.x', 0, 0, 0], ['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    6:
+E89: No write since last change for buffer 2 (add ! to override)
+a.x [['b.x', 0, 0, 0], ['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"b.x" 
+"b.x" 3L, 26B written
+a.x [['b.x', 0, 0, 0], ['a.x', 0, 1, 0]] ['a.x one', 'changed', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    7:
+E37: No write since last change (add ! to override)
+a.x [['b.x', 0, 0, 0], ['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 22B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['b.x', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E37: No write since last change
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"b.x" 
+"b.x" 3L, 26B written
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'changed', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E445: Other window contains changes
+b.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+Error in {file}:
+line    7:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    7:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+Error in {file}:
+line    6:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+Error in {file}:
+line    8:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+Error in {file}:
+line    6:
+E37: No write since last change
+E162: No write since last change for buffer "a.x"
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change
+E162: No write since last change for buffer "a.x"
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+"---
+
+Error in {file}:
+line   10:
+E37: No write since last change
+E162: No write since last change for buffer "c.x"
+c.x [['b.x', 0, 0, 0], ['a.x', 0, 1, 0], ['c.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 2 1
+"---
+
+"a.x" 3L, 26B written
+:!true  2>&1| tee mk.err
+
+
+a.x [['a.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+:!true  2>&1| tee mk.err
+
+
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+"a.x" 3L, 26B written
+:!true  2>&1| tee mk.err
+
+
+a.x [['b.x', 0, 0, 0], ['a.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E142: File not written: Writing is disabled by 'write' option
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E142: File not written: Writing is disabled by 'write' option
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E142: File not written: Writing is disabled by 'write' option
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E142: File not written: Writing is disabled by 'write' option
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E142: File not written: Writing is disabled by 'write' option
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E13: File exists (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"b.x" 
+"b.x" 3L, 26B written
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'changed', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E140: Use ! to write partial buffer
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 2L, 16B written
+a.x [['a.x', 1, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"b.x" 
+"b.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['a.x one', 'changed', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E13: File exists (add ! to override)
+b.x [['b.x', 1, 1, 0], ['a.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E505: "a.x" is read-only (add ! to override)
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+
+"a.x" 
+"a.x" 3L, 26B written
+a.x [['a.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E45: 'readonly' option is set (add ! to override)
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E45: 'readonly' option is set (add ! to override)
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+a.x [['a.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "Untitled"?
+
+
+"Untitled" 
+"Untitled" [New] 1L, 8B written
+b.x [['Untitled', 0, 0, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', 'changed'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    5:
+E94: No matching buffer for b.x
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['b.x', 0, 1, 0], ['a.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 1, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0], ['c.x', 0, 0, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+"---
+
+Overwrite existing file "b.x"?
+
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Write partial file?
+
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+'readonly' option is set for "a.x".
+Do you wish to write anyway?
+
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+File permissions of "a.x" are read-only.
+It may still be possible to write it.
+Do you wish to try?
+
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Overwrite existing file "b.x"?
+
+b.x [['b.x', 1, 1, 0], ['a.x', 0, 0, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+'readonly' option is set for "a.x".
+Do you wish to write anyway?
+
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "b.x"?
+
+
+"b.x" 
+"b.x" 3L, 26B written
+a.x [['a.x', 1, 1, 0], ['b.x', 0, 0, 0]] ['a.x one', 'changed', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    7:
+E37: No write since last change (add ! to override)
+a.x [['a.x', 1, 1, 0], ['b.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 2
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+Error in {file}:
+line    5:
+E163: There is only one file to edit
+a.x [['a.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 26B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['changed', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Error in {file}:
+line    4:
+E433: No tags file
+E426: Tag not found: foo
+a.x [['a.x', 1, 1, 0]] ['a.x one', 'b.x one', 'c.x one', '-'] 1 1
+"---
+
+Save changes to "a.x"?
+
+
+"a.x" 
+"a.x" 3L, 22B written
+b.x [['a.x', 0, 0, 0], ['b.x', 0, 1, 0]] ['b.x', 'b.x one', 'c.x one', '-'] 1 1

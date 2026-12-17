@@ -2373,10 +2373,17 @@ impl Editor {
         }
         let buf = if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(self.buf.id, |w| w.buf) };
         let nwindows = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
-        let need_hide = self.buffer(buf).is_some_and(Buffer::is_dirty) && nwindows <= 1;
+        let mut need_hide = self.buffer(buf).is_some_and(Buffer::is_dirty) && nwindows <= 1;
         if need_hide && !self.buf_hide() && !forceit {
-            self.error(ex::DIRTY);
-            return Ok(());
+            if !(self.confirm_on() && self.buf.opts.write) {
+                self.error(ex::DIRTY);
+                return Ok(());
+            }
+            self.dialog_changed(buf, false);
+            if self.buf_changed(buf) {
+                return Ok(());
+            }
+            need_hide = false;
         }
         let free = !need_hide && !self.buf_hide();
         if let Err(m) = self.win_close(id, free) {
@@ -2674,13 +2681,26 @@ impl Editor {
                 continue;
             }
             let Some(buf) = self.windows.iter().find(|w| w.id == id).map(|w| w.buf) else { continue };
-            let nwindows = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
-            let changed = self.buffer(buf).is_some_and(Buffer::is_dirty);
-            // `can_abandon`, and a window that cannot be left stays when its buffer is changed.
-            if !(self.buf_hide() || !changed || nwindows > 1 || forceit) && changed {
+            // Check if it's allowed to abandon this window ('autowrite' writes it).
+            if !self.can_abandon(buf, forceit) {
+                if !self.win_list().contains(&id) {
+                    continue;
+                }
+                if message && self.confirm_on() && self.buf.opts.write {
+                    self.dialog_changed(buf, false);
+                    if !self.win_list().contains(&id) {
+                        continue;
+                    }
+                }
+                if self.buf_changed(buf) {
+                    continue;
+                }
+            }
+            if !self.win_list().contains(&id) {
                 continue;
             }
-            let free = !self.buf_hide() && !changed;
+            let changed = self.buf_changed(buf);
+            let free = !self.buffer(buf).is_some_and(|b| self.buf_hide_of(b)) && !changed;
             let _ = self.win_close(id, free);
         }
         if message && self.win_list().len() > 1 {

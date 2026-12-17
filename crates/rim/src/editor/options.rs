@@ -215,6 +215,15 @@ pub(super) struct Options {
     pub splitright: bool,
     /// `'hidden'` (global): a buffer that leaves its last window stays loaded.
     pub hidden: bool,
+    /// `'autowrite'`, `'autowriteall'` (global): a changed buffer is written before the commands that leave it (`autowrite`).
+    pub autowrite: bool,
+    pub autowriteall: bool,
+    /// `'write'` (global): writing a file is allowed (`E142`).
+    pub write: bool,
+    /// `'confirm'` (global): a changed buffer that would be abandoned asks what to do (`dialog_changed`).
+    pub confirm: bool,
+    /// `'writeany'` (global): a file is written over without `!` (`check_overwrite`, `E140`).
+    pub writeany: bool,
     /// `'modelineexpr'` (global): a modeline may set the options that are expressions (`kOptFlagMLE`).
     pub modelineexpr: bool,
     /// `'includeexpr'` (buffer): the expression that turns the name `gf` takes (`v:fname`) into a file name.
@@ -544,6 +553,11 @@ impl Default for Options {
             smarttab: true,
             startofline: false,
             hidden: true,
+            autowrite: false,
+            autowriteall: false,
+            write: true,
+            confirm: false,
+            writeany: false,
             modelineexpr: false,
             includeexpr: String::new(),
             includeexpr_insecure: false,
@@ -845,6 +859,11 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("smarttab", Some("sta"), true),
     ("startofline", Some("sol"), true),
     ("hidden", Some("hid"), true),
+    ("autowrite", Some("aw"), true),
+    ("autowriteall", Some("awa"), true),
+    ("write", None, true),
+    ("confirm", Some("cf"), true),
+    ("writeany", Some("wa"), true),
     ("modelineexpr", Some("mle"), true),
     ("includeexpr", Some("inex"), false),
     ("modifiable", Some("ma"), true),
@@ -1084,6 +1103,7 @@ impl Options {
         to.smarttab = self.smarttab;
         to.startofline = self.startofline;
         to.hidden = self.hidden;
+        (to.autowrite, to.autowriteall, to.write, to.confirm, to.writeany) = (self.autowrite, self.autowriteall, self.write, self.confirm, self.writeany);
         to.modelineexpr = self.modelineexpr;
         (to.tagbsearch, to.taglength, to.tagrelative, to.tagstack, to.showfulltag) = (self.tagbsearch, self.taglength, self.tagrelative, self.tagstack, self.showfulltag);
         (to.shell, to.suffixes, to.isfname, to.runtimepath, to.verbosefile) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone(), self.runtimepath.clone(), self.verbosefile.clone());
@@ -1444,6 +1464,11 @@ impl Options {
             "smarttab" => Some(&mut self.smarttab),
             "startofline" => Some(&mut self.startofline),
             "hidden" => Some(&mut self.hidden),
+            "autowrite" => Some(&mut self.autowrite),
+            "autowriteall" => Some(&mut self.autowriteall),
+            "write" => Some(&mut self.write),
+            "confirm" => Some(&mut self.confirm),
+            "writeany" => Some(&mut self.writeany),
             "scrollbind" => Some(&mut self.scrollbind),
             "cursorbind" => Some(&mut self.cursorbind),
             "modelineexpr" => Some(&mut self.modelineexpr),
@@ -1536,6 +1561,11 @@ impl Options {
             "smarttab" => on(self.smarttab, name),
             "startofline" => on(self.startofline, name),
             "hidden" => on(self.hidden, name),
+            "autowrite" => on(self.autowrite, name),
+            "autowriteall" => on(self.autowriteall, name),
+            "write" => on(self.write, name),
+            "confirm" => on(self.confirm, name),
+            "writeany" => on(self.writeany, name),
             "scrollbind" => on(self.scrollbind, name),
             "cursorbind" => on(self.cursorbind, name),
             "modelineexpr" => on(self.modelineexpr, name),

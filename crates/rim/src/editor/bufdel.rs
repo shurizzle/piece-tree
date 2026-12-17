@@ -236,9 +236,16 @@ impl Editor {
         if action != BufAction::Wipe && self.is_unloaded(buf) && !self.is_listed(buf) {
             return false;
         }
-        if !forceit && self.buffer(buf).is_some_and(super::buffers::Buffer::is_dirty) {
-            self.error(format!("E89: No write since last change for buffer {buf} (add ! to override)"));
-            return false;
+        if !forceit && self.buf_changed(buf) {
+            if !(self.confirm_on() && self.buf.opts.write) {
+                self.error(format!("E89: No write since last change for buffer {buf} (add ! to override)"));
+                return false;
+            }
+            self.dialog_changed(buf, false);
+            // If it's still changed fail silently, the dialog already mentioned why it fails.
+            if self.buffer(buf).is_none() || self.buf_changed(buf) {
+                return false;
+            }
         }
         // The last listed buffer cannot go: it is made empty.
         let other_listed = ids.iter().any(|&i| i != buf && self.is_listed(i));

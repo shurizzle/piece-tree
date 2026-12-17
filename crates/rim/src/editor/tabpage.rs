@@ -1100,11 +1100,18 @@ impl Editor {
     fn ex_win_close_other(&mut self, forceit: bool, id: usize, i: usize) {
         let Some(buf) = self.window_by_id(id).map(|w| w.buf) else { return };
         let hidden = self.buffer(buf).is_some_and(|b| b.opts.bufhidden.starts_with('h')) || (self.buf_hide() && !self.buffer(buf).is_some_and(|b| b.opts.bufhidden.starts_with(['u', 'd', 'w'])));
-        let dirty = self.buffer(buf).is_some_and(|b| b.is_dirty());
+        let mut dirty = self.buffer(buf).is_some_and(|b| b.is_dirty());
         let nwin = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf && Some(w.id) != self.aucmd_win).count();
         if !hidden && dirty && nwin <= 1 && !forceit {
-            self.error(super::ex::DIRTY);
-            return;
+            if !(self.confirm_on() && self.buf.opts.write) {
+                self.error(super::ex::DIRTY);
+                return;
+            }
+            self.dialog_changed(buf, false);
+            if self.buffer(buf).is_some() && self.buf_changed(buf) {
+                return;
+            }
+            dirty = false;
         }
         self.win_close_othertab(id, !hidden && !dirty, i);
     }

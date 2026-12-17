@@ -40,7 +40,7 @@ mod charfuncs;
 mod complfuncs;
 mod cmdctx;
 mod cmdctx_table;
-mod inputfuncs;
+pub(in crate::editor) mod inputfuncs;
 mod keytable;
 
 #[cfg(test)]

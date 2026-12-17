@@ -3,6 +3,7 @@
 //! Key handling never touches the terminal, and rendering builds a `Frame`
 //! before drawing it, so both are tested without a terminal.
 
+mod autowrite;
 mod bind;
 mod block;
 mod cmdpreview;
@@ -576,6 +577,8 @@ pub struct Editor {
  alist_held: usize,
  /// `ECMD_HIDE` of the `do_ecmd` of `:all`: the buffer left is hidden, not unloaded, whatever 'hidden' says.
  ecmd_hide: bool,
+    /// `do_ecmd` without an `eap` (`gf`, a tag): `E37` does not ask for `!` (no `CCGD_EXCMD`).
+    ecmd_no_eap: bool,
     msgs: messages::Messages,
     mode: Mode,
     /// Visual-mode selection end opposite the cursor.
@@ -1115,6 +1118,7 @@ impl Editor {
  max_alist_id: 0,
  alist_held: 0,
  ecmd_hide: false,
+            ecmd_no_eap: false,
             msgs: messages::Messages::default(),
             mode: Mode::Normal,
             anchor: (0, 0),
@@ -3227,7 +3231,7 @@ impl Editor {
                 if matches!(self.mode, Mode::Visual(_)) {
                     self.end_visual_mode();
                 }
-                self.host_request = Some(HostRequest::Suspend);
+                self.ex_stop(false);
             }
             '\x17' if matches!(arg(), 'g' | '\x07') => self.window_g_cmd(cmd.tail.chars().first().copied(), count),
             '\x17' => self.window_cmd(arg(), count),
@@ -4460,7 +4464,7 @@ impl Editor {
         // `nv_suspend`: Visual mode ends, then the process stops (the same key in Normal mode is in `normal_key`).
         if self.pending.is_empty() && normal_char(key) == Some('\x1a') {
             self.end_visual_mode();
-            self.host_request = Some(HostRequest::Suspend);
+            self.ex_stop(false);
             return self.finish();
         }
         // Select mode: typed text replaces the area, Backspace and Delete delete it, `CTRL-G` and `CTRL-O` leave it.

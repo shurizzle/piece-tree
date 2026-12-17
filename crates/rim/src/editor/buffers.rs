@@ -772,8 +772,8 @@ impl Editor {
             self.enter_events();
             return Ok(());
         }
-        if !bang && !self.buf_hide() && self.buf_nwindows() == 1 && self.buf.is_dirty() {
-            return Err(ex::DIRTY.into());
+        if self.ecmd_check_changed(true, hide, bang) {
+            return Err(String::new());
         }
         let prev = self.buf.id;
         let id = self.new_scratch();
@@ -977,7 +977,7 @@ impl Editor {
         // `do_ecmd`: the buffer left is unloaded when it is not hidden (`ECMD_HIDE`), and refuses to go when it is changed.
         let (hide, prev) = (self.buf_hide() || self.ecmd_hide, self.buf.id);
         let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id);
-        if found != Some(prev) && !bang && !hide && self.buf_nwindows() == 1 && self.buf.is_dirty() {
+        if found != Some(prev) && self.ecmd_check_changed(true, hide, bang) {
             // `setaltfname`: the file the command wanted becomes the alternate one, in a buffer made for it when it has none.
             let alt = found.unwrap_or_else(|| {
                 let id = self.buflist_add_path(path);
@@ -986,12 +986,12 @@ impl Editor {
                 id
             });
             self.win.alt = Some(alt);
-            return Err(ex::DIRTY.into());
+            return Err(String::new());
         }
         if let Some(id) = found {
             if reload && id == self.buf.id {
-                if !bang && self.is_dirty() {
-                    return Err(ex::DIRTY.into());
+                if self.ecmd_check_changed(false, hide, bang) {
+                    return Err(String::new());
                 }
                 self.reload();
                 // `do_ecmd`: `set_buflisted(true)` for the buffer edited.
@@ -1194,10 +1194,19 @@ impl Editor {
         if buf == self.buf.id {
             return true;
         }
-        // `can_abandon`: the buffer left may not be changed, unless it is hidden, shown in another window, or `!`.
-        if !split && !(self.buf_hide() || !self.buf.is_dirty() || self.buf_nwindows() > 1 || forceit) {
-            self.error(ex::DIRTY);
-            return false;
+        // `can_abandon`: the buffer left may not be changed, unless it is hidden, shown in another window, written by 'autowrite',
+        // or `!`; 'confirm' asks.
+        if !split && !self.can_abandon(self.buf.id, forceit) {
+            if self.confirm_on() && self.buf.opts.write {
+                self.dialog_changed(self.buf.id, false);
+                if self.buffer(buf).is_none() {
+                    return false;
+                }
+            }
+            if self.buf.is_dirty() {
+                self.error(ex::DIRTY);
+                return false;
+            }
         }
         // `set_curbuf(.., update_jumplist = true)`: the buffer left is unloaded when it is not hidden, only for `:b` (not `:sb`).
         self.set_jump();
@@ -1274,8 +1283,8 @@ impl Editor {
         if id == self.buf.id || !self.check_can_set_curbuf(false) {
             return;
         }
-        if !self.buf_hide() && self.buf_nwindows() == 1 && self.buf.is_dirty() {
-            return self.error(ex::DIRTY);
+        if !self.getfile_abandon(false) {
+            return;
         }
         if setpm {
             self.set_jump();

@@ -67,7 +67,7 @@ then and, when the layout has its shape and size again, gives every window its o
 
 ## Shortcuts
 
-See [limitations.md](limitations.md): no 'autowrite' before `:make`,
+See [limitations.md](limitations.md):
 'makeencoding' converts only Latin-1, the `:vimgrep` pattern and 'errorformat' parts are Rust regexes (what the translation lacks
 matches no line), `QuickFixLine` is not combined with a 'cursorline' foreground, the undo steps of a list window are dropped when
 lines are added to it, no `:helpgrep` (no help).

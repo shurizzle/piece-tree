@@ -275,6 +275,8 @@ pub(in crate::editor) struct State {
     pub emsg_silent: u32,
     /// `cmdmod.cmod_flags & CMOD_HIDE` of the command being run.
     pub cmod_hide: bool,
+    /// `CMOD_CONFIRM` of the command being run (`:confirm`): a changed buffer that would be abandoned asks (`dialog_changed`).
+    pub cmod_confirm: bool,
     /// `cmdmod.cmod_filter_regmatch` and `cmod_filter_force` of the command being run (`message_filtered`).
     pub cmod_filter: Option<(regex::Regex, bool)>,
     /// `sandbox`: `:sandbox`, or a function defined in it, is running: what could do harm is refused (`E48`).
@@ -839,6 +841,7 @@ impl Editor {
         let mut saved_msg_silent: Option<u32> = None;
         let mut did_esilent = 0;
         let mut saved_hide = self.scripts.cmod_hide;
+        let mut saved_confirm = self.scripts.cmod_confirm;
         let mut saved_filter = None;
         let mut did_sandbox = false;
         let mut saved_ei: Option<String> = None;
@@ -883,6 +886,7 @@ impl Editor {
                 self.global_opts.verbose = v - 1;
             }
             saved_hide = std::mem::replace(&mut self.scripts.cmod_hide, mods.hide);
+            saved_confirm = std::mem::replace(&mut self.scripts.cmod_confirm, mods.confirm);
             saved_filter = Some(std::mem::replace(&mut self.scripts.cmod_filter, mods.filter.take()));
             if mods.sandbox {
                 self.scripts.sandbox += 1;
@@ -1028,7 +1032,7 @@ impl Editor {
             // `text_locked`: a command that changes the text or the windows is refused (`E565`).
             if self.scripts.textlock > 0 && !skip {
                 const NAMED: &[&str] = &[
-                    "update", "view", "sview", "syncbind", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "sargument", "snext", "sNext", "sprevious", "srewind", "sfirst", "slast", "argdedupe", "all", "sall", "argdo", "bufdo", "windo", "tabdo", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
+                    "update", "view", "sview", "syncbind", "wnext", "wNext", "wprevious", "drop", "pclose", "pedit", "pbuffer", "args", "arglocal", "argglobal", "argadd", "argdelete", "argedit", "argument", "next", "previous", "Next", "first", "last", "rewind", "sargument", "snext", "sNext", "sprevious", "srewind", "sfirst", "slast", "argdedupe", "all", "sall", "argdo", "bufdo", "windo", "tabdo", "enew", "new", "vnew", "split", "vsplit", "edit", "file", "bnext", "bprevious", "bNext", "brewind", "bfirst", "blast", "bmodified", "buffer", "sbuffer", "sbnext", "sbprevious", "sbNext", "sbrewind", "sbfirst", "sblast", "sbmodified", "mkview", "loadview", "folddoopen", "folddoclosed", "sort", "hide", "bdelete", "bwipeout", "bunload",
                 ];
                 const PLAIN: &[&str] = &["earlier", "later", "undo", "redo", "delete", "put", "read", "join", "copy", "t", "move", ">", "<", "substitute", "&", "&&", "~", "global", "vglobal"];
                 if NAMED.contains(&long) {
@@ -1343,13 +1347,13 @@ impl Editor {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_badd(long == "balt", arg)
                 }
-                "args" | "argglobal" | "arglocal" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" | "sargument" | "snext" | "sNext" | "sprevious" | "srewind" | "sfirst" | "slast" | "argdedupe" | "all" | "sall" if !skip => {
+                "args" | "argglobal" | "arglocal" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" | "sargument" | "snext" | "sNext" | "sprevious" | "srewind" | "sfirst" | "slast" | "argdedupe" | "all" | "sall" | "wnext" | "wNext" | "wprevious" | "drop" if !skip => {
                     let (mut addr_count, mut line2) = (range.addr_count, range.line2);
                     if let Some(n) = self.scripts.ea.count {
                         (line2, addr_count) = (n as i64, addr_count.max(1));
                     }
                     // `ADDR_OTHER`: the default is 1.
-                    if matches!(long, "next" | "previous" | "Next" | "snext" | "sprevious" | "sNext") && addr_count == 0 {
+                    if matches!(long, "next" | "previous" | "Next" | "snext" | "sprevious" | "sNext" | "wnext" | "wNext" | "wprevious") && addr_count == 0 {
                         line2 = 1;
                     }
                     let arg = expanded.as_deref().unwrap_or(rest);
@@ -1653,6 +1657,7 @@ impl Editor {
         self.scripts.cmdlinep = saved_cmdlinep;
         // `undo_cmdmod`
         self.scripts.cmod_hide = saved_hide;
+        self.scripts.cmod_confirm = saved_confirm;
         if let Some(f) = saved_filter {
             self.scripts.cmod_filter = f;
         }
