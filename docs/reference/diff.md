@@ -52,9 +52,18 @@ A port of `diff.c`, function by function under the C names (`diff_buf_add`, `dif
   to `diff_get_corresponding_line`.
 - 'foldmethod' `diff`: `foldlevelDiff` is `diff_infold`, the context of 'diffopt' widens the lines `foldUpdateIEMS` looks at.
 - Filler lines: `win_get_fill` adds `diff_check_fill` (`topline.rs`), so `topfill`, `plines`, the scrolling and `winsaveview()` see
-  them; `render.rs` draws them as rows of the `diff` item of 'fillchars'.
+  them.
 - `diff_filler()`, `diff_hlID()` (the `hlf_T` values of `DiffAdd`, `DiffChange`, `DiffText`, `DiffTextAdd`, which are rim's group
   ids), with the inline changes of `inline:simple`, `inline:char` and `inline:word`.
+- Drawing (`win_line`, `render.rs`): `diff_line_hl` gives the `diff_hlf` of each char of a line as `win_line` steps through its
+  changes; `DiffColors` holds the groups of the window ('winhighlight' remaps them, `win_hl_attr`) and `over` puts the group of
+  a cell over the colors of the text and under a match or the Visual area (`set_line_attr_for_diff`, `hl_combine_attr`), with
+  'cursorline' over it, or under it with an underline when `CursorLine` has no foreground (`line_attr_lowprio`). A char of
+  'listchars' or `^A` out of a match gets its group over the diff one (`extra_attr`, the `DIFF_LINE` query of `style_at`). The
+  group goes on to the end of the window, `DiffChange` after a change, under the blanks a virtual text at the end of the line
+  leaves. Filler rows are the `diff` item of 'fillchars' in `DiffDelete` after the fold column (`fill_foldcolumn` with
+  `is_virt`: the level outside a fold that starts on the line), a blank sign column and a blank number column
+  (`filler_gutter`, which the rows of `virt_lines` use too).
 
 Tests: the corpus `diff` (`tools/diff_cases.py`, 384 cases recorded from Neovim 0.12.7; `DiffState()` echoes for every window the
 buffer, the options, `diff_filler()` of each line, `diff_hlID()` of each column, the folds, the cursor, the top line and
@@ -63,9 +72,17 @@ scrolling, closing and hiding windows. 381 match; the 3 in `KNOWN` are windows w
 them out at the next `hasFolding`, and an Insert mode edit can drop that request (`foldUpdate` does nothing in Insert mode), while
 rim works them out when the diffs are redrawn (see [limitations.md](limitations.md)). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`.
 
+`diff_draws_as_neovim_does` replays `editor/diffscreen.cases` (`tools/diffscreen_oracle.py`, 69 screens recorded through
+`tools/nvim_ui.py`): 'diffopt' `inline:`, `-filler`, `iwhite`, `linematch`, the columns, 'cursorline', 'hlsearch', Visual,
+'list', 'nowrap', 'showbreak', 'breakindent', Tabs, wide chars, custom `Diff*` groups, 'winhighlight', signs, virtual text and
+lines, edits, `:diffget`, 'colorcolumn', 'cursorcolumn', 'statuscolumn' on the filler rows. All match.
+
+The filler rows and the rows of `virt_lines` get the columns of `draw_statuscol` with a negative `v:virtnum` (from `-filler_lines`):
+`v:lnum` and `v:relnum` are set on the first filler row and on the first one of the line itself (`v:lnum` is the line above for
+the virtual lines below it), the number is never `CursorLineNr`, and the rows `(n_virt_lines - filler_todo) < n_virt_below` calls
+the line above's (Neovim counts the diff filler lines in that too) take its `numhl`, with or without 'statuscolumn'.
+
 ## Not yet
 
-- The drawing of diff mode: the `Diff*` highlights of the lines and of the inline changes, `DiffDelete` on the filler rows and the
-  columns left of them (`win_line`).
 - The external `diff` and 'diffexpr' (the internal diff is used whatever 'diffopt' says), `:diffpatch`, 'diffanchors' and the
   `anchor` item of 'diffopt', `rim -d`, the timestamps of `:diffupdate!`.

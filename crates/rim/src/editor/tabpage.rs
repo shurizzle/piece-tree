@@ -299,7 +299,8 @@ impl Editor {
         self.swap_tab(i);
         self.cur_tab = i;
         let actual = self.actual_cur.replace(self.actual_cur.unwrap_or((orig, self.buf.id)));
-        self.park_and_take(id);
+        // (`switch_win_noblock` and `restore_win_noblock` leave `w_cursor` alone: no `check_cursor`.)
+        self.park_and_take_ext(id, false);
         let r = f(self);
         self.actual_cur = actual;
         // `restore_win_noblock`: the tab page comes back if it is still there (autocommands may have gone to it already).
@@ -318,7 +319,7 @@ impl Editor {
         let list = self.win_list();
         if list.contains(&orig) {
             if self.win.id != orig {
-                self.park_and_take(orig);
+                self.park_and_take_ext(orig, false);
             }
         } else if !list.contains(&self.win.id)
             && let Some(&w) = list.first()

@@ -7822,8 +7822,8 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
             }
         };
         let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax, false);
-        let by_clusters = row_spans(&line, &line, 0, vcol0, style_at, None, left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
-        let by_runs = row_spans(&line, &line, 0, vcol0, style_at, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
+        let by_clusters = row_spans(&line, &line, 0, vcol0, style_at, &|_, _, st| st, None, left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
+        let by_runs = row_spans(&line, &line, 0, vcol0, style_at, &|_, _, st| st, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");
     }
 }
@@ -10630,6 +10630,22 @@ fn tabline_draws_as_neovim_does() {
     screens_as_neovim(include_str!("tabline.cases"), "RIM_TABLINE_SHOW", |_| true);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn diff_draws_as_neovim_does() {
+    // `diffscreen.cases` (`tools/diffscreen_oracle.py`): windows in diff mode as a UI of Neovim 0.12.7 gets them, as
+    // `floats_draw_as_neovim_does`. `RIM_DIFF_SHOW=<n>` prints case `n` row by row.
+    screens_as_neovim(include_str!("diffscreen.cases"), "RIM_DIFF_SHOW", |_| true);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn colorcolumn_draws_as_neovim_does() {
+    // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn' and 'cursorcolumn' as a UI of Neovim 0.12.7 gets them. `RIM_COLCOL_SHOW=<n>`
+    // prints case `n` row by row.
+    screens_as_neovim(include_str!("colcol.cases"), "RIM_COLCOL_SHOW", |_| true);
+}
+
 /// The cases of a screen oracle (`tools/float_oracle.py`): each script is sourced in an editor that starts as the golden corpora do, and
 /// rows 1 to 23 are compared with those Neovim drew. `show` names the variable that prints a case, with the lines of its script `shown`
 /// keeps.
@@ -10805,3 +10821,5 @@ fn a_quickfix_window_marks_the_current_entry_and_jumps_on_double_and_ctrl_click(
     at(&mut e, top, KeyModifiers::CONTROL, std::time::Instant::now());
     assert_eq!(script(&mut e, &["echo winnr() line('.') getqflist({'idx': 0}).idx"]), "1 1 1");
 }
+
+

@@ -21,7 +21,8 @@ cases/bind.vim`, recorded with `tools/vimscript_oracle.py`; it runs in a directo
   on the start of the char there; the column may be just past the end of the line (`check_cursor` with `restart_edit`); their
   `curswant` is the one of the current window. They scroll to show the cursor unless they have 'scrollbind' too.
 - Visual mode is off while the other windows are visited (`VIsual_active`, `VIsual_select`), and a visit leaves their cursor where
-  it is (`with_window` takes the window without `clamp_normal`).
+  it is: neither `with_window` going there nor coming back clamps a cursor (`switch_win_noblock`/`restore_win_noblock` call no
+  `check_cursor`; their callers do, as `win_execute()` after its command).
 
 ## `:syncbind`
 

@@ -2486,6 +2486,68 @@ impl Editor {
     }
 
     /// `diff_hlID({lnum}, {col})`.
+    /// What `win_line` draws line `lnum` (from 1) of the current window with, when it is a line of a diff block: the `diff_hlf` of each
+    /// byte of `line` (the group of the char that starts there, the same for the rest of its bytes) and, last, the one of the end of the
+    /// line. `diff_hlf` is worked out char by char as `win_line` does (the change it is in moves on one change a char).
+    pub(super) fn diff_line_hl(&self, lnum: i64, line: &str) -> Option<Vec<u8>> {
+        if !self.win.opts.diff {
+            return None;
+        }
+        let (_, linestatus) = self.diff_check_ls(lnum);
+        if linestatus >= 0 {
+            return None;
+        }
+        let mut dl = DiffLine::default();
+        let (mut hlf, mut change_index) = (HLF_ADD, -1i64);
+        let (mut change_start, mut change_end) = (MAXCOL, -1);
+        if linestatus == -1 {
+            if self.diff_find_change(lnum, &mut dl) {
+                // added line
+                hlf = HLF_ADD;
+            } else if !dl.changes.is_empty() {
+                let (added, s, e) = self.diff_change_parse(&dl, &dl.changes[0]);
+                (change_start, change_end) = (s, e);
+                hlf = if s == 0 {
+                    if added { HLF_TXA } else { HLF_TXD }
+                } else {
+                    HLF_CHD
+                };
+                change_index = 0;
+            } else {
+                // changed line
+                hlf = HLF_CHD;
+                change_index = 0;
+            }
+        }
+        let n = dl.changes.len() as i64;
+        let mut out = vec![0u8; line.len() + 1];
+        let mut at = 0;
+        loop {
+            let p = at as i64;
+            if n > 0 && change_index >= 0 && change_index < n - 1 && p >= dl.changes[change_index as usize + 1].start[dl.bufidx] {
+                change_index += 1;
+            }
+            let mut added = false;
+            if n > 0 && change_index >= 0 && change_index < n {
+                (added, change_start, change_end) = self.diff_change_parse(&dl, &dl.changes[change_index as usize]);
+            }
+            if hlf == HLF_CHD && p >= change_start {
+                hlf = if added { HLF_TXA } else { HLF_TXD };
+            }
+            if (hlf == HLF_TXD || hlf == HLF_TXA) && p >= change_end {
+                hlf = HLF_CHD;
+            }
+            let len = line[at.min(line.len())..].chars().next().map_or(1, char::len_utf8);
+            let end = (at + len).min(out.len());
+            out[at..end].fill(hlf as u8);
+            at += len;
+            if at > line.len() {
+                break;
+            }
+        }
+        Some(out)
+    }
+
     pub(super) fn f_diff_hlid(&mut self, lnum: i64, col: i64) -> i64 {
         if self.diff.get_mut().invalid {
             self.ex_diffupdate(false);

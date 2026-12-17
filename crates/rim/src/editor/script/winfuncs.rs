@@ -273,6 +273,11 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
         }
         f_execute(e, &a[1..])
     });
+    // `win_execute_after`: "In case the command moved the cursor or changed the Visual area, check it is valid."
+    e.win.line = e.win.line.min(e.line_count() - 1);
+    if !matches!(e.mode, crate::editor::Mode::Insert) {
+        e.clamp_normal();
+    }
     if let Some(cwd) = cwd {
         let _ = std::env::set_current_dir(&cwd);
         crate::editor::buffers::forget_cwd();

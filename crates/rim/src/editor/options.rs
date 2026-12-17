@@ -96,6 +96,10 @@ pub(super) struct Options {
     pub relativenumber: bool,
     pub numberwidth: usize,
     pub cursorline: bool,
+    /// `'cursorcolumn'`: the screen column of the cursor is `CursorColumn`; `'colorcolumn'`: the columns of the list are `ColorColumn`
+    /// (numbers, or `+N`/`-N` from 'textwidth': `check_colorcolumn`).
+    pub cursorcolumn: bool,
+    pub colorcolumn: String,
     /// `'winfixheight'` and `'winfixwidth'`: the window keeps its height or width when the others are laid out.
     pub winfixheight: bool,
     /// `'winfixbuf'`: the window keeps its buffer (`E1513`, `check_can_set_curbuf_forceit`).
@@ -236,6 +240,8 @@ pub(super) struct Options {
     pub startofline: bool,
     /// `'softtabstop'`: Tab and Backspace in Insert mode move by this many columns (0: off, negative: `shiftwidth`).
     pub softtabstop: i64,
+    /// `'textwidth'`: the width the text is formatted to, 0 for none (rim reads it for 'colorcolumn'; it formats nothing yet).
+    pub textwidth: i64,
     /// `'undolevels'`: how many undo steps are kept (-1: none).
     pub undolevels: i64,
     /// `'undoreload'` (global): a reload of a buffer with up to this many lines is saved for undo (-1: always).
@@ -500,6 +506,7 @@ pub(super) struct Options {
     pub binary: bool,
     /// The `'nobin'` copies of `'expandtab'` and `'modeline'` (`set_options_bin`).
     nobin_expandtab: bool,
+    nobin_textwidth: i64,
     /// The window-local fold options (`w_p_fen`...), scratch fields like the other window options.
     pub fold: FoldOpts,
     /// 'encoding': always `utf-8`.
@@ -531,6 +538,8 @@ impl Default for Options {
             relativenumber: false,
             numberwidth: 4,
             cursorline: false,
+            cursorcolumn: false,
+            colorcolumn: String::new(),
             winfixheight: false,
             winfixwidth: false,
             winfixbuf: false,
@@ -621,6 +630,7 @@ impl Default for Options {
             splitbelow: false,
             splitright: false,
             softtabstop: 0,
+            textwidth: 0,
             undolevels: 1000,
             undoreload: 10000,
             modified: false,
@@ -771,6 +781,7 @@ impl Default for Options {
             fixendofline: true,
             binary: false,
             nobin_expandtab: true,
+            nobin_textwidth: 0,
             fold: FoldOpts::default(),
             display: "lastline".into(),
             encoding: "utf-8".into(),
@@ -845,6 +856,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("showbreak", Some("sbr"), false),
     ("foldclose", Some("fcl"), false),
     ("cursorline", Some("cul"), true),
+    ("cursorcolumn", Some("cuc"), true),
+    ("colorcolumn", Some("cc"), false),
     ("wrap", None, true),
     ("winfixheight", Some("wfh"), true),
     ("previewwindow", Some("pvw"), true),
@@ -916,6 +929,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("splitbelow", Some("sb"), true),
     ("splitright", Some("spr"), true),
     ("softtabstop", Some("sts"), false),
+    ("textwidth", Some("tw"), false),
     ("undolevels", Some("ul"), false),
     ("undoreload", Some("ur"), false),
     ("modified", Some("mod"), true),
@@ -1070,10 +1084,59 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
     BY_NAME.get(name).copied()
 }
 
+/// `check_colorcolumn`: the columns of 'colorcolumn' (from 0) with 'textwidth' `tw`, sorted and without duplicates, none for a bad value.
+/// A `+N` or `-N` is left out without a 'textwidth' or when it comes before the first column; column 0 gives -1, which ends the list
+/// for `win_line` as its end marker does.
+pub(super) fn check_colorcolumn(cc: &str, tw: i64) -> Option<Vec<i64>> {
+    let b = cc.as_bytes();
+    let mut i = 0;
+    let mut cols: Vec<i64> = Vec::new();
+    let digits = |i: &mut usize| {
+        let st = *i;
+        while *i < b.len() && b[*i].is_ascii_digit() {
+            *i += 1;
+        }
+        // `getdigits_int(&s, true, 0)`: a number past `int` is clamped.
+        cc[st..*i].parse::<i64>().unwrap_or(i64::from(i32::MAX)).min(i64::from(i32::MAX))
+    };
+    while i < b.len() && cols.len() < 255 {
+        let col = if b[i] == b'-' || b[i] == b'+' {
+            let sign = if b[i] == b'-' { -1 } else { 1 };
+            i += 1;
+            if !b.get(i).is_some_and(u8::is_ascii_digit) {
+                return None;
+            }
+            let n = sign * digits(&mut i);
+            (tw != 0 && n + tw >= 0).then_some(n + tw)
+        } else if b[i].is_ascii_digit() {
+            Some(digits(&mut i))
+        } else {
+            return None;
+        };
+        if let Some(c) = col {
+            cols.push(c - 1);
+        }
+        if i >= b.len() {
+            break;
+        }
+        if b[i] != b',' {
+            return None;
+        }
+        i += 1;
+        // An illegal trailing comma as in "set cc=80,".
+        if i >= b.len() {
+            return None;
+        }
+    }
+    cols.sort_unstable();
+    cols.dedup();
+    Some(cols)
+}
+
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
 const STR_DIGITS: &[&str] = &[
     "vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "makeef",
-    "errorfile", "shellpipe", "shellquote", "quickfixtextfunc",
+    "errorfile", "shellpipe", "shellquote", "quickfixtextfunc", "colorcolumn",
 ];
 
 impl Options {
@@ -1197,7 +1260,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "cursorcolumn", "colorcolumn", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1249,17 +1312,17 @@ impl Options {
         self.set_value(name, s)
     }
 
-    /// `set_options_bin`: `'binary'` on saves `'expandtab'` and `'modeline'` and turns them off (rim has
-    /// no `'textwidth'`/`'wrapmargin'`); off gives them back.
+    /// `set_options_bin`: `'binary'` on saves `'textwidth'`, `'expandtab'` and `'modeline'` and turns them off (rim has no
+    /// `'wrapmargin'`); off gives them back.
     fn set_bin(&mut self, on: bool) {
         if on == self.binary {
             return;
         }
         if on {
-            (self.nobin_expandtab, self.nobin_modeline) = (self.expandtab, self.modeline);
-            (self.expandtab, self.modeline) = (false, false);
+            (self.nobin_textwidth, self.nobin_expandtab, self.nobin_modeline) = (self.textwidth, self.expandtab, self.modeline);
+            (self.textwidth, self.expandtab, self.modeline) = (0, false, false);
         } else {
-            (self.expandtab, self.modeline) = (self.nobin_expandtab, self.nobin_modeline);
+            (self.textwidth, self.expandtab, self.modeline) = (self.nobin_textwidth, self.nobin_expandtab, self.nobin_modeline);
         }
         self.binary = on;
     }
@@ -1459,6 +1522,7 @@ impl Options {
             "number" => Some(&mut self.number),
             "relativenumber" => Some(&mut self.relativenumber),
             "cursorline" => Some(&mut self.cursorline),
+            "cursorcolumn" => Some(&mut self.cursorcolumn),
             "wrap" => Some(&mut self.wrap),
             "winfixheight" => Some(&mut self.winfixheight),
             "previewwindow" => Some(&mut self.previewwindow),
@@ -1531,6 +1595,8 @@ impl Options {
             "number" => on(self.number, name),
             "relativenumber" => on(self.relativenumber, name),
             "cursorline" => on(self.cursorline, name),
+            "cursorcolumn" => on(self.cursorcolumn, name),
+            "colorcolumn" => format!("colorcolumn={}", self.colorcolumn),
             "wrap" => on(self.wrap, name),
             "winfixheight" => on(self.winfixheight, name),
             "previewwindow" => on(self.previewwindow, name),
@@ -1609,6 +1675,7 @@ impl Options {
             "splitbelow" => on(self.splitbelow, name),
             "splitright" => on(self.splitright, name),
             "softtabstop" => format!("softtabstop={}", self.softtabstop),
+            "textwidth" => format!("textwidth={}", self.textwidth),
             "undolevels" => format!("undolevels={}", self.undolevels),
             "undoreload" => format!("undoreload={}", self.undoreload),
             "varsofttabstop" => format!("varsofttabstop={}", self.varsofttabstop),
@@ -1794,6 +1861,7 @@ impl Options {
             }
             // Any number that fits 32 bits: a negative one is 'shiftwidth'.
             "softtabstop" => self.softtabstop = value.parse().map_err(|_| invalid())?,
+            "textwidth" => self.textwidth = value.parse().map_err(|_| invalid())?,
             "undolevels" => self.undolevels = value.parse().map_err(|_| invalid())?,
             "undoreload" => self.undoreload = value.parse().map_err(|_| invalid())?,
             "background" => {
@@ -2178,6 +2246,8 @@ impl Options {
             "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
             "conceallevel" => self.conceallevel = value.parse().map_err(|_| invalid())?,
+            // `did_set_colorcolumn`: `check_colorcolumn` parses the value.
+            "colorcolumn" => self.colorcolumn = check_colorcolumn(value, 0).map(|_| value.to_string()).ok_or_else(invalid)?,
             // `did_set_option_listflag` with `COCU_ALL`.
             "concealcursor" => {
                 if let Some(c) = value.chars().find(|c| !"nvic".contains(*c)) {
@@ -2338,6 +2408,7 @@ impl Options {
             "cmdwinheight" if n < 1 => Err(POSITIVE),
             "cmdheight" if n < 0 => Err(POSITIVE),
             "conceallevel" if n < 0 => Err(POSITIVE),
+            "textwidth" if n < 0 => Err(POSITIVE),
             "conceallevel" if n > 3 => Err("E474: Invalid argument"),
             "numberwidth" if n < 1 => Err(POSITIVE),
             "numberwidth" if n > 20 => Err("E474: Invalid argument"),
@@ -2661,8 +2732,8 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+            | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory"
     )
@@ -3319,6 +3390,8 @@ pub struct WinOpts {
     pub relativenumber: bool,
     pub numberwidth: usize,
     pub cursorline: bool,
+    pub cursorcolumn: bool,
+    pub colorcolumn: String,
     pub wrap: bool,
     pub list: bool,
     pub smoothscroll: bool,
@@ -3363,14 +3436,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3390,6 +3463,12 @@ impl WinOpts {
         }
         if has("cursorline") {
             self.cursorline = from.cursorline;
+        }
+        if has("cursorcolumn") {
+            self.cursorcolumn = from.cursorcolumn;
+        }
+        if has("colorcolumn") {
+            self.colorcolumn.clone_from(&from.colorcolumn);
         }
         if has("wrap") {
             self.wrap = from.wrap;
@@ -3474,6 +3553,7 @@ impl WinOpts {
     /// Fills the scratch fields of `o`; `scrolloff`, `sidescrolloff` and `fillchars` are the local value or else the one of `global`.
     pub fn store(&self, o: &mut Options, global: &Options) {
         (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
+        (o.cursorcolumn, o.colorcolumn) = (self.cursorcolumn, self.colorcolumn.clone());
         (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
         (o.previewwindow, o.winfixbuf) = (self.previewwindow, self.winfixbuf);
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());

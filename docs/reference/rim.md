@@ -427,6 +427,9 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `number` | `nu` | off | absolute line numbers |
 | `relativenumber` | `rnu` | off | distances from the cursor line; with `number`, the cursor line shows its absolute number, else `0` |
 | `cursorline` | `cul` | off | cursor line background |
+| `cursorcolumn` | `cuc` | off | window-local: the screen column of the cursor (`w_virtcol`) in `CursorColumn` on every other row of the window, under the colors of the text and over a 'cursorline' that is not `line` only (`win_line`, `vcol_hlc`); not in a Visual area, a search match or the filler rows |
+| `colorcolumn` | `cc` | empty | window-local: columns in `ColorColumn`, numbers or `+N`/`-N` from 'textwidth' (none when it is 0), sorted, at most 255 (`check_colorcolumn`, `E474`); drawn as 'cursorcolumn' (which wins on its column), and also on the text of a closed fold; a `0` draws none. `colorcolumn_draws_as_neovim_does` replays `colcol.cases` (64 screens of `tools/colcol_oracle.py`) |
+| `textwidth` | `tw` | 0 | buffer-local, not below 0 (`E487`); saved and set to 0 by 'binary'; read only by 'colorcolumn' (see [limitations.md](limitations.md)) |
 | `wrap` | | on | long lines continue on the next screen rows, as Neovim lays them out: the virtual column runs on over the line, so a Tab goes up to the next multiple of `tabstop` and may go over the edge into the next row, and a wide char that would start in the last cell of a row leaves a `>` there and is drawn on the next row; `nowrap` scrolls sideways |
 | `tabstop` | `ts` | 8 | tab width (1–9999), the width Tab inserts |
 | `smarttab` | `sta` | on | Tab in an indent is a `shiftwidth` and Backspace there goes back one (Neovim's default; with `shiftwidth` equal to the tab width Tab is unchanged) |

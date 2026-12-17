@@ -375,11 +375,9 @@ impl Editor {
         self.win.nrwidth_line_count.set(0);
     }
 
-    /// The style of the number of a line (`get_line_number_attr`): `LineNr`, `CursorLineNr`, `LineNrAbove` or `LineNrBelow`, with the
-    /// `numhl` group of a sign over it.
-    pub(super) fn num_hl_style(&self, line: usize, numhl: usize) -> super::highlight::Style {
-        let env = self.buf.opts.env();
-        let on_cursor = self.win.opts.cursorline && line == self.cursorline_row();
+    /// The style of the number of a line (`get_line_number_attr`) in the color plane of `env`: `LineNr`, `CursorLineNr` (`on_cursor`:
+    /// `use_cursor_line_nr`), `LineNrAbove` or `LineNrBelow`, with the `numhl` group of a sign over it.
+    fn num_hl_style_cul(&self, line: usize, numhl: usize, on_cursor: bool, env: super::highlight::Env) -> super::highlight::Style {
         let name = if on_cursor {
             "CursorLineNr"
         } else if self.win.opts.relativenumber && line < self.win.line {
@@ -390,10 +388,15 @@ impl Editor {
             "LineNr"
         };
         let base = self.hl_groups.style(name, env).unwrap_or_default();
-        match self.group_hl_pub(numhl) {
+        match self.group_hl_env(numhl, env) {
             Some(n) if numhl != 0 => base.combine(n),
             _ => base,
         }
+    }
+
+    /// The style of highlight group number `id` in the color plane of `env`.
+    fn group_hl_env(&self, id: usize, env: super::highlight::Env) -> Option<super::highlight::Style> {
+        self.hl_groups.style(self.hl_groups.group_name(id as i64)?, env)
     }
 
     /// `w_cursorline`: the line the cursor line highlight is on, from 0 (the first line of the closed fold the cursor is in).
@@ -405,12 +408,12 @@ impl Editor {
     }
 
     /// `statuscol_T` of a line (1-based) of the current window.
-    pub(super) fn make_statuscol(&self, lnum: i64, width: usize, fdc: usize) -> StatusCol {
+    pub(super) fn make_statuscol(&self, lnum: i64, width: usize, fdc: usize, is_virt: bool) -> StatusCol {
         let row = (lnum - 1).max(0) as usize;
         let signs = self.row_signs(row);
         let cul = self.win.opts.cursorline && row == self.cursorline_row();
         let sign_cul_id = if cul { signs.as_ref().map_or(0, |r| r.cul_hl) } else { 0 };
-        let fold_cells = if fdc > 0 { self.fold_column_text(lnum, fdc) } else { String::new() };
+        let fold_cells = if fdc > 0 { self.fold_column_cells(lnum, lnum, fdc, is_virt) } else { String::new() };
         StatusCol { width, sign_cul_id, signs, fdc, fold_cells }
     }
 
@@ -429,9 +432,15 @@ impl Editor {
     /// line. `width` is the width of the whole column (`win_col_off`), `fdc` the fold column in it. None when the column is too narrow or
     /// the format went wrong: its width is changed, and `stc_redraw` asks for the window to be drawn again.
     pub(super) fn stc_out(&mut self, lnum: i64, virtnum: i64, width: usize, fdc: usize) -> Option<(StlOut, StatusCol)> {
-        let mut stcp = self.make_statuscol(lnum, width, fdc);
+        self.stc_out_at(lnum, lnum, virtnum, virtnum == 0, width, fdc)
+    }
+
+    /// `stc_out` of a row of line `row_lnum` (`wlv->lnum`) whose `v:lnum` is `lnum` (the line above for its virtual lines); `v:lnum`
+    /// and `v:relnum` are set only when `set_rel`.
+    fn stc_out_at(&mut self, row_lnum: i64, lnum: i64, virtnum: i64, set_rel: bool, width: usize, fdc: usize) -> Option<(StlOut, StatusCol)> {
+        let mut stcp = self.make_statuscol(row_lnum, width, fdc, virtnum < 0);
         let line = (lnum - 1).max(0) as usize;
-        let relnum = if virtnum == 0 { self.rel_lnum_pub(line).abs() } else { -1 };
+        let relnum = if set_rel { self.rel_lnum_pub(line).abs() } else { -1 };
         let (nu, rnu) = (self.win.opts.number, self.win.opts.relativenumber);
         let lines = self.line_count();
         let nrcount = if rnu && !nu { self.win.rows } else { lines } as i64;
@@ -473,35 +482,63 @@ impl Editor {
 
     /// `draw_statuscol`: the spans of one screen row of the status column.
     pub(super) fn stc_spans(&mut self, lnum: i64, virtnum: i64, width: usize, fdc: usize) -> Option<(Vec<super::render::Span>, Vec<ClickRec>)> {
+        self.stc_spans_at(lnum, virtnum, None, width, fdc)
+    }
+
+    /// `draw_statuscol` of a filler row of line `lnum` (diff filler or virtual line, `virtnum` < 0): `prev` says whether the row
+    /// belongs to the line above (a virtual line below it: `v:lnum` and the `numhl` are of that line), `set_rel` whether `v:lnum` and
+    /// `v:relnum` are set (the first row of the filler, and the first one of the line itself).
+    pub(super) fn stc_filler_spans(&mut self, lnum: i64, virtnum: i64, prev: bool, set_rel: bool, width: usize, fdc: usize) -> Option<Vec<super::render::Span>> {
+        self.stc_spans_at(lnum, virtnum, Some((prev, set_rel)), width, fdc).map(|(s, _)| s)
+    }
+
+    fn stc_spans_at(&mut self, lnum: i64, virtnum: i64, filler: Option<(bool, bool)>, width: usize, fdc: usize) -> Option<(Vec<super::render::Span>, Vec<ClickRec>)> {
         use super::render::{Span, Style};
-        let (out, stcp) = self.stc_out(lnum, virtnum, width, fdc)?;
+        let prev = filler.is_some_and(|f| f.0);
+        let (out, stcp) = match filler {
+            Some((prev, set_rel)) => self.stc_out_at(lnum, lnum - i64::from(prev), virtnum, set_rel, width, fdc)?,
+            None => self.stc_out(lnum, virtnum, width, fdc)?,
+        };
         let line = (lnum - 1).max(0) as usize;
         let cul = self.win.opts.cursorline && line == self.cursorline_row();
-        let num_style = self.num_hl_style(line, stcp.signs.as_ref().map_or(0, |r| r.num_hl));
+        // (A filler row is above the text: never `CursorLineNr`; the virtual lines below a line take the `numhl` of that line.)
+        let numhl = if prev { self.row_signs(line.saturating_sub(1)).map_or(0, |r| r.num_hl) } else { stcp.signs.as_ref().map_or(0, |r| r.num_hl) };
+        let on_cursor = filler.is_none() && cul;
+        // (Neovim tells cells apart by the colors of both planes: each attribute is worked out in both.)
         let env = self.buf.opts.env();
-        let scl_style = self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
+        let attrs = |env: super::highlight::Env| {
+            let num_style = self.num_hl_style_cul(line, numhl, on_cursor, env);
+            let scl_style = self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
+            let mut cur = vec![num_style];
+            for rec in &out.hl {
+                let base = match rec.item {
+                    b's' => scl_style,
+                    b'C' => super::highlight::Style::default(),
+                    _ => num_style,
+                };
+                let named = if rec.userhl < 0 { self.group_hl_env((-rec.userhl) as usize, env) } else { None };
+                cur.push(base.combine(named.unwrap_or_default()));
+            }
+            cur
+        };
+        let (a, b) = (attrs(env), attrs(super::highlight::Env { gui: !env.gui, ..env }));
+        let style = |i: usize| Style::Dual(a[i], b[i]);
         let mut spans: Vec<Span> = Vec::new();
         let mut p = 0usize;
-        let mut cur = num_style;
-        for rec in &out.hl {
+        let mut cur = 0;
+        for (i, rec) in out.hl.iter().enumerate() {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..start]) });
+                spans.push(Span { style: style(cur), text: graphemes::transstr(&out.text[p..start]) });
             }
-            let base = match rec.item {
-                b's' => scl_style,
-                b'C' => super::highlight::Style::default(),
-                _ => num_style,
-            };
-            let named = if rec.userhl < 0 { self.group_hl_pub((-rec.userhl) as usize) } else { None };
-            cur = base.combine(named.unwrap_or_default());
+            cur = i + 1;
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..]) });
+            spans.push(Span { style: style(cur), text: graphemes::transstr(&out.text[p..]) });
         }
         if width > out.width {
-            spans.push(Span { style: Style::Syntax(cur), text: " ".repeat(width - out.width) });
+            spans.push(Span { style: style(cur), text: " ".repeat(width - out.width) });
         }
         Some((spans, out.clicks))
     }

@@ -1149,7 +1149,7 @@ impl Editor {
 
     /// `park_and_take`; without `clamp` the cursor of the window taken stays past the end of its line in Normal mode, as a visit
     /// (`switch_win`) leaves `w_cursor` alone.
-    fn park_and_take_ext(&mut self, id: usize, clamp: bool) {
+    pub(super) fn park_and_take_ext(&mut self, id: usize, clamp: bool) {
         self.win.off = self.mark_at(self.offset());
         let i = self.windows.iter().position(|w| w.id == id).expect("a known window");
         mem::swap(&mut self.win, &mut self.windows[i]);
@@ -1445,8 +1445,10 @@ impl Editor {
         // `restore_win`: the window comes back unless autocommands closed it or it is in another tab page (a window out of the layout
         // while it moves, as `win_totop` does, still comes back).
         let gone = self.window_by_id(back).is_none() || self.tab_of_win(back).is_some_and(|t| t != self.cur_tab);
+        // (`restore_win` gives `curwin` back as it was: no `check_cursor`, the cursor of Visual mode stays past the end of the line while
+        // 'scrollbind' turns Visual mode off.)
         if self.win.id != back && !gone {
-            self.park_and_take(back);
+            self.park_and_take_ext(back, false);
         }
         r
     }

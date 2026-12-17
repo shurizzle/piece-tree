@@ -19,7 +19,8 @@ through `tools/nvim_ui.py`; replayed by `tabline_draws_as_neovim_does`).
   in the fields of the editor; `swap_tab` exchanges them with its `TabPage` (which holds placeholders while it is current).
 - `with_tab_window(i, id, f)` is `switch_win_noblock(.., no_display)` and `restore_win_noblock`: `f` runs with tab page `i` and its
   window `id` current, no autocommands, and the tab page and window come back if they are still there (an autocommand of `f` may
-  close them); the current window of the visited tab page stays what it was. `with_window` restores the window only when it is
+  close them); the current window of the visited tab page stays what it was. Neither way clamps the cursor (`check_cursor` is the
+  callers': `win_execute()` does it after the command, `win_execute_after`). `with_window` restores the window only when it is
   still in the tab page.
 - `FOR_ALL_TAB_WINDOWS` is `all_tab_windows()` (the tab pages in order); `FOR_ALL_WINDOWS` is `win_list()` (current tab page).
 

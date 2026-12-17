@@ -429,6 +429,8 @@ pub(super) struct VtLine {
     pub chunks: Vec<VtChunk>,
     pub leftcol: bool,
     pub scroll: bool,
+    /// Of a mark of the line above (not `virt_lines_above`): `n_virt_below`.
+    pub below: bool,
 }
 
 impl super::Editor {
@@ -464,7 +466,7 @@ impl super::Editor {
                         Some(text) => chunks.push(VtChunk { text: text.clone(), style: merged }),
                     }
                 }
-                VtLine { chunks, leftcol: l.leftcol, scroll: l.scroll }
+                VtLine { chunks, leftcol: l.leftcol, scroll: l.scroll, below: !l.above }
             })
             .collect()
     }
@@ -478,10 +480,10 @@ impl super::Editor {
     }
 
     /// The row of a virtual line: blanks to the text column (the first one with `virt_lines_leftcol`), then its chunks up to the window edge.
-    pub(super) fn virt_line_row(&self, line: &VtLine, w: usize, gutter: usize, tabs: graphemes::Tabs) -> Vec<Span> {
+    /// `gut` is the columns left of the text (`render.rs` `filler_gutter`), none when the line starts in the first column.
+    pub(super) fn virt_line_row(&self, line: &VtLine, w: usize, gutter: usize, gut: Option<Vec<Span>>, tabs: graphemes::Tabs) -> Vec<Span> {
         let start = if line.leftcol { 0 } else { gutter };
-        // (The number column of a row of filler is blank with the colors of the numbers.)
-        let mut spans = vec![Span { style: if self.win.opts.number || self.win.opts.relativenumber { Style::Number } else { Style::Plain }, text: " ".repeat(start.min(w)) }];
+        let mut spans = gut.unwrap_or_default();
         let skip = if line.scroll { self.win.left } else { 0 };
         let mut chunks = line.chunks.clone();
         // `skip_cells` of a 'nowrap' window scrolled right: the cells left of the window are not drawn.
