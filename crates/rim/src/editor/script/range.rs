@@ -324,14 +324,15 @@ impl Editor {
     }
 
     /// `invalid_range` for the address type of the command, with the number of lines of the text.
-    pub(super) fn invalid_range(&self, r: &Range, t: AddrType, has_range_flag: bool) -> Option<&'static str> {
+    /// `one_more`: `:diffget` and `:diffput` may name the line after the last one.
+    pub(super) fn invalid_range(&self, r: &Range, t: AddrType, has_range_flag: bool, one_more: bool) -> Option<&'static str> {
         if r.line1 < 0 || r.line2 < 0 || r.line1 > r.line2 {
             return Some("E16: Invalid range");
         }
         if has_range_flag {
             let (_, last) = self.addr_context(t);
             let bad = match t {
-                AddrType::Lines => r.line2 > self.line_count() as i64,
+                AddrType::Lines => r.line2 > self.line_count() as i64 + i64::from(one_more),
                 AddrType::Buffers => r.line1 < 1 || r.line2 > last,
                 AddrType::LoadedBuffers => self.buffer_bounds(t) == (0, 0) || r.line1 < self.buffer_bounds(t).0 || r.line2 > self.buffer_bounds(t).1,
                 AddrType::Windows => r.line2 > last,

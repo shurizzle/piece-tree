@@ -391,8 +391,9 @@ impl Editor {
         Cand { start, items: filter(pool, token, fuzzy, false, false) }
     }
 
-    fn buffer_candidates(&self, token: &str, word: usize) -> Cand {
-        let mut all: Vec<_> = self.all_buffers().into_iter().filter(|b| b.listed).collect();
+    fn buffer_candidates(&self, token: &str, word: usize, diff: bool) -> Cand {
+        // `BUF_DIFF_FILTER`: the buffers `:diffget` and `:diffput` can take, in diff mode and not the current one.
+        let mut all: Vec<_> = self.all_buffers().into_iter().filter(|b| b.listed && (!diff || (b.id != self.buf.id && self.diff_mode_buf(b.id)))).collect();
         if parse_mode(&self.buf.opts.wildmode).is_some_and(|s| s.iter().any(|st| st.lastused)) {
             // The buffer being edited is the latest one used.
             all.sort_by_key(|b| std::cmp::Reverse(if b.id == self.buf.id { u64::MAX } else { b.used }));
@@ -423,9 +424,7 @@ impl Editor {
                 c.items.retain(|i| i.ends_with('/'));
                 Some(c)
             }
-            "buffer" => Some(self.buffer_candidates(token, start)),
-            // There is no diff mode: no buffer is in it.
-            "diff_buffer" => Some(Cand { start, items: Vec::new() }),
+            "buffer" | "diff_buffer" => Some(self.buffer_candidates(token, start, ctx.kind == "diff_buffer")),
             // The groups complete with the events of `:autocmd` and `:doautocmd`.
             "event" if line[..start].split([' ', '\t', '|']).any(|w| matches!(super::script::cmdline::find_command(w.trim_end_matches('!')), Some("autocmd" | "doautocmd" | "doautoall"))) => {
                 let mut items = self.expand_generic("augroup", token).unwrap_or_default();
@@ -504,7 +503,7 @@ impl Editor {
         } else if ex::abbr(name, "colo", "colorscheme") && done.is_empty() {
             Cand { start: word, items: filter(self.color_scheme_names(), token, self.fuzzy(), false, false) }
         } else if ex::abbr(name, "b", "buffer") || ex::abbr(name, "bd", "bdelete") {
-            self.buffer_candidates(token, word)
+            self.buffer_candidates(token, word, false)
         } else if ex::abbr(name, "sy", "syntax") && done.is_empty() {
             Cand { start: word, items: filter(["on", "off"].map(String::from), token, false, false, false) }
         } else if ex::abbr(name, "mes", "messages") && done.is_empty() {
@@ -580,7 +579,7 @@ impl Editor {
         let fuzzy = self.fuzzy();
         Some(match kind {
             "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmdline" | "shellcmd" => self.file_candidates(token, word),
-            "buffer" | "diff_buffer" => self.buffer_candidates(token, word),
+            "buffer" | "diff_buffer" => self.buffer_candidates(token, word, kind == "diff_buffer"),
             "option" => self.set_candidates(token, word),
             "color" => Cand { start: word, items: filter(self.color_scheme_names(), token, fuzzy, false, false) },
             "menu" => {

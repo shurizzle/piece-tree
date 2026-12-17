@@ -51,9 +51,9 @@ fn g_of(k: char) -> Option<char> {
 
 /// Whether `k` (a parsed key) is a motion.
 /// `[` and `]` with an argument that makes them a motion: `[{`, `[(`, `]}`, `])`, `[#`, `]#`, `[*`, `[/`, `]*`, `]/`, `[m`, `]m`, `[M`, `]M`, `[[`,
-/// `[]`, `]]`, `][` (`nv_brackets`); `[z`, `]p` and the rest are commands.
+/// `[]`, `]]`, `][`, `[c`, `]c` (`nv_brackets`); `[z`, `]p` and the rest are commands.
 pub(super) fn is_bracket_motion(key: char, arg: Option<char>) -> bool {
-    matches!((key, arg), ('[', Some('{' | '(' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']')) | (']', Some('}' | ')' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']')))
+    matches!((key, arg), ('[', Some('{' | '(' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']' | 'c')) | (']', Some('}' | ')' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']' | 'c')))
 }
 
 /// `nv_down` and `nv_up` of the command table: `Ctrl+N` and `Ctrl+J` are `j`, `Ctrl+P` is `k`.
@@ -115,6 +115,8 @@ pub(super) struct Cmd {
     pub tail: Tail,
     /// `v`, `V` or `CTRL-V` typed after the operator: the motion is charwise (exclusive and inclusive swap), linewise or blockwise.
     pub force: Option<char>,
+    /// `cap->opcount` of `dp` and `do`: the count typed before the operator (the one after it is not their argument).
+    pub opcount: Option<usize>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -297,7 +299,8 @@ pub(super) fn parse(s: &str) -> Parse {
             it.next();
         }
     }
-    Parse::Cmd(Cmd { reg, count, op, key, arg, tail, force })
+    let opcount = if op == Some('d') && matches!(key, 'p' | 'o') { c1 } else { None };
+    Parse::Cmd(Cmd { reg, count, op, key, arg, tail, force, opcount })
 }
 
 fn register(it: &mut Peekable<Chars>, reg: &mut Option<char>) -> Result<(), Parse> {
@@ -600,7 +603,7 @@ mod tests {
     use super::*;
 
     fn cmd(count: Option<usize>, op: Option<char>, key: char, arg: Option<char>) -> Parse {
-        Parse::Cmd(Cmd { reg: None, count, op, key, arg, tail: Tail::default(), force: None })
+        Parse::Cmd(Cmd { reg: None, count, op, key, arg, tail: Tail::default(), force: None, opcount: None })
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -659,7 +662,7 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn registers() {
-        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None, tail: Tail::default(), force: None });
+        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None, tail: Tail::default(), force: None, opcount: None });
         assert_eq!(parse("\"ayy"), reg('a', None, Some('y'), 'y'));
         assert_eq!(parse("\"a3p"), reg('a', Some(3), None, 'p'));
         assert_eq!(parse("3\"+p"), reg('+', Some(3), None, 'p'));

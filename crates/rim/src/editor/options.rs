@@ -271,6 +271,8 @@ pub(super) struct Options {
     /// `do_check_cursorbind`).
     pub scrollbind: bool,
     pub cursorbind: bool,
+    /// 'diff' (window): the window takes part in diff mode (`w_p_diff`).
+    pub diff: bool,
     /// Searches ignore case; with `smartcase`, only while the pattern has no uppercase letter.
     pub ignorecase: bool,
     pub smartcase: bool,
@@ -424,6 +426,10 @@ pub(super) struct Options {
     pub switchbuf: String,
     /// `'scrollopt'` (global): how 'scrollbind' windows follow: `ver`, `hor`, `jump`.
     pub scrollopt: String,
+    /// 'diffopt' (global): what diff mode shows and how it compares (`diffopt_changed`), and 'diffexpr' (global): the expression
+    /// that makes the diff file instead of the internal diff.
+    pub diffopt: String,
+    pub diffexpr: String,
     /// `'viewdir'` and `'viewoptions'` (global): where `:mkview` writes and what it saves.
     pub viewdir: String,
     /// `'undodir'` (global): where the undo files are (`undofile()`; rim writes none).
@@ -630,6 +636,7 @@ impl Default for Options {
             smoothscroll: false,
             scrollbind: false,
             cursorbind: false,
+            diff: false,
             ignorecase: false,
             smartcase: false,
             hlsearch: true,
@@ -719,6 +726,8 @@ impl Default for Options {
             jumpoptions: "clean".into(),
             switchbuf: "uselast".into(),
             scrollopt: "ver,jump".into(),
+            diffopt: super::diff::DEFAULT_DIFFOPT.into(),
+            diffexpr: String::new(),
             viewdir: default_viewdir(),
             undodir: default_state_dir("undo"),
             directory: default_state_dir("swap"),
@@ -990,6 +999,9 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("scrollopt", Some("sbo"), false),
     ("scrollbind", Some("scb"), true),
     ("cursorbind", Some("crb"), true),
+    ("diff", None, true),
+    ("diffopt", Some("dip"), false),
+    ("diffexpr", Some("dex"), false),
     ("viewdir", Some("vdir"), false),
     ("undodir", Some("udir"), false),
     ("directory", Some("dir"), false),
@@ -1121,6 +1133,7 @@ impl Options {
         (to.quickfixtextfunc, to.chistory) = (self.quickfixtextfunc.clone(), self.chistory);
         to.switchbuf = self.switchbuf.clone();
         to.scrollopt = self.scrollopt.clone();
+        (to.diffopt, to.diffexpr) = (self.diffopt.clone(), self.diffexpr.clone());
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.undodir = self.undodir.clone();
         (to.directory, to.shada) = (self.directory.clone(), self.shada.clone());
@@ -1184,7 +1197,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1471,6 +1484,7 @@ impl Options {
             "writeany" => Some(&mut self.writeany),
             "scrollbind" => Some(&mut self.scrollbind),
             "cursorbind" => Some(&mut self.cursorbind),
+            "diff" => Some(&mut self.diff),
             "modelineexpr" => Some(&mut self.modelineexpr),
             "tagbsearch" => Some(&mut self.tagbsearch),
             "tagrelative" => Some(&mut self.tagrelative),
@@ -1568,6 +1582,7 @@ impl Options {
             "writeany" => on(self.writeany, name),
             "scrollbind" => on(self.scrollbind, name),
             "cursorbind" => on(self.cursorbind, name),
+            "diff" => on(self.diff, name),
             "modelineexpr" => on(self.modelineexpr, name),
             "tagbsearch" => on(self.tagbsearch, name),
             "tagrelative" => on(self.tagrelative, name),
@@ -1649,6 +1664,8 @@ impl Options {
             "jumpoptions" => format!("jumpoptions={}", self.jumpoptions),
             "switchbuf" => format!("switchbuf={}", self.switchbuf),
             "scrollopt" => format!("scrollopt={}", self.scrollopt),
+            "diffopt" => format!("diffopt={}", self.diffopt),
+            "diffexpr" => format!("diffexpr={}", self.diffexpr),
             "viewdir" => format!("viewdir={}", self.viewdir),
             "undodir" => format!("undodir={}", self.undodir),
             "directory" => format!("directory={}", self.directory),
@@ -1994,6 +2011,9 @@ impl Options {
             "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "scrollopt" => self.scrollopt = opt_strings_flags(value, &["ver", "hor", "jump"], true).then(|| value.to_string()).ok_or_else(invalid)?,
+            // `did_set_diffopt`: `diffopt_changed` refuses what it cannot parse (it is applied by `Editor::diffopt_changed`).
+            "diffopt" => self.diffopt = super::diff::parse_diffopt(value).map(|_| value.to_string()).ok_or_else(invalid)?,
+            "diffexpr" => self.diffexpr = value.to_string(),
             "switchbuf" => self.switchbuf = opt_strings_flags(value, &["useopen", "usetab", "split", "newtab", "vsplit", "uselast"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildignore" => self.wildignore = value.to_string(),
@@ -2385,6 +2405,11 @@ impl Options {
         if modeline && MODELINE_EXPR.contains(&name) && !self.modelineexpr {
             return (argp, Err("E992: Not allowed in a modeline when 'modelineexpr' is off".into()));
         }
+        // In diff mode some options are overruled. This avoids that 'foldmethod' becomes "marker" instead of "diff" and that "wrap"
+        // gets set.
+        if modeline && self.diff && matches!(name, "foldmethod" | "wrap") {
+            return (argp, Ok(()));
+        }
         // `validate_opt_idx`: a secure option is not even shown in the sandbox.
         if sandbox && is_secure(name) {
             return (argp, Err("E48: Not allowed in sandbox".into()));
@@ -2636,7 +2661,7 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory"
@@ -2930,6 +2955,7 @@ fn meta(name: &str) -> Meta {
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "diffopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "switchbuf" | "scrollopt" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
@@ -3298,6 +3324,9 @@ pub struct WinOpts {
     pub smoothscroll: bool,
     pub scrollbind: bool,
     pub cursorbind: bool,
+    pub diff: bool,
+    /// What `diff_win_options` saved for `ex_diffoff` (`w_p_diff_saved`, `w_p_scb_save`...).
+    pub diff_save: super::diff::DiffSave,
     pub winfixheight: bool,
     pub winfixwidth: bool,
     pub winfixbuf: bool,
@@ -3334,14 +3363,14 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3376,6 +3405,9 @@ impl WinOpts {
         }
         if has("cursorbind") {
             self.cursorbind = from.cursorbind;
+        }
+        if has("diff") {
+            self.diff = from.diff;
         }
         if has("winfixheight") {
             self.winfixheight = from.winfixheight;
@@ -3451,7 +3483,7 @@ impl WinOpts {
         o.winhl_dead = self.winhl_dead;
         o.arabic = self.arabic;
         o.smoothscroll = self.smoothscroll;
-        (o.scrollbind, o.cursorbind) = (self.scrollbind, self.cursorbind);
+        (o.scrollbind, o.cursorbind, o.diff) = (self.scrollbind, self.cursorbind, self.diff);
         o.scrolloff = self.scrolloff.unwrap_or(global.scrolloff);
         o.sidescrolloff = self.sidescrolloff.unwrap_or(global.sidescrolloff);
         o.local_fillchars = self.fillchars.clone();

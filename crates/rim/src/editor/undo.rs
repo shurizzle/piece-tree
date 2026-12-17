@@ -708,6 +708,7 @@ impl Editor {
             }
             // `changed_lines(top + 1, 0, ..)` sets `'.`.
             if old > 0 || new > 0 {
+                self.diff_changed(top as i64 + 1);
                 self.cursormoved_changed(top, top + old, new as isize - old as isize);
                 self.buf.marks.insert('.', Mark { line: top, col: 0 });
                 self.add_change();

@@ -6,6 +6,16 @@
 
 use std::cell::Cell;
 
+thread_local! {
+    /// `fold_changed`: a fold was made, moved or taken away since `foldUpdateIEMS` started (`fold.c` keeps it in a static).
+    pub(super) static FOLD_CHANGED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// `fold_changed = true`.
+pub(super) fn set_fold_changed() {
+    FOLD_CHANGED.with(|c| c.set(true));
+}
+
 /// `MAXLNUM`.
 pub(super) const MAXLNUM: i64 = i32::MAX as i64;
 
@@ -705,6 +715,7 @@ pub(super) fn fold_split(gap: &mut Vec<Fold>, i: usize, top: i64, bot: i64) {
     next.nested = moved;
     gap[i].len = top - gap[i].top;
     gap.insert(i + 1, next);
+    set_fold_changed();
 }
 
 /// `foldRemove`: the lines `top` to `bot` are not in a fold any more.
@@ -729,6 +740,7 @@ pub(super) fn fold_remove(gap: &mut Vec<Fold>, top: i64, bot: i64) {
                 // 2: truncate the fold at `top`.
                 gap[i].len = top - ft;
             }
+            set_fold_changed();
             continue;
         }
         if i >= gap.len() || gap[i].top > bot {
@@ -736,6 +748,8 @@ pub(super) fn fold_remove(gap: &mut Vec<Fold>, top: i64, bot: i64) {
             break;
         }
         if gap[i].top >= top {
+            // Found an entry below top.
+            set_fold_changed();
             if gap[i].top + gap[i].len - 1 > bot {
                 // 5: make the fold that includes `bot` start below `bot`.
                 let ft = gap[i].top;

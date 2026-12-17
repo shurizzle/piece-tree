@@ -265,7 +265,14 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     let local = |e: &Editor, w: usize| if w == e.win.id { e.win.localdir.is_some() } else { e.windows.iter().any(|x| x.id == w && x.localdir.is_some()) };
     let cwd = (id != e.win.id && (local(e, e.win.id) || local(e, id))).then(crate::editor::buffers::cwd).flatten();
     let tp = e.tab_of_win(id).unwrap_or(e.cur_tab);
-    let r = e.with_tab_window(tp, id, |e| f_execute(e, &a[1..]));
+    let r = e.with_tab_window(tp, id, |e| {
+        // `win_execute_before`: `check_cursor(curwin)` (a 'cursorbind' window may have its cursor past the end of the line).
+        e.win.line = e.win.line.min(e.line_count() - 1);
+        if !matches!(e.mode, crate::editor::Mode::Insert) {
+            e.clamp_normal();
+        }
+        f_execute(e, &a[1..])
+    });
     if let Some(cwd) = cwd {
         let _ = std::env::set_current_dir(&cwd);
         crate::editor::buffers::forget_cwd();

@@ -408,7 +408,7 @@ impl Editor {
                 }
                 if !arg.as_bytes()[0].is_ascii_digit() {
                     let p = skiptowhite_esc(arg);
-                    bnr = self.buflist_findpat_shown(&arg[..p], arg, action == BufAction::Wipe);
+                    bnr = self.buflist_findpat_shown(&arg[..p], arg, action == BufAction::Wipe, false);
                     if bnr < 0 {
                         break;
                     }

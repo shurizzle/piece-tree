@@ -411,6 +411,7 @@ impl Editor {
         }
         self.did_set_background();
         let mut new = WinOpts::load(&self.buf.opts, self.win.opts.scrolloff, self.win.opts.sidescrolloff);
+        new.diff_save = self.win.opts.diff_save.clone();
         if scrolloff {
             new.scrolloff = local.then_some(self.buf.opts.scrolloff);
         }
@@ -464,6 +465,14 @@ impl Editor {
         }
         if named.contains(&"scrollbind") {
             self.did_set_scrollbind();
+        }
+        // `did_set_diff`: the buffer may join or leave the diff buffers.
+        if named.contains(&"diff") {
+            self.diff_buf_adjust(self.win.id);
+        }
+        // `did_set_diffopt`.
+        if named.contains(&"diffopt") {
+            self.diffopt_changed();
         }
         // `check_redraw` of the options that redraw the window (`kOptFlagRedrWin`): the cursor, the bottom line and the top line are
         // worked out again.
@@ -1219,8 +1228,19 @@ impl Editor {
                 Ok(())
             }
             _ if abbr(n, "colo", "colorscheme") => self.colorscheme_cmd(a),
-            // `:diffupdate`: there is no diff mode to update.
-            _ if abbr(n, "dif", "diffupdate") => Ok(()),
+            _ if abbr(n, "dif", "diffupdate") => {
+                self.ex_diffupdate(bang);
+                Ok(())
+            }
+            _ if abbr(n, "difft", "diffthis") => {
+                self.ex_diffthis();
+                Ok(())
+            }
+            _ if abbr(n, "diffo", "diffoff") => {
+                self.ex_diffoff(bang);
+                Ok(())
+            }
+            _ if abbr(n, "diffs", "diffsplit") => self.ex_diffsplit(a, bang),
             _ if abbr(n, "mat", "match") => {
                 let id = self.window_arg(r).unwrap_or(1);
                 self.ex_match(id, a)

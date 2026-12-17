@@ -121,6 +121,8 @@ pub(super) struct Buffer {
     pub loaded: Text,
     /// The file had no bytes, or there was none.
     pub empty_at_open: bool,
+    /// The version of the text that an edit left with one empty line (`ml_replace` clears `ML_EMPTY`); an undo goes to another one.
+    pub ml_filled: Option<usize>,
     /// `ml_chunksize`: the sizes of the lines are kept once a line was added or deleted or changed its length (`ml_updatechunk`); before
     /// that `line2byte()` has nothing to count with.
     pub chunks: bool,
@@ -206,6 +208,7 @@ impl Buffer {
             start_endofline: opts.endofline,
             loaded: doc.text().clone(),
             empty_at_open: doc.text().is_empty(),
+            ml_filled: None,
             chunks: !doc.text().is_empty(),
             doc,
             path,
@@ -271,7 +274,7 @@ impl Buffer {
         self.start_eol = self.doc.eol();
         (self.opts.endofline, self.start_endofline) = (true, true);
         self.loaded = self.doc.text().clone();
-        (self.empty_at_open, self.chunks) = (true, false);
+        (self.empty_at_open, self.chunks, self.ml_filled) = (true, false, None);
         self.undo = UndoTree::new(true);
         (self.u_line, self.syntax, self.new_change) = (None, None, false);
         self.cols = RefCell::default();
@@ -293,7 +296,7 @@ impl Buffer {
         self.undo = UndoTree::new(doc.text().is_empty());
         self.doc = doc;
         self.modified = false;
-        (self.opts.endofline, self.empty_at_open, self.chunks) = (endofline, !had_bytes, had_bytes);
+        (self.opts.endofline, self.empty_at_open, self.chunks, self.ml_filled) = (endofline, !had_bytes, had_bytes, None);
         self.save_file_ff();
         self.modelines_pending = self.path.is_some();
         self.unloaded = false;
@@ -311,7 +314,7 @@ impl Buffer {
     /// `ML_EMPTY`: a write gives nothing for this buffer. A file read into the buffer is not empty even
     /// when it holds a single line break (`loaded` is that version); one emptied by an edit is.
     pub fn ml_empty(&self) -> bool {
-        self.doc.text().is_empty() && (self.empty_at_open || !self.doc.text().ptr_eq(&self.loaded))
+        self.doc.text().is_empty() && self.ml_filled != Some(self.doc.seq()) && (self.empty_at_open || !self.doc.text().ptr_eq(&self.loaded))
     }
 
     /// `save_file_ff`: the line ending and `'endofline'` as the file has them now.
@@ -848,6 +851,9 @@ impl Editor {
             self.win.opts.fold.level = self.global_opts.foldlevelstart;
         }
         self.fold_update_all();
+        if self.win.opts.diff {
+            self.diff_buf_add(self.buf.id);
+        }
         self.win.reset_view();
         // `do_ecmd`: `w_scbind_pos` is the top line `update_topline` gives, which rim works out when it is needed.
         self.win.scbind_pos = super::bind::SCBIND_AT_TOP;
@@ -944,6 +950,7 @@ impl Editor {
         self.set_jump();
         let r = self.edit_file_inner(file, bang, reload, leave);
         if r.is_ok() {
+            self.ecmd_diff();
             // `do_ecmd`: `check_arg_idx(curwin)`.
             self.check_arg_idx();
             // `do_ecmd` ends with the buffer used now.
@@ -952,10 +959,20 @@ impl Editor {
         r
     }
 
+    /// `do_ecmd`: tell the diff stuff that this buffer is new and/or needs updating. Also needed when re-editing the same buffer,
+    /// because unloading will have removed it as a diff buffer.
+    fn ecmd_diff(&mut self) {
+        if self.win.opts.diff {
+            self.diff_buf_add(self.buf.id);
+            self.diff_invalidate(self.buf.id);
+        }
+    }
+
     /// `do_ecmd` of `:all`: no `setpcmark` (that is `do_exedit`'s).
     pub(super) fn edit_file_noj(&mut self, file: &str) -> Result<(), String> {
         let r = self.edit_file_inner(file, false, false, true);
         if r.is_ok() {
+            self.ecmd_diff();
             self.check_arg_idx();
             self.buf.last_used = super::undo::now();
         }
@@ -1061,7 +1078,7 @@ impl Editor {
             }
             self.unload_if_unused(prev, !hide);
         }
-        (self.buf.opts.endofline, self.buf.empty_at_open, self.buf.chunks) = (endofline, !had_bytes, had_bytes);
+        (self.buf.opts.endofline, self.buf.empty_at_open, self.buf.chunks, self.buf.ml_filled) = (endofline, !had_bytes, had_bytes, None);
         self.buf.save_file_ff();
         if denied {
             self.denied_message();

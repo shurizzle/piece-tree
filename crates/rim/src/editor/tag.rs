@@ -258,7 +258,7 @@ fn atoi(b: &[u8]) -> i64 {
 }
 
 /// `utf_fold` of a char (simple case folding).
-fn fold(c: char) -> char {
+pub(super) fn fold(c: char) -> char {
     let mut l = c.to_lowercase();
     match (l.next(), l.next()) {
         (Some(x), None) => x,

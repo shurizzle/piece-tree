@@ -539,6 +539,15 @@ impl Editor {
         self.fillchar(item, default)
     }
 
+    /// A filler line of diff mode: the `diff` item of 'fillchars' over the text columns.
+    // shortcut: the filler line is drawn without `DiffDelete` and without the fold, sign and number columns, port `win_line` of filler
+    // rows with the highlights of diff mode
+    pub(super) fn diff_filler_row(&self, w: usize, gutter: usize) -> Vec<Span> {
+        let c = self.fillchar("diff", '-');
+        let n = w.saturating_sub(gutter) / str_width(&c.to_string()).max(1);
+        vec![Span { style: Style::Plain, text: format!("{}{}", " ".repeat(gutter.min(w)), c.to_string().repeat(n)) }]
+    }
+
     fn fillchar(&self, item: &str, default: char) -> char {
         let w = &self.win.opts.fillchars;
         super::options::fillchar(if w.is_empty() { &self.global_opts.fillchars } else { w }, item, default)
@@ -1224,13 +1233,15 @@ impl Editor {
                 if n == text.line_count() && !last_fill_done {
                     last_fill_done = true;
                     let fill = self.virt_fill(n);
+                    let dfill = self.diff_check_fill(n as i64 + 1) as usize;
                     // (A window scrolled to the filler lines of the last line shows `w_topfill` of them, the last ones.)
-                    let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(fill.len()) } else { fill.len() };
-                    for vl in &fill[fill.len() - shown..] {
+                    let total = fill.len() + dfill;
+                    let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(total) } else { total };
+                    for k in total - shown..total {
                         if rows.len() >= self.win.rows {
                             break;
                         }
-                        rows.push(self.virt_line_row(vl, w, gutter, tabs));
+                        rows.push(if k < fill.len() { self.virt_line_row(&fill[k], w, gutter, tabs) } else { self.diff_filler_row(w, gutter) });
                         keys.push(None);
                         text_rows.push(None);
                         gutter_spans.push(0);
@@ -1255,12 +1266,15 @@ impl Editor {
             // The virtual lines above the line, over the rows of its text. The top line shows `w_topfill` of them (the last ones).
             {
                 let fill = self.virt_fill(n);
-                let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(fill.len()) } else { fill.len() };
-                for vl in &fill[fill.len() - shown..] {
+                // The filler lines of diff mode come below the virtual lines (`filler_lines` of `win_line`).
+                let dfill = self.diff_check_fill(n as i64 + 1) as usize;
+                let total = fill.len() + dfill;
+                let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(total) } else { total };
+                for k in total - shown..total {
                     if rows.len() >= self.win.rows {
                         break;
                     }
-                    rows.push(self.virt_line_row(vl, w, gutter, tabs));
+                    rows.push(if k < fill.len() { self.virt_line_row(&fill[k], w, gutter, tabs) } else { self.diff_filler_row(w, gutter) });
                     keys.push(None);
                     text_rows.push(None);
                     gutter_spans.push(0);
@@ -2069,6 +2083,11 @@ impl Editor {
         // `update_screen`: once the intro may not be shown it never comes back.
         if self.still_may_intro && !self.may_show_intro() {
             self.still_may_intro = false;
+        }
+        // May have postponed updating diffs.
+        self.diff_flush();
+        if self.diffg.need_redraw {
+            self.diff_redraw(true);
         }
         let base_seq = self.frame_seq;
         self.frame_seq += 1;

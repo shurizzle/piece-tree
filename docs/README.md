@@ -22,7 +22,7 @@ One topic per file. Fetch only what the task needs.
 | [reference/tabpages.md](reference/tabpages.md) | You touch tab pages in `rim` (`editor/tabpage.rs`): `:tabnew` and its family, `:tab {cmd}`, the tab pages line and its mouse, 'showtabline', 'tabline', the `Tab*` events, the tab page builtins and API |
 | [reference/scrollbind.md](reference/scrollbind.md) | You touch 'scrollbind', 'cursorbind', 'scrollopt', `:syncbind` (`editor/bind.rs`), the places that reset the binding, `:view`/`:sview`, `CTRL-W ^` |
 | [reference/autowrite.md](reference/autowrite.md) | You touch 'autowrite', 'autowriteall', 'write', 'writeany', 'confirm', `:confirm`, what happens to a changed buffer a command leaves (`check_changed`, `can_abandon`, `dialog_changed`), the checks of `:write`, `:wnext`, `:drop` (`editor/autowrite.rs`) |
-| [reference/diff.md](reference/diff.md) | You touch diff mode: the xdiff port (`editor/xdiff.rs`), its oracle, what of `diff.c` is not ported yet |
+| [reference/diff.md](reference/diff.md) | You touch diff mode: `editor/diff.rs` (`diff.c`, `linematch.c`), the xdiff port (`editor/xdiff.rs`), their oracles, what is not ported yet |
 | [reference/signs.md](reference/signs.md) | You touch `:sign`, the `sign_*()` functions or the sign column: how signs follow the text, 'signcolumn', what is not the same as Neovim |
 | [reference/statusline.md](reference/statusline.md) | You touch 'statusline', 'ruler', 'rulerformat', 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, status line, ruler, width rules, clicks |
 | [reference/autocmd.md](reference/autocmd.md) | You touch `:autocmd`, `:augroup`, `:doautocmd`, the events and where they fire (`script/autocmd.rs`, `auevents.rs`), `'eventignore'`, `<afile>`/`<abuf>`/`<amatch>` |

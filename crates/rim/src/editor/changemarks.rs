@@ -412,6 +412,11 @@ impl Editor {
         if folds {
             self.fold_mark_adjust(first as i64 + 1, end.min(super::fold::MAXLNUM as usize) as i64, amount.map(|a| a as i64), after as i64);
         }
+        // adjust diffs (a join, with neither the tops nor the folds, deletes its line for the diffs as `del_lines` does, below)
+        let line2 = end.min(super::diff::MAXLNUM as usize) as i64;
+        if tops || folds {
+            self.diff_mark_adjust(first as i64 + 1, line2, amount.map_or(super::diff::MAXLNUM, |a| a as i64), after as i64);
+        }
     }
 
     /// The top line of the windows other than the current one (`mark_adjust_internal`): they scroll only so.
@@ -515,6 +520,7 @@ impl Editor {
                 let col_amount = sc as isize - ws as isize + sp as isize;
                 self.mark_col_adjust(sl + 1, 0, -1, col_amount, spaces_removed);
                 self.mark_adjust_ex(sl + 2, usize::MAX, Some(-1), 0, false, false);
+                self.diff_mark_adjust(sl as i64 + 2, sl as i64 + 2, super::diff::MAXLNUM, -1);
                 // `del_lines` of the line that was joined.
                 self.fold_mark_adjust(sl as i64 + 2, sl as i64 + 2, None, -1);
                 self.adjust_other_tops(sl + 1, 1, None, -1);
@@ -536,6 +542,7 @@ impl Editor {
                     }
                     self.mark_col_adjust(sl + 1, 0, -1, sc as isize, 0);
                     self.mark_adjust_ex(sl + 2, usize::MAX, Some(-1), 0, false, false);
+                self.diff_mark_adjust(sl as i64 + 2, sl as i64 + 2, super::diff::MAXLNUM, -1);
                     self.fold_mark_adjust(sl as i64 + 2, sl as i64 + 2, None, -1);
                     self.adjust_other_tops(sl + 1, 1, None, -1);
                 }

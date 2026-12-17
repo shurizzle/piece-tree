@@ -44,5 +44,7 @@ Ported with this change: `:view` and `:sview` are `:edit` and `:split` with `rea
 another window shows it. `CTRL-W ^` (and `CTRL-W CTRL-^`) splits and edits the alternate buffer, or buffer N with a count
 (`E23`, `E86`), without the previous context mark.
 
-Not ported: diff mode (`'diff'` always binds vertically and syncs by the lines of the diff); 'virtualedit' (`coladd` is only what
-`winrestview()` set).
+Diff windows (`'diff'`) always bind vertically and sync by the lines of the diff: `check_scrollbind` takes `diff_set_topline`,
+'cursorbind' `diff_get_corresponding_line` ([diff.md](diff.md)).
+
+Not ported: 'virtualedit' (`coladd` is only what `winrestview()` set).

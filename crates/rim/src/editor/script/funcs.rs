@@ -429,6 +429,7 @@ const FUNCS: &[Func] = &[
     func("gettext", 1, 1, super::miscfuncs::f_gettext),
     func("did_filetype", 0, 0, super::miscfuncs::f_did_filetype),
     func("diff_filler", 1, 1, super::miscfuncs::f_diff_filler),
+    func("diff_hlID", 2, 2, super::miscfuncs::f_diff_hlid),
     func("swapname", 1, 1, super::miscfuncs::f_swapname),
     func("swapinfo", 1, 1, super::miscfuncs::f_swapinfo),
     func("filecopy", 2, 2, super::miscfuncs::f_filecopy),
@@ -3574,6 +3575,10 @@ fn var2fpos(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>) 
 
 /// `var2fpos` with `charcol`: the column is a char index (a List gives one, a position is turned into one).
 fn var2fpos_c(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<usize>, charcol: bool) -> Option<(usize, usize)> {
+    // `switch_win_noblock`: the position is of that window, in its buffer (`line('$', winid)`).
+    if let Some(id) = winid.filter(|&id| id != e.win.id && e.windows.iter().any(|w| w.id == id)) {
+        return e.with_window(id, |e| var2fpos_c(e, v, dollar_lnum, None, charcol));
+    }
     let count = e.line_count();
     // A position the cursor or a mark has: its byte column becomes a char index of its line.
     let conv = |e: &Editor, (l, c): (usize, usize)| {

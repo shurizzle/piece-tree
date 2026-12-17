@@ -35,6 +35,8 @@ pub(super) struct TabPage {
     pub ls_used: i64,
     /// `tp_did_tabclosedpre`.
     pub did_tabclosedpre: bool,
+    /// The diffs of the tab page.
+    pub diff: super::diff::DiffTab,
 }
 
 impl TabPage {
@@ -56,6 +58,7 @@ impl TabPage {
             ch_used: ch,
             ls_used: ls,
             did_tabclosedpre: false,
+            diff: Default::default(),
         }
     }
 }
@@ -355,6 +358,7 @@ impl Editor {
         swap(&mut self.floats, &mut t.floats);
         swap(&mut self.screen, &mut t.screen);
         swap(&mut self.tl_h, &mut t.tl_h);
+        swap(self.diff.get_mut(), &mut t.diff);
         // What was worked out for the layout of the other tab page.
         (self.settled_shape, self.float_layout, self.cmd_settled) = (None, None, None);
     }
@@ -451,6 +455,7 @@ impl Editor {
         // `win_new_screen_rows`, `win_new_screen_cols`: the screen or the tab pages line changed since the tab page was left.
         self.tab_refit();
         self.enforce_win_size();
+        self.diffg.need_scrollbind = true;
         self.lastused_tab = Some(old_tab);
         if enter_au {
             self.au_buf(EVENT_TABENTER, self.buf.id);

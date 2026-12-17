@@ -613,6 +613,10 @@ impl Editor {
 
     /// `foldUpdate(curwin, top, bot)` for the lines `top` to `bot` that changed.
     pub(super) fn fold_update(&mut self, top: i64, bot: i64) {
+        if self.diffg.need_redraw {
+            // will update later
+            return;
+        }
         let insert = matches!(self.mode, super::Mode::Insert);
         Self::fold_update_win(&mut self.win, top, bot, insert);
         if !self.win.opts.fold.is_manual() && (!insert || self.win.opts.fold.is_indent()) {
@@ -674,7 +678,9 @@ impl Editor {
     /// `foldUpdateAll`: the folds are worked out again when they are used.
     pub(super) fn fold_update_all(&mut self) {
         self.win.fold.invalid = true;
-        self.changed_window_setting();
+        // `redraw_later(win, UPD_NOT_VALID)`: the rows drawn are not kept; the `w_valid` flags stay (`VALID_BOTLINE_AP` gates
+        // `linematch` in diff mode).
+        self.win.view.wl.clear();
     }
 
     /// `foldMarkAdjust` for the windows that show the buffer, from `mark_adjust`: `line1`..`line2` (from 1) move `amount` lines (`None`:
@@ -956,12 +962,15 @@ impl Editor {
             return;
         }
         let id = self.buf.id;
-        let insert = matches!(self.mode, super::Mode::Insert);
-        for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id) {
-            Self::fold_update_win(w, lnum, last, insert);
+        // `foldUpdate`: with `need_diff_redraw` the folds are updated later.
+        if !self.diff_redraw_pending() {
+            let insert = matches!(self.mode, super::Mode::Insert);
+            for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id) {
+                Self::fold_update_win(w, lnum, last, insert);
+            }
+            self.fold_update_iems_all(lnum, last, insert);
+            self.flush_fold_errors();
         }
-        self.fold_update_iems_all(lnum, last, insert);
-        self.flush_fold_errors();
         // Take care of the side effects of setting the top line when folds have changed (`set_topline`).
         let ids: Vec<usize> = self.windows.iter().filter(|w| w.buf == id && w.opts.fold.enable && (!w.opts.fold.is_manual() || !w.fold.folds.is_empty())).map(|w| w.id).collect();
         if self.has_any_folding() {

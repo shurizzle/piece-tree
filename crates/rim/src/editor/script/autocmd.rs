@@ -1037,6 +1037,7 @@ impl Editor {
         if waiting {
             self.may_trigger_safestate(!self.finish_op && self.insert_one.is_none());
         }
+        self.diff_normal_check();
     }
 
     /// `ins_redraw(true)`: the events Insert mode fires before it waits for a key (none while keys wait: `char_avail()`).
@@ -1986,7 +1987,10 @@ impl Editor {
             return;
         }
         match self.leave_action(id, action) {
-            None => _ = self.au_bufname(EVENT_BUFHIDDEN, id),
+            None => {
+                self.au_bufname(EVENT_BUFHIDDEN, id);
+                self.hiddenoff(id);
+            }
             Some(a) => {
                 self.free_buffer_events(id, a);
                 self.au.freed = Some(id);
@@ -2004,6 +2008,14 @@ impl Editor {
         self.au_bufname(EVENT_BUFWINLEAVE, id);
         if !unloading && self.buffer(id).is_some() {
             self.au_bufname(EVENT_BUFHIDDEN, id);
+            self.hiddenoff(id);
+        }
+    }
+
+    /// `close_buffer`: remove the buffer from the diff list when it becomes hidden and 'diffopt' has `hiddenoff`.
+    fn hiddenoff(&mut self, id: usize) {
+        if self.diffopt_hiddenoff() && self.buffer(id).is_some() {
+            self.diff_buf_delete(id);
         }
     }
 
@@ -2017,6 +2029,10 @@ impl Editor {
         }
         if wipe && self.buffer(id).is_some() {
             self.au_bufname(EVENT_BUFWIPEOUT, id);
+        }
+        // Can't use 'diff' for unloaded buffer.
+        if self.buffer(id).is_some() {
+            self.diff_buf_delete(id);
         }
     }
 

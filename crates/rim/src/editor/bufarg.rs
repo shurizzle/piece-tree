@@ -280,8 +280,17 @@ impl Editor {
     /// `buflist_findpat` with no diff mode and every tab: the number of the buffer, -1 for none and -2 for more than one;
     /// the error message of `E93`/`E94` is the caller's (`tv_get_buf` runs with errors off), see `buflist_findpat_emsg`.
     pub(super) fn buflist_findpat(&mut self, pattern: &str, unlisted: bool) -> i64 {
+        self.buflist_findpat_diff(pattern, unlisted, false)
+    }
+
+    /// `buflist_findpat` with `diffmode`: only buffers in diff mode match (`:diffget`, `:diffput`).
+    fn buflist_findpat_diff(&mut self, pattern: &str, unlisted: bool, diffmode: bool) -> i64 {
         if matches!(pattern, "%" | "#") {
-            return if pattern == "%" { self.buf.id as i64 } else { self.win.alt.map_or(0, |a| a as i64) };
+            let found = if pattern == "%" { self.buf.id as i64 } else { self.win.alt.map_or(0, |a| a as i64) };
+            if diffmode && !(found > 0 && self.buffer(found as usize).is_some() && self.diff_mode_buf(found as usize)) {
+                return -1;
+            }
+            return found;
         }
         let Ok(pat) = file_pat_to_reg_pat(pattern) else { return -1 };
         let home = std::env::var("HOME").unwrap_or_default();
@@ -303,7 +312,7 @@ impl Editor {
                 let Some(re) = vim_regex(p) else { return -1 };
                 for &(id, listed) in &ids {
                     // `buf->b_p_bl == find_listed`.
-                    if listed != find_listed || !Self::buflist_match(&re, self.buffer(id).expect("listed id"), &home) {
+                    if listed != find_listed || (diffmode && !self.diff_mode_buf(id)) || !Self::buflist_match(&re, self.buffer(id).expect("listed id"), &home) {
                         continue;
                     }
                     if found >= 0 {
@@ -327,13 +336,13 @@ impl Editor {
 
     /// `buflist_findpat` with its messages: `E93` for more than one buffer, `E94` for none.
     pub(super) fn buflist_findpat_emsg(&mut self, pattern: &str, unlisted: bool) -> i64 {
-        self.buflist_findpat_shown(pattern, pattern, unlisted)
+        self.buflist_findpat_shown(pattern, pattern, unlisted, false)
     }
 
     /// `buflist_findpat(shown, end, ..)`: the messages name `shown`, the text from the pattern on, where the pattern is its first
     /// part (`:bd a b`).
-    pub(super) fn buflist_findpat_shown(&mut self, pattern: &str, shown: &str, unlisted: bool) -> i64 {
-        let found = self.buflist_findpat(pattern, unlisted);
+    pub(super) fn buflist_findpat_shown(&mut self, pattern: &str, shown: &str, unlisted: bool, diffmode: bool) -> i64 {
+        let found = self.buflist_findpat_diff(pattern, unlisted, diffmode);
         if found == -2 {
             self.error(format!("E93: More than one match for {shown}"));
         } else if found < 0 {

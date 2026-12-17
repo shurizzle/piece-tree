@@ -10,7 +10,7 @@ use std::cell::Cell;
 
 use super::{
     Editor,
-    fold::{FD_LEVEL, FD_OPEN, Fold, MAXLNUM, Small, fold_find, fold_remove, fold_split, gap_mut, mark_adjust_rec},
+    fold::{set_fold_changed, FD_LEVEL, FD_OPEN, Fold, MAXLNUM, Small, fold_find, fold_remove, fold_split, gap_mut, mark_adjust_rec},
     script::Value,
 };
 
@@ -39,9 +39,6 @@ struct FLine {
     had_end: i64,
     lnum_save: i64,
 }
-
-/// `diff_context` of 'diffopt'.
-const DIFF_CONTEXT: i64 = 6;
 
 impl Editor {
     fn fg(&mut self, path: &[usize]) -> &mut Vec<Fold> {
@@ -78,10 +75,12 @@ impl Editor {
             self.win.fold.invalid = false;
             set_small_maybe(&mut self.win.fold.folds);
         }
+        super::fold::FOLD_CHANGED.with(|c| c.set(false));
         let g = self.getter();
         if g == Getter::Diff {
-            top = if top > DIFF_CONTEXT { top - DIFF_CONTEXT } else { 1 };
-            bot += DIFF_CONTEXT;
+            let ctx = self.diffg.opts.context;
+            top = if top > ctx { top - ctx } else { 1 };
+            bot += ctx;
         }
         top = top.min(nlines);
         let mut fline = FLine { lvl: 0, lvl_next: -1, end: MAX_LEVEL + 1, had_end: MAX_LEVEL + 1, ..Default::default() };
@@ -159,7 +158,10 @@ impl Editor {
         }
         // There can't be any folds from start until end now.
         fold_remove(&mut self.win.fold.folds, start, end);
-        self.changed_window_setting();
+        // If some fold changed, need to redraw and position cursor.
+        if super::fold::FOLD_CHANGED.with(Cell::get) && self.win.opts.fold.enable {
+            self.changed_window_setting();
+        }
         self.win.fold.invalid_top = 0;
     }
 
@@ -292,6 +294,7 @@ impl Editor {
                                 gap[fpi].len += gap[fpi].top - firstlnum;
                                 gap[fpi].top = firstlnum;
                                 gap[fpi].small.set(Small::Maybe);
+                                set_fold_changed();
                             } else if (flp.start != 0 && lvl == level) || firstlnum != startlnum {
                                 // The fold spanned from above `startlnum` to below `firstlnum`; it is valid above `startlnum` but
                                 // now has a break: split it, in the nested folds too.
@@ -329,6 +332,7 @@ impl Editor {
                             let mut p: Vec<usize> = path.to_vec();
                             p.push(fpi);
                             mark_adjust_rec(self.fg(&p), fl, MAXLNUM, MAXLNUM, 0, false);
+                            set_fold_changed();
                         }
                     } else {
                         // Insert a new fold.
@@ -353,6 +357,7 @@ impl Editor {
                         if continues {
                             finish = true;
                         }
+                        set_fold_changed();
                         break;
                     }
                 }
@@ -418,6 +423,7 @@ impl Editor {
         if gap[fpi].len < flp.lnum - gap[fpi].top {
             gap[fpi].len = flp.lnum - gap[fpi].top;
             gap[fpi].small.set(Small::Maybe);
+            set_fold_changed();
         } else if gap[fpi].top + gap[fpi].len > linecount {
             // Running into the end of the buffer (the last line was deleted).
             gap[fpi].len = linecount - gap[fpi].top + 1;
@@ -442,6 +448,7 @@ impl Editor {
                 } else {
                     gap[fpi].len = flp.lnum - ftop;
                 }
+                set_fold_changed();
             }
         }
         // Delete the following folds that end before the current line.
@@ -460,6 +467,7 @@ impl Editor {
                     let gap = self.fg(path);
                     gap[i2].len -= flp.lnum - t2;
                     gap[i2].top = flp.lnum;
+                    set_fold_changed();
                 }
                 if lvl >= level {
                     // Merge the new fold with the existing fold that follows.
@@ -467,6 +475,7 @@ impl Editor {
                 }
                 break;
             }
+            set_fold_changed();
             gap.remove(i2);
         }
         let _ = &mut fpi;
@@ -480,7 +489,7 @@ impl Editor {
             Getter::Indent => self.foldlevel_indent(flp),
             Getter::Expr => self.foldlevel_expr(flp),
             Getter::Marker => self.foldlevel_marker(flp),
-            Getter::Diff => flp.lvl = 0,
+            Getter::Diff => flp.lvl = i64::from(self.diff_infold(flp.lnum + flp.off)),
         }
     }
 
@@ -657,6 +666,7 @@ impl Editor {
 fn merge_folds(gap: &mut Vec<Fold>, i1: usize, i2: usize) {
     let fp2 = gap.remove(i2);
     merge_into(&mut gap[i1], fp2);
+    set_fold_changed();
 }
 
 fn merge_into(fp1: &mut Fold, fp2: Fold) {

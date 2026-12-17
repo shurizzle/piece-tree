@@ -141,15 +141,16 @@ impl Editor {
         self.plines(lnum) + self.fill_rows(lnum)
     }
 
-    /// `win_get_fill`: the virtual lines above line `lnum` (from 1).
+    /// `win_get_fill`: the virtual lines and the filler lines of diff mode above line `lnum` (from 1).
     pub(super) fn win_fill(&self, lnum: isize) -> isize {
-        self.virt_fill_count(lnum as usize - 1) as isize
+        let virt = if lnum >= 1 { self.virt_fill_count(lnum as usize - 1) as isize } else { 0 };
+        virt + self.diff_check_fill(lnum as i64) as isize
     }
 
     /// The virtual lines drawn above line `lnum` (from 1) that count in its height: all of them, but the ones of the top line that were
     /// scrolled off (`w_topfill`).
     pub(super) fn fill_rows(&self, lnum: isize) -> isize {
-        if lnum == self.win.top as isize + 1 { self.win.topfill.min(self.virt_fill_count(lnum as usize - 1) as i64) as isize } else { self.virt_fill_count(lnum as usize - 1) as isize }
+        if lnum == self.win.top as isize + 1 { self.win.topfill.min(self.win_fill(lnum) as i64) as isize } else { self.win_fill(lnum) }
     }
 
     /// `plines_correct_topline(wp, lnum, .., limit_winheight = true)`: the rows `lnum` takes, less those scrolled off
@@ -356,7 +357,7 @@ impl Editor {
 
     /// `win_may_fill`: there may be filler lines (virtual lines) in the window.
     pub(super) fn win_may_fill(&self) -> bool {
-        self.buf.extmarks.iter().any(|m| m.vl.is_some())
+        (self.win.opts.diff && self.diffopt_filler()) || self.buf.extmarks.iter().any(|m| m.vl.is_some())
     }
 
     /// `win_lines_concealed`: there may be folded or concealed lines in the window.
@@ -388,6 +389,10 @@ impl Editor {
         self.check_cursor_moved();
         if self.win.view.valid & VALID_TOPLINE != 0 {
             return;
+        }
+        // (The filler lines below ask for the diffs.)
+        if self.win.opts.diff {
+            self.diff_sync();
         }
         let (nl, h, so) = (self.nlines(), self.view_height(), self.so_value());
         let (old_top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);

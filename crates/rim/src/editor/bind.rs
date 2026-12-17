@@ -55,6 +55,9 @@ impl Editor {
 
     /// The end of `normal_cmd` (and each turn of `edit`): 'scrollbind' and 'cursorbind' windows follow the current one.
     pub(super) fn check_binds(&mut self) {
+        if self.win.opts.scrollbind || self.win.opts.cursorbind {
+            self.diff_sync();
+        }
         if self.win.opts.scrollbind {
             // May need to update the first column.
             self.validate_cursor();
@@ -76,7 +79,7 @@ impl Editor {
                 self.bind.did_syncbind = false;
             } else if self.bind.old_curwin == Some(self.win.id) {
                 // Not after an `:edit`.
-                if self.buf.id == self.bind.old_buf && (vtopline != self.bind.old_vtopline || self.win.left != self.bind.old_leftcol) {
+                if (self.buf.id == self.bind.old_buf || self.win.opts.diff) && (vtopline != self.bind.old_vtopline || self.win.left != self.bind.old_leftcol) {
                     self.check_scrollbind(vtopline - self.bind.old_vtopline, self.win.left as i64 - self.bind.old_leftcol as i64);
                 }
             } else if self.has_sbo("jump") {
@@ -111,7 +114,8 @@ impl Editor {
     /// `check_scrollbind(vtopline_diff, leftcol_diff)`: the 'scrollbind' windows of the tab page scroll as many lines as the current one
     /// did (`ver` of 'scrollopt'), and to its first column (`hor`).
     pub(super) fn check_scrollbind(&mut self, vtopline_diff: i64, leftcol_diff: i64) {
-        let want_ver = self.has_sbo("ver") && vtopline_diff != 0;
+        let from_diff = self.win.opts.diff;
+        let want_ver = from_diff || (self.has_sbo("ver") && vtopline_diff != 0);
         let want_hor = self.has_sbo("hor") && (leftcol_diff != 0 || vtopline_diff != 0);
         let tgt_leftcol = self.win.left;
         let cur = self.win.id;
@@ -123,15 +127,19 @@ impl Editor {
             }
             self.with_window(w, |e| {
                 if want_ver {
-                    e.win.scbind_pos = e.scbind_pos() + vtopline_diff;
-                    let curr_vtopline = e.get_vtopline();
-                    let max_vtopline = curr_vtopline + e.win.topfill + e.plines_m_win_fill(e.win.top as i64 + 2, e.nlines() as i64);
-                    let new_vtopline = e.win.scbind_pos.min(max_vtopline).max(1);
-                    let y = new_vtopline - curr_vtopline;
-                    if y > 0 {
-                        e.scrollup(y as isize, false);
+                    if from_diff && e.win.opts.diff {
+                        e.diff_set_topline(cur, w);
                     } else {
-                        e.scrolldown((-y) as usize, false);
+                        e.win.scbind_pos = e.scbind_pos() + vtopline_diff;
+                        let curr_vtopline = e.get_vtopline();
+                        let max_vtopline = curr_vtopline + e.win.topfill + e.plines_m_win_fill(e.win.top as i64 + 2, e.nlines() as i64);
+                        let new_vtopline = e.win.scbind_pos.min(max_vtopline).max(1);
+                        let y = new_vtopline - curr_vtopline;
+                        if y > 0 {
+                            e.scrollup(y as isize, false);
+                        } else {
+                            e.scrolldown((-y) as usize, false);
+                        }
                     }
                     e.cursor_correct();
                 }
@@ -150,7 +158,7 @@ impl Editor {
             return;
         }
         (self.bind.prev_curwin, self.bind.prev_cursor) = (Some(self.win.id), pos);
-        let line = self.win.line;
+        let (line, old_curbuf) = (self.win.line, self.buf.id);
         let col = self.line_byte(line, self.win.col);
         let coladd = if (self.win.coladd.1, self.win.coladd.2) == pos { self.win.coladd.0 } else { 0 };
         let (curswant, set_curswant) = (self.win.want_col, self.win.want_set);
@@ -161,7 +169,7 @@ impl Editor {
                 continue;
             }
             self.with_window(w, |e| {
-                e.win.line = line.min(e.line_count() - 1);
+                e.win.line = if e.win.opts.diff { (e.diff_get_corresponding_line(old_curbuf, line as i64 + 1) - 1).max(0) as usize } else { line }.min(e.line_count() - 1);
                 // `check_cursor` with `restart_edit` set: the cursor may be just past the end of the line; `mb_adjust_cursor` puts it on
                 // the start of the char it is in.
                 let len = e.buf.doc.text().line(e.win.line).len();

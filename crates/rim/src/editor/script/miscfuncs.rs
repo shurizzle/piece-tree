@@ -1,6 +1,6 @@
 //! Small builtins of many places: ports of `last_buffer_nr()` (`eval/deprecated.c`), `getwinpos()`, `getwinposx()`, `getwinposy()`
 //! (`eval/window.c`), `foreground()`, `windowsversion()`, `gettext()`, `did_filetype()`, `swapname()`, `swapinfo()`
-//! (`eval/funcs.c`, `memline.c`), `diff_filler()` (`diff.c`), `filecopy()` (`eval/fs.c`), `undofile()` (`undo.c`),
+//! (`eval/funcs.c`, `memline.c`), `diff_filler()`, `diff_hlID()` (`diff.c`), `filecopy()` (`eval/fs.c`), `undofile()` (`undo.c`),
 //! `getcellwidths()` and `setcellwidths()` (`mbyte.c`), `swapfilelist()` (`memline.c`).
 
 use super::{
@@ -56,10 +56,17 @@ pub(super) fn f_did_filetype(e: &mut Editor, _: &[Value]) -> Value {
 }
 
 /// `diff_filler({lnum})`: the filler lines above the line in diff mode.
-// shortcut: rim has no diff mode, so there are never filler lines; upgrade with diff mode
 pub(super) fn f_diff_filler(e: &mut Editor, a: &[Value]) -> Value {
-    tv_get_lnum(e, &a[0]);
-    int(0)
+    let lnum = tv_get_lnum(e, &a[0]);
+    int(e.f_diff_filler(lnum))
+}
+
+/// `diff_hlID({lnum}, {col})`: the highlight of diff mode at a position.
+pub(super) fn f_diff_hlid(e: &mut Editor, a: &[Value]) -> Value {
+    let lnum = tv_get_lnum(e, &a[0]);
+    // Ignore type error in {col}.
+    let col = e.nr(&a[1]) as i32;
+    int(e.f_diff_hlid(lnum, i64::from(col)))
 }
 
 /// `concat_fnames(a, b, true)`: a slash between them unless `a` is empty or ends in one.

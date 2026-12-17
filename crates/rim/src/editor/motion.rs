@@ -537,6 +537,11 @@ impl Editor {
                     let p = self.bracket_block(key == '[', a, n)?;
                     self.set_jump();
                     (p, Kind::Exclusive)
+                } else if a == 'c' {
+                    // "[c" and "]c": move to next or previous diff-change (`diff_move_to`, which sets the previous context mark).
+                    let l = self.diff_move_to(key == ']', n)?;
+                    self.set_jump();
+                    ((l, 0), Kind::Exclusive)
                 } else if matches!(a, '[' | ']') {
                     // `[[` and `]]` go to a `{` in column 0, `[]` and `][` to a `}`; with an operator `]]` also stops at a `}`.
                     let what = if a == key { b'{' } else { b'}' };

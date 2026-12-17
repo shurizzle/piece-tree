@@ -85,8 +85,8 @@ mod wild;
 mod frames;
 mod topline;
 mod viewopts;
-#[allow(dead_code)] // shortcut: used by the tests only until diff mode calls it, remove with the diff.c port
 mod xdiff;
+mod diff;
 mod wordclass;
 mod words;
 mod windows;
@@ -481,6 +481,11 @@ pub struct Editor {
     tab_click_defs: Vec<stl::ClickDef>,
     /// The statics of `do_check_scrollbind` and `do_check_cursorbind`, `did_syncbind` (`bind.rs`).
     bind: bind::BindState,
+    /// The diffs of the current tab page (`curtab->tp_diffbuf`, `tp_first_diff`...): in a cell, as `diff_check` brings them up to date
+    /// from the functions that only read (the filler lines of `win_get_fill`).
+    diff: std::cell::RefCell<diff::DiffTab>,
+    /// The statics and globals of `diff.c` (`diff_flags`, `diff_busy`...).
+    diffg: diff::DiffGlobals,
     /// `in_tab_line` of `do_mouse`: the button went down on the tab pages line, a drag moves the tab page.
     in_tab_line: bool,
     /// `postponed_split_tab`, `tabpage_move_disallowed`, the `recursive` flag of `trigger_tabclosedpre`.
@@ -1071,6 +1076,8 @@ impl Editor {
             tl_h: 0,
             tab_click_defs: Vec::new(),
             bind: Default::default(),
+            diff: Default::default(),
+            diffg: Default::default(),
             in_tab_line: false,
             postponed_split_tab: 0,
             tabpage_move_disallowed: 0,
@@ -1849,6 +1856,10 @@ impl Editor {
         let splice_as = self.splice_as.take();
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
+        // `ml_replace` of the only line of an empty buffer (`setline(1, '')`): it has a line now, `ML_EMPTY` goes.
+        if before.is_empty() && self.buf.doc.text().is_empty() {
+            self.buf.ml_filled = Some(self.buf.doc.seq());
+        }
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
         self.buf.set_modified(true);
         self.buf.changedtick += u64::from(!mem::take(&mut self.tick_skip));
@@ -1890,6 +1901,15 @@ impl Editor {
             self.line_add_now = line_add;
             self.splice_as_now = splice_as;
             self.map_marks(&before);
+            self.diff_changed(lnum as i64 + 1);
+            // `changed_bytes` (an edit inside one line): the other diff windows ask `diff_lnum_win` for their line, which brings the
+            // diffs up to date when an earlier change made them invalid. (The lines are only for the redraw, which rim does whole.)
+            if xtra == 0 && lnume == lnum + 1 && self.win.opts.diff {
+                let me = self.win.id;
+                if let Some(w) = self.win_list().into_iter().find(|&w| w != me && self.window_by_id(w).is_some_and(|x| x.opts.diff)) {
+                    self.diff_lnum_win(lnum as i64 + 1, w);
+                }
+            }
             self.line_del_now = None;
             self.line_add_now = None;
             self.splice_as_now = None;
@@ -2844,9 +2864,9 @@ impl Editor {
             }
             return;
         }
-        // `nv_diffgetput`: rim has no diff mode.
+        // `nv_diffgetput`: `dp` and `do`.
         if op == Some('d') && matches!(key, 'p' | 'o') {
-            self.error("E99: Current buffer is not in diff mode");
+            self.nv_diffgetput(key == 'p', cmd.opcount);
             return;
         }
         if op == Some(key) {

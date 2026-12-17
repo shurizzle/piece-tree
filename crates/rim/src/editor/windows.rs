@@ -198,6 +198,8 @@ impl Window {
     /// Scroll and column memory, dropped when the window shows another buffer.
     pub fn reset_view(&mut self) {
         (self.top, self.top_sub, self.left, self.want_col, self.want_set) = (0, 0, 0, 0, true);
+        // `enter_buffer`: `w_topline = 1`, `w_topfill = 0`.
+        self.topfill = 0;
         // `win_init_empty`: the bottom line is 2 until the window is drawn.
         (self.view.botline, self.view.valid) = (2, 0);
     }
@@ -1285,6 +1287,12 @@ impl Editor {
     }
 
     /// `scroll_to_fraction`: the top line that keeps the cursor at the same place of a window that has `h` rows now.
+    /// `scroll_to_fraction(curwin, curwin->w_height)`.
+    pub(super) fn scroll_to_fraction_cur(&mut self) {
+        let (w, h) = (self.win.width, self.win.rows);
+        self.scroll_to_fraction(true, w, h, h);
+    }
+
     fn scroll_to_fraction(&mut self, cur: bool, w: usize, h: usize, prev_h: usize) {
         let gutter = self.gutter_cols(self.line_count(), h);
         let before_rows = self.win.rows;
@@ -2141,6 +2149,7 @@ impl Editor {
             return self.float_close(id, free_buf);
         }
         let ids = self.window_ids();
+        let (prev_curtab, had_diffmode) = (self.cur_tab, self.window_by_id(id).is_some_and(|w| w.opts.diff));
         if self.aucmd_win == Some(id) {
             return Err(E813.into());
         }
@@ -2292,6 +2301,14 @@ impl Editor {
         // After closing the quickfix window, try restoring the window layout from before it was opened.
         if quickfix_window {
             self.restore_qf_snapshot(gone == was_cur);
+        }
+        // If the window had 'diff' set and now there is only one window left in the tab page with 'diff' set, and "closeoff" is in
+        // 'diffopt', then execute ":diffoff!".
+        if self.diffopt_closeoff() && had_diffmode && self.cur_tab == prev_curtab {
+            let diffcount = self.win_list().into_iter().filter(|&w| self.window_by_id(w).is_some_and(|x| x.opts.diff)).count();
+            if diffcount == 1 {
+                self.do_cmdline(Some("diffoff!".into()), false, false, false);
+            }
         }
         Ok(())
     }

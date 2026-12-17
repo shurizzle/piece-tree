@@ -396,6 +396,11 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("noh", "nohlsearch", TRLBAR),
     c("sync", "syncbind", TRLBAR),
     c("dif", "diffupdate", BANG | TRLBAR),
+    c("diffg", "diffget", RANGE | ZEROR | EXTRA | TRLBAR),
+    c("diffo", "diffoff", BANG | TRLBAR),
+    c("diffpu", "diffput", RANGE | ZEROR | EXTRA | TRLBAR),
+    c("diffs", "diffsplit", EXTRA | XFILE | NOSPC | TRLBAR),
+    c("difft", "diffthis", TRLBAR),
     c("sig", "sign", NEEDARG | RANGE | EXTRA),
     c("mkvie", "mkview", BANG | XFILE | NOSPC | TRLBAR),
     c("lo", "loadview", XFILE | NOSPC | TRLBAR),
@@ -731,7 +736,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "cc" | "ll" => super::range::AddrType::Quickfix,
         "cdo" | "cfdo" | "ldo" | "lfdo" => super::range::AddrType::QuickfixValid,
         "copen" | "cpfile" | "cwindow" | "grep" | "grepadd" | "lclose" | "lgrep" | "lgrepadd" | "lopen" | "lpfile" | "lvimgrep" | "lvimgrepadd" | "lwindow" | "vimgrep" | "vimgrepadd" => Other,
-        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
+        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" | "diffget" | "diffput" => Lines,
         _ => None,
     }
 }

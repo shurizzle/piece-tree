@@ -970,7 +970,7 @@ impl Editor {
                     break 'doend;
                 }
                 if parse_end.starts_with('|') {
-                    if let Some(e) = self.invalid_range(&range, AddrType::Lines, true) {
+                    if let Some(e) = self.invalid_range(&range, AddrType::Lines, true, false) {
                         errormsg = Some(e.into());
                         break 'doend;
                     }
@@ -1089,7 +1089,7 @@ impl Editor {
                     }
                     std::mem::swap(&mut range.line1, &mut range.line2);
                 }
-                if let Some(e) = self.invalid_range(&range, addr_t, true) {
+                if let Some(e) = self.invalid_range(&range, addr_t, true, matches!(long, "diffget" | "diffput")) {
                     errormsg = Some(e.into());
                     break 'doend;
                 }
@@ -1307,6 +1307,10 @@ impl Editor {
                     }
                     self.ex_buffer_family(long, forceit, addr_count, line2, rest)
                 }
+                "diffget" | "diffput" if !skip => {
+                    self.ex_diffgetput(long == "diffput", rest, range.addr_count, range.line1, range.line2);
+                    Ok(())
+                }
                 "file" if !skip => {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_file(forceit, range.addr_count, range.line2, arg)
@@ -1439,7 +1443,7 @@ impl Editor {
                     let mut args = rest;
                     if !args.is_empty() && addr_count == 0 {
                         let p = crate::editor::bufdel::skiptowhite_esc(args);
-                        line2 = self.buflist_findpat_shown(&args[..p], args, long == "bwipeout");
+                        line2 = self.buflist_findpat_shown(&args[..p], args, long == "bwipeout", false);
                         if line2 < 0 {
                             break 'doend;
                         }

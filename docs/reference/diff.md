@@ -1,6 +1,6 @@
 # Diff mode
 
-Diff mode is being ported from Neovim 0.12.7 (`diff.c`, `linematch.c`, `src/xdiff`). This file says what is there so far.
+Diff mode is ported from Neovim 0.12.7 (`diff.c`, `linematch.c`, `src/xdiff`). This file says what is there and what is not yet.
 
 ## The line diff: `editor/xdiff.rs`
 
@@ -15,6 +15,57 @@ A port of Neovim's `src/xdiff` (LibXDiff as git ships it), the engine of 'diffop
 
 Tests (`editor/xdiff/tests.rs`): `hunks_are_neovims` replays `editor/xdiff.cases`, 3501 pairs of texts with the hunks of Neovim 0.12.7's `vim.diff(a, b, {result_type = 'indices'})` (the same `xdl_diff` call, less the 1 `lua_pushhunk` adds to a start), recorded by `tools/xdiff_oracle.py` (seed 1): small and medium random texts over lines the whitespace flags tell apart, under every algorithm and flag; texts of 1500 to 2500 lines; blocks moved among 300 and 2000 different lines (one of 36000 lines a side, the size from which `mxcost` passes 256 and the heuristics of `xdl_split` run); runs of blank lines and indents past 200 under the indent heuristic; 65 lines in one histogram chain (`ERR`). All match. `recmatch_follows_the_whitespace_flags` checks the rules that only a hash collision reaches.
 
+## Diff mode: `editor/diff.rs`
+
+A port of `diff.c`, function by function under the C names (`diff_buf_add`, `diff_mark_adjust_tp`, `diff_check_with_linestatus` as
+`diff_check_ls`, `diff_set_topline`, `diffgetput`, `diff_find_change`...), and of `linematch.c` (`editor/diff/linematch.rs`:
+`linematch_nbuffers`).
+
+- State: each tab page has its `DiffTab` (`tp_diffbuf`, the blocks of `tp_first_diff` as a `Vec`, `tp_diff_invalid`,
+  `tp_diff_update`); the current one is `Editor::diff`, the others are in `TabPage::diff` and `swap_tab` swaps them. The globals of
+  `diff.c` (`diff_flags`, `diff_context`, `diff_foldcolumn`, `linematch_lines`, `diff_busy`, `need_diff_redraw`,
+  `diff_need_scrollbind`...) are `Editor::diffg`. A new tab page starts with its diffs invalid, as `alloc_tabpage` does.
+- `diff_check` brings the blocks up to date from functions that only read (`win_get_fill`, the folds): the diffs are in a `RefCell`
+  and what `ex_diffupdate` then does to the windows (`diff_redraw`, `DiffUpdated`, its errors) waits for `diff_flush`. The places
+  of Neovim that first ask for the diffs in a command do it at once (`diff_sync`: `update_topline`, the end of a Normal mode command
+  with 'scrollbind' or 'cursorbind', `diff_filler()`, `diff_hlID()`, `diff_set_topline`, `diff_move_to`...), and a frame flushes
+  what is left (`update_screen`: `diff_redraw` of `need_diff_redraw`). An edit inside one line (`changed_bytes`) asks
+  `diff_lnum_win` of another diff window, which updates the diffs when they are invalid, so the text typed after `o` is not in them.
+- `w_botline` gates `linematch` (only blocks on screen are matched); as in Neovim it is approximate after an edit
+  (`VALID_BOTLINE_AP`), and `foldUpdateAll` keeps the `w_valid` flags; `foldUpdateIEMS` calls `changed_window_setting` only when a
+  fold changed (`fold_changed`).
+- Options: 'diff' (window), 'diffopt' (`parse_diffopt` is the parser of `diffopt_changed`; `E474` when it fails), 'diffexpr'. In a
+  modeline 'foldmethod' and 'wrap' are skipped in a diff window. `diff_win_options` and `:diffoff` save and restore 'scrollbind',
+  'cursorbind', 'wrap', 'foldmethod', 'foldenable', 'foldlevel', 'foldcolumn' (`WinOpts::diff_save`).
+- The changes: `mark_adjust` calls `diff_mark_adjust` (`changemarks.rs`; a join deletes its line for the diffs as `del_lines`
+  does), `changed_common` and the entries of an undo call `diff_changed` (`tp_diff_update`, the inline cache of the block). The
+  end of a Normal mode command does what `normal_check` does: `ex_diffupdate` when an update is due, then `check_scrollbind(0, 0)`.
+  `foldUpdate` does nothing while `need_diff_redraw` is set.
+- Commands: `:diffthis`, `:diffoff[!]`, `:diffsplit`, `:diffupdate[!]`, `:diffget`/`:diffput` with a range (one more than the last
+  line is allowed, as `invalid_range` does for them) and a buffer argument (`E101`, `E102`, `E103`, `E787`, `E793`; a pattern matches only buffers in diff mode, and `-complete=diff_buffer` lists
+  them less the current one: `BUF_DIFF_FILTER`), `do`/`dp`
+  (the count before the operator is the buffer), `]c`/`[c` (`diff_move_to`: a jump, charwise exclusive).
+- Windows and buffers: `closeoff` runs `:diffoff!` when the last but one diff window of a tab page closes; `hiddenoff` takes a
+  buffer that becomes hidden out of the diff, an unloaded one always goes (`buf_freeall`); entering a buffer in a diff window adds
+  it, `:edit` adds it and invalidates it (`do_ecmd`); entering a tab page asks for the scroll binding again.
+- 'scrollbind' and 'cursorbind' in diff windows: `check_scrollbind` syncs by `diff_set_topline` (vertical always), the cursor goes
+  to `diff_get_corresponding_line`.
+- 'foldmethod' `diff`: `foldlevelDiff` is `diff_infold`, the context of 'diffopt' widens the lines `foldUpdateIEMS` looks at.
+- Filler lines: `win_get_fill` adds `diff_check_fill` (`topline.rs`), so `topfill`, `plines`, the scrolling and `winsaveview()` see
+  them; `render.rs` draws them as rows of the `diff` item of 'fillchars'.
+- `diff_filler()`, `diff_hlID()` (the `hlf_T` values of `DiffAdd`, `DiffChange`, `DiffText`, `DiffTextAdd`, which are rim's group
+  ids), with the inline changes of `inline:simple`, `inline:char` and `inline:word`.
+
+Tests: the corpus `diff` (`tools/diff_cases.py`, 384 cases recorded from Neovim 0.12.7; `DiffState()` echoes for every window the
+buffer, the options, `diff_filler()` of each line, `diff_hlID()` of each column, the folds, the cursor, the top line and
+`topfill`): random texts, 'diffopt' values, two and three buffers, edits, undo, `do`/`dp`, `:diffget`/`:diffput` ranges, `]c`/`[c`,
+scrolling, closing and hiding windows. 381 match; the 3 in `KNOWN` are windows whose folds Neovim leaves as they were: it works
+them out at the next `hasFolding`, and an Insert mode edit can drop that request (`foldUpdate` does nothing in Insert mode), while
+rim works them out when the diffs are redrawn (see [limitations.md](limitations.md)). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`.
+
 ## Not yet
 
-Everything of `diff.c`: `:diffthis`, `:diffsplit`, `:diffupdate`, `:diffoff`, `:diffget`/`:diffput`, `]c`/`[c`, `do`/`dp`, 'diff', 'diffopt', 'diffexpr' and the external `diff`, filler lines, the `Diff*` highlights, `inline:`, `linematch` (`linematch.c`), 'foldmethod' `diff`, `diff_filler()`, `diff_hlID()`.
+- The drawing of diff mode: the `Diff*` highlights of the lines and of the inline changes, `DiffDelete` on the filler rows and the
+  columns left of them (`win_line`).
+- The external `diff` and 'diffexpr' (the internal diff is used whatever 'diffopt' says), `:diffpatch`, 'diffanchors' and the
+  `anchor` item of 'diffopt', `rim -d`, the timestamps of `:diffupdate!`.
