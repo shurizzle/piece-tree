@@ -74,6 +74,8 @@ pub(super) struct UcArgs<'a> {
     pub addr_count: u32,
     pub reg: Option<char>,
     pub mods: &'a Mods,
+    /// `tabpage_index(curtab)`: the number of the current tab page.
+    pub tabnr: i64,
 }
 
 /// `strtoimax` on the start of `s`: the number and how many bytes it took (0: no digits).
@@ -216,7 +218,7 @@ fn white_at(s: &str) -> usize {
 }
 
 /// `uc_mods`: the command modifiers as text, in Neovim's order, in double quotes when `quote`.
-fn uc_mods(m: &Mods, quote: bool) -> String {
+fn uc_mods(m: &Mods, tabnr: i64, quote: bool) -> String {
     let mut v: Vec<String> = Vec::new();
     let flags = [
         (m.browse, "browse"),
@@ -250,8 +252,8 @@ fn uc_mods(m: &Mods, quote: bool) -> String {
         v.push("botright".into());
     }
     if let Some(t) = m.tab.filter(|&t| t > 0) {
-        // The number of the current tab page (one of one) is left out.
-        v.push(if t - 1 == 1 { "tab".into() } else { format!("{}tab", t - 1) });
+        // For compatibility, don't add a tabpage number if it is the same as the default number for :tab.
+        v.push(if t - 1 == tabnr { "tab".into() } else { format!("{}tab", t - 1) });
     }
     if m.split_all & cmdline::WSP_TOP != 0 {
         v.push("topleft".into());
@@ -361,7 +363,7 @@ fn uc_check_code(code: &str, uc: &Ucmd, ea: &UcArgs, split: &mut Option<String>)
         return Some(quoted(ea.reg.map(String::from).unwrap_or_default(), '\''));
     }
     if is("mods") {
-        return Some(uc_mods(ea.mods, quote != 0));
+        return Some(uc_mods(ea.mods, ea.tabnr, quote != 0));
     }
     None
 }

@@ -346,8 +346,11 @@ impl Editor {
         for w in &self.windows {
             *w.layout.borrow_mut() = Default::default();
         }
-        for id in self.window_ids() {
-            self.with_window(id, Editor::changed_window_setting);
+        // `FOR_ALL_TAB_WINDOWS`.
+        for i in 0..self.tabs.len() {
+            for id in self.tab_win_list(i) {
+                self.with_tab_window(i, id, Editor::changed_window_setting);
+            }
         }
     }
 }

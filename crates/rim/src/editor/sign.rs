@@ -894,10 +894,8 @@ impl Editor {
             self.error(format!("E157: Invalid sign ID: {id}"));
             return -1;
         }
-        // `buf_jump_open_win`: the current window, or another one that shows the buffer.
-        let target = if self.buf.id == buf { Some(self.win.id) } else { self.windows.iter().find(|w| w.buf == buf).map(|w| w.id) };
-        if let Some(w) = target {
-            self.win_enter(w);
+        // `buf_jump_open_win`: the current window, or another one of the tab page that shows the buffer.
+        if self.buf_jump_open_win(buf).is_some() {
             let line = lnum.min(self.line_count()).saturating_sub(1);
             self.win.line = line;
             let col = self.first_non_blank(line);

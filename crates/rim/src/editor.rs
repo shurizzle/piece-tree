@@ -48,6 +48,7 @@ mod literal;
 mod getchar;
 mod gotofile;
 mod tag;
+mod tabpage;
 mod quickfix;
 mod qfwin;
 mod cmdhist;
@@ -465,6 +466,21 @@ pub struct Editor {
     touched: std::cell::RefCell<Vec<usize>>,
     /// `win_splitmove` between `winframe_remove` and the end of `win_split_ins`: the top frame is not flattened yet (`FrameCtx::unflat`).
     unflat_root: bool,
+    /// The tab pages (`first_tabpage`), the index of the current one, the handle of the one used before (`lastused_tabpage`), the
+    /// last handle given; `tl_h`: the rows of the tab pages line the layout was made for. See `tabpage.rs`.
+    tabs: Vec<tabpage::TabPage>,
+    cur_tab: usize,
+    lastused_tab: Option<usize>,
+    last_tab_handle: usize,
+    tl_h: usize,
+    /// `tab_page_click_defs`: what a click on each cell of the tab pages line does.
+    tab_click_defs: Vec<stl::ClickDef>,
+    /// `in_tab_line` of `do_mouse`: the button went down on the tab pages line, a drag moves the tab page.
+    in_tab_line: bool,
+    /// `postponed_split_tab`, `tabpage_move_disallowed`, the `recursive` flag of `trigger_tabclosedpre`.
+    postponed_split_tab: i64,
+    tabpage_move_disallowed: u32,
+    in_tabclosedpre: bool,
     /// `tp_snapshot[SNAP_QUICKFIX_IDX]`: the frames before the quickfix window was opened, and the window that was current then.
     qf_snapshot: Option<(frames::Frame, usize)>,
     /// `need_status` of the `win_split_ins` that is making room for a window (see `FrameCtx::unflat_status`).
@@ -505,7 +521,8 @@ pub struct Editor {
     prev_dir: Option<String>,
     /// `globaldir`: the global directory while a window or the tab page has a local one (the process is in that one).
     globaldir: Option<String>,
-    /// `curtab->tp_localdir` and `tp_prevdir`: the directory of `:tcd` and the one before it (rim has one tab page).
+    /// `curtab->tp_localdir` and `tp_prevdir`: the directory of `:tcd` of the current tab page and the one before it (`TabPage` keeps
+    /// those of the others).
     tp_localdir: Option<String>,
     tp_prevdir: Option<String>,
     /// The argument list (`global_alist`).
@@ -1039,6 +1056,16 @@ impl Editor {
             touched: std::cell::RefCell::new(Vec::new()),
             unflat_root: false,
             qf_snapshot: None,
+            tabs: vec![tabpage::TabPage::new(1, FIRST_WIN_ID, 1, 2)],
+            cur_tab: 0,
+            lastused_tab: None,
+            last_tab_handle: 1,
+            tl_h: 0,
+            tab_click_defs: Vec::new(),
+            in_tab_line: false,
+            postponed_split_tab: 0,
+            tabpage_move_disallowed: 0,
+            in_tabclosedpre: false,
             unflat_status: 0,
             cols: 80,
             resize_request: None,
@@ -3202,6 +3229,15 @@ impl Editor {
             // `nv_tagpop`: `Ctrl+T` goes back in the tag stack (`NV_NCW`).
             '\x14' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.do_tag("", tag::Dt::Pop, n as i64, false, true),
             '\x14' => {}
+            // `gt`, `<C-PageDown>`: tab page `count` (the next one without); `gT`, `<C-PageUp>`: `count` tab pages back; `g<Tab>`: the
+            // tab page used before.
+            k if k == parse::g_key('t') || k == parse::CTRL_PAGEDOWN_KEY => self.goto_tabpage(count.unwrap_or(0) as i64),
+            k if k == parse::g_key('T') || k == parse::CTRL_PAGEUP_KEY => self.goto_tabpage(-(n as i64)),
+            k if k == parse::g_key('\x09') => {
+                if !self.goto_tabpage_lastused() {
+                    self.beep_flush();
+                }
+            }
             G_TAG_SELECT | G_TAG_JUMP => self.nv_tag_ident(if key == G_TAG_SELECT { ']' } else { '\x1d' }, true, count.unwrap_or(0)),
             // `NV_NCW`.
             '\x1e' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.alternate_buffer(count.unwrap_or(0)),

@@ -125,7 +125,7 @@ pub(super) struct Window {
 const FRACTION_MULT: usize = 16384;
 
 /// `e_not_allowed_to_change_window_layout_in_this_autocmd`.
-const E1312: &str = "E1312: Not allowed to change the window layout in this autocmd";
+pub(super) const E1312: &str = "E1312: Not allowed to change the window layout in this autocmd";
 /// `e_autocmd_close`.
 pub(super) const E813: &str = "E813: Cannot close autocmd window";
 
@@ -885,7 +885,7 @@ impl Split {
 
     /// `win_equal(next_curwin, current, dir)` on the whole layout in `screen`.
     pub(super) fn win_equal(&mut self, cx: &EqualCtx, screen: Rect) {
-        self.equal_rec(cx, 0, screen.w as i64, screen.h as i64, true, true);
+        self.equal_rec(cx, screen.y as i64, screen.w as i64, screen.h as i64, true, true);
     }
 
     /// `win_equal_rec`: sizes (as `fr_width` and `fr_height`: a window that is not at the right edge counts its separator column,
@@ -1059,7 +1059,7 @@ impl Editor {
     }
 
     /// The rows below the text of every window, for `refix_below`.
-    fn all_below(&self) -> Vec<(usize, isize)> {
+    pub(super) fn all_below(&self) -> Vec<(usize, isize)> {
         self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect()
     }
 
@@ -1102,12 +1102,13 @@ impl Editor {
 
     /// The area the frames are laid out in: the top frame (`topframe->fr_height`).
     pub(super) fn win_area(&self, area: Rect) -> Rect {
-        Rect { h: if self.top_h > 0 { self.top_h } else { self.default_top(area.h) }, ..area }
+        // The tab pages line is above the windows.
+        Rect { y: area.y + self.tl_h, h: if self.top_h > 0 { self.top_h } else { self.default_top(area.h) }, ..area }
     }
 
-    /// `ROWS_AVAIL`: the rows of the windows, less the one of the global statusline.
+    /// `ROWS_AVAIL`: the rows of the windows, less the one of the global statusline and the tab pages line.
     fn default_top(&self, screen_h: usize) -> usize {
-        screen_h.saturating_sub(usize::from(self.buf.opts.laststatus == 3)).max(1)
+        screen_h.saturating_sub(usize::from(self.buf.opts.laststatus == 3) + self.tl_h).max(1)
     }
 
     /// After the frames of a layout were written back: the top frame is as high as they made it.
@@ -1175,7 +1176,7 @@ impl Editor {
     }
 
     /// The text size of the current window (`w_view_width` less the number column, `w_view_height`).
-    fn set_inner_size(&mut self, w: usize, h: usize) {
+    pub(super) fn set_inner_size(&mut self, w: usize, h: usize) {
         let before = self.win.rows;
         self.win.rows = h.max(1);
         if before != self.win.rows {
@@ -1337,6 +1338,27 @@ impl Editor {
     }
 
     /// `win_enter(id)`: window `id` becomes the current one; the one left is `prevwin` (`Ctrl+W p`, `winnr('#')`).
+    /// `win_goto`: window `wp` of the current tab page becomes the current one; not while the text or the buffer is locked (a beep).
+    pub(super) fn win_goto(&mut self, wp: usize) {
+        if self.cmdwin.is_some() {
+            self.error(super::cmdwin::E11);
+            self.beep_flush();
+            return;
+        }
+        if self.text_or_curbuf_locked() {
+            self.beep_flush();
+            return;
+        }
+        if self.win_buf(wp) != self.buf.id {
+            self.end_visual_mode();
+        } else if matches!(self.mode, super::Mode::Visual(_))
+            && let Some(w) = self.windows.iter_mut().find(|w| w.id == wp)
+        {
+            (w.line, w.col) = (self.win.line, self.win.col);
+        }
+        self.win_enter(wp);
+    }
+
     pub(super) fn win_enter(&mut self, id: usize) {
         self.win_enter_ext(id, false);
     }
@@ -1398,7 +1420,12 @@ impl Editor {
         self.park_and_take(id);
         let r = f(self);
         self.actual_cur = actual;
-        self.park_and_take(back);
+        // `restore_win`: the window comes back unless autocommands closed it or it is in another tab page (a window out of the layout
+        // while it moves, as `win_totop` does, still comes back).
+        let gone = self.window_by_id(back).is_none() || self.tab_of_win(back).is_some_and(|t| t != self.cur_tab);
+        if self.win.id != back && !gone {
+            self.park_and_take(back);
+        }
         r
     }
 
@@ -1548,6 +1575,10 @@ impl Editor {
     /// `only_one_window`: whether the current window is the only one that counts: a help window (when the current one is not
     /// one) and the preview window do not.
     pub(super) fn only_one_window(&self) -> bool {
+        // If there is another tab page there always is another window.
+        if self.tabs.len() > 1 {
+            return false;
+        }
         let help = |b: usize| self.buffer(b).is_some_and(|b| b.opts.buftype == "help");
         let cur_help = self.buf.opts.buftype == "help";
         let count = self.win_list().into_iter().filter(|&id| {
@@ -1646,6 +1677,10 @@ impl Editor {
     pub(super) fn split_window_flags(&mut self, row: bool, size: usize, extra: u8) -> bool {
         if self.check_split_disallowed() {
             return false;
+        }
+        // `:tab {cmd}` opens a new tab page instead.
+        if self.may_open_tabpage() {
+            return true;
         }
         // `win_split`: a snapshot of the layout when the quickfix window is made, else the snapshot is no longer valid.
         self.qf_snapshot = None;
@@ -2039,7 +2074,7 @@ impl Editor {
         self.forget_touched();
         // `winframe_remove` + `frame_flatten`: the top frame is as high as the frames it held (a single window gets that height).
         if self.screen_drawn && self.window_ids().len() == 1 {
-            let used = pre.iter().map(|(_, r)| r.y + r.h).max().unwrap_or(0).saturating_sub(self.screen.y);
+            let used = pre.iter().map(|(_, r)| r.y + r.h).max().unwrap_or(0).saturating_sub(self.win_area(self.screen).y);
             // The window keeps its height while its frame is the top frame: it is lower than it.
             // A frame that overflowed the top frame (a status row set without a frame, `E36`) keeps overflowing it.
             let top = self.win_area(self.screen).h;
@@ -2093,11 +2128,44 @@ impl Editor {
         if self.aucmd_win == Some(id) {
             return Err(E813.into());
         }
-        if ids.len() == 1 {
+        // `last_window`: the only window of the only tab page.
+        if ids.len() == 1 && self.tabs.len() == 1 {
             return Err("E444: Cannot close last window".into());
         }
         if self.split_disallowed > 0 || self.close_disallowed > 0 {
             return Err(E1312.into());
+        }
+        if ids.len() == 1 {
+            // The last window of a tab page: the floats go first (`can_close_floating_windows`), then the tab page with it.
+            if !self.floats.is_empty() {
+                let lost = |e: &Self, f: usize| {
+                    let b = e.win_buf(f);
+                    let n = usize::from(e.win.buf == b) + e.windows.iter().filter(|w| w.buf == b).count();
+                    e.buffer(b).is_some_and(Buffer::is_dirty) && n <= 1 && !e.buf_hide()
+                };
+                if self.floats.iter().any(|&f| self.aucmd_win == Some(f)) {
+                    return Err("E814: Cannot close window, only autocmd window would remain".into());
+                }
+                if self.floats.iter().any(|&f| lost(self, f)) {
+                    return Err("E5601: Cannot close window, only floating window would remain".into());
+                }
+                while let Some(&f) = self.floats.last() {
+                    let free = !self.buf_hide();
+                    self.win_close(f, free)?;
+                    if self.floats.last() == Some(&f) {
+                        return Ok(());
+                    }
+                }
+                if self.window_by_id(id).is_none() {
+                    return Ok(());
+                }
+                if self.window_ids().len() == 1 && self.tabs.len() == 1 {
+                    return Err("E444: Cannot close last window".into());
+                }
+            }
+            // The window is gone with its tab page, but `win_close` fails: the callers that loop stop.
+            self.close_last_window_tabpage(id, free_buf);
+            return Err(String::new());
         }
         let gone = id;
         let (before, before_status) = (self.win_rects(), true);
@@ -2360,9 +2428,12 @@ impl Editor {
 
     /// The terminal got another size: `frame_new_height` and `frame_new_width` of the top frame give the windows what there is.
     pub(super) fn screen_changed(&mut self, area: Rect) {
-        if area == self.screen {
+        // `win_new_screen_rows` also when the tab pages line came or went.
+        let tl = self.tabline_height();
+        if area == self.screen && tl == self.tl_h {
             return;
         }
+        self.tl_h = tl;
         if !self.screen_drawn && self.window_ids().len() > 1 {
             // Windows made before the screen had its size (`-o`, an init file): the sizes are made equal, as `main` does.
             self.screen = area;
@@ -2503,7 +2574,7 @@ impl Editor {
             wmh: o.winminheight as isize,
             wmw: o.winminwidth as isize,
             columns: self.screen.w as isize,
-            rows_total: self.term_rows.saturating_sub(usize::from(self.buf.opts.laststatus == 3)) as isize,
+            rows_total: self.term_rows.saturating_sub(usize::from(self.buf.opts.laststatus == 3) + self.tl_h) as isize,
             unflat_status: self.unflat_status,
             unflat_dh: if self.unflat_root { self.window_ids().first().and_then(|id| self.dh.get(id)).copied().unwrap_or(0) } else { 0 },
             cmdheight: std::cell::Cell::new(o.cmdheight as isize),
@@ -2790,6 +2861,29 @@ impl Editor {
             // split window and jump to tag under cursor (`}`: in the preview window)
             ']' | '\x1d' | '}' => {
                 self.window_tag(c, count);
+                Ok(())
+            }
+            // move window to new tab page
+            'T' => {
+                if self.win.float.is_none() && self.window_ids().len() == 1 {
+                    self.info("Already only one window");
+                } else {
+                    // First create a new tab with the window, then go back to the old tab and close the window there.
+                    let (oldtab, wp) = (self.tabs[self.cur_tab].handle, self.win.id);
+                    if self.win_new_tabpage(count.map_or(0, |n| n as i64), None)
+                        && let Some(i) = self.tab_by_handle(oldtab)
+                    {
+                        let newtab = self.tabs[self.cur_tab].handle;
+                        self.goto_tabpage_tp(i, true, true);
+                        if self.win.id == wp {
+                            let _ = self.win_close(wp, false);
+                        }
+                        if let Some(j) = self.tab_by_handle(newtab) {
+                            self.goto_tabpage_tp(j, true, true);
+                            self.au_buf(super::script::auevents::EVENT_TABNEWENTERED, self.buf.id);
+                        }
+                    }
+                }
                 Ok(())
             }
             // edit file name under cursor in a new window

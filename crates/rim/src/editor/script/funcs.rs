@@ -143,6 +143,19 @@ const FUNCS: &[Func] = &[
     func("nvim_open_win", 3, 3, |e, a| secure(e, a, crate::editor::float::f_nvim_open_win)),
     func("nvim_win_set_config", 2, 2, |e, a| secure(e, a, crate::editor::float::f_nvim_win_set_config)),
     func("nvim_win_get_config", 1, 1, |e, a| secure(e, a, crate::editor::float::f_nvim_win_get_config)),
+    func("nvim_list_tabpages", 0, 0, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_list_tabpages)),
+    func("nvim_get_current_tabpage", 0, 0, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_get_current_tabpage)),
+    func("nvim_set_current_tabpage", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_set_current_tabpage)),
+    func("nvim_open_tabpage", 3, 3, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_open_tabpage)),
+    func("nvim_tabpage_list_wins", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_list_wins)),
+    func("nvim_tabpage_get_var", 2, 2, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_get_var)),
+    func("nvim_tabpage_set_var", 3, 3, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_set_var)),
+    func("nvim_tabpage_del_var", 2, 2, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_del_var)),
+    func("nvim_tabpage_get_win", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_get_win)),
+    func("nvim_tabpage_set_win", 2, 2, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_set_win)),
+    func("nvim_tabpage_get_number", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_get_number)),
+    func("nvim_tabpage_is_valid", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_tabpage_is_valid)),
+    func("nvim_win_get_tabpage", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_win_get_tabpage)),
     func("nvim_win_close", 2, 2, |e, a| secure(e, a, crate::editor::float::f_nvim_win_close)),
     func("nvim_win_hide", 1, 1, |e, a| secure(e, a, crate::editor::float::f_nvim_win_hide)),
     func("nvim_create_namespace", 1, 1, |e, a| secure(e, a, super::extmarkapi::f_nvim_create_namespace)),
@@ -2563,13 +2576,15 @@ fn f_win_getid(e: &mut Editor, a: &[Value]) -> Value {
     if nr <= 0 {
         return int(0);
     }
-    // A second argument is a tab page: there is only the first.
-    if let Some(t) = a.get(1)
-        && e.nr(t) as i32 != 1
-    {
-        return int(-1);
-    }
-    int(e.winnr_list().get(nr as usize - 1).map_or(0, |&id| id as i64))
+    let tp = match a.get(1) {
+        Some(t) => match e.nr(t) as i32 {
+            n if n >= 1 && n as usize <= e.tab_count() => n as usize - 1,
+            _ => return int(-1),
+        },
+        None => e.cur_tab,
+    };
+    let ids: Vec<usize> = e.tab_win_list(tp).into_iter().filter(|&w| e.win_has_winnr_tp(w, tp)).collect();
+    int(ids.get(nr as usize - 1).map_or(0, |&id| id as i64))
 }
 
 /// `win_gettype([nr])`: `autocmd`, `preview`, `command` (the command-line window), or empty; `unknown` for no such window.
@@ -2603,9 +2618,18 @@ fn f_win_gotoid(e: &mut Editor, a: &[Value]) -> Value {
     if id as usize == e.win.id && id > 0 {
         return int(1);
     }
-    match usize::try_from(id).ok().filter(|i| e.win_list().contains(i)) {
-        Some(w) => {
+    let Some(w) = usize::try_from(id).ok() else { return int(0) };
+    match e.tab_of_win(w) {
+        Some(tp) if tp == e.cur_tab => {
             e.win_enter(w);
+            int(1)
+        }
+        Some(tp) => {
+            // When jumping to another buffer stop Visual mode.
+            if matches!(e.mode, crate::editor::Mode::Visual(_)) && e.win_buf(w) != e.buf.id {
+                e.end_visual_mode();
+            }
+            e.goto_tabpage_win(tp, w);
             int(1)
         }
         None => int(0),
@@ -3976,12 +4000,19 @@ pub(in crate::editor) fn find_win_by_nr_or_id(e: &mut Editor, v: &Value) -> Opti
 
 /// `find_win_by_nr` in the current tab: a window number (0 is the current window) or, from `FIRST_WIN_ID`, a window id.
 pub(super) fn find_win_by_nr(e: &mut Editor, v: &Value) -> Option<usize> {
+    let cur = e.cur_tab;
+    find_win_by_nr_tp(e, v, cur)
+}
+
+/// `find_win_by_nr(vp, tp)`: a window of tab page `tab` by number or id; 0 is the current window, of any tab page.
+pub(super) fn find_win_by_nr_tp(e: &mut Editor, v: &Value, tab: usize) -> Option<usize> {
     let nr = i64::from(e.nr_chk(v).unwrap_or(-1) as i32);
+    let ids = e.tab_win_list(tab);
     match nr {
         ..0 => None,
         0 => Some(e.win.id),
-        n if n >= crate::editor::FIRST_WIN_ID as i64 => e.win_list().into_iter().find(|&id| id as i64 == n),
-        n => e.win_list().get(n as usize - 1).copied(),
+        n if n >= crate::editor::FIRST_WIN_ID as i64 => ids.into_iter().find(|&id| id as i64 == n),
+        n => ids.get(n as usize - 1).copied(),
     }
 }
 
@@ -3996,7 +4027,7 @@ enum CdScope {
 
 /// The `{win}` and `{tab}` arguments of `getcwd()` and `haslocaldir()`: the narrowest scope asked for and the window; None after the
 /// error is given.
-fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize)> {
+fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize, usize)> {
     // [window, tab]: `-1` skips a scope, 0 is the current one.
     let mut scope_number = [0i64; 2];
     let mut scope = CdScope::Invalid;
@@ -4018,10 +4049,15 @@ fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize)> {
             scope = if i == 0 { CdScope::Tabpage } else { CdScope::Global };
         }
     }
-    // The tab page by number: there is the first one only.
-    if scope_number[1] > 0 && scope_number[1] != 1 {
-        e.error("E5000: Cannot find tab number.");
-        return None;
+    let mut tp = e.cur_tab;
+    if scope_number[1] > 0 {
+        match e.find_tabpage(scope_number[1]) {
+            Some(i) => tp = i,
+            None => {
+                e.error("E5000: Cannot find tab number.");
+                return None;
+            }
+        }
     }
     let mut win = e.win.id;
     if scope_number[0] >= 0 {
@@ -4030,7 +4066,7 @@ fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize)> {
             return None;
         }
         if scope_number[0] > 0 {
-            match find_win_by_nr(e, &a[0]) {
+            match find_win_by_nr_tp(e, &a[0], tp) {
                 Some(id) => win = id,
                 None => {
                     e.error("E5002: Cannot find window number.");
@@ -4039,7 +4075,7 @@ fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize)> {
             }
         }
     }
-    Some((scope, win))
+    Some((scope, win, tp))
 }
 
 /// The local directory of window `id` (`w_localdir`).
@@ -4050,13 +4086,13 @@ fn win_localdir(e: &Editor, id: usize) -> Option<String> {
 /// `getcwd([{win} [, {tab}]])` (`f_getcwd`): the local directory of the window, else of the tab page, else the global one; without
 /// arguments the directory of the process.
 fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
-    let Some((scope, win)) = cd_scope(e, a) else { return Value::Str(String::new().into()) };
+    let Some((scope, win, tp)) = cd_scope(e, a) else { return Value::Str(String::new().into()) };
     let mut from = None;
     if scope <= CdScope::Window {
         from = win_localdir(e, win);
     }
     if from.is_none() && scope <= CdScope::Tabpage {
-        from = e.tp_localdir.clone();
+        from = e.tab_localdir(tp);
     }
     if from.is_none() && scope <= CdScope::Global {
         from = e.globaldir.clone();
@@ -4066,10 +4102,10 @@ fn f_getcwd(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `haslocaldir([{win} [, {tab}]])` (`f_haslocaldir`): the window by default.
 fn f_haslocaldir(e: &mut Editor, a: &[Value]) -> Value {
-    let Some((scope, win)) = cd_scope(e, a) else { return int(0) };
+    let Some((scope, win, tp)) = cd_scope(e, a) else { return int(0) };
     int(i64::from(match scope {
         CdScope::Window | CdScope::Invalid => win_localdir(e, win).is_some(),
-        CdScope::Tabpage => e.tp_localdir.is_some(),
+        CdScope::Tabpage => e.tab_localdir(tp).is_some(),
         CdScope::Global => false,
     }))
 }
@@ -4091,14 +4127,18 @@ fn f_argc(e: &mut Editor, a: &[Value]) -> Value {
 /// that is not there.
 fn f_arglistid(e: &mut Editor, a: &[Value]) -> Value {
     let Some(w) = a.first() else { return int(e.win.alist as i64) };
-    // `find_tabwin`: a tab page that is not there gives no window; there is one tab page here.
-    if let Some(t) = a.get(1) {
-        let n = i64::from(e.nr_chk(t).unwrap_or(0) as i32);
-        if !(0..=1).contains(&n) {
-            return int(-1);
+    // `find_tabwin`: a tab page that is not there gives no window.
+    let tab = match a.get(1) {
+        Some(t) => {
+            let n = i64::from(e.nr(t) as i32);
+            match (n >= 0).then(|| e.find_tabpage(n)).flatten() {
+                Some(i) => i,
+                None => return int(-1),
+            }
         }
-    }
-    match find_win_by_nr(e, w) {
+        None => e.cur_tab,
+    };
+    match find_win_by_nr_tp(e, w, tab) {
         Some(id) if id == e.win.id => int(e.win.alist as i64),
         Some(id) => int(e.windows.iter().find(|x| x.id == id).map_or(-1, |x| x.alist as i64)),
         None => int(-1),

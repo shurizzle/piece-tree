@@ -321,7 +321,8 @@ impl Editor {
         }
         self.set_jump();
         let name = self.alist_name(&self.alist()[argn as usize]);
-        if split {
+        // split window or create new tab page first
+        if split || self.scripts.cmod_tab != 0 {
             if !self.split_window(false, 0) {
                 return;
             }
@@ -513,7 +514,7 @@ impl Editor {
     }
 
     /// `ex_listdo` of `:argdo`, `:bufdo`, `:windo` and `:tabdo`: `cmd` runs in each entry, listed buffer, window or tab page from
-    /// `line1` to `line2` (one tab page here).
+    /// `line1` to `line2`.
     pub(super) fn ex_listdo(&mut self, name: &str, forceit: bool, line1: i64, line2: i64, cmd: &str) {
         use super::buffers::BufStart;
         let (windo, tabdo, argdo, bufdo) = (name == "windo", name == "tabdo", name == "argdo", name == "bufdo");
@@ -548,13 +549,14 @@ impl Editor {
             // Start at the `line1`th entry, window or tab page.
             let mut i: i64 = 0;
             let mut wp = None;
-            let mut tp = true;
+            let mut tp = None;
             if windo {
                 let list = self.win_list();
                 i = (line1 - 1).clamp(0, list.len() as i64);
                 wp = list.get(i as usize).copied();
             } else if tabdo {
-                (i, tp) = if line1 > 1 { (1, false) } else { (0, true) };
+                i = (line1 - 1).clamp(0, self.tabs.len() as i64);
+                tp = self.tabs.get(i as usize).map(|t| t.handle);
             } else if argdo {
                 i = line1 - 1;
             }
@@ -622,10 +624,10 @@ impl Editor {
                         let list = self.win_list();
                         wp = list.iter().position(|&x| x == w).and_then(|p| list.get(p + 1)).copied();
                     } else if tabdo {
-                        if !tp {
-                            break;
-                        }
-                        tp = false;
+                        // go to tab page "tp"
+                        let Some(t) = tp.and_then(|h| self.tab_by_handle(h)) else { break };
+                        self.goto_tabpage_tp(t, true, true);
+                        tp = tp.and_then(|h| self.tab_by_handle(h)).and_then(|t| self.tabs.get(t + 1)).map(|t| t.handle);
                     } else {
                         // The next listed buffer, in case the command wipes it or autocommands do something strange.
                         let cur = self.buf.id;
@@ -692,70 +694,94 @@ impl Editor {
         if matches!(self.mode, super::Mode::Visual(_)) {
             self.end_visual_mode();
         }
-        let (old_cur, mut new_cur, mut use_firstwin) = (self.win.id, None::<usize>, false);
+        let had_tab = self.scripts.cmod_tab;
+        let new_lu_tp = self.tabs[self.cur_tab].handle;
+        let (old_cur, old_tab) = (self.win.id, new_lu_tp);
+        // The window of the first entry and its tab page.
+        let (mut new_cur, mut new_tab, mut use_firstwin) = (None::<usize>, None::<usize>, false);
+        // `arg_all_close_unused_windows`: with `:tab` in every tab page, from the first.
+        if had_tab > 0 {
+            self.goto_tabpage_tp(0, true, true);
+        }
+        // moving tabpages around in an autocommand may cause an endless loop
+        self.tabpage_move_disallowed += 1;
         // The floats first, from the last, then the windows of the layout.
         let order = |e: &Editor| e.floats.iter().rev().copied().chain(e.window_ids()).collect::<Vec<usize>>();
-        let mut list = order(self);
-        let mut k = 0;
-        while k < list.len() {
-            let (wp, next) = (list[k], list.get(k + 1).copied());
-            k += 1;
-            let Some(w) = self.window_by_id(wp) else { continue };
-            let (bid, floating, walist) = (w.buf, w.float.is_some(), w.alist);
-            let width = if floating { w.config.width.max(0) as usize } else { self.win_rects().iter().find(|(id, _)| *id == wp).map_or(0, |(_, r)| r.w) };
-            let nwin = self.win_list().iter().filter(|&&x| self.window_by_id(x).is_some_and(|y| y.buf == bid)).count();
-            let Some(buf) = self.buffer(bid) else { continue };
-            let (path, hide, changed) = (buf.path.clone(), self.buf_hide_of(buf), buf.is_dirty());
-            let mut i = n;
-            if path.is_some() && nwin <= 1 && width == self.cols && !(floating && self.aucmd_win != Some(wp)) {
-                let entries = self.alist_of_id(alist).clone();
-                for (x, a) in entries.iter().enumerate().take(n) {
-                    let same = a.fnum == bid || path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&self.alist_name(a), false))));
-                    if !same {
-                        continue;
-                    }
-                    let weight = 2 + u8::from(old_cur == wp);
-                    if weight > opened[x] {
-                        opened[x] = weight;
-                        if x == 0 {
-                            if let Some(nc) = new_cur.and_then(|nc| self.window_mut_any(nc)) {
-                                nc.arg_idx = n;
+        loop {
+            let tpnext = self.tabs.get(self.cur_tab + 1).map(|t| t.handle);
+            let mut list = order(self);
+            let mut k = 0;
+            while k < list.len() {
+                let (wp, next) = (list[k], list.get(k + 1).copied());
+                k += 1;
+                let Some(w) = self.window_by_id(wp) else { continue };
+                let (bid, floating, walist) = (w.buf, w.float.is_some(), w.alist);
+                let width = if floating { w.config.width.max(0) as usize } else { self.win_rects().iter().find(|(id, _)| *id == wp).map_or(0, |(_, r)| r.w) };
+                // `b_nwindows`: the windows of every tab page.
+                let nwin = usize::from(self.win.buf == bid) + self.windows.iter().filter(|y| y.buf == bid).count();
+                let Some(buf) = self.buffer(bid) else { continue };
+                let (path, hide, changed) = (buf.path.clone(), self.buf_hide_of(buf), buf.is_dirty());
+                let mut i = n;
+                if path.is_some() && nwin <= 1 && width == self.cols && !(floating && self.aucmd_win != Some(wp)) {
+                    let entries = self.alist_of_id(alist).clone();
+                    for (x, a) in entries.iter().enumerate().take(n) {
+                        let same = a.fnum == bid || path.as_deref().is_some_and(|p| super::buffers::same_file(p, std::path::Path::new(&full_name(&self.alist_name(a), false))));
+                        if !same {
+                            continue;
+                        }
+                        let here = self.tabs[self.cur_tab].handle == old_tab;
+                        let weight = 1 + u8::from(here) + u8::from(here && old_cur == wp);
+                        if weight > opened[x] {
+                            opened[x] = weight;
+                            if x == 0 {
+                                if let Some(nc) = new_cur.and_then(|nc| self.window_mut_any(nc)) {
+                                    nc.arg_idx = n;
+                                }
+                                new_cur = Some(wp);
+                                new_tab = Some(self.tabs[self.cur_tab].handle);
                             }
-                            new_cur = Some(wp);
                         }
-                    }
-                    // Every window with a file of the list uses the list.
-                    if walist != alist {
-                        if let Some(x) = self.window_mut_any(wp) {
-                            x.alist = alist;
+                        // Every window with a file of the list uses the list.
+                        if walist != alist {
+                            if let Some(x) = self.window_mut_any(wp) {
+                                x.alist = alist;
+                            }
+                            self.alist_unlink_check(walist);
                         }
-                        self.alist_unlink_check(walist);
-                    }
-                    i = x;
-                    break;
-                }
-            }
-            if let Some(x) = self.window_mut_any(wp) {
-                x.arg_idx = i;
-            }
-            if i == n && (hide || forceit || nwin > 1 || !changed) {
-                if self.win_list().len() == 1 {
-                    // The last window stays, it gets the first file.
-                    use_firstwin = true;
-                } else {
-                    let _ = self.win_close(wp, !hide && !changed);
-                    // Autocommands closed the next window: start all over.
-                    if next.is_some_and(|x| self.window_by_id(x).is_none()) {
-                        list = order(self);
-                        k = 0;
+                        i = x;
+                        break;
                     }
                 }
+                if let Some(x) = self.window_mut_any(wp) {
+                    x.arg_idx = i;
+                }
+                if i == n && (hide || forceit || nwin > 1 || !changed) {
+                    // don't close last window
+                    if self.win_list().len() == 1 && (self.tabs.len() == 1 || had_tab == 0) {
+                        // The last window stays, it gets the first file.
+                        use_firstwin = true;
+                    } else {
+                        let _ = self.win_close(wp, !hide && !changed);
+                        // Autocommands closed the next window: start all over.
+                        if next.is_some_and(|x| !self.win_list().contains(&x)) {
+                            list = order(self);
+                            k = 0;
+                        }
+                    }
+                }
             }
+            // Without the ":tab" modifier only do the current tab page.
+            let Some(tpnext) = tpnext.filter(|_| had_tab > 0) else { break };
+            // check if autocommands removed the next tab page
+            let t = self.tab_by_handle(tpnext).unwrap_or(0);
+            self.goto_tabpage_tp(t, true, true);
         }
+        self.tabpage_move_disallowed -= 1;
         let count = if count > n as i64 || count <= 0 { n } else { count as usize };
         // No `WinEnter`, `BufEnter`, `WinLeave`, `BufLeave` here.
         self.au_no_enter += 1;
         self.au_no_leave += 1;
+        let (last_curwin, last_curtab) = (self.win.id, self.tabs[self.cur_tab].handle);
         if let Some(&last) = self.window_ids().last() {
             self.win_enter(last);
         }
@@ -795,6 +821,7 @@ impl Editor {
                 self.win.arg_idx = i;
                 if i == 0 {
                     new_cur = Some(self.win.id);
+                    new_tab = Some(self.tabs[self.cur_tab].handle);
                 }
                 let Some(a) = self.alist_of_id(alist).get(i).cloned() else { break };
                 let name = self.alist_name(&a);
@@ -808,12 +835,34 @@ impl Editor {
                 }
                 use_firstwin = false;
             }
+            // When ":tab" was used open a new tab for a new window repeatedly.
+            // `tabpage_index(NULL)`: one past the last tab page.
+            if had_tab > 0 && (self.tabs.len() as i64) < self.buf.opts.tabpagemax {
+                self.scripts.cmod_tab = 9999;
+            }
             i += 1;
         }
         self.alist_held = held;
         self.alist_unlink_check(alist);
         self.au_no_enter -= 1;
-        if let Some(w) = new_cur.filter(|&w| self.window_by_id(w).is_some()) {
+        // restore last referenced tabpage's curwin
+        if new_tab != Some(last_curtab) {
+            if let Some(t) = self.tab_by_handle(last_curtab) {
+                self.goto_tabpage_tp(t, true, true);
+            }
+            if self.win_list().contains(&last_curwin) {
+                self.win_enter(last_curwin);
+            }
+        }
+        // to window with first arg
+        if let Some(t) = new_tab.and_then(|h| self.tab_by_handle(h)) {
+            self.goto_tabpage_tp(t, true, true);
+        }
+        // Now set the last used tabpage to where we started.
+        if self.tab_by_handle(new_lu_tp).is_some() {
+            self.lastused_tab = Some(new_lu_tp);
+        }
+        if let Some(w) = new_cur.filter(|w| self.win_list().contains(w)) {
             self.win_enter(w);
         }
         self.au_no_leave -= 1;

@@ -1,0 +1,4281 @@
+NVIM v0.12.7
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+4 4 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   [No Name]
+Tab page 4
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   b.x
+"---
+
+ 0
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['c.x']]] 1 c.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   c.x
+"---
+
+Error in {file}:
+line    2:
+E345: Can't find file "nosuch.x" in path
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+2 4 1 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['']], [1, 1, ['']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+    [No Name]
+Tab page 4
+    [No Name]
+"---
+
+1 4 4 [[1, 1, ['a.x']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    [No Name]
+Tab page 3
+    [No Name]
+Tab page 4
+#   [No Name]
+"---
+
+2 4 4 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['']], [1, 1, ['']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+    [No Name]
+Tab page 4
+#   [No Name]
+"---
+
+4 4 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   [No Name]
+Tab page 4
+>   a.x
+"---
+
+2 4 1 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['']], [1, 1, ['']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+    [No Name]
+Tab page 4
+    [No Name]
+"---
+
+3 4 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['']]] 1 a.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   a.x
+Tab page 4
+    [No Name]
+"---
+
+3 4 4 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['']]] 1 a.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   a.x
+Tab page 4
+#   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 9tabnew a.x
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+2
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+a.x
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+#   b.x
+"---
+
+a.x
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+0
+3 3 2 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+  + a.x
+Tab page 2
+#   b.x
+Tab page 3
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1 4 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+    [No Name]
+Tab page 4
+    [No Name]
+"---
+
+2 4 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+    [No Name]
+Tab page 4
+    [No Name]
+"---
+
+4 4 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+    [No Name]
+Tab page 4
+>   [No Name]
+"---
+
+3 4 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   [No Name]
+Tab page 4
+    [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 9tab split
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   a.x
+"---
+
+x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+2
+2 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+    [No Name]
+"---
+
+1
+3
+3 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+2
+2 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +1: tabnext +1
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+2 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+1
+1 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +5: tabnext +5
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 0: tabnext 0
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 9: tabnext 9
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: x: tabnext x
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 1x: tabnext 1x
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: --1: tabnext --1
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 0tabnext
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid value for argument #: tabnext #
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+2
+3
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+1
+1 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+3
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 0: tabprevious 0
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: x: tabprevious x
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 0tabprevious
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: .tabprevious
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1
+3
+1
+1 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 3 3 [[1, 1, ['b.x']], [1, 1, ['']], [1, 1, ['a.x']]] 1 b.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   b.x
+Tab page 2
+    [No Name]
+Tab page 3
+#   a.x
+"---
+
+2 3 3 [[1, 1, ['']], [1, 1, ['b.x']], [1, 1, ['a.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+Tab page 3
+#   a.x
+"---
+
+3 3 2 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+Tab page 2
+#   b.x
+Tab page 3
+>   [No Name]
+"---
+
+3 3 2 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+Tab page 2
+#   b.x
+Tab page 3
+>   [No Name]
+"---
+
+2 3 3 [[1, 1, ['']], [1, 1, ['b.x']], [1, 1, ['a.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+Tab page 3
+#   a.x
+"---
+
+2 3 3 [[1, 1, ['a.x']], [1, 1, ['']], [1, 1, ['b.x']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+Tab page 2
+>   [No Name]
+Tab page 3
+#   b.x
+"---
+
+3 3 2 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+Tab page 2
+#   b.x
+Tab page 3
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E475: Invalid argument: +3: tabmove +3
+1 3 3 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    a.x
+Tab page 3
+#   b.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: -3: tabmove -3
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+1 3 3 [[1, 1, ['b.x']], [1, 1, ['']], [1, 1, ['a.x']]] 1 b.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   b.x
+Tab page 2
+    [No Name]
+Tab page 3
+#   a.x
+"---
+
+2 3 3 [[1, 1, ['']], [1, 1, ['b.x']], [1, 1, ['a.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+Tab page 3
+#   a.x
+"---
+
+2 3 3 [[1, 1, ['']], [1, 1, ['b.x']], [1, 1, ['a.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+Tab page 3
+#   a.x
+"---
+
+2 3 3 [[1, 1, ['a.x']], [1, 1, ['']], [1, 1, ['b.x']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+Tab page 2
+>   [No Name]
+Tab page 3
+#   b.x
+"---
+
+1 3 3 [[1, 1, ['b.x']], [1, 1, ['']], [1, 1, ['a.x']]] 1 b.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   b.x
+Tab page 2
+    [No Name]
+Tab page 3
+#   a.x
+"---
+
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: 5: tabmove 5
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+2 2 0 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   a.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +1: tabclose +1
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+2 2 0 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: 5: tabclose 5
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 0tabclose
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+1 2 0 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+2 2 0 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+"---
+
+1 2 0 [[1, 1, ['']], [1, 1, ['b.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    b.x
+"---
+
+2 3 0 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+    b.x
+"---
+
+2 3 0 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+    b.x
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['b.x']]] 1 b.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   b.x
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['a.x']]] 1 a.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   a.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +5: tabonly +5
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['b.x']]] 1 b.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   b.x
+"---
+
+1 1 0 [[1, 1, ['b.x']]] 1 b.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   b.x
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+2 2 0 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   b.x
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+0
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one window
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+
+2 2 0 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+unknown
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E444: Cannot close last window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   b.x
+    a.x
+Tab page 3
+>   c.x
+3 3 2 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']], [1, 1, ['c.x']]] 1 c.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   b.x
+    a.x
+Tab page 3
+>   c.x
+"---
+
+Tab page 1
+>   [No Name]
+Tab page 2
+# + a.x
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+# + a.x
+"---
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+1 
+2 a.x
+3 b.x
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+2 a.x
+2 3 3 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+#   b.x
+"---
+
+2 a.x
+3 b.x
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['b.x']]] 1 b.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   b.x
+"---
+
+[1, 2, 3]
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   b.x
+"---
+
+4 4 3 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['c.x']], [1, 1, ['b.x']]] 1 b.x [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    a.x
+Tab page 3
+#   c.x
+Tab page 4
+>   b.x
+"---
+
+1
+2
+2 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+    [No Name]
+"---
+
+2
+2 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+3
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+2
+3
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+2
+2 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+3
+3 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+3
+3 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+1
+1 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   [No Name]
+"---
+
+1
+3
+3 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+1
+2
+1
+1 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+    [No Name]
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+1 3 2 [[1, 1, ['b.x']], [1, 1, ['a.x']], [1, 1, ['']]] 1 b.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   b.x
+Tab page 2
+#   a.x
+Tab page 3
+    [No Name]
+"---
+
+Already only one window
+1 1 0 [[1, 1, ['a.x']]] 1 a.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   a.x
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+# + [No Name]
+Tab page 2
+>   b.x
+"---
+
+2
+2 2 1 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+# + [No Name]
+Tab page 2
+>   b.x
+"---
+
+Error in {file}:
+line    3:
+E447: Can't find file "nosuch.x" in path
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+2
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+[[1, 1], [2, 2], [3, 1]]
+3 3 2 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']], [1, 1, ['c.x']]] 1 c.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   b.x
+    a.x
+Tab page 3
+>   c.x
+"---
+
+[[1, 1]] [2] []
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+1 2 def 2
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+5 2
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+w2 none none
+1 2 2 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   b.x
+    a.x
+"---
+
+7
+7
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+0 1
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   a.x
+"---
+
+4
+2 2 1 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']]] 1 b.x [2, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   b.x
+    a.x
+"---
+
+1 2 2 0
+1 2 2 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   b.x
+    a.x
+"---
+
+2 1
+Error in {file}:
+line    6:
+E15: Invalid expression: "x" 0
+1 2 2 [[1, 1, ['']], [2, 2, ['b.x', 'a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    b.x
+#   a.x
+"---
+
+['b.x', 'a.x'] 0 1
+1 2 2 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   b.x
+    a.x
+"---
+
+[2, 1] 0 1 -1 0
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   a.x
+"---
+
+1 2 a.x
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+
+2
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   a.x
+"---
+
+
+2 a.x 1
+1 
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   a.x
+"---
+
+none 3
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   a.x
+"---
+
+[[1, 1, '', 1, 22], [2, 1, 'b.x', 2, 10], [2, 2, 'a.x', 13, 10]]
+2 2 1 [[1, 1, ['']], [1, 2, ['b.x', 'a.x']]] 1 b.x [2, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   b.x
+    a.x
+"---
+
+[[2, 1, 'a.x']]
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   a.x
+"---
+
+0 1 1 1
+Error in {file}:
+line    5:
+E186: No previous directory
+1
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+0
+Error in {file}:
+line    5:
+E5000: Cannot find tab number. 
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+0 1 0
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+0
+1
+0
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+0 -1
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 2 2 [[1, 2, ['', '']], [1, 1, ['']]] 1  [1, 1] [[11, 80, [2, 1]], [9, 80, [14, 1]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+1 2 2 [[1, 2, ['', '']], [1, 1, ['']]] 1  [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+1
+3
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[19, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+0
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[22, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E521: Number required after =: showtabline=x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E474: Invalid argument: tabclose=x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+3
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+#   b.x
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 2, ['a.x', 'b.x']]] 1 a.x [2, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   a.x
+    b.x
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 2, ['a.x', 'b.x']]] 1 a.x [2, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   a.x
+    b.x
+"---
+
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+# + b.x
+"---
+
+
+3 3 2 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['a.x']]] 1 a.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+Tab page 2
+# + b.x
+Tab page 3
+>   a.x
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4ei27n8u
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 
+ BufWinEnter  2 1 
+ TabNewEntered  2 1 
+ BufLeave  2 1 
+ WinLeave  2 1 
+ TabLeave  2 1 
+ WinEnter  1 1 
+ TabEnter  1 1 
+ BufEnter  1 1 
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+ TabClosedPre  2 1 
+ BufLeave  2 1 a.x
+ WinLeave  2 1 a.x
+ TabLeave  2 1 a.x
+ WinClosed  1 1 1001
+ BufWinLeave  1 1 a.x
+ TabClosed  1 1 2
+ WinEnter  1 1 
+ TabEnter  1 1 
+ BufEnter  1 1 
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+ BufLeave  2 1 a.x
+ WinLeave  2 1 a.x
+ TabLeave  2 1 a.x
+ WinEnter  1 1 
+ TabEnter  1 1 
+ BufEnter  1 1 
+ TabClosedPre  2 1 
+ WinClosed  1 1 1001
+ BufWinLeave  1 1 a.x
+ TabClosed  1 1 2
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+ BufLeave  2 1 a.x
+ WinLeave  2 1 a.x
+ TabLeave  2 1 a.x
+ WinClosed  1 1 1001
+ TabClosedPre  2 1 
+ BufWinLeave  1 1 a.x
+ TabClosed  1 1 2
+ WinEnter  1 1 
+ TabEnter  1 1 
+ BufEnter  1 1 
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 
+ TabEnter  2 1 
+ TabNewEntered  2 1 
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+ BufEnter  1 1 a.x
+ BufWinEnter  1 1 a.x
+ WinLeave  1 2 a.x
+ WinNew  1 1 a.x
+ WinEnter  1 1 a.x
+ BufLeave  1 1 a.x
+ BufEnter  1 1 b.x
+ BufWinEnter  1 1 b.x
+ WinLeave  1 1 b.x
+ TabLeave  1 1 b.x
+ WinNew  2 1 b.x
+ WinEnter  2 1 b.x
+ TabNew  2 1 b.x
+ TabEnter  2 1 b.x
+ WinLeave  2 1 b.x
+ TabLeave  2 1 b.x
+ WinEnter  1 1 b.x
+ TabEnter  1 1 b.x
+ BufLeave  1 1 b.x
+ WinLeave  1 1 b.x
+ WinClosed  1 1 1001
+ WinEnter  1 1 a.x
+ BufEnter  1 1 a.x
+ BufLeave  1 1 a.x
+ WinLeave  1 1 a.x
+ TabLeave  1 1 a.x
+ WinEnter  2 1 b.x
+ TabEnter  2 1 b.x
+ BufEnter  2 1 b.x
+ TabNewEntered  2 1 b.x
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+ WinLeave  2 1 a.x
+ TabLeave  2 1 a.x
+ WinNew  3 1 a.x
+ WinEnter  3 1 a.x
+ TabNew  3 1 b.x
+ TabEnter  3 1 a.x
+ BufLeave  3 1 a.x
+ BufEnter  3 1 b.x
+ BufWinEnter  3 1 b.x
+ TabNewEntered  3 1 b.x
+ TabClosedPre  1 1 
+ WinClosed  3 1 1000
+ BufWinLeave  3 1 
+ TabClosed  2 1 1
+ TabClosedPre  1 1 
+ WinClosed  2 1 1001
+ BufWinLeave  2 1 a.x
+ TabClosed  1 1 1
+1 1 0 [[1, 1, ['b.x']]] 1 b.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   b.x
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+#   [No Name]
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 a.x
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 a.x
+ BufWinEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+ BufLeave  2 1 a.x
+ WinLeave  2 1 a.x
+ TabLeave  2 1 a.x
+ WinEnter  1 1 
+ TabEnter  1 1 
+ BufEnter  1 1 
+1 2 2 [[1, 1, ['']], [1, 1, ['a.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   a.x
+"---
+
+closed 2 2
+2 2 0 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+new  1
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+pre 2 2
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}[4]..TabClosedPre Autocommands for "*":
+E242: Can't split a window while closing another
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+[1, 2, 3, 2]
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 3 1 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['c.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+Tab page 3
+    c.x
+"---
+
+1 3 1 [[1, 1, ['a.x']], [1, 1, ['b.x']], [1, 1, ['c.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+Tab page 3
+    c.x
+"---
+
+1 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+1 2 1 [[1, 1, ['a.x']], [2, 2, ['b.x', 'c.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+    c.x
+"---
+
+
+1 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+1 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+
+1 2 1 [[1, 2, ['a.x', 'b.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   a.x
+    b.x
+Tab page 2
+    b.x
+"---
+
+
+1 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+ BufEnter  1 1 a.x
+ BufWinEnter  1 1 a.x
+ TabLeave  1 1 a.x
+ WinNew  2 1 a.x
+ TabNew  2 1 a.x
+ TabEnter  2 1 a.x
+ TabNewEntered  2 1 a.x
+ BufWinEnter  2 1 b.x
+ TabLeave  2 1 b.x
+ WinEnter  1 1 a.x
+ TabEnter  1 1 a.x
+ BufEnter  1 1 a.x
+1 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+1 2 2 [[1, 1, ['c.x']], [1, 1, ['a.x']]] 1 c.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   c.x
+Tab page 2
+#   a.x
+"---
+
+(1 of 1): x
+
+2 2 1 [[1, 2, ['a.x', '']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+    [Quickfix List]
+Tab page 2
+>   [Quickfix List]
+"---
+
+(1 of 1): x
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   [Quickfix List]
+"---
+
+tab
+0tab
+Error in {file}:
+line    5:
+E16: Invalid range: 2tab M
+tab
+1tab
+tab
+tab
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+[1] 1 1 v:true v:false
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+[1, 3, 4] 4 [1, 2, 3]
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   [No Name]
+"---
+
+[1001, 1000] [1002] 1001 1 2
+2 2 1 [[1, 2, ['', '']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+    [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+ WinLeave  1 1 
+ TabLeave  1 1 
+ WinNew  2 1 
+ WinEnter  2 1 
+ TabNew  2 1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6uitxgct
+ TabEnter  2 1 
+ BufLeave  2 1 
+ BufEnter  2 1 
+ BufWinEnter  2 1 
+ TabNewEntered  2 1 
+ BufLeave  2 1 
+ WinLeave  2 1 
+ TabLeave  2 1 
+ WinEnter  1 1 
+ TabEnter  1 1 
+ BufEnter  1 1 
+1 2
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E5555: API call: Invalid tabpage id: 9
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E5555: API call: Wrong type for argument 1 when calling nvim_set_current_tabpage, expecting Tabpage
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1000
+2 1000 2
+1 2 2 [[2, 2, ['', '']], [1, 1, ['']]] 2  [1, 2] [[11, 80, [2, 1]], [9, 80, [14, 1]]]
+
+Tab page 1
+    [No Name]
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E5555: API call: Window does not belong to tabpage 2
+2 2 1 [[1, 2, ['', '']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+    [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1000 1
+1 1 0 [[2, 2, ['', '']]] 2  [1, 2] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+    [No Name]
+>   [No Name]
+"---
+
+1 1
+0
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+[1, {'a': v:null}]
+[1, {'a': v:null}]
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Key not found: nope
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Key not found: nope
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E5555: API call: Key is locked: l
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Wrong type for argument 2 when calling nvim_tabpage_set_var, expecting String
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+^A^B
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+ WinNew  2 1 
+ TabNew  2 1 
+2
+1 
+1 2 0 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+"---
+
+ BufEnter  1 1 a.x
+ BufWinEnter  1 1 a.x
+ WinLeave  1 1 a.x
+ TabLeave  1 1 a.x
+ WinNew  2 1 a.x
+ WinEnter  2 1 a.x
+ TabNew  2 1 a.x
+ TabEnter  2 1 a.x
+2
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   a.x
+"---
+
+ BufEnter  1 1 a.x
+ BufWinEnter  1 1 a.x
+ WinNew  2 1 a.x
+ TabNew  2 1 a.x
+ BufWinEnter  2 1 b.x
+2
+['a.x', 'b.x']
+1 2 0 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   a.x
+Tab page 2
+    b.x
+"---
+
+ BufEnter  1 1 a.x
+ BufWinEnter  1 1 a.x
+ WinLeave  1 1 a.x
+ TabLeave  1 1 a.x
+ WinNew  2 1 a.x
+ WinEnter  2 1 a.x
+ TabNew  2 1 a.x
+ TabEnter  2 1 a.x
+ BufLeave  2 1 a.x
+ BufEnter  2 1 b.x
+ BufWinEnter  2 1 b.x
+2
+b.x 3
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+4 5 6
+5 6 4 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']], [1, 1, ['']]] 1  [5, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+    [No Name]
+Tab page 4
+#   [No Name]
+Tab page 5
+>   [No Name]
+Tab page 6
+    [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Invalid 'after': expected Integer, got String
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Invalid key: 'bogus'
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Wrong type for argument 3 when calling nvim_open_tabpage, expecting Dict(tabpage_config) *
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Invalid buffer id: 99
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E5555: API call: Wrong type for argument 2 when calling nvim_open_tabpage, expecting Boolean
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+22
+21 2
+1 2 0 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+"---
+
+Error in {file}:
+line    3:
+E5555: API call: Tabpage was closed immediately
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E5555: API call: Tabpage was closed immediately
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+[2, 2]
+2 2 1 [[2, 2, ['a.x', '']], [2, 2, ['b.x', '']]] 2  [2, 2] [[12, 80, [2, 1]], [8, 80, [15, 1]]]
+
+Tab page 1
+    a.x
+#   [No Name]
+Tab page 2
+    b.x
+>   [No Name]
+"---
+
+1
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E590: A preview window already exists: previewwindow
+1 1 0 [[2, 2, ['', '']]] 2  [1, 2] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+    [No Name]
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E37: No write since last change
+E162: No write since last change for buffer "a.x"
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+> + a.x
+Tab page 2
+#   b.x
+"---
+
+Error in {file}:
+line    7:
+E37: No write since last change
+E162: No write since last change for buffer "a.x"
+1 1 a.x
+1 2 2 [[1, 2, ['a.x', 'a.x']], [1, 2, ['c.x', 'b.x']]] 1 a.x [1, 1] [[11, 80, [2, 1]], [9, 80, [14, 1]]]
+
+Tab page 1
+> + a.x
+  + a.x
+Tab page 2
+#   c.x
+    b.x
+"---
+
+Error in {file}:
+line    8:
+E37: No write since last change
+E162: No write since last change for buffer "b.x"
+2 b.x
+2 2 1 [[1, 1, ['c.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   c.x
+Tab page 2
+> + b.x
+"---
+
+[1000] [1001]
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+
+[1001, 1000, 1003]
+2 2 1 [[1, 2, ['a.x', 'a.x']], [1, 2, ['a.x', 'b.x']]] 1 a.x [2, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   a.x
+    a.x
+Tab page 2
+>   a.x
+    b.x
+"---
+
+
+2 a.x 2
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   a.x
+"---
+
+
+2 2 3
+2 2 1 [[1, 1, ['a.x']], [2, 2, ['b.x', 'a.x']]] 2 a.x [2, 2] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+    b.x
+>   a.x
+"---
+
+new 1
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+> + a.x
+Tab page 2
+#   b.x
+"---
+
+['l1 a.x'] 1
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+> + a.x
+Tab page 2
+#   b.x
+"---
+
+read a.x 2 2
+read b.x 1 2
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+a.x 2 2
+b.x 1 2
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   b.x
+"---
+
+(1 of 1): x
+
+:cexpr ['b.x:2:y'] 1
+2 2 1 [[1, 2, ['b.x', '']], [2, 2, ['', '']]] 2  [2, 2] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+#   b.x
+    [Quickfix List]
+Tab page 2
+    [No Name]
+>   [Quickfix List]
+"---
+
+(1 of 1): x
+(1 of 2): y
+:cexpr ['b.x:2:y', 'c.x:1:z'] 2 ['b.x|2| y', 'c.x|1| z']
+1 2 2 [[2, 2, ['a.x', '']], [1, 1, ['b.x']]] 2  [1, 2] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+    a.x
+>   [Quickfix List]
+Tab page 2
+#   b.x
+"---
+
+(1 of 1): x
+1
+Error in {file}:
+line    8:
+E784: Cannot close last tab page
+1
+1 1 0 [[2, 2, ['a.x', '']]] 2  [1, 2] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+    a.x
+>   [Quickfix List]
+"---
+
+
+1 ['l3']
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+# + a.x
+Tab page 2
+> + a.x
+"---
+
+Already only one window
+Already only one window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['c.x']]] 1 c.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   c.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +1: tabmove +1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one tab page
+Error in {file}:
+line    4:
+E475: Invalid argument: -1: tabmove -1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E94: No matching buffer for a.x
+1 1 0 [[1, 1, ['d.x']]] 1 d.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   d.x
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3tab split a.x
+Already only one tab page
+line    6:
+E444: Cannot close last window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E94: No matching buffer for a.x
+line    8:
+E475: Invalid argument: +1: tabmove +1
+2 2 1 [[1, 3, ['c.x', 'b.x', '']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   c.x
+    b.x
+    [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3tabnew c.x
+line    7:
+E475: Invalid argument: +1: tabmove +1
+1 2 2 [[1, 1, ['']], [1, 1, ['d.x']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   d.x
+"---
+
+Already only one tab page
+
+3 3 2 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+Tab page 3
+>   a.x
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+line    4:
+E475: Invalid argument: +1: tabmove +1
+Already only one tab page
+1
+1 1 0 [[1, 2, ['d.x', '']]] 1 d.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   d.x
+    [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: 3: tabmove 3
+line    5:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+2 2 0 [[1, 1, ['']], [1, 1, ['d.x']]] 1 d.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+  + [No Name]
+Tab page 2
+>   d.x
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 4tabnext
+line    7:
+E784: Cannot close last tab page
+1 1 0 [[1, 2, ['c.x', '']]] 1 c.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   c.x
+    [No Name]
+"---
+
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+line    5:
+E475: Invalid argument: 4: tabnext 4
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E94: No matching buffer for d.x
+line    4:
+E475: Invalid argument: 4: tabnext 4
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: -1: tabmove -1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one window
+Error in {file}:
+line    7:
+E475: Invalid argument: 2: tabnext 2
+line    9:
+E475: Invalid argument: -1: tabmove -1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    8:
+E16: Invalid range: 2tab split c.x
+1 1 0 [[1, 1, ['d.x']]] 1 d.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   d.x
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+line    4:
+E784: Cannot close last tab page
+line    6:
+E16: Invalid range: 3tab split a.x
+Already only one window
+3 3 2 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   [No Name]
+Tab page 3
+>   b.x
+"---
+
+Already only one tab page
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: 4: tabmove 4
+line    3:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    6:
+E444: Cannot close last window
+line    7:
+E16: Invalid range: 3tab split a.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3tabnext
+line    6:
+E475: Invalid argument: 4: tabmove 4
+1 2 2 [[1, 1, ['']], [1, 1, ['b.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   b.x
+"---
+
+4 5 5 [[1, 1, ['']], [1, 1, ['b.x']], [1, 1, ['d.x']], [1, 1, ['d.x']], [1, 1, ['d.x']]] 1 d.x [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    b.x
+Tab page 3
+    d.x
+Tab page 4
+>   d.x
+Tab page 5
+#   d.x
+"---
+
+Already only one tab page
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+line    5:
+E784: Cannot close last tab page
+line    6:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['b.x']]] 1 b.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   b.x
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 0tabprevious
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: -1: tabmove -1
+Already only one window
+line    5:
+E16: Invalid range: 4tabclose
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one tab page
+Error in {file}:
+line    4:
+E16: Invalid range: 3tabnext
+Already only one tab page
+line    6:
+E94: No matching buffer for b.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: -1: tabmove -1
+line    5:
+E16: Invalid range: 0tabnext
+line    6:
+E94: No matching buffer for b.x
+line    7:
+E94: No matching buffer for c.x
+1 1 0 [[1, 2, ['d.x', '']]] 1 d.x [1, 1] [[10, 80, [2, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   d.x
+    [No Name]
+"---
+
+Already only one window
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 2tab split a.x
+line    5:
+E16: Invalid range: 3tab split b.x
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 3 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['b.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   b.x
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +1: tabmove +1
+line    5:
+E784: Cannot close last tab page
+line    6:
+E475: Invalid argument: 2: tabnext 2
+line    9:
+E94: No matching buffer for c.x
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+1
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+line    5:
+E475: Invalid argument: +1: tabmove +1
+line    6:
+E475: Invalid argument: -1: tabmove -1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+"---
+
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[22, 40, [1, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 3tab split c.x
+2 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['b.x']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+Tab page 3
+    b.x
+"---
+
+Error in {file}:
+line    6:
+E475: Invalid argument: 3: tabonly 3
+line    7:
+E475: Invalid argument: -1: tabmove -1
+2 2 1 [[1, 2, ['d.x', '']], [1, 1, ['c.x']]] 1 c.x [2, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+#   d.x
+    [No Name]
+Tab page 2
+>   c.x
+"---
+
+Already only one tab page
+Error in {file}:
+line    5:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+line    4:
+E444: Cannot close last window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+line    5:
+E475: Invalid argument: 3: tabmove 3
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[22, 40, [1, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 4tabnew a.x
+line    3:
+E475: Invalid argument: 0: tabnext 0
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: -1: tabmove -1
+Already only one tab page
+1 1 0 [[1, 2, ['d.x', '']]] 1 d.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   d.x
+    [No Name]
+"---
+
+"---
+
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 4tabnew b.x
+2 3 1 [[1, 1, ['']], [1, 1, ['b.x']], [1, 1, ['a.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   b.x
+Tab page 3
+    a.x
+"---
+
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[22, 40, [1, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+1
+Already only one window
+Error in {file}:
+line    8:
+E475: Invalid argument: 3: tabnext 3
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+Error in {file}:
+line    2:
+E94: No matching buffer for c.x
+line    3:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+2
+3 3 2 [[1, 1, ['']], [1, 2, ['a.x', 'b.x']], [1, 1, ['c.x']]] 1 c.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+#   a.x
+    b.x
+Tab page 3
+>   c.x
+"---
+
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+line    6:
+E475: Invalid argument: -1: tabmove -1
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[22, 40, [1, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+1
+Already only one window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: 3: tabmove 3
+line    3:
+E475: Invalid argument: 2: tabmove 2
+line    4:
+E475: Invalid argument: 4: tabmove 4
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 4: tabmove 4
+line    6:
+E16: Invalid range: 4tab split a.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: -1: tabmove -1
+line    6:
+E16: Invalid range: 4tabnext
+2 2 1 [[1, 2, ['d.x', '']], [1, 1, ['c.x']]] 1 c.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   d.x
+    [No Name]
+Tab page 2
+>   c.x
+"---
+
+Already only one window
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+line    4:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1
+Already only one window
+2 2 1 [[1, 1, ['']], [1, 1, ['c.x']]] 1 c.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   c.x
+"---
+
+Already only one window
+"---
+
+Error in {file}:
+line    2:
+E94: No matching buffer for d.x
+4 4 3 [[1, 1, ['']], [1, 1, ['d.x']], [1, 1, ['']], [1, 1, ['']]] 1  [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    d.x
+Tab page 3
+#   [No Name]
+Tab page 4
+>   [No Name]
+"---
+
+1
+Error in {file}:
+line    7:
+E94: No matching buffer for b.x
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    7:
+E37: No write since last change
+E162: No write since last change for buffer "[No Name]"
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+Already only one window
+Already only one tab page
+Error in {file}:
+line    5:
+E16: Invalid range: 4tabclose
+1 1 0 [[1, 1, ['c.x']]] 1 c.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   c.x
+"---
+
+Error in {file}:
+line    5:
+E475: Invalid argument: 3: tabnext 3
+line    7:
+E784: Cannot close last tab page
+line    8:
+E16: Invalid range: 0tabnext
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[22, 40, [1, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+line    5:
+E16: Invalid range: 4tabnew b.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+"---
+
+Error in {file}:
+line    4:
+E94: No matching buffer for c.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E94: No matching buffer for d.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E444: Cannot close last window
+Already only one tab page
+line    5:
+E784: Cannot close last tab page
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+line    5:
+E16: Invalid range: 0tabnext
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+
+2 3 3 [[1, 1, ['c.x']], [1, 1, ['c.x']], [1, 1, ['b.x']]] 1 c.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    c.x
+Tab page 2
+>   c.x
+Tab page 3
+#   b.x
+"---
+
+1
+Error in {file}:
+line    5:
+E784: Cannot close last tab page
+line    6:
+E784: Cannot close last tab page
+line    7:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['c.x']]] 1 c.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   c.x
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 3tabclose
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 4tabclose
+line    7:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['d.x']]] 1 d.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   d.x
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: 3: tabnext 3
+1
+2
+2 2 1 [[1, 1, ['']], [1, 1, ['c.x']]] 1 c.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   c.x
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+line    3:
+E444: Cannot close last window
+line    5:
+E784: Cannot close last tab page
+line    6:
+E475: Invalid argument: 3: tabnext 3
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+1 1 0 [[1, 3, ['b.x', '', '']]] 1 b.x [1, 1] [[11, 40, [1, 1]], [10, 40, [13, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   b.x
+    [No Name]
+    [No Name]
+"---
+
+"---
+
+1
+2
+2 2 1 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+# + [No Name]
+Tab page 2
+>   b.x
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: +1: tabmove +1
+line    4:
+E475: Invalid argument: +1: tabmove +1
+1 2 2 [[1, 1, ['d.x']], [1, 1, ['']]] 1 d.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   d.x
+Tab page 2
+#   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+Already only one window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: -1: tabmove -1
+2 2 1 [[1, 1, ['']], [1, 1, ['d.x']]] 1 d.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   d.x
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+Already only one tab page
+line    8:
+E94: No matching buffer for b.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+line    6:
+E475: Invalid argument: -1: tabmove -1
+Already only one tab page
+1 1 0 [[1, 2, ['b.x', '']]] 1 b.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   b.x
+    [No Name]
+"---
+
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 3tabnew a.x
+line    3:
+E784: Cannot close last tab page
+1
+line    7:
+E16: Invalid range: 4tabclose
+1 2 2 [[1, 1, ['']], [1, 1, ['d.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   d.x
+"---
+
+Already only one window
+Already only one tab page
+Error in {file}:
+line    9:
+E444: Cannot close last window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: +1: tabmove +1
+line    5:
+E16: Invalid range: 2tabclose
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[22, 40, [1, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 4tabclose
+
+Already only one window
+4 4 3 [[1, 3, ['a.x', 'd.x', '']], [1, 1, ['a.x']], [1, 1, ['d.x']], [1, 1, ['d.x']]] 1 d.x [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    a.x
+    d.x
+  + [No Name]
+Tab page 2
+    a.x
+Tab page 3
+#   d.x
+Tab page 4
+>   d.x
+"---
+
+Already only one tab page
+Error in {file}:
+line    4:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    6:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['c.x']]] 1 c.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   c.x
+"---
+
+Error in {file}:
+line    6:
+E16: Invalid range: 0tabprevious
+1 1 0 [[1, 2, ['d.x', '']]] 1 d.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   d.x
+    [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3tabnext
+Already only one window
+Already only one window
+Already only one tab page
+line    9:
+E475: Invalid argument: 3: tabnext 3
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+2 2 1 [[1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   a.x
+"---
+
+Error in {file}:
+line    3:
+E94: No matching buffer for c.x
+
+2 2 1 [[1, 2, ['c.x', '']], [1, 1, ['c.x']]] 1 c.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   c.x
+  + [No Name]
+Tab page 2
+>   c.x
+"---
+
+Error in {file}:
+line    2:
+E444: Cannot close last window
+1
+line    6:
+E444: Cannot close last window
+line    7:
+E444: Cannot close last window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['c.x']]] 1 c.x [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   c.x
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 2tabclose
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 4tabnew c.x
+line    4:
+E475: Invalid argument: 4: tabnext 4
+line    5:
+E475: Invalid argument: 2: tabmove 2
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one window
+1
+Error in {file}:
+line    5:
+E16: Invalid range: 4tabclose
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 2tabnew d.x
+line    5:
+E475: Invalid argument: -1: tabmove -1
+line    6:
+E16: Invalid range: 0tabnext
+1 1 0 [[1, 2, ['', '']]] 1  [1, 1] [[21, 40, [2, 1]], [21, 39, [2, 42]]]
+
+Tab page 1
+>   [No Name]
+    [No Name]
+"---
+
+1
+2
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E94: No matching buffer for c.x
+Already only one tab page
+1 1 0 [[1, 3, ['b.x', 'd.x', '']]] 1 b.x [1, 1] [[7, 80, [1, 1]], [7, 80, [9, 1]], [6, 80, [17, 1]]]
+
+Tab page 1
+>   b.x
+    d.x
+    [No Name]
+"---
+
+Already only one window
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    7:
+E475: Invalid argument: +1: tabmove +1
+line    8:
+E475: Invalid argument: 3: tabnext 3
+1 1 0 [[1, 3, ['c.x', '', '']]] 1 c.x [1, 1] [[11, 40, [1, 1]], [10, 40, [13, 1]], [22, 39, [1, 42]]]
+
+Tab page 1
+>   c.x
+    [No Name]
+    [No Name]
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: +1: tabmove +1
+line    3:
+E16: Invalid range: 2tabnew d.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E475: Invalid argument: -1: tabmove -1
+line    3:
+E475: Invalid argument: 0: tabnext 0
+line    4:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 4tabnext
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E784: Cannot close last tab page
+line    5:
+E94: No matching buffer for c.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E784: Cannot close last tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+line    3:
+E16: Invalid range: 2tabclose
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+4 4 3 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['']]] 1  [4, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+#   a.x
+Tab page 4
+>   [No Name]
+"---
+
+2 2 1 [[1, 2, ['b.x', '']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   b.x
+    [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+Already only one tab page
+Error in {file}:
+line    3:
+E16: Invalid range: 2tabnew b.x
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    3:
+E16: Invalid range: 3tab split b.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E784: Cannot close last tab page
+2 2 1 [[1, 1, ['a.x']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   a.x
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E475: Invalid argument: +1: tabmove +1
+1 1 0 [[1, 2, ['d.x', '']]] 1 d.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   d.x
+  + [No Name]
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3tab split b.x
+Already only one window
+line    6:
+E784: Cannot close last tab page
+line    8:
+E475: Invalid argument: -1: tabmove -1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+> + [No Name]
+"---
+
+Error in {file}:
+line    3:
+E475: Invalid argument: 3: tabmove 3
+line    5:
+E16: Invalid range: 2tabclose
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: -1: tabmove -1
+"---
+
+Error in {file}:
+line    5:
+E94: No matching buffer for b.x
+2 2 1 [[1, 1, ['c.x']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   c.x
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: 4: tabonly 4
+2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: 0: tabnext 0
+Already only one window
+3 3 1 [[1, 1, ['']], [1, 1, ['']], [1, 1, ['a.x']]] 1 a.x [3, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   [No Name]
+Tab page 2
+    [No Name]
+Tab page 3
+>   a.x
+"---
+
+Error in {file}:
+line    4:
+E16: Invalid range: 3tab split b.x
+line    5:
+E475: Invalid argument: -1: tabmove -1
+line    6:
+E475: Invalid argument: 2: tabnext 2
+1 1 0 [[1, 2, ['d.x', '']]] 1 d.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   d.x
+    [No Name]
+"---
+
+Already only one window
+Error in {file}:
+line    4:
+E16: Invalid range: 3tabclose
+line    5:
+E94: No matching buffer for c.x
+line    6:
+E475: Invalid argument: 4: tabmove 4
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Already only one window
+1 2 2 [[1, 1, ['c.x']], [1, 1, ['c.x']]] 1 c.x [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   c.x
+Tab page 2
+#   c.x
+"---
+
+2 2 1 [[1, 1, ['d.x']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+#   d.x
+Tab page 2
+>   [No Name]
+"---
+
+Error in {file}:
+line    4:
+E475: Invalid argument: +1: tabmove +1
+line    5:
+E475: Invalid argument: +1: tabmove +1
+1 1 0 [[1, 2, ['b.x', 'c.x']]] 1 b.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   b.x
+    c.x
+"---
+
+2 3 3 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['a.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   a.x
+Tab page 3
+#   a.x
+"---
+
+Error in {file}:
+line    6:
+E16: Invalid range: 2tabnew c.x
+line    8:
+E16: Invalid range: 3tab split c.x
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 3tabclose
+line    3:
+E444: Cannot close last window
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    2:
+E16: Invalid range: 4tabnext
+line    5:
+E475: Invalid argument: 2: tabmove 2
+Already only one tab page
+Already only one tab page
+1 1 0 [[1, 2, ['a.x', '']]] 1 a.x [1, 1] [[11, 80, [1, 1]], [10, 80, [13, 1]]]
+
+Tab page 1
+>   a.x
+    [No Name]
+"---
+
+Error in {file}:
+line    3:
+E94: No matching buffer for c.x
+Already only one tab page
+line    5:
+E475: Invalid argument: 2: tabnext 2
+1 2 2 [[1, 1, ['']], [1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+Tab page 2
+#   [No Name]
+"---
+
+Error in {file}:
+line    7:
+E16: Invalid range: 3tabclose
+Already only one tab page
+1
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+>   [No Name]
+"---
+
+Error in {file}:
+line    5:
+E475: Invalid argument: +1: tabmove +1
+line    6:
+E475: Invalid argument: 0: tabonly 0
+2 3 3 [[1, 1, ['']], [1, 1, ['d.x']], [1, 1, ['d.x']]] 1 d.x [2, 1] [[21, 80, [2, 1]]]
+
+Tab page 1
+    [No Name]
+Tab page 2
+>   d.x
+Tab page 3
+#   d.x
+"---
+
+"---
+
+Already only one tab page
+1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
+
+Tab page 1
+>   [No Name]

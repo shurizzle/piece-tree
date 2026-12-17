@@ -196,12 +196,11 @@ impl Editor {
             return;
         }
         let (Some(ptr), file_lnum) = self.grab_file_name(count) else { return };
-        let oldwin = self.win.id;
+        let (oldtab, oldwin) = (self.tabs[self.cur_tab].handle, self.win.id);
         self.set_jump();
         // If 'switchbuf' is set to 'useopen' or 'usetab' and the file is already opened in a window, then jump to it.
         let mut wp = None;
-        // (`cmdmod.cmod_tab` is 0: there is no `:tab` here.)
-        if self.global_opts.switchbuf.split(',').any(|f| f == "useopen" || f == "usetab") {
+        if self.global_opts.switchbuf.split(',').any(|f| f == "useopen" || f == "usetab") && self.scripts.cmod_tab == 0 {
             let buf = self.buflist_findname_exp(&ptr);
             wp = self.swbuf_goto_win_with_buf(buf);
         }
@@ -214,8 +213,8 @@ impl Editor {
                     // Failed to open the file, close the window opened for it.
                     let id = self.win.id;
                     let _ = self.win_close(id, false);
-                    if self.win_list().contains(&oldwin) {
-                        self.win_enter(oldwin);
+                    if let Some(i) = self.tab_by_handle(oldtab) {
+                        self.goto_tabpage_win(i, oldwin);
                     }
                 }
             }
@@ -228,20 +227,46 @@ impl Editor {
         }
     }
 
-    /// `swbuf_goto_win_with_buf`: with 'switchbuf' `useopen` (or `usetab`, one tab page here) the window that shows `buf` (the current
-    /// one first) is entered.
+    /// `swbuf_goto_win_with_buf`: with 'switchbuf' `useopen` the window of the current tab page that shows `buf` (the current one
+    /// first) is entered, with `usetab` one of any tab page (`buf_jump_open_tab`).
     pub(super) fn swbuf_goto_win_with_buf(&mut self, buf: Option<usize>) -> Option<usize> {
         let buf = buf?;
-        let swb = &self.global_opts.switchbuf;
-        if !swb.split(',').any(|f| f == "useopen" || f == "usetab") {
-            return None;
+        let has = |e: &Self, f: &str| e.global_opts.switchbuf.split(',').any(|x| x == f);
+        let mut wp = None;
+        if has(self, "useopen") {
+            wp = self.buf_jump_open_win(buf);
         }
-        // `buf_jump_open_win`.
+        if wp.is_none() && has(self, "usetab") {
+            wp = self.buf_jump_open_tab(buf);
+        }
+        wp
+    }
+
+    /// `buf_jump_open_win`: the first window of the current tab page that shows `buf` is entered.
+    pub(super) fn buf_jump_open_win(&mut self, buf: usize) -> Option<usize> {
         if self.buf.id == buf {
             return Some(self.win.id);
         }
         let wp = self.win_list().into_iter().find(|&w| self.window_by_id(w).is_some_and(|w| w.buf == buf))?;
         self.win_enter(wp);
         Some(wp)
+    }
+
+    /// `buf_jump_open_tab`: the first window of any tab page (the current one first) that shows `buf` is entered.
+    pub(super) fn buf_jump_open_tab(&mut self, buf: usize) -> Option<usize> {
+        if let Some(w) = self.buf_jump_open_win(buf) {
+            return Some(w);
+        }
+        for i in 0..self.tabs.len() {
+            if i == self.cur_tab {
+                continue;
+            }
+            if let Some(wp) = self.tab_win_list(i).into_iter().find(|&w| self.window_by_id(w).is_some_and(|w| w.buf == buf)) {
+                self.goto_tabpage_win(i, wp);
+                // If the current window didn't switch, something went wrong.
+                return (self.win.id == wp).then_some(wp);
+            }
+        }
+        None
     }
 }

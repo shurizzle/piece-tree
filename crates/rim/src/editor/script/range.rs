@@ -19,8 +19,10 @@ pub(in crate::editor) enum AddrType {
     Arguments,
     /// `ADDR_LOADED_BUFFERS`: the numbers of the buffers that are loaded (`:bunload`).
     LoadedBuffers,
-    /// `ADDR_TABS`: rim has one tab page.
+    /// `ADDR_TABS`: the tab pages.
     Tabs,
+    /// `ADDR_TABS_RELATIVE`: a count of tab pages back (`:tabprevious`); no `.`, `$` nor offsets.
+    TabsRelative,
     /// `ADDR_QUICKFIX`: the entries of the current quickfix or location list.
     Quickfix,
     /// `ADDR_QUICKFIX_VALID`: its valid entries (`:cdo`), or their files (`:cfdo`).
@@ -66,10 +68,10 @@ impl Editor {
             }
             AddrType::Buffers | AddrType::LoadedBuffers => (self.buf.id as i64, self.next_buf as i64),
             AddrType::Arguments => ((self.win.arg_idx as i64 + 1).min(self.alist().len() as i64), self.alist().len() as i64),
-            AddrType::Tabs => (1, 1),
+            AddrType::Tabs => (self.cur_tabnr() as i64, self.tab_count() as i64),
             // Worked out for the command before its range is read (`Editor::qf_set_addr`).
             AddrType::Quickfix | AddrType::QuickfixValid => self.qf.addr,
-            AddrType::Unsigned => (1, 1),
+            AddrType::Unsigned | AddrType::TabsRelative => (1, 1),
             _ => (self.win.line as i64 + 1, self.line_count() as i64),
         }
     }
@@ -87,14 +89,14 @@ impl Editor {
             match b.get(pos) {
                 Some(b'.') => {
                     pos += 1;
-                    if matches!(t, AddrType::None | AddrType::Unsigned) {
+                    if matches!(t, AddrType::None | AddrType::Unsigned | AddrType::TabsRelative) {
                         return Err(addr_error(t));
                     }
                     lnum = Some(if matches!(t, AddrType::Lines | AddrType::Other) { cur } else { self.addr_context(t).0 });
                 }
                 Some(b'$') => {
                     pos += 1;
-                    if matches!(t, AddrType::None | AddrType::Unsigned) {
+                    if matches!(t, AddrType::None | AddrType::Unsigned | AddrType::TabsRelative) {
                         return Err(addr_error(t));
                     }
                     lnum = Some(match t {
@@ -195,6 +197,7 @@ impl Editor {
                         AddrType::Lines | AddrType::Other => cur,
                         AddrType::Windows | AddrType::Buffers | AddrType::LoadedBuffers | AddrType::Arguments | AddrType::Tabs | AddrType::Quickfix | AddrType::QuickfixValid => self.addr_context(t).0,
                         AddrType::None | AddrType::Unsigned => 0,
+                        AddrType::TabsRelative => 1,
                     },
                 };
                 let sign = if c.is_some_and(|c| c.is_ascii_digit()) {
@@ -214,6 +217,9 @@ impl Editor {
                 } else {
                     1
                 };
+                if t == AddrType::TabsRelative {
+                    return Err(invrange());
+                }
                 lnum = Some(if matches!(t, AddrType::Buffers | AddrType::LoadedBuffers) {
                     // `compute_buffer_local_count`: the buffer `n` places further in the list.
                     self.buffer_local_count(t, base, if sign == b'-' { -n } else { n })

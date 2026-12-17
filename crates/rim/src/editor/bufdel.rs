@@ -114,6 +114,27 @@ impl Editor {
                 break;
             }
         }
+        // Also check windows in other tab pages.
+        let mut i = 0;
+        while i < self.tabs.len() {
+            if i != self.cur_tab {
+                // Start from the last window to close floating windows with the same buffer first.
+                if let Some(wp) = self.tab_win_list(i).into_iter().rev().find(|&w| self.win_buf(w) == buf && self.buffer(buf).is_some_and(|b| b.locked == 0)) {
+                    if self.split_disallowed > 0 || self.close_disallowed > 0 {
+                        self.error(super::windows::E1312);
+                        return;
+                    }
+                    // If closing the window fails give up, to avoid looping forever.
+                    if !self.win_close_othertab(wp, false, i) {
+                        return;
+                    }
+                    // Start all over, the tab page may be closed and autocommands may change the window layout.
+                    i = 0;
+                    continue;
+                }
+            }
+            i += 1;
+        }
     }
 
     /// The end of `close_buffer(win, buf, action)` for a buffer no window shows: its text goes; with `Del` it is unlisted and
@@ -225,7 +246,8 @@ impl Editor {
             return self.empty_curbuf(true, forceit, action);
         }
         // The window of the buffer goes, unless it is the only one.
-        while buf == self.buf.id && self.window_ids().len() > 1 {
+        // (`last_window`: the only window of the only tab page.)
+        while buf == self.buf.id && (self.window_ids().len() > 1 || self.tabs.len() > 1) {
             if self.win_close(self.win.id, false).is_err() {
                 break;
             }

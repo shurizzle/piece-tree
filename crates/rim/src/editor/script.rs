@@ -114,6 +114,7 @@ pub(in crate::editor) use inputfuncs::prompt_line;
 pub(in crate::editor) use evalvars::path_tail;
 pub(in crate::editor) use evalvars::{file_name_span, full_name, isfname_table, path_has_drive_letter, strtoimax};
 pub(in crate::editor) use shada::home_replace;
+pub(in crate::editor) use strfuncs::shorten_dir_len;
 pub(super) use value::{List, Lock, Value, str_to_int};
 
 type Res<T> = Result<T, String>;

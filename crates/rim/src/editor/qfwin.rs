@@ -36,7 +36,7 @@ impl Editor {
             // buffer is no longer present
             self.qf_set_bufnr(qi, 0);
         }
-        self.win_list().into_iter().find(|&w| self.is_qf_win(w, qi)).and_then(|w| self.window_by_id(w)).map(|w| w.buf)
+        self.all_tab_windows().into_iter().find(|&w| self.is_qf_win(w, qi)).and_then(|w| self.window_by_id(w)).map(|w| w.buf)
     }
 
     /// `qf_set_title_var`: `w:quickfix_title` of window `w` when the list has a title.
@@ -50,7 +50,7 @@ impl Editor {
     /// `qf_update_win_titlevar`: `w:quickfix_title` in the windows of stack `qi`.
     pub(super) fn qf_update_win_titlevar(&mut self, qi: usize) {
         let title = self.qi(qi).lists.get(self.qi(qi).curlist).and_then(|l| l.title.clone());
-        for w in self.win_list() {
+        for w in self.all_tab_windows() {
             if self.is_qf_win(w, qi) {
                 self.qf_set_title_var(w, title.as_deref());
             }
@@ -216,7 +216,7 @@ impl Editor {
                 self.delete_lines(0, n - 1);
             }
             let id = self.buf.id;
-            for w in self.win_list() {
+            for w in self.all_tab_windows() {
                 if self.window_by_id(w).is_some_and(|x| x.buf == id)
                     && let Some(x) = self.window_mut_any(w)
                 {
@@ -293,7 +293,7 @@ impl Editor {
     /// `check_lnums(true)`: the cursor of the windows of the current buffer within its lines.
     fn check_lnums_qf(&mut self) {
         let (id, last) = (self.buf.id, self.line_count().saturating_sub(1));
-        for w in self.win_list() {
+        for w in self.all_tab_windows() {
             if let Some(x) = self.window_mut_any(w)
                 && x.buf == id
                 && x.line > last
@@ -307,7 +307,8 @@ impl Editor {
     /// buffer.
     pub(super) fn qf_unlist_on_close(&mut self, w: usize) {
         let Some(buf) = self.window_by_id(w).map(|x| x.buf) else { return };
-        let shown = self.win_list().into_iter().filter(|&x| self.window_by_id(x).is_some_and(|y| y.buf == buf)).count();
+        // `b_nwindows`: the windows of every tab page.
+        let shown = self.all_tab_windows().into_iter().filter(|&x| self.window_by_id(x).is_some_and(|y| y.buf == buf)).count();
         if shown == 1
             && let Some(b) = self.buffer_mut(buf)
             && b.opts.bt_quickfix()
@@ -383,6 +384,7 @@ impl Editor {
     fn qf_open_new_cwindow(&mut self, qi: usize, height: usize) -> bool {
         use super::script::cmdline::{WSP_BELOW, WSP_BOT, WSP_NEWLOC, WSP_QUICKFIX};
         let qf_buf = self.qf_find_buf(qi);
+        let prevtab = self.tabs[self.cur_tab].handle;
         // The current window becomes the previous window afterwards.
         let win = self.win.id;
         let is_qf = self.qi(qi).kind == Qflt::Quickfix;
@@ -436,7 +438,7 @@ impl Editor {
         }
         // Only set the height when still in the same tab page and there is no window to the side.
         let w = self.win.id;
-        if self.win_rects().into_iter().find(|(id, _)| *id == w).is_some_and(|(_, r)| r.w == self.cols) {
+        if self.tabs[self.cur_tab].handle == prevtab && self.win_rects().into_iter().find(|(id, _)| *id == w).is_some_and(|(_, r)| r.w == self.cols) {
             self.win_set_size(w, false, height);
         }
         // set 'winfixheight'
@@ -456,7 +458,8 @@ impl Editor {
         self.end_visual_mode();
         // Find an existing quickfix window, or open a new one.
         let vert = self.scripts.cmod_split & super::script::cmdline::WSP_VERT != 0;
-        if !self.qf_goto_cwindow(qi, count.is_some(), height, vert) && !self.qf_open_new_cwindow(qi, height) {
+        // Find an existing quickfix window (not for `:tab copen`), or open a new one.
+        if !(self.scripts.cmod_tab == 0 && self.qf_goto_cwindow(qi, count.is_some(), height, vert)) && !self.qf_open_new_cwindow(qi, height) {
             self.decr_quickfix_busy();
             return;
         }

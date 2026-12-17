@@ -204,8 +204,10 @@ class UI:
         self.p.wait()
 
 
-def screen(nvim, script, rows=24, cols=80, cwd=None, keys=None):
-    """`keys` (as `nvim_input()` takes them) are typed after the script, one at a time, the screen idle after each."""
+def screen(nvim, script, rows=24, cols=80, cwd=None, keys=None, mouse=None):
+    """`keys` (as `nvim_input()` takes them) are typed after the script, one at a time, the screen idle after each. `mouse` events
+    (the arguments of `nvim_input_mouse()` but the grid: button, action, modifier, row, col) come after, 0.1 seconds apart (presses on one
+    cell are a double click)."""
     ui = UI(nvim, rows, cols, cwd)
     try:
         ui.send("nvim_ui_attach", [cols, rows, {"ext_linegrid": True, "rgb": False}])
@@ -215,6 +217,13 @@ def screen(nvim, script, rows=24, cols=80, cwd=None, keys=None):
         for k in keys or []:
             ui.send("nvim_input", [k])
             ui.pump(0.3)
+        # A pause between the events, as a terminal has: events that come at once are merged by the input queue (a drag right
+        # after its press is lost). Two presses on one cell within 'mousetime' are still a double click.
+        for b, a, m, r, c in mouse or []:
+            ui.send("nvim_input_mouse", [b, a, m, 0, r, c])
+            ui.pump(0.1)
+        if mouse:
+            ui.pump(0.5)
         return ui.screen()
     finally:
         ui.close()

@@ -59,4 +59,4 @@ declaration). `Ctrl+]` after `Ctrl+X` is not an abbreviation trigger.
 `:ltag` puts the matches in a new location list of the window and jumps to the first ([quickfix.md](quickfix.md)).
 
 Shortcuts: [limitations.md](limitations.md) (no help tags, only Latin-1 of
-`!_TAG_FILE_ENCODING`, the order of the extra fields of `taglist()`, the tab page forms of `CTRL-W g`).
+`!_TAG_FILE_ENCODING`, the order of the extra fields of `taglist()`).

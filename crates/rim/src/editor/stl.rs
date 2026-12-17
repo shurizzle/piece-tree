@@ -297,6 +297,8 @@ pub(super) enum StlOpt {
     /// 'statusline'; `local` when the window's own value is the one being built (an error then clears that one).
     Statusline { local: bool },
     Rulerformat,
+    /// 'tabline'.
+    Tabline,
     /// `nvim_eval_statusline()`: no option (`kOptInvalid`).
     None,
 }
@@ -464,7 +466,7 @@ impl Editor {
         }
         // The click definitions of the window come from the row of its first line.
         if fillclick {
-            self.win.stc_click_defs = click_defs(&out, width);
+            self.win.stc_click_defs = click_defs(&out, width, true);
         }
         Some((out, stcp))
     }
@@ -626,12 +628,19 @@ impl Editor {
     fn status_line_spans_x(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
         let (fmt, opt) = self.statusline_format();
         let fill = self.fillchar_pub(if active { "stl" } else { "stlnc" }, ' ');
+        let (spans, out) = self.custom_spans_dual(&fmt, opt, fill, maxwidth, if active { "StatusLine" } else { "StatusLineNC" }, active);
+        self.win.stl_click_defs = click_defs(&out, maxwidth, true);
+        spans
+    }
+
+    /// `custom_spans` over group `group`, the cells in both color planes: what a menu over the row blends with, and `screenattr()`, tell
+    /// the cells apart by both.
+    pub(super) fn custom_spans_dual(&mut self, fmt: &str, opt: StlOpt, fill: char, maxwidth: usize, group: &str, active: bool) -> (Vec<super::render::Span>, StlOut) {
         let env = self.buf.opts.env();
-        let base = self.hl_groups.style(if active { "StatusLine" } else { "StatusLineNC" }, env).unwrap_or_default();
-        let (spans, out) = self.custom_spans(&fmt, opt, fill, maxwidth, base, active);
-        // Both color planes: what a menu over the row blends with, and `screenattr()`, tell the cells apart by both.
+        let base = self.hl_groups.style(group, env).unwrap_or_default();
+        let (spans, out) = self.custom_spans(fmt, opt, fill, maxwidth, base, active);
         let env_alt = super::highlight::Env { gui: !env.gui, ..env };
-        let base_alt = self.hl_groups.style(if active { "StatusLine" } else { "StatusLineNC" }, env_alt).unwrap_or_default();
+        let base_alt = self.hl_groups.style(group, env_alt).unwrap_or_default();
         let alt = self.stl_spans_of(&out, fill, maxwidth, base_alt, active, env_alt);
         let spans = spans
             .into_iter()
@@ -641,8 +650,7 @@ impl Editor {
                 _ => a,
             })
             .collect();
-        self.win.stl_click_defs = click_defs(&out, maxwidth);
-        spans
+        (spans, out)
     }
 
     /// The part of `win_redr_custom` that draws what `build_stl_str_hl` made: the pieces in the highlight of their group over `base`
@@ -690,7 +698,7 @@ impl Editor {
 }
 
 /// `stl_fill_click_defs`: what a click on each cell of the column does.
-fn click_defs(out: &StlOut, width: usize) -> Vec<ClickDef> {
+pub(super) fn click_defs(out: &StlOut, width: usize, only_funcs: bool) -> Vec<ClickDef> {
     let mut defs: Vec<ClickDef> = Vec::new();
     let mut cur = ClickDef::default();
     let mut prev = 0usize;
@@ -702,8 +710,8 @@ fn click_defs(out: &StlOut, width: usize) -> Vec<ClickDef> {
         }
         prev = rec.start;
         cur = rec.def.clone();
-        // A status column only has click functions.
-        if !(cur.kind == 0 || cur.kind == 3) {
+        // A status column and a status line only have click functions.
+        if only_funcs && !(cur.kind == 0 || cur.kind == 3) {
             cur.kind = 0;
         }
     }
@@ -1044,14 +1052,12 @@ impl Editor {
                 b'f' | b'F' | b't' => {
                     fillable = false;
                     let b = &self.buf;
-                    let name = if b.path.is_none() || b.opts.bt_nofilename() || b.opts.buftype.starts_with('q') {
-                        b.name()
-                    } else if opt_ch == b'F' {
-                        super::short_name(&b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default(), &std::env::var("HOME").unwrap_or_default())
+                    let name = if opt_ch == b'F' && !(b.path.is_none() || b.opts.bt_nofilename() || b.opts.buftype.starts_with('q')) {
+                        let name = super::short_name(&b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default(), &std::env::var("HOME").unwrap_or_default());
+                        name.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect()
                     } else {
-                        super::short_name(&b.path_name().unwrap_or_default(), &std::env::var("HOME").unwrap_or_default())
+                        get_trans_bufname(b)
                     };
-                    let name: String = name.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect();
                     s = Some(if opt_ch == b't' { name.rsplit('/').next().unwrap_or("").to_string() } else { name });
                 }
                 b'{' => {
@@ -1133,7 +1139,12 @@ impl Editor {
                 b'P' => s = Some(self.get_rel_pos()),
                 // `find_option(p_sloc) == opt_idx`: the pending keys show where 'showcmdloc' says.
                 b'S' => {
-                    if self.buf.opts.showcmd && matches!(opt, StlOpt::Statusline { .. }) && self.buf.opts.showcmdloc == "statusline" {
+                    let loc = match opt {
+                        StlOpt::Statusline { .. } => "statusline",
+                        StlOpt::Tabline => "tabline",
+                        _ => "",
+                    };
+                    if self.buf.opts.showcmd && !loc.is_empty() && self.buf.opts.showcmdloc == loc {
                         s = Some(self.showcmd_text());
                     } else if opt == StlOpt::None {
                         s = Some(String::new());
@@ -1520,6 +1531,10 @@ impl Editor {
                     self.global_opts.rulerformat.clear();
                     self.buf.opts.rulerformat.clear();
                 }
+                StlOpt::Tabline => {
+                    self.global_opts.tabline.clear();
+                    self.buf.opts.tabline.clear();
+                }
                 StlOpt::None => {}
             }
         }
@@ -1794,4 +1809,15 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
         Ok(v) => v,
         Err(m) => err(e, m),
     }
+}
+
+/// `get_trans_bufname`: the name of the buffer as `%f` shows it (`buf_spname` or the name with the home directory as `~`), unprintable
+/// chars made printable.
+pub(super) fn get_trans_bufname(b: &super::buffers::Buffer) -> String {
+    let name = if b.path.is_none() || b.opts.bt_nofilename() || b.opts.buftype.starts_with('q') {
+        b.name()
+    } else {
+        super::short_name(&b.path_name().unwrap_or_default(), &std::env::var("HOME").unwrap_or_default())
+    };
+    name.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect()
 }

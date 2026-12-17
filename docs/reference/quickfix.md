@@ -34,7 +34,7 @@ stacks (`%P`/`%Q`), multi-line messages, `'makeencoding'` (`enc_canonize` with t
 `:cdo`/`:cfdo`, `:copen`/`:cwindow`/`:cclose`/`:cbottom`, and every `l` form; `:ltag` makes a location list
 (`add_llist_tags`). `:make coffee` says `Milk and sugar?`. `QuickFixCmdPre`/`QuickFixCmdPost` fire around them; an abort before
 `:cexpr` evaluates leaves the rest of its line unrun. The jump messages (`(N of M)`, `(line deleted)`), `:clist` with `:filter`,
-'switchbuf' (`useopen`, `uselast`, `split`, `vsplit`), 'winfixbuf'. The vimgrep pattern is protected from `|` and from file name
+'switchbuf' (`useopen`, `usetab`, `uselast`, `split`, `vsplit`, `newtab`), 'winfixbuf'. The vimgrep pattern is protected from `|` and from file name
 expansion (`skip_grep_pat`); `:make`/`:grep` build the command with 'makeprg'/'grepprg', `$*`, 'shellpipe', 'makeef' (`##`), and
 print `:!cmd` (`do_shell`: the redirection gets the `\r` before the line break, `:!` too). `:vimgrep` shows the name of the file it
 reads once a second, reads a file no buffer has into a dummy buffer (`load_dummy_buffer`: unlisted, in the autocommand window,
@@ -67,7 +67,7 @@ then and, when the layout has its shape and size again, gives every window its o
 
 ## Shortcuts
 
-See [limitations.md](limitations.md): `newtab`/`usetab` of 'switchbuf' (one tab page), no 'autowrite' before `:make`,
+See [limitations.md](limitations.md): no 'autowrite' before `:make`,
 'makeencoding' converts only Latin-1, the `:vimgrep` pattern and 'errorformat' parts are Rust regexes (what the translation lacks
 matches no line), `QuickFixLine` is not combined with a 'cursorline' foreground, the undo steps of a list window are dropped when
 lines are added to it, no `:helpgrep` (no help).

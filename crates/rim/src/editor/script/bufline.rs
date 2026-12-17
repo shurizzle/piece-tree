@@ -56,7 +56,8 @@ impl Editor {
         if id == self.buf.id {
             return f(self);
         }
-        if let Some(w) = self.windows.iter().find(|w| w.buf == id).map(|w| w.id) {
+        // A window of the current tab page that shows it (`FOR_ALL_WINDOWS_IN_TAB(wp, curtab)`).
+        if let Some(w) = self.win_list().into_iter().find(|&w| self.win_buf(w) == id) {
             return self.with_window(w, f);
         }
         let aw = self.aucmd_win_get();

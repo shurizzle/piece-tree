@@ -12,7 +12,7 @@ pub(super) const MAX_COUNT: usize = 1_000_000;
 pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} +-_\r\x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
 /// Ctrl+R redo, Ctrl+V block, Ctrl+A/X numbers, Ctrl+G file info, Ctrl+W windows, Ctrl+^ alternate
 /// buffer, Ctrl+O/Ctrl+I jumps, Ctrl+E/Ctrl+Y lines and Ctrl+F/Ctrl+B pages of scroll.
-pub(super) const COMMANDS: &str = "iaIAoOxXsDCYJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07\x0c\x1a&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15\x1d\x14][";
+pub(super) const COMMANDS: &str = "iaIAoOxXsDCYJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07\x0c\x1a&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15\x1d\x14][\u{E0F5}\u{E0F6}";
 /// Keys followed by a char argument.
 pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17][";
 /// Keys acting on the selection in Visual mode; any other key is parsed as a motion.
@@ -26,10 +26,15 @@ pub(super) const HOME_KEY: char = '\u{E0F2}';
 /// `<C-Home>` and `<C-End>` in Normal mode: `gg` and `G` then `$` (`nv_home`, `nv_end` with `CTRL`).
 pub(super) const CTRL_HOME_KEY: char = '\u{E0F3}';
 pub(super) const CTRL_END_KEY: char = '\u{E0F4}';
+/// `<C-PageDown>` and `<C-PageUp>` in Normal mode: the next and the previous tab page (`nv_page` with `CTRL`).
+pub(super) const CTRL_PAGEDOWN_KEY: char = '\u{E0F5}';
+pub(super) const CTRL_PAGEUP_KEY: char = '\u{E0F6}';
 /// The same keys as register text.
 const CTRL_HOME_CHAR: char = '\u{E320}';
 const CTRL_END_CHAR: char = '\u{E321}';
-pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08RrfF]\x1d";
+const CTRL_PAGEDOWN_CHAR: char = '\u{E322}';
+const CTRL_PAGEUP_CHAR: char = '\u{E323}';
+pub(super) const G_COMMANDS: &str = "-+\x07a8&viJpP;,<hH\x08RrfF]\x1dtT\x09";
 
 /// Internal key for `g<c>`: a private-use char, so it never collides with a typed key.
 pub(super) const fn g_key(c: char) -> char {
@@ -377,6 +382,8 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
         KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_END_KEY,
         KeyCode::Home => HOME_KEY,
         KeyCode::End => '$',
+        KeyCode::PageDown if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_PAGEDOWN_KEY,
+        KeyCode::PageUp if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_PAGEUP_KEY,
         KeyCode::PageDown => '\x06',
         KeyCode::PageUp => '\x02',
         // `nv_edit`: `K_INS` is `i`.
@@ -436,6 +443,8 @@ pub(super) fn special_key_char(name: &str) -> Option<char> {
     match lower.as_str() {
         "<c-home>" => return Some(CTRL_HOME_CHAR),
         "<c-end>" => return Some(CTRL_END_CHAR),
+        "<c-pagedown>" => return Some(CTRL_PAGEDOWN_CHAR),
+        "<c-pageup>" => return Some(CTRL_PAGEUP_CHAR),
         _ => {}
     }
     let code = match lower.as_str() {
@@ -461,7 +470,7 @@ pub(super) fn special_key_char(name: &str) -> Option<char> {
 }
 
 pub(super) fn is_ctrl_home_end_char(c: char) -> bool {
-    c == CTRL_HOME_CHAR || c == CTRL_END_CHAR
+    matches!(c, CTRL_HOME_CHAR | CTRL_END_CHAR | CTRL_PAGEDOWN_CHAR | CTRL_PAGEUP_CHAR)
 }
 
 /// A key as register text: chars as themselves, Ctrl+<letter> as its control char, Esc `\x1b`,
@@ -477,6 +486,8 @@ pub(super) fn key_char(key: KeyEvent) -> Option<char> {
         KeyCode::Tab => '\t',
         KeyCode::Home if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_HOME_CHAR,
         KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_END_CHAR,
+        KeyCode::PageDown if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_PAGEDOWN_CHAR,
+        KeyCode::PageUp if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_PAGEUP_CHAR,
         KeyCode::Function(PASTE_START_KEY) => PASTE_START_CHAR,
         KeyCode::Function(PASTE_END_KEY) => PASTE_END_CHAR,
         KeyCode::Function(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char"),
@@ -496,6 +507,8 @@ pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
             PASTE_END_CHAR => KeyCode::Function(PASTE_END_KEY).into(),
             CTRL_HOME_CHAR => KeyEvent::new(KeyCode::Home, KeyModifiers::CONTROL),
             CTRL_END_CHAR => KeyEvent::new(KeyCode::End, KeyModifiers::CONTROL),
+            CTRL_PAGEDOWN_CHAR => KeyEvent::new(KeyCode::PageDown, KeyModifiers::CONTROL),
+            CTRL_PAGEUP_CHAR => KeyEvent::new(KeyCode::PageUp, KeyModifiers::CONTROL),
             c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => KeyCode::Function(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into(),
             c => match super::getchar::char_mkey(c) {
                 Some(k) => return super::getchar::event_of(k),

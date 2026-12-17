@@ -10579,8 +10579,39 @@ fn floats_draw_as_neovim_does() {
     // `float.cases` (`tools/float_oracle.py`): the cases of the corpus `float` that read the screen, as a UI of Neovim 0.12.7 gets it (the
     // floats composed over the windows): rows 1 to 23, the text and a letter per cell for its attribute, the letters given as they come.
     // `RIM_FLOAT_SHOW=<n>` prints case `n` row by row.
+    screens_as_neovim(include_str!("float.cases"), "RIM_FLOAT_SHOW", |l| l.contains("nvim_open_win") || l.starts_with("call X") || l.starts_with("call T"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn tabline_with_few_colors_has_separators() {
+    // `draw_tabline` with `t_colors < 8` (`use_sep_chars`): a `|` before each label but the first, `_` for the rest of the row.
+    let mut e = ed("");
+    let mut caps = super::tui::caps::Caps::builtin();
+    caps.max_colors = 2;
+    e.set_terminal(caps);
+    e.command("file one");
+    e.command("tabnew two");
+    let row: String = e.tabline_spans(40).iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(row, format!(" one | two {}X", "_".repeat(28)));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn tabline_draws_as_neovim_does() {
+    // `tabline.cases` (`tools/tabline_oracle.py`): the tab pages line as a UI of Neovim 0.12.7 gets it, as `floats_draw_as_neovim_does`.
+    // `RIM_TABLINE_SHOW=<n>` prints case `n` row by row.
+    screens_as_neovim(include_str!("tabline.cases"), "RIM_TABLINE_SHOW", |_| true);
+}
+
+/// The cases of a screen oracle (`tools/float_oracle.py`): each script is sourced in an editor that starts as the golden corpora do, and
+/// rows 1 to 23 are compared with those Neovim drew. `show` names the variable that prints a case, with the lines of its script `shown`
+/// keeps.
+fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use std::time::Instant;
     let (mut bad, mut n) = (Vec::new(), 0);
-    for line in include_str!("float.cases").lines() {
+    for line in cases.lines() {
         let (script, rows) = line.split_once('\t').expect("two fields");
         let script: Vec<String> = script.split('\u{a6}').map(unescape_case).collect();
         let rows: Vec<String> = rows.split('\u{a6}').map(unescape_case).collect();
@@ -10596,11 +10627,39 @@ fn floats_draw_as_neovim_does() {
         e.frame(80, 24);
         e.source_string("case.vim", &script.join("\n"));
         e.command("redraw");
+        // `"mouse {button} {action} {modifier} {row} {col}` lines: mouse events after the script, at one time (`nvim_input_mouse()`).
+        let now = Instant::now();
+        let mut moused = false;
+        for l in script.iter().filter_map(|l| l.strip_prefix("\"mouse ")) {
+            let f: Vec<&str> = l.split(' ').collect();
+            let button = match f[0] {
+                "left" => MouseButton::Left,
+                "right" => MouseButton::Right,
+                _ => MouseButton::Middle,
+            };
+            let kind = match f[1] {
+                "press" => MouseEventKind::Down(button),
+                "drag" => MouseEventKind::Drag(button),
+                _ => MouseEventKind::Up(button),
+            };
+            let modifiers = f[2].chars().fold(KeyModifiers::NONE, |m, c| match c {
+                'C' => m | KeyModifiers::CONTROL,
+                'S' => m | KeyModifiers::SHIFT,
+                'A' => m | KeyModifiers::ALT,
+                _ => m,
+            });
+            e.mouse(MouseEvent { kind, column: f[4].parse().expect("a column"), row: f[3].parse().expect("a row"), modifiers }, now);
+            moused = true;
+        }
+        if moused {
+            e.command("redraw");
+        }
         let mut seen: Vec<u32> = Vec::new();
         let got: Vec<String> = (0..23)
             .map(|r| {
                 let (mut t, mut a) = (String::new(), String::new());
-                for c in 0..80 {
+                // Neovim's rows are as wide as 'columns'.
+                for c in 0..(e.buf.opts.columns as i64).min(80) {
                     let (s, attr) = e.shown.cell(r, c).unwrap_or_default();
                     t.push_str(&s);
                     let k = seen.iter().position(|&x| x == attr).unwrap_or_else(|| {
@@ -10614,8 +10673,8 @@ fn floats_draw_as_neovim_does() {
             .collect();
         n += 1;
         if let Some(at) = got.iter().zip(&rows).position(|(a, b)| a != b) {
-            if std::env::var("RIM_FLOAT_SHOW").is_ok_and(|v| v.parse() == Ok(n - 1)) {
-                eprintln!("SHOW {}", script.iter().filter(|l| l.contains("nvim_open_win") || l.starts_with("call X") || l.starts_with("call T")).cloned().collect::<Vec<_>>().join("\nSHOW "));
+            if std::env::var(show).is_ok_and(|v| v.parse() == Ok(n - 1)) {
+                eprintln!("SHOW {}", script.iter().filter(|l| shown(l)).cloned().collect::<Vec<_>>().join("\nSHOW "));
                 for (a, b) in rows.iter().zip(&got) {
                     eprintln!("SHOW  nv  {a}\nSHOW  rim {b}");
                 }

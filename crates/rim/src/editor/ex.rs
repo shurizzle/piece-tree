@@ -242,7 +242,7 @@ impl Editor {
     }
 
     /// `findfunc_find_file`: the `count`th name 'findfunc' gives for `arg`; `E345` when it gives none, `E347` when it gives less.
-    fn findfunc_find_file(&mut self, arg: &str, count: i64) -> Option<String> {
+    pub(super) fn findfunc_find_file(&mut self, arg: &str, count: i64) -> Option<String> {
         // (A call that failed is an empty List.)
         let list = self.call_findfunc(arg, false).unwrap_or_default();
         if list.is_empty() {
@@ -342,7 +342,8 @@ impl Editor {
         }
         self.ff_in();
         self.win_in();
-        self.buf.opts.pvw_elsewhere = self.windows.iter().any(|w| w.id != self.win.id && w.opts.previewwindow);
+        // There can be only one window with 'previewwindow' set (in the tab page).
+        self.buf.opts.pvw_elsewhere = self.win_list().into_iter().any(|w| w != self.win.id && self.window_by_id(w).is_some_and(|w| w.opts.previewwindow));
         // `min_rows_for_all_tabpages`: the windows and the command line need these rows.
         let mut min = 0;
         let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
@@ -1067,10 +1068,22 @@ impl Editor {
             _ if abbr(n, "winc", "wincmd") => {
                 // `ex_wincmd`: one char; the range or count is the count of the window command.
                 let count = self.window_arg(r);
-                let mut cs = a.chars();
+                // `CTRL-W g` and `CTRL-W CTRL-G` have an extra command character (a blank too: `arg` is not trimmed).
+                let mut cs = arg.chars();
                 match (cs.next(), cs.next()) {
+                    (Some('g' | '\x07'), x) => match x {
+                        Some(x) if cs.as_str().trim_start_matches([' ', '\t']).is_empty() => {
+                            self.window_g_cmd(Some(x), count);
+                            Ok(())
+                        }
+                        _ => Err("E474: Invalid argument".into()),
+                    },
                     (Some(c), None) => {
                         self.window_cmd(c, count);
+                        Ok(())
+                    }
+                    (Some(_), Some(x)) if a.chars().count() == 1 && matches!(x, ' ' | '\t') => {
+                        self.window_cmd(a.chars().next().expect("one char"), count);
                         Ok(())
                     }
                     (Some(_), Some(_)) => Err("E474: Invalid argument".into()),
@@ -1703,6 +1716,10 @@ impl Editor {
         if err.is_none() && (super::options::Options::names(&args, "lines") || super::options::Options::names(&args, "columns")) {
             let (w, h) = (self.buf.opts.columns, self.buf.opts.lines);
             self.screen_resize(w, h);
+        }
+        // `did_set_showtabline`: `shell_new_rows`, the windows get the rows the tab pages line leaves.
+        if super::options::Options::names(&args, "showtabline") || super::options::Options::names(&args, "all") {
+            self.tab_refit();
         }
         // `did_set_cmdheight`: the windows give their rows to the command line.
         if super::options::Options::names(&args, "cmdheight") && self.buf.opts.cmdheight != old_ch {
@@ -3225,11 +3242,15 @@ impl Editor {
         true
     }
 
-    /// `check_changed_any(hidden, unload)`: the first changed buffer (the current one, those in windows, the rest by number;
-    /// with `hidden` only the ones no window shows) is named by `E37` and `E162`, and shown in the current window. True then.
+    /// `check_changed_any(hidden, unload)`: the first changed buffer (the current one, those in the windows of the current tab page, of
+    /// the other tab pages, the rest by number; with `hidden` only the ones no window shows) is named by `E37` and `E162`, and shown in
+    /// the current window. True then.
     fn check_changed_any(&mut self, hidden: bool, unload: bool) -> bool {
         let mut order: Vec<usize> = vec![self.buf.id];
-        order.extend(self.window_ids().into_iter().filter(|&w| w != self.win.id).filter_map(|w| self.windows.iter().find(|x| x.id == w).map(|x| x.buf)));
+        order.extend(self.win_list().into_iter().map(|w| self.win_buf(w)));
+        for i in (0..self.tabs.len()).filter(|&i| i != self.cur_tab) {
+            order.extend(self.tab_win_list(i).into_iter().map(|w| self.win_buf(w)));
+        }
         order.extend(self.all_buffers().iter().map(|b| b.id));
         let mut seen = Vec::new();
         order.retain(|id| !seen.contains(id) && { seen.push(*id); true });
@@ -3243,8 +3264,10 @@ impl Editor {
         self.error(format!("E162: No write since last change for buffer \"{name}\""));
         // The buffer is opened in the current window (a window that shows it gets the cursor first).
         if id != self.buf.id {
-            if let Some(w) = self.windows.iter().find(|w| w.buf == id).map(|w| w.id) {
-                self.win_enter(w);
+            // Try to find a window that contains the buffer (`FOR_ALL_TAB_WINDOWS`).
+            let found = (0..self.tabs.len()).find_map(|i| self.tab_win_list(i).into_iter().find(|&w| self.win_buf(w) == id).map(|w| (i, w)));
+            if let Some((i, w)) = found {
+                self.goto_tabpage_win(i, w);
             } else {
                 let prev = self.buf.id;
                 self.set_jump();

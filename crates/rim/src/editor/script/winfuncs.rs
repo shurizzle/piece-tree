@@ -1,11 +1,10 @@
 //! Builtins about windows and tab pages: ports of `getwinvar()`, `setwinvar()`, `gettabvar()`, `settabvar()`, `gettabwinvar()`,
 //! `settabwinvar()` (`eval/vars.c`), `gettabinfo()`, `tabpagenr()`, `tabpagewinnr()`, `win_execute()`, `win_findbuf()`,
 //! `win_id2win()`, `win_id2tabwin()`, `win_screenpos()`, `winrestcmd()` (`eval/window.c`) and `tabpagebuflist()` (`eval/funcs.c`).
-//! rim has one tab page: tab page 1 (or 0, the current one) is it, any other is none, as in a Neovim with one tab page.
 
 use super::{
     Value,
-    funcs::{f_execute, f_winnr, find_win_by_nr, find_win_by_nr_or_id, int, win_id},
+    funcs::{f_execute, f_winnr, find_win_by_nr_or_id, find_win_by_nr_tp, int, win_id},
     value::DictMap,
 };
 use crate::editor::Editor;
@@ -26,11 +25,6 @@ static WINOPTS: std::sync::LazyLock<Vec<(&'static str, Result<i64, String>)>> = 
         .collect()
 });
 
-/// `find_tabpage`: 0 is the current tab page, 1 the first; rim has no other.
-fn find_tabpage(n: i64) -> bool {
-    n == 0 || n == 1
-}
-
 impl Editor {
     /// `get_winbuf_options(false)`: a Dictionary of every window-local option of the current window. rim has a part of them: those
     /// it has give their value, the others the one a new window has in Neovim.
@@ -47,11 +41,11 @@ impl Editor {
         Value::dict(m)
     }
 
-    /// `get_var_from` for `w:` and `t:`: `win` (none when not found) made current while the variable or option is read; the
-    /// default (or an empty String) when there is none.
-    fn get_var_from(&mut self, varname: Option<String>, def: Option<&Value>, tab: bool, tp: bool, win: Option<usize>) -> Value {
+    /// `get_var_from` for `w:` and `t:`: window `win` of tab page `tp` (none when not found) made current while the variable or
+    /// option is read; the default (or an empty String) when there is none.
+    fn get_var_from(&mut self, varname: Option<String>, def: Option<&Value>, tab: bool, tp: Option<usize>, win: Option<usize>) -> Value {
         let found = match (varname, tp, win) {
-            (Some(name), true, Some(id)) => self.with_window(id, |e| {
+            (Some(name), Some(tp), Some(id)) => self.with_tab_window(tp, id, |e| {
                 if !tab && let Some(opt) = name.strip_prefix('&') {
                     if opt.is_empty() {
                         return Some(e.window_options_dict());
@@ -72,11 +66,14 @@ impl Editor {
 
     /// `getwinvar()` and `gettabwinvar()` (`off` 1).
     fn getwinvar(&mut self, a: &[Value], off: usize) -> Value {
-        let tp = off == 0 || {
+        let tp = if off == 1 {
             let n = self.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32));
-            find_tabpage(n)
+            self.find_tabpage(n)
+        } else {
+            Some(self.cur_tab)
         };
-        let win = find_win_by_nr(self, &a[off]);
+        // `find_win_by_nr(vp, NULL)` looks in the current tab page.
+        let win = find_win_by_nr_tp(self, &a[off], tp.unwrap_or(self.cur_tab));
         let varname = self.str_chk(&a[off + 1]);
         self.get_var_from(varname, a.get(off + 2), false, tp, win)
     }
@@ -86,16 +83,21 @@ impl Editor {
         if self.check_secure() {
             return;
         }
-        // The tab page is read for its errors only: `find_win_by_nr` of one that is not there looks in the current one, and
-        // `switch_win` without a tab page makes the window current all the same.
-        if off == 1 {
-            self.nr_chk(&a[0]);
-        }
-        let win = find_win_by_nr(self, &a[off]);
+        let tp = if off == 1 {
+            let n = self.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32));
+            self.find_tabpage(n)
+        } else {
+            Some(self.cur_tab)
+        };
+        // `find_win_by_nr` of a tab page that is not there looks in the current one, and `switch_win` without a tab page makes the
+        // window current all the same.
+        let tp = tp.unwrap_or(self.cur_tab);
+        let win = find_win_by_nr_tp(self, &a[off], tp);
         let varname = self.str_chk(&a[off + 1]);
         let value = a[off + 2].clone();
         let (Some(id), Some(name)) = (win, varname) else { return };
-        self.with_window(id, |e| {
+        let tp = self.tab_of_win(id).unwrap_or(tp);
+        self.with_tab_window(tp, id, |e| {
             if let Some(opt) = name.strip_prefix('&') {
                 // `set_option_from_tv`: the local value (`OPT_LOCAL`), the errors given as `:let &opt =` gives them.
                 match e.with_local_scope(|e| e.let_option(opt, '=', &value)) {
@@ -128,35 +130,47 @@ pub(super) fn f_settabwinvar(e: &mut Editor, a: &[Value]) -> Value {
     int(0)
 }
 
-/// `gettabvar({tabnr}, {varname} [, {def}])`.
+/// `gettabvar({tabnr}, {varname} [, {def}])`: read with the first window of the tab page current.
 pub(super) fn f_gettabvar(e: &mut Editor, a: &[Value]) -> Value {
     let varname = e.str_chk(&a[1]);
-    let tp = find_tabpage(e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32)));
-    let win = Some(e.window_ids()[0]);
+    let n = e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32));
+    let tp = e.find_tabpage(n);
+    let win = tp.and_then(|i| e.tab_win_list(i).first().copied());
     e.get_var_from(varname, a.get(2), true, tp, win)
 }
 
-/// `settabvar({tabnr}, {varname}, {val})`.
+/// `settabvar({tabnr}, {varname}, {val})`: set with the tab page current (`goto_tabpage_tp` without autocommands); the tab page used
+/// before stays.
 pub(super) fn f_settabvar(e: &mut Editor, a: &[Value]) -> Value {
     if e.check_secure() {
         return int(0);
     }
-    let tp = find_tabpage(e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32)));
+    let n = e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32));
+    let tp = e.find_tabpage(n);
     let varname = e.str_chk(&a[1]);
-    let (Some(name), true) = (varname, tp) else { return int(0) };
+    let (Some(name), Some(tp)) = (varname, tp) else { return int(0) };
+    let (save, save_lu) = (e.tabs[e.cur_tab].handle, e.lastused_tab);
+    e.goto_tabpage_tp(tp, false, false);
     if let Err(m) = e.set_var(&format!("t:{name}"), a[2].clone()) {
         e.error(m);
+    }
+    // Restore current tabpage and last accessed tabpage.
+    if let Some(i) = e.tab_by_handle(save) {
+        e.goto_tabpage_tp(i, false, false);
+        if save_lu.is_some_and(|h| e.tab_by_handle(h).is_some()) {
+            e.lastused_tab = save_lu;
+        }
     }
     int(0)
 }
 
-/// `tabpagenr([{arg}])`: `$` is the last tab page, `#` the one used before (none).
+/// `tabpagenr([{arg}])`: `$` is the last tab page, `#` the one used before (0 for none).
 pub(super) fn f_tabpagenr(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(v) = a.first() else { return int(1) };
+    let Some(v) = a.first() else { return int(e.cur_tabnr() as i64) };
     let Some(arg) = e.str_chk(v) else { return int(0) };
     match arg.as_str() {
-        "$" => int(1),
-        "#" => int(0),
+        "$" => int(e.tab_count() as i64),
+        "#" => int(e.lastused_tab.and_then(|h| e.tab_by_handle(h)).map_or(0, |i| i as i64 + 1)),
         _ => {
             e.error(format!("E15: Invalid expression: \"{arg}\""));
             int(0)
@@ -164,37 +178,53 @@ pub(super) fn f_tabpagenr(e: &mut Editor, a: &[Value]) -> Value {
     }
 }
 
-/// `tabpagewinnr({tabnr} [, {arg}])`: `winnr()` in the tab page.
+/// `tabpagewinnr({tabnr} [, {arg}])`: `winnr()` in the tab page (`get_winnr(tp, arg)`).
 pub(super) fn f_tabpagewinnr(e: &mut Editor, a: &[Value]) -> Value {
     let n = i64::from(e.nr(&a[0]) as i32);
-    if !find_tabpage(n) {
-        return int(0);
-    }
-    f_winnr(e, &a[1..])
+    let Some(tp) = e.find_tabpage(n) else { return int(0) };
+    let cur = e.tab_curwin(tp);
+    e.with_tab_window(tp, cur, |e| f_winnr(e, &a[1..]))
 }
 
 /// `tabpagebuflist([{arg}])`: the buffer of each window of the tab page; 0 for no such tab page.
 pub(super) fn f_tabpagebuflist(e: &mut Editor, a: &[Value]) -> Value {
-    if let Some(v) = a.first()
-        && !find_tabpage(i64::from(e.nr(v) as i32))
-    {
-        return int(0);
-    }
-    Value::list(e.win_list().into_iter().map(|w| int(e.win_buf(w) as i64)).collect())
+    let tp = match a.first() {
+        Some(v) => {
+            let n = i64::from(e.nr(v) as i32);
+            match e.find_tabpage(n) {
+                Some(i) => i,
+                None => return int(0),
+            }
+        }
+        None => e.cur_tab,
+    };
+    Value::list(e.tab_win_list(tp).into_iter().map(|w| int(e.win_buf(w) as i64)).collect())
 }
 
 /// `gettabinfo([{tabnr}])`.
 pub(super) fn f_gettabinfo(e: &mut Editor, a: &[Value]) -> Value {
-    if let Some(v) = a.first()
-        && !find_tabpage(e.nr_chk(v).map_or(-1, |n| i64::from(n as i32)))
-    {
-        return Value::list(Vec::new());
+    let tparg = match a.first() {
+        Some(v) => {
+            let n = e.nr_chk(v).map_or(-1, |n| i64::from(n as i32));
+            match e.find_tabpage(n) {
+                Some(i) => Some(i),
+                None => return Value::list(Vec::new()),
+            }
+        }
+        None => None,
+    };
+    let mut out = Vec::new();
+    for i in 0..e.tab_count() {
+        if tparg.is_some_and(|t| t != i) {
+            continue;
+        }
+        let mut d = DictMap::new();
+        d.insert("tabnr".into(), int(i as i64 + 1));
+        d.insert("windows".into(), Value::list(e.tab_win_list(i).into_iter().map(|w| int(w as i64)).collect()));
+        d.insert("variables".into(), Value::Dict(e.tab_vars_of(i)));
+        out.push(Value::dict(d));
     }
-    let mut d = DictMap::new();
-    d.insert("tabnr".into(), int(1));
-    d.insert("windows".into(), Value::list(e.win_list().into_iter().map(|w| int(w as i64)).collect()));
-    d.insert("variables".into(), Value::Dict(e.tab_vars.clone()));
-    Value::list(vec![Value::dict(d)])
+    Value::list(out)
 }
 
 /// `win_id2win({winid})`: its number in the current tab page, 0 for none.
@@ -207,14 +237,24 @@ pub(super) fn f_win_id2win(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_win_id2tabwin(e: &mut Editor, a: &[Value]) -> Value {
     let id = i64::from(e.nr(&a[0]) as i32);
     // `win_get_tabwin`: a window without a number is not found.
-    let (tab, nr) = e.winnr_list().iter().position(|&w| w as i64 == id).map_or((0, 0), |i| (1, i as i64 + 1));
-    Value::list(vec![int(tab), int(nr)])
+    for i in 0..e.tab_count() {
+        let mut nr = 0;
+        for w in e.tab_win_list(i) {
+            let has = e.win_has_winnr_tp(w, i);
+            nr += i64::from(has);
+            if w as i64 == id {
+                return Value::list(if has { vec![int(i as i64 + 1), int(nr)] } else { vec![int(0), int(0)] });
+            }
+        }
+    }
+    Value::list(vec![int(0), int(0)])
 }
 
-/// `win_findbuf({bufnr})`: the ids of the windows that show the buffer.
+/// `win_findbuf({bufnr})`: the ids of the windows of every tab page that show the buffer.
 pub(super) fn f_win_findbuf(e: &mut Editor, a: &[Value]) -> Value {
     let nr = i64::from(e.nr(&a[0]) as i32);
-    Value::list(e.win_list().into_iter().filter(|&w| e.win_buf(w) as i64 == nr).map(|w| int(w as i64)).collect())
+    let ids: Vec<usize> = (0..e.tab_count()).flat_map(|i| e.tab_win_list(i)).collect();
+    Value::list(ids.into_iter().filter(|&w| e.win_buf(w) as i64 == nr).map(|w| int(w as i64)).collect())
 }
 
 /// `win_execute({id}, {command} [, {silent}])`: `execute()` with the window current; an empty String for no such window.
@@ -224,7 +264,8 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     // `win_execute_before`: the directory is saved when a local one is involved (the command may `:lcd`), and put back after.
     let local = |e: &Editor, w: usize| if w == e.win.id { e.win.localdir.is_some() } else { e.windows.iter().any(|x| x.id == w && x.localdir.is_some()) };
     let cwd = (id != e.win.id && (local(e, e.win.id) || local(e, id))).then(crate::editor::buffers::cwd).flatten();
-    let r = e.with_window(id, |e| f_execute(e, &a[1..]));
+    let tp = e.tab_of_win(id).unwrap_or(e.cur_tab);
+    let r = e.with_tab_window(tp, id, |e| f_execute(e, &a[1..]));
     if let Some(cwd) = cwd {
         let _ = std::env::set_current_dir(&cwd);
         crate::editor::buffers::forget_cwd();

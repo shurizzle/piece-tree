@@ -323,6 +323,11 @@ pub(super) fn f_pathshorten(e: &mut Editor, a: &[Value]) -> Value {
         trim_len = (e.nr(l) as i32).max(1);
     }
     let Some(s) = e.str_chk(&a[0]) else { return string("") };
+    string(shorten_dir_len(&s, trim_len))
+}
+
+/// `shorten_dir_len`: each directory of `s` cut to `trim_len` chars, the tail kept (`pathshorten()`, the labels of the tab pages line).
+pub(in crate::editor) fn shorten_dir_len(s: &str, trim_len: i32) -> String {
     let b = s.as_bytes();
     let tail = path_tail(b);
     let mut out = Vec::with_capacity(b.len());
@@ -337,7 +342,7 @@ pub(super) fn f_pathshorten(e: &mut Editor, a: &[Value]) -> Value {
             dirchunk_len = 0;
             i += 1;
         } else if !skip {
-            let l = ptr2len(&s, i, false);
+            let l = ptr2len(s, i, false);
             out.extend_from_slice(&b[i..i + l]);
             // A leading "~" or "." is copied and not counted.
             if b[i] != b'~' && b[i] != b'.' {
@@ -351,7 +356,7 @@ pub(super) fn f_pathshorten(e: &mut Editor, a: &[Value]) -> Value {
             i += 1;
         }
     }
-    string(String::from_utf8_lossy(&out).into_owned())
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 fn at(b: &[u8], i: usize) -> u8 {

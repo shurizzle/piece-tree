@@ -2086,6 +2086,8 @@ impl Editor {
         // Set again by `syntax_lines` if a window still waits for a parse: a frame that does not ask for it needs no more.
         self.parse_pending = false;
         let (w, area, rects) = self.lay_out_screen(w, h);
+        // `draw_tabline`: the first row of the screen.
+        let tabline = (self.tl_h > 0).then(|| self.tabline_spans(w));
         let single = rects.len() == 1;
         // `laststatus`: a status row per window, never, only with several windows, or always.
         let has_status = true;
@@ -2340,6 +2342,9 @@ impl Editor {
             if area.h > 0 {
                 put(0, area.h - 1, global_spans);
             }
+        }
+        if let Some(spans) = tabline {
+            put(0, 0, spans);
         }
         self.cursor_cell = cursor;
         let mut skips: Vec<Vec<SkipRun>> = Vec::with_capacity(area.h);

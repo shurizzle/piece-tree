@@ -319,6 +319,11 @@ pub(super) struct Options {
     pub formatlistpat: String,
     /// Windows get a status row: never (0), only with several windows (1), always (2).
     pub laststatus: i64,
+    /// 'showtabline', 'tabpagemax', 'tabline', 'tabclose' (global; `tabpage.rs`).
+    pub showtabline: i64,
+    pub tabpagemax: i64,
+    pub tabline: String,
+    pub tabclose: String,
     /// The message row shows the mode (`-- INSERT --`) and the pending keys.
     pub showmode: bool,
     /// 'showmatch' and 'matchtime' (tenths of a second): a typed closing bracket briefly shows its match (`showmatch()`).
@@ -636,6 +641,10 @@ impl Default for Options {
             quoteescape: "\\".into(),
             formatlistpat: DEFAULT_FORMATLISTPAT.into(),
             laststatus: 2,
+            showtabline: 1,
+            tabpagemax: 50,
+            tabline: String::new(),
+            tabclose: String::new(),
             showmode: true,
             showmatch: false,
             autocomplete: false,
@@ -906,6 +915,10 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("quoteescape", Some("qe"), false),
     ("formatlistpat", Some("flp"), false),
     ("laststatus", Some("ls"), false),
+    ("showtabline", Some("stal"), false),
+    ("tabpagemax", Some("tpm"), false),
+    ("tabline", Some("tal"), false),
+    ("tabclose", Some("tcl"), false),
     ("showmode", Some("smd"), true),
     ("showmatch", Some("sm"), true),
     ("belloff", Some("bo"), false),
@@ -1045,6 +1058,7 @@ impl Options {
         (to.maxsearchcount, to.history) = (self.maxsearchcount, self.history);
         (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase, to.wrapscan) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase, self.wrapscan);
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
+        (to.showtabline, to.tabpagemax, to.tabline, to.tabclose) = (self.showtabline, self.tabpagemax, self.tabline.clone(), self.tabclose.clone());
         (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
         (to.autocompletedelay, to.autocompletetimeout, to.completetimeout) = (self.autocompletedelay, self.autocompletetimeout, self.completetimeout);
         (to.belloff, to.visualbell, to.mousemodel, to.backspace) = (self.belloff.clone(), self.visualbell, self.mousemodel.clone(), self.backspace.clone());
@@ -1623,6 +1637,10 @@ impl Options {
             "completeitemalign" => format!("completeitemalign={}", self.completeitemalign),
             "cedit" => format!("cedit={}", self.cedit),
             "laststatus" => format!("laststatus={}", self.laststatus),
+            "showtabline" => format!("showtabline={}", self.showtabline),
+            "tabpagemax" => format!("tabpagemax={}", self.tabpagemax),
+            "tabline" => format!("tabline={}", self.tabline),
+            "tabclose" => format!("tabclose={}", self.tabclose),
             "cmdwinheight" => format!("cmdwinheight={}", self.cmdwinheight),
             "previewheight" => format!("previewheight={}", self.previewheight),
             "inccommand" => format!("inccommand={}", self.inccommand),
@@ -2152,6 +2170,18 @@ impl Options {
                 self.buftype = value.to_string();
             }
             "laststatus" => self.laststatus = value.parse().map_err(|_| invalid())?,
+            "showtabline" => self.showtabline = value.parse().map_err(|_| invalid())?,
+            "tabpagemax" => self.tabpagemax = value.parse().map_err(|_| invalid())?,
+            // `did_set_tabline`: `check_stl_option`, unless the value starts with "%!".
+            "tabline" => {
+                if !value.starts_with("%!")
+                    && let Some(m) = super::stl::check_stl_option(value)
+                {
+                    return Err(m.into());
+                }
+                self.tabline = value.to_string();
+            }
+            "tabclose" => self.tabclose = opt_strings_flags(value, &["left", "uselast"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             _ => return Err(invalid()),
         }
         Ok(())
@@ -2863,6 +2893,7 @@ fn meta(name: &str) -> Meta {
         "formatoptions" => Meta { flaglist: true, ..m },
         "matchpairs" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "belloff" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "tabclose" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "backspace" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         _ => m,
     }

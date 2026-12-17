@@ -283,6 +283,8 @@ pub(in crate::editor) struct State {
     pub secure: u8,
     /// `cmdmod.cmod_split` of the command being run (`cmdline::WSP_*`).
     pub cmod_split: u8,
+    /// `cmdmod.cmod_tab`: `:{N}tab`, the tab page number plus one (0: none).
+    pub cmod_tab: i64,
     /// `eap->line2` of `:{N}split`, `:{N}new` and their `v` forms, when there is a count: the size `win_split()` gets (0: half).
     pub ea_size: usize,
     /// `emsg_noredir`: an error under `:silent!` is not written to a redirection either (`execute()`).
@@ -842,6 +844,7 @@ impl Editor {
         let mut saved_ei: Option<String> = None;
         let mut saved_verbose: Option<i64> = None;
         let saved_split = self.scripts.cmod_split;
+        let saved_tab = self.scripts.cmod_tab;
         'doend: {
             // 1. Blanks and `:`, the command modifiers.
             let (s, mut mods) = match cmdline::parse_modifiers(cmdline) {
@@ -856,12 +859,12 @@ impl Editor {
             if s_end < cmdline.len() {
                 err_cmdline.truncate(s_end);
             }
-            // `:{N}tab`: the address in front of `tab` counts tab pages (rim has one); none is the current one.
+            // `:{N}tab`: the address in front of `tab` counts tab pages; none is the current one.
             if let Some((a, b)) = mods.tab_at {
                 let cur = self.win.line as i64 + 1;
                 match self.get_address(&cmdline[a..b], AddrType::Tabs, false, cur) {
-                    Ok((None, _)) => mods.tab = Some(2),
-                    Ok((Some(n), _)) if (0..=1).contains(&n) => mods.tab = Some(n + 1),
+                    Ok((None, _)) => mods.tab = Some(self.cur_tabnr() as i64 + 1),
+                    Ok((Some(n), _)) if (0..=self.tab_count() as i64).contains(&n) => mods.tab = Some(n + 1),
                     Ok(_) => {
                         errormsg = Some("E16: Invalid range".into());
                         break 'doend;
@@ -894,6 +897,7 @@ impl Editor {
                 self.error(format!("E383: Invalid search string: {pat}"));
             }
             self.scripts.cmod_split = mods.split;
+            self.scripts.cmod_tab = mods.tab.unwrap_or(0);
             if mods.silent || mods.unsilent {
                 saved_msg_silent = Some(self.scripts.msg_silent);
             }
@@ -1391,6 +1395,24 @@ impl Editor {
                     }
                     self.ex_find(long == "sfind", forceit, addr_count, line2, expanded.as_deref().unwrap_or(rest))
                 }
+                "tabnext" | "tabprevious" | "tabNext" | "tabfirst" | "tabrewind" | "tablast" | "tabmove" | "tabclose" | "tabonly" if !skip => {
+                    let count = (range.addr_count > 0).then_some(range.line2);
+                    let (a, before) = (rest.trim_end_matches([' ', '\t']), &s[..range_len]);
+                    match long {
+                        "tabmove" => self.ex_tabmove(a, count, before),
+                        "tabclose" => self.ex_tabclose(forceit, a, count, before),
+                        "tabonly" => self.ex_tabonly(forceit, a, count, before),
+                        _ => self.ex_tabnext(long, a, count, before),
+                    }
+                }
+                "tabs" if !skip => {
+                    self.ex_tabs();
+                    Ok(())
+                }
+                "tabnew" | "tabedit" | "tabfind" if !skip => {
+                    let count = (range.addr_count > 0).then_some(range.line2);
+                    self.ex_tab_splitview(long, forceit, count, expanded.as_deref().unwrap_or(rest))
+                }
                 "argdo" | "bufdo" | "windo" | "tabdo" | "cdo" | "cfdo" | "ldo" | "lfdo" if !skip => {
                     // `correct_range`, then `EX_DFLALL`: every entry, buffer, window or tab page.
                     let (mut line1, mut line2) = (range.line1.max(1), range.line2.max(1));
@@ -1557,7 +1579,7 @@ impl Editor {
                         }
                     }
                     let a = expanded.as_deref().unwrap_or(rest);
-                    let ea = super::usercmd::UcArgs { arg: a, forceit, line1, line2, addr_count, reg: self.scripts.ea.reg, mods: &mods };
+                    let ea = super::usercmd::UcArgs { arg: a, forceit, line1, line2, addr_count, reg: self.scripts.ea.reg, mods: &mods, tabnr: self.cur_tabnr() as i64 };
                     self.do_ucmd(uc, &ea);
                     Ok(())
                 }
@@ -1646,6 +1668,7 @@ impl Editor {
             self.global_opts.verbose = v;
         }
         self.scripts.cmod_split = saved_split;
+        self.scripts.cmod_tab = saved_tab;
         if let Some(save) = saved_msg_silent {
             if !self.scripts.did_emsg || self.scripts.msg_silent > save {
                 self.scripts.msg_silent = save;

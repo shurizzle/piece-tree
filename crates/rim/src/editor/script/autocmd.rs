@@ -1370,7 +1370,7 @@ impl Editor {
             }
             // A buffer no window shows gets the autocommand window: its modelines leave the window-local options alone
             // (`do_modelines(OPT_NOWIN)`).
-            let shown = self.windows.iter().any(|w| w.buf == id);
+            let shown = self.win_list().into_iter().any(|w| self.win_buf(w) == id);
             let ok_one = self.with_buffer(id, |e| {
                 let (r, did) = e.do_doautocmd(arg, false);
                 if modelines && did {
@@ -1752,7 +1752,8 @@ impl Editor {
             && let Some(f) = &self.au.fname
         {
             self.au.fname_full = true;
-            self.au.fname = Some(std::path::absolute(f).map_or_else(|_| f.clone(), |p| p.display().to_string()));
+            // `FullName_save("")` is the current directory.
+            self.au.fname = Some(if f.is_empty() { crate::editor::buffers::cwd().unwrap_or_default() } else { std::path::absolute(f).map_or_else(|_| f.clone(), |p| p.display().to_string()) });
         }
         self.au.fname.clone()
     }

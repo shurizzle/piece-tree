@@ -126,6 +126,9 @@ impl Editor {
         let (x, y) = (usize::from(ev.column), usize::from(ev.row));
         // `jump_to_mouse` ignores an event at the cell of the one before (`prev_row`, `prev_col`).
         (self.mouse_prev, self.mouse_cell) = (self.mouse_cell, (x, y));
+        if self.tabline_mouse(ev, x, y, now) {
+            return;
+        }
         let mods = ev.modifiers;
         let (shift, alt) = (mods.contains(crate::keys::KeyModifiers::SHIFT), mods.contains(crate::keys::KeyModifiers::ALT));
         // With a pop-up 'mousemodel' a Shift or Alt left button is the right one (`do_mouse`): it extends the area.
@@ -248,15 +251,132 @@ impl Editor {
         true
     }
 
+    /// `call_click_def_func` of a press of the left button without modifiers.
+    fn call_click_def_func(&mut self, d: &super::stl::ClickDef, count: usize) {
+        self.call_click_def_func_with(d, count, MouseButton::Left, crate::keys::KeyModifiers::NONE);
+    }
+
     /// `call_click_def_func`: the function of a `%@func@` region gets the number of the region, the click count, the button and the
     /// modifiers.
-    fn call_click_def_func(&mut self, d: &super::stl::ClickDef, count: usize) {
+    fn call_click_def_func_with(&mut self, d: &super::stl::ClickDef, count: usize, button: MouseButton, mods: crate::keys::KeyModifiers) {
         use super::script::Value;
-        let args = vec![Value::Int(i64::from(d.tabnr)), Value::Int(count as i64), Value::Str("l".into()), Value::Str("    ".into())];
+        use crate::keys::KeyModifiers as M;
+        let b = match button {
+            MouseButton::Left => "l",
+            MouseButton::Right => "r",
+            MouseButton::Middle => "m",
+        };
+        let m: String = [(M::SHIFT, 's'), (M::CONTROL, 'c'), (M::ALT, 'a'), (M::META, 'm')].iter().map(|&(f, c)| if mods.contains(f) { c } else { ' ' }).collect();
+        let args = vec![Value::Int(i64::from(d.tabnr)), Value::Int(count as i64), Value::Str(b.into()), Value::Str(m.as_str().into())];
         if let Some(name) = &d.func
             && let Err(m) = self.call_named(name, args, None)
         {
             self.error(m);
+        }
+    }
+
+    /// The part of `do_mouse` for the tab pages line: a click on a label goes to its tab page (a double click opens a new one there),
+    /// the middle button or the `X` closes one, a `%@func@` region runs its function, a drag that started on the line moves the current
+    /// tab page. True when the event is taken (or dropped as `do_mouse` drops it).
+    fn tabline_mouse(&mut self, ev: MouseEvent, x: usize, y: usize, now: Instant) -> bool {
+        use crate::keys::KeyModifiers as M;
+        let mods = ev.modifiers;
+        let any_mod = mods.intersects(M::SHIFT | M::CONTROL | M::ALT | M::META);
+        match ev.kind {
+            // A release ends a press on the line.
+            MouseEventKind::Up(_) => std::mem::take(&mut self.in_tab_line),
+            // A drag with a modifier is dropped before; one of the middle button is nothing.
+            MouseEventKind::Drag(b) if self.in_tab_line && !any_mod && b != MouseButton::Middle => {
+                self.move_tab_to_mouse(x);
+                true
+            }
+            MouseEventKind::Down(b) if y == 0 && self.tl_h > 0 && !self.msgs.hit_enter => {
+                let flag = match self.mode {
+                    Mode::Insert => 'i',
+                    Mode::Visual(_) => 'v',
+                    Mode::Normal => 'n',
+                    _ => return false,
+                };
+                if !self.mouse_allows(flag) {
+                    return false;
+                }
+                // CTRL right mouse button does CTRL-T (elsewhere); CTRL only works with left mouse button.
+                if mods.contains(M::CONTROL) && b != MouseButton::Left {
+                    return false;
+                }
+                let count = match self.click {
+                    Some((t, cx, cy, n)) if (cx, cy) == (x, y) && now.duration_since(t) < MULTI_CLICK => n % 4 + 1,
+                    _ => 1,
+                };
+                self.click = Some((now, x, y, count));
+                let popup = self.buf.opts.mousemodel != "extend";
+                if any_mod
+                    && (count > 1 || b == MouseButton::Middle)
+                    && !(mods.intersects(M::SHIFT | M::ALT) && popup && b == MouseButton::Left)
+                    && !(mods.contains(M::ALT) && !popup && b == MouseButton::Right)
+                {
+                    return true;
+                }
+                // The middle button puts text in Visual and Insert mode before the line is looked at.
+                if b == MouseButton::Middle && self.mode != Mode::Normal {
+                    return false;
+                }
+                if self.cmdwin.is_some() || x >= self.cols {
+                    return true;
+                }
+                let Some(def) = self.tab_click_defs.get(x).cloned() else { return true };
+                self.in_tab_line = true;
+                let tabnr = i64::from(def.tabnr);
+                match def.kind {
+                    1 if b != MouseButton::Middle => {
+                        if count == 2 {
+                            // double click opens new page
+                            self.end_visual_mode();
+                            self.tabpage_new();
+                            self.tabpage_move(if tabnr == 0 { 9999 } else { tabnr - 1 });
+                        } else {
+                            // Go to specified tab page, or next one if not clicking on a label.
+                            let old = self.win.id;
+                            self.goto_tabpage(tabnr);
+                            // It's like clicking on the status line of a window.
+                            if self.win.id != old {
+                                self.end_visual_mode();
+                            }
+                        }
+                    }
+                    1 | 2 => self.mouse_tab_close(tabnr),
+                    3 => self.call_click_def_func_with(&def, count, b, mods),
+                    _ => {}
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// `move_tab_to_mouse`: the current tab page goes where the pointer is on the line, or to the end when no label is there.
+    fn move_tab_to_mouse(&mut self, x: usize) {
+        let tabnr = self.tab_click_defs.get(x).map_or(0, |d| i64::from(d.tabnr));
+        if tabnr <= 0 {
+            self.tabpage_move(9999);
+        } else if tabnr < self.cur_tabnr() as i64 {
+            self.tabpage_move(tabnr - 1);
+        } else {
+            self.tabpage_move(tabnr);
+        }
+    }
+
+    /// `mouse_tab_close`: the tab page `c1` (999: the current one) is closed, the last one never.
+    fn mouse_tab_close(&mut self, c1: i64) {
+        let tp = if c1 == 999 { Some(self.cur_tab) } else { self.find_tabpage(c1) };
+        match tp {
+            Some(i) if i == self.cur_tab => {
+                if self.tabs.len() > 1 {
+                    self.tabpage_close(false);
+                }
+            }
+            Some(i) => self.tabpage_close_other(i, false),
+            None => {}
         }
     }
 

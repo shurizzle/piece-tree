@@ -169,6 +169,13 @@ impl Editor {
         if self.mode == Mode::Insert {
             self.key_inner(KeyCode::Escape.into());
         }
+        self.cmdwin_continue(c, enter);
+        true
+    }
+
+    /// The end of the window with `CR` (`enter`) or `K_IGNORE` (`Ctrl+C`, `:tabclose`, `:tabonly`): the command line goes on with the
+    /// cursor line.
+    pub(super) fn cmdwin_continue(&mut self, c: CmdWin, enter: bool) {
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         self.cmdwin_leave_au(&c);
         self.close_cmdwin();
@@ -183,7 +190,6 @@ impl Editor {
         } else if c.kind != ':' {
             self.line_changed(true);
         }
-        true
     }
 
     /// `q:`, `q/` and `q?` in Normal mode: `nv_record` types the `:`, `/` or `?` and `K_CMDWIN`, so a command line starts first.

@@ -20,4 +20,4 @@ their own, all match).
   'indentexpr', 'statusline'... `E992`); a modeline that sets one marks it insecure.
 
 Shortcuts: no 'autowrite' before the buffer is left, no `RESET_BINDING` ('scrollbind'), `;` and `**N` of 'path' as Neovim keeps
-them, `CTRL-W gf`/`gF` (tab pages) beep ([limitations.md](limitations.md)).
+them ([limitations.md](limitations.md)). `CTRL-W gf`/`gF` open a tab page ([tabpages.md](tabpages.md)).

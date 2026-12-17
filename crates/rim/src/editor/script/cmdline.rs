@@ -176,6 +176,19 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("windo", "windo", NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
 
     c("tabdo", "tabdo", NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c("tabc", "tabclose", BANG | RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c("tabe", "tabedit", BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | TRLBAR),
+    c("tabf", "tabfind", BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | NEEDARG | TRLBAR),
+    c("tabfir", "tabfirst", TRLBAR),
+    c("tabm", "tabmove", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c("tabl", "tablast", TRLBAR),
+    c("tabn", "tabnext", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c("tabnew", "tabnew", BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | TRLBAR),
+    c("tabo", "tabonly", BANG | RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c("tabp", "tabprevious", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c("tabN", "tabNext", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c("tabr", "tabrewind", TRLBAR),
+    c("tabs", "tabs", TRLBAR),
 
     c("winc", "wincmd", NEEDARG | EXTRA | NOSPC | RANGE | COUNT),
 
@@ -698,7 +711,8 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "argadd" | "argdelete" | "argedit" | "argument" | "sargument" | "argdo" => Arguments,
         "bufdo" => Buffers,
         "windo" => Windows,
-        "tabdo" => super::range::AddrType::Tabs,
+        "tabdo" | "tab" | "tabclose" | "tabedit" | "tabfind" | "tabmove" | "tabnext" | "tabnew" | "tabonly" => super::range::AddrType::Tabs,
+        "tabprevious" | "tabNext" => super::range::AddrType::TabsRelative,
         "all" | "sall" | "snext" | "sNext" | "sprevious" => Other,
         "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
         "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
@@ -933,12 +947,8 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
                 }
                 Some(n)
             }),
-            // `:tab` takes an optional count; rim has no tab pages, so it is only skipped.
-            Some(b't') => check(p, "tab", 3).map(|n| {
-                mods.tab_at = Some((start, p));
-                let m = n + (text[n..].len() - text[n..].trim_start_matches(|c: char| c.is_ascii_digit()).len());
-                m + (text[m..].len() - skipwhite(&text[m..]).len())
-            }).or_else(|| check(start, "topleft", 2).inspect(|_| { mods.split = (mods.split & !WSP_BOT) | WSP_TOP; mods.split_all |= WSP_TOP; })),
+            // `:{count}tab`: the count is where the modifier starts, in front of the word (`tab2argument` is `:2argument` in a new tab page).
+            Some(b't') => check(p, "tab", 3).inspect(|_| mods.tab_at = Some((start, p))).or_else(|| check(start, "topleft", 2).inspect(|_| { mods.split = (mods.split & !WSP_BOT) | WSP_TOP; mods.split_all |= WSP_TOP; })),
             Some(b'u') => check(start, "unsilent", 3).inspect(|_| mods.unsilent = true),
             // The level of `:verbose` is `cmod_verbose`; rim has no 'verbose' messages.
             Some(b'v') => check(start, "vertical", 4).inspect(|_| { mods.vertical = true; mods.split |= WSP_VERT; }).or_else(|| {

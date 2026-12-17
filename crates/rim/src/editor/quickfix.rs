@@ -1851,15 +1851,18 @@ impl Editor {
         let has = |f: &str| swb.split(',').any(|x| x == f);
         // If 'switchbuf' contains "split", "vsplit" or "newtab" and the current buffer isn't empty: open new tab or window
         if wp.is_none() && (has("split") || has("vsplit") || has("newtab")) && !self.buf_is_empty() {
-            // shortcut: `newtab` splits as `split` does, rim has one tab page; when tab pages are ported
-            let save = self.scripts.cmod_split;
-            if has("vsplit") {
-                self.scripts.cmod_split |= super::script::cmdline::WSP_VERT;
-            }
-            let ok = self.split_window(false, 0);
-            self.scripts.cmod_split = save;
-            if !ok {
-                return false;
+            if has("newtab") {
+                self.tabpage_new();
+            } else {
+                let save = self.scripts.cmod_split;
+                if has("vsplit") {
+                    self.scripts.cmod_split |= super::script::cmdline::WSP_VERT;
+                }
+                let ok = self.split_window(false, 0);
+                self.scripts.cmod_split = save;
+                if !ok {
+                    return false;
+                }
             }
         }
         if fnum == self.buf.id {
@@ -2074,7 +2077,10 @@ impl Editor {
             // Locate a window showing a normal buffer
             usable_win = self.window_ids().into_iter().any(|w| self.win_bt_normal(w));
         }
-        // shortcut: no `usetab` search in other tab pages, rim has one; when tab pages are ported
+        // If no usable window is found and 'switchbuf' contains "usetab" then search in other tabs.
+        if !usable_win && self.global_opts.switchbuf.split(',').any(|x| x == "usetab") {
+            usable_win = self.qf_goto_tabwin_with_file(fnum);
+        }
         let one_window = self.window_ids().len() == 1;
         // If there is only one window and it is the quickfix window, create a new one above the quickfix window.
         if (one_window && self.buf.opts.bt_quickfix()) || !usable_win || newwin {

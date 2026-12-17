@@ -66,7 +66,7 @@ impl Editor {
     /// `get_buffer_info`.
     fn get_buffer_info(&self, id: usize) -> Value {
         let b = self.buffer(id).expect("a known buffer");
-        let windows: Vec<Value> = self.win_list().into_iter().filter(|w| self.win_buf(*w) == id).map(|w| int(w as i64)).collect();
+        let windows: Vec<Value> = self.all_tab_windows().into_iter().filter(|w| self.win_buf(*w) == id).map(|w| int(w as i64)).collect();
         let mut items = vec![
             ("bufnr", int(id as i64)),
             ("name", Value::Str(b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default().into())),
@@ -263,16 +263,31 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
         None => None,
         Some(v) => {
             let id = e.nr(v);
-            match usize::try_from(id).ok().filter(|i| e.win_list().contains(i)) {
+            match usize::try_from(id).ok().filter(|&i| e.tab_of_win(i).is_some()) {
                 Some(w) => Some(w),
                 None => return Value::list(Vec::new()),
             }
         }
     };
-    let ids = e.win_list();
     let mut out = Vec::new();
+    for tp in 0..e.tab_count() {
+        // The other tab pages are laid out as they are kept (`use_tabpage`).
+        let ids = e.tab_win_list(tp);
+        let cur = e.tab_curwin(tp);
+        e.with_tab_window(tp, cur, |e| e.wininfo_of_tab(tp, &ids, want, &mut out));
+        if want.is_some() && !out.is_empty() {
+            break;
+        }
+    }
+    Value::list(out)
+}
+
+impl Editor {
+    /// `get_win_info` of the windows `ids` of tab page `tp`, which is current.
+    fn wininfo_of_tab(&mut self, tp: usize, ids: &[usize], want: Option<usize>, out: &mut Vec<Value>) {
+    let e = self;
     let mut winnr = 0;
-    for &id in &ids {
+    for &id in ids {
         winnr += i64::from(e.win_has_winnr(id));
         if want.is_some_and(|w| w != id) {
             continue;
@@ -287,7 +302,7 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
         let botline = e.win_botline(id, height, width.saturating_sub(textoff));
         let vars = e.win_vars_of(id);
         out.push(dict(vec![
-            ("tabnr", int(1)),
+            ("tabnr", int(tp as i64 + 1)),
             ("winnr", int(if e.win_has_winnr(id) { winnr } else { 0 })),
             ("winid", int(id as i64)),
             ("height", int(height as i64)),
@@ -307,5 +322,5 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
             ("variables", Value::Dict(vars)),
         ]));
     }
-    Value::list(out)
+    }
 }

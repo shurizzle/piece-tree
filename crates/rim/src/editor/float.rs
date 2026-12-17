@@ -345,6 +345,11 @@ impl Editor {
         id == self.win.id || self.window_by_id(id).is_some_and(|w| !w.config.hide && w.config.focusable)
     }
 
+    /// `win_has_winnr(wp, tp)` for a window of tab page `tab`: its current window, or a window that is not hidden and is focusable.
+    pub(super) fn win_has_winnr_tp(&self, id: usize, tab: usize) -> bool {
+        id == self.tab_curwin(tab) || self.window_by_id(id).is_some_and(|w| !w.config.hide && w.config.focusable)
+    }
+
     /// The windows `win_has_winnr` numbers, in order.
     pub(super) fn winnr_list(&self) -> Vec<usize> {
         self.win_list().into_iter().filter(|&id| self.win_has_winnr(id)).collect()
@@ -811,11 +816,7 @@ impl Editor {
     /// `nvim_open_win(buf, enter, config)`.
     fn open_win(&mut self, a: &[Value]) -> Result<i64, String> {
         let Value::Int(bn) = &a[0] else { return Err("Wrong type for argument 1 when calling nvim_open_win, expecting Buffer".into()) };
-        let enter = match &a[1] {
-            Value::Bool(b) => *b,
-            Value::Int(n) => *n != 0,
-            _ => return Err("Wrong type for argument 2 when calling nvim_open_win, expecting Boolean".into()),
-        };
+        let enter = super::tabpage::api_arg_bool(&a[1], 2, "nvim_open_win")?;
         let o = keydict(&a[2], KEYS).map_err(|m| if m.is_empty() { "Wrong type for argument 3 when calling nvim_open_win, expecting Dict(win_config) *".into() } else { m })?;
         typed(&o)?;
         let o = Keys(o);
@@ -1144,10 +1145,9 @@ pub(in crate::editor) fn f_nvim_win_get_config(e: &mut Editor, a: &[Value]) -> V
 /// `nvim_win_close({win}, {force})`: `ex_win_close`.
 pub(in crate::editor) fn f_nvim_win_close(e: &mut Editor, a: &[Value]) -> Value {
     let Value::Int(n) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_win_close, expecting Window") };
-    let force = match &a[1] {
-        Value::Bool(b) => *b,
-        Value::Int(n) => *n != 0,
-        _ => return api_err(e, "Wrong type for argument 2 when calling nvim_win_close, expecting Boolean"),
+    let force = match super::tabpage::api_arg_bool(&a[1], 2, "nvim_win_close") {
+        Ok(b) => b,
+        Err(m) => return api_err(e, m),
     };
     let id = match e.find_window_by_handle(*n) {
         Ok(id) => id,
@@ -1207,9 +1207,10 @@ impl Editor {
     }
 
     /// `win_set_buf`: window `wp` shows buffer `b` (`do_buffer(DOBUF_GOTO)` with the window current, no redraw).
-    fn win_set_buf(&mut self, wp: usize, b: usize) -> Result<(), String> {
+    pub(super) fn win_set_buf(&mut self, wp: usize, b: usize) -> Result<(), String> {
+        let tab = self.tab_of_win(wp).unwrap_or(self.cur_tab);
         let (ok, m) = self.api_try(|e| {
-            e.with_window(wp, |e| {
+            e.with_tab_window(tab, wp, |e| {
                 let ok = e.do_buffer_goto(false, super::buffers::BufStart::First, true, b as i64, false);
                 e.validate_cursor();
                 ok

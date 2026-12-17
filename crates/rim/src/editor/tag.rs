@@ -2056,11 +2056,15 @@ impl Editor {
                     getfile_result = Getf::SameFile;
                 }
             }
-            if getfile_result == Getf::Unused && self.tags.postponed_split != 0 {
+            if getfile_result == Getf::Unused && (self.tags.postponed_split != 0 || self.scripts.cmod_tab != 0) {
                 let save_split = self.scripts.cmod_split;
                 if has("vsplit") {
                     // If 'switchbuf' contains 'vsplit', then use a new vertically split window.
                     self.scripts.cmod_split |= super::script::cmdline::WSP_VERT;
+                }
+                if has("newtab") && self.scripts.cmod_tab == 0 {
+                    // If 'switchbuf' contains 'newtab', then use a new tabpage
+                    self.scripts.cmod_tab = self.cur_tabnr() as i64 + 1;
                 }
                 let size = if self.tags.postponed_split > 0 { self.tags.postponed_split as usize } else { 0 };
                 let ok = self.split_window(false, size);
@@ -2340,7 +2344,23 @@ impl Editor {
                 self.nv_tag_ident(x, true, 0);
                 self.tags.postponed_split = 0;
             }
-            // shortcut: `CTRL-W gf`, `CTRL-W gF`, `CTRL-W gt`, `CTRL-W gT`, `CTRL-W g<Tab>` are about tab pages, rim has one, when it has more
+            // CTRL-W gf: "gf" in a new tab page; CTRL-W gF: "gF" in a new tab page.
+            'f' | 'F' => {
+                let tab = self.cur_tabnr() as i64 + 1;
+                let save = std::mem::replace(&mut self.scripts.cmod_tab, tab);
+                self.win_gotofile(prenum.unwrap_or(1), x == 'F');
+                self.scripts.cmod_tab = save;
+            }
+            // CTRL-W gt: go to next tab page
+            't' => self.goto_tabpage(prenum.unwrap_or(0) as i64),
+            // CTRL-W gT: go to previous tab page
+            'T' => self.goto_tabpage(-(prenum.unwrap_or(1) as i64)),
+            // CTRL-W g<Tab>: go to last used tab page
+            '\x09' => {
+                if !self.goto_tabpage_lastused() {
+                    self.beep_flush();
+                }
+            }
             _ => self.beep_flush(),
         }
     }
