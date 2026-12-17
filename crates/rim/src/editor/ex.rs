@@ -864,7 +864,7 @@ enum Print {
 /// `msg_prt_line`: a line as `:print` shows it, by the 'listchars' of the window (`lcs`) when `list` (or 'list') is set. A Tab is
 /// blanks up to the next 'tabstop', or the `tab:` chars; a control character is `^X`; an empty line is one blank, else the next
 /// message would overwrite it.
-fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options::ListChars) -> String {
+pub(super) fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options::ListChars) -> String {
     let b = s.as_bytes();
     let white = |c: u8| c == b' ' || c == b'\t';
     let mut trail = None;
@@ -1778,6 +1778,13 @@ impl Editor {
         // `set_cpt_callbacks`: the functions of the items `F{func}` of 'complete'.
         if err.is_none() && set_names.contains(&"complete") {
             self.set_cpt_callbacks(scope);
+        }
+        if err.is_none() {
+            for n in ["chistory", "lhistory", "quickfixtextfunc"] {
+                if set_names.contains(&n) && !self.qf_did_set(n) {
+                    err = Some(format!("E474: Invalid argument: {arg}"));
+                }
+            }
         }
         if err.is_none() && !self.did_set_compl_funcs(&set_names, scope) {
             self.compl_funcs_restore(old_funcs);
@@ -2821,7 +2828,10 @@ impl Editor {
         for _ in 0..bells {
             self.vim_beep("shell");
         }
-        self.info(text.trim_end_matches('\n'));
+        // `do_shell` puts `\r` before the line break: a redirection gets it.
+        let at = ":!".len() + cmd.len();
+        let text = text.trim_end_matches('\n').to_string();
+        self.info_whole_redir(text, at);
         // `do_shell`.
         let id = self.buf.id;
         self.apply_autocmds(super::script::auevents::EVENT_SHELLCMDPOST, None, None, false, Some(id));
@@ -2829,7 +2839,7 @@ impl Editor {
     }
 
     /// `'shell'` with `-c` and the command.
-    fn shell_argv(&self, cmd: &str) -> Vec<String> {
+    pub(super) fn shell_argv(&self, cmd: &str) -> Vec<String> {
         let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
         if argv.is_empty() {
             argv.push("sh".into());

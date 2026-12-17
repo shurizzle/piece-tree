@@ -1579,6 +1579,7 @@ impl Editor {
         if !self.au.busy {
             self.buf.did_filetype = false;
         }
+        let (save_changed, old_curbuf) = (self.buf.modified, self.buf.id);
         // `:setfiletype` does nothing once a `FileType` autocommand set the filetype.
         if event == EVENT_FILETYPE && !self.buf.opts.filetype.is_empty() {
             self.buf.did_filetype = true;
@@ -1628,6 +1629,10 @@ impl Editor {
             }
             // `restore_search_patterns`: `set_no_hlsearch(saved_spats_no_hlsearch)`.
             self.set_no_hlsearch(noh);
+        }
+        // Some events don't set or reset the Changed flag. Check if still in the same buffer!
+        if self.buf.id == old_curbuf && matches!(event, EVENT_BUFREADPOST | EVENT_BUFWRITEPOST | EVENT_FILEAPPENDPOST | EVENT_VIMLEAVE | EVENT_VIMLEAVEPRE) {
+            self.buf.set_modified(save_changed);
         }
         self.au.au_cleanup();
         if retval && event == EVENT_FILETYPE {

@@ -62,6 +62,11 @@ fn class_of(c: char) -> Option<(&'static str, bool)> {
 
 /// A Vim pattern in the syntax of the `regex` crate, or none when it uses what is not translated.
 fn translate(pat: &str) -> Option<String> {
+    translate_ext(pat, None)
+}
+
+/// `translate`, with `\f` as `fclass` (a class of the `regex` crate made from 'isfname'; without it `\f` is not translated).
+pub(super) fn translate_ext(pat: &str, fclass: Option<&str>) -> Option<String> {
     let cs: Vec<char> = pat.chars().collect();
     let mut out = String::new();
     let mut i = 0;
@@ -80,6 +85,7 @@ fn translate(pat: &str) -> Option<String> {
                     continue;
                 }
                 match n {
+                    'f' if fclass.is_some() => out.push_str(fclass.expect("checked")),
                     't' => out.push_str("\\t"),
                     'e' => out.push_str("\\x1b"),
                     'r' => out.push_str("\\r"),

@@ -1195,7 +1195,7 @@ impl Editor {
                 }
                 b'q' => {
                     if self.buf.opts.buftype.starts_with('q') {
-                        s = Some("[Quickfix List]".into());
+                        s = Some(if self.win.llist_ref.is_some() { "[Location List]" } else { "[Quickfix List]" }.into());
                     }
                 }
                 b'm' | b'M' => {

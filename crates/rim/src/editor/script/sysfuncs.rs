@@ -274,13 +274,18 @@ pub fn delete_tempdir() {
     }
 }
 
-/// `tempname()` (`vim_tempname`): a name in rim's own directory, a new number each time.
+/// `tempname()`.
 pub(super) fn f_tempname(_: &mut Editor, _: &[Value]) -> Value {
-    let Some(dir) = vim_gettempdir() else { return string("") };
+    string(vim_tempname().unwrap_or_default())
+}
+
+/// `vim_tempname`: a name in rim's own directory, a new number each time; none without the directory.
+pub(in crate::editor) fn vim_tempname() -> Option<String> {
+    let dir = vim_gettempdir()?;
     let mut t = TEMPDIR.lock();
     let n = t.1;
     t.1 += 1;
-    string(format!("{dir}{n}"))
+    Some(format!("{dir}{n}"))
 }
 
 // ---- files ---------------------------------------------------------------------------------------
@@ -305,7 +310,7 @@ fn is_executable(name: &str) -> bool {
 }
 
 /// `os_can_exe(name, &abspath, true)`: a name with a `/` is taken as it is, any other is looked for in `$PATH`.
-fn os_can_exe(name: &str) -> Option<String> {
+pub(in crate::editor) fn os_can_exe(name: &str) -> Option<String> {
     if name.contains('/') {
         return is_executable(name).then(|| save_abs_path(name));
     }

@@ -302,8 +302,8 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
             ("wincol", int(col + 1)),
             ("textoff", int(textoff as i64)),
             ("terminal", int(0)),
-            ("quickfix", int(0)),
-            ("loclist", int(0)),
+            ("quickfix", int(i64::from(e.win_shows_qf(id)))),
+            ("loclist", int(i64::from(e.win_shows_qf(id) && e.window_by_id(id).is_some_and(|w| w.llist_ref.is_some())))),
             ("variables", Value::Dict(vars)),
         ]));
     }

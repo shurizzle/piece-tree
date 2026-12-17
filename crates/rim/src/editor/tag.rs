@@ -1605,7 +1605,8 @@ impl Editor {
                     } else if ty == Dt::Select || (ty == Dt::Jump && num_matches > 1) {
                         ask_for_selection = Some(self.print_tag_list(new_tag, use_tagstack));
                     } else if ty == Dt::LTag {
-                        // shortcut: no location list (rim has no quickfix): `:ltag` jumps to the first match, when quickfix is ported
+                        self.add_llist_tags(tag);
+                        // Jump to the first tag
                         cur_match = 0;
                     }
                     if let Some(list) = ask_for_selection {
@@ -1935,7 +1936,7 @@ impl Editor {
     }
 
     /// `buflist_getfile(fnum, lnum, GETF_SETMARK, forceit)`.
-    fn buflist_getfile_tag(&mut self, fnum: usize, lnum: i64, forceit: bool) -> bool {
+    pub(super) fn buflist_getfile_tag(&mut self, fnum: usize, lnum: i64, forceit: bool) -> bool {
         if fnum == self.buf.id {
             return true;
         }
@@ -2635,5 +2636,68 @@ impl Editor {
                 (l[..t.tagname_end].to_string(), kind.to_string(), l[t.fname..t.fname_end.max(t.fname)].to_string())
             })
             .collect()
+    }
+}
+
+impl Editor {
+    /// `add_llist_tags`: the matches of `:ltag` become the location list of the window, as `setloclist()` entries.
+    fn add_llist_tags(&mut self, tag: &str) {
+        let mut list = Vec::new();
+        for m in self.tags.matches.clone() {
+            let (t, _) = parse_match(&m);
+            let l = m.line.as_str();
+            // Save the tag name
+            let tag_name: String = l[..t.tagname_end].chars().scan(0, |n, c| {
+                *n += c.len_utf8();
+                (*n <= 128).then_some(c)
+            }).collect();
+            // Save the tag file name
+            let fname = self.expand_tag_fname(&l[t.fname..t.fname_end], &m.tag_fname, false);
+            // Get the line number or the search pattern used to locate the tag.
+            let cmd = &l[t.command..];
+            let mut lnum = 0;
+            let mut pat = String::new();
+            if cmd.starts_with(|c: char| c.is_ascii_digit()) {
+                // Line number is used to locate the tag
+                lnum = cmd.bytes().take_while(u8::is_ascii_digit).fold(0i64, |n, d| n.saturating_mul(10).saturating_add(i64::from(d - b'0')));
+            } else {
+                // Search pattern is used to locate the tag: the end of the command, without the '/' and '?' around it.
+                let end = t.command_end.map_or_else(|| cmd.find(['\r', '\n']).unwrap_or(cmd.len()), |e| e - t.command);
+                let mut c = &cmd[..end];
+                if let Some(r) = c.strip_prefix(['/', '?']) {
+                    c = r;
+                }
+                if let Some(r) = c.strip_suffix(['/', '?']) {
+                    c = r;
+                }
+                // If "^" is present in the tag search pattern, then copy it first.
+                if let Some(r) = c.strip_prefix('^') {
+                    pat.push('^');
+                    c = r;
+                }
+                // Precede the tag pattern with \V to make it very nomagic.
+                pat.push_str("\\V");
+                let mut cut = c.len().min(super::quickfix::CMDBUFFSIZE - 5);
+                while !c.is_char_boundary(cut) {
+                    cut -= 1;
+                }
+                pat.push_str(&c[..cut]);
+                // Replace '$' at the end of the search pattern with '\$'
+                if pat.ends_with('$') {
+                    pat.pop();
+                    pat.push_str("\\$");
+                }
+            }
+            let mut d = DictMap::new();
+            d.insert("text".into(), Value::Str(tag_name.into()));
+            d.insert("filename".into(), Value::Str(fname.into()));
+            d.insert("lnum".into(), int(lnum));
+            if lnum == 0 {
+                d.insert("pattern".into(), Value::Str(pat.into()));
+            }
+            list.push(Value::dict(d));
+        }
+        let w = self.win.id;
+        self.set_errorlist_pub(Some(w), &list, ' ', &format!("ltag {tag}"));
     }
 }

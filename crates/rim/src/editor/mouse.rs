@@ -310,6 +310,12 @@ impl Editor {
         } else {
             self.clamp_normal();
         }
+        // A double click in a quickfix window jumps to the error under the pointer.
+        if count == 2 && self.buf.opts.bt_quickfix() {
+            self.qf_mouse_jump();
+            self.drag = None;
+            return;
+        }
         let pos = (self.win.line, self.win.col);
         if count > 1 && self.mode != Mode::Insert {
             self.multi_click(count);
@@ -623,11 +629,21 @@ impl Editor {
         let insert = self.mode == Mode::Insert;
         (self.win.line, self.win.col, self.win.want_set) = (line, col.min(if self.visual_past() || insert { len } else { len.saturating_sub(1) }), true);
         self.mouse_want(x, y);
+        // Ctrl-click in a quickfix window jumps to the error under the pointer.
+        if key == '\x1d' && self.buf.opts.bt_quickfix() {
+            return self.qf_mouse_jump();
+        }
         // In Insert mode the command is one `Ctrl+O` away (`stuffcharReadbuff(Ctrl_O)`).
         if insert {
             self.key_exec(crate::keys::KeyEvent::new(crate::keys::KeyCode::Char('o'), crate::keys::KeyModifiers::CONTROL));
         }
         self.key_exec(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char(key)));
+    }
+
+    /// `do_mouse`: `do_cmdline_cmd(".cc")` in a quickfix window, `.ll` in a location list window.
+    fn qf_mouse_jump(&mut self) {
+        let cmd = if self.win.llist_ref.is_none() { ".cc" } else { ".ll" };
+        self.do_cmdline(Some(cmd.into()), false, false, false);
     }
 
     /// `get_mouse_class` of the char at `p`: 0 blank, 1 the punctuation that goes together (`->`, `+=`...), 2 a word char, more for the

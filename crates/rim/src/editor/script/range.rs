@@ -21,8 +21,12 @@ pub(in crate::editor) enum AddrType {
     LoadedBuffers,
     /// `ADDR_TABS`: rim has one tab page.
     Tabs,
-    /// `ADDR_QUICKFIX`: rim has no quickfix list, so there is no entry.
+    /// `ADDR_QUICKFIX`: the entries of the current quickfix or location list.
     Quickfix,
+    /// `ADDR_QUICKFIX_VALID`: its valid entries (`:cdo`), or their files (`:cfdo`).
+    QuickfixValid,
+    /// `ADDR_UNSIGNED`: a count, no `.` nor `$`.
+    Unsigned,
     None,
 }
 
@@ -63,7 +67,9 @@ impl Editor {
             AddrType::Buffers | AddrType::LoadedBuffers => (self.buf.id as i64, self.next_buf as i64),
             AddrType::Arguments => ((self.win.arg_idx as i64 + 1).min(self.alist().len() as i64), self.alist().len() as i64),
             AddrType::Tabs => (1, 1),
-            AddrType::Quickfix => (0, 0),
+            // Worked out for the command before its range is read (`Editor::qf_set_addr`).
+            AddrType::Quickfix | AddrType::QuickfixValid => self.qf.addr,
+            AddrType::Unsigned => (1, 1),
             _ => (self.win.line as i64 + 1, self.line_count() as i64),
         }
     }
@@ -81,20 +87,20 @@ impl Editor {
             match b.get(pos) {
                 Some(b'.') => {
                     pos += 1;
-                    if matches!(t, AddrType::None) {
+                    if matches!(t, AddrType::None | AddrType::Unsigned) {
                         return Err(addr_error(t));
                     }
                     lnum = Some(if matches!(t, AddrType::Lines | AddrType::Other) { cur } else { self.addr_context(t).0 });
                 }
                 Some(b'$') => {
                     pos += 1;
-                    if matches!(t, AddrType::None) {
+                    if matches!(t, AddrType::None | AddrType::Unsigned) {
                         return Err(addr_error(t));
                     }
                     lnum = Some(match t {
                         AddrType::Buffers | AddrType::LoadedBuffers => self.buffer_bounds(t).1,
                         // `qf_get_size`, 1 when the list is empty.
-                        AddrType::Quickfix => self.addr_context(t).1.max(1),
+                        AddrType::Quickfix | AddrType::QuickfixValid => self.addr_context(t).1.max(1),
                         _ => self.addr_context(t).1,
                     });
                 }
@@ -187,8 +193,8 @@ impl Editor {
                     Some(l) => l,
                     None => match t {
                         AddrType::Lines | AddrType::Other => cur,
-                        AddrType::Windows | AddrType::Buffers | AddrType::LoadedBuffers | AddrType::Arguments | AddrType::Tabs | AddrType::Quickfix => self.addr_context(t).0,
-                        AddrType::None => 0,
+                        AddrType::Windows | AddrType::Buffers | AddrType::LoadedBuffers | AddrType::Arguments | AddrType::Tabs | AddrType::Quickfix | AddrType::QuickfixValid => self.addr_context(t).0,
+                        AddrType::None | AddrType::Unsigned => 0,
                     },
                 };
                 let sign = if c.is_some_and(|c| c.is_ascii_digit()) {
@@ -268,6 +274,7 @@ impl Editor {
                         // An empty argument list is `0,0`.
                         AddrType::Arguments => (line1, line2) = if self.alist().is_empty() { (0, 0) } else { (1, self.alist().len() as i64) },
                         AddrType::Windows | AddrType::Tabs if user => (line1, line2) = (1, self.addr_context(t).1),
+                        AddrType::QuickfixValid => (line1, line2) = (1, self.addr_context(t).1.max(1)),
                         _ => return Err("E16: Invalid range".into()),
                     }
                     count += 1;
@@ -326,6 +333,7 @@ impl Editor {
                 AddrType::Tabs => r.line2 > last,
                 // No error for a number that is too big: the last entry is used.
                 AddrType::Quickfix if r.line2 <= 0 => return Some(if r.addr_count == 0 { "E42: No Errors" } else { "E16: Invalid range" }),
+                AddrType::QuickfixValid => r.line2 != 1 && r.line2 > last,
                 _ => false,
             };
             if bad {

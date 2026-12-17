@@ -39,6 +39,16 @@ impl Editor {
         }
     }
 
+    /// The autocommand window, made the first time it is needed (`win_alloc_aucmd_win`).
+    pub(in crate::editor) fn aucmd_win_get(&mut self) -> usize {
+        if let Some(a) = self.aucmd_win {
+            return a;
+        }
+        self.qf_aucmd_win_alloc();
+        self.next_win += 1;
+        *self.aucmd_win.insert(self.next_win)
+    }
+
     /// `change_other_buffer_prepare` / `_restore` around `f` (`aucmd_prepbuf` / `aucmd_restbuf`): the buffer is the current one
     /// while it runs, in a window that shows it, else in the autocommand window, so marks, the undo header and the cursor of that
     /// buffer follow the change.
@@ -49,13 +59,7 @@ impl Editor {
         if let Some(w) = self.windows.iter().find(|w| w.buf == id).map(|w| w.id) {
             return self.with_window(w, f);
         }
-        let aw = match self.aucmd_win {
-            Some(a) => a,
-            None => {
-                self.next_win += 1;
-                *self.aucmd_win.insert(self.next_win)
-            }
-        };
+        let aw = self.aucmd_win_get();
         // The window starts at the first line with the options of the current window (`aucmd_prepbuf`).
         let mut w = crate::editor::windows::Window::new(aw, id);
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());

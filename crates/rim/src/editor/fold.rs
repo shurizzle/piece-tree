@@ -76,6 +76,8 @@ pub struct FoldOpts {
     pub statuscolumn: String,
     /// 'eventignorewin' (window-local): travels with the window options here.
     pub eventignorewin: String,
+    /// 'lhistory' (window-local): the location lists the window keeps.
+    pub lhistory: i64,
 }
 
 impl Default for FoldOpts {
@@ -94,6 +96,7 @@ impl Default for FoldOpts {
             signcolumn: "auto".into(),
             statuscolumn: String::new(),
             eventignorewin: String::new(),
+            lhistory: 10,
         }
     }
 }

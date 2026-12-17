@@ -150,7 +150,11 @@ impl Editor {
     }
 
     /// `setmark_pos` for a position that is not in the text now (`setpos()`): false for a name that is none. A line 0 unsets it.
-    pub(super) fn set_mark_pos(&mut self, c: char, mk: Mark, unset: bool) -> bool {
+    pub(super) fn set_mark_pos(&mut self, c: char, mk: Mark, unset: bool, id: usize) -> bool {
+        // `'` and `` ` `` are the previous context mark of the current window, whatever the buffer.
+        if id != self.buf.id && !matches!(c, '`' | '\'') {
+            return self.set_mark_pos_other(c, mk, unset, id);
+        }
         match c {
             '`' | '\'' | 'a'..='z' | '[' | ']' | '"' | 'A'..='Z' | '0'..='9' => {}
             '<' | '>' => {
@@ -173,6 +177,34 @@ impl Editor {
             let id = self.buf.id;
             self.markset_au(c, if unset { 0 } else { mk.line + 1 }, mk.col, id);
         }
+        true
+    }
+
+    /// `setmark_pos` in buffer `id` that is not the current one: false when it does not exist or the name is none.
+    fn set_mark_pos_other(&mut self, c: char, mk: Mark, unset: bool, id: usize) -> bool {
+        let Some(b) = self.buffer_mut(id) else { return false };
+        match c {
+            'a'..='z' | '[' | ']' | '"' | 'A'..='Z' | '0'..='9' => {}
+            '<' | '>' => {
+                if let Some((k, a, e)) = b.last_visual {
+                    b.last_visual = Some(if c == '<' { (k, mk, e) } else { (k, a, mk) });
+                }
+            }
+            _ => return false,
+        }
+        if unset {
+            b.marks.remove(&c);
+        } else {
+            b.marks.insert(c, mk);
+        }
+        if matches!(c, 'A'..='Z' | '0'..='9') && let Some(prev) = self.file_mark_owner.insert(c, id) && prev != id {
+            if prev == self.buf.id {
+                self.buf.marks.remove(&c);
+            } else if let Some(p) = self.buffer_mut(prev) {
+                p.marks.remove(&c);
+            }
+        }
+        self.markset_au(c, if unset { 0 } else { mk.line + 1 }, mk.col, id);
         true
     }
 
@@ -331,6 +363,11 @@ impl Editor {
             return;
         }
         let end = first.saturating_add(count);
+        // `qf_mark_adjust` of the lists with entries in the buffer (an undo moves them by its own `mark_adjust`, `undoredo_marks`).
+        if self.buf.has_qf_entry != 0 && !self.undoing {
+            let line2 = i64::try_from(end).unwrap_or(i64::MAX);
+            self.qf_mark_adjust_all(first as i64 + 1, line2, amount.map(|a| a as i64), after as i64);
+        }
         self.buf.marks.retain(|&m, mk| match m {
             // `'"` stays where `clrallmarks` put it (`initpos`) until it is set.
             '"' if (mk.line, mk.col) == (0, 0) => true,

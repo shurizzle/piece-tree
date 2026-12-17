@@ -77,6 +77,10 @@ pub(super) struct Window {
     /// The tag stack (`w_tagstack`, at most `TAGSTACKSIZE` entries) and the entry the next tag goes to (`w_tagstackidx`).
     pub tagstack: Vec<super::tag::Taggy>,
     pub tagstackidx: usize,
+    /// `w_llist`: the location list stack of the window; `w_llist_ref`: the one a location list window shows (ids of
+    /// `QfState::stacks`).
+    pub llist: Option<usize>,
+    pub llist_ref: Option<usize>,
     /// Window-local options (`w_onebuf_opt`): what the window shows now, and (`all_opts`, `w_allbuf_opt`) the values a buffer
     /// that was never in this window gets. `:set` writes both, a modeline the first one only.
     pub opts: WinOpts,
@@ -163,6 +167,8 @@ impl Window {
             jump_idx: 0,
             tagstack: Vec::new(),
             tagstackidx: 0,
+            llist: None,
+            llist_ref: None,
             opts: WinOpts::default(),
             all_opts: WinOpts::default(),
             vars: Default::default(),
@@ -1591,6 +1597,7 @@ impl Editor {
         let mut w = self.new_split_window();
         (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
+        self.copy_loclist_stack(fl, &mut w);
         // `win_init`: the float's frame is not the new window's.
         (w.config, w.float) = (Default::default(), None);
         let last = *self.window_ids().last().expect("a window");
@@ -1640,6 +1647,12 @@ impl Editor {
         if self.check_split_disallowed() {
             return false;
         }
+        // `win_split`: a snapshot of the layout when the quickfix window is made, else the snapshot is no longer valid.
+        self.qf_snapshot = None;
+        if (self.scripts.cmod_split | extra) & super::script::cmdline::WSP_QUICKFIX != 0 {
+            let (fr, _) = self.run_frames(|_, _| {});
+            self.qf_snapshot = Some((fr, self.win.id));
+        }
         if self.in_aucmd_win() {
             return self.split_from_aucmd(row);
         }
@@ -1675,6 +1688,10 @@ impl Editor {
         } else {
             Some(prebuilt.unwrap_or_else(|| {
                 let mut w = self.new_split_window();
+                // `win_init`: the location lists of the window split, unless `WSP_NEWLOC`.
+                if flags & super::script::cmdline::WSP_NEWLOC == 0 {
+                    self.copy_loclist_stack(self.win.id, &mut w);
+                }
                 // `win_init`: `copy_jumplist`.
                 (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
                 (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
@@ -1865,6 +1882,10 @@ impl Editor {
             Some(id) => (id, None),
             None => {
                 let mut w = self.new_split_window();
+                // `win_init`: the location lists of the window split, unless `WSP_NEWLOC`.
+                if flags & super::script::cmdline::WSP_NEWLOC == 0 {
+                    self.copy_loclist_stack(self.win.id, &mut w);
+                }
                 let frac = self.with_window(old, |e| {
                     e.set_fraction(e.win.rows);
                     e.win.fraction
@@ -2081,6 +2102,11 @@ impl Editor {
         let gone = id;
         let (before, before_status) = (self.win_rects(), true);
         let was_cur = self.win.id;
+        // Closing the quickfix window may restore the layout from before it was opened; closing another one makes that snapshot invalid.
+        let quickfix_window = self.buffer(self.win_buf(gone)).is_some_and(|b| b.opts.bt_quickfix());
+        if !quickfix_window {
+            self.qf_snapshot = None;
+        }
         let buf = if gone == self.win.id {
             if self.cmdwin.as_ref().is_some_and(|c| c.win == gone) {
                 self.quit_cmdwin();
@@ -2102,6 +2128,7 @@ impl Editor {
             if !self.trigger_winclosed(gone) {
                 return Ok(());
             }
+            self.qf_unlist_on_close(gone);
             let next = self.removal_target(gone).expect("another window gets the room").0;
             let buf = self.buf.id;
             // `close_buffer` before the window goes: its buffer is still current.
@@ -2114,13 +2141,18 @@ impl Editor {
             // `close_buffer`: the options of the window are kept for the buffer it showed, and a cursor in line 1 is not a position.
             let lnum = if self.win.line == 0 { 0 } else { self.win.line + 1 };
             self.save_winopts(buf, gone, self.win.opts.clone(), (lnum, self.win.col));
-            let next = self.not_preview(next, gone);
+            let mut next = self.not_preview(next, gone);
+            // Closing the quickfix window moves the cursor back to the current window of the snapshot.
+            if quickfix_window && let Some(&(_, w)) = self.qf_snapshot.as_ref().filter(|s| s.1 != gone && self.window_ids().contains(&s.1)) {
+                next = w;
+            }
             self.park_and_take(next);
             buf
         } else {
             if !self.trigger_winclosed(gone) {
                 return Ok(());
             }
+            self.qf_unlist_on_close(gone);
             let Some(w) = self.windows.iter().find(|w| w.id == gone) else { return Ok(()) };
             if !self.shown_in_a_window_but(w.buf, gone) {
                 self.au.left = Some(w.buf);
@@ -2151,6 +2183,8 @@ impl Editor {
         }
         // `win_free`: the window gives up its argument list.
         let gone_alist = self.windows.iter().find(|w| w.id == gone).map_or(0, |w| w.alist);
+        // `win_free`: `qf_free_all(wp)`.
+        self.qf_free_all(Some(gone));
         self.windows.retain(|w| w.id != gone);
         self.alist_unlink_check(gone_alist);
         self.free_window(gone);
@@ -2171,7 +2205,41 @@ impl Editor {
         if gone == was_cur {
             self.enter_window_events(buf);
         }
+        // After closing the quickfix window, try restoring the window layout from before it was opened.
+        if quickfix_window {
+            self.restore_qf_snapshot(gone == was_cur);
+        }
         Ok(())
+    }
+
+    /// `restore_snapshot(SNAP_QUICKFIX_IDX, close_curwin)`: the sizes of the snapshot come back when the layout has its shape and size
+    /// again and its current window is still there (then current again when the closed window was).
+    fn restore_qf_snapshot(&mut self, close_curwin: bool) {
+        let Some((sn, cur)) = self.qf_snapshot.take() else { return };
+        if !self.screen_drawn || !self.window_ids().contains(&cur) {
+            return;
+        }
+        fn same_shape(a: &super::frames::Frame, b: &super::frames::Frame) -> bool {
+            a.win.is_some() == b.win.is_some() && a.row == b.row && a.kids.len() == b.kids.len() && a.kids.iter().zip(&b.kids).all(|(x, y)| same_shape(x, y))
+        }
+        fn restore(sn: &super::frames::Frame, fr: &mut super::frames::Frame) {
+            (fr.w, fr.h) = (sn.w, sn.h);
+            for (s, f) in sn.kids.iter().zip(fr.kids.iter_mut()) {
+                restore(s, f);
+            }
+        }
+        let (top, _) = self.run_frames(|_, _| {});
+        if sn.w != top.w || sn.h != top.h || !same_shape(&sn, &top) {
+            return;
+        }
+        let rects = self.win_rects();
+        self.with_frames(|fr, _| restore(&sn, fr));
+        self.layout_cur = Some(self.win.id);
+        self.layout_changed(&rects, true);
+        self.layout_cur = None;
+        if close_curwin && cur != self.win.id {
+            self.win_enter(cur);
+        }
     }
 
     /// `trigger_winclosed`: `WinClosed` of window `id`, with its number as the pattern; false when autocommands closed it, or
@@ -2620,12 +2688,14 @@ impl Editor {
                 }
                 None => Err("E441: There is no preview window".into()),
             },
-            'c' | 'q' | 'o' | 'n' => {
+            // When splitting the quickfix window open a new buffer in it, don't replicate the quickfix buffer.
+            'c' | 'q' | 'o' | 'n' | 's' | 'v' if matches!(c, 'c' | 'q' | 'o' | 'n') || self.buf.opts.bt_quickfix() => {
                 // `cmd_with_count`: the command with the count in front.
                 let name = match c {
                     'c' => "close",
                     'q' => "quit",
                     'o' => "only",
+                    'v' => "vnew",
                     _ => "new",
                 };
                 let text = format!("{}{name}", count.map_or(String::new(), |k| k.to_string()));
@@ -2693,6 +2763,13 @@ impl Editor {
             }
             's' => {
                 self.split_window(false, count.unwrap_or(0));
+                Ok(())
+            }
+            // Quickfix window only: view the result under the cursor in a new split.
+            '\r' => {
+                if self.buf.opts.bt_quickfix() {
+                    self.qf_view_result(true);
+                }
                 Ok(())
             }
             // `win_splitmove`: the window goes to the top, bottom, left or right of the whole layout.

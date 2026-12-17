@@ -16,9 +16,16 @@ pub enum Background {
 pub(super) struct OptCb(pub Option<super::script::Value>);
 
 /// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
-pub(super) const GLOBAL_LOCAL: [&str; 8] = ["path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase"];
+pub(super) const GLOBAL_LOCAL: [&str; 13] = [
+    "path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding",
+];
 
 impl Options {
+    /// `bt_quickfix`: the buffer shows a quickfix or location list.
+    pub(super) fn bt_quickfix(&self) -> bool {
+        self.buftype == "quickfix"
+    }
+
     /// The value and the buffer's own value (`local_*`) of the global-local option `name` (of `GLOBAL_LOCAL`).
     pub(super) fn gl_pair(&mut self, name: &str) -> Option<(&mut String, &mut String)> {
         Some(match name {
@@ -30,6 +37,11 @@ impl Options {
             "findfunc" => (&mut self.findfunc, &mut self.local_findfunc),
             "tags" => (&mut self.tags, &mut self.local_tags),
             "tagcase" => (&mut self.tagcase, &mut self.local_tagcase),
+            "errorformat" => (&mut self.errorformat, &mut self.local_errorformat),
+            "grepformat" => (&mut self.grepformat, &mut self.local_grepformat),
+            "grepprg" => (&mut self.grepprg, &mut self.local_grepprg),
+            "makeprg" => (&mut self.makeprg, &mut self.local_makeprg),
+            "makeencoding" => (&mut self.makeencoding, &mut self.local_makeencoding),
             _ => return None,
         })
     }
@@ -45,6 +57,11 @@ impl Options {
             "findfunc" => &self.local_findfunc,
             "tags" => &self.local_tags,
             "tagcase" => &self.local_tagcase,
+            "errorformat" => &self.local_errorformat,
+            "grepformat" => &self.local_grepformat,
+            "grepprg" => &self.local_grepprg,
+            "makeprg" => &self.local_makeprg,
+            "makeencoding" => &self.local_makeencoding,
             _ => return None,
         })
     }
@@ -157,6 +174,24 @@ pub(super) struct Options {
     pub local_tags: String,
     pub tagcase: String,
     pub local_tagcase: String,
+    /// The options of the quickfix commands: 'errorformat', 'grepformat', 'grepprg', 'makeprg', 'makeencoding' are global-local as
+    /// 'path'; 'makeef', 'errorfile', 'shellpipe', 'shellquote', 'quickfixtextfunc' and 'chistory' global.
+    pub errorformat: String,
+    pub local_errorformat: String,
+    pub grepformat: String,
+    pub local_grepformat: String,
+    pub grepprg: String,
+    pub local_grepprg: String,
+    pub makeprg: String,
+    pub local_makeprg: String,
+    pub makeencoding: String,
+    pub local_makeencoding: String,
+    pub makeef: String,
+    pub errorfile: String,
+    pub shellpipe: String,
+    pub shellquote: String,
+    pub quickfixtextfunc: String,
+    pub chistory: i64,
     /// `'tagbsearch'`, `'taglength'`, `'tagrelative'`, `'tagstack'`, `'showfulltag'` (global).
     pub tagbsearch: bool,
     pub taglength: i64,
@@ -524,6 +559,22 @@ impl Default for Options {
             local_tags: String::new(),
             tagcase: "followic".into(),
             local_tagcase: String::new(),
+            errorformat: DFLT_EFM.into(),
+            local_errorformat: String::new(),
+            grepformat: grep_defaults().1.into(),
+            local_grepformat: String::new(),
+            grepprg: grep_defaults().0.into(),
+            local_grepprg: String::new(),
+            makeprg: "make".into(),
+            local_makeprg: String::new(),
+            makeencoding: String::new(),
+            local_makeencoding: String::new(),
+            makeef: String::new(),
+            errorfile: "errors.err".into(),
+            shellpipe: "2>&1| tee".into(),
+            shellquote: String::new(),
+            quickfixtextfunc: String::new(),
+            chistory: 10,
             tagbsearch: true,
             taglength: 0,
             tagrelative: true,
@@ -796,6 +847,18 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("findfunc", Some("ffu"), false),
     ("tags", Some("tag"), false),
     ("tagcase", Some("tc"), false),
+    ("errorformat", Some("efm"), false),
+    ("grepformat", Some("gfm"), false),
+    ("grepprg", Some("gp"), false),
+    ("makeprg", Some("mp"), false),
+    ("makeencoding", Some("menc"), false),
+    ("makeef", Some("mef"), false),
+    ("errorfile", Some("ef"), false),
+    ("shellpipe", Some("sp"), false),
+    ("shellquote", Some("shq"), false),
+    ("quickfixtextfunc", Some("qftf"), false),
+    ("chistory", Some("chi"), false),
+    ("lhistory", Some("lhi"), false),
     ("tagbsearch", Some("tbs"), true),
     ("taglength", Some("tl"), false),
     ("tagrelative", Some("tr"), true),
@@ -952,7 +1015,10 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
 }
 
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
-const STR_DIGITS: &[&str] = &["vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase"];
+const STR_DIGITS: &[&str] = &[
+    "vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "makeef",
+    "errorfile", "shellpipe", "shellquote", "quickfixtextfunc",
+];
 
 impl Options {
     /// `can_bs`: Backspace may delete over `what` (`indent`, `eol`, `start`, `nostop`).
@@ -1005,6 +1071,8 @@ impl Options {
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
+        (to.makeef, to.errorfile, to.shellpipe, to.shellquote) = (self.makeef.clone(), self.errorfile.clone(), self.shellpipe.clone(), self.shellquote.clone());
+        (to.quickfixtextfunc, to.chistory) = (self.quickfixtextfunc.clone(), self.chistory);
         to.switchbuf = self.switchbuf.clone();
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.undodir = self.undodir.clone();
@@ -1447,6 +1515,18 @@ impl Options {
             "taglength" => format!("taglength={}", self.taglength),
             "tags" => format!("tags={}", self.tags),
             "tagcase" => format!("tagcase={}", self.tagcase),
+            "errorformat" => format!("errorformat={}", self.errorformat),
+            "grepformat" => format!("grepformat={}", self.grepformat),
+            "grepprg" => format!("grepprg={}", self.grepprg),
+            "makeprg" => format!("makeprg={}", self.makeprg),
+            "makeencoding" => format!("makeencoding={}", self.makeencoding),
+            "makeef" => format!("makeef={}", self.makeef),
+            "errorfile" => format!("errorfile={}", self.errorfile),
+            "shellpipe" => format!("shellpipe={}", self.shellpipe),
+            "shellquote" => format!("shellquote={}", self.shellquote),
+            "quickfixtextfunc" => format!("quickfixtextfunc={}", self.quickfixtextfunc),
+            "chistory" => format!("chistory={}", self.chistory),
+            "lhistory" => format!("lhistory={}", self.fold.lhistory),
             "tagfunc" => format!("tagfunc={}", self.tagfunc),
             "modifiable" => on(self.modifiable, name),
             "readonly" => on(self.readonly, name),
@@ -1810,6 +1890,19 @@ impl Options {
             "thesaurusfunc" => self.thesaurusfunc = value.to_string(),
             "findfunc" => self.findfunc = value.to_string(),
             "tags" => self.tags = value.to_string(),
+            "errorformat" => self.errorformat = value.to_string(),
+            "grepformat" => self.grepformat = value.to_string(),
+            "grepprg" => self.grepprg = value.to_string(),
+            "makeprg" => self.makeprg = value.to_string(),
+            // `did_set_encoding`: `enc_canonize` of the value.
+            "makeencoding" => self.makeencoding = enc_canonize(value),
+            "makeef" => self.makeef = value.to_string(),
+            "errorfile" => self.errorfile = value.to_string(),
+            "shellpipe" => self.shellpipe = value.to_string(),
+            "shellquote" => self.shellquote = value.to_string(),
+            "quickfixtextfunc" => self.quickfixtextfunc = value.to_string(),
+            "chistory" => self.chistory = value.parse().map_err(|_| invalid())?,
+            "lhistory" => self.fold.lhistory = value.parse().map_err(|_| invalid())?,
             // `did_set_tagcase`: the values of `opt_tc_values`; an empty local value is the global one (`set_one` refuses an empty global one).
             "tagcase" => {
                 if !value.is_empty() && !opt_strings_flags(value, &["followic", "ignore", "match", "followscs", "smart"], false) {
@@ -2156,6 +2249,8 @@ impl Options {
             "maxsearchcount" if n > 9999 => Err("E474: Invalid argument"),
             "history" if n < 0 => Err(POSITIVE),
             "history" if n > 10000 => Err("E474: Invalid argument"),
+            "chistory" | "lhistory" if n < 1 => Err("E1542: Cannot have a negative or zero number of quickfix/location lists"),
+            "chistory" | "lhistory" if n > 100 => Err("E1543: Cannot have more than a hundred quickfix/location lists"),
             _ => Ok(n),
         }
     }
@@ -2465,6 +2560,7 @@ fn has_local_value(name: &str) -> bool {
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory"
     )
 }
 
@@ -2750,6 +2846,8 @@ fn meta(name: &str) -> Meta {
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" | "cdpath" => Meta { comma: true, nodup: true, expand: true, ..m },
         "tags" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
+        "errorformat" | "grepformat" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "grepprg" | "makeprg" | "makeef" | "errorfile" => Meta { expand: true, ..m },
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
@@ -3211,6 +3309,7 @@ impl WinOpts {
             ("signcolumn", &|a, b| a.signcolumn = b.signcolumn.clone()),
             ("statuscolumn", &|a, b| a.statuscolumn = b.statuscolumn.clone()),
             ("eventignorewin", &|a, b| a.eventignorewin = b.eventignorewin.clone()),
+            ("lhistory", &|a, b| a.lhistory = b.lhistory),
         ] {
             if has(n) {
                 copy(&mut self.fold, &from.fold);
@@ -3703,3 +3802,82 @@ pub(super) fn parse_border(s: &str) -> Option<Option<Border>> {
     }
     NAMED.iter().find(|(n, ..)| *n == s).map(|&(_, chars, shadow)| Some(Border { chars, custom: None, shadow }))
 }
+
+/// `DFLT_EFM`: the default 'errorformat'.
+const DFLT_EFM: &str = concat!(
+    r#"%*[^"]"%f"%*\D%l: %m,"%f"%*\D%l: %m,%-Gg%\?make[%*\d]: *** [%f:%l:%m,%-Gg%\?make: *** [%f:%l:%m,%-G%f:%l: (Each undeclared identifier is reported only once,"#,
+    r#"%-G%f:%l: for each function it appears in.),%-GIn file included from %f:%l:%c:,%-GIn file included from %f:%l:%c\,,%-GIn file included from %f:%l:%c,"#,
+    r#"%-GIn file included from %f:%l,%-G%*[ ]from %f:%l:%c,%-G%*[ ]from %f:%l:,%-G%*[ ]from %f:%l\,,%-G%*[ ]from %f:%l,%f:%l:%c:%m,%f(%l):%m,%f:%l:%m,"#,
+    r#""%f"\, line %l%*\D%c%*[^ ] %m,%D%*\a[%*\d]: Entering directory %*[`']%f',%X%*\a[%*\d]: Leaving directory %*[`']%f',"#,
+    r#"%D%*\a: Entering directory %*[`']%f',%X%*\a: Leaving directory %*[`']%f',%DMaking %*\a in %f,%f|%l| %m"#,
+);
+
+/// 'grepprg' and 'grepformat' by default: ripgrep when it is in `$PATH` (`_defaults.lua`), else `grep`.
+fn grep_defaults() -> (&'static str, &'static str) {
+    static RG: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if *RG.get_or_init(|| super::script::sysfuncs::os_can_exe("rg").is_some()) {
+        ("rg --vimgrep -uu ", "%f:%l:%c:%m")
+    } else {
+        ("grep -HIn $* /dev/null", "%f:%l:%m,%f:%l%m,%f  %l%m")
+    }
+}
+
+/// `enc_canonize`: an encoding name in lower case with `-` for `_`, `2byte-` and `8bit-` dropped from a known name, an alias
+/// (`enc_alias_table`) by its canonical name (`enc_canon_table`).
+pub(super) fn enc_canonize(enc: &str) -> String {
+    if enc == "default" {
+        return "utf-8".into();
+    }
+    let r: String = enc.chars().map(|c| if c == '_' { '-' } else { c.to_ascii_lowercase() }).collect();
+    let skip = if r.starts_with("2byte-") { 6 } else if r.starts_with("8bit-") { 5 } else { 0 };
+    let mut p = r[skip..].to_string();
+    if let Some(rest) = p.strip_prefix("microsoft-cp") {
+        p = format!("cp{rest}");
+    }
+    if let Some(rest) = p.strip_prefix("iso8859") {
+        p = format!("iso-8859{rest}");
+    }
+    if let Some(rest) = p.strip_prefix("iso-8859")
+        && !rest.starts_with('-')
+    {
+        p = format!("iso-8859-{rest}");
+    }
+    if let Some(rest) = p.strip_prefix("latin-") {
+        p = format!("latin{rest}");
+    }
+    if ENC_CANON.contains(&p.as_str()) {
+        p
+    } else if let Some((_, c)) = ENC_ALIAS.iter().find(|(a, _)| *a == p) {
+        (*c).into()
+    } else {
+        // The prefix stays on a name that is not known.
+        format!("{}{p}", &r[..skip])
+    }
+}
+
+/// `enc_canon_table`: the canonical encoding names.
+const ENC_CANON: &[&str] = &[
+    "latin1", "iso-8859-2", "iso-8859-3", "iso-8859-4", "iso-8859-5", "iso-8859-6", "iso-8859-7", "iso-8859-8",
+    "iso-8859-9", "iso-8859-10", "iso-8859-11", "iso-8859-13", "iso-8859-14", "iso-8859-15", "koi8-r", "koi8-u",
+    "utf-8", "ucs-2", "ucs-2le", "utf-16", "utf-16le", "ucs-4", "ucs-4le", "debug",
+    "euc-jp", "sjis", "euc-kr", "euc-cn", "euc-tw", "big5", "cp437", "cp737",
+    "cp775", "cp850", "cp852", "cp855", "cp857", "cp860", "cp861", "cp862",
+    "cp863", "cp865", "cp866", "cp869", "cp874", "cp932", "cp936", "cp949",
+    "cp950", "cp1250", "cp1251", "cp1253", "cp1254", "cp1255", "cp1256", "cp1257",
+    "cp1258", "macroman", "hp-roman8",
+];
+
+/// `enc_alias_table`: other names of the encodings.
+const ENC_ALIAS: &[(&str, &str)] = &[
+    ("ansi", "latin1"), ("iso-8859-1", "latin1"), ("latin2", "iso-8859-2"), ("latin3", "iso-8859-3"), ("latin4", "iso-8859-4"), ("cyrillic", "iso-8859-5"),
+    ("arabic", "iso-8859-6"), ("greek", "iso-8859-7"), ("hebrew", "iso-8859-8"), ("latin5", "iso-8859-9"), ("turkish", "iso-8859-9"), ("latin6", "iso-8859-10"),
+    ("nordic", "iso-8859-10"), ("thai", "iso-8859-11"), ("latin7", "iso-8859-13"), ("latin8", "iso-8859-14"), ("latin9", "iso-8859-15"), ("utf8", "utf-8"),
+    ("unicode", "ucs-2"), ("ucs2", "ucs-2"), ("ucs2be", "ucs-2"), ("ucs-2be", "ucs-2"), ("ucs2le", "ucs-2le"), ("utf16", "utf-16"),
+    ("utf16be", "utf-16"), ("utf-16be", "utf-16"), ("utf16le", "utf-16le"), ("ucs4", "ucs-4"), ("ucs4be", "ucs-4"), ("ucs-4be", "ucs-4"),
+    ("ucs4le", "ucs-4le"), ("utf32", "ucs-4"), ("utf-32", "ucs-4"), ("utf32be", "ucs-4"), ("utf-32be", "ucs-4"), ("utf32le", "ucs-4le"),
+    ("utf-32le", "ucs-4le"), ("932", "cp932"), ("949", "cp949"), ("936", "cp936"), ("gbk", "cp936"), ("950", "cp950"),
+    ("eucjp", "euc-jp"), ("unix-jis", "euc-jp"), ("ujis", "euc-jp"), ("shift-jis", "sjis"), ("pck", "sjis"), ("euckr", "euc-kr"),
+    ("5601", "euc-kr"), ("euccn", "euc-cn"), ("gb2312", "euc-cn"), ("euctw", "euc-tw"), ("japan", "euc-jp"), ("korea", "euc-kr"),
+    ("prc", "euc-cn"), ("zh-cn", "euc-cn"), ("chinese", "euc-cn"), ("zh-tw", "euc-tw"), ("taiwan", "euc-tw"), ("cp950", "big5"),
+    ("950", "big5"), ("mac", "macroman"), ("mac-roman", "macroman"),
+];

@@ -1,0 +1,1987 @@
+NVIM v0.12.7
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 17, 80, '', 0, '-', 0, 0, ''], ['', 4, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['']
+1 0
+"---
+
+(1 of 2): noise
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): noise
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['|| noise', '|| more noise']
+1 0
+"---
+
+(1 of 5): error: first
+1 2  quickfix qf 1 1
+[['', 22, 10, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix'], ['a.c', 22, 69, '', 0, '-', 0, 0, '']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 3  quickfix qf 1 1
+[['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix'], ['a.c', 4, 80, '', 0, '-', 0, 0, ''], ['a.c', 6, 80, '', 0, '-', 0, 0, '']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+3 3  quickfix qf 1 1
+[['a.c', 11, 40, '', 0, '-', 0, 0, ''], ['a.c', 11, 39, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+3 3  quickfix qf 1 1
+[['a.c', 18, 40, '', 0, '-', 0, 0, ''], ['a.c', 18, 39, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 b.c  - 3 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 sub/c.c  - 2 1
+[['sub/c.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 3 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 b.c  - 3 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+
+2 3 a.c  - 4 1
+[['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 4 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 3   - 1 1
+[['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['', 5, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 3   - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 40, '', 0, '-', 0, 0, ''], ['', 10, 39, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 b.c  - 2 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: new list'']', 1, 0, 'quickfix']]
+4 1 0 hide ['b.c|2| new list']
+0 0
+"---
+
+(1 of 5): error: first
+(1 of 1): new list
+error list 1 of 2; 5 errors       :cex...'b.c:3:1: third', 'sub/c.c:2: fourth']
+2 2  quickfix qf 1 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth', 'b.c|4| added']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, 'New title', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth', 'b.c|2 col 3 warning   7| typed']
+0 0
+"---
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':setqflist()', 1, 0, 'quickfix']]
+3 1 0 hide ['a.c|2-4 col 3-6| range', 'a.c|5 col 2 error  12| virt', 'b.c|^int b3| pat', 'Mod|1| module', '|| only text', 'b.c|3| multi line	tab']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 5 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 3 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 4 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+5
+5
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+1
+1 1  quickfix qf 1 1
+[['', 22, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 3  quickfix qf 1 1
+[['a.c', 7, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist'], ['a.c', 3, 80, '', 0, '-', 0, 0, '']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+(1 of 5): error: first
+2 3  quickfix qf 1 1
+[['a.c', 3, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist'], ['', 7, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+5 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+Error in {file}:
+line    5:
+E776: No location list
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+
+2 3 a.c  - 2 5
+[['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, 'LL', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, 'LL', 1, 1, 'loclist']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['T0  error: first', 'T1  warning: second', 'T2 noise line', 'T3  third', 'T4  fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['T0  error: first', 'T1  warning: second', 'T2 noise line', 'T3  third', 'T4  fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 1, 'loclist']]
+4 1 0 hide ['T0  error: first', 'T1  warning: second', 'T2 noise line', 'T3  third', 'T4  fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['T0  error: first', 'T1  warning: second', 'T2 noise line', 'T3  third', 'T4  fourth', 'T5  added']
+0 0
+"---
+
+(1 of 2): x
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2: x'', ''b.c:3: y'']', 1, 0, 'quickfix']]
+3 1 0 hide ['lambda', 'b.c|3| y']
+0 0
+"---
+
+(1 of 2): x
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2: x'', ''b.c:3: y'']', 1, 0, 'quickfix']]
+3 1 0 hide ['short', 'b.c|3| y']
+0 0
+"---
+
+(1 of 1): x
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2: x'']', 1, 0, 'quickfix']]
+2 1 0 hide ['a.c|2| x']
+0 0
+"---
+
+(1 of 5): error: first
+ft qf
+brp /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgrlrex0w/quickfix
+bwe
+
+ft qf
+brp /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgrlrex0w/quickfix
+bwe
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+post cexpr
+(1 of 5): error: first
+post cexpr
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:1: z'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|1| z']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 4 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 1 hide ['changed', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 1
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+5 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+
+1 2 a.c  - 4 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 3 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+1 3 b.c  - 3 1
+[['b.c', 7, 80, '', 0, '-', 0, 0, ''], ['a.c', 3, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2
+4
+3
+2
+1 2 sub/c.c  - 2 1
+[['sub/c.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+> error list 1 of 1; 5 errors     :cex...'b.c:3:1: third', 'sub/c.c:2: fourth']
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+2 2 b.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['b.c', 10, 80, '', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 0, 0, '']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+
+1 2 a.c  - 4 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+a.c
+(1 of 5): int a2 = foo;
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':vimgrep /foo/ a.c b.c', 1, 0, 'quickfix']]
+3 1 0 hide ['a.c|2 col 10-13| int a2 = foo;', 'a.c|4 col 10-13| int a4 = foo;', 'a.c|7 col 10-13| int a7 = foo;', 'b.c|1 col 10-13| int b1 = foo;', 'b.c|4 col 10-13| int b4 = foo;']
+0 0
+"---
+
+a.c
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':vimgrep /foo/j a.c b.c', 1, 0, 'quickfix']]
+3 1 0 hide ['a.c|2 col 10-13| int a2 = foo;', 'a.c|4 col 10-13| int a4 = foo;', 'a.c|7 col 10-13| int a7 = foo;', 'b.c|1 col 10-13| int b1 = foo;', 'b.c|4 col 10-13| int b4 = foo;']
+0 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['a.c', 16, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+3 3   - 1 1
+[['a.c', 7, 80, '', 0, '-', 0, 0, ''], ['a.c', 6, 80, '', 0, '-', 0, 0, ''], ['', 7, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 22, 20, '', 0, '-', 0, 0, ''], ['a.c', 22, 59, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 22, 40, '', 0, '-', 0, 0, ''], ['a.c', 22, 39, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+(1 of 5): error: first
+2 2 a.c  - 1 1
+[['a.c', 10, 80, '', 0, '-', 0, 0, ''], ['a.c', 11, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 1
+"---
+
+(1 of 5): error: first
+2 2 a.c  - 2 5
+[['a.c', 4, 80, '', 0, '-', 0, 0, ''], ['a.c', 17, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+1 0
+"---
+
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+1 1 b.c  - 4 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+(1 of 2): p
+(1 of 2): p
+2 2  quickfix qf 1 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+3 1 0 hide ['b.c|2| p', 'a.c|6| q']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+(1 of 5): error: first
+(2 of 6): warning: second
+Already only one window
+1 1 a.c  - 4 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E380: At bottom of quickfix stack
+error list 1 of 1; 0 errors       T
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E444: Cannot close last window
+line    9:
+E776: No location list
+1 2 a.c  - 2 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, 'T', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+(1 of 5): error: first
+
+2 3 b.c  - 2 1
+[['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['b.c', 5, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+4 1 0 hide ['b.c|2| p', 'a.c|6| q']
+0 0
+"---
+
+Error in {file}:
+line    5:
+E444: Cannot close last window
+line    6:
+E42: No Errors
+line    7:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+(1 of 2): p
+1 1 b.c  - 2 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+1 2 a.c  - 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+1 2 a.c  - 2 5
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+2 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 5): error: first
+Error in {file}:
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 1; 5 errors       :cex...'b.c:3:1: third', 'sub/c.c:2: fourth']
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+1 4 a.c  - 7 1
+[['a.c', 6, 80, '', 0, '-', 0, 0, ''], ['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    4:
+E776: No location list
+line    5:
+E776: No location list
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+Error in {file}:
+line    8:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    8:
+E381: At top of quickfix stack
+error list 1 of 1; 1 errors       :caddexpr ['sub/c.c:1: r']
+line    9:
+E444: Cannot close last window
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+
+(1 of 5): error: first
+Error in {file}:
+line    6:
+E381: At top of quickfix stack
+error list 2 of 2; 5 errors       :cex...'b.c:3:1: third', 'sub/c.c:2: fourth']
+1 2 a.c  - 3 3
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+(1 of 2): p
+
+(1 of 2): l1
+2 2 b.c  - 2 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['b.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+Already only one window
+1 1 a.c  - 4 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+line    6:
+E776: No location list
+1 1  quickfix qf 1 1
+[['', 22, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+2 1 0 hide ['b.c|2| p', 'a.c|6| q']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+line    6:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+line    6:
+E42: No Errors
+line    7:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['']
+1 0
+"---
+
+(1 of 5): error: first
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    5:
+E776: No location list
+(1 of 2): p
+line    9:
+E776: No location list
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    7:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E444: Cannot close last window
+line    4:
+E776: No location list
+2 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['']
+1 0
+"---
+
+Error in {file}:
+line    6:
+E380: At bottom of quickfix stack
+error list 1 of 1; 1 errors       :caddexpr ['sub/c.c:1: r']
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E553: No more items
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E444: Cannot close last window
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+Error in {file}:
+line    7:
+E42: No Errors
+1 1 a.c  - 7 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+4 0 0 hide ['']
+1 0
+"---
+
+1 2 b.c  - 2 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+2 1 0 hide ['b.c|2| p', 'a.c|6| q']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+line    4:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+line    5:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 2 a.c  - 2 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    5:
+E776: No location list
+1 1 a.c  - 4 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    8:
+E776: No location list
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    5:
+E776: No location list
+line    6:
+E553: No more items
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+(1 of 2): l1
+3 3  quickfix qf 1 1
+[['a.c', 7, 80, '', 0, '-', 0, 0, ''], ['a.c', 3, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+3 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    5:
+E776: No location list
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E444: Cannot close last window
+(1 of 2): l1
+line    6:
+E42: No Errors
+1 1 a.c  - 4 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+1 3 a.c  - 4 1
+[['a.c', 7, 80, '', 0, '-', 0, 0, ''], ['a.c', 3, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Already only one window
+Error in {file}:
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 1; 1 errors       :caddexpr ['sub/c.c:1: r']
+1 1 a.c  - 4 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    4:
+E776: No location list
+line    6:
+E776: No location list
+line    9:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    5:
+E776: No location list
+1 2 a.c  - 2 5
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+2 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+Already only one window
+Error in {file}:
+line    5:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['']
+1 0
+"---
+
+Already only one window
+(1 of 2): l1
+1 1 a.c  - 7 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+(1 of 2): p
+1 1 b.c  - 2 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    7:
+E776: No location list
+line    8:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+2 2 a.c  - 2 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+Error in {file}:
+line    4:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+line    8:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+3 3  quickfix qf 1 1
+[['a.c', 7, 80, '', 0, '-', 0, 0, ''], ['a.c', 3, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+line    7:
+E776: No location list
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, 'T', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Already only one window
+Error in {file}:
+line    6:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+line    5:
+E42: No Errors
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+1 1 a.c  - 7 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+(1 of 2): l1
+1 1  quickfix qf 1 1
+[['', 22, 80, 'quickfix', 1, 'T', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+(1 of 2): p
+Error in {file}:
+line    4:
+E444: Cannot close last window
+
+(2 of 2): q
+1 2 a.c  - 2 5
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+3 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['']
+1 0
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+(1 of 2): p
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 1; 2 errors       :cexpr ['b.c:2: p', 'a.c:6: q']
+1 1 b.c  - 2 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+Error in {file}:
+line    5:
+E42: No Errors
+line    6:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+line    7:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    8:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 2 a.c  - 7 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    4:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+Error in {file}:
+line    8:
+E776: No location list
+1 1 b.c  - 2 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E444: Cannot close last window
+(1 of 2): p
+line    6:
+E380: At bottom of quickfix stack
+error list 1 of 1; 2 errors       :cexpr ['b.c:2: p', 'a.c:6: q']
+1 1 b.c  - 2 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+Error in {file}:
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:7: l1'', ''b.c:2: l2'']', 1, 1, 'loclist']]
+3 1 0 hide ['a.c|7| l1', 'b.c|2| l2']
+1 1
+"---
+
+Already only one window
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+Error in {file}:
+line    5:
+E444: Cannot close last window
+line    6:
+E42: No Errors
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+Already only one window
+line    6:
+E444: Cannot close last window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+1 1 a.c  - 7 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    5:
+E42: No Errors
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    4:
+E42: No Errors
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+2 2  quickfix qf 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E444: Cannot close last window
+(1 of 2): l1
+line    7:
+E776: No location list
+1 2 a.c  - 7 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':caddexpr [''sub/c.c:1: r'']', 1, 0, 'quickfix']]
+3 1 0 hide ['sub/c.c|1| r']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+line    6:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    8:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    9:
+E776: No location list
+2 2  quickfix qf 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':caddexpr [''sub/c.c:1: r'']', 1, 0, 'quickfix']]
+2 1 0 hide ['sub/c.c|1| r']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    7:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+2 2  quickfix qf 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    5:
+E42: No Errors
+line    6:
+E776: No location list
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    7:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+line    8:
+E42: No Errors
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E444: Cannot close last window
+line    4:
+E776: No location list
+line    5:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+line    4:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+2 2  quickfix qf 1 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+3 1 0 hide ['b.c|2| p', 'a.c|6| q']
+0 0
+"---
+
+Already only one window
+Error in {file}:
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    7:
+E42: No Errors
+1 1 a.c  - 4 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+line    6:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    5:
+E776: No location list
+line    6:
+E42: No Errors
+line    7:
+E380: At bottom of quickfix stack
+error list 1 of 1; 0 errors       T
+2 2  quickfix qf 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, 'T', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Already only one window
+Error in {file}:
+line    8:
+E553: No more items
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':caddexpr [''sub/c.c:1: r'']', 1, 0, 'quickfix']]
+3 1 0 hide ['sub/c.c|1| r']
+0 0
+"---
+
+Error in {file}:
+line    5:
+E553: No more items
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':caddexpr [''sub/c.c:1: r'']', 1, 0, 'quickfix']]
+2 1 0 hide ['sub/c.c|1| r']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+line    5:
+E444: Cannot close last window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    7:
+E776: No location list
+1 2 b.c  - 2 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+2 1 0 hide ['b.c|2| p', 'a.c|6| q', 'sub/c.c|1| r']
+0 0
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+1 2 b.c  - 2 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 2 a.c  - 2 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+Error in {file}:
+line    5:
+E776: No location list
+1 1 b.c  - 2 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+Error in {file}:
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 7 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+1 2 a.c  - 7 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    4:
+E776: No location list
+line    6:
+E776: No location list
+line    7:
+E776: No location list
+line    8:
+E444: Cannot close last window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+Error in {file}:
+line    5:
+E380: At bottom of quickfix stack
+error list 1 of 1; 2 errors       :cexpr ['b.c:2: p', 'a.c:6: q']
+
+(1 of 2): l1
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':lexpr [''a.c:7: l1'', ''b.c:2: l2'']', 1, 1, 'loclist']]
+2 0 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+5 1 0 hide ['a.c|7| l1', 'b.c|2| l2']
+1 0
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    5:
+E444: Cannot close last window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+line    4:
+E42: No Errors
+(1 of 2): p
+1 2 b.c  - 2 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''b.c:2: p'', ''a.c:6: q'']', 1, 0, 'quickfix']]
+3 1 0 hide ['b.c|2| p', 'a.c|6| q']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E444: Cannot close last window
+line    4:
+E42: No Errors
+line    5:
+E444: Cannot close last window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+Error in {file}:
+line    7:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 2 a.c  - 7 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':caddexpr [''sub/c.c:1: r'']', 1, 0, 'quickfix']]
+2 1 0 hide ['sub/c.c|1| r']
+0 0
+"---
+
+Already only one window
+Error in {file}:
+line    7:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['']
+1 0
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+Already only one window
+line    5:
+E776: No location list
+line    6:
+E776: No location list
+line    7:
+E42: No Errors
+(1 of 2): l1
+1 1 a.c  - 7 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+2 3   - 1 1
+[['a.c', 5, 80, '', 0, '-', 0, 0, ''], ['', 5, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+3 3  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 6, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, 'T', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+1 2 a.c  - 4 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+2 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E42: No Errors
+line    7:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    8:
+E553: No more items
+2 2  quickfix qf 4 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+2 1 0 hide ['a.c|2 col 5| error: first', 'a.c|4| warning: second', '|| noise line', 'b.c|3 col 1| third', 'sub/c.c|2| fourth']
+0 0
+"---
+
+Error in {file}:
+line    3:
+E42: No Errors
+(1 of 2): p
+1 2 b.c  - 4 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['b.c', 10, 80, '', 0, '-', 0, 0, '']]
+2 0 0 hide ['b.c|2| p', 'a.c|6| q']
+1 0
+"---
+
+(1 of 2): p
+1 2 b.c  - 2 1
+[['b.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E776: No location list
+line    4:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E444: Cannot close last window
+line    5:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 5): error: first
+2 2  quickfix qf 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['', 10, 80, 'quickfix', 1, ':cexpr [''a.c:2:5: error: first'', ''a.c:4: warning: second'', ''noise line'', ''b.c:3:1: third'', ''sub/c.c:2: fourth'']', 1, 0, 'quickfix']]
+4 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    8:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+Already only one window
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): p
+1 1 b.c  - 3 1
+[['b.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    3:
+E381: At top of quickfix stack
+error list 1 of 0; 0 errors 
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+1 2 a.c  - 1 1
+[['a.c', 11, 80, '', 0, '-', 0, 0, ''], ['a.c', 10, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    5:
+E42: No Errors
+(1 of 5): error: first
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    4:
+E776: No location list
+1 1 a.c  - 1 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+(1 of 2): l1
+1 1 a.c  - 9 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    5:
+E42: No Errors
+1 2 a.c  - 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+Error in {file}:
+line    6:
+E380: At bottom of quickfix stack
+error list 1 of 0; 0 errors 
+1 2 a.c  - 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+2 2  quickfix qf 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+1 1 a.c  - 2 1
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1
+"---
+
+Error in {file}:
+line    6:
+E42: No Errors
+line    7:
+E776: No location list
+line    8:
+E42: No Errors
+2 2  quickfix qf 1 1
+[['a.c', 18, 80, '', 0, '-', 0, 0, ''], ['', 3, 80, 'quickfix', 1, '-', 1, 0, 'quickfix']]
+2 1 0 hide ['']
+0 0
+"---
+
+(1 of 5): error: first
+Error in {file}:
+line    5:
+E444: Cannot close last window
+1 1 a.c  - 2 5
+[['a.c', 22, 80, '', 0, '-', 0, 0, '']]
+1 1

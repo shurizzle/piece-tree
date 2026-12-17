@@ -98,7 +98,7 @@ pub(super) fn cells(s: &str) -> usize {
 }
 
 /// `trunc_string`: `s` cut to `room_in` cells, its middle replaced by `...`; the start and the end are whole clusters.
-fn trunc_string(s: &str, room_in: usize) -> String {
+pub(super) fn trunc_string(s: &str, room_in: usize) -> String {
     let room = room_in.saturating_sub(3);
     let half = room / 2;
     // First part: start of the string.
@@ -452,6 +452,18 @@ impl Editor {
         }
     }
 
+    /// `info_whole` of a text whose line break at byte `at` follows a `msg_putchar('\r')` (`do_shell`): the redirection has the `\r`.
+    pub(super) fn info_whole_redir(&mut self, text: String, at: usize) {
+        if self.message_filtered(&text) {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        self.capture_msg(&format!("{}\r{}", &text[..at], &text[at..]), false);
+        if self.scripts.msg_silent == 0 {
+            self.msgs.show(Level::Info, text, keep);
+        }
+    }
+
     /// A list whose every row starts with a line break (`msg_putchar('\n')`, `:ls`): the capture adds the first break itself.
     pub(super) fn info_rows(&mut self, rows: String) {
         let keep = self.buf.opts.msg_history;
@@ -462,6 +474,20 @@ impl Editor {
         self.capture_msg(&rows, false);
         if self.scripts.msg_silent == 0 {
             self.msgs.show(Level::Info, rows, keep);
+        }
+    }
+
+    /// A list whose every row starts with `if (msg_col > 0) msg_putchar('\n')` and no `msg_start` (`qf_list_entry`): at the start of a
+    /// line the first row has no line break.
+    pub(super) fn info_rows_at_col(&mut self, rows: String) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        let col = self.msgs.start_col.max(self.msgs.redir_col);
+        self.capture_msg(if col > 0 { &rows } else { &rows[1..] }, true);
+        if self.scripts.msg_silent == 0 {
+            self.msgs.show(Level::Info, rows[1..].to_string(), keep);
         }
     }
 
@@ -632,7 +658,11 @@ impl Editor {
     }
 
     pub(super) fn error(&mut self, text: impl Into<String>) {
-        self.error_ml(text, false);
+        // An empty error is a failure that gave its message already, or none (`do_ecmd` returning FAIL).
+        let text = text.into();
+        if !text.is_empty() {
+            self.error_ml(text, false);
+        }
     }
 
     /// `emsg_multiline`: the text is shown as `msg_outtrans` does (a newline is `^@`), or as `msg_multiline` does

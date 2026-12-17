@@ -20,7 +20,7 @@ enum What {
 }
 
 /// `do_one_arg`: one argument of `s` with its backslashes taken out, and what is left after the blanks.
-fn do_one_arg(s: &str) -> (String, &str) {
+pub(super) fn do_one_arg(s: &str) -> (String, &str) {
     let b = s.as_bytes();
     let mut out = String::new();
     let mut i = 0;
@@ -517,8 +517,14 @@ impl Editor {
     pub(super) fn ex_listdo(&mut self, name: &str, forceit: bool, line1: i64, line2: i64, cmd: &str) {
         use super::buffers::BufStart;
         let (windo, tabdo, argdo, bufdo) = (name == "windo", name == "tabdo", name == "argdo", name == "bufdo");
+        let qfdo = matches!(name, "cdo" | "ldo" | "cfdo" | "lfdo");
         // A window that keeps its buffer: the previous window, else a new one.
         if self.win.opts.winfixbuf {
+            // Disallow :ldo if 'winfixbuf' is applied
+            if matches!(name, "ldo" | "lfdo") && !forceit {
+                self.error(super::ex::WINFIXBUF);
+                return;
+            }
             if let Some(p) = self.prevwin.filter(|&p| self.win_list().contains(&p) && self.window_by_id(p).is_some_and(|w| !w.opts.winfixbuf)) {
                 self.win_enter(p);
             }
@@ -553,7 +559,19 @@ impl Editor {
                 i = line1 - 1;
             }
             let mut go = true;
-            if bufdo {
+            let mut qf_size = 0;
+            if qfdo {
+                let loclist = name.starts_with('l');
+                let fdo = matches!(name, "cfdo" | "lfdo");
+                qf_size = self.qf_get_valid_size(loclist, fdo) as i64;
+                if qf_size == 0 || line1 > qf_size {
+                    go = false;
+                } else {
+                    self.ex_cc(name, loclist, forceit, Some((line1, line2)));
+                    i = line1 - 1;
+                    // (Without a range `line2` is every entry already: `EX_DFLALL`.)
+                }
+            } else if bufdo {
                 // The first listed buffer from `line1` (one past `line2` that is not it ends the search).
                 let mut found = None;
                 for b in self.all_buffers() {
@@ -614,8 +632,8 @@ impl Editor {
                         next_buf = self.all_buffers().iter().find(|b| b.id > cur && b.listed).map(|b| b.id);
                     }
                     i += 1;
-                    // `do_cmdline(.., DOCMD_VERBOSE | DOCMD_NOWAIT)`, which runs nothing while an exception or an error aborts.
-                    if execute && !self.aborting() && !self.do_cmdline(Some(cmd.to_string()), false, false, true) {
+                    // `do_cmdline(.., DOCMD_VERBOSE | DOCMD_NOWAIT)`.
+                    if execute && !self.do_cmdline(Some(cmd.to_string()), false, false, true) {
                         self.quit = true;
                     }
                     if bufdo {
@@ -626,6 +644,18 @@ impl Editor {
                         self.do_buffer_goto(false, BufStart::First, true, next as i64, forceit);
                         // Autocommands took it elsewhere.
                         if self.buf.id != next {
+                            break;
+                        }
+                    }
+                    if qfdo {
+                        if i >= qf_size || i >= line2 {
+                            break;
+                        }
+                        let loclist = name.starts_with('l');
+                        let qf_idx = self.qf_get_cur_idx(loclist);
+                        self.ex_cnext(name, loclist, forceit, None);
+                        // If jumping to the next quickfix entry fails, quit here.
+                        if self.qf_get_cur_idx(loclist) == qf_idx {
                             break;
                         }
                     }

@@ -931,6 +931,14 @@ impl Editor {
                 (None, super::usercmd::Found::Cmd(uc, _)) => uc.addr,
                 _ => AddrType::Lines,
             };
+            // `:.cc` in the quickfix window uses the line number.
+            if found.as_ref().is_some_and(|d| matches!(d.long, "cc" | "ll")) && self.buf.opts.bt_quickfix() {
+                addr_t = AddrType::Other;
+            }
+            if matches!(addr_t, AddrType::Quickfix | AddrType::QuickfixValid) {
+                let name = found.as_ref().map_or("", |d| d.long);
+                self.qf_set_addr(name, addr_t);
+            }
             // `:wincmd` counts what its argument says.
             if found.as_ref().is_some_and(|d| d.long == "wincmd") {
                 addr_t = cmdline::wincmd_addr_type(peek[name_of(peek)..].trim_start_matches([' ', '\t']));
@@ -1111,6 +1119,13 @@ impl Editor {
             }
             // Where the argument starts: what is in front of it is the command, rebuilt for the handler.
             let head_len = argpos + (argtxt.len() - arg_in.len());
+            // `replace_makeprg`: the line of `:make` and `:grep` is 'makeprg' or 'grepprg' with the argument in it, and it is the command line
+            // from here on.
+            let made = if skip { None } else { self.replace_makeprg(long, arg_in) };
+            if let Some(m) = &made {
+                self.msg_make(arg_in);
+                arg_in = m.as_str();
+            }
             let after_bang = arg_in;
             let usefilter = long == "!" || (long == "write" && after_bang.starts_with('!')) || (long == "read" && (forceit || after_bang.starts_with('!')));
             // `++opt=val` first, then `+cmd` (`getargopt`, `getargcmd`).
@@ -1136,7 +1151,7 @@ impl Editor {
                 }
             }
             let (arg, nextcmd) = if argt & TRLBAR != 0 && !usefilter {
-                cmdline::separate_nextcmd(arg_in, argt, long)
+                cmdline::separate_nextcmd(arg_in, argt, if self.grep_internal(long) { "vimgrep" } else { long })
             } else if usefilter {
                 // A newline ends a shell command; a backslash in front of it does not.
                 let mut v: Vec<u8> = arg_in.as_bytes().to_vec();
@@ -1161,7 +1176,7 @@ impl Editor {
             };
             // `*ea.cmdlinep`, as the commands that cut their line (`NUL` in place) leave it.
             if argt & TRLBAR != 0 || usefilter {
-                err_cmdline = format!("{}{}{arg}", &cmdline[..cmdline.len() - s.len()], &s[..head_len]);
+                err_cmdline = if made.is_some() { arg.clone() } else { format!("{}{}{arg}", &cmdline[..cmdline.len() - s.len()], &s[..head_len]) };
             }
             next = nextcmd;
             let bare = skipwhite(&arg);
@@ -1211,8 +1226,10 @@ impl Editor {
             // For a user command, the argument after its register and count (`eap->arg`).
             let xarg = if user.is_some() { rest } else { arg.as_str() };
             let expanded = if argt & XFILE != 0 && !skip {
-                match self.expand_filename(xarg, argt & cmdline::NOSPC != 0, usefilter) {
-                    Ok(a) => Some(a),
+                // `skip_grep_pat`: the pattern of `:vimgrep` is not expanded.
+                let pl = if matches!(long, "vimgrep" | "vimgrepadd" | "lvimgrep" | "lvimgrepadd") || self.grep_internal(long) { crate::editor::quickfix::skip_grep_pat(xarg) } else { 0 };
+                match self.expand_filename(&xarg[pl..], argt & cmdline::NOSPC != 0, usefilter) {
+                    Ok(a) => Some(format!("{}{a}", &xarg[..pl])),
                     Err(m) => {
                         errormsg = Some(m);
                         break 'doend;
@@ -1342,6 +1359,27 @@ impl Editor {
                     self.ex_tag_cmd(long, forceit, if addr_count > 0 { line2 } else { 1 }, rest);
                     Ok(())
                 }
+                // quickfix.c
+                _ if !skip && crate::editor::quickfix::is_qf_cmd(long) => {
+                    let (mut addr_count, mut line1, mut line2) = (range.addr_count, range.line1, range.line2);
+                    // `ADDR_OTHER`: the default is 1.
+                    if addr_t == AddrType::Other && addr_count == 0 {
+                        line2 = 1;
+                    }
+                    // `correct_range`: none of them takes a zero.
+                    (line1, line2) = (if line1 == 0 { 1 } else { line1 }, if line2 == 0 { 1 } else { line2 });
+                    if let Some(n) = self.scripts.ea.count {
+                        (line2, addr_count) = (n as i64, addr_count.max(1));
+                    }
+                    let count = (addr_count > 0).then_some(line2);
+                    let arg = expanded.as_deref().unwrap_or(rest);
+                    let title = err_cmdline.clone();
+                    self.ex_qf_cmd(long, forceit, (addr_count > 0).then_some((line1, line2)), count, arg, &title);
+                    if std::mem::take(&mut self.qf.drop_nextcmd) {
+                        next = None;
+                    }
+                    Ok(())
+                }
                 "tags" if !skip => {
                     self.do_tags();
                     Ok(())
@@ -1353,7 +1391,7 @@ impl Editor {
                     }
                     self.ex_find(long == "sfind", forceit, addr_count, line2, expanded.as_deref().unwrap_or(rest))
                 }
-                "argdo" | "bufdo" | "windo" | "tabdo" if !skip => {
+                "argdo" | "bufdo" | "windo" | "tabdo" | "cdo" | "cfdo" | "ldo" | "lfdo" if !skip => {
                     // `correct_range`, then `EX_DFLALL`: every entry, buffer, window or tab page.
                     let (mut line1, mut line2) = (range.line1.max(1), range.line2.max(1));
                     if range.addr_count == 0 {
@@ -1528,7 +1566,14 @@ impl Editor {
                     if matches!(long, "split" | "vsplit" | "new" | "vnew") && range.addr_count > 0 {
                         self.scripts.ea_size = range.line2.max(1) as usize;
                     }
-                    let text = format!("{range_text}{}{}", &s[range_len..head_len], expanded.as_deref().unwrap_or(&arg));
+                    // `ex_splitview`: a `:split` in the quickfix window works like `:new` (not two quickfix windows), unless with `:tab`.
+                    let head = match long {
+                        "split" | "vsplit" if self.buf.opts.bt_quickfix() && mods.tab.is_none() => {
+                            format!("{}new{} ", if long == "vsplit" { "v" } else { "" }, if forceit { "!" } else { "" })
+                        }
+                        _ => s[range_len..head_len].to_string(),
+                    };
+                    let text = format!("{range_text}{head}{}", expanded.as_deref().unwrap_or(&arg));
                     self.scripts.arg_rest = arg_in.get(arg.trim_end_matches([' ', '\t']).len()..).unwrap_or("").to_string();
                     if !self.command_one(&text) {
                         self.scripts.quitting = true;
@@ -1774,7 +1819,7 @@ impl Editor {
 /// `fix_fname` (`vim_FullName` forced): the directory of the file made absolute with its symbolic
 /// links and `..` resolved (`path_full_dir_name`), the file name itself as written. When the
 /// directory is not there the name stays as it is.
-fn fix_fname(name: &str) -> String {
+pub(in crate::editor) fn fix_fname(name: &str) -> String {
     let (dir, file) = match name.rfind('/') {
         Some(i) => (&name[..=i], &name[i + 1..]),
         None if name == ".." => ("..", ""),

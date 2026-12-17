@@ -190,6 +190,13 @@ pub(in crate::editor) fn fuzzy_match_str(s: &str, pat: &str, kw: &wordclass::Cha
     fuzzy_match(s, pat, true, &mut positions, kw)
 }
 
+/// `fuzzy_match(s, pat, false, ...)`: the positions (chars) of the words of `pat` in `s`, as `:vimgrep /pat/f` takes them.
+pub(in crate::editor) fn fuzzy_match_positions(s: &str, pat: &str, kw: &wordclass::Chartab) -> Option<Vec<u32>> {
+    let mut positions = [0u32; MATCH_MAX_LEN];
+    fuzzy_match(s, pat, false, &mut positions, kw)?;
+    Some(positions.to_vec())
+}
+
 /// A match of `fuzzy_match_in_list`.
 struct Item {
     idx: usize,

@@ -256,6 +256,83 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("pts", "ptselect", BANG | TRLBAR | EXTRA | NOSPC),
     c("ptj", "ptjump", BANG | TRLBAR | EXTRA | NOSPC),
     c("lt", "ltag", BANG | TRLBAR | EXTRA | NOSPC),
+    // quickfix.c
+    c("cNext", "cNext", RANGE | COUNT | TRLBAR | BANG),
+    c("cNfile", "cNfile", RANGE | COUNT | TRLBAR | BANG),
+    c("cabove", "cabove", RANGE | COUNT | TRLBAR),
+    c("caddbuffer", "caddbuffer", RANGE | EXTRA | NOSPC | TRLBAR),
+    c("caddexpr", "caddexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM),
+    c("caddfile", "caddfile", TRLBAR | XFILE | EXTRA | NOSPC),
+    c("cafter", "cafter", RANGE | COUNT | TRLBAR),
+    c("cbefore", "cbefore", RANGE | COUNT | TRLBAR),
+    c("cbelow", "cbelow", RANGE | COUNT | TRLBAR),
+    c("cbottom", "cbottom", TRLBAR),
+    c("cbuffer", "cbuffer", BANG | RANGE | EXTRA | NOSPC | TRLBAR),
+    c("cc", "cc", RANGE | COUNT | TRLBAR | BANG),
+    c("cclose", "cclose", TRLBAR),
+    c("cdo", "cdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c("cexpr", "cexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM | BANG),
+    c("cfdo", "cfdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c("cfile", "cfile", TRLBAR | XFILE | EXTRA | NOSPC | BANG),
+    c("cfirst", "cfirst", RANGE | COUNT | TRLBAR | BANG),
+    c("cgetbuffer", "cgetbuffer", RANGE | EXTRA | NOSPC | TRLBAR),
+    c("cgetexpr", "cgetexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM),
+    c("cgetfile", "cgetfile", TRLBAR | XFILE | EXTRA | NOSPC),
+    c("chistory", "chistory", RANGE | COUNT | TRLBAR),
+    c("clast", "clast", RANGE | COUNT | TRLBAR | BANG),
+    c("clist", "clist", BANG | EXTRA | TRLBAR),
+    c("cnext", "cnext", RANGE | COUNT | TRLBAR | BANG),
+    c("cnewer", "cnewer", RANGE | COUNT | TRLBAR),
+    c("cnfile", "cnfile", RANGE | COUNT | TRLBAR | BANG),
+    c("colder", "colder", RANGE | COUNT | TRLBAR),
+    c("copen", "copen", RANGE | COUNT | TRLBAR),
+    c("cpfile", "cpfile", RANGE | COUNT | TRLBAR | BANG),
+    c("cprevious", "cprevious", RANGE | COUNT | TRLBAR | BANG),
+    c("crewind", "crewind", RANGE | COUNT | TRLBAR | BANG),
+    c("cwindow", "cwindow", RANGE | COUNT | TRLBAR),
+    c("grep", "grep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("grepadd", "grepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("lNext", "lNext", RANGE | COUNT | TRLBAR | BANG),
+    c("lNfile", "lNfile", RANGE | COUNT | TRLBAR | BANG),
+    c("labove", "labove", RANGE | COUNT | TRLBAR),
+    c("laddbuffer", "laddbuffer", RANGE | EXTRA | NOSPC | TRLBAR),
+    c("laddexpr", "laddexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM),
+    c("laddfile", "laddfile", TRLBAR | XFILE | EXTRA | NOSPC),
+    c("lafter", "lafter", RANGE | COUNT | TRLBAR),
+    c("lbefore", "lbefore", RANGE | COUNT | TRLBAR),
+    c("lbelow", "lbelow", RANGE | COUNT | TRLBAR),
+    c("lbottom", "lbottom", TRLBAR),
+    c("lbuffer", "lbuffer", BANG | RANGE | EXTRA | NOSPC | TRLBAR),
+    c("lclose", "lclose", RANGE | COUNT | TRLBAR),
+    c("ldo", "ldo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c("lexpr", "lexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM | BANG),
+    c("lfdo", "lfdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c("lfile", "lfile", TRLBAR | XFILE | EXTRA | NOSPC | BANG),
+    c("lfirst", "lfirst", RANGE | COUNT | TRLBAR | BANG),
+    c("lgetbuffer", "lgetbuffer", RANGE | EXTRA | NOSPC | TRLBAR),
+    c("lgetexpr", "lgetexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM),
+    c("lgetfile", "lgetfile", TRLBAR | XFILE | EXTRA | NOSPC),
+    c("lgrep", "lgrep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("lgrepadd", "lgrepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("lhistory", "lhistory", RANGE | COUNT | TRLBAR),
+    c("ll", "ll", RANGE | COUNT | TRLBAR | BANG),
+    c("llast", "llast", RANGE | COUNT | TRLBAR | BANG),
+    c("llist", "llist", BANG | EXTRA | TRLBAR),
+    c("lmake", "lmake", BANG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("lnewer", "lnewer", RANGE | COUNT | TRLBAR),
+    c("lnext", "lnext", RANGE | COUNT | TRLBAR | BANG),
+    c("lnfile", "lnfile", RANGE | COUNT | TRLBAR | BANG),
+    c("lolder", "lolder", RANGE | COUNT | TRLBAR),
+    c("lopen", "lopen", RANGE | COUNT | TRLBAR),
+    c("lpfile", "lpfile", RANGE | COUNT | TRLBAR | BANG),
+    c("lprevious", "lprevious", RANGE | COUNT | TRLBAR | BANG),
+    c("lrewind", "lrewind", RANGE | COUNT | TRLBAR | BANG),
+    c("lvimgrep", "lvimgrep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("lvimgrepadd", "lvimgrepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("lwindow", "lwindow", RANGE | COUNT | TRLBAR),
+    c("make", "make", BANG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("vimgrep", "vimgrep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c("vimgrepadd", "vimgrepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
     c("sta", "stag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
     c("pt", "ptag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
     c("ptn", "ptnext", RANGE | BANG | TRLBAR | ZEROR),
@@ -628,6 +705,11 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "bunload" => LoadedBuffers,
         n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,
         "emenu" => Other,
+        "cNext" | "cNfile" | "cabove" | "cafter" | "cbefore" | "cbelow" | "cfirst" | "chistory" | "clast" | "cnext" | "cnewer" | "cnfile" | "colder" | "cprevious" | "crewind" | "lNext" | "lNfile" | "labove" | "lafter" | "lbefore" | "lbelow" | "lfirst" | "lhistory" | "llast" | "lnewer" | "lnext" | "lnfile" | "lolder" | "lprevious" | "lrewind" => super::range::AddrType::Unsigned,
+        "caddbuffer" | "cbuffer" | "cgetbuffer" | "laddbuffer" | "lbuffer" | "lgetbuffer" => Lines,
+        "cc" | "ll" => super::range::AddrType::Quickfix,
+        "cdo" | "cfdo" | "ldo" | "lfdo" => super::range::AddrType::QuickfixValid,
+        "copen" | "cpfile" | "cwindow" | "grep" | "grepadd" | "lclose" | "lgrep" | "lgrepadd" | "lopen" | "lpfile" | "lvimgrep" | "lvimgrepadd" | "lwindow" | "vimgrep" | "vimgrepadd" => Other,
         "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" => Lines,
         _ => None,
     }
@@ -768,6 +850,10 @@ pub(in crate::editor) const WSP_BELOW: u8 = 8;
 pub(in crate::editor) const WSP_VERT: u8 = 16;
 /// `WSP_ROOM`: the split needs room for 'winheight' rows ('winwidth' columns) in the new window, not 'winminheight'.
 pub(in crate::editor) const WSP_ROOM: u8 = 32;
+/// `WSP_NEWLOC`: the new window does not get the location list of the old one.
+pub(in crate::editor) const WSP_NEWLOC: u8 = 64;
+/// `WSP_QUICKFIX`: the window of the quickfix list (`make_snapshot(SNAP_QUICKFIX_IDX)`).
+pub(in crate::editor) const WSP_QUICKFIX: u8 = 128;
 
 /// `parse_command_modifiers`: what is left of `text` after the modifiers, or where the line goes on
 /// when it has no command (`Err`: a comment, an empty command, a newline).
@@ -986,7 +1072,8 @@ fn del_trailing_spaces(v: &mut Vec<u8>) {
 pub(super) fn separate_nextcmd(arg: &str, argt: u32, long: &str) -> (String, Option<String>) {
     let mut v: Vec<u8> = arg.as_bytes().to_vec();
     let mut next = None;
-    let mut p = 0;
+    // `skip_grep_pat`: a `|` or `"` in the pattern of `:vimgrep` is part of it.
+    let mut p = if matches!(long, "vimgrep" | "vimgrepadd" | "lvimgrep" | "lvimgrepadd") { crate::editor::quickfix::skip_grep_pat(arg) } else { 0 };
     while p < v.len() {
         let c = v[p];
         if c == 0x16 {
@@ -1569,7 +1656,7 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
         },
         "unlet" | "lockvar" | "unlockvar" => unlet_end(arg),
         "echo" | "echon" | "echomsg" | "echoerr" | "execute" => echo_end(e, arg),
-        "call" | "if" | "elseif" | "while" | "throw" => match expr_end(e, arg) {
+        "call" | "if" | "elseif" | "while" | "throw" | "cexpr" | "cgetexpr" | "caddexpr" | "lexpr" | "lgetexpr" | "laddexpr" => match expr_end(e, arg) {
             Ok(end) => cut(arg, end),
             Err(next) => (arg.to_string(), next),
         },

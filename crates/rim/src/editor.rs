@@ -48,6 +48,8 @@ mod literal;
 mod getchar;
 mod gotofile;
 mod tag;
+mod quickfix;
+mod qfwin;
 mod cmdhist;
 mod arabic;
 mod keymap;
@@ -463,6 +465,8 @@ pub struct Editor {
     touched: std::cell::RefCell<Vec<usize>>,
     /// `win_splitmove` between `winframe_remove` and the end of `win_split_ins`: the top frame is not flattened yet (`FrameCtx::unflat`).
     unflat_root: bool,
+    /// `tp_snapshot[SNAP_QUICKFIX_IDX]`: the frames before the quickfix window was opened, and the window that was current then.
+    qf_snapshot: Option<(frames::Frame, usize)>,
     /// `need_status` of the `win_split_ins` that is making room for a window (see `FrameCtx::unflat_status`).
     unflat_status: isize,
     /// Columns of the terminal as the last frame had them (80 before the first): where a message is cut to fit the row.
@@ -931,6 +935,8 @@ pub struct Editor {
     pub dialog: bool,
     /// The state of the tag commands between them (`tag.c`).
     tags: tag::TagState,
+    /// The quickfix and location list stacks (`quickfix.c`).
+    qf: quickfix::QfState,
     /// The row of the click that answered it (`DIALOG_MOUSE_KEY` was read).
     pub dialog_click: Option<usize>,
     line_over: bool,
@@ -1032,6 +1038,7 @@ impl Editor {
             dh: std::collections::BTreeMap::new(),
             touched: std::cell::RefCell::new(Vec::new()),
             unflat_root: false,
+            qf_snapshot: None,
             unflat_status: 0,
             cols: 80,
             resize_request: None,
@@ -1275,6 +1282,7 @@ impl Editor {
             got_typed: true,
             dialog: false,
             tags: tag::TagState::default(),
+            qf: quickfix::QfState::default(),
             dialog_click: None,
             line_over: false,
             line_id: 0,
@@ -2320,6 +2328,12 @@ impl Editor {
             }
         }
         if self.cmdwin_key(key) {
+            return !self.quit;
+        }
+        // `nv_down`: Enter in the quickfix window views the result under the cursor.
+        if self.mode == Mode::Normal && key == KeyEvent::from(KeyCode::Enter) && self.buf.opts.bt_quickfix() && self.pending.bytes().all(|b| b.is_ascii_digit()) {
+            self.pending.clear();
+            self.qf_view_result(false);
             return !self.quit;
         }
         // `normal_check`, `edit`: the column wanted is taken from the cursor before each command, in the mode it runs in.

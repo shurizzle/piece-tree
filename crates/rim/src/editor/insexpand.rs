@@ -9,7 +9,7 @@
 //! Ctrl+X starts a mode of its own (`ctrl_x_mode`): whole lines, file names, command-line words, registers, the scroll keys, and
 //! a word that continues the one completed before ("Adding", `compl_cont_status`).
 //!
-//! shortcut: the Ctrl+X modes of tags, included files, definitions and spelling find no match (rim has none of them), the pattern
+//! shortcut: the Ctrl+X modes of included files, definitions and spelling find no match (rim has none of them), the pattern
 //! of Ctrl+X Ctrl+K and Ctrl+T is the text even where Neovim leaves `.`, `*`, `[` and `\` unquoted, when someone needs those:
 //! `docs/reference/limitations.md`
 
@@ -3991,7 +3991,7 @@ impl Editor {
 
     /// `option_set_callback_func`: the Funcref a value of 'completefunc' or 'omnifunc' stands for (none for an empty one); a lambda, a
     /// `function()` or a `funcref()` is evaluated now, anything else is the name of a function. `Err` when it is no function.
-    fn option_set_callback_func(&mut self, val: &str) -> Result<Option<Value>, ()> {
+    pub(super) fn option_set_callback_func(&mut self, val: &str) -> Result<Option<Value>, ()> {
         if val.is_empty() {
             return Ok(None);
         }

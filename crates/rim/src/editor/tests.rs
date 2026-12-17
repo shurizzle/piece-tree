@@ -1907,7 +1907,10 @@ fn set_options() {
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{}", "  ignorecase", "  shiftwidth=5", "  tabstop=3"));
     // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); a global-local
     // option without a local value is listed empty (`completeopt=`, `path=`, `tags=`), as in Neovim.
-    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!("--- Local option values ---\n{:<20}{:<20}{}\n{:<20}{:<20}{}", "  completeopt=", "  shiftwidth=5", "  tagcase=", "  path=", "  tabstop=3", "  tags="));
+    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!(
+            "--- Local option values ---\n{:<20}{:<20}{:<20}{}\n{:<20}{:<20}{}\n{:<20}{:<20}{}",
+            "  completeopt=", "  grepprg=", "  shiftwidth=5", "  tags=", "  errorformat=", "  makeprg=", "  tabstop=3", "  grepformat=", "  path=", "  tagcase="
+        ));
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setglobal\n").msg(), format!("--- Global option values ---\n{:<20}{}", "  shiftwidth=5", "  tabstop=3"));
     // tabstop: display, Tab key and shifts.
     let mut e = run("\tx", ":set ts=2\n");
@@ -8953,9 +8956,10 @@ fn bang_runs_a_command_and_stop_asks_the_host_to_suspend() {
     // `:silent` hides neither the output nor the status of the shell (`os_call_shell`, checked against `nvim --headless` with `:redir`),
     // `:silent!` hides the status: a redirection sees it.
     feed(&mut e, ":redir => g:o\n:silent !sh -c 'exit 3'\n:redir END\n:echo g:o\n");
-    assert_eq!(e.msg(), "\n:!sh -c 'exit 3'\n\nshell returned 3");
+    // (`do_shell` puts `\r` before the line break: the redirection has it.)
+    assert_eq!(e.msg(), "\n:!sh -c 'exit 3'\r\n\nshell returned 3");
     feed(&mut e, ":redir => g:o\n:silent! !sh -c 'exit 3'\n:redir END\n:echo g:o\n");
-    assert_eq!(e.msg(), "\n:!sh -c 'exit 3'");
+    assert_eq!(e.msg(), "\n:!sh -c 'exit 3'\r");
     // `!` is the previous command (`\\!` a plain `!`), also for `:!!`.
     feed(&mut e, ":!echo x\n:!!\n");
     assert_eq!(e.msg(), ":!echo x\nx");
@@ -10688,3 +10692,31 @@ fn popup_info_draws_as_neovim_does() {
     assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
 }
 
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn a_quickfix_window_marks_the_current_entry_and_jumps_on_double_and_ctrl_click() {
+    use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
+    let mut e = ed("a\nb\nc");
+    let _ = e.frame(30, 20);
+    script(&mut e, &["call setqflist([{'bufnr': bufnr('%'), 'lnum': 1, 'text': 'x'}, {'bufnr': bufnr('%'), 'lnum': 3, 'text': 'y'}])", "copen"]);
+    let f = e.frame(30, 20);
+    let text = |f: &crate::editor::render::Frame, r: usize| f.rows[r].iter().map(|s| s.text.as_str()).collect::<String>();
+    let top = (0..f.rows.len()).find(|&r| text(&f, r).contains("| x")).unwrap_or_else(|| panic!("{:?}", (0..f.rows.len()).map(|r| text(&f, r)).collect::<Vec<_>>()));
+    assert!(text(&f, top + 1).contains("| y"));
+    // `QuickFixLine` on the line of the current entry only.
+    assert_ne!(f.rows[top][0].style, f.rows[top + 1][0].style);
+    let at = |e: &mut Editor, row: usize, mods: KeyModifiers, now: std::time::Instant| {
+        e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 2, row: row as u16, modifiers: mods }, now);
+    };
+    // A double click on the second entry goes to it, in the window above.
+    let now = std::time::Instant::now();
+    at(&mut e, top + 1, KeyModifiers::NONE, now);
+    at(&mut e, top + 1, KeyModifiers::NONE, now);
+    assert_eq!(script(&mut e, &["echo winnr() line('.') getqflist({'idx': 0}).idx"]), "1 3 2");
+    // A Ctrl-click on the first one goes to it.
+    script(&mut e, &["copen"]);
+    let _ = e.frame(30, 20);
+    at(&mut e, top, KeyModifiers::CONTROL, std::time::Instant::now());
+    assert_eq!(script(&mut e, &["echo winnr() line('.') getqflist({'idx': 0}).idx"]), "1 1 1");
+}

@@ -1403,7 +1403,13 @@ impl Editor {
             }
             let lcs_parsed = self.win.opts.list.then(|| super::options::parse_listchars(&self.buf.opts.listchars).unwrap_or_default());
             let rs = self.row_signs(n);
-            let line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_both(r.line_hl));
+            let mut line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_both(r.line_hl));
+            // Highlight the current line in the quickfix window.
+            // shortcut: a 'cursorline' with a foreground is not combined with `QuickFixLine` (`hl_combine_attr(cul_attr, line_attr)`), until
+            // a test needs it
+            if self.buf.opts.bt_quickfix() && self.qf_current_entry(self.win.id) == n + 1 {
+                line_style = self.group_hl_both(self.hl_groups.name2id_pub("QuickFixLine"));
+            }
             let mut cut_here = false;
             // The virtual text of the marks of this line (`draw_virt_text`), and where the text of the last row ended (`eol_col`).
             let mut vt_items = self.virt_text_items(n);

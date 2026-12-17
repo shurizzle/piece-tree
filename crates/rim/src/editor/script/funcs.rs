@@ -192,6 +192,10 @@ const FUNCS: &[Func] = &[
     func("matcharg", 1, 1, super::hlfuncs::f_matcharg),
     func("findfile", 1, 3, super::filesearch::f_findfile),
     func("taglist", 1, 2, crate::editor::tag::f_taglist),
+    func("getqflist", 0, 1, crate::editor::quickfix::f_getqflist),
+    func("getloclist", 1, 2, crate::editor::quickfix::f_getloclist),
+    func("setqflist", 1, 3, crate::editor::quickfix::f_setqflist),
+    func("setloclist", 2, 4, crate::editor::quickfix::f_setloclist),
     func("tagfiles", 0, 0, crate::editor::tag::f_tagfiles),
     func("gettagstack", 0, 1, crate::editor::tag::f_gettagstack),
     func("settagstack", 2, 3, crate::editor::tag::f_settagstack),
@@ -2577,7 +2581,6 @@ fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
             None => return Value::Str("unknown".into()),
         },
     };
-    // shortcut: no `quickfix`/`loclist` (no such windows).
     let t = if e.aucmd_win == Some(id) {
         "autocmd"
     } else if e.window_by_id(id).is_some_and(|w| w.opts.previewwindow) {
@@ -2586,6 +2589,8 @@ fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
         "popup"
     } else if e.cmdwin.as_ref().is_some_and(|c| c.win == id) {
         "command"
+    } else if e.win_shows_qf(id) {
+        if e.window_by_id(id).is_some_and(|w| w.llist_ref.is_some()) { "loclist" } else { "quickfix" }
     } else {
         ""
     };
@@ -4164,6 +4169,19 @@ fn getpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         Value::Str(s) => s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|c| c.is_ascii_uppercase() || c.is_ascii_digit())).and_then(|m| e.file_mark_owner.get(&m).copied()).map_or(0, |b| b as i64),
         _ => 0,
     };
+    // `var2fpos`: a file mark in another buffer is its position there, unchecked; a char column is counted in the current buffer.
+    if let Value::Str(s) = &a[0]
+        && let Some(m) = s.strip_prefix('\'').and_then(|m| m.chars().next())
+        && let Some(id) = e.file_mark_elsewhere(m)
+    {
+        let Some(mk) = e.buffer(id).and_then(|b| b.marks.get(&m)).copied() else { return Value::list(vec![int(0); 4]) };
+        let mut col = mk.col as i64;
+        if charcol {
+            let text = e.buf.doc.text();
+            col = byteidx_to_charidx(&text.line(mk.line.min(text.line_count() - 1)), col);
+        }
+        return Value::list(vec![int(buf), int(mk.line as i64 + 1), int(col + 1), int(0)]);
+    }
     match var2fpos_c(e, &a[0], true, None, charcol) {
         Some((l, c)) => Value::list(vec![int(buf), int(l as i64 + 1), int(if c == 2147483647 { c as i64 } else { c as i64 + 1 }), int(0)]),
         None => Value::list(vec![int(0); 4]),
@@ -4221,12 +4239,9 @@ fn set_position(e: &mut Editor, a: &[Value], charpos: bool) -> Value {
         return int(0);
     }
     if c.len() == 2 && c[0] == '\'' {
-        // Another buffer's marks are not reachable from here.
-        if n[0] != 0 && n[0] as usize != e.buf.id {
-            return int(-1);
-        }
+        let id = if n[0] == 0 { e.buf.id } else { n[0] as usize };
         let mk = crate::editor::buffers::Mark { line: (lnum as usize).saturating_sub(1), col: col as usize };
-        return int(if e.set_mark_pos(c[1], mk, lnum == 0) { 0 } else { -1 });
+        return int(if e.set_mark_pos(c[1], mk, lnum == 0, id) { 0 } else { -1 });
     }
     e.error("E474: Invalid argument");
     int(-1)

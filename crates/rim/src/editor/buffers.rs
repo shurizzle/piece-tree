@@ -157,6 +157,10 @@ pub(super) struct Buffer {
     pub vars: super::script::Vars,
     /// What each window last had of this buffer, most recent first (`b_wininfo`).
     pub wininfo: Vec<WinInfo>,
+    /// `b_has_qf_entry`: `BUF_HAS_QF_ENTRY`, `BUF_HAS_LL_ENTRY`: an entry of a list is in the buffer.
+    pub has_qf_entry: u8,
+    /// The buffer of the window of the quickfix list (`qf_stack_get_bufnr()`): `[Quickfix List]`, not `[Location List]`.
+    pub qf_stack_buf: bool,
     /// Read from a file whose modelines have not been looked at yet (`Editor::check_modelines`).
     pub modelines_pending: bool,
     /// Undo headers (`b_u_*`).
@@ -227,6 +231,8 @@ impl Buffer {
             syntax: None,
             vars: Default::default(),
             wininfo: Vec::new(),
+            has_qf_entry: 0,
+            qf_stack_buf: false,
             last_used: 0,
             did_warn: false,
             changedtick: 2,
@@ -345,6 +351,7 @@ impl Buffer {
     /// `quickfix`, else `[No Name]`.
     fn special_name(&self) -> String {
         match self.opts.buftype.as_bytes().first() {
+            Some(b'q') if self.qf_stack_buf => "[Quickfix List]",
             Some(b'q') => "[Location List]",
             Some(b'p') => "[Prompt]",
             _ if self.opts.bt_nofilename() => "[Scratch]",
@@ -1009,6 +1016,10 @@ impl Editor {
             self.list_buffer(id);
             let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
             self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
+            // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
+            if self.buf.id != id && self.aborting() {
+                return Err(String::new());
+            }
             self.unload_if_unused(prev, !hide);
             self.enter_events();
             // `do_ecmd` of a buffer that is loaded already: `msg_start()` before the file info (`'shortmess'` `F` has it off).
@@ -1042,6 +1053,9 @@ impl Editor {
             self.au_buf_new(id, true);
             if self.buffer(id).is_some() {
                 self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
+            }
+            if self.buf.id != id && self.aborting() {
+                return Err(String::new());
             }
             self.unload_if_unused(prev, !hide);
         }
@@ -1276,6 +1290,8 @@ impl Editor {
         }
         let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
         self.switch_buffer(id, unload);
+        // `do_ecmd`: `set_buflisted(true)` once the buffer is current, before `BufEnter`.
+        self.list_buffer(id);
         self.enter_events();
         if loaded {
             self.oldbuf_message();

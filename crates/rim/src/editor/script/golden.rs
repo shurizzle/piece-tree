@@ -18,7 +18,7 @@ fn load(vim: &str, golden: &str) -> (Vec<String>, Vec<String>) {
 /// Cases that differ from Neovim and are known to: (file, case numbers, from 0). Each phase of
 /// docs/reference/vimscript.md empties its part of this list; it never grows.
 /// The corpora whose cases make files and read the directory: each case runs in a directory of its own, as the oracle's does.
-const CWD_CORPORA: &[&str] = &["float", "compl13", "compl6", "compl9", "compl10", "compl11", "compl12", "verbose", "colors", "system", "morefuncs", "winargs", "blob2", "blob3", "blobargs", "expandone", "arglist", "cmdarg", "bufopts", "readerr", "bufline", "bufinfo", "tick", "nul", "sfname", "bufwin", "changelist", "setreg", "setlocal", "file", "buftype", "mkview", "arglocal", "sign", "signedit", "argidx", "textoff", "stlbuild", "stlopt", "readcmd", "filter", "autocmd4", "autocmd5", "autocmd6", "autocmd7", "autocmd10", "autocmd12", "autocmd16", "strfuncs", "sysfuncs", "filesearch", "testing", "localdir", "cdpath", "statefuncs", "miscfuncs", "ctx", "cmdlinecomp", "wildinsert", "compl2", "listdo", "gotofile", "tag"];
+const CWD_CORPORA: &[&str] = &["float", "compl13", "compl6", "compl9", "compl10", "compl11", "compl12", "verbose", "colors", "system", "morefuncs", "winargs", "blob2", "blob3", "blobargs", "expandone", "arglist", "cmdarg", "bufopts", "readerr", "bufline", "bufinfo", "tick", "nul", "sfname", "bufwin", "changelist", "setreg", "setlocal", "file", "buftype", "mkview", "arglocal", "sign", "signedit", "argidx", "textoff", "stlbuild", "stlopt", "readcmd", "filter", "autocmd4", "autocmd5", "autocmd6", "autocmd7", "autocmd10", "autocmd12", "autocmd16", "strfuncs", "sysfuncs", "filesearch", "testing", "localdir", "cdpath", "statefuncs", "miscfuncs", "ctx", "cmdlinecomp", "wildinsert", "compl2", "listdo", "gotofile", "tag", "qf", "qfwin"];
 
 /// The current directory is the process's: the tests that change it take this lock for writing, the ones that read it (a
 /// relative name, a wildcard) for reading.
@@ -1813,6 +1813,18 @@ fn gotofile_cases_match_neovim() {
 #[test]
 fn tag_cases_match_neovim() {
     run("tag", include_str!("cases/tag.vim"), include_str!("cases/tag.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn qf_cases_match_neovim() {
+    run("qf", include_str!("cases/qf.vim"), include_str!("cases/qf.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn qfwin_cases_match_neovim() {
+    run("qfwin", include_str!("cases/qfwin.vim"), include_str!("cases/qfwin.golden"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]

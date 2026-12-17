@@ -673,6 +673,7 @@ impl Editor {
             AddrType::Lines | AddrType::Other => (1, self.line_count() as i64),
             AddrType::Buffers | AddrType::LoadedBuffers => self.buffer_bounds(t),
             AddrType::Arguments if self.alist().is_empty() => (0, 0),
+            AddrType::QuickfixValid => (1, self.addr_context(t).1.max(1)),
             _ => (1, self.addr_context(t).1),
         }
     }

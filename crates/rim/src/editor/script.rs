@@ -584,6 +584,9 @@ impl Editor {
                     let r = self.buf.opts.set_number(name, n).err().map(String::from);
                     self.win_out(self.opt_local, scrolloff, sidescrolloff);
                     self.share_global();
+                    if r.is_none() {
+                        self.qf_did_set(super::options::long(name).unwrap_or(""));
+                    }
                     Ok(r)
                 }
             }
@@ -626,6 +629,9 @@ impl Editor {
                 let long = super::options::long(name).unwrap_or("");
                 if r.is_none() && long == "complete" {
                     self.set_cpt_callbacks(if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both });
+                }
+                if r.is_none() && long == "quickfixtextfunc" && !self.qf_did_set(long) {
+                    return Ok(Some("E474: Invalid argument".into()));
                 }
                 if r.is_none() && matches!(long, "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc") {
                     let scope = if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both };

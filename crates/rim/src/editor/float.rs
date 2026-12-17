@@ -732,7 +732,8 @@ impl Editor {
 
     /// `win_new_float(NULL, false, fconfig)`: a new window made like the current one (`win_init`), first of the floats.
     fn win_new_float(&mut self, fc: WinConfig) -> usize {
-        let w = self.new_split_window();
+        let mut w = self.new_split_window();
+        self.copy_loclist_stack(self.win.id, &mut w);
         let id = w.id;
         self.windows.push(w);
         self.floats.insert(0, id);
@@ -1073,6 +1074,8 @@ impl Editor {
             self.park_and_take(alt);
         }
         let gone_alist = self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.alist);
+        // `win_free`: `qf_free_all(wp)`.
+        self.qf_free_all(Some(id));
         self.windows.retain(|w| w.id != id);
         self.floats.retain(|&f| f != id);
         self.alist_unlink_check(gone_alist);

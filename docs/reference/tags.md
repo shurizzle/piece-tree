@@ -56,5 +56,7 @@ The command line completes tag names after the tag commands (`EXPAND_TAGS`; a ba
 are `get_next_tag_completion` (the pattern of the keyword completion, 'ignorecase' and 'smartcase'; 'showfulltag' shows the
 declaration). `Ctrl+]` after `Ctrl+X` is not an abbreviation trigger.
 
-Shortcuts: [limitations.md](limitations.md) (no help tags, `:ltag` without a location list, only Latin-1 of
+`:ltag` puts the matches in a new location list of the window and jumps to the first ([quickfix.md](quickfix.md)).
+
+Shortcuts: [limitations.md](limitations.md) (no help tags, only Latin-1 of
 `!_TAG_FILE_ENCODING`, the order of the extra fields of `taglist()`, the tab page forms of `CTRL-W g`).

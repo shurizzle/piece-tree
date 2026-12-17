@@ -49,7 +49,7 @@ and nesting stops at 10 (`E218`).
 | `BufNew`, `BufAdd` | every `buflist_new`: `:e`, `:enew`, `:new`, `:badd`, `bufadd()`, the argument list, the alternate name of `:w`/`:file`/`:saveas` |
 | `BufLeave`, `BufEnter`, `BufWinLeave`, `BufWinEnter`, `BufHidden` | switching buffers (`:e`, `:b`, `:bd` of the current one...), splitting, closing and entering windows; `BufWinLeave`/`BufHidden` (and `BufUnload`/`BufDelete` of a buffer that goes) run before the window shows the new buffer |
 | `BufUnload`, `BufDelete`, `BufWipeout` | `close_buffer`/`buf_freeall`: `:bunload`, `:bdelete`, `:bwipeout`, `'bufhidden'`, a reused empty buffer |
-| `BufReadPre`, `BufReadPost`, `BufNewFile` | a buffer read from its file when it is entered or edited; `BufReadPre`/`FileReadPre` run before the file is read, on an empty buffer (lines they add stay below the file; `E200` when they deleted the file, `E201` when they changed the buffer) |
+| `BufReadPre`, `BufReadPost`, `BufNewFile` | a buffer read from its file when it is entered or edited; `BufReadPre`/`FileReadPre` run before the file is read, on an empty buffer (lines they add stay below the file; `E200` when they deleted the file, `E201` when they changed the buffer); after `BufReadPost`, `BufWritePost`, `FileAppendPost`, `VimLeave`, `VimLeavePre`, 'modified' is what it was before them (same buffer) |
 | `FileReadPre`, `FileReadPost` | `:read file` |
 | `BufWriteCmd`/`Pre`/`Post`, `FileWriteCmd`/`Pre`/`Post`, `FileAppendCmd`/`Pre`/`Post` | `:w` of the whole buffer, of a range, `:w >>`, `:wq`, `:x`, `:wall` (with the buffer written current: in a window that shows it, else in the autocommand window); a `Cmd` autocommand writes instead of rim (an `acwrite` buffer needs one: `E676`), `E203` when the `Pre` ones delete the buffer |
 | `BufFilePre`, `BufFilePost` | `:file {name}`, `:0file` |
@@ -77,7 +77,7 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
 - `CompleteChanged`, `CompleteDonePre`, `CompleteDone` and `TextChangedP` (`editor/insexpand.rs`) fire as in Neovim's Insert completion: `v:event` of the first has `completed_item`, `height`, `width`, `row`, `col`, `size` and `scrollbar` (the place the pop-up menu would have: `editor/pum.rs`), of the last `complete_word`, `complete_type` (`keyword` or `eval`) and `reason` (`accept`, `cancel`, `discard`); `TextChangedI` waits while the menu is up and `TextChangedP` runs instead.
 
 - Events of what rim does not have never fire: `Tab*` (no tab pages), `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
-  terminal, no jobs), `QuickFixCmd*`, `SpellFileMissing`, `SwapExists` (no swap
+  terminal, no jobs), `SpellFileMissing`, `SwapExists` (no swap
   file), `DiffUpdated`, `SessionLoad*` (no `:mksession`), `FileChangedShell*` (no check of the file times, `:checktime`), `Progress`
   (no `nvim_echo()`), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
   queries come before the init file. `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,

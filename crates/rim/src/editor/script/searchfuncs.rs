@@ -53,6 +53,11 @@ impl Pat {
     }
 }
 
+/// `search_regcomp` of a pattern `do_search` takes (`qf_jump_goto_line`): None for one that does not compile.
+pub(in crate::editor) fn search_regex(e: &Editor, pat: &str) -> Option<Regex> {
+    Pat::new(e, pat, true).ok().map(|p| p.re)
+}
+
 /// What `vim_regexec_multi` found for a line: the start and end, relative to that line (`regmatch.startpos[0]`,
 /// `endpos[0]`), and the number of lines the match touches (`nmatched`).
 #[derive(Clone, Copy)]
