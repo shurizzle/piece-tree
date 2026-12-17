@@ -57,5 +57,5 @@ The committed seed of each corpus passes (with the `NEOVIM_BUGS` list of `golden
 
 ## Not done
 
-- Out of scope on request: `:syntax` conceal, `E544` for non-UTF-8 keymaps, `:scriptencoding` conversion.
+- Out of scope on request: Lua (`:lua`, Lua callbacks, `nvim_set_keymap()`, the `preview` of user commands), `:syntax` conceal, `E544` for non-UTF-8 keymaps, `:scriptencoding` conversion.
 - The search for Neovim bugs that `rim` copied was by keywords in comments and in the Neovim sources (`TODO`, "ugly", "hack"), not a line by line read of the whole diff: another one may be left.

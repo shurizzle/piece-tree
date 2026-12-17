@@ -115,7 +115,7 @@ Where Neovim 0.12.7 is wrong, rim does the right thing and the case that records
 | Ctrl+X Ctrl+L with an empty `'complete'` types the char and leaves the mode set; a Ctrl+E then ends a completion that never started and `ins_compl_delete` deletes from a `compl_lnum` and a `compl_col` left from before (the lines above the cursor and the start of its line) | The text before the cursor of the line goes, no line | none (kept out of `tools/compl_cases.py ctrlx`) |
 | `:s` with `g` whose `\=` expression aborts (an error in `:try` or under `abort`) at a match that takes a line break: `goto skip` leaves `matchcol` at the end column of the match, on the next line, and the search from the start of the line finds the same match again, forever (`ex_cmds.c` l.4189, 4328) | The command ends at that match | none (it never ends; `tools/subexpr2_cases.py` leaves `g` out there) |
 
-Out of scope on request: `:syntax` conceal, `E544` for non-UTF-8 keymaps, `:scriptencoding` conversion. How the corpora were checked, and the seeds: [guides/porting-neovim.md](../guides/porting-neovim.md).
+Out of scope on request: Lua (`:lua`, Lua callbacks, `nvim_set_keymap()`, the `preview` of user commands), `:syntax` conceal, `E544` for non-UTF-8 keymaps, `:scriptencoding` conversion. How the corpora were checked, and the seeds: [guides/porting-neovim.md](../guides/porting-neovim.md).
 
 `winline()` and `curs_rows` read the `w_lines` of the last redraw on purpose (a cache that is valid until the window is drawn again): rim keeps that.
 
