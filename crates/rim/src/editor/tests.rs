@@ -7870,7 +7870,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
         let (vcol0, left, width, last) = (next(12), next(10), 1 + next(70), next(2) == 0);
         let style_at = |i: usize, _: usize, _: usize| {
             if sel.contains(&i) {
-                super::render::visual_over(syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s))
+                super::render::visual_over(syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s), None)
             } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
                 super::render::over_syntax(syntax.get(i).copied().flatten(), *s)
             } else {

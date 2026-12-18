@@ -87,6 +87,18 @@ CASES = [
      "hi M ctermfg=1 guifg=Red", "hi Ref2 ctermfg=1 ctermbg=7 guifg=Red guibg=Gray", "sign define S linehl=LH",
      "call setline(1, ['abc def', 'REF', 'REF2'])", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 0, 0, #{end_col: 3, hl_group: 'Kw'})",
      "call matchadd('M', 'def')", "call matchadd('Ref', 'REF\\>')", "call matchadd('Ref2', 'REF2')", "sign place 1 line=1 name=S buffer=1", "normal! 2G"],
+    # A `CursorLine` with a foreground is over the colors of the text and under a match on them.
+    ["hi CursorLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Kw ctermfg=1 ctermbg=3 guifg=Red guibg=Yellow", "hi M ctermfg=2 guifg=Green",
+     "hi Ref ctermfg=2 ctermbg=7 guifg=Green guibg=Gray", "call setline(1, ['abc def', 'REF'])",
+     "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 0, 0, #{end_col: 3, hl_group: 'Kw'})", "call matchadd('M', 'abc')", "call matchadd('Ref', 'REF')", "set cul"],
+    # The Visual area over a line attribute, and over the search and a window match under it.
+    ["hi LH ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Visual ctermfg=NONE ctermbg=5 cterm=NONE guifg=NONE guibg=Purple gui=NONE",
+     "hi Search ctermfg=1 ctermbg=NONE cterm=bold guifg=Red guibg=NONE gui=bold", "hi M ctermfg=2 cterm=underline guifg=Green gui=underline",
+     "hi Ref ctermfg=4 ctermbg=5 guifg=Blue guibg=Purple", "hi Ref2 ctermfg=4 ctermbg=5 cterm=bold guifg=Blue guibg=Purple gui=bold",
+     "hi Ref3 ctermfg=4 ctermbg=5 cterm=underline guifg=Blue guibg=Purple gui=underline", "sign define S linehl=LH", "set hls nocul",
+     "call setline(1, ['abc def ghi', 'REF', 'REF2', 'REF3'])", "let @/ = 'def'", "call matchadd('M', 'ghi')", "call matchadd('Ref', 'REF\\>')",
+     "call matchadd('Ref2', 'REF2')", "call matchadd('Ref3', 'REF3')", "sign place 1 line=1 name=S buffer=1",
+     '"mouse left press - 0 0', '"mouse left drag - 0 12', '"mouse left release - 0 12'],
     ["hi LH ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi M ctermfg=1 guifg=Red", "hi Ref ctermfg=1 ctermbg=7 guifg=Red guibg=Gray", "sign define S linehl=LH", "set hls",
      "call setline(1, ['abc def', 'REF'])", "let @/ = 'abc'", "hi Search ctermfg=1 guifg=Red ctermbg=NONE guibg=NONE", "call matchadd('Ref', 'REF')", "sign place 1 line=1 name=S buffer=1", "normal! 2G"],
     # 'cursorlineopt': the text, the number, sign and fold columns, the screen row of the cursor on a wrapped line.

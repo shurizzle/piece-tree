@@ -1345,6 +1345,12 @@ impl Editor {
         type WinMatch = (Vec<Vec<Range<usize>>>, Style, bool);
         // (`init_search_hl`: each match of the window has `'redrawtime'` from the start of its redraw.)
         let deadline = std::time::Instant::now() + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64);
+        // `Search` and `CurSearch` in the plane shown and in the other, for the Visual area over a line attribute.
+        let searches = {
+            let (env, alt) = (self.buf.opts.env(), hl::Env { gui: !self.buf.opts.env().gui, ..self.buf.opts.env() });
+            let pair = |n: &str| (self.hl_groups.style(n, env).unwrap_or_default(), self.hl_groups.style(n, alt).unwrap_or_default());
+            (pair("Search"), pair("CurSearch"))
+        };
         let win_matches: Vec<WinMatch> = self
             .win
             .matches
@@ -1691,6 +1697,13 @@ impl Editor {
                     }
                 }
             }
+            // A `CursorLine` with a foreground and no `linehl` or `QuickFixLine` is the line attribute too. Under a match it goes into the
+            // colors of the cell here; `resolve` puts it over the rest of the line (over these colors it changes nothing).
+            let high_cul = (on_cul && line_style.is_none() && self.win.opts.cul_text() && !(active && matches!(self.mode, Mode::Visual(_))))
+                .then(|| self.group_hl_both(self.hl_groups.name2id_pub("CursorLine")).unwrap_or_default())
+                .filter(|c| c.0.fg.is_some() || c.1.fg.is_some());
+            // The line attribute of the cell in the virtual column `x`.
+            let line_at = move |x: usize| cul_line_style.filter(|_| dcul_x(x)).or(line_style).or(high_cul.filter(|_| dcul_x(x))).map(|line| LineAttr { line, search: searches.0, cur_search: searches.1 });
             let style_at0 = |i: usize, x0: usize, x1: usize| {
                 // `MATCH_END`: asks whether a window match ends at the cluster `i` (answer `NonTextEdge`, which no text has), for the blanks
                 // 'linebreak' adds after it (`on_last_col`).
@@ -1706,11 +1719,11 @@ impl Editor {
                 let not_hole = if x0 == usize::MAX { hole != Some(i) } else { !hole_cell.is_some_and(|c| c >= x0 && c < x1.max(x0 + 1)) };
                 if (sel.contains(&i) && not_hole) || (not_hole && cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
                     // The colors of a window match under the area are in its cells too (`hl_combine_attr(search_attr, area_attr)`).
-                    area_over(confirm, syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s))
+                    area_over(confirm, syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s), line_at(x0))
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
                     // `hl_combine_attr(char_attr_base, hl_combine_attr(line_attr, search_attr))`: the line attribute over the colors of the
                     // text, the match over it.
-                    over_syntax(under_line(syntax.get(i).copied().flatten(), cul_line_style.filter(|_| dcul_x(x0)).or(line_style)), *s)
+                    over_syntax(under_line(syntax.get(i).copied().flatten(), line_at(x0).map(|l| l.line)), *s)
                 } else {
                     syntax.get(i).copied().flatten().map_or(Style::Plain, |(a, b)| Style::Code(a, b))
                 }
@@ -1941,8 +1954,7 @@ impl Editor {
                     let lctx = lcs_parsed.as_ref().map(|l| ListCtx::new(l, s, r.row_byte(k.min(r.len().saturating_sub(1))), !wrap));
                     let conceal_row = conc_line.filter(|c| !c.is_empty()).map(|segs| ConcealRow { segs, first: start, level: conceal_level, lcs: conceal_lcs });
                     let by_runs = |i: usize| {
-                        let line = cul_line_style.filter(|_| dcul_x(lo)).or(line_style);
-                        let (style, end) = style_run(start + i, &sel, hole, matches, syntax, line, confirm);
+                        let (style, end) = style_run(start + i, &sel, hole, matches, syntax, line_at(lo), confirm);
                         // (A run of a diff line ends where its group changes.)
                         let (style, end) = match (&dhl, &diff_colors) {
                             (Some(d), Some(c)) => {
@@ -3637,7 +3649,28 @@ pub(super) fn over_syntax(syn: Option<SynColor>, s: Style) -> Style {
 /// The Visual area over a cluster with the syntax colors `syn` and the match `m`: `win_line` combines the syntax under the match and the
 /// area (`hl_combine_attr(char_attr_base, char_attr_pri)`).
 /// The 'hlsearch' match shows in the area too; the match of 'incsearch' (`highlight_match`) and the preview of a substitution do not.
-pub(super) fn visual_over(syn: Option<SynColor>, m: Option<Style>) -> Style {
+/// The line attribute of a cell (`line_attr`: a sign's `linehl`, `QuickFixLine`, a `CursorLine` with a foreground) and the groups of the
+/// search, which the Visual area puts under it (`hl_combine_attr(search_attr, hl_combine_attr(line_attr, area_attr))`).
+#[derive(Clone, Copy)]
+pub(super) struct LineAttr {
+    pub line: SynColor,
+    pub search: SynColor,
+    pub cur_search: SynColor,
+}
+
+pub(super) fn visual_over(syn: Option<SynColor>, m: Option<Style>, line: Option<LineAttr>) -> Style {
+    if let Some(l) = line {
+        // `hl_combine_attr(char_attr_base, hl_combine_attr(search_attr, hl_combine_attr(line_attr, area_attr)))`: the match under the line
+        // attribute, the area over both (the match of 'incsearch' and the preview of a substitution are not shown).
+        let base = syn.unwrap_or_default();
+        let (a, b) = match m.map(|m| over_syntax(syn, m)) {
+            Some(Style::Dual(a, b)) => (a, b),
+            Some(Style::Match | Style::DecorUnder(_, _, Under::Match)) => (base.0.combine_gui(l.search.0), base.1.combine_gui(l.search.1)),
+            Some(Style::CurSearch | Style::DecorUnder(_, _, Under::CurSearch)) => (base.0.combine_gui(l.cur_search.0), base.1.combine_gui(l.cur_search.1)),
+            _ => base,
+        };
+        return Style::VisualOver(a.combine(l.line.0), b.combine(l.line.1));
+    }
     let (c, o) = syn.unwrap_or_default();
     match m.map(|m| over_syntax(syn, m)) {
         Some(Style::Match) => Style::DecorVisual(c, o, Under::Match),
@@ -3656,21 +3689,21 @@ fn area_cell(st: Style) -> bool {
 
 /// The area over a cluster: the Visual one (`visual_over`), or the match `:s///c` asks about (`confirm`), which is `IncSearch` over the
 /// syntax and nothing else (`highlight_match`: `vi_attr` is `HLF_I`, the search does not show in it).
-pub(super) fn area_over(confirm: bool, syn: Option<SynColor>, m: Option<Style>) -> Style {
-    if confirm { over_syntax(syn, Style::IncSearch) } else { visual_over(syn, m) }
+pub(super) fn area_over(confirm: bool, syn: Option<SynColor>, m: Option<Style>, line: Option<LineAttr>) -> Style {
+    if confirm { over_syntax(under_line(syn, line.map(|l| l.line)), Style::IncSearch) } else { visual_over(syn, m, line) }
 }
 
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
-pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], line: Option<SynColor>, confirm: bool) -> (Style, usize) {
+pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], line: Option<LineAttr>, confirm: bool) -> (Style, usize) {
     // The cluster of the cursor (`hole`) is not in the selection.
     if sel.contains(&i) && hole != Some(i) {
         // The colors of a window match under the area are in its cells too; the run ends where the match starts or ends.
         let color = syntax.get(i).copied().flatten();
         let (style, limit) = match matches.get(matches.partition_point(|(r, _)| r.end <= i)) {
-            Some((r, s)) if r.start <= i => (area_over(confirm, color, Some(*s)), r.end),
-            Some((r, _)) => (area_over(confirm, color, None), r.start),
-            None => (area_over(confirm, color, None), usize::MAX),
+            Some((r, s)) if r.start <= i => (area_over(confirm, color, Some(*s), line), r.end),
+            Some((r, _)) => (area_over(confirm, color, None, line), r.start),
+            None => (area_over(confirm, color, None, line), usize::MAX),
         };
         // (The run ends where the syntax changes too.)
         let same = syntax.get(i..).map_or(usize::MAX, |rest| rest.iter().take_while(|c| **c == color).count().max(1));
@@ -3688,7 +3721,7 @@ pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, match
             // (The run ends where the syntax under the match changes too.)
             let color = syntax.get(i).copied().flatten();
             let same = syntax.get(i..).map_or(usize::MAX, |rest| rest.iter().take_while(|c| **c == color).count().max(1));
-            (over_syntax(under_line(color, line), *s), end.min(r.end).min(i.saturating_add(same)))
+            (over_syntax(under_line(color, line.map(|l| l.line)), *s), end.min(r.end).min(i.saturating_add(same)))
         }
         next => {
             if let Some((r, _)) = next {
