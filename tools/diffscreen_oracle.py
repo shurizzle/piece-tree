@@ -94,6 +94,14 @@ CASES = [
     pair(A, B) + ["windo setlocal stc=%l\\ %{v:virtnum}", "wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 9, 0, {'virt_lines': [[['VL9', 'Comment']]]})"],
     pair(A, B) + ["windo setlocal number", "sign define S text=>> numhl=Error", "sign place 1 line=4 name=S", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 3, 0, {'virt_lines': [[['VL3', 'Comment']]]})"],
     pair(A, B) + ["windo setlocal number signcolumn=yes cursorline", "normal! 5G", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VL4', 'Comment']]], 'virt_lines_above': v:true})"],
+    # Virtual lines and diff filler lines above the top line, part of them scrolled off (`w_topfill`): `win_line` draws the last
+    # virtual lines first, then the filler lines.
+    pair(A, B) + ["wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VA', 'Comment']], [['VB', 'Comment']]], 'virt_lines_above': v:true})", "call winrestview({'lnum': 5, 'topline': 5, 'topfill': 1})"],
+    pair(A, B) + ["wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VA', 'Comment']], [['VB', 'Comment']]], 'virt_lines_above': v:true})", "call winrestview({'lnum': 5, 'topline': 5, 'topfill': 2})"],
+    pair(A, B) + ["wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VA', 'Comment']], [['VB', 'Comment']]], 'virt_lines_above': v:true})", "call winrestview({'lnum': 5, 'topline': 5, 'topfill': 3})"],
+    pair(A, B) + ["wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VA', 'Comment']], [['VB', 'Comment']]], 'virt_lines_above': v:true})", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 3, 0, {'virt_lines': [[['VC', 'Comment']]]})", "call winrestview({'lnum': 5, 'topline': 5, 'topfill': 2})"],
+    pair(A, B) + ["windo setlocal stc=%l\\ %{v:virtnum}", "wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VA', 'Comment']], [['VB', 'Comment']]], 'virt_lines_above': v:true})", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 3, 0, {'virt_lines': [[['VC', 'Comment']]]})", "call winrestview({'lnum': 5, 'topline': 5, 'topfill': 3})"],
+    pair(A, B) + ["windo setlocal number", "wincmd l", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 4, 0, {'virt_lines': [[['VA', 'Comment']], [['VB', 'Comment']]], 'virt_lines_above': v:true})", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 3, 0, {'virt_lines': [[['VC', 'Comment']]]})", "call winrestview({'lnum': 5, 'topline': 5, 'topfill': 1})"],
 ]
 
 if __name__ == "__main__":

@@ -707,30 +707,33 @@ impl Editor {
         spans
     }
 
-    /// Filler row `k` of the `total` above line `n` (from 0; the line count for the ones below the last line), `shown` of them drawn: a
-    /// virtual line of `fill` or a filler line of diff mode. None when 'statuscolumn' asks for the window to be drawn again.
+    /// Filler row `r` of the `shown` above line `n` (from 0; the line count for the ones below the last line): a virtual line of `fill`
+    /// or a filler line of diff mode. None when 'statuscolumn' asks for the window to be drawn again.
     #[allow(clippy::too_many_arguments)]
-    fn filler_row(&mut self, w: usize, n: usize, lay: &FillerGutter, k: usize, fill: &[super::virttext::VtLine], total: usize, shown: usize, ded: Style, tabs: graphemes::Tabs) -> Option<Vec<Span>> {
+    fn filler_row(&mut self, w: usize, n: usize, lay: &FillerGutter, r: usize, fill: &[super::virttext::VtLine], shown: usize, ded: Style, tabs: graphemes::Tabs) -> Option<Vec<Span>> {
+        // `win_line`: of the `filler_lines` rows (`w_topfill` on the top line), the first `n_virt_lines` are the last virtual lines
+        // (`kv_size(virt_lines) - index`), the rest filler lines of diff mode.
+        let nvl = fill.len().min(shown);
+        let vl = (r < nvl).then(|| &fill[fill.len() - nvl + r]);
         // (`win_line` skips the columns of a virtual line with `virt_lines_leftcol`.)
-        let gut = if fill.get(k).is_some_and(|l| l.leftcol) { None } else { Some(self.filler_gutter(n, lay, k, fill, total, shown)?) };
-        Some(match fill.get(k) {
+        let gut = if vl.is_some_and(|l| l.leftcol) { None } else { Some(self.filler_gutter(n, lay, r, fill, shown)?) };
+        Some(match vl {
             Some(l) => self.virt_line_row(l, w, lay.gutter, gut, tabs),
             None => self.diff_filler_row(w, gut.unwrap_or_default(), ded),
         })
     }
 
-    /// The columns left of a filler row of line `n` (from 0).
-    /// The columns before the text of filler row `k` of the `total` above line `n` (`fill` virtual lines first, then the filler lines of
-    /// diff mode; `shown` of them drawn, the last ones). None when 'statuscolumn' asks for the window to be drawn again.
-    pub(super) fn filler_gutter(&mut self, n: usize, lay: &FillerGutter, k: usize, fill: &[super::virttext::VtLine], total: usize, shown: usize) -> Option<Vec<Span>> {
+    /// The columns before the text of filler row `r` of the `shown` above line `n` (`filler_row`). None when 'statuscolumn' asks for
+    /// the window to be drawn again.
+    pub(super) fn filler_gutter(&mut self, n: usize, lay: &FillerGutter, r: usize, fill: &[super::virttext::VtLine], shown: usize) -> Option<Vec<Span>> {
         // `win_line`: `virtnum` counts from the first filler row; the rows that `(n_virt_lines - filler_todo) < n_virt_below` says
         // belong to the line above (Neovim counts its diff filler lines in that too) take its `numhl` (`get_line_number_attr`).
         let nvb = fill.iter().filter(|l| l.below).count() as isize;
-        let (nvl, r) = (fill.len().min(shown) as isize, (k + shown - total) as isize);
+        let (nvl, r) = (fill.len().min(shown) as isize, r as isize);
         let prev = nvl - shown as isize + r < nvb;
         if lay.stc {
             let set_rel = r == 0 || r == nvb;
-            return self.stc_filler_spans(n as i64 + 1, k as i64 - total as i64, prev, set_rel, lay.gutter, lay.fdc);
+            return self.stc_filler_spans(n as i64 + 1, r as i64 - shown as i64, prev, set_rel, lay.gutter, lay.fdc);
         }
         Some(self.filler_gutter_cols(n, lay, prev))
     }
@@ -1483,14 +1486,14 @@ impl Editor {
                     last_fill_done = true;
                     let fill = self.virt_fill(n);
                     let dfill = self.diff_check_fill(n as i64 + 1) as usize;
-                    // (A window scrolled to the filler lines of the last line shows `w_topfill` of them, the last ones.)
+                    // (A window scrolled to the filler lines of the last line shows `w_topfill` of them.)
                     let total = fill.len() + dfill;
                     let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(total) } else { total };
-                    for k in total - shown..total {
+                    for r in 0..shown {
                         if rows.len() >= self.win.rows {
                             break;
                         }
-                        let Some(row) = self.filler_row(w, n, &filler, k, &fill, total, shown, ded, tabs) else { return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0, scroll: None, gutter_spans: Vec::new() } };
+                        let Some(row) = self.filler_row(w, n, &filler, r, &fill, shown, ded, tabs) else { return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0, scroll: None, gutter_spans: Vec::new() } };
                         rows.push(row);
                         keys.push(None);
                         text_rows.push(None);
@@ -1513,18 +1516,18 @@ impl Editor {
                 n += 1;
                 continue;
             }
-            // The virtual lines above the line, over the rows of its text. The top line shows `w_topfill` of them (the last ones).
+            // The virtual lines above the line, over the rows of its text. The top line shows `w_topfill` of them (`filler_row`).
             {
                 let fill = self.virt_fill(n);
                 // The filler lines of diff mode come below the virtual lines (`filler_lines` of `win_line`).
                 let dfill = self.diff_check_fill(n as i64 + 1) as usize;
                 let total = fill.len() + dfill;
                 let shown = if n == self.win.top { (self.win.topfill.max(0) as usize).min(total) } else { total };
-                for k in total - shown..total {
+                for r in 0..shown {
                     if rows.len() >= self.win.rows {
                         break;
                     }
-                    let Some(row) = self.filler_row(w, n, &filler, k, &fill, total, shown, ded, tabs) else { return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0, scroll: None, gutter_spans: Vec::new() } };
+                    let Some(row) = self.filler_row(w, n, &filler, r, &fill, shown, ded, tabs) else { return Pane { rows: Vec::new(), cursor: (0, 0), cursor_rows: 0..0, gutter: 0, scroll: None, gutter_spans: Vec::new() } };
                         rows.push(row);
                     keys.push(None);
                     text_rows.push(None);

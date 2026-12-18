@@ -10668,6 +10668,9 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         e.msgs.clear();
         e.frame(80, 24);
         e.source_string("case.vim", &script.join("\n"));
+        // The script is an RPC request: Neovim runs it as the `K_EVENT` of a Normal mode command, whose end (`normal_finish_command`)
+        // makes the bound windows follow.
+        e.check_binds();
         e.command("redraw");
         // `"mouse {button} {action} {modifier} {row} {col}` lines: mouse events after the script, at one time (`nvim_input_mouse()`).
         let now = Instant::now();

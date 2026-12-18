@@ -72,10 +72,15 @@ scrolling, closing and hiding windows. 381 match; the 3 in `KNOWN` are windows w
 them out at the next `hasFolding`, and an Insert mode edit can drop that request (`foldUpdate` does nothing in Insert mode), while
 rim works them out when the diffs are redrawn (see [limitations.md](limitations.md)). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`.
 
-`diff_draws_as_neovim_does` replays `editor/diffscreen.cases` (`tools/diffscreen_oracle.py`, 69 screens recorded through
+`diff_draws_as_neovim_does` replays `editor/diffscreen.cases` (`tools/diffscreen_oracle.py`, 75 screens recorded through
 `tools/nvim_ui.py`): 'diffopt' `inline:`, `-filler`, `iwhite`, `linematch`, the columns, 'cursorline', 'hlsearch', Visual,
 'list', 'nowrap', 'showbreak', 'breakindent', Tabs, wide chars, custom `Diff*` groups, 'winhighlight', signs, virtual text and
-lines, edits, `:diffget`, 'colorcolumn', 'cursorcolumn', 'statuscolumn' on the filler rows. All match.
+lines, edits, `:diffget`, 'colorcolumn', 'cursorcolumn', 'statuscolumn' on the filler rows, virtual and filler lines above a top
+line part of them scrolled off. All match. The script of a case is an RPC request to Neovim, so the test runs `check_binds` after it
+(`normal_finish_command` of its `K_EVENT`).
+
+Above a line the virtual lines come first, then the filler lines of diff mode; with `w_topfill` on the top line, `win_line` draws
+the last `min(virtual lines, w_topfill)` virtual lines and fills the rest with filler lines (`filler_row`).
 
 The filler rows and the rows of `virt_lines` get the columns of `draw_statuscol` with a negative `v:virtnum` (from `-filler_lines`):
 `v:lnum` and `v:relnum` are set on the first filler row and on the first one of the line itself (`v:lnum` is the line above for
