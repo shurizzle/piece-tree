@@ -122,6 +122,8 @@ pub(super) struct Options {
     /// `'conceallevel'` (0 to 3) and `'concealcursor'` (`n`, `v`, `i`, `c`): how concealed text is shown and in which modes the cursor line is concealed too.
     pub conceallevel: usize,
     pub concealcursor: String,
+    /// `'cursorlineopt'`: what 'cursorline' highlights (`line`, `screenline`, `number`, `both`; `culopt_flags` reads it).
+    pub cursorlineopt: String,
     /// `'winhighlight'`: `{hl-from}:{hl-to}` pairs, the groups the window draws with another group (an empty `{hl-to}` clears it).
     pub winhighlight: String,
     /// `parse_winhl_opt` invalidated the items of the window's namespace (`hl_valid++`) and then refused the value: the value stays and
@@ -572,6 +574,7 @@ impl Default for Options {
             breakindentopt: String::new(),
             conceallevel: 0,
             concealcursor: String::new(),
+            cursorlineopt: "both".into(),
             winhighlight: String::new(),
             winhl_dead: false,
             breakat: " \t!@*-+;:,./?".into(),
@@ -898,6 +901,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("breakindentopt", Some("briopt"), false),
     ("conceallevel", Some("cole"), false),
     ("concealcursor", Some("cocu"), false),
+    ("cursorlineopt", Some("culopt"), false),
     ("winhighlight", Some("winhl"), false),
     ("breakat", Some("brk"), false),
     ("tabstop", Some("ts"), false),
@@ -1112,6 +1116,31 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
     BY_NAME.get(name).copied()
 }
 
+/// The flags of 'cursorlineopt' (`kOptCuloptFlag*`).
+pub(super) const CULOPT_LINE: u8 = 0x01;
+pub(super) const CULOPT_SCREENLINE: u8 = 0x02;
+pub(super) const CULOPT_NUMBER: u8 = 0x04;
+
+/// `fill_culopt_flags`: the flags of a value of 'cursorlineopt', none for a bad one (`line` and `screenline` together are one).
+pub(super) fn culopt_flags(val: &str) -> Option<u8> {
+    let mut p = val;
+    let mut flags = 0;
+    while !p.is_empty() {
+        for (name, f) in [("line", CULOPT_LINE), ("both", CULOPT_LINE | CULOPT_NUMBER), ("number", CULOPT_NUMBER), ("screenline", CULOPT_SCREENLINE)] {
+            if let Some(rest) = p.strip_prefix(name) {
+                p = rest;
+                flags |= f;
+                break;
+            }
+        }
+        if !p.is_empty() && !p.starts_with(',') {
+            return None;
+        }
+        p = p.strip_prefix(',').unwrap_or(p);
+    }
+    (flags & CULOPT_LINE == 0 || flags & CULOPT_SCREENLINE == 0).then_some(flags)
+}
+
 /// `check_colorcolumn`: the columns of 'colorcolumn' (from 0) with 'textwidth' `tw`, sorted and without duplicates, none for a bad value.
 /// A `+N` or `-N` is left out without a 'textwidth' or when it comes before the first column; column 0 gives -1, which ends the list
 /// for `win_line` as its end marker does.
@@ -1288,7 +1317,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "cursorcolumn", "colorcolumn", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "cursorlineopt", "cursorcolumn", "colorcolumn", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1642,6 +1671,7 @@ impl Options {
             "breakindentopt" => format!("breakindentopt={}", self.breakindentopt),
             "conceallevel" => format!("conceallevel={}", self.conceallevel),
             "concealcursor" => format!("concealcursor={}", self.concealcursor),
+            "cursorlineopt" => format!("cursorlineopt={}", self.cursorlineopt),
             "winhighlight" => format!("winhighlight={}", self.winhighlight),
             "breakat" => format!("breakat={}", self.breakat),
             "foldenable" => on(self.fold.enable, name),
@@ -2300,6 +2330,8 @@ impl Options {
                 }
                 self.concealcursor = value.to_string();
             }
+            // `did_set_cursorlineopt`: `fill_culopt_flags` reads the value, an empty one is no value.
+            "cursorlineopt" => self.cursorlineopt = culopt_flags(value).filter(|_| !value.is_empty()).map(|_| value.to_string()).ok_or_else(invalid)?,
             // `did_set_winhighlight`: `parse_winhl_opt`, pairs of group names, the second one may be empty.
             // A group name `syn_check_group` refuses gives its error first, then `E474`.
             "winhighlight" => match winhl_check(value) {
@@ -2777,7 +2809,7 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
+        "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
@@ -3079,6 +3111,7 @@ fn meta(name: &str) -> Meta {
         "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
         "shortmess" | "mouse" | "cpoptions" | "breakat" | "concealcursor" => Meta { flaglist: true, ..m },
         "breakindentopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
+        "cursorlineopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "winhighlight" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "whichwrap" => Meta { comma: true, flaglist: true, ..m },
         "comments" => Meta { comma: true, onecomma: true, nodup: true, ..m },
@@ -3458,6 +3491,7 @@ pub struct WinOpts {
     pub breakindentopt: String,
     pub conceallevel: usize,
     pub concealcursor: String,
+    pub cursorlineopt: String,
     pub winhighlight: String,
     /// `parse_winhl_opt` invalidated the items of the window's namespace (`hl_valid++`) and then refused the value: the value stays and
     /// changes nothing until one is taken.
@@ -3482,14 +3516,29 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 }
 
 impl WinOpts {
+    /// `w_p_culopt_flags`.
+    pub fn culopt(&self) -> u8 {
+        culopt_flags(&self.cursorlineopt).unwrap_or(0)
+    }
+
+    /// 'cursorline' highlights the text of the cursor line (`w_p_culopt_flags != kOptCuloptFlagNumber`).
+    pub fn cul_text(&self) -> bool {
+        self.cursorline && self.culopt() != CULOPT_NUMBER
+    }
+
+    /// `use_cursor_line_highlight`: 'cursorline' highlights the number, sign and fold columns of the cursor line.
+    pub fn cul_number(&self) -> bool {
+        self.cursorline && self.culopt() & CULOPT_NUMBER != 0
+    }
+
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3590,6 +3639,9 @@ impl WinOpts {
         if has("concealcursor") {
             self.concealcursor.clone_from(&from.concealcursor);
         }
+        if has("cursorlineopt") {
+            self.cursorlineopt.clone_from(&from.cursorlineopt);
+        }
         if has("winhighlight") {
             self.winhighlight.clone_from(&from.winhighlight);
             self.winhl_dead = from.winhl_dead;
@@ -3605,6 +3657,7 @@ impl WinOpts {
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
         (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
         (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());
+        o.cursorlineopt.clone_from(&self.cursorlineopt);
         o.winhighlight.clone_from(&self.winhighlight);
         o.winhl_dead = self.winhl_dead;
         o.arabic = self.arabic;

@@ -244,8 +244,18 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
 pub(super) const EXPLICIT: u32 = 2;
 
 fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
-    let st = plane(style, ui, false);
-    let other = plane(style, alt, true);
+    let (mut st, mut other) = (plane(style, ui, false), plane(style, alt, true));
+    // `apply_cursorline_highlight`: a `CursorLine` with a foreground (in either plane) is the line attribute, over the char's
+    // (`hl_combine_attr(char_attr, line_attr)`); one without is the low-priority one below.
+    let high = line_bg && (ui.cursor_line.fg.is_some() || alt.cursor_line.fg.is_some());
+    if high {
+        (st, other) = if super::render::over_line(style) {
+            (ui.cursor_line.combine(st), alt.cursor_line.combine(other))
+        } else {
+            (st.combine(ui.cursor_line), other.combine(alt.cursor_line))
+        };
+    }
+    let line_bg = line_bg && !high;
     // A span's own background (matches) wins over the cursor line's, unless it is the default one in the plane drawn: then the cursor
     // line's wins in both planes (`win_line`: `hl_combine_attr(char_attr, line_attr_lowprio)`).
     let over = line_bg && st.bg.is_none();

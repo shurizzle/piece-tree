@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records what Neovim draws for 'colorcolumn' and 'cursorcolumn' (`win_line`: `ColorColumn` and `CursorColumn` under the colors of a
+"""Records what Neovim draws for 'colorcolumn', 'cursorcolumn', 'cursorline' and 'cursorlineopt' (`win_line`: `ColorColumn` and `CursorColumn` under the colors of a
 cell out of a match and of the Visual area, past the end of the line up to the rightmost column, on the rows of a wrapped line, after
 'showbreak', on a closed fold, with 'list', inline virtual text, hidden text, 'nowrap' scrolled, 'rightleft', diff mode) and the
 errors of a bad value as `crates/rim/src/editor/colcol.cases`.
@@ -24,6 +24,12 @@ def text(*before, lines=T):
     # (JSON is a Vim double-quoted string: `\t` is a Tab.)
     return list(before) + [f"call setline(1, {json.dumps(lines, ensure_ascii=False)})"]
 
+
+# The quickfix window: `QuickFixLine` on the current entry, and a `CursorLine` with a foreground combined over it (`win_line`).
+QF = ["cgetexpr ['a.txt:1:one', 'a.txt:2:two', 'a.txt:3:three', 'b.txt:4:four']", "copen", "call setqflist([], 'a', {'idx': 2})"]
+# ... and a location list window of the same entries with the cursor on its current one: the screen has `CursorLine` alone, `QuickFixLine`
+# alone and the two together.
+LL = ["wincmd p", "lgetexpr ['a.txt:1:one', 'a.txt:2:two', 'a.txt:3:three']", "lopen", "call setloclist(0, [], 'a', {'idx': 2})", "set cul", "normal! 2G"]
 
 CASES = [
     text("set cc=10"),
@@ -66,6 +72,66 @@ CASES = [
     text("hi ColorColumn ctermbg=1 guibg=Red", "hi CursorColumn ctermfg=2 cterm=bold guifg=Green gui=bold", "set cc=3 cuc") + ["normal! 2G6|"],
     text("hi ColorColumn ctermfg=3 guifg=Yellow", "set cc=2,3 cul") + ["normal! 2G"],
     text("hi CursorLine ctermfg=4 guifg=Blue", "set cc=2,3 cul") + ["normal! 2G"],
+    # A `CursorLine` with a foreground is the line attribute, under a window match (`hl_combine_attr(line_attr, search_attr)`); one without is
+    # under the match too, as a low-priority one: a match of a group with the colors expected shows the same attribute when they are right.
+    ["hi CursorLine ctermfg=4 ctermbg=7 cterm=bold guifg=Blue guibg=Gray gui=bold", "hi Ref ctermfg=4 ctermbg=7 cterm=bold guifg=Blue guibg=Gray gui=bold",
+     "hi Kw ctermfg=1 guifg=Red", "call setline(1, ['abc def', 'REF'])", "call matchadd('Kw', 'abc')", "call matchadd('Ref', 'REF')", "set cul"],
+    ["hi CursorLine ctermbg=7 guibg=Gray", "hi Ref ctermfg=1 ctermbg=7 guifg=Red guibg=Gray", "hi Ref2 ctermbg=7 guibg=Gray",
+     "hi Kw ctermfg=1 guifg=Red", "call setline(1, ['abc def', 'REF', 'REF2'])", "call matchadd('Kw', 'abc')", "call matchadd('Ref', 'REF\\>')", "call matchadd('Ref2', 'REF2')", "set cul"],
+    ["hi CursorLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Ref ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Kw ctermfg=1 ctermbg=3 guifg=Red guibg=Yellow",
+     "call setline(1, ['abc def', 'REF'])", "call matchadd('Kw', 'abc')", "call matchadd('Ref', 'REF')", "set cul"],
+    # An extmark's `hl_group` is under the line attribute, a window match over it (`Ref`, `Ref2`: the colors expected).
+    ["hi CursorLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Ref ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Kw ctermfg=1 ctermbg=3 guifg=Red guibg=Yellow",
+     "call setline(1, ['abc def', 'REF'])", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 0, 0, #{end_col: 3, hl_group: 'Kw'})", "call matchadd('Ref', 'REF')", "set cul"],
+    ["hi LH ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Ref ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Kw ctermfg=1 ctermbg=3 guifg=Red guibg=Yellow",
+     "hi M ctermfg=1 guifg=Red", "hi Ref2 ctermfg=1 ctermbg=7 guifg=Red guibg=Gray", "sign define S linehl=LH",
+     "call setline(1, ['abc def', 'REF', 'REF2'])", "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 0, 0, #{end_col: 3, hl_group: 'Kw'})",
+     "call matchadd('M', 'def')", "call matchadd('Ref', 'REF\\>')", "call matchadd('Ref2', 'REF2')", "sign place 1 line=1 name=S buffer=1", "normal! 2G"],
+    ["hi LH ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi M ctermfg=1 guifg=Red", "hi Ref ctermfg=1 ctermbg=7 guifg=Red guibg=Gray", "sign define S linehl=LH", "set hls",
+     "call setline(1, ['abc def', 'REF'])", "let @/ = 'abc'", "hi Search ctermfg=1 guifg=Red ctermbg=NONE guibg=NONE", "call matchadd('Ref', 'REF')", "sign place 1 line=1 name=S buffer=1", "normal! 2G"],
+    # 'cursorlineopt': the text, the number, sign and fold columns, the screen row of the cursor on a wrapped line.
+    text("set cul culopt=number nu") + ["normal! 2G"],
+    text("set cul culopt=line nu") + ["normal! 2G"],
+    text("set cul culopt=line nu signcolumn=yes foldcolumn=2") + ["normal! 2G"],
+    text("set cul culopt=number nu signcolumn=yes foldcolumn=2") + ["normal! 2G"],
+    text("set cul culopt=screenline nu") + ["normal! 2G"],
+    text("set cul culopt=screenline nu") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu") + ["normal! 2G$"],
+    text("set cul culopt=screenline,number nu rnu") + ["normal! 2G90|"],
+    text("set cul culopt=both nu rnu") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nonu") + ["normal! 7G$"],
+    text("set cul culopt=screenline nu showbreak=>>") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu breakindent") + ["normal! 7G$"],
+    text("set cul culopt=screenline nu linebreak") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu cpo+=n") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu cc=5,100") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu cuc") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nowrap") + ["normal! 2G90|"],
+    text("set cul nowrap") + ["normal! 2G90|"],
+    text("set nowrap") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu") + ["normal! 2G90|", "2,3fold"],
+    text("set cul nu") + ["normal! 2G90|", "2,3fold"],
+    text("set nu") + ["normal! 2G90|", "2,3fold", "normal! j"],
+    text("set nu") + ["normal! 2G90|", "2,3fold", "normal! jk"],
+    text("set nu") + ["2,3fold", "normal! 2G"],
+    text("set nu") + ["normal! 2G90|", "2,3fold", "redraw", "normal! zo"],
+    text("set nu") + ["normal! 2G90|", "1,3fold", "normal! zo", "2,3fold"],
+    text("hi CursorLine ctermfg=4 guifg=Blue", "set cul culopt=screenline nu") + ["normal! 2G90|"],
+    text("set cul culopt=screenline nu", "let &stc = '%l %r '") + ["normal! 2G90|"],
+    text("set cul culopt=line nu", "let &stc = '%l %r '") + ["normal! 2G90|"],
+    text("set cul culopt=number,screenline", "split") + ["normal! 2G90|", "wincmd j", "normal! 2G"],
+    QF + ["hi CursorLine ctermfg=4 cterm=bold guifg=Blue gui=bold", "hi QuickFixLine ctermfg=1 ctermbg=3 cterm=underline guifg=Red guibg=Yellow gui=underline", "set cul culopt=screenline"] + LL,
+    QF + ["hi CursorLine ctermfg=4 cterm=bold guifg=Blue gui=bold", "set cul culopt=screenline"] + LL,
+    QF + ["set cul", "normal! 2G"],
+    QF + ["set cul", "normal! 3G"],
+    QF + ["hi CursorLine ctermfg=4 guifg=Blue", "set cul", "normal! 2G"],
+    QF + ["hi CursorLine ctermfg=4 guifg=Blue", "set cul", "normal! 3G"],
+    QF + ["hi CursorLine ctermfg=4 cterm=bold guifg=Blue gui=bold", "hi QuickFixLine ctermfg=1 ctermbg=3 cterm=underline guifg=Red guibg=Yellow gui=underline", "set cul", "normal! 2G"],
+    QF + ["hi CursorLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi QuickFixLine ctermbg=3 guibg=Yellow", "set cul", "normal! 2G"],
+    QF + ["hi CursorLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi QuickFixLine ctermbg=3 guibg=Yellow", "set cul", "wincmd p"],
+    QF + ["hi CursorLine ctermfg=4 cterm=bold guifg=Blue gui=bold", "hi QuickFixLine ctermfg=1 ctermbg=3 cterm=underline guifg=Red guibg=Yellow gui=underline", "set cul", "normal! 1G"] + LL,
+    QF + ["hi CursorLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi QuickFixLine ctermbg=3 guibg=Yellow", "set cul", "normal! 1G"] + LL,
+    QF + ["hi CursorLine ctermbg=7 guibg=Gray", "hi QuickFixLine ctermfg=1 ctermbg=3 guifg=Red guibg=Yellow", "set cul", "normal! 1G"] + LL,
     text("set cc=10") + ["2,3fold"],
     text("set cc=10,70") + ["2,3fold", "set foldcolumn=1 number"],
     text("set cc=10") + ["call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 1, 2, {'virt_text': [['INL', 'Comment']], 'virt_text_pos': 'inline'})"],

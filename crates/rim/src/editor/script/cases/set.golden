@@ -25110,3 +25110,32 @@ noexpandtab
 Vim(set):E474: Invalid argument: icm=foo
 50
 nosplit nosplit
+"---
+
+  cursorlineopt=both
+  cursorlineopt=both
+both both both
+line -> line
+screenline -> screenline
+number -> number
+both -> both
+number,line -> number,line
+screenline,number -> screenline,number
+line,screenline Vim(let):E474: Invalid argument
+both,screenline Vim(let):E474: Invalid argument
+ Vim(let):E474: Invalid argument
+, -> ,
+foo Vim(let):E474: Invalid argument
+line,,number -> line,,number
+lines Vim(let):E474: Invalid argument
+line,line -> line,line
+number,both -> number,both
+"---
+
+number
+number number
+number,screenline
+number
+line,number
+Vim(set):E474: Invalid argument: culopt+=screenline
+both

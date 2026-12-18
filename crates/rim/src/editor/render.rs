@@ -83,11 +83,19 @@ impl WinHl {
             None => base,
             // A low-priority `CursorLine` (no foreground) with a background goes over a char whose background is the window's `Normal`
             // one (in the plane the screen draws).
+            // A `CursorLine` with a foreground is the line attribute, over the colors of the text.
+            Some(o) if (cul.0.fg.is_some() || cul.1.fg.is_some()) && !over_line(st) => (normal.0.combine(o.0).combine(cul.0), normal.1.combine(o.1).combine(cul.1)),
             Some(o) if cul_over(cul, normal.0.combine(o.0).bg, normal.0.bg) => (normal.0.combine(o.0).combine(cul.0), normal.1.combine(o.1).combine(cul.1)),
             Some(o) => (base.0.combine(o.0), base.1.combine(o.1)),
         };
         if tag == 0 { Style::Dual(a, b) } else { Style::Tag(a, b, tag) }
     }
+}
+
+/// `win_line`: the colors a span has go over the line attribute (`char_attr_pri = hl_combine_attr(line_attr, search_attr)`, the same for the
+/// Visual area): a search match, the Visual area, a window match (`Dual`). The colors of the text (syntax, extmarks: `Code`) are under it.
+pub(super) fn over_line(st: Style) -> bool {
+    matches!(st, Style::Match | Style::IncSearch | Style::CurSearch | Style::Substitute | Style::Reverse | Style::VisualOver(..) | Style::DecorUnder(..) | Style::DecorVisual(..) | Style::Dual(..) | Style::Tag(..))
 }
 
 /// `win_line`: the low-priority line attribute (`CursorLine` with no foreground) goes over the char's when the line has a background and
@@ -538,7 +546,7 @@ impl Editor {
         let whl = self.win_hl(self.win.id, false);
         let group = |n: &str| whl.group(n).unwrap_or_else(|| (self.hl_groups.style(n, env).unwrap_or_default(), self.hl_groups.style(n, alt_env).unwrap_or_default()));
         let groups = ["DiffAdd", "DiffChange", "DiffDelete", "DiffText", "DiffTextAdd"].map(group);
-        let cul = (self.win.opts.cursorline && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| group("CursorLine"));
+        let cul = (self.win.opts.cul_text() && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| group("CursorLine"));
         let normal_bg = whl.normal_bg().unwrap_or_else(|| self.hl_groups.style("Normal", env).unwrap_or_default().bg);
         DiffColors { groups, cul, normal_bg, ui: hl::Ui::new(&self.hl_groups, env), alt: hl::Ui::new(&self.hl_groups, alt_env) }
     }
@@ -776,9 +784,24 @@ impl Editor {
         self.fdc_count() + self.sign_cells()
     }
 
-    /// The group of the fold column of a line: `CursorLineFold` on the cursor line of the current window with 'cursorline'.
+    /// `margin_columns_win`: the virtual columns (`left..right`) of the screen row of the cursor, the cursor line of 'cursorline' with
+    /// `screenline` in 'cursorlineopt' on a line that wraps (`cul_screenline`); every column otherwise.
+    fn cul_vcols(&self, wrap: bool) -> (usize, usize) {
+        if !(wrap && self.win.opts.culopt() & super::options::CULOPT_SCREENLINE != 0) {
+            return (0, usize::MAX);
+        }
+        let v = if self.win.view.valid & super::topline::VALID_VIRTCOL != 0 { self.win.view.virtcol } else { self.cursor_vcols().2 } as isize;
+        let (w1, w2) = self.widths();
+        if v >= w1 && w2 > 0 {
+            (((v - w1) / w2 * w2 + w1) as usize, (w1 + ((v - w1) / w2 + 1) * w2) as usize)
+        } else {
+            (0, w1.max(0) as usize)
+        }
+    }
+
+    /// The group of the fold column of a line: `CursorLineFold` on the cursor line with 'cursorline' (`use_cursor_line_highlight`).
     fn fold_column_style(&self, on_cursor: bool) -> Style {
-        if self.win.opts.cursorline && on_cursor { Style::CursorFoldColumn } else { Style::FoldColumn }
+        if self.win.opts.cul_number() && on_cursor { Style::CursorFoldColumn } else { Style::FoldColumn }
     }
 
     /// `fill_foldcolumn`: the `fdc` cells of the fold column of line `lnum` (from 1): `-` where a fold starts, `+` on a closed one,
@@ -1226,6 +1249,9 @@ impl Editor {
         if self.win.nr_seen != num_w {
             self.win.nr_seen = num_w;
             self.win.view.valid &= !(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT | super::topline::VALID_TOPLINE);
+            // The `validate_virtcol` of `win_line` (`decor_providers_setup`) makes it again without looking at folds: the ruler of a closed fold
+            // shows the column of the cursor in its line until the cursor is worked out again.
+            self.validate_virtcol();
         }
         WinLayout { old_botline, w, vts, text, wrap, nu, rnu, fdc, sc, gutter, num_w, stc, text_w }
     }
@@ -1352,32 +1378,6 @@ impl Editor {
         // Where such a mark meets the syntax, its group goes into the colors of the syntax, below them; elsewhere it is drawn as the others.
         let syn0 = syntax.clone();
         let under_syntax = |i: usize, k: usize| syn0.get(i).and_then(|l| l.get(k)).copied().flatten().is_some();
-        let syntax: Rc<Vec<LineStyles>> = if ext_hl.iter().any(|e| e.2) {
-            Rc::new(
-                syntax
-                    .iter()
-                    .enumerate()
-                    .map(|(i, line)| {
-                        let mut under: Vec<Option<SynColor>> = vec![None; line.len()];
-                        for (ranges, style, low) in &ext_hl {
-                            let (true, Style::Dual(a, b)) = (*low, *style) else { continue };
-                            for k in ranges.get(i).into_iter().flatten().flat_map(Clone::clone).filter(|&k| under_syntax(i, k)) {
-                                under[k] = Some(under[k].map_or((a, b), |(u0, u1)| (u0.combine_gui(a), u1.combine(b))));
-                            }
-                        }
-                        if under.iter().all(Option::is_none) {
-                            return line.clone();
-                        }
-                        line.iter().zip(under).map(|(s, u)| match (s, u) {
-                            (Some((s0, s1)), Some((u0, u1))) => Some((u0.combine_gui(*s0), u1.combine(*s1))),
-                            (s, _) => *s,
-                        }).collect()
-                    })
-                    .collect(),
-            )
-        } else {
-            syntax
-        };
         let overlay = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
             *v = mem::take(v).into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
             v.push((r.clone(), style));
@@ -1414,36 +1414,47 @@ impl Editor {
             v
         };
         let ext_lines: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len()).map(ext_of).collect();
+        // `decor_attr`: the colors of the marks are those of the text, with the syntax (`hl_combine_attr(syntax_attr, extmark_attr)`), under
+        // the line attribute, the matches and the Visual area.
+        let syntax: Rc<Vec<LineStyles>> = if ext_hl.is_empty() {
+            syntax
+        } else {
+            Rc::new(
+                (0..visible.len().max(syntax.len()))
+                    .map(|i| {
+                        let line = syntax.get(i).map_or(&[][..], |l| &l[..]);
+                        let len = ext_hl.iter().filter_map(|e| e.0.get(i)?.iter().map(|r| r.end).max()).max().unwrap_or(0).max(line.len());
+                        let mut under: Vec<Option<SynColor>> = vec![None; len];
+                        for (ranges, style, low) in &ext_hl {
+                            let (true, Style::Dual(a, b)) = (*low, *style) else { continue };
+                            for k in ranges.get(i).into_iter().flatten().flat_map(Clone::clone).filter(|&k| under_syntax(i, k)) {
+                                under[k] = Some(under[k].map_or((a, b), |(u0, u1)| (u0.combine_gui(a), u1.combine(b))));
+                            }
+                        }
+                        let mut out: Vec<Option<SynColor>> = (0..len).map(|k| match (line.get(k).copied().flatten(), under[k]) {
+                            (Some((s0, s1)), Some((u0, u1))) => Some((u0.combine_gui(s0), u1.combine(s1))),
+                            (s, _) => s,
+                        }).collect();
+                        for (r, st) in &ext_lines[i] {
+                            let Style::Dual(a, b) = *st else { continue };
+                            for c in &mut out[r.clone()] {
+                                *c = Some(c.map_or((a, b), |(s0, s1)| (s0.combine_gui(a), s1.combine(b))));
+                            }
+                        }
+                        out.into()
+                    })
+                    .collect(),
+            )
+        };
         let compl_ins = self.ins_compl_col_range().filter(|(line, _, _)| active && *line < text.line_count()).map(|(line, r, g)| {
             let base = text.line_to_offset(line);
             (search::visible_ranges(&text, std::iter::once(base + r.start..base + r.end), visible.clone()), self.both_planes(|e| self.hl_groups.style(g, e).unwrap_or_default()))
         });
         let matches: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len())
             .map(|i| {
-                let mut v: Vec<(Range<usize>, Style)> = ext_lines[i].clone();
-                let ext_v = v.clone();
-                // A match over the range of a mark combines with it (`hl_combine_attr(decor_attr, search_attr)`).
-                let over_ext = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
-                    overlay(v, r, style);
-                    for (er, es) in &ext_v {
-                        let mid = er.start.max(r.start)..er.end.min(r.end);
-                        if mid.is_empty() {
-                            continue;
-                        }
-                        let under = match style {
-                            Style::Match => Some(Under::Match),
-                            Style::CurSearch => Some(Under::CurSearch),
-                            Style::IncSearch => Some(Under::IncSearch),
-                            Style::Substitute => Some(Under::Substitute),
-                            _ => None,
-                        };
-                        match (es, style, under) {
-                            (Style::Dual(e1, e2), Style::Dual(m1, m2), _) => overlay(v, &mid, Style::Dual(e1.combine_gui(m1), e2.combine_gui(m2))),
-                            (Style::Dual(e1, e2), _, Some(u)) => overlay(v, &mid, Style::DecorUnder(*e1, *e2, u)),
-                            _ => {}
-                        }
-                    }
-                };
+                let mut v: Vec<(Range<usize>, Style)> = Vec::new();
+                // (A match over the range of a mark combines with it in `over_syntax`: `hl_combine_attr(decor_attr, search_attr)`.)
+                let over_ext = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| overlay(v, r, style);
                 for (ranges, style, _) in win_matches.iter().filter(|m| !m.2) {
                     ranges.get(i).into_iter().flatten().for_each(|r| over_ext(&mut v, r, *style));
                 }
@@ -1567,10 +1578,10 @@ impl Editor {
                     spans.extend(self.sign_col_spans(rs.as_ref(), true, cursor_in));
                 }
                 if num_w > 0 {
-                    if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cursor_in && self.win.opts.cursorline) {
+                    if let Some(sp) = self.sign_in_number(rs.as_ref(), num_w, cursor_in && self.win.opts.cul_number()) {
                         spans.push(sp);
                     } else {
-                        let style = self.number_style(cursor_in && self.win.opts.cursorline, rs.as_ref());
+                        let style = self.number_style(cursor_in && self.win.opts.cul_number(), rs.as_ref());
                         let shown = first as usize - 1;
                         spans.push(Span { style, text: self.number_text(shown, nu, rnu, num_w - 1) });
                     }
@@ -1652,14 +1663,40 @@ impl Editor {
                 v.push(bytes[line.len()]);
                 Some(v)
             });
-            let dcul = n == self.win.line;
+            // The virtual columns the cursor line has 'cursorline' in (`cul_screenline`: the cells of `margin_columns_win`).
+            let cul_vc = self.cul_vcols(wrap);
+            let on_cul = n == self.win.line;
+            let dcul_x = move |x: usize| on_cul && (cul_vc.1 == usize::MAX || (x >= cul_vc.0 && x < cul_vc.1));
+            let rs = self.row_signs(n);
+            let mut line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_both(r.line_hl));
+            // Highlight the current line in the quickfix window.
+            let qfl = self.buf.opts.bt_quickfix() && self.qf_current_entry(self.win.id) == n + 1;
+            if qfl {
+                line_style = self.group_hl_both(self.hl_groups.name2id_pub("QuickFixLine"));
+            }
+            // `apply_cursorline_highlight` comes before them: a `CursorLine` with a foreground is the line attribute, which the `linehl` of
+            // a sign and `QuickFixLine` replace. With `screenline` it is applied again for each cell of the screen row of the cursor:
+            // `QuickFixLine` over it (outside Insert mode), or it alone instead of a `linehl`.
+            let mut cul_line_style = None;
+            let mut drop_cul = false;
+            if on_cul && line_style.is_some() && self.win.opts.cul_text() && !(active && matches!(self.mode, Mode::Visual(_))) {
+                let cul = self.group_hl_both(self.hl_groups.name2id_pub("CursorLine")).unwrap_or_default();
+                if cul.0.fg.is_some() || cul.1.fg.is_some() {
+                    drop_cul = true;
+                    if cul_vc.1 != usize::MAX {
+                        cul_line_style = Some(match line_style {
+                            Some((ls, lh)) if qfl && !matches!(self.mode, Mode::Insert) => (cul.0.combine(ls), cul.1.combine(lh)),
+                            _ => cul,
+                        });
+                    }
+                }
+            }
             let style_at0 = |i: usize, x0: usize, x1: usize| {
                 // `MATCH_END`: asks whether a window match ends at the cluster `i` (answer `NonTextEdge`, which no text has), for the blanks
                 // 'linebreak' adds after it (`on_last_col`).
                 if (x0, x1) == DECOR_ONLY {
                     let at = |v: &[(Range<usize>, Style)]| v.get(v.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).cloned();
-                    let here = at(matches);
-                    return if here.is_some() && here == at(ext_here) { Style::NonTextEdge } else { Style::Plain };
+                    return if at(matches).is_none() && at(ext_here).is_some() { Style::NonTextEdge } else { Style::Plain };
                 }
                 if (x0, x1) == MATCH_END {
                     return if matches.get(matches.partition_point(|(r, _)| r.end <= i)).is_some_and(|(r, _)| r.start <= i && r.end == i + 1) { Style::NonTextEdge } else { Style::Plain };
@@ -1671,7 +1708,9 @@ impl Editor {
                     // The colors of a window match under the area are in its cells too (`hl_combine_attr(search_attr, area_attr)`).
                     area_over(confirm, syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s))
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
-                    over_syntax(syntax.get(i).copied().flatten(), *s)
+                    // `hl_combine_attr(char_attr_base, hl_combine_attr(line_attr, search_attr))`: the line attribute over the colors of the
+                    // text, the match over it.
+                    over_syntax(under_line(syntax.get(i).copied().flatten(), cul_line_style.filter(|_| dcul_x(x0)).or(line_style)), *s)
                 } else {
                     syntax.get(i).copied().flatten().map_or(Style::Plain, |(a, b)| Style::Code(a, b))
                 }
@@ -1683,7 +1722,7 @@ impl Editor {
                         let in_match = matches.get(matches.partition_point(|(r, _)| r.end <= i)).is_some_and(|(r, _)| r.start <= i);
                         if dhl.is_some() && !in_match { Style::NonTextEdge } else { Style::Plain }
                     }
-                    (Some(d), Some(c)) if (x0, x1) != DECOR_ONLY && (x0, x1) != MATCH_END => c.over(st, d[i.min(d.len() - 1)], dcul),
+                    (Some(d), Some(c)) if (x0, x1) != DECOR_ONLY && (x0, x1) != MATCH_END => c.over(st, d[i.min(d.len() - 1)], dcul_x(x0)),
                     _ => st,
                 }
             };
@@ -1692,8 +1731,8 @@ impl Editor {
             // Visual area (`search_attr == 0`, `area_attr == 0`, `!lnum_in_visual_area`); `x` is the column of the cell (`vcol_hlc`).
             let cc_at = |i: usize, x: usize, st: Style| match &colcols {
                 Some(c) if !visual_lines.contains(&n) => {
-                    let in_match = matches.get(matches.partition_point(|(r, _)| r.end <= i)).is_some_and(|(r, _)| r.start <= i) && style_at0(i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge;
-                    if in_match { st } else { c.under(st, x, dcul) }
+                    let in_match = matches.get(matches.partition_point(|(r, _)| r.end <= i)).is_some_and(|(r, _)| r.start <= i);
+                    if in_match { st } else { c.under(st, x, dcul_x(x)) }
                 }
                 _ => st,
             };
@@ -1717,14 +1756,6 @@ impl Editor {
                 }
             }
             let lcs_parsed = self.win.opts.list.then(|| super::options::parse_listchars(&self.buf.opts.listchars).unwrap_or_default());
-            let rs = self.row_signs(n);
-            let mut line_style = rs.as_ref().filter(|r| r.line_hl != 0).and_then(|r| self.group_hl_both(r.line_hl));
-            // Highlight the current line in the quickfix window.
-            // shortcut: a 'cursorline' with a foreground is not combined with `QuickFixLine` (`hl_combine_attr(cul_attr, line_attr)`), until
-            // a test needs it
-            if self.buf.opts.bt_quickfix() && self.qf_current_entry(self.win.id) == n + 1 {
-                line_style = self.group_hl_both(self.hl_groups.name2id_pub("QuickFixLine"));
-            }
             let mut cut_here = false;
             // The virtual text of the marks of this line (`draw_virt_text`), and where the text of the last row ended (`eol_col`).
             let mut vt_items = self.virt_text_items(n);
@@ -1737,10 +1768,13 @@ impl Editor {
             let inl_line = self.inline_of(n);
             let inl_items = if inl_line.is_empty() { Vec::new() } else { self.inline_items(n) };
             let inl_starts = if inl_items.is_empty() { Vec::new() } else { super::virttext::inline_starts(&self.buf.doc.text().line(n), &inl_items, graphemes::Tabs { inl: &inl_line, ..tabs }, ww) };
+            // The cells of 'showbreak' and 'breakindent' a row after the first starts with.
+            let mut line_head = 0;
             self.with_rows(n, |s, r| {
                 let tabs = graphemes::Tabs { inl: &inl_line, ..tabs };
                 // 'breakindent' depends on the line.
                 let ww = ww.resolve(s, tabs);
+                line_head = ww.head();
                 r.ensure(s, skip + want - 1);
                 // A 'showbreak' as wide as the text of a row leaves no cell for it: `win_line` draws the first row, one row of 'showbreak' and then
                 // `@` in every row left of the window (the line "is too long for the window", `win_draw_end`).
@@ -1880,8 +1914,9 @@ impl Editor {
                         spans.extend(self.sign_col_spans(rs.as_ref(), k == 0, n == self.win.line));
                     }
                     if !stc && num_w > 0 && !under(k) {
-                        // `use_cursor_line_nr`: the number of the cursor line is `CursorLineNr` with 'cursorline' only.
-                        let cul_nr = n == self.win.line && self.win.opts.cursorline;
+                        // `use_cursor_line_nr`: the number of the cursor line is `CursorLineNr` with `number` in 'cursorlineopt', on the
+                        // rows after the first one drawn only with `line` too.
+                        let cul_nr = n == self.win.line && self.win.opts.cul_number() && (k == skip || self.win.opts.culopt() & super::options::CULOPT_LINE != 0);
                         // `draw_lnum_col`: the number is on the first row drawn of the line, and on a scrolled top line only with both 'number' and
                         // 'relativenumber' (its leading blanks are `-` then).
                         if k == skip && (skip == 0 || (nu && rnu)) {
@@ -1906,13 +1941,14 @@ impl Editor {
                     let lctx = lcs_parsed.as_ref().map(|l| ListCtx::new(l, s, r.row_byte(k.min(r.len().saturating_sub(1))), !wrap));
                     let conceal_row = conc_line.filter(|c| !c.is_empty()).map(|segs| ConcealRow { segs, first: start, level: conceal_level, lcs: conceal_lcs });
                     let by_runs = |i: usize| {
-                        let (style, end) = style_run(start + i, &sel, hole, matches, syntax, confirm);
+                        let line = cul_line_style.filter(|_| dcul_x(lo)).or(line_style);
+                        let (style, end) = style_run(start + i, &sel, hole, matches, syntax, line, confirm);
                         // (A run of a diff line ends where its group changes.)
                         let (style, end) = match (&dhl, &diff_colors) {
                             (Some(d), Some(c)) => {
                                 let at = (start + i).min(d.len() - 1);
                                 let same = d[at..].iter().take_while(|&&g| g == d[at]).count().max(1);
-                                (c.over(style, d[at], dcul), end.min(at + same))
+                                (c.over(style, d[at], dcul_x(if wrap { ww.row_start(k.min(r.len().saturating_sub(1))) } else { self.win.left })), end.min(at + same))
                             }
                             _ => (style, end),
                         };
@@ -1997,7 +2033,7 @@ impl Editor {
                         let gut_cells: usize = spans[..gut].iter().map(|sp| str_width(&sp.text)).sum();
                         let x0 = if wrap { ww.row_start(k.min(r.len().saturating_sub(1))) } else { self.win.left } + (used - gut_cells);
                         vt_eol = vt_eol.or(Some(used + 1));
-                        let cul_row = active && self.win.opts.cursorline && dcul && !matches!(self.mode, Mode::Visual(_));
+                        let cul_row = active && self.win.opts.cul_text() && dcul_x(x0) && !matches!(self.mode, Mode::Visual(_));
                         let diff_g = dhl.as_ref().map(|d| match d[d.len() - 1] as i64 {
                             super::diff::HLF_TXD | super::diff::HLF_TXA => super::diff::HLF_CHD as u8,
                             g => g as u8,
@@ -2009,6 +2045,7 @@ impl Editor {
                             if !to_end && rightmost.is_none_or(|m| x > m) {
                                 break;
                             }
+                            let dcul = dcul_x(x);
                             let grp = colcols.as_ref().and_then(|cc| cc.group(x, dcul));
                             let style = match (&diff_colors, diff_g) {
                                 (Some(dc), Some(g)) => dc.fill(g, dcul, grp),
@@ -2049,15 +2086,18 @@ impl Editor {
                             true if left > 0 => graphemes::cells(s, 0, 0, tabs, graphemes::Wrap::NONE, usize::MAX).find(|c| c.end() > left).map_or(s.len(), |c| c.a),
                             true => 0,
                         };
-                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, start_byte, last, w, gutter: gut_cells, cell_of: &cell_of, tabs, ui: blend_ui.as_ref().map(|(a, b, g)| (a, b, *g)), cul: n == self.win.line && self.win.opts.cursorline && !matches!(self.mode, Mode::Visual(_)) };
+                        let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, start_byte, last, w, gutter: gut_cells, cell_of: &cell_of, tabs, ui: blend_ui.as_ref().map(|(a, b, g)| (a, b, *g)), cul: self.win.opts.cul_text() && dcul_x(if wrap { ww.row_start(kk) } else { self.win.left }) && !matches!(self.mode, Mode::Visual(_)) };
                 super::virttext::draw_virt_row(&mut spans, &mut vt_items, &mut vt_eol, &vrow);
                     }
-                    // `linehl` of a sign: the whole line gets the group, to the end of the window.
-                    if let Some((ls, lh)) = line_style {
+                    // `linehl` of a sign, `QuickFixLine` or a `CursorLine` that replaces them: the whole line gets the group, to the end of the window.
+                    let row_line_style = cul_line_style.filter(|_| dcul_x(if wrap { ww.row_start(k.min(r.len().saturating_sub(1))) } else { self.win.left })).or(line_style);
+                    if let Some((ls, lh)) = row_line_style {
                         for sp in &mut spans[gut..] {
                             match sp.style {
                                 Style::Plain => sp.style = Style::Dual(ls, lh),
-                                Style::Code(a, b) => sp.style = Style::Dual(ls.combine(a), lh.combine(b)),
+                                // `hl_combine_attr(char_attr_base, char_attr_pri)`: the line attribute over the colors of the text.
+                                Style::Code(a, b) => sp.style = Style::Dual(a.combine(ls), b.combine(lh)),
+                                // (A match has it under its colors from `style_at`.)
                                 _ => {}
                             }
                         }
@@ -2066,7 +2106,7 @@ impl Editor {
                             spans.push(Span { style: Style::Dual(ls, lh), text: " ".repeat(w - used) });
                         }
                     }
-                    if active && n == self.win.line && self.win.opts.cursorline {
+                    if active && n == self.win.line && self.win.opts.cul_text() {
                         // Explicit padding: erasing with a background color is not portable (no BCE everywhere).
                         let used: usize = spans.iter().map(|s| str_width(&s.text)).sum();
                         if used < w {
@@ -2088,6 +2128,23 @@ impl Editor {
             }
             if n == self.win.line {
                 cursor_rows = first_row..rows.len();
+                // (The line attribute has the cursor line already, or not at all.)
+                if drop_cul {
+                    cursor_rows = first_row..first_row;
+                }
+                // With `screenline` in 'cursorlineopt' the cursor line is the virtual columns of the screen row of the cursor, which are
+                // that row of a wrapped line ('showbreak', 'breakindent' and the blanks of 'linebreak' are columns too).
+                if cul_vc.1 != usize::MAX && !drop_cul {
+                    let (w1, w2) = self.widths();
+                    let row = if cul_vc.0 == 0 { 0 } else { (cul_vc.0 - w1 as usize) / w2 as usize + 1 };
+                    let at = (first_row + row).saturating_sub(skip).max(first_row);
+                    cursor_rows = if row >= skip { at.min(rows.len())..(at + 1).min(rows.len()) } else { first_row..first_row };
+                    // `apply_cursorline_highlight` runs for the cells of the text only: a row after the first has it past its 'showbreak'
+                    // and 'breakindent'.
+                    if row > 0 {
+                        self.cursor_gutters.0 = self.cursor_gutters.1 + line_head;
+                    }
+                }
             }
             n += 1;
         }
@@ -2511,7 +2568,7 @@ impl Editor {
             // 'winhighlight' of the window.
             let mut pane = pane;
             // `win_line`: 'cursorline' is drawn in every window that has it; the current one's is `Frame::cursor_line`.
-            if !active && self.window_by_id(id).is_some_and(|w| w.opts.cursorline) {
+            if !active && self.window_by_id(id).is_some_and(|w| w.opts.cul_text()) {
                 let (g1, g2) = self.cursor_gutters;
                 for (k, i) in pane.cursor_rows.clone().enumerate() {
                     let g = if k == 0 { g1 } else { g2 };
@@ -2530,7 +2587,7 @@ impl Editor {
             let whl = self.win_hl(id, false);
             if !whl.is_empty() {
                 // (The cursor line has `CursorLine` under the groups of its text, over the window's `Normal`.)
-                let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| {
+                let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cul_text()) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| {
                     let env = self.buf.opts.env();
                     let n = |e: hl::Env| self.hl_groups.style("CursorLine", e).unwrap_or_default();
                     whl.group("CursorLine").unwrap_or_else(|| (n(env), n(hl::Env { gui: !env.gui, ..env })))
@@ -2581,7 +2638,7 @@ impl Editor {
                 let rect = (r.x, r.y, r.w, text_h);
                 // The cursor line has the background of `CursorLine` on the spans `draw` makes of it, whatever the spans say.
                 // (The other windows with 'cursorline' have theirs too: `Frame::other_lines`.)
-                let cursor_rows = if self.window_by_id(id).is_some_and(|w| w.opts.cursorline) { cursor_rows_in_pane.clone() } else { 0..0 };
+                let cursor_rows = if self.window_by_id(id).is_some_and(|w| w.opts.cul_text()) { cursor_rows_in_pane.clone() } else { 0..0 };
                 let cursor_y = cursor_rows_in_pane.start;
                 let (same, gshift) = if active { self.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows, cursor_y, gcols) } else { self.with_window(id, |e| e.row_flags(rect, pane.gutter, base_seq, seq, gutter_hashes, text_hashes, pane.scroll, cursor_rows, cursor_y, gcols)) };
                 row_same = same;
@@ -2839,7 +2896,7 @@ impl Editor {
             overlay(&mut rows[y], x, spans);
         }
         let compl = self.compl_pum_draw();
-        let compl = self.blend_pum(&rows, compl, self.win.opts.cursorline.then(|| (cursor_rows.clone(), cursor_cols.clone(), cursor_cols_rest.clone())));
+        let compl = self.blend_pum(&rows, compl, self.win.opts.cul_text().then(|| (cursor_rows.clone(), cursor_cols.clone(), cursor_cols_rest.clone())));
         quiet &= compl.is_empty();
         for (y, x, spans) in compl {
             if let Some(row) = rows.get_mut(y) {
@@ -2924,7 +2981,7 @@ impl Editor {
             cursor,
             cursor_style: self.cursor_style(bar),
             bell: self.bell.take(),
-            cursor_line: self.win.opts.cursorline.then_some(cursor_rows),
+            cursor_line: self.win.opts.cul_text().then_some(cursor_rows),
             cursor_cols,
             cursor_cols_rest,
             other_lines,
@@ -3008,7 +3065,7 @@ impl Editor {
                 }
             };
             // (The cursor line has `CursorLine` under the groups of its text, over `NormalFloat`.)
-            let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cursorline) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| hl.group("CursorLine").unwrap_or_else(|| named(self, "CursorLine")));
+            let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cul_text()) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| hl.group("CursorLine").unwrap_or_else(|| named(self, "CursorLine")));
             let (g1, g2) = self.cursor_gutters;
             let rl = self.window_by_id(id).is_some_and(|w| w.opts.rightleft);
             for i in 0..g.height {
@@ -3557,6 +3614,12 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
 
 /// A match (search, window match, the `hl_group` of a mark) over the colors of the syntax `syn` (both planes): `win_line` combines the
 /// syntax attribute under it (`hl_combine_attr(syntax_attr, search_attr)`), a group with only a background keeps the syntax foreground.
+/// `hl_combine_attr(char_attr_base, hl_combine_attr(line_attr, search_attr))`: under a match the line attribute `line` goes over the colors
+/// of the text `base` (`hl_combine_attr` is associative).
+fn under_line(base: Option<SynColor>, line: Option<SynColor>) -> Option<SynColor> {
+    line.map_or(base, |(ls, lh)| Some(base.map_or((ls, lh), |(a, b)| (a.combine(ls), b.combine(lh)))))
+}
+
 pub(super) fn over_syntax(syn: Option<SynColor>, s: Style) -> Style {
     let Some((c, o)) = syn else { return s };
     let under = |u: Under| Style::DecorUnder(c, o, u);
@@ -3599,7 +3662,7 @@ pub(super) fn area_over(confirm: bool, syn: Option<SynColor>, m: Option<Style>) 
 
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
-pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], confirm: bool) -> (Style, usize) {
+pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], line: Option<SynColor>, confirm: bool) -> (Style, usize) {
     // The cluster of the cursor (`hole`) is not in the selection.
     if sel.contains(&i) && hole != Some(i) {
         // The colors of a window match under the area are in its cells too; the run ends where the match starts or ends.
@@ -3625,7 +3688,7 @@ pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, match
             // (The run ends where the syntax under the match changes too.)
             let color = syntax.get(i).copied().flatten();
             let same = syntax.get(i..).map_or(usize::MAX, |rest| rest.iter().take_while(|c| **c == color).count().max(1));
-            (over_syntax(color, *s), end.min(r.end).min(i.saturating_add(same)))
+            (over_syntax(under_line(color, line), *s), end.min(r.end).min(i.saturating_add(same)))
         }
         next => {
             if let Some((r, _)) = next {
@@ -3739,15 +3802,15 @@ pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, styl
             for x in start..end {
                 let base = style_at(i, x, x + 1);
                 let style = match over {
-                    Some(o) if matches!(base, Style::Plain | Style::Code(..)) => *o,
+                    Some(o) if base == Style::Plain || (matches!(base, Style::Code(..)) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge) => *o,
                     Some(o) => match (Under::of(base), Top::of(*o)) {
                         (Some(u), Some(t)) => Style::Over(u, t),
                         (None, Some(t)) if style_at(i, DIFF_LINE.0, DIFF_LINE.1) == Style::NonTextEdge => match base {
                             Style::Dual(a, b) | Style::Virt(a, b) => Style::DecorOver(a, b, t),
                             _ => base,
                         },
-                        (None, Some(t)) if matches!(base, Style::Dual(..)) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
-                            Style::Dual(a, b) => Style::DecorOver(a, b, t),
+                        (None, Some(t)) if style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
+                            Style::Code(a, b) => Style::DecorOver(a, b, t),
                             _ => base,
                         },
                         _ => base,
@@ -3976,7 +4039,7 @@ fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str,
     };
     // A char drawn as cells of its own ('listchars', `^A`, `<80>`): the group of the chars wins over the text, but for a selection or a match.
     let over_style = |i: usize, base: Style, over: Option<Style>| match over {
-        Some(o) if matches!(base, Style::Plain | Style::Code(..)) => o,
+        Some(o) if base == Style::Plain || (matches!(base, Style::Code(..)) && style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) != Style::NonTextEdge) => o,
         Some(o) => match (Under::of(base), Top::of(o)) {
             (Some(u), Some(t)) => Style::Over(u, t),
             (None, Some(t)) if style_at(i, DIFF_LINE.0, DIFF_LINE.1) == Style::NonTextEdge => match base {
@@ -3984,7 +4047,7 @@ fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str,
                 _ => base,
             },
             (None, Some(t)) if style_at(i, DECOR_ONLY.0, DECOR_ONLY.1) == Style::NonTextEdge => match base {
-                Style::Dual(a, b) => Style::DecorOver(a, b, t),
+                Style::Code(a, b) => Style::DecorOver(a, b, t),
                 _ => base,
             },
             _ => base,

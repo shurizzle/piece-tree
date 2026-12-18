@@ -7877,7 +7877,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
                 syntax.get(i).copied().flatten().map_or(Style::Plain, |(a, b)| Style::Code(a, b))
             }
         };
-        let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax, false);
+        let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax, None, false);
         let by_clusters = row_spans(&line, &line, 0, vcol0, style_at, &|_, _, st| st, None, left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         let by_runs = row_spans(&line, &line, 0, vcol0, style_at, &|_, _, st| st, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");
@@ -10697,7 +10697,7 @@ fn diff_draws_as_neovim_does() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn colorcolumn_draws_as_neovim_does() {
-    // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn' and 'cursorcolumn' as a UI of Neovim 0.12.7 gets them. `RIM_COLCOL_SHOW=<n>`
+    // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn', 'cursorcolumn', 'cursorline' and 'cursorlineopt' as a UI of Neovim 0.12.7 gets them. `RIM_COLCOL_SHOW=<n>`
     // prints case `n` row by row.
     screens_as_neovim(include_str!("colcol.cases"), "RIM_COLCOL_SHOW", |_| true);
 }

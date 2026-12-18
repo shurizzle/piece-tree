@@ -1646,7 +1646,7 @@ impl Editor {
     pub(super) fn sign_col_spans(&self, rs: Option<&RowSigns>, first_row: bool, on_cursor: bool) -> Vec<super::render::Span> {
         use super::render::Span;
         let width = self.sign_width();
-        let cul = on_cursor && self.win.opts.cursorline;
+        let cul = on_cursor && self.win.opts.cul_number();
         let base = |env| self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
         let mut out = Vec::new();
         for i in 0..width {
@@ -1673,7 +1673,7 @@ impl Editor {
             return None;
         }
         let &(text, hl) = rs?.cells.first()?;
-        let cul = on_cursor && self.win.opts.cursorline;
+        let cul = on_cursor && self.win.opts.cul_number();
         let base = |env| self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
         let r = rs?;
         let id = if cul && r.cul_hl != 0 { r.cul_hl } else { hl };

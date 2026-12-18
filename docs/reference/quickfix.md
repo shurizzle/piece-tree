@@ -61,7 +61,7 @@ before (no `aborting()` check: only the commands that edit a file stop, `do_ecmd
 list's own, a funcref or lambda too; a result that is not a list is ignored). Filling the buffer is `ml_delete`/`ml_append`: no
 undo, 'modifiable' ignored, the buffer not changed. `<CR>` in it (`qf_view_result`), `CTRL-W <CR>` (a split), `:.cc` uses the
 cursor line (`ADDR_OTHER` in a quickfix buffer), `:split`/`:vsplit` and `CTRL-W s`/`v` in it are `:new`/`:vnew`. The current entry
-line has `QuickFixLine`. Opening the quickfix window keeps a snapshot of the layout (`make_snapshot(SNAP_QUICKFIX_IDX)`, any other
+line has `QuickFixLine`, which replaces a 'cursorline' with a foreground there (with `screenline` in 'cursorlineopt' it goes over it). Opening the quickfix window keeps a snapshot of the layout (`make_snapshot(SNAP_QUICKFIX_IDX)`, any other
 split forgets it, so does closing another window); closing the quickfix window gives the space to the window that was current
 then and, when the layout has its shape and size again, gives every window its old size back (`restore_snapshot`).
 
@@ -69,5 +69,5 @@ then and, when the layout has its shape and size again, gives every window its o
 
 See [limitations.md](limitations.md):
 'makeencoding' converts only Latin-1, the `:vimgrep` pattern and 'errorformat' parts are Rust regexes (what the translation lacks
-matches no line), `QuickFixLine` is not combined with a 'cursorline' foreground, the undo steps of a list window are dropped when
+matches no line), the undo steps of a list window are dropped when
 lines are added to it, no `:helpgrep` (no help).

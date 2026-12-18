@@ -29762,3 +29762,16 @@ set inccommand= | echo string(&icm)
 try | set icm=foo | catch | echo v:exception | endtry
 set rdt=50 | echo &redrawtime
 setlocal icm=nosplit | echo &icm &g:icm
+"---
+set culopt? cursorlineopt?
+echo &culopt &l:culopt &g:culopt
+for v in ['line', 'screenline', 'number', 'both', 'number,line', 'screenline,number', 'line,screenline', 'both,screenline', '', ',', 'foo', 'line,,number', 'lines', 'line,line', 'number,both']
+  try | let &culopt = v | echo v '->' &culopt | catch | echo v v:exception | endtry
+endfor
+"---
+set culopt=number | split | echo &culopt | setlocal culopt=line | wincmd p | echo &culopt &g:culopt
+set culopt+=screenline | echo &culopt
+set culopt-=screenline | echo &culopt
+set culopt^=line | echo &culopt
+try | set culopt+=screenline | catch | echo v:exception | endtry
+set culopt& | echo &culopt

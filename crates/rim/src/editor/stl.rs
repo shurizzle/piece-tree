@@ -411,7 +411,7 @@ impl Editor {
     pub(super) fn make_statuscol(&self, lnum: i64, width: usize, fdc: usize, is_virt: bool) -> StatusCol {
         let row = (lnum - 1).max(0) as usize;
         let signs = self.row_signs(row);
-        let cul = self.win.opts.cursorline && row == self.cursorline_row();
+        let cul = self.win.opts.cul_number() && row == self.cursorline_row();
         let sign_cul_id = if cul { signs.as_ref().map_or(0, |r| r.cul_hl) } else { 0 };
         let fold_cells = if fdc > 0 { self.fold_column_cells(lnum, lnum, fdc, is_virt) } else { String::new() };
         StatusCol { width, sign_cul_id, signs, fdc, fold_cells }
@@ -500,10 +500,11 @@ impl Editor {
             None => self.stc_out(lnum, virtnum, width, fdc)?,
         };
         let line = (lnum - 1).max(0) as usize;
-        let cul = self.win.opts.cursorline && line == self.cursorline_row();
+        let cul = self.win.opts.cul_number() && line == self.cursorline_row();
         // (A filler row is above the text: never `CursorLineNr`; the virtual lines below a line take the `numhl` of that line.)
         let numhl = if prev { self.row_signs(line.saturating_sub(1)).map_or(0, |r| r.num_hl) } else { stcp.signs.as_ref().map_or(0, |r| r.num_hl) };
-        let on_cursor = filler.is_none() && cul;
+        // `use_cursor_line_nr`: the rows after the first of a wrapped line only with `line` in 'cursorlineopt'.
+        let on_cursor = filler.is_none() && cul && (virtnum == 0 || self.win.opts.culopt() & super::options::CULOPT_LINE != 0);
         // (Neovim tells cells apart by the colors of both planes: each attribute is worked out in both.)
         let env = self.buf.opts.env();
         let attrs = |env: super::highlight::Env| {
@@ -1287,7 +1288,7 @@ impl Editor {
                     if width > 0 {
                         foldsignitem = Some(curitem);
                         let lnum = self.vim_var_int("lnum");
-                        let cul = self.win.opts.cursorline && lnum == self.cursorline_row() as i64 + 1;
+                        let cul = self.win.opts.cul_number() && lnum == self.cursorline_row() as i64 + 1;
                         let mut tmp = String::new();
                         if fdc > 0 {
                             slot!(curitem).minwid = -(self.hl_groups.name2id_pub(if cul { "CursorLineFold" } else { "FoldColumn" }) as i32);
@@ -1763,7 +1764,7 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
         if let Some(lnum) = stc_lnum {
             let row = (lnum - 1) as usize;
             let rs = e.row_signs(row);
-            let cul = e.win.opts.cursorline && row == e.cursorline_row();
+            let cul = e.win.opts.cul_number() && row == e.cursorline_row();
             let cul_id = if cul { rs.as_ref().map_or(0, |r| r.cul_hl) } else { 0 };
             scl_hl = if cul { "CursorLineSign" } else { "SignColumn" }.into();
             let num_id = rs.as_ref().map_or(0, |r| r.num_hl);
