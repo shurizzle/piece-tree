@@ -343,6 +343,8 @@ impl Editor {
     /// Before an option is read or set: the scratch fields of `buf.opts` that stand for the document and window.
     pub(super) fn opts_in(&mut self) {
         self.buf.opts.touched.clear();
+        let lines = (self.win.line as i64 + 1, self.line_count() as i64);
+        (self.buf.opts.addr_lines, self.global_opts.addr_lines) = (lines, lines);
         self.buf.opts.autocomplete = self.buf.opts.local_autocomplete.unwrap_or(self.global_opts.autocomplete);
         self.buf.opts.autoread = self.buf.opts.local_autoread.unwrap_or(self.global_opts.autoread);
         for n in super::options::GLOBAL_LOCAL {

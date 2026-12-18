@@ -54,8 +54,9 @@ const MAX_XDIFF_SIZE: usize = 1024 * 1024 * 1023;
 const MAX_DIFF_ANCHORS: usize = 20;
 
 /// `parse_diffanchors(check_only = true)`: whether `dia` is a list of addresses, read as `get_address` skips them (no mark is looked
-/// up, no pattern searched). The error is the message given before the `E474` of the option, if any.
-pub(super) fn check_diffanchors(dia: &str) -> Result<(), Option<String>> {
+/// up, no pattern searched) in the current window: `cur` is its cursor line and the line count of its buffer. The error is the
+/// message given before the `E474` of the option, if any.
+pub(super) fn check_diffanchors(dia: &str, cur: (i64, i64)) -> Result<(), Option<String>> {
     let b = dia.as_bytes();
     let (mut p, mut i) = (0, 0);
     while i < MAX_DIFF_ANCHORS && p < b.len() {
@@ -63,7 +64,7 @@ pub(super) fn check_diffanchors(dia: &str) -> Result<(), Option<String>> {
         if b[p] == b',' {
             return Err(None);
         }
-        p = skip_address(dia, p)?;
+        p = skip_address(dia, p, cur)?;
         if p < b.len() && b[p] != b',' {
             return Err(None);
         }
@@ -78,8 +79,9 @@ pub(super) fn check_diffanchors(dia: &str) -> Result<(), Option<String>> {
     Ok(())
 }
 
-/// `get_address(.., ADDR_LINES, skip = true, ..)` from byte `p` of `s`: where the address ends.
-fn skip_address(s: &str, mut p: usize) -> Result<usize, Option<String>> {
+/// `get_address(.., ADDR_LINES, skip = true, ..)` from byte `p` of `s`: where the address ends. `(cursor, last)`: the lines of `.` and
+/// `$`.
+fn skip_address(s: &str, mut p: usize, (cursor, last): (i64, i64)) -> Result<usize, Option<String>> {
     let b = s.as_bytes();
     let white = |p: &mut usize| {
         while matches!(b.get(*p), Some(b' ' | b'\t')) {
@@ -95,14 +97,16 @@ fn skip_address(s: &str, mut p: usize) -> Result<usize, Option<String>> {
     };
     let out_of_range = || Some("E1247: Line number out of range".to_string());
     white(&mut p);
-    // shortcut: `.` and `$` stand for line 1 here (the check of `:set` has no cursor and no buffer), which only matters for the
-    // `E1247` of an offset that goes past 2147483647 from them; give `Options::set` the window to upgrade
     let mut lnum: Option<i64> = None;
     loop {
         match b.get(p) {
-            Some(b'.' | b'$') => {
+            Some(b'.') => {
                 p += 1;
-                lnum = Some(1);
+                lnum = Some(cursor);
+            }
+            Some(b'$') => {
+                p += 1;
+                lnum = Some(last);
             }
             Some(b'\'') => {
                 p += 1;
@@ -132,7 +136,8 @@ fn skip_address(s: &str, mut p: usize) -> Result<usize, Option<String>> {
             if !matches!(c, Some(b'-' | b'+')) && !c.is_some_and(|c| c.is_ascii_digit()) {
                 break;
             }
-            let base = lnum.unwrap_or(1);
+            // "+1" is same as ".+1"
+            let base = lnum.unwrap_or(cursor);
             let sign = if c.is_some_and(|c| c.is_ascii_digit()) {
                 b'+'
             } else {

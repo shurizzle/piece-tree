@@ -310,6 +310,8 @@ impl Editor {
     /// Whether `:set {option}={value}` is taken by rim (tried on a copy of the options); a value that ends in `:` or `=` is the start of one (`wait:`).
     fn set_takes(&self, option: &str, value: &str) -> bool {
         let mut opts = self.buf.opts.clone();
+        // `.` and `$` of 'diffanchors' are the lines of the current window.
+        opts.addr_lines = (self.win.line as i64 + 1, self.line_count() as i64);
         let try_set = |opts: &mut options::Options, v: &str| opts.set_all_from(&format!("{option}={v}"), Some(&self.global_opts), options::SetCtx::default()).1.is_none();
         try_set(&mut opts, value) || (value.ends_with([':', '=']) && try_set(&mut opts, &format!("{value}1")))
     }

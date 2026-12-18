@@ -268,6 +268,9 @@ pub(super) struct Options {
     /// The first of the two messages a bad value of an option gives (`tabstop_set` says what is wrong, then `:set` names the
     /// argument): the caller shows it before the error that is returned.
     pub first_error: Option<String>,
+    /// The cursor line and the line count of the current window and buffer while an option is set (`.` and `$` of the addresses of
+    /// 'diffanchors'); 1 and 1 when nothing filled them.
+    pub addr_lines: (i64, i64),
     /// Tab and `>`/`<` insert spaces rather than tabs; `:retab` writes spaces.
     pub expandtab: bool,
     /// Width of one `>`/`<` shift; 0 means `tabstop`.
@@ -577,6 +580,7 @@ impl Default for Options {
             vartabstop: String::new(),
             vts_array: Vec::new(),
             first_error: None,
+            addr_lines: (1, 1),
             touched: Vec::new(),
             smarttab: true,
             startofline: false,
@@ -2114,7 +2118,7 @@ impl Options {
             "diffexpr" => self.diffexpr = value.to_string(),
             "patchexpr" => self.patchexpr = value.to_string(),
             // `did_set_diffanchors`: `parse_diffanchors(check_only)` refuses what are not addresses (they are looked for by the diff).
-            "diffanchors" => match super::diff::check_diffanchors(value) {
+            "diffanchors" => match super::diff::check_diffanchors(value, self.addr_lines) {
                 Ok(()) => self.diffanchors = value.to_string(),
                 Err(m) => {
                     if let Some(m) = m {

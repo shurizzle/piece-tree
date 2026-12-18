@@ -3282,6 +3282,343 @@ diffthis
 vnew
 call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
 diffthis
+normal! 5G
+set dia=.+2147483642
+echo &dia
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+normal! 4G
+set dia=.+2147483642
+echo &dia
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+normal! 5G
+set dia=+2147483642
+echo &dia
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+set dia=$+2147483637
+echo &dia
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+set dia=$+2147483636
+echo &dia
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+normal! 5G
+wincmd w
+normal! 1G
+call setbufvar(winbufnr(winnr('#')), '&dia', '.+2147483642')
+echo getbufvar(winbufnr(winnr('#')), '&dia')
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+normal! 5G
+wincmd w
+normal! 1G
+call setbufvar(winbufnr(winnr('#')), '&dia', '.+2147483641')
+echo getbufvar(winbufnr(winnr('#')), '&dia')
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+normal! 5G
+badd zz
+call setbufvar('zz', '&dia', '.+2147483646')
+echo getbufvar('zz', '&dia')
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
+normal! 5G
+badd zz
+call setbufvar('zz', '&dia', '.+2147483645')
+echo getbufvar('zz', '&dia')
+call DiffState()
+"---
+function! DiffState() abort
+  let names = {'DiffAdd': 'A', 'DiffChange': 'C', 'DiffText': 'T', 'DiffTextAdd': 'X', 'DiffDelete': 'D'}
+  let r = []
+  for w in range(1, winnr('$'))
+    let id = win_getid(w)
+    let n = line('$', id)
+    let fill = win_execute(id, 'for l in range(1, ' . (n + 1) . ') | echon diff_filler(l) . " " | endfor')
+    let hl = []
+    for l in range(1, n)
+      let s = ''
+      for c in range(1, len(getbufline(winbufnr(w), l)[0]) + 1)
+        let s .= get(names, synIDattr(win_execute(id, 'echon diff_hlID(' . l . ', ' . c . ')')->str2nr(), 'name'), '.')
+      endfor
+      call add(hl, s)
+    endfor
+    let folds = win_execute(id, 'for l in range(1, ' . n . ') | echon foldclosed(l) . ":" . foldlevel(l) . " " | endfor')
+    let v = win_execute(id, 'echon string(winsaveview())')->eval()
+    call add(r, [winbufnr(w), getwinvar(w, '&diff'), getwinvar(w, '&scb'), getwinvar(w, '&crb'), getwinvar(w, '&wrap'),
+          \ getwinvar(w, '&fdm'), getwinvar(w, '&fdc'), getwinvar(w, '&fen'), getwinvar(w, '&fdl'), fill, hl, folds,
+          \ getcurpos(id)[1:2], v.topline, v.topfill])
+  endfor
+  echo winnr() &sbo
+  for x in r
+    echo x
+  endfor
+endfunction
+set lines=30 columns=100
+call setline(1, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'])
+diffthis
+vnew
+call setline(1, ['one', 'TWO', 'three', 'five', 'six', 'six and a half', 'seven', 'eight', 'nine', 'ten', 'eleven'])
+diffthis
 set dip+=anchor
 call DiffState()
 "---
