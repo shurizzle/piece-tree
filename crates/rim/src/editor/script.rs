@@ -26,7 +26,7 @@ mod bufline;
 pub(super) mod cmdline;
 mod cstack;
 pub(in crate::editor) mod docmd;
-mod evalvars;
+pub(in crate::editor) mod evalvars;
 pub(in crate::editor) mod expand;
 mod exceptions;
 mod exnames;

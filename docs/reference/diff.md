@@ -34,14 +34,25 @@ A port of `diff.c`, function by function under the C names (`diff_buf_add`, `dif
 - `w_botline` gates `linematch` (only blocks on screen are matched); as in Neovim it is approximate after an edit
   (`VALID_BOTLINE_AP`), and `foldUpdateAll` keeps the `w_valid` flags; `foldUpdateIEMS` calls `changed_window_setting` only when a
   fold changed (`fold_changed`).
-- Options: 'diff' (window), 'diffopt' (`parse_diffopt` is the parser of `diffopt_changed`; `E474` when it fails), 'diffexpr'. In a
+- Options: 'diff' (window), 'diffopt' (`parse_diffopt` is the parser of `diffopt_changed`; `E474` when it fails), 'diffexpr',
+  'diffanchors' (global-local: `check_diffanchors` checks the addresses as `get_address` skips them, `E1549` past 20, `E1247`
+  for an offset that overflows; a change with `anchor` in 'diffopt' invalidates the tab pages that show the buffer), 'patchexpr'. In a
   modeline 'foldmethod' and 'wrap' are skipped in a diff window. `diff_win_options` and `:diffoff` save and restore 'scrollbind',
   'cursorbind', 'wrap', 'foldmethod', 'foldenable', 'foldlevel', 'foldcolumn' (`WinOpts::diff_save`).
 - The changes: `mark_adjust` calls `diff_mark_adjust` (`changemarks.rs`; a join deletes its line for the diffs as `del_lines`
   does), `changed_common` and the entries of an undo call `diff_changed` (`tp_diff_update`, the inline cache of the block). The
   end of a Normal mode command does what `normal_check` does: `ex_diffupdate` when an update is due, then `check_scrollbind(0, 0)`.
   `foldUpdate` does nothing while `need_diff_redraw` is set.
-- Commands: `:diffthis`, `:diffoff[!]`, `:diffsplit`, `:diffupdate[!]`, `:diffget`/`:diffput` with a range (one more than the last
+- The update (`diff/update.rs`, `diff_try_update`): with `anchor` in 'diffopt' the buffers are cut at the lines of
+  'diffanchors' (`parse_diffanchors`: `get_address` in the first window of the buffer, silent, the last search pattern kept;
+  `E1550` when one fails, `E1562` for a hidden buffer) and each section is diffed alone. Without `internal` the buffers are
+  written to temp files (`diff_write`: `FilterWritePre`/`FilterWritePost`, 'fileformat' `unix`) and 'diffexpr' (`v:fname_in`,
+  `v:fname_new`, `v:fname_out`, run in the context of the script that set it) or `diff [-a] [-b] [-w] [-Z] [-B] [-i]` makes the
+  output, read in the ed or the unified format (`E98` when neither; `check_external_diff` tries the `-a` flag once: `E810`,
+  `E97`). These two need the editor to change, so the lazy update of `diff_valid` leaves them to the next place that can
+  (`diff_valid_mut`: `diff_redraw`, `check_scrollbind`, the drawing of a diff window, the commands and builtins).
+- Commands: `:diffthis`, `:diffoff[!]`, `:diffsplit`, `:diffpatch` (`ex_diffpatch`: 'patchexpr' or `patch -o`, `E816`; the
+  new window gets `{name}.new` and `filetypedetect`), `:diffupdate[!]`, `:diffget`/`:diffput` with a range (one more than the last
   line is allowed, as `invalid_range` does for them) and a buffer argument (`E101`, `E102`, `E103`, `E787`, `E793`; a pattern matches only buffers in diff mode, and `-complete=diff_buffer` lists
   them less the current one: `BUF_DIFF_FILTER`), `do`/`dp`
   (the count before the operator is the buffer), `]c`/`[c` (`diff_move_to`: a jump, charwise exclusive).
@@ -65,12 +76,18 @@ A port of `diff.c`, function by function under the C names (`diff_buf_add`, `dif
   `is_virt`: the level outside a fold that starts on the line), a blank sign column and a blank number column
   (`filler_gutter`, which the rows of `virt_lines` use too).
 
-Tests: the corpus `diff` (`tools/diff_cases.py`, 384 cases recorded from Neovim 0.12.7; `DiffState()` echoes for every window the
+- `rim -d file...` (`main.rs`, `diff_mode_init`/`diff_mode_windows`): 'diff' in the first window before the init file, then
+  `make_windows` and `edit_buffers` of `main.c`, a window for each file, side by side unless 'diffopt' has `horizontal`; a
+  directory after a file is the file of the same name in it.
+
+Tests: the corpus `diff` (`tools/diff_cases.py`, 441 cases recorded from Neovim 0.12.7; `DiffState()` echoes for every window the
 buffer, the options, `diff_filler()` of each line, `diff_hlID()` of each column, the folds, the cursor, the top line and
 `topfill`): random texts, 'diffopt' values, two and three buffers, edits, undo, `do`/`dp`, `:diffget`/`:diffput` ranges, `]c`/`[c`,
-scrolling, closing and hiding windows. 381 match; the 3 in `KNOWN` are windows whose folds Neovim leaves as they were: it works
+scrolling, closing and hiding windows, 'diffanchors', the external diff, 'diffexpr', `:diffpatch` and 'patchexpr'. 438 match; the 3 in `KNOWN` are windows whose folds Neovim leaves as they were: it works
 them out at the next `hasFolding`, and an Insert mode edit can drop that request (`foldUpdate` does nothing in Insert mode), while
-rim works them out when the diffs are redrawn (see [limitations.md](limitations.md)). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`.
+rim works them out when the diffs are redrawn (see [limitations.md](limitations.md)). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`;
+`diff/update.rs` the parsers of the ed and unified output; `diff_mode_start_opens_a_window_for_each_file_as_nvim_d` the layout
+of `nvim -d a b c`.
 
 `diff_draws_as_neovim_does` replays `editor/diffscreen.cases` (`tools/diffscreen_oracle.py`, 75 screens recorded through
 `tools/nvim_ui.py`): 'diffopt' `inline:`, `-filler`, `iwhite`, `linematch`, the columns, 'cursorline', 'hlsearch', Visual,
@@ -89,5 +106,7 @@ the line above's (Neovim counts the diff filler lines in that too) take its `num
 
 ## Not yet
 
-- The external `diff` and 'diffexpr' (the internal diff is used whatever 'diffopt' says), `:diffpatch`, 'diffanchors' and the
-  `anchor` item of 'diffopt', `rim -d`, the timestamps of `:diffupdate!`.
+- The timestamps of `:diffupdate!` (rim has no `buf_check_timestamp`: `:checktime`, 'autoread', `FileChangedShell`).
+- `.` and `$` in 'diffanchors' are checked as line 1 when the option is set (`check_diffanchors`); they are read in the window
+  when the diffs are made, as in Neovim.
+- The external diff redirects its output with `>%s 2>&1`, the default of 'shellredir' (rim lacks the option).

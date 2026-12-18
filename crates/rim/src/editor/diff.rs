@@ -12,6 +12,7 @@ use std::cell::{Cell, RefCell};
 use super::{graphemes, xdiff, Editor};
 
 mod linematch;
+mod update;
 #[cfg(test)]
 mod tests;
 
@@ -49,6 +50,115 @@ const INT_MAX: i64 = i32::MAX as i64;
 
 /// `MAX_XDIFF_SIZE`: a text longer than this is not given to xdiff.
 const MAX_XDIFF_SIZE: usize = 1024 * 1024 * 1023;
+/// The anchors 'diffanchors' may have in a buffer.
+const MAX_DIFF_ANCHORS: usize = 20;
+
+/// `parse_diffanchors(check_only = true)`: whether `dia` is a list of addresses, read as `get_address` skips them (no mark is looked
+/// up, no pattern searched). The error is the message given before the `E474` of the option, if any.
+pub(super) fn check_diffanchors(dia: &str) -> Result<(), Option<String>> {
+    let b = dia.as_bytes();
+    let (mut p, mut i) = (0, 0);
+    while i < MAX_DIFF_ANCHORS && p < b.len() {
+        // don't allow empty values
+        if b[p] == b',' {
+            return Err(None);
+        }
+        p = skip_address(dia, p)?;
+        if p < b.len() && b[p] != b',' {
+            return Err(None);
+        }
+        if p < b.len() {
+            p += 1;
+        }
+        i += 1;
+    }
+    if i == MAX_DIFF_ANCHORS && p < b.len() {
+        return Err(Some(format!("E1549: Cannot have more than {MAX_DIFF_ANCHORS} diff anchors")));
+    }
+    Ok(())
+}
+
+/// `get_address(.., ADDR_LINES, skip = true, ..)` from byte `p` of `s`: where the address ends.
+fn skip_address(s: &str, mut p: usize) -> Result<usize, Option<String>> {
+    let b = s.as_bytes();
+    let white = |p: &mut usize| {
+        while matches!(b.get(*p), Some(b' ' | b'\t')) {
+            *p += 1;
+        }
+    };
+    let digits = |p: &mut usize| {
+        let st = *p;
+        while b.get(*p).is_some_and(u8::is_ascii_digit) {
+            *p += 1;
+        }
+        s[st..*p].parse::<i64>().unwrap_or(MAXLNUM)
+    };
+    let out_of_range = || Some("E1247: Line number out of range".to_string());
+    white(&mut p);
+    // shortcut: `.` and `$` stand for line 1 here (the check of `:set` has no cursor and no buffer), which only matters for the
+    // `E1247` of an offset that goes past 2147483647 from them; give `Options::set` the window to upgrade
+    let mut lnum: Option<i64> = None;
+    loop {
+        match b.get(p) {
+            Some(b'.' | b'$') => {
+                p += 1;
+                lnum = Some(1);
+            }
+            Some(b'\'') => {
+                p += 1;
+                let Some(c) = s[p..].chars().next() else { return Err(None) };
+                p += c.len_utf8();
+            }
+            Some(&d @ (b'/' | b'?')) => {
+                p += 1;
+                p = super::script::cmdline::skip_regexp(s, p, d);
+                if b.get(p) == Some(&d) {
+                    p += 1;
+                }
+            }
+            Some(b'\\') => {
+                p += 1;
+                if !matches!(b.get(p), Some(b'&' | b'?' | b'/')) {
+                    return Err(Some("E10: \\ should be followed by /, ? or &".into()));
+                }
+                p += 1;
+            }
+            Some(c) if c.is_ascii_digit() => lnum = Some(digits(&mut p)),
+            _ => {}
+        }
+        loop {
+            white(&mut p);
+            let c = b.get(p).copied();
+            if !matches!(c, Some(b'-' | b'+')) && !c.is_some_and(|c| c.is_ascii_digit()) {
+                break;
+            }
+            let base = lnum.unwrap_or(1);
+            let sign = if c.is_some_and(|c| c.is_ascii_digit()) {
+                b'+'
+            } else {
+                p += 1;
+                c.unwrap_or(b'+')
+            };
+            let n = if b.get(p).is_some_and(u8::is_ascii_digit) {
+                let n = digits(&mut p);
+                if n >= MAXLNUM {
+                    return Err(out_of_range());
+                }
+                n
+            } else {
+                1
+            };
+            if sign != b'-' && base >= 0 && n >= MAXLNUM - base {
+                return Err(out_of_range());
+            }
+            lnum = Some(if sign == b'-' { base - n } else { base + n });
+        }
+        if !matches!(b.get(p), Some(b'/' | b'?')) {
+            break;
+        }
+    }
+    Ok(p)
+}
 
 /// The ids `diff_hlID()` gives: the `hlf_T` of `HLF_ADD`, `HLF_CHD`, `HLF_TXD`, `HLF_TXA`, which are the ids of `DiffAdd`,
 /// `DiffChange`, `DiffText` and `DiffTextAdd` (the groups are made in the order of `hlf_names`).
@@ -250,6 +360,8 @@ pub(super) struct DiffGlobals {
     msgs: RefCell<Vec<String>>,
     /// The statics of `f_diff_hlID`: `prev_lnum`, `changedtick`, `fnum`, `prev_diff_flags`, `change_start`, `change_end`, `hlID`.
     hl_cache: (i64, u64, usize, u32, i64, i64, i64),
+    /// `diff_a_works`: whether `diff -a` works, None while it was not tried.
+    a_works: Option<bool>,
 }
 
 /// `diffline_T` with its changes copied out of the block.
@@ -832,8 +944,23 @@ impl Editor {
     /// The diffs are made again when they are out of date (`if (curtab->tp_diff_invalid) ex_diffupdate(NULL)`) from a function that
     /// only reads: what it does to the windows waits for `diff_flush`.
     fn diff_valid(&self) {
-        if self.diff.borrow().invalid && self.diff_update_blocks(false) {
+        let (invalid, bufs) = {
+            let d = self.diff.borrow();
+            (d.invalid, d.bufs)
+        };
+        // (What needs more than the buffers waits for the next command: `diff_sync`.)
+        if invalid && !self.diff_update_needs_mut(&bufs) && self.diff_update_blocks() {
             self.diffg.owed.set(true);
+        }
+    }
+
+    /// `if (curtab->tp_diff_invalid) ex_diffupdate(NULL)` of a function that reads the diffs, where the editor may change: what
+    /// `diff_valid` leaves for a command (`diff_update_needs_mut`) is done at once, as Neovim does.
+    pub(super) fn diff_valid_mut(&mut self) {
+        let d = self.diff.get_mut();
+        let (invalid, bufs) = (d.invalid, d.bufs);
+        if invalid && self.diff_update_needs_mut(&bufs) {
+            self.ex_diffupdate(false);
         }
     }
 
@@ -864,11 +991,12 @@ impl Editor {
         }
     }
 
-    /// The first half of `ex_diffupdate`: the blocks are made again; whether there were or are diffs (a redraw is needed).
-    fn diff_update_blocks(&self, force: bool) -> bool {
+    /// The start of `ex_diffupdate`: the blocks are deleted; the diff buffers and the one that is the original text, or whether a
+    /// redraw is owed when there is nothing to compare.
+    fn diff_update_start(&self) -> Result<([Option<usize>; DB_COUNT], usize), bool> {
         if self.diffg.busy.get() {
             self.diffg.need_update.set(true);
-            return false;
+            return Err(false);
         }
         let bufs = {
             let mut d = self.diff.borrow_mut();
@@ -882,16 +1010,21 @@ impl Editor {
             d.bufs
         };
         // Use the first buffer as the original text.
-        let Some(idx_orig) = (0..DB_COUNT).find(|&i| bufs[i].is_some()) else { return self.diffg.owed.get() };
+        let Some(idx_orig) = (0..DB_COUNT).find(|&i| bufs[i].is_some()) else { return Err(self.diffg.owed.get()) };
         // Only need to do something when there is another buffer.
         if !(idx_orig + 1..DB_COUNT).any(|i| bufs[i].is_some()) {
-            return self.diffg.owed.get();
+            return Err(self.diffg.owed.get());
         }
-        // :diffupdate!
-        // shortcut: `:diffupdate!` does not check the timestamps of the files (rim has no `buf_check_timestamp`), port it with
-        // 'autoread'
-        let _ = force;
-        // shortcut: the external diff and 'diffexpr' are not ported: the internal diff is used, port `diff_file` with `:diffpatch`
+        Ok((bufs, idx_orig))
+    }
+
+    /// The first half of `ex_diffupdate` with the internal diff and no anchors, which only reads the buffers: the blocks are made
+    /// again; whether there were or are diffs (a redraw is needed).
+    fn diff_update_blocks(&self) -> bool {
+        let (bufs, idx_orig) = match self.diff_update_start() {
+            Ok(v) => v,
+            Err(owed) => return owed,
+        };
         let mut blocks = Vec::new();
         let opts = self.diffg.opts;
         let orig = self.diff_write_buffer(bufs[idx_orig].expect("found"), 1, -1);
@@ -919,7 +1052,20 @@ impl Editor {
             return;
         }
         self.diffg.owed.set(false);
-        let redraw = self.diff_update_blocks(force);
+        let bufs = self.diff.get_mut().bufs;
+        let redraw = if force || self.diff_update_needs_mut(&bufs) {
+            match self.diff_update_start() {
+                Ok((bufs, idx_orig)) => {
+                    let blocks = self.diff_try_update(bufs, idx_orig, force);
+                    let now = !blocks.is_empty();
+                    self.diff.get_mut().blocks = blocks;
+                    self.diffg.owed.get() || now
+                }
+                Err(owed) => owed,
+            }
+        } else {
+            self.diff_update_blocks()
+        };
         // force updating cursor position on screen
         self.clear_valid(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW);
         // A redraw is needed if there were diffs and they were cleared, or there are diffs now, which means they got updated.
@@ -930,6 +1076,8 @@ impl Editor {
     /// `diff_redraw(dofold)`: the diff windows of the tab page are redrawn; their filler lines at the top are checked.
     pub(super) fn diff_redraw(&mut self, dofold: bool) {
         self.diffg.need_redraw = false;
+        // (`diff_check_fill` of the windows below makes the diffs again when they are out of date.)
+        self.diff_valid_mut();
         let cur = self.win.id;
         let (mut wp_other, mut used_max_fill_other, mut used_max_fill_curwin) = (None, false, false);
         for w in self.win_list() {
@@ -1576,6 +1724,24 @@ impl Editor {
         self.diff_redraw(true);
         // recompute the scroll binding with the new option value, may remove or add filler lines
         self.check_scrollbind(0, 0);
+    }
+
+    /// `diffanchors_changed(buflocal)` after 'diffanchors' took a value (checked by `Options::set`): with `anchor` in 'diffopt' the diffs
+    /// of every tab page are out of date, or of those that compare the current buffer for its own value.
+    pub(super) fn diffanchors_changed(&mut self, buflocal: bool) {
+        if self.diffg.opts.flags & DIFF_ANCHOR == 0 {
+            return;
+        }
+        let id = self.buf.id;
+        let d = self.diff.get_mut();
+        if !buflocal || d.idx(id) != DB_COUNT {
+            d.invalid = true;
+        }
+        for (t, tab) in self.tabs.iter_mut().enumerate() {
+            if t != self.cur_tab && (!buflocal || tab.diff.idx(id) != DB_COUNT) {
+                tab.diff.invalid = true;
+            }
+        }
     }
 
     /// `set_diff_option(wp, value)`: 'diff' of window `win` is set as `:setlocal` does.

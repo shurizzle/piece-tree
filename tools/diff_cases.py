@@ -80,6 +80,11 @@ A = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "te
 B = ["one", "TWO", "three", "five", "six", "six and a half", "seven", "eight", "nine", "ten", "eleven"]
 C = ["zero", "one", "two", "three", "four", "five", "seven", "eight", "nine", "ten"]
 
+PATCH = "call writefile(['--- a', '+++ b', '@@ -2 +2 @@', '-two', '+TWO', '@@ -9,0 +10 @@', '+added'], 'p.diff')"
+# A 'shell' that throws away what `patch` says: it names the temp files.
+PA = ["call writefile(['#!/bin/sh', 'shift', 'exec sh -c \"$1\" >/dev/null 2>&1'], 'q.sh')", "call setfperm('q.sh', 'rwxr-xr-x')",
+      "let &shell = getcwd() . '/q.sh'", "set lines=30 columns=100", "call setline(1, %s)" % vim_list(A)]
+
 FIXED = [
     # the options and their values given back
     ["echo &diff &dip &dex"],
@@ -167,6 +172,63 @@ FIXED = [
     setup([["héllo wörld"], ["hello world"]]),
     setup([["a", "b", "c", "d", "e", "f"], ["a", "B", "c", "D", "e", "F"]]),
     setup([["a", "", "b"], ["a", "b"]]) + ["set dip+=iblank"],
+    # 'diffanchors' and `anchor` in 'diffopt' (`parse_diffanchors`)
+    ["set dia=1,/x/,$+1,'a,.-1,?y?+2,\\/,\\&", "echo &dia", "setlocal dia=3", "echo &l:dia &g:dia"],
+    ["set dia=,1"], ["set dia=1,,2"], ["set dia=%"], ["set dia=\\x"], ["set dia=1x"], ["set dia=1,"], ["set dia='"],
+    ["set dia=" + ",".join(str(i) for i in range(1, 22))], ["set dia=" + ",".join(str(i) for i in range(1, 21)), "echo &dia"],
+    ["set dia=99999999999"], ["set dia=.+2147483647"], ["set dia=5+2147483646"],
+    setup([A, B]) + ["set dip+=anchor"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/five/"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/five/,/eight/"],
+    setup([A, B]) + ["set dia=/five/", "set dip+=anchor"],
+    setup([A, B]) + ["set dip+=anchor", "setlocal dia=7", "wincmd w", "setlocal dia=5"],
+    setup([A, B]) + ["set dip+=anchor", "setlocal dia=7,3", "wincmd w", "setlocal dia=5"],
+    setup([A, B]) + ["set dip+=anchor", "setlocal dia=7", "wincmd w", "setlocal dia=5", "set dip-=anchor"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/zzz/"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=99"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=$+1"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=1"],
+    setup([A, B]) + ["set dip+=anchor", "normal! 4G", "wincmd w", "normal! 6G", "set dia=."],
+    setup([A, B]) + ["set dip+=anchor", "normal! 4Gma", "wincmd w", "normal! 6Gma", "set dia='a"],
+    setup([A, B]) + ["set dip+=anchor", "set dia='z"],
+    setup([A, B]) + ["let @/ = 'one'", "set hls", "nohlsearch", "set dip+=anchor", "set dia=/five/", "echo @/ v:hlsearch v:searchforward"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/five/", "normal! 2G]c"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/five/", "%diffget"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/five/", "normal! 3Gdd"],
+    setup([A, B, C]) + ["set dip+=anchor", "set dia=/seven/"],
+    setup([A, B]) + ["set dip+=anchor,linematch:30", "set dia=/five/"],
+    setup([A, B]) + ["set dip-=closeoff dip-=hiddenoff dip+=anchor", "hide", "set dia=1"],
+    setup([A, B]) + ["set dip+=anchor", "set dia=/five/", "echo diff_filler(4) diff_filler(5)"],
+    # the external diff and 'diffexpr' (`diff_file`, `check_external_diff`, `eval_diff`)
+    setup([A, B]) + ["set dip-=internal"],
+    setup([A, B], False) + ["set dip-=internal dip+=iwhite,icase"],
+    setup([A, B, C]) + ["set dip-=internal"],
+    setup([A, []]) + ["set dip-=internal"],
+    setup([A, B]) + ["set dip-=internal", "normal! 2Gdo"],
+    setup([A, B]) + ["set dip-=internal", "set dip+=anchor", "set dia=/five/"],
+    ["function! MyDiff()", "  call system('diff -a ' . v:fname_in . ' ' . v:fname_new . ' > ' . v:fname_out)", "endfunction",
+     "set diffexpr=MyDiff()"] + setup([A, B]) + ["echo v:fname_in v:fname_new v:fname_out"],
+    ["function! MyDiff()", "  call system('diff -U0 ' . v:fname_in . ' ' . v:fname_new . ' > ' . v:fname_out)", "endfunction",
+     "set diffexpr=MyDiff()"] + setup([A, B, C]),
+    ["function! MyDiff()", "endfunction", "set diffexpr=MyDiff()"] + setup([A, B]),
+    ["set diffexpr=Nope()"] + setup([A, B]),
+    ["let g:n = []", "au FilterWritePre * call add(g:n, [expand('<abuf>'), &ff])", "au FilterWritePost * call add(g:n, 'post')",
+     "set dip-=internal"] + setup([A, B]) + ["echo g:n"],
+    ["let g:n = 0", "au FilterWritePre * let g:n += 1"] + setup([A, B]) + ["echo g:n"],
+    ["set dip-=internal"] + setup([["a", "b"], ["a", "b"]]) + ["set noeol nofixeol", "diffupdate"],
+    # `:diffpatch` (`ex_diffpatch`, 'patchexpr')
+    PA + ["file a.txt", PATCH, "diffpatch p.diff", "echo bufname() winnr('$') &diff &l:fdm getline(1, '$')"],
+    PA + [PATCH, "diffpatch p.diff", "echo bufname() =~ '^/' winnr('$')"],
+    PA + ["file a.txt", "set dip+=vertical", PATCH, "diffpatch p.diff"],
+    PA + ["file a.txt", "diffpatch nothere.diff", "echo winnr('$')"],
+    PA + ["set nomodifiable", PATCH, "diffpatch p.diff"],
+    PA + ["file a.txt", PATCH, "function! MyPatch()", "  call writefile(readfile(v:fname_in) + [fnamemodify(v:fname_diff, ':t')], v:fname_out)",
+          "endfunction", "set patchexpr=MyPatch()", "diffpatch p.diff", "echo v:fname_diff getline(1, '$')"],
+    PA + ["file a.txt", "function! MyPatch()", "endfunction", "set patchexpr=MyPatch()", "diffpatch p.diff"],
+    ["let g:n = []", "au FilterWritePre * call add(g:n, [expand('<abuf>'), &ff])", "au BufRead * call add(g:n, 'read')"] + PA
+    + ["file a.txt", "set ff=dos", PATCH, "set patchexpr=writefile(readfile(v:fname_in,'b'),v:fname_out,'b')", "diffpatch p.diff",
+       "echo g:n &ff"],
+    PA + ["file a.txt", PATCH, "tab diffpatch p.diff", "echo tabpagenr('$')"],
 ]
 
 

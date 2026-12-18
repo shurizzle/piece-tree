@@ -474,6 +474,10 @@ impl Editor {
         if named.contains(&"diffopt") {
             self.diffopt_changed();
         }
+        // `did_set_diffanchors` (`OPT_LOCAL`: `:setlocal`).
+        if named.contains(&"diffanchors") {
+            self.diffanchors_changed(local);
+        }
         // `check_redraw` of the options that redraw the window (`kOptFlagRedrWin`): the cursor, the bottom line and the top line are
         // worked out again.
         // `did_set_option` calls `check_redraw` for any option it sets, changed or not.
@@ -1241,6 +1245,7 @@ impl Editor {
                 Ok(())
             }
             _ if abbr(n, "diffs", "diffsplit") => self.ex_diffsplit(a, bang),
+            _ if abbr(n, "diffp", "diffpatch") => self.ex_diffpatch(a),
             _ if abbr(n, "mat", "match") => {
                 let id = self.window_arg(r).unwrap_or(1);
                 self.ex_match(id, a)
@@ -1974,7 +1979,7 @@ impl Editor {
     fn dest(&mut self, arg: &str) -> Result<usize, String> {
         // `ex_copymove`: `get_address` on the argument; it must name a line of the text (or 0).
         let cur = self.win.line as i64 + 1;
-        let (n, _) = self.get_address(arg, AddrType::Lines, false, cur)?;
+        let (n, _) = self.get_address(arg, AddrType::Lines, false, false, cur)?;
         match n {
             Some(n) if n >= 0 && n <= self.line_count() as i64 => Ok(n as usize),
             _ => Err("E16: Invalid range".into()),
@@ -3143,7 +3148,7 @@ impl Editor {
     }
 
     /// `shorten_fnames(true)`: every name is the full one under the new directory from now on.
-    fn shorten_fnames(&mut self) {
+    pub(super) fn shorten_fnames(&mut self) {
         self.buf.sfname = None;
         for b in &mut self.buffers {
             b.sfname = None;

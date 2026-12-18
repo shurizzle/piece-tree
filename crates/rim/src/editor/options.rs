@@ -16,8 +16,8 @@ pub enum Background {
 pub(super) struct OptCb(pub Option<super::script::Value>);
 
 /// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
-pub(super) const GLOBAL_LOCAL: [&str; 13] = [
-    "path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding",
+pub(super) const GLOBAL_LOCAL: [&str; 14] = [
+    "diffanchors", "path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding",
 ];
 
 impl Options {
@@ -29,6 +29,7 @@ impl Options {
     /// The value and the buffer's own value (`local_*`) of the global-local option `name` (of `GLOBAL_LOCAL`).
     pub(super) fn gl_pair(&mut self, name: &str) -> Option<(&mut String, &mut String)> {
         Some(match name {
+            "diffanchors" => (&mut self.diffanchors, &mut self.local_diffanchors),
             "path" => (&mut self.path, &mut self.local_path),
             "completeopt" => (&mut self.completeopt, &mut self.local_completeopt),
             "dictionary" => (&mut self.dictionary, &mut self.local_dictionary),
@@ -49,6 +50,7 @@ impl Options {
     /// The buffer's own value of the global-local option `name`.
     pub(super) fn gl_local(&self, name: &str) -> Option<&str> {
         Some(match name {
+            "diffanchors" => &self.local_diffanchors,
             "path" => &self.local_path,
             "completeopt" => &self.local_completeopt,
             "dictionary" => &self.local_dictionary,
@@ -436,6 +438,12 @@ pub(super) struct Options {
     /// that makes the diff file instead of the internal diff.
     pub diffopt: String,
     pub diffexpr: String,
+    /// 'patchexpr' (global): the expression `:diffpatch` makes the patched file with (`eval_patch`).
+    pub patchexpr: String,
+    /// 'diffanchors' (global-local as 'path'): the addresses of the lines a diff is cut at with `anchor` in 'diffopt'
+    /// (`parse_diffanchors`).
+    pub diffanchors: String,
+    pub local_diffanchors: String,
     /// `'viewdir'` and `'viewoptions'` (global): where `:mkview` writes and what it saves.
     pub viewdir: String,
     /// `'undodir'` (global): where the undo files are (`undofile()`; rim writes none).
@@ -738,6 +746,9 @@ impl Default for Options {
             scrollopt: "ver,jump".into(),
             diffopt: super::diff::DEFAULT_DIFFOPT.into(),
             diffexpr: String::new(),
+            patchexpr: String::new(),
+            diffanchors: String::new(),
+            local_diffanchors: String::new(),
             viewdir: default_viewdir(),
             undodir: default_state_dir("undo"),
             directory: default_state_dir("swap"),
@@ -1016,6 +1027,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("diff", None, true),
     ("diffopt", Some("dip"), false),
     ("diffexpr", Some("dex"), false),
+    ("patchexpr", Some("pex"), false),
+    ("diffanchors", Some("dia"), false),
     ("viewdir", Some("vdir"), false),
     ("undodir", Some("udir"), false),
     ("directory", Some("dir"), false),
@@ -1136,7 +1149,7 @@ pub(super) fn check_colorcolumn(cc: &str, tw: i64) -> Option<Vec<i64>> {
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
 const STR_DIGITS: &[&str] = &[
     "vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "makeef",
-    "errorfile", "shellpipe", "shellquote", "quickfixtextfunc", "colorcolumn",
+    "errorfile", "shellpipe", "shellquote", "quickfixtextfunc", "colorcolumn", "diffanchors",
 ];
 
 impl Options {
@@ -1196,7 +1209,7 @@ impl Options {
         (to.quickfixtextfunc, to.chistory) = (self.quickfixtextfunc.clone(), self.chistory);
         to.switchbuf = self.switchbuf.clone();
         to.scrollopt = self.scrollopt.clone();
-        (to.diffopt, to.diffexpr) = (self.diffopt.clone(), self.diffexpr.clone());
+        (to.diffopt, to.diffexpr, to.patchexpr) = (self.diffopt.clone(), self.diffexpr.clone(), self.patchexpr.clone());
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.undodir = self.undodir.clone();
         (to.directory, to.shada) = (self.directory.clone(), self.shada.clone());
@@ -1733,6 +1746,8 @@ impl Options {
             "scrollopt" => format!("scrollopt={}", self.scrollopt),
             "diffopt" => format!("diffopt={}", self.diffopt),
             "diffexpr" => format!("diffexpr={}", self.diffexpr),
+            "patchexpr" => format!("patchexpr={}", self.patchexpr),
+            "diffanchors" => format!("diffanchors={}", self.diffanchors),
             "viewdir" => format!("viewdir={}", self.viewdir),
             "undodir" => format!("undodir={}", self.undodir),
             "directory" => format!("directory={}", self.directory),
@@ -2082,6 +2097,17 @@ impl Options {
             // `did_set_diffopt`: `diffopt_changed` refuses what it cannot parse (it is applied by `Editor::diffopt_changed`).
             "diffopt" => self.diffopt = super::diff::parse_diffopt(value).map(|_| value.to_string()).ok_or_else(invalid)?,
             "diffexpr" => self.diffexpr = value.to_string(),
+            "patchexpr" => self.patchexpr = value.to_string(),
+            // `did_set_diffanchors`: `parse_diffanchors(check_only)` refuses what are not addresses (they are looked for by the diff).
+            "diffanchors" => match super::diff::check_diffanchors(value) {
+                Ok(()) => self.diffanchors = value.to_string(),
+                Err(m) => {
+                    if let Some(m) = m {
+                        self.first_error.get_or_insert(m);
+                    }
+                    return Err(invalid());
+                }
+            },
             "switchbuf" => self.switchbuf = opt_strings_flags(value, &["useopen", "usetab", "split", "newtab", "vsplit", "uselast"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "wildignore" => self.wildignore = value.to_string(),
@@ -2735,7 +2761,7 @@ fn has_local_value(name: &str) -> bool {
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
-            | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory"
+            | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }
 
@@ -3026,6 +3052,7 @@ fn meta(name: &str) -> Meta {
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "diffanchors" => Meta { comma: true, onecomma: true, ..m },
         "diffopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
         "suffixes" | "wildoptions" | "jumpoptions" | "switchbuf" | "scrollopt" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },

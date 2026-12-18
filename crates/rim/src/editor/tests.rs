@@ -504,6 +504,31 @@ fn visual_mode_switching() {
     assert_eq!(run("abc", "vf").pending, "f");
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn diff_mode_start_opens_a_window_for_each_file_as_nvim_d() {
+    let dir = temp_dir("diffstart");
+    for (n, t) in [("a", "one\ntwo\nthree\n"), ("b", "one\nTWO\nthree\nfour\n"), ("c", "one\nthree\n")] {
+        fs::write(dir.join(n), t).unwrap();
+    }
+    let mut args = ["a", "b", "c"].map(|n| dir.join(n)).into_iter();
+    let mut stdin = || Ok(String::new());
+    let mut e = Editor::start(&mut args, &mut stdin).unwrap();
+    e.set_size(80, 24);
+    e.diff_mode_init();
+    assert!(e.win.opts.diff, "'diff' is set before the init file");
+    e.open_rest(args, &mut stdin).unwrap();
+    e.diff_mode_windows();
+    e.finish_start();
+    // `nvim --clean -d a b c` (80x24).
+    let v = e.eval("map(range(1,winnr('$')), {_,w->[winbufnr(w), fnamemodify(bufname(winbufnr(w)), ':t'), winwidth(w), winheight(w), getwinvar(w,'&diff'), getwinvar(w,'&fdm'), win_screenpos(w)]}) + [winnr(), argidx()]").unwrap();
+    assert_eq!(
+        v.echo(),
+        "[[1, 'a', 26, 22, 1, 'diff', [1, 1]], [2, 'b', 26, 22, 1, 'diff', [1, 28]], [3, 'c', 26, 22, 1, 'diff', [1, 55]], 1, 0]"
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
+
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("rim-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
@@ -10824,5 +10849,3 @@ fn a_quickfix_window_marks_the_current_entry_and_jumps_on_double_and_ctrl_click(
     at(&mut e, top, KeyModifiers::CONTROL, std::time::Instant::now());
     assert_eq!(script(&mut e, &["echo winnr() line('.') getqflist({'idx': 0}).idx"]), "1 1 1");
 }
-
-

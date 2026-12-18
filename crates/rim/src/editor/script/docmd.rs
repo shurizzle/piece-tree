@@ -865,7 +865,7 @@ impl Editor {
             // `:{N}tab`: the address in front of `tab` counts tab pages; none is the current one.
             if let Some((a, b)) = mods.tab_at {
                 let cur = self.win.line as i64 + 1;
-                match self.get_address(&cmdline[a..b], AddrType::Tabs, false, cur) {
+                match self.get_address(&cmdline[a..b], AddrType::Tabs, false, false, cur) {
                     Ok((None, _)) => mods.tab = Some(self.cur_tabnr() as i64 + 1),
                     Ok((Some(n), _)) if (0..=self.tab_count() as i64).contains(&n) => mods.tab = Some(n + 1),
                     Ok(_) => {
@@ -1214,7 +1214,7 @@ impl Editor {
                 break 'doend;
             }
             // `EX_MODIFY`: a buffer that is not 'modifiable' takes none of these.
-            if !self.buf.opts.modifiable && matches!(long, "append" | "center" | "change" | "copy" | "delete" | "insert" | "join" | "left" | "move" | "put" | "read" | "retab" | "right" | "sort" | "t") {
+            if !self.buf.opts.modifiable && matches!(long, "append" | "center" | "change" | "copy" | "delete" | "insert" | "join" | "left" | "move" | "put" | "read" | "retab" | "right" | "sort" | "t" | "diffpatch") {
                 errormsg = Some("E21: Cannot make changes, 'modifiable' is off".into());
                 break 'doend;
             }

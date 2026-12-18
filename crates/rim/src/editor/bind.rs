@@ -115,6 +115,10 @@ impl Editor {
     /// did (`ver` of 'scrollopt'), and to its first column (`hor`).
     pub(super) fn check_scrollbind(&mut self, vtopline_diff: i64, leftcol_diff: i64) {
         let from_diff = self.win.opts.diff;
+        if from_diff {
+            // (`diff_set_topline` and the filler lines read the diffs.)
+            self.diff_valid_mut();
+        }
         let want_ver = from_diff || (self.has_sbo("ver") && vtopline_diff != 0);
         let want_hor = self.has_sbo("hor") && (leftcol_diff != 0 || vtopline_diff != 0);
         let tgt_leftcol = self.win.left;

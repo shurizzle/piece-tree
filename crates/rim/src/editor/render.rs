@@ -1164,6 +1164,10 @@ impl Editor {
             self.changed_window_setting();
         }
 
+        // (`win_update` reads the diffs of a diff window: out of date, they are made again.)
+        if self.win.opts.diff {
+            self.diff_valid_mut();
+        }
         if active {
             // `normal_redraw`: the top line, `w_skipcol` and `w_leftcol` of the window that has the cursor, and then
             // `update_screen` works `w_botline` out.

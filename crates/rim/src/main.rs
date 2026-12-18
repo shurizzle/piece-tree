@@ -59,9 +59,28 @@ fn main() -> ExitCode {
 }
 
 fn run() -> io::Result<u8> {
-    let mut args = env::args_os().skip(1).map(PathBuf::from);
+    // `command_line_scan`: `-d` is diff mode, `--` ends the options.
+    let (mut diff, mut files, mut options) = (false, Vec::<PathBuf>::new(), true);
+    for a in env::args_os().skip(1) {
+        if options && a == "-d" {
+            diff = true;
+        } else if options && a == "--" {
+            options = false;
+        } else {
+            let mut p = PathBuf::from(a);
+            // A directory after a file in diff mode is the file of the same name in it.
+            if diff && p.is_dir() && files.first().is_some_and(|f| !f.is_dir()) {
+                p.push(files[0].file_name().unwrap_or_default());
+            }
+            files.push(p);
+        }
+    }
+    let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    if diff {
+        editor.diff_mode_init();
+    }
     if let Ok((w, h)) = term::size() {
         editor.set_size(w.into(), h.into());
     }
@@ -80,6 +99,9 @@ fn run() -> io::Result<u8> {
         editor.load_init(&dir.join("rim").join("init.vim"));
     }
     editor.open_rest(args, &mut stdin)?;
+    if diff {
+        editor.diff_mode_windows();
+    }
     editor.finish_start();
     editor.set_clipboard_reader(read_clipboard);
     let caps = editor::Caps::load(&editor::TermEnv::from_process());

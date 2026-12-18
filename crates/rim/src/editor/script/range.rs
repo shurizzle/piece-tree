@@ -78,8 +78,9 @@ impl Editor {
 
     /// `get_address`: one address at the start of `text`, the number it stands for (`None`: none
     /// was there) and where it ends. `cur` is the line `.` means (the cursor, moved by `;`).
-    /// `Err("")` is an error already reported or one that has no message.
-    pub(in crate::editor) fn get_address(&mut self, text: &str, t: AddrType, skip: bool, cur: i64) -> Result<(Option<i64>, usize), String> {
+    /// `Err("")` is an error already reported or one that has no message. `silent`: a `/pat/` gives no message when it fails and
+    /// leaves the last search pattern, its direction and offset as they were (`SEARCH_KEEP`).
+    pub(in crate::editor) fn get_address(&mut self, text: &str, t: AddrType, skip: bool, silent: bool, cur: i64) -> Result<(Option<i64>, usize), String> {
         let invrange = || "E16: Invalid range".to_string();
         let addr_error = |t: AddrType| if t == AddrType::None { "E481: No range allowed".to_string() } else { invrange() };
         let b = text.as_bytes();
@@ -145,10 +146,17 @@ impl Editor {
                             Some(l) if l > 0 => l.min(self.line_count() as i64),
                             _ => cur,
                         };
+                        let keep = silent.then(|| (self.last_search.clone(), (self.hl, self.noh_done), self.vim_var_int("hlsearch"), self.vim_var_int("searchforward")));
                         let r = self.address_search(&pat, d == b'?', from.max(0) as usize);
                         self.address_search_dir(d == b'?', line_off.map_or(crate::editor::search::Offset::None, |o| crate::editor::search::Offset::Lines(o as isize)));
+                        if let Some((last, hl, vhl, fwd)) = keep {
+                            (self.last_search, (self.hl, self.noh_done)) = (last, hl);
+                            self.set_vim_var_nr("hlsearch", vhl);
+                            self.set_vim_var_nr("searchforward", fwd);
+                        }
                         match r {
                             Ok(l) => lnum = Some(line_off.map_or(l as i64, |o| (l as i64 + o).clamp(1, self.line_count() as i64))),
+                            Err(_) if silent => return Err(String::new()),
                             Err(e) => {
                                 self.error(e);
                                 return Err(String::new());
@@ -265,7 +273,7 @@ impl Editor {
                 _ => default(self),
             };
             pos += text[pos..].len() - skipwhite(&text[pos..]).len();
-            let (l, end) = self.get_address(&text[pos..], t, skip, cur)?;
+            let (l, end) = self.get_address(&text[pos..], t, skip, false, cur)?;
             lnum = l;
             pos += end;
             if lnum.is_none() {

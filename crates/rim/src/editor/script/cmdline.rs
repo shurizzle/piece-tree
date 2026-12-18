@@ -398,6 +398,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("dif", "diffupdate", BANG | TRLBAR),
     c("diffg", "diffget", RANGE | ZEROR | EXTRA | TRLBAR),
     c("diffo", "diffoff", BANG | TRLBAR),
+    c("diffp", "diffpatch", EXTRA | XFILE | TRLBAR),
     c("diffpu", "diffput", RANGE | ZEROR | EXTRA | TRLBAR),
     c("diffs", "diffsplit", EXTRA | XFILE | NOSPC | TRLBAR),
     c("difft", "diffthis", TRLBAR),

@@ -477,7 +477,6 @@ impl Editor {
 
     /// `jump_to_mouse` with `MOUSE_FOCUS`: a pointer above or below the rows of the window scrolls it by the rows outside (`w_topline`), and the
     /// row used is the first or the last one. `row` is relative to the top of the window text, `rows` its height; returns the row to use.
-    /// `shortcut: the filler lines of virtual lines are not counted (`w_topfill`), upgrade with `win_get_fill`.`
     pub(super) fn mouse_scroll_past_edge(&mut self, row: isize, rows: usize) -> usize {
         let nl = self.line_count() as isize;
         if row < 0 {

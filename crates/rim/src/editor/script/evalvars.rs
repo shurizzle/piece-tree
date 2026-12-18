@@ -445,7 +445,7 @@ impl Editor {
 
     /// `vim_strsave_shellescape`: `s` in single quotes. csh also wants `!` and a line break escaped, fish a backslash;
     /// `do_special` escapes `!` and the cmdline variables (`%`, `#`, `<cword>`...), `do_newline` a line break.
-    pub(super) fn shell_escape(&self, s: &str, do_special: bool, do_newline: bool) -> String {
+    pub(in crate::editor) fn shell_escape(&self, s: &str, do_special: bool, do_newline: bool) -> String {
         let sh = self.buf.opts.shell.rsplit('/').next().unwrap_or("");
         let (csh, fish) = (sh.contains("csh"), sh.contains("fish"));
         let mut out = String::from("'");
