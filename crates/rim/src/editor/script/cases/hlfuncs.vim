@@ -805,3 +805,32 @@ let &l:winhl = 'P1:P2'
 echo hlID('P1') - hlID('P2')
 call setwinvar(0, '&winhl', 'O1:O2')
 echo hlID('O1') - hlID('O2')
+"---
+" a dictionary function as `text_cb`: the Funcref of `d.F`, a name, a partial
+let d = {'k': 'x'}
+function d.F(v) dict
+  return self.k .. a:v.t
+endfunction
+function G(v) dict
+  return a:v.t
+endfunction
+let l = [{'t': 'ab'}, {'t': 'b'}]
+try | echo matchfuzzy(l, 'xb', {'text_cb': d.F}) | catch | echo v:exception | endtry
+try | echo matchfuzzypos(l, 'xb', {'text_cb': d.F}) | catch | echo v:exception | endtry
+try | echo matchfuzzy(l, 'b', {'text_cb': 'G'}) | catch | echo v:exception | endtry
+try | echo matchfuzzypos(l, 'b', {'text_cb': 'G'}) | catch | echo v:exception | endtry
+try | echo matchfuzzy(l, 'b', {'text_cb': function('G')}) | catch | echo v:exception | endtry
+try | echo matchfuzzypos(l, 'b', {'text_cb': function('G')}) | catch | echo v:exception | endtry
+let d.G = function('G')
+try | echo matchfuzzy(l, 'b', {'text_cb': d.G}) | catch | echo v:exception | endtry
+try | echo matchfuzzypos(l, 'b', {'text_cb': d.G}) | catch | echo v:exception | endtry
+try | echo matchfuzzy(l, 'b', {'text_cb': function('G', d)}) | catch | echo v:exception | endtry
+try | echo matchfuzzypos(l, 'b', {'text_cb': function('G', d)}) | catch | echo v:exception | endtry
+try | echo matchfuzzy(l, 'b', {'text_cb': function(d.F)}) | catch | echo v:exception | endtry
+try | echo matchfuzzypos(l, 'b', {'text_cb': function(d.F)}) | catch | echo v:exception | endtry
+let d2 = {"t": "q"}
+function d2.H(v) dict
+  return get(self, "t", "none") .. a:v.t
+endfunction
+try | echo matchfuzzy(l, "qb", {"text_cb": d2.H}) | catch | echo v:exception | endtry
+try | echo matchfuzzy(l, "b", {"text_cb": "d2.H"}) | catch | echo v:exception | endtry

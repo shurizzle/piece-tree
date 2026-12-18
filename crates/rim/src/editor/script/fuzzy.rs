@@ -247,8 +247,9 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
                 }
             }
         } else if let Some(cb) = cb {
-            // `tv_dict_get_callback` and `callback_from_typval`.
-            // shortcut: a dictionary function given as `text_cb` does not get the dictionary as `self`, when someone needs it
+            // `tv_dict_get_callback` and `callback_from_typval`: a function with the `dict` flag gets the Dictionary of the options as
+            // `self` (`set_selfdict`), also for `d.F`, whose `d` was bound by itself.
+            let cb = if matches!(cb, Value::Func(_) | Value::Partial(_) | Value::Str(_)) { e.set_selfdict(cb, d.clone()) } else { cb };
             let ok = match &cb {
                 Value::Func(_) | Value::Partial(_) => {
                     by = By::Callback(cb.clone());

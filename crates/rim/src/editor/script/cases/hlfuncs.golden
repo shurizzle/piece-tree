@@ -1394,3 +1394,19 @@ E474: Invalid argument: winhl=S1:S2,S$3:S4
 1 1 1
 1
 1
+"---
+
+Vim(return):E716: Key not present in Dictionary: "k"
+Vim(return):E716: Key not present in Dictionary: "k"
+[{'t': 'b'}, {'t': 'ab'}]
+[[{'t': 'b'}, {'t': 'ab'}], [[0], [1]], [2147483647, -5]]
+[{'t': 'b'}, {'t': 'ab'}]
+[[{'t': 'b'}, {'t': 'ab'}], [[0], [1]], [2147483647, -5]]
+[{'t': 'b'}, {'t': 'ab'}]
+[[{'t': 'b'}, {'t': 'ab'}], [[0], [1]], [2147483647, -5]]
+[{'t': 'b'}, {'t': 'ab'}]
+[[{'t': 'b'}, {'t': 'ab'}], [[0], [1]], [2147483647, -5]]
+Vim(return):E716: Key not present in Dictionary: "k"
+Vim(return):E716: Key not present in Dictionary: "k"
+[]
+Vim(echo):E117: Unknown function: d2.H

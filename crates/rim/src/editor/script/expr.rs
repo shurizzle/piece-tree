@@ -1111,8 +1111,9 @@ impl Editor {
         }
     }
 
-    /// `set_selfdict` and `make_partial`: a function with the `dict` flag that was taken out of a Dictionary is bound to it.
-    fn set_selfdict(&mut self, rettv: Value, selfdict: super::value::Dict) -> Value {
+    /// `set_selfdict` and `make_partial`: a function with the `dict` flag that was taken out of a Dictionary is bound to it (also
+    /// one named by a String, for `tv_dict_get_callback`).
+    pub(super) fn set_selfdict(&mut self, rettv: Value, selfdict: super::value::Dict) -> Value {
         // Not when "dict.Func" is a partial that was bound explicitly.
         if let Value::Partial(p) = &rettv
             && !p.auto
@@ -1121,7 +1122,7 @@ impl Editor {
             return rettv;
         }
         let (name, func_id, args) = match &rettv {
-            Value::Func(n) => (n.clone(), None, Vec::new()),
+            Value::Func(n) | Value::Str(n) => (n.clone(), None, Vec::new()),
             Value::Partial(p) => (p.name.clone(), p.func_id, p.args.clone()),
             _ => return rettv,
         };
