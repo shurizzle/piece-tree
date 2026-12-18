@@ -1287,7 +1287,10 @@ impl Editor {
         // Closed folds take one row for many lines: the lines shown reach `w_botline`, past `top + rows`.
         let bot = (self.win.view.botline.max(1) as usize - 1).max(self.win.top + self.win.rows);
         let visible = self.win.top..bot.min(text.line_count());
-        let syntax = self.syntax_lines(visible.clone());
+        let (syntax, bands): (Rc<Vec<LineStyles>>, Vec<super::syntax::LineBands>) = {
+            let (c, b): (Vec<_>, Vec<_>) = self.syntax_lines(visible.clone()).into_iter().unzip();
+            (Rc::new(c), b)
+        };
         let first = visible.start;
         let conc = self.conceal_segments(&text, visible.clone());
         let conceal_style = self.both_planes(|e| self.hl_groups.style_of_id(self.hl_groups.name2id_pub("Conceal"), e));
@@ -1360,14 +1363,11 @@ impl Editor {
                 (ranges, self.both_planes(|e| self.hl_groups.style_of_id(m.hlg_id, e)), m.priority > 0)
             })
             .collect();
-        // The colors of the extmarks with a `hl_group`, by priority (a mark without an end colors nothing).
-        // A mark of `priority` 100 or less is under the colors of tree-sitter (`vim.hl.priorities.treesitter`): the highlighter adds its
-        // ranges after the marks, and `decor_redraw_col` combines them by priority, then by the order they came in (`decor_range_insert`).
-        // shortcut: every capture is taken at 100 here, a capture's own `priority` is not weighed against a mark's, when marks and
-        // queries with priorities near each other meet.
-        const TS_PRIORITY: i64 = 100;
-        // Per mark: the ranges of each visible line, its style, whether it is under the syntax.
-        type ExtHl = (Vec<Vec<Range<usize>>>, Style, bool);
+        // The colors of the extmarks with a `hl_group`, by priority (a mark without an end colors nothing). `decor_redraw_col` combines
+        // them with the ranges of the highlighter by `priority_internal`: `priority << 16` and a `_subpriority`, 0 for a mark, 1 and up for
+        // the trees of tree-sitter (a capture over a mark of its priority), then by the order they came in (`decor_range_insert`).
+        // Per mark: the ranges of each visible line, its style, its key.
+        type ExtHl = (Vec<Vec<Range<usize>>>, Style, i64);
         let ext_hl: Vec<ExtHl> = {
             let mut marks: Vec<&super::script::extmarkapi::Extmark> = self.buf.extmarks.iter().filter(|m| m.hl != 0 && m.end.is_some() && !m.invalid).collect();
             marks.sort_by_key(|m| (m.priority, m.ord[0]));
@@ -1377,28 +1377,78 @@ impl Editor {
                     let end = m.end?;
                     let at = |(row, col): (usize, usize)| if row >= text.line_count() { text.len() } else { (text.line_to_offset(row) + col).min(text.line_end(row)) };
                     let (a, b) = (at((m.row, m.col)), at(end));
-                    (a < b).then(|| (search::visible_ranges(&text, std::iter::once(a..b), visible.clone()), self.both_planes(|e| self.hl_groups.style_of_id(m.hl, e)), m.priority <= TS_PRIORITY))
+                    (a < b).then(|| (search::visible_ranges(&text, std::iter::once(a..b), visible.clone()), self.both_planes(|e| self.hl_groups.style_of_id(m.hl, e)), super::syntax::band_key(m.priority, 0)))
                 })
                 .collect()
         };
-        // Where such a mark meets the syntax, its group goes into the colors of the syntax, below them; elsewhere it is drawn as the others.
-        let syn0 = syntax.clone();
-        let under_syntax = |i: usize, k: usize| syn0.get(i).and_then(|l| l.get(k)).copied().flatten().is_some();
         let overlay = |v: &mut Vec<(Range<usize>, Style)>, r: &Range<usize>, style: Style| {
             *v = mem::take(v).into_iter().flat_map(|(m, s)| [(m.start..m.end.min(r.start), s), (m.start.max(r.end)..m.end, s)]).filter(|(m, _)| !m.is_empty()).collect();
             v.push((r.clone(), style));
         };
         // The colors of the marks with a `hl_group` over each line: where they are under the matches and the search, the one of the higher priority over.
+        // `decor_attr` of each cell of each line: the colors of the captures and of the marks combined by their keys, and whether the
+        // top one is a mark's.
+        // The marks on each visible line, in their order.
+        let mut line_marks: Vec<Vec<usize>> = vec![Vec::new(); if ext_hl.is_empty() { 0 } else { visible.len().max(syntax.len()) }];
+        for (j, e) in ext_hl.iter().enumerate() {
+            for (i, _) in e.0.iter().enumerate().filter(|(_, r)| !r.is_empty()) {
+                if let Some(l) = line_marks.get_mut(i) {
+                    l.push(j);
+                }
+            }
+        }
+        let decor: Vec<(Vec<Option<SynColor>>, Vec<bool>)> = if ext_hl.is_empty() {
+            Vec::new()
+        } else {
+            (0..visible.len().max(syntax.len()))
+                .map(|i| {
+                    let main;
+                    let line_bands: &[(i64, LineStyles)] = match bands.get(i) {
+                        Some(Some(b)) => b,
+                        _ => {
+                            main = syntax.get(i).map(|l| [(super::syntax::MAIN_KEY, l.clone())]);
+                            main.as_ref().map_or(&[][..], |m| &m[..])
+                        }
+                    };
+                    let len = line_marks[i].iter().filter_map(|&j| ext_hl[j].0[i].iter().map(|r| r.end).max()).max().unwrap_or(0).max(syntax.get(i).map_or(0, |l| l.len()));
+                    // (Keys of marks and captures never meet: 0 is no tree's.)
+                    let mut keys: Vec<(i64, Option<usize>, usize)> = line_bands.iter().enumerate().map(|(j, (k, _))| (*k, None, j)).collect();
+                    keys.extend(line_marks[i].iter().map(|&j| (ext_hl[j].2, Some(j), 0)));
+                    keys.sort_by_key(|(k, _, _)| *k);
+                    let mut colors: Vec<Option<SynColor>> = vec![None; len];
+                    let mut top = vec![false; len];
+                    for (_, mark, band) in keys {
+                        let mut put = |k: usize, (a, b): SynColor, is_mark: bool| {
+                            colors[k] = Some(colors[k].map_or((a, b), |(c0, c1)| (c0.combine_gui(a), c1.combine(b))));
+                            top[k] = is_mark;
+                        };
+                        match mark {
+                            Some(j) => {
+                                let (ranges, Style::Dual(a, b), _) = &ext_hl[j] else { continue };
+                                for k in ranges[i].iter().flat_map(Clone::clone) {
+                                    put(k, (*a, *b), true);
+                                }
+                            }
+                            None => {
+                                for (k, c) in line_bands[band].1.iter().enumerate() {
+                                    if let Some(c) = c {
+                                        put(k, *c, false);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    (colors, top)
+                })
+                .collect()
+        };
         let ext_of = |i: usize| -> Vec<(Range<usize>, Style)> {
             let mut v: Vec<(Range<usize>, Style)> = Vec::new();
-            for (ranges, style, low) in &ext_hl {
-                // (The cells of a mark under the syntax are in its colors.)
+            for (ranges, style, _) in line_marks.get(i).into_iter().flatten().map(|&j| &ext_hl[j]) {
+                // (The cells where a capture is over the mark are in the colors of the text.)
                 let ranges: Vec<Range<usize>> = ranges.get(i).into_iter().flatten().flat_map(|r| {
-                    if !*low {
-                        return vec![r.clone()];
-                    }
                     let mut out: Vec<Range<usize>> = Vec::new();
-                    for k in r.clone().filter(|&k| !under_syntax(i, k)) {
+                    for k in r.clone().filter(|&k| decor[i].1[k]) {
                         match out.last_mut() {
                             Some(last) if last.end == k => last.end = k + 1,
                             _ => out.push(k..k + 1),
@@ -1422,36 +1472,7 @@ impl Editor {
         let ext_lines: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len()).map(ext_of).collect();
         // `decor_attr`: the colors of the marks are those of the text, with the syntax (`hl_combine_attr(syntax_attr, extmark_attr)`), under
         // the line attribute, the matches and the Visual area.
-        let syntax: Rc<Vec<LineStyles>> = if ext_hl.is_empty() {
-            syntax
-        } else {
-            Rc::new(
-                (0..visible.len().max(syntax.len()))
-                    .map(|i| {
-                        let line = syntax.get(i).map_or(&[][..], |l| &l[..]);
-                        let len = ext_hl.iter().filter_map(|e| e.0.get(i)?.iter().map(|r| r.end).max()).max().unwrap_or(0).max(line.len());
-                        let mut under: Vec<Option<SynColor>> = vec![None; len];
-                        for (ranges, style, low) in &ext_hl {
-                            let (true, Style::Dual(a, b)) = (*low, *style) else { continue };
-                            for k in ranges.get(i).into_iter().flatten().flat_map(Clone::clone).filter(|&k| under_syntax(i, k)) {
-                                under[k] = Some(under[k].map_or((a, b), |(u0, u1)| (u0.combine_gui(a), u1.combine(b))));
-                            }
-                        }
-                        let mut out: Vec<Option<SynColor>> = (0..len).map(|k| match (line.get(k).copied().flatten(), under[k]) {
-                            (Some((s0, s1)), Some((u0, u1))) => Some((u0.combine_gui(s0), u1.combine(s1))),
-                            (s, _) => s,
-                        }).collect();
-                        for (r, st) in &ext_lines[i] {
-                            let Style::Dual(a, b) = *st else { continue };
-                            for c in &mut out[r.clone()] {
-                                *c = Some(c.map_or((a, b), |(s0, s1)| (s0.combine_gui(a), s1.combine(b))));
-                            }
-                        }
-                        out.into()
-                    })
-                    .collect(),
-            )
-        };
+        let syntax: Rc<Vec<LineStyles>> = if decor.is_empty() { syntax } else { Rc::new(decor.into_iter().map(|(c, _)| c.into()).collect()) };
         let compl_ins = self.ins_compl_col_range().filter(|(line, _, _)| active && *line < text.line_count()).map(|(line, r, g)| {
             let base = text.line_to_offset(line);
             (search::visible_ranges(&text, std::iter::once(base + r.start..base + r.end), visible.clone()), self.both_planes(|e| self.hl_groups.style(g, e).unwrap_or_default()))

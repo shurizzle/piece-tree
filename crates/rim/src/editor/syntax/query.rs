@@ -239,9 +239,10 @@ pub(super) fn resolve(chunks: &Chunks, want: &Range<usize>) -> Refs {
 /// Colors of the bytes of `range` from `lang`'s queries on `tree`: highlights, then the uses of a local
 /// definition (`refs`, from `locals`) in its color.
 /// The color of each definition asked for, which `defs` keeps for the caller as long as the tree and the colors stay the same.
-pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>], refs: &[(Range<usize>, Range<usize>)], defs: &mut DefColors) -> Vec<Option<SynColor>> {
-    let base = captured(lang, tree, text, range.clone(), cols);
-    let mut out = base.clone();
+/// The colors come by `priority` (see [`captured_bands`]); a use of a definition takes the color of its bytes in every band, in the top one.
+pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>], refs: &[(Range<usize>, Range<usize>)], defs: &mut DefColors) -> Bands {
+    let mut bands = captured_bands(lang, tree, text, range.clone(), cols);
+    let base = flatten(&bands, range.len());
     let first = refs.partition_point(|(r, _)| r.end <= range.start);
     for (r, def) in refs[first..].iter().take_while(|(r, _)| r.start < range.end) {
         // The color of a definition is the color its first byte has: it is in `base` when it is among the bytes drawn.
@@ -249,7 +250,37 @@ pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>,
             if def.start >= range.start && def.start < range.end { base[def.start - range.start] } else { captured(lang, tree, text, def.clone(), cols).first().copied().flatten() }
         });
         if let Some(c) = c {
-            out[r.start.max(range.start) - range.start..r.end.min(range.end) - range.start].fill(Some(c));
+            let span = r.start.max(range.start) - range.start..r.end.min(range.end) - range.start;
+            if bands.is_empty() {
+                bands.push((TS_PRIORITY, vec![None; range.len()]));
+            }
+            let top = bands.len() - 1;
+            for (k, (_, b)) in bands.iter_mut().enumerate() {
+                b[span.clone()].fill(if k == top { Some(c) } else { None });
+            }
+        }
+    }
+    bands
+}
+
+/// `vim.hl.priorities.treesitter`: the `priority` of a capture that sets none.
+pub(super) const TS_PRIORITY: i64 = 100;
+
+/// The colors of the bytes of a range by `priority`, the lowest first: each band combines the captures of that priority in the order
+/// the query gives them.
+pub(super) type Bands = Vec<(i64, Vec<Option<SynColor>>)>;
+
+/// The bands combined, the lower under the higher (`decor_redraw_col`).
+pub(super) fn flatten(bands: &[(i64, Vec<Option<SynColor>>)], len: usize) -> Vec<Option<SynColor>> {
+    if let [(_, one)] = bands {
+        return one.clone();
+    }
+    let mut out: Vec<Option<SynColor>> = vec![None; len];
+    for (_, b) in bands {
+        for (o, c) in out.iter_mut().zip(b) {
+            if let Some((c0, c1)) = *c {
+                *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+            }
         }
     }
     out
@@ -259,16 +290,21 @@ pub(super) fn colors(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>,
 /// `priority` (100, `vim.hl.priorities.treesitter`, unless the pattern or the capture sets one; `@nospell` one more), then in the order
 /// the query gives them.
 pub(super) fn captured(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Vec<Option<SynColor>> {
+    flatten(&captured_bands(lang, tree, text, range.clone(), cols), range.len())
+}
+
+/// [`captured`] by `priority`.
+pub(super) fn captured_bands(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Bands {
     captured_with(lang, tree, range, cols, Nodes(text))
 }
 
-/// [`captured`] on a tree the text has moved on from (see [`StaleNodes`]).
-pub(super) fn captured_stale(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Vec<Option<SynColor>> {
+/// [`captured_bands`] on a tree the text has moved on from (see [`StaleNodes`]).
+pub(super) fn captured_stale(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize>, cols: &[Option<SynColor>]) -> Bands {
     captured_with(lang, tree, range, cols, StaleNodes(text))
 }
 
-fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Option<SynColor>], text: impl TextProvider<&'t [u8]>) -> Vec<Option<SynColor>> {
-    let mut out: Vec<Option<SynColor>> = vec![None; range.len()];
+fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Option<SynColor>], text: impl TextProvider<&'t [u8]>) -> Bands {
+    let mut bands: Bands = Vec::new();
     let mut cursor = QueryCursor::new();
     cursor.set_byte_range(range.clone());
     let mut caps = Vec::new();
@@ -278,20 +314,24 @@ fn captured_with<'t>(lang: &Lang, tree: &Tree, range: Range<usize>, cols: &[Opti
         let c = m.captures()[*i];
         if let Some(col) = cols[c.index as usize] {
             let (pat, own) = &lang.priorities[m.pattern_index];
-            let pri = pat.or_else(|| own.iter().find(|(id, _)| *id == c.index).map(|(_, p)| *p)).unwrap_or(100) + i64::from(names[c.index as usize] == "nospell");
+            let pri = pat.or_else(|| own.iter().find(|(id, _)| *id == c.index).map(|(_, p)| *p)).unwrap_or(TS_PRIORITY) + i64::from(names[c.index as usize] == "nospell");
             caps.push((c.node.byte_range(), pri, col));
         }
     }
     // (A stable sort: the same priority keeps the order of the query.)
     caps.sort_by_key(|(_, p, _)| *p);
-    for (r, _, (c0, c1)) in caps {
+    for (r, pri, (c0, c1)) in caps {
+        if bands.last().is_none_or(|(p, _)| *p != pri) {
+            bands.push((pri, vec![None; range.len()]));
+        }
+        let out = &mut bands.last_mut().expect("just pushed").1;
         // Clamped at both ends: the ranges of a stale tree may reach past the bytes asked for.
         let (from, to) = (r.start.clamp(range.start, range.end), r.end.clamp(range.start, range.end));
         for o in &mut out[from - range.start..to.max(from) - range.start] {
             *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
         }
     }
-    out
+    bands
 }
 
 /// The ranges the highlight query conceals over `range`, from `(#set! conceal "x")` (the char is the first of the value, none for `""`),

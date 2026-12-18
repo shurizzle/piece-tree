@@ -164,12 +164,28 @@ pub(super) type SynColor = (hl::Style, hl::Style);
 /// The styles of the clusters of a line.
 pub(super) type LineStyles = Rc<[Option<SynColor>]>;
 
+/// The colors of the bytes of a range by the key of [`Syntax::highlight_bands`], lowest first: the key, where the band starts in the
+/// range, the colors from there.
+pub(super) type SpanBands = Vec<(i64, usize, Vec<Option<SynColor>>)>;
+
+/// The styles of the clusters of a line by priority, lowest first, with the key of a capture of that priority (`priority << 16 | 1`: over a
+/// mark of its priority); `None` for `vim.hl.priorities.treesitter` alone (the styles of the line themselves), or none.
+pub(super) type LineBands = Option<Rc<[(i64, LineStyles)]>>;
+
+/// The key of a capture of the main tree without a `priority`.
+pub(super) const MAIN_KEY: i64 = query::TS_PRIORITY << 16 | 1;
+
+/// `priority_internal` of a range of the highlighter: `priority << 16` and its `_subpriority` (a mark of the buffer has 0).
+pub(super) fn band_key(priority: i64, sub: i64) -> i64 {
+    (priority << 16) + sub
+}
+
 /// Styles per cluster of the lines drawn, for one parse, set of highlight groups and `Env`: each line once, whichever window or scroll asks.
 struct LineColors {
     version: usize,
     generation: u64,
     env: Env,
-    lines: HashMap<usize, LineStyles>,
+    lines: HashMap<usize, (LineStyles, LineBands)>,
 }
 
 /// Lines whose styles are kept before the cache starts again.
@@ -411,17 +427,32 @@ impl Syntax {
         refs
     }
 
-    /// Style of each byte of `range` (a synced tree); injected layers paint over the text they cover.
+    /// Style of each byte of `range` (a synced tree): the bands of [`Syntax::highlight_bands`] combined.
+    #[cfg(test)]
     pub fn highlight(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> Vec<Option<SynColor>> {
-        let Some(tree) = &self.tree else { return vec![None; range.len()] };
+        let mut out: Vec<Option<SynColor>> = vec![None; range.len()];
+        for (_, at, b) in self.highlight_bands(text, range, hl, env) {
+            for (o, c) in out[at..].iter_mut().zip(b) {
+                if let Some((c0, c1)) = c {
+                    *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                }
+            }
+        }
+        out
+    }
+
+    /// The colors of each byte of `range` (a synced tree) by the key the highlighter's ranges are sorted by (`priority_internal`: the
+    /// `priority` of the capture, then the tree, `_subpriority`: 1 for the main one, the injected layers after it), lowest first.
+    pub fn highlight_bands(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> SpanBands {
+        let Some(tree) = &self.tree else { return Vec::new() };
         let refs = self.refs_in(tree, text, &range);
         let mut defs = self.defs.borrow_mut();
         if (defs.0, defs.1, defs.2) != (self.version, hl.generation(), env) {
             *defs = (self.version, hl.generation(), env, DefColors::new());
         }
-        let mut out = colors(&self.lang, tree, text, range.clone(), &self.lang.capture_styles(hl, env), &refs, &mut defs.3);
+        let mut out: SpanBands = colors(&self.lang, tree, text, range.clone(), &self.lang.capture_styles(hl, env), &refs, &mut defs.3).into_iter().map(|(p, b)| (band_key(p, 1), 0, b)).collect();
         drop(defs);
-        for l in &self.layers {
+        for (j, l) in self.layers.iter().enumerate() {
             let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else { continue };
             let r = first.start.max(range.start)..last.end.min(range.end);
             if r.start >= r.end {
@@ -436,14 +467,22 @@ impl Syntax {
             }
             let refs = resolve(&local_chunks(&l.lang, &l.tree, text, cache, CHUNK_MAX, r.end), &r);
             drop(caches);
-            for (k, c) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()).into_iter().enumerate() {
-                // (The ranges of a layer come after those of its parent: combined over them.)
-                out[at + k] = match (out[at + k], c) {
-                    (Some((o0, o1)), Some((c0, c1))) => Some((o0.combine_gui(c0), o1.combine(c1))),
-                    (o, c) => c.or(o),
-                };
+            for (p, b) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()) {
+                // Over the band of the main tree of its priority, where it is (a mark is never between them): no band of its own.
+                match out.iter_mut().find(|(k, from, _)| *k == band_key(p, 1) && *from == 0) {
+                    Some((_, _, main)) => {
+                        for (o, c) in main[at..].iter_mut().zip(b) {
+                            if let Some((c0, c1)) = c {
+                                *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                            }
+                        }
+                    }
+                    None => out.push((band_key(p, j as i64 + 2), at, b)),
+                }
             }
         }
+        // (A stable sort: a layer over its parent at the same priority.)
+        out.sort_by_key(|(k, _, _)| *k);
         out
     }
 
@@ -464,7 +503,13 @@ impl Syntax {
 
     /// Styles per cluster of each of `lines` (empty for a line not highlighted), each line kept while the text, the highlight groups and
     /// the `Env` stay as they are: a window that scrolls, or another one on the same buffer, asks only for the lines nobody did.
+    #[cfg(test)]
     pub fn line_colors(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
+        Rc::new(self.line_entries(text, lines, hl, env).into_iter().map(|(c, _)| c).collect())
+    }
+
+    /// [`Syntax::line_colors`] and the bands they combine.
+    pub fn line_entries(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Vec<(LineStyles, LineBands)> {
         let mut cache = self.frame.borrow_mut();
         let stamp = (self.version, hl.generation(), env);
         let c = cache.get_or_insert_with(|| LineColors { version: stamp.0, generation: stamp.1, env, lines: HashMap::new() });
@@ -481,13 +526,14 @@ impl Syntax {
             let run_end = (l..lines.end).find(|k| c.lines.contains_key(k)).unwrap_or(lines.end);
             let start = text.line_to_offset(l);
             let end = text.line_end(run_end - 1).min(start + MAX_HL);
-            let bytes = self.highlight(text, start..end, hl, env);
+            let bands = self.highlight_bands(text, start..end, hl, env);
+            let at = band_lines(text, start, l..run_end, &bands);
             for k in l..run_end {
-                c.lines.insert(k, line_styles(text, k, start, &bytes));
+                c.lines.insert(k, line_entry(text, k, start, &bands, reach(&at, k - l)));
             }
             l = run_end;
         }
-        Rc::new(lines.map(|k| c.lines[&k].clone()).collect())
+        lines.map(|k| c.lines[&k].clone()).collect()
     }
 
     /// Whether the tree can be drawn from as the edits left it, without a parse: it exists, it has edits not parsed yet, and it follows `text`.
@@ -498,13 +544,20 @@ impl Syntax {
     /// [`Syntax::line_colors`] from the tree as `edit` left it, not parsed again: the captures only (no locals, no injected layers) over
     /// the shifted nodes, which are right away from the edits and approximate at them. Nothing is kept: the lines of the cache are those
     /// of the last parse. A frame drawn while more keys wait, so that the parse (the cost of an edit in a big file) runs once for them.
+    #[cfg(test)]
     pub fn line_colors_stale(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
+        Rc::new(self.line_entries_stale(text, lines, hl, env).into_iter().map(|(c, _)| c).collect())
+    }
+
+    /// [`Syntax::line_colors_stale`] and the bands they combine.
+    pub fn line_entries_stale(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Vec<(LineStyles, LineBands)> {
         *self.frame.borrow_mut() = None;
-        let Some(tree) = &self.tree else { return Rc::new(lines.map(|_| LineStyles::default()).collect()) };
+        let Some(tree) = &self.tree else { return lines.map(|_| (LineStyles::default(), LineBands::default())).collect() };
         let start = text.line_to_offset(lines.start);
         let end = text.line_end(lines.end - 1).min(start + MAX_HL);
-        let bytes = query::captured_stale(&self.lang, tree, text, start..end, &self.lang.capture_styles(hl, env));
-        Rc::new(lines.map(|k| line_styles(text, k, start, &bytes)).collect())
+        let bands: SpanBands = query::captured_stale(&self.lang, tree, text, start..end, &self.lang.capture_styles(hl, env)).into_iter().map(|(p, b)| (band_key(p, 1), 0, b)).collect();
+        let at = band_lines(text, start, lines.clone(), &bands);
+        lines.clone().map(|k| line_entry(text, k, start, &bands, reach(&at, k - lines.start))).collect()
     }
 
     /// The `n`th smallest `kind` object (`function`, `class`, `parameter`) holding byte `off`, from the main tree and
@@ -546,6 +599,93 @@ fn with_comma(text: &Text, r: Range<usize>) -> Range<usize> {
         Some(h) => r.start - (before.len() - h.len())..r.end,
         None => r,
     }
+}
+
+/// The styles per cluster of line `k` and its bands, from `bands`, the styles of the bytes of the text from `start` by key.
+/// The bands that reach each of `lines` (indices into `bands`, in their order): an injected layer reaches a few lines only. Empty for
+/// one band from the start of the range: it reaches them all.
+fn band_lines(text: &Text, start: usize, lines: Range<usize>, bands: &[(i64, usize, Vec<Option<SynColor>>)]) -> Vec<Vec<usize>> {
+    // (One band from the start, the main tree's: every line has it, no list (`reach`).)
+    if let [(_, 0, _)] = bands {
+        return Vec::new();
+    }
+    let mut out: Vec<Vec<usize>> = vec![Vec::new(); lines.len()];
+    for (j, (_, at, b)) in bands.iter().enumerate() {
+        let (first, last) = (text.offset_to_line(start + at), text.offset_to_line(start + at + b.len().saturating_sub(1)));
+        for l in first.max(lines.start)..(last + 1).min(lines.end) {
+            out[l - lines.start].push(j);
+        }
+    }
+    out
+}
+
+/// The bands of [`band_lines`] that reach line `i` of its range.
+fn reach(at: &[Vec<usize>], i: usize) -> &[usize] {
+    at.get(i).map_or(&[0], Vec::as_slice)
+}
+
+fn line_entry(text: &Text, k: usize, start: usize, bands: &[(i64, usize, Vec<Option<SynColor>>)], reach: &[usize]) -> (LineStyles, LineBands) {
+    let (a, z) = (text.line_to_offset(k) - start, text.line_end(k) - start);
+    // One band over the whole line (a tree without injections, all its captures of one priority): its styles.
+    if let [j] = reach {
+        let (key, at, b) = &bands[*j];
+        if *at <= a && at + b.len() >= z {
+            let styles = line_styles(text, k, start + at, b);
+            let pri = key >> 16;
+            let bands = (pri != query::TS_PRIORITY && styles.iter().any(Option::is_some)).then(|| Rc::from([((pri << 16) | 1, styles.clone())]));
+            return (styles, bands);
+        }
+    }
+    let reach: Vec<&(i64, usize, Vec<Option<SynColor>>)> = reach.iter().map(|&j| &bands[j]).filter(|(_, at, b)| *at < z.max(a + 1) && at + b.len() > a).collect();
+    // The bands of one priority are kept as one: a mark is never between them (its key is `priority << 16`, a tree's has 1 and up).
+    let mut per: Vec<(i64, LineStyles)> = Vec::new();
+    let mut i = 0;
+    while i < reach.len() {
+        let pri = reach[i].0 >> 16;
+        let n = reach[i..].iter().take_while(|b| b.0 >> 16 == pri).count();
+        let group = &reach[i..i + n];
+        i += n;
+        let styles = match group {
+            // A band that holds the whole line is read where it is.
+            [(_, at, b)] if *at <= a && at + b.len() >= z => line_styles(text, k, start + at, b),
+            _ => {
+                // The bytes of the line, from its start, the bands combined in their order.
+                let mut bytes: Vec<Option<SynColor>> = vec![None; z - a];
+                for (_, at, b) in group {
+                    for (x, o) in bytes.iter_mut().enumerate() {
+                        if let Some((c0, c1)) = (a + x).checked_sub(*at).and_then(|j| b.get(j).copied().flatten()) {
+                            *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                        }
+                    }
+                }
+                line_styles(text, k, a + start, &bytes)
+            }
+        };
+        if styles.iter().any(Option::is_some) {
+            per.push(((pri << 16) | 1, styles));
+        }
+    }
+    // One band is the colors themselves; more are combined, the lower under the higher (`decor_redraw_col`).
+    let colors = match &per[..] {
+        [] => line_styles(text, k, start, &[]),
+        [(_, one)] => one.clone(),
+        _ => {
+            let mut out: Vec<Option<SynColor>> = vec![None; per.iter().map(|(_, l)| l.len()).max().unwrap_or(0)];
+            for (_, l) in &per {
+                for (o, c) in out.iter_mut().zip(l.iter()) {
+                    if let Some((c0, c1)) = *c {
+                        *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                    }
+                }
+            }
+            out.into()
+        }
+    };
+    let bands = match &per[..] {
+        [] | [(MAIN_KEY, _)] => None,
+        _ => Some(per.into()),
+    };
+    (colors, bands)
 }
 
 /// The styles per cluster of line `k`, from `bytes`, the styles of the bytes of the text from `start`.
@@ -599,9 +739,10 @@ impl Editor {
     /// The highlights query of the built-in grammar `name` replaced by `query` (what `vim.treesitter.query.set()` does): the corpus `tsconceal`
     /// gives rim the query Neovim is given.
     #[cfg(test)]
-    pub(super) fn set_highlights_query(&mut self, name: &str, query: &str) -> Result<(), String> {
+    /// With `injections`, its injections query is that one (`vim.treesitter.query.set(name, 'injections', ...)`).
+    pub(super) fn set_highlights_query(&mut self, name: &str, query: &str, injections: &str) -> Result<(), String> {
         let base = super::builtin::lang(name).ok_or_else(|| format!("no grammar {name}"))??;
-        let lang = Lang::new(name, base.language.clone(), &Queries { highlights: query, ..Default::default() })?;
+        let lang = Lang::new(name, base.language.clone(), &Queries { highlights: query, injections, ..Default::default() })?;
         self.langs.insert(name.into(), Some(Rc::new(lang)));
         Ok(())
     }
@@ -629,14 +770,14 @@ impl Editor {
         self.langs[name].clone()
     }
 
-    /// Styles per cluster column for each of `lines`, empty for a line not highlighted.
-    pub(super) fn syntax_lines(&mut self, lines: Range<usize>) -> Rc<Vec<LineStyles>> {
+    /// Styles per cluster column for each of `lines`, empty for a line not highlighted, and the bands they combine.
+    pub(super) fn syntax_lines(&mut self, lines: Range<usize>) -> Vec<(LineStyles, LineBands)> {
         if self.defer_parse && self.syntax_on {
             // More keys wait (`set_defer_parse`): draw from the edited tree and parse once the input stops.
             self.ensure_syntax();
             let text = self.buf.doc.text();
             if let Some(syn) = self.buf.syntax.as_ref().filter(|s| s.deferrable(text)) {
-                return syn.line_colors_stale(text, lines, &self.hl_groups, self.buf.opts.env());
+                return syn.line_entries_stale(text, lines, &self.hl_groups, self.buf.opts.env());
             }
         }
         self.ensure_syntax();
@@ -649,13 +790,13 @@ impl Editor {
                 self.parse_pending = true;
                 let text = self.buf.doc.text();
                 if let Some(syn) = &self.buf.syntax {
-                    return syn.line_colors_stale(text, lines, &self.hl_groups, self.buf.opts.env());
+                    return syn.line_entries_stale(text, lines, &self.hl_groups, self.buf.opts.env());
                 }
             }
         }
         match &self.buf.syntax {
-            Some(syn) => syn.line_colors(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),
-            None => Rc::default(),
+            Some(syn) => syn.line_entries(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),
+            None => Vec::new(),
         }
     }
 

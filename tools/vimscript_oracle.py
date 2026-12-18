@@ -107,12 +107,16 @@ def main():
             # rim's 'foldmethod' `syntax` is the tree-sitter folds of Neovim, which are an `expr` fold.
             # Its tree is parsed and its levels updated from the event loop: `sleep 40m` waits for that (rim runs the same callbacks in `:sleep`).
             scripts = [x.replace("fdm=syntax", "fdm=expr foldexpr=v:lua.vim.treesitter.foldexpr()") for x in scripts]
-        if f.name.startswith(("tsconceal", "tshl")):
+        if f.name.startswith(("tsconceal", "tshl", "tsinject")):
             # The query of cases/<name>.scm replaces the highlights of the Lua grammar, and the highlighter is started (rim does it for a filetype).
             scm = (f.parent / (f.name.split(".")[0] + ".scm")).resolve()
             # (`_ts_force_sync_parsing`: the parse of Neovim 0.12 has a time budget, and with a process on each core a case could be drawn
             # before its tree, with no highlight at all; rim parses before it draws.)
             pre = "let g:_ts_force_sync_parsing = v:true\n" + "lua vim.treesitter.query.set('lua', 'highlights', table.concat(vim.fn.readfile('%s'), '\\n'))\n" % scm
+            # (`tsinject` gives it an injections query too, cases/<name>.injections.scm.)
+            inj = scm.with_suffix(".injections.scm")
+            if inj.exists():
+                pre += "lua vim.treesitter.query.set('lua', 'injections', table.concat(vim.fn.readfile('%s'), '\\n'))\n" % inj
             scripts = [pre + x.replace("set ft=lua", "set ft=lua | lua vim.treesitter.start()") for x in scripts]
         # Each case runs in its own directory and Neovim process: all the cores work.
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:

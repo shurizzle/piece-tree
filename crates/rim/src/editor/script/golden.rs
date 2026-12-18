@@ -135,10 +135,14 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
         (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, win.clone(), win);
         // The corpora `tsconceal` and `tshl` run the Lua grammar with the query Neovim was given (`vim.treesitter.query.set()`).
         if name == "tsconceal" {
-            e.set_highlights_query("lua", include_str!("cases/tsconceal.scm")).expect("the query compiles");
+            e.set_highlights_query("lua", include_str!("cases/tsconceal.scm"), "").expect("the query compiles");
         }
         if name == "tshl" {
-            e.set_highlights_query("lua", include_str!("cases/tshl.scm")).expect("the query compiles");
+            e.set_highlights_query("lua", include_str!("cases/tshl.scm"), "").expect("the query compiles");
+        }
+        // `tsinject` gives the Lua grammar an injections query too: strings hold Lua (`cases/tsinject.injections.scm`).
+        if name == "tsinject" {
+            e.set_highlights_query("lua", include_str!("cases/tsinject.scm"), include_str!("cases/tsinject.injections.scm")).expect("the queries compile");
         }
         // Neovim starts with one buffer, number 1, without a name, and no startup hint of rim's.
         e.buf.path = None;
@@ -1957,6 +1961,12 @@ fn tsconceal_cases_match_neovim() {
 #[test]
 fn tshl_cases_match_neovim() {
     run("tshl", include_str!("cases/tshl.vim"), include_str!("cases/tshl.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
+fn tsinject_cases_match_neovim() {
+    run("tsinject", include_str!("cases/tsinject.vim"), include_str!("cases/tsinject.golden"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]

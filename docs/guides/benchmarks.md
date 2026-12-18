@@ -1393,3 +1393,16 @@ Left: `rel_lnum` with folds (O(distance to the cursor), as `get_cursor_rel_lnum`
 
 - The last row: in a window of 50 columns lines wrap, a `j` moves the cursor by 2 rows over a wrapped line and the continuation rows have no number, so the shift does not hold (`moved` does not beat `stayed`) and nothing is scrolled: as before.
 - Checked by hand to fail `a_gutter_scrolled_alone_leaves_the_screen_the_frame_says`: the flags made without the shift, and the terminal scrolled one row too many. `a_gutter_that_moved_with_the_cursor_is_found_and_its_rows_are_the_same_after_it` holds the unit logic.
+
+## `rim`: tree-sitter captures and extmarks by priority (2026-12-18)
+
+The colors of the highlighter kept by priority (`Syntax::highlight_bands`, `LineBands`) so that an extmark's `hl_group` goes between captures by `priority_internal`. In-process A/B, a temporary `#[ignore]` test against a worktree of the commit before (same profile, `fastdev`, alternating, 5 runs of each, every run the min of 7): an `Editor` of 120 x 50 with 'syntax' on pages down 60 times (`Ctrl+F` and a frame), over `editor/ex.rs` (Rust), the same with an extmark `hl_group` of priority 105 on every line (1 800 marks), and a Markdown file of 400 sections with a Rust code block each (injected layers). Apple M1 Pro.
+
+| Case | before (median, min) | after (median, min) |
+|---|---|---|
+| Rust | 28.85, 27.78 ms | 29.09, 28.26 ms |
+| Rust, a mark on every line | 357, 353 ms | 261, 256 ms |
+| Markdown with injections | 10.91, 10.48 ms | 11.02, 10.92 ms |
+
+- Kept: Rust and Markdown inside the noise (the runs of one build spread over ±3%); the marks 27% faster (`line_marks`: the marks of each visible line found once, where the frame went over every mark of the buffer for each line, twice).
+- The steps that got there, each measured: the first version kept a band per tree and per priority, the bands of the injected layers as long as the whole range (8 MB a layer for 256 KiB): Markdown +5%, the marks +7%. Then the bands of a layer were kept from where they start (`SpanBands`), and the lines of each band found once (`band_lines`; the first try scanned every band for every line): Markdown still +5%. The bands of one priority are one for a line (a mark is never between them): Markdown even. One band over the whole line is read as it is and `LineBands` is `None` for the main tree at priority 100: Rust +1% (noise). A layer of the priority of a band of the main tree is combined into it (`highlight_bands`), as the layers were before.

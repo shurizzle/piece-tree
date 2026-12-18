@@ -1414,8 +1414,9 @@ def tshl_cases():
     # And the `hl_group` of extmarks, under a Visual area or not, with the syntax or without it (`Style::DecorUnder`, `Style::DecorVisual`).
     # And captures over each other, some with a `priority` (`(#set! priority 90)`): `decor_redraw_col` combines them by priority, then in
     # the order of the query (the `@tshl.*` captures of `cases/tshl.scm`, which have no group in the cases above).
+    # And marks with priorities between those of the captures (seed 254): `priority_internal` puts a capture over a mark of its priority.
     TSHL = ["call", "name", "low", "high", "cap", "bin", "left"]
-    for seed, n, visual, marks in [(250, 200, False, False), (251, 100, True, False), (252, 150, True, True), (253, 150, True, False)]:
+    for seed, n, visual, marks in [(250, 200, False, False), (251, 100, True, False), (252, 150, True, True), (253, 150, True, False), (254, 150, False, True)]:
         rnd = random.Random(seed)
         for _ in range(n):
             # ('termguicolors': the colors of the syntax are in the plane drawn only, see `Style::Syntax`.)
@@ -1426,7 +1427,7 @@ def tshl_cases():
             lines = rnd.sample(POOL, rnd.randint(1, 5))
             ft = [] if marks and rnd.random() < 0.25 else ["set ft=lua"]
             b = list(opts) + ft + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
-            if seed == 253:
+            if seed in (253, 254):
                 for c in rnd.sample(TSHL, rnd.randint(2, 5)):
                     b.append("hi @tshl.%s %s" % (c, rnd.choice(GROUPS + ["cterm=bold gui=bold", "cterm=italic gui=italic"])))
             if marks:
@@ -1435,7 +1436,9 @@ def tshl_cases():
                     r = rnd.randrange(len(lines))
                     c = rnd.randint(0, 8)
                     o = ["'end_col': %d" % min(len(lines[r].encode()), c + rnd.randint(1, 12)), "'hl_group': '%s'" % rnd.choice(["H1", "H2", "Search", "Todo"])]
-                    if rnd.random() < 0.3:
+                    if seed == 254 and rnd.random() < 0.85:
+                        o.append("'priority': %d" % rnd.choice([79, 80, 85, 90, 95, 100, 101, 110, 120, 121, 130]))
+                    elif rnd.random() < 0.3:
                         o.append("'priority': %d" % rnd.choice([0, 10, 100, 4096, 5000]))
                     b.append("silent! call nvim_buf_set_extmark(0, g:ns, %d, %d, {%s})" % (r, min(c, len(lines[r].encode())), ", ".join(o)))
                 b.append("hi H1 " + rnd.choice(GROUPS))
@@ -1463,7 +1466,46 @@ def tshl_cases():
     return cases
 
 
+def tsinject_cases():
+    """The colors of an injected layer over those of its parent: Lua strings hold Lua (`cases/tsinject.injections.scm`), with captures of
+    other priorities in the parent and in the layer (`cases/tsinject.scm`) and extmarks of priorities between them. `decor_redraw_col`
+    sorts the ranges of the highlighter by `priority_internal`: `priority << 16` and the tree (1 the main one, the injected layers after
+    it), a mark of the buffer 0."""
+    rnd = random.Random(260)
+    cases = []
+    POOL = [
+        'local s = "x = 1 + y"',
+        "f('return z')",
+        'local t = { "if a then b = 2 end", 3 }',
+        "x = 'n + 10' .. y",
+        'print("local v = w")',
+        "y = 42",
+    ]
+    GROUPS = ["ctermbg=4 guibg=Blue", "cterm=underline gui=underline", "ctermfg=1 guifg=Red", "ctermbg=4 guibg=Blue cterm=bold gui=bold",
+              "ctermfg=2 guifg=Green", "cterm=reverse gui=reverse", "ctermfg=1 ctermbg=2 guifg=Red guibg=Green"]
+    CAPS = ["string", "number", "variable", "keyword", "tshl.low", "tshl.high", "tshl.str", "tshl.bin"]
+    for _ in range(150):
+        lines = rnd.sample(POOL, rnd.randint(1, 4))
+        b = ["set nonu noru nosc nosmd tgc", "set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+        for c in rnd.sample(CAPS, rnd.randint(3, len(CAPS))):
+            b.append("hi @%s %s" % (c, rnd.choice(GROUPS + ["cterm=bold gui=bold", "cterm=italic gui=italic"])))
+        if rnd.random() < 0.6:
+            b.append("let g:ns = nvim_create_namespace('t')")
+            for _ in range(rnd.randint(1, 3)):
+                r = rnd.randrange(len(lines))
+                c = rnd.randint(0, 10)
+                o = ["'end_col': %d" % min(len(lines[r].encode()), c + rnd.randint(1, 12)), "'hl_group': '%s'" % rnd.choice(["H1", "H2"])]
+                if rnd.random() < 0.85:
+                    o.append("'priority': %d" % rnd.choice([85, 90, 95, 100, 105, 110, 115, 120, 125]))
+                b.append("silent! call nvim_buf_set_extmark(0, g:ns, %d, %d, {%s})" % (r, min(c, len(lines[r].encode())), ", ".join(o)))
+            b.append("hi H1 " + rnd.choice(GROUPS))
+            b.append("hi H2 " + rnd.choice(GROUPS))
+        b += ["redraw!", "let g:d = Win()", "echo g:d"]
+        cases.append("\n".join(b))
+    return cases
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    fn = {"showbreak": showbreak, "rightleft": rightleft, "listchars": listchars_cases, "display": display_cases, "linebreak": linebreak_cases, "arabic": arabic_cases, "conceal": conceal_cases, "extmark": extmark_cases, "conceallines": conceallines_cases, "select": select_cases, "virttext": virttext_cases, "virtlines": virtlines_cases, "virtinline": virtinline_cases, "tsconceal": tsconceal_cases, "tshl": tshl_cases}[mode]
+    fn = {"showbreak": showbreak, "rightleft": rightleft, "listchars": listchars_cases, "display": display_cases, "linebreak": linebreak_cases, "arabic": arabic_cases, "conceal": conceal_cases, "extmark": extmark_cases, "conceallines": conceallines_cases, "select": select_cases, "virttext": virttext_cases, "virtlines": virtlines_cases, "virtinline": virtinline_cases, "tsconceal": tsconceal_cases, "tshl": tshl_cases, "tsinject": tsinject_cases}[mode]
     sys.stdout.write('\n"---\n'.join(fn()) + "\n")
