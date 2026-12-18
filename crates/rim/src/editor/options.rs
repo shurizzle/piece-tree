@@ -270,6 +270,9 @@ pub(super) struct Options {
     /// The first of the two messages a bad value of an option gives (`tabstop_set` says what is wrong, then `:set` names the
     /// argument): the caller shows it before the error that is returned.
     pub first_error: Option<String>,
+    /// The highlight groups a value names, in the order `syn_check_group` makes them while the value is checked ('winhighlight',
+    /// 'guicursor'): the editor makes them when the option is set (`Editor::share_global`).
+    pub new_groups: Vec<String>,
     /// The cursor line and the line count of the current window and buffer while an option is set (`.` and `$` of the addresses of
     /// 'diffanchors'); 1 and 1 when nothing filled them.
     pub addr_lines: (i64, i64),
@@ -583,6 +586,7 @@ impl Default for Options {
             vartabstop: String::new(),
             vts_array: Vec::new(),
             first_error: None,
+            new_groups: Vec::new(),
             addr_lines: (1, 1),
             touched: Vec::new(),
             smarttab: true,
@@ -741,7 +745,7 @@ impl Default for Options {
             buftype: String::new(),
             mopt: "hit-enter,history:500,progress:c".into(),
             guicursor: super::cursor::DEFAULT.into(),
-            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT).unwrap_or(None),
+            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT, &mut Vec::new()).unwrap_or(None),
             modifiable: true,
             readonly: false,
             bufhidden: String::new(),
@@ -2058,7 +2062,7 @@ impl Options {
             "verbose" => self.verbose = value.parse().map_err(|_| invalid())?,
             "messagesopt" => self.set_messagesopt(value).ok_or_else(invalid)?,
             "guicursor" => {
-                self.cursor_shapes = super::cursor::parse(value).map_err(Cow::Borrowed)?;
+                self.cursor_shapes = super::cursor::parse(value, &mut self.new_groups).map_err(Cow::Borrowed)?;
                 self.guicursor = value.to_string();
             }
             "cpoptions" => {
@@ -2334,7 +2338,7 @@ impl Options {
             "cursorlineopt" => self.cursorlineopt = culopt_flags(value).filter(|_| !value.is_empty()).map(|_| value.to_string()).ok_or_else(invalid)?,
             // `did_set_winhighlight`: `parse_winhl_opt`, pairs of group names, the second one may be empty.
             // A group name `syn_check_group` refuses gives its error first, then `E474`.
-            "winhighlight" => match winhl_check(value) {
+            "winhighlight" => match winhl_check(value, &mut self.new_groups) {
                 Ok(true) => self.winhighlight = value.to_string(),
                 Ok(false) => return Err(invalid()),
                 Err(m) => {
@@ -4050,9 +4054,9 @@ impl Border {
 }
 
 /// `parse_winhl_opt` without a window: `{hl-from}:{hl-to}` pairs separated by commas, `{hl-from}` not empty, both group names.
-// shortcut: the groups are not made here (`syn_check_group`), only when the window is drawn, upgrade when `hlexists()` must see them.
-/// A name `syn_check_group` refuses gives its error (`E5248`, `E1249`).
-pub(super) fn winhl_check(s: &str) -> Result<bool, String> {
+/// A name `syn_check_group` refuses gives its error (`E5248`, `E1249`). The names it takes go to `groups` as it takes them (the target
+/// of a pair, then its source), also those before a part that is wrong.
+pub(super) fn winhl_check(s: &str, groups: &mut Vec<String>) -> Result<bool, String> {
     let name = |n: &str| -> Result<(), String> {
         if !n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'@' || b == b'-') {
             return Err("E5248: Invalid character in group name".into());
@@ -4068,11 +4072,13 @@ pub(super) fn winhl_check(s: &str) -> Result<bool, String> {
         let (to, next) = rest.split_once(',').unwrap_or((rest, ""));
         if !to.is_empty() {
             name(to)?;
+            groups.push(to.to_string());
         }
         if from.is_empty() {
             return Ok(false);
         }
         name(from)?;
+        groups.push(from.to_string());
         p = next;
     }
     Ok(true)

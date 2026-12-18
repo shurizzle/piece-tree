@@ -334,6 +334,22 @@ impl Editor {
     pub(super) fn share_global(&mut self) {
         // Every option set (`:set`, `:let &opt`, `setbufvar()`...) ends here: what was worked out from the options is stale.
         self.opt_tick += 1;
+        // `syn_check_group` of `parse_winhl_opt` and `parse_shape_opt`: the groups the value names exist now (`hlexists()`), a bad name
+        // of 'guicursor' gives its error and the value stays. (The global copy checked the same value: its list goes.)
+        let mut groups = std::mem::take(&mut self.buf.opts.new_groups);
+        let global = std::mem::take(&mut self.global_opts.new_groups);
+        if groups.is_empty() {
+            groups = global;
+        }
+        // (An empty name is a new group each time, as `syn_name2id_len` finds none.)
+        for g in &groups {
+            if let Err(m) = self.hl_groups.syn_check_group_pub(g) {
+                if m.starts_with("E5248") {
+                    self.msg_source();
+                }
+                self.error(m);
+            }
+        }
         self.buf.opts.copy_global(&mut self.global_opts);
         for b in &mut self.buffers {
             self.buf.opts.copy_global(&mut b.opts);

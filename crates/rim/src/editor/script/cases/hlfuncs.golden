@@ -1355,3 +1355,42 @@ E475: Invalid value for argument text_cb
 
 ['Hello World', 'hello_world', 'helloworld']
 [['Hello World', 'hello_world', 'helloworld'], [[0, 6], [0, 6], [0, 5]], [1630, 1630, 840]]
+"---
+
+1 1 1 1 2
+Error in {file}:
+line    4:
+E546: Illegal mode: gcr=n:Y2/Y1,v:Y4/Y3,zz:Y5/Y6
+0 1 0 1 0 0 1
+1 1 -2
+1
+1
+1
+"---
+
+Error in {file}:
+line    2:
+Vim(set):E5248: Invalid character in group name
+n:A$b/Cd 1
+line    4:
+Vim(set):E5248: Invalid character in group name
+n:R1/A$b 1
+n:Q@1-ver1 1
+"---
+
+1 3 2
+Error in {file}:
+line    4:
+E474: Invalid argument: winhl=W1:W2,:W3
+1 1 1 X1:X2,X3:X4
+Error in {file}:
+line    6:
+E474: Invalid argument: winhl=V1:V2,V3
+1 1 0
+Error in {file}:
+line    8:
+E5248: Invalid character in group name
+E474: Invalid argument: winhl=S1:S2,S$3:S4
+1 1 1
+1
+1

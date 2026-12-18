@@ -62,8 +62,10 @@ fn starts(rest: &str, word: &str) -> bool {
     rest.len() >= word.len() && rest.is_char_boundary(word.len()) && rest[..word.len()].eq_ignore_ascii_case(word)
 }
 
-/// Parses `value`; the error is the message of Neovim.
-pub fn parse(value: &str) -> Result<Shapes, &'static str> {
+/// Parses `value`; the error is the message of Neovim. `groups` gets the highlight groups `parse_shape_opt` makes, in its order: the
+/// first round (the check) makes the ones before a `/` as it goes, the second (only for a good value) both of each part.
+pub fn parse(value: &str, groups: &mut Vec<String>) -> Result<Shapes, &'static str> {
+    let mut second: Vec<String> = Vec::new();
     let mut table: [Entry; 11] = std::array::from_fn(|_| cleared());
     let b = value.as_bytes();
     let mut found_ve = false;
@@ -115,6 +117,11 @@ pub fn parse(value: &str) -> Result<Shapes, &'static str> {
                     Some((g, l)) => (g, l),
                     None => (name, name),
                 };
+                if name.contains('/') {
+                    groups.push(group.to_string());
+                    second.push(group.to_string());
+                }
+                second.push(lm.to_string());
                 let (group, lm) = ((!group.is_empty()).then(|| group.to_string()), (!lm.is_empty()).then(|| lm.to_string()));
                 change.push(Box::new(move |e| (e.group, e.group_lm) = (group.clone(), lm.clone())));
                 p = stop;
@@ -128,6 +135,7 @@ pub fn parse(value: &str) -> Result<Shapes, &'static str> {
         }
         part = end + 1;
     }
+    groups.append(&mut second);
     if value.is_empty() {
         return Ok(None);
     }
@@ -158,13 +166,9 @@ pub struct Style {
 
 impl super::Editor {
     /// The cursor style of the mode `idx` of `shape_table`, none when 'guicursor' is empty.
-    // shortcut: the groups of 'guicursor' are made at the first frame after `:set`, not by `:set`, so `:hi` lists them a frame later, when a script lists them at once.
     pub(super) fn cursor_style(&mut self, idx: usize) -> Option<Style> {
         let e = self.buf.opts.cursor_shapes.as_ref()?.get(idx)?.clone();
         let env = self.buf.opts.env();
-        for g in [&e.group, &e.group_lm].into_iter().flatten() {
-            self.hl_groups.check_group(g);
-        }
         let color = match &e.group {
             None => Color::Default,
             Some(_) if !env.gui => Color::Keep,
@@ -179,13 +183,13 @@ mod tests {
     use super::*;
 
     fn ss(v: &str, i: usize) -> u8 {
-        parse(v).unwrap().unwrap()[i].ss()
+        parse(v, &mut Vec::new()).unwrap().unwrap()[i].ss()
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn the_default_is_a_steady_block_and_bar() {
-        let s = parse(DEFAULT).unwrap().unwrap();
+        let s = parse(DEFAULT, &mut Vec::new()).unwrap().unwrap();
         assert_eq!((s[N].ss(), s[V].ss(), s[C].ss(), s[I].ss(), s[R].ss(), s[O].ss()), (2, 2, 2, 6, 4, 4));
         // `ve` has its own part, `sm` is a block, `t` blinks and has a group.
         assert_eq!((s[VE].ss(), s[7].ss(), s[10].ss()), (6, 2, 1));
@@ -196,7 +200,7 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn what_is_given_overrides_and_the_rest_stays() {
-        let s = parse("a:hor10,i:ver50-blinkon300-blinkoff100,n:block-blinkon1").unwrap().unwrap();
+        let s = parse("a:hor10,i:ver50-blinkon300-blinkoff100,n:block-blinkon1", &mut Vec::new()).unwrap().unwrap();
         // `n` has no `blinkoff`: steady.
         assert_eq!((s[N].ss(), s[V].ss(), s[I].ss()), (2, 4, 5));
         assert_eq!(s[I].percentage, 50);
@@ -224,24 +228,24 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn groups_are_kept_with_the_one_of_langmap() {
-        let s = parse("n:block-Foo,i:ver10-Bar/Baz,v:Qux/").unwrap().unwrap();
+        let s = parse("n:block-Foo,i:ver10-Bar/Baz,v:Qux/", &mut Vec::new()).unwrap().unwrap();
         assert_eq!((s[N].group.as_deref(), s[N].group_lm.as_deref()), (Some("Foo"), Some("Foo")));
         assert_eq!((s[I].group.as_deref(), s[I].group_lm.as_deref()), (Some("Bar"), Some("Baz")));
         assert_eq!((s[V].group.as_deref(), s[V].group_lm.as_deref()), (Some("Qux"), None));
         // A group after another part, and a later part that overrides it.
-        assert_eq!(parse("n:Foo-block,n:Bar").unwrap().unwrap()[N].group.as_deref(), Some("Bar"));
-        assert_eq!(parse("n:Foo-block,n:ver1").unwrap().unwrap()[N].group.as_deref(), Some("Foo"));
+        assert_eq!(parse("n:Foo-block,n:Bar", &mut Vec::new()).unwrap().unwrap()[N].group.as_deref(), Some("Bar"));
+        assert_eq!(parse("n:Foo-block,n:ver1", &mut Vec::new()).unwrap().unwrap()[N].group.as_deref(), Some("Foo"));
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
     #[test]
     fn errors_are_neovims() {
         for (v, e) in [("block", "E545"), (",n:block", "E545"), ("x:block", "E546"), ("all:block", "E546"), ("n:ver", "E548"), ("n:blinkon-x", "E548"), ("n:ver0", "E549")] {
-            assert!(parse(v).unwrap_err().starts_with(e), "{v}");
+            assert!(parse(v, &mut Vec::new()).unwrap_err().starts_with(e), "{v}");
         }
         for v in ["n:", "n:ver101", "n-i:block-blinkon1-Foo/Bar", "n:block,", "n:block-", "n:blinkwait5", "n:hor20-blinkon1x", "a:block", "o-r:ver10", "i:ver25-Foo-bar"] {
-            assert!(parse(v).is_ok(), "{v}");
+            assert!(parse(v, &mut Vec::new()).is_ok(), "{v}");
         }
-        assert_eq!(parse("").unwrap(), None);
+        assert_eq!(parse("", &mut Vec::new()).unwrap(), None);
     }
 }

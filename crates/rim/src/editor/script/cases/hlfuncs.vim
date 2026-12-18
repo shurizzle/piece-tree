@@ -769,3 +769,39 @@ echo matchfuzzypos(['xab', 'axb', 'abx'], 'ab')
 "---
 echo matchfuzzy(['Hello World', 'helloworld', 'hello_world'], 'hw')
 echo matchfuzzypos(['Hello World', 'helloworld', 'hello_world'], 'hw')
+"---
+" 'guicursor' makes its groups when it is set: the ones before a `/` in the check, then both of each part
+set gcr=n:Z2/Z1,v:Z3
+echo hlexists('Z1') hlexists('Z2') hlexists('Z3') hlID('Z1') - hlID('Z2') hlID('Z3') - hlID('Z2')
+silent! set gcr=n:Y2/Y1,v:Y4/Y3,zz:Y5/Y6
+echo hlexists('Y1') hlexists('Y2') hlexists('Y3') hlexists('Y4') hlexists('Y5') hlexists('Y6') hlID('Y4') - hlID('Y2')
+set gcr=n:/Foo-ver1,v:Bar/-ver1
+echo hlexists('Foo') hlexists('Bar') hlID('Bar') - hlID('Foo')
+let &gcr = 'n:U2/U1'
+echo hlID('U1') - hlID('U2')
+setglobal gcr=n:V2/V1
+echo hlID('V1') - hlID('V2')
+call setwinvar(0, '&gcr', 'n:T2/T1')
+echo hlID('T1') - hlID('T2')
+"---
+" a bad group name in 'guicursor' is an error, but the value is set
+try | set gcr=n:A$b/Cd | catch | echo v:exception | endtry
+echo &gcr hlexists('Cd')
+try | set gcr=n:R1/A$b | catch | echo v:exception | endtry
+echo &gcr hlexists('R1')
+set gcr=n:Q@1-ver1
+echo &gcr hlexists('Q@1')
+"---
+" 'winhighlight' makes its groups when it is set: the target of a pair, then its source, also before a bad part
+set winhl=X1:X2,X3:X4
+echo hlID('X1') - hlID('X2') hlID('X3') - hlID('X2') hlID('X4') - hlID('X2')
+silent! set winhl=W1:W2,:W3
+echo hlexists('W1') hlexists('W2') hlexists('W3') &winhl
+silent! set winhl=V1:V2,V3
+echo hlexists('V1') hlexists('V2') hlexists('V3')
+silent! set winhl=S1:S2,S$3:S4
+echo hlexists('S1') hlexists('S2') hlexists('S4')
+let &l:winhl = 'P1:P2'
+echo hlID('P1') - hlID('P2')
+call setwinvar(0, '&winhl', 'O1:O2')
+echo hlID('O1') - hlID('O2')

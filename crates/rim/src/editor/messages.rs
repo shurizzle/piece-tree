@@ -399,9 +399,7 @@ impl Editor {
 
     /// `msg_source`: where an error comes from, written now (not as part of the error, which `:try` may throw).
     pub(super) fn msg_source(&mut self) {
-        if self.scripts.emsg_silent > 0 {
-            return;
-        }
+        // (Also under `:silent!`: the header goes to a redirection and is remembered, an error of the same line after it has none.)
         let lines = self.scripts.error_header();
         if !lines.is_empty() {
             // shortcut: written to a redirection and the history, not on the screen, upgrade when a test sees the screen of it.
