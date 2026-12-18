@@ -1471,7 +1471,6 @@ def tsinject_cases():
     other priorities in the parent and in the layer (`cases/tsinject.scm`) and extmarks of priorities between them. `decor_redraw_col`
     sorts the ranges of the highlighter by `priority_internal`: `priority << 16` and the tree (1 the main one, the injected layers after
     it), a mark of the buffer 0."""
-    rnd = random.Random(260)
     cases = []
     POOL = [
         'local s = "x = 1 + y"',
@@ -1484,24 +1483,29 @@ def tsinject_cases():
     GROUPS = ["ctermbg=4 guibg=Blue", "cterm=underline gui=underline", "ctermfg=1 guifg=Red", "ctermbg=4 guibg=Blue cterm=bold gui=bold",
               "ctermfg=2 guifg=Green", "cterm=reverse gui=reverse", "ctermfg=1 ctermbg=2 guifg=Red guibg=Green"]
     CAPS = ["string", "number", "variable", "keyword", "tshl.low", "tshl.high", "tshl.str", "tshl.bin"]
-    for _ in range(150):
-        lines = rnd.sample(POOL, rnd.randint(1, 4))
-        b = ["set nonu noru nosc nosmd tgc", "set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
-        for c in rnd.sample(CAPS, rnd.randint(3, len(CAPS))):
-            b.append("hi @%s %s" % (c, rnd.choice(GROUPS + ["cterm=bold gui=bold", "cterm=italic gui=italic"])))
-        if rnd.random() < 0.6:
-            b.append("let g:ns = nvim_create_namespace('t')")
-            for _ in range(rnd.randint(1, 3)):
-                r = rnd.randrange(len(lines))
-                c = rnd.randint(0, 10)
-                o = ["'end_col': %d" % min(len(lines[r].encode()), c + rnd.randint(1, 12)), "'hl_group': '%s'" % rnd.choice(["H1", "H2"])]
-                if rnd.random() < 0.85:
-                    o.append("'priority': %d" % rnd.choice([85, 90, 95, 100, 105, 110, 115, 120, 125]))
-                b.append("silent! call nvim_buf_set_extmark(0, g:ns, %d, %d, {%s})" % (r, min(c, len(lines[r].encode())), ", ".join(o)))
-            b.append("hi H1 " + rnd.choice(GROUPS))
-            b.append("hi H2 " + rnd.choice(GROUPS))
-        b += ["redraw!", "let g:d = Win()", "echo g:d"]
-        cases.append("\n".join(b))
+    # The second seed has `nocombine` groups too (`HL_NOCOMBINE`: their attributes take the place of those under them).
+    NOCOMB = ["cterm=nocombine,underline gui=nocombine,underline", "cterm=nocombine gui=nocombine ctermfg=3 guifg=Yellow", "cterm=nocombine,italic gui=nocombine,italic ctermbg=5 guibg=Magenta"]
+    for seed, count, extra in [(260, 150, []), (261, 40, NOCOMB)]:
+        rnd = random.Random(seed)
+        groups = GROUPS + extra
+        for _ in range(count):
+            lines = rnd.sample(POOL, rnd.randint(1, 4))
+            b = ["set nonu noru nosc nosmd tgc", "set ft=lua"] + HELP2 + ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)]
+            for c in rnd.sample(CAPS, rnd.randint(3, len(CAPS))):
+                b.append("hi @%s %s" % (c, rnd.choice(groups + ["cterm=bold gui=bold", "cterm=italic gui=italic"])))
+            if rnd.random() < 0.6:
+                b.append("let g:ns = nvim_create_namespace('t')")
+                for _ in range(rnd.randint(1, 3)):
+                    r = rnd.randrange(len(lines))
+                    c = rnd.randint(0, 10)
+                    o = ["'end_col': %d" % min(len(lines[r].encode()), c + rnd.randint(1, 12)), "'hl_group': '%s'" % rnd.choice(["H1", "H2"])]
+                    if rnd.random() < 0.85:
+                        o.append("'priority': %d" % rnd.choice([85, 90, 95, 100, 105, 110, 115, 120, 125]))
+                    b.append("silent! call nvim_buf_set_extmark(0, g:ns, %d, %d, {%s})" % (r, min(c, len(lines[r].encode())), ", ".join(o)))
+                b.append("hi H1 " + rnd.choice(groups))
+                b.append("hi H2 " + rnd.choice(groups))
+            b += ["redraw!", "let g:d = Win()", "echo g:d"]
+            cases.append("\n".join(b))
     return cases
 
 

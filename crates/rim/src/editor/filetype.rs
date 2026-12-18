@@ -74,11 +74,12 @@ pub(super) fn detect(path: &Path) -> &'static str {
     }
 }
 
-// shortcut: only the first chunk is read, so a `#!` line cut by a chunk boundary is not matched, when that shows up read the line with `Text::line`.
 /// `detect` of a named file, then the `#!` line of its text when the name says nothing (Neovim's `vim.filetype.match` with the first line).
 pub(super) fn detect_text(path: &Path, text: &piece_tree::Text) -> &'static str {
     match detect(path) {
-        "" => text.chunks().next().map_or("", |c| shebang(c.lines().next().unwrap_or(""))),
+        // (The line is read whole only when it starts with `#!`: a first line of megabytes is not copied for nothing.)
+        "" if text.slice(0..text.floor_char_boundary(2.min(text.len()))) == "#!" => shebang(&text.line(0)),
+        "" => "",
         ft => ft,
     }
 }
@@ -176,5 +177,10 @@ mod tests {
         assert_eq!(detect_text(Path::new("script"), &t), "sh");
         assert_eq!(detect_text(Path::new("a.py"), &t), "python");
         assert_eq!(detect_text(Path::new("script"), &piece_tree::Text::from("")), "");
+        assert_eq!(detect_text(Path::new("script"), &piece_tree::Text::from("#")), "");
+        // A `#!` line over two pieces.
+        let mut t = piece_tree::Text::from("#!/usr/bin/env pyt\nx\n");
+        t.insert(18, "hon3");
+        assert_eq!(detect_text(Path::new("script"), &t), "python");
     }
 }

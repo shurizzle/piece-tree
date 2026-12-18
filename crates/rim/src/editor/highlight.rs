@@ -24,6 +24,8 @@ impl Attrs {
     pub const UNDERCURL: Attrs = Attrs(8);
     pub const STRIKETHROUGH: Attrs = Attrs(16);
     pub const REVERSE: Attrs = Attrs(32);
+    /// `nocombine` (`HL_NOCOMBINE`): over another style, these attributes take the place of its own instead of adding to them.
+    pub const NOCOMBINE: Attrs = Attrs(64);
 
     /// The attributes without `a`.
     pub fn without(self, a: Attrs) -> Attrs {
@@ -53,11 +55,16 @@ impl Default for Style {
 
 impl Style {
     /// `hl_combine_attr(self, prim)`: `prim` wins where it sets a color, attributes add up, but an
-    /// underline kind of `prim` replaces the one of `self` (`hl_combine_ae`).
-    // shortcut: no `HL_NOCOMBINE` (rim has no `nocombine` attribute), when it is added.
+    /// underline kind of `prim` replaces the one of `self` (`hl_combine_ae`), and all of them with `nocombine` in `prim`.
     pub fn combine(self, prim: Style) -> Style {
         let under = Attrs::UNDERLINE.0 | Attrs::UNDERCURL.0;
-        let base = if prim.attrs.0 & under != 0 { self.attrs.0 & !under } else { self.attrs.0 };
+        let base = if prim.attrs.has(Attrs::NOCOMBINE) {
+            0
+        } else if prim.attrs.0 & under != 0 {
+            self.attrs.0 & !under
+        } else {
+            self.attrs.0
+        };
         Style { fg: prim.fg.or(self.fg), bg: prim.bg.or(self.bg), attrs: Attrs(base | prim.attrs.0), blend: if prim.blend >= 0 { prim.blend } else { self.blend } }
     }
 }
@@ -108,6 +115,7 @@ const HL_UNDERLINE: u32 = 0x08;
 const HL_UNDERCURL: u32 = 0x10;
 const HL_STANDOUT: u32 = 0x40;
 const HL_STRIKETHROUGH: u32 = 0x80;
+const HL_NOCOMBINE: u32 = 0x400;
 
 /// `hl_name_table` and `hl_attr_table`: the names of the `cterm=` and `gui=` values and what they mean.
 const ATTR_NAMES: [(&str, u32); 18] = [
@@ -127,7 +135,7 @@ const ATTR_NAMES: [(&str, u32); 18] = [
     ("blink", 0x8000),
     ("conceal", 0x10000),
     ("overline", 0x20000),
-    ("nocombine", 0x400),
+    ("nocombine", HL_NOCOMBINE),
     ("NONE", 0),
 ];
 
@@ -270,7 +278,7 @@ impl HlGroup {
         let cterm_color = |c: i32| (c > 0).then(|| u8::try_from(c - 1).ok().map(Color::Ansi)).flatten();
         let flags = if gui { self.gui } else { self.cterm };
         let mut attrs = 0;
-        for (flag, a) in [(HL_BOLD, 1), (HL_ITALIC, 2), (HL_STRIKETHROUGH, 16), (HL_INVERSE, 32)] {
+        for (flag, a) in [(HL_BOLD, 1), (HL_ITALIC, 2), (HL_STRIKETHROUGH, 16), (HL_INVERSE, 32), (HL_NOCOMBINE, 64)] {
             if flags & flag != 0 {
                 attrs |= a;
             }
