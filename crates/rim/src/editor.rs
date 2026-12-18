@@ -51,6 +51,7 @@ mod getchar;
 mod gotofile;
 mod tag;
 mod tabpage;
+mod timestamp;
 mod quickfix;
 mod qfwin;
 mod cmdhist;
@@ -486,6 +487,8 @@ pub struct Editor {
     diff: std::cell::RefCell<diff::DiffTab>,
     /// The statics and globals of `diff.c` (`diff_flags`, `diff_busy`...).
     diffg: diff::DiffGlobals,
+    /// The checks of the timestamps of the files (`need_check_timestamps`, `did_check_timestamps`, `already_warned`, `allbuf_lock`).
+    ts: timestamp::Checks,
     /// `in_tab_line` of `do_mouse`: the button went down on the tab pages line, a drag moves the tab page.
     in_tab_line: bool,
     /// `postponed_split_tab`, `tabpage_move_disallowed`, the `recursive` flag of `trigger_tabclosedpre`.
@@ -1078,6 +1081,7 @@ impl Editor {
             bind: Default::default(),
             diff: Default::default(),
             diffg: Default::default(),
+            ts: Default::default(),
             in_tab_line: false,
             postponed_split_tab: 0,
             tabpage_move_disallowed: 0,
@@ -1382,6 +1386,7 @@ impl Editor {
         e.dir_message();
         (e.buf.opts.endofline, e.buf.empty_at_open, e.buf.chunks) = (endofline, !had_bytes, had_bytes);
         e.buf.save_file_ff();
+        e.buf.read_stamp();
         e.arglist.push(arglist::ArgEntry { fname: e.buf.name(), fnum: 1 });
         Ok(e)
     }
@@ -6904,6 +6909,9 @@ impl Editor {
         match if nofileread || denied { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
             Ok((doc, endofline, had_bytes)) => {
                 self.buf.opts.endofline = endofline;
+                if !nofileread {
+                    self.buf.read_stamp();
+                }
                 // `buf_freeall` and the read: the folds of every window that shows the buffer are made again.
                 let id = self.buf.id;
                 for w in self.windows.iter_mut().filter(|w| w.buf == id) {

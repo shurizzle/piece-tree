@@ -717,7 +717,15 @@ impl Editor {
         if let Some((t, w)) = found {
             self.goto_tabpage_win(t, w);
             self.win.arg_idx = 0;
-            // shortcut: no `buf_check_timestamp` of a buffer that is not changed ('autoread'), when rim checks timestamps
+            if !self.buf.is_dirty() {
+                // reload the file if it is newer
+                let save_ar = self.buf.opts.local_autoread.replace(true);
+                let id = self.buf.id;
+                self.buf_check_timestamp(id);
+                if let Some(b) = self.buffer_mut(id) {
+                    b.opts.local_autoread = save_ar;
+                }
+            }
             if self.buf.ml_empty() {
                 self.do_argfile(0, bang, false, false);
             }

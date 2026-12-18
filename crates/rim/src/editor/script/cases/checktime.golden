@@ -1,0 +1,346 @@
+NVIM v0.12.7
+
+1 -1 1
+0 0 1
+noautoread
+noautoread
+1 1
+1 1
+1 -1
+ [''] 0 1 1 0 unix []  [['', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 3 1 0 unix [['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+2 more lines; before #1  0 seconds ago
+fa ['a', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 1, 1, 0]]
+"---
+
+2 more lines; before #1  0 seconds ago
+2 fewer lines; after #1  0 seconds ago
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+Already at oldest change
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+3 1
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+W12: Warning: File "fa" has changed and the buffer was changed in Vim as well
+See ":help W12" for more info.
+
+fa ['changed', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W12: Warning: File "fa" has changed and the buffer was changed in Vim as well [['fa', 1, 1, 0]]
+"---
+
+W12: Warning: File "fa" has changed and the buffer was changed in Vim as well
+See ":help W12" for more info.
+
+fa ['changed', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W12: Warning: File "fa" has changed and the buffer was changed in Vim as well [['fa', 1, 1, 0]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+W16: Warning: Mode of file "fa" has changed since editing started
+See ":help W16" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W16: Warning: Mode of file "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 1 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+W12: Warning: File "fa" has changed and the buffer was changed in Vim as well
+See ":help W12" for more info.
+
+fa ['changed', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W12: Warning: File "fa" has changed and the buffer was changed in Vim as well [['fa', 1, 1, 0]]
+"---
+
+E211: File "fa" no longer available
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] E211: File "fa" no longer available [['fa', 0, 1, 0]]
+"---
+
+E211: File "fa" no longer available
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa'], ['FileChangedShellPost', 'fa']] E211: File "fa" no longer available [['fa', 0, 1, 0]]
+"---
+
+E211: File "fa" no longer available
+fa ['back'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']] E211: File "fa" no longer available [['fa', 0, 1, 0]]
+"---
+
+E211: File "fa" no longer available
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+E211: File "fa" no longer available
+fa ['changed', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] E211: File "fa" no longer available [['fa', 1, 1, 0]]
+"---
+
+W13: Warning: File "nw" has been created after editing started
+
+nw [''] 0 1 1 0 unix [['BufUnload', ''], ['BufEnter', 'nw'], ['BufWinEnter', 'nw'], ['FileChangedShellPost', 'nw']] W13: Warning: File "nw" has been created after editing started [['nw', 0, 1, 0]]
+"---
+
+W13: Warning: File "nw" has been created after editing started
+
+nw [''] 0 1 1 0 unix [['BufUnload', ''], ['BufEnter', 'nw'], ['BufWinEnter', 'nw'], ['FileChangedShellPost', 'nw']] W13: Warning: File "nw" has been created after editing started [['nw', 0, 1, 0]]
+"---
+
+W13: Warning: File "nw" has been created after editing started
+
+nw [''] 0 1 1 0 unix [['BufUnload', ''], ['BufEnter', 'nw'], ['BufWinEnter', 'nw'], ['FileChangedShellPost', 'nw']] W13: Warning: File "nw" has been created after editing started [['nw', 0, 1, 0]]
+"---
+
+
+"nw" 
+"nw" [New] 0L, 0B written
+nw ['n'] 0 1 1 0 unix [['BufUnload', ''], ['BufEnter', 'nw'], ['BufWinEnter', 'nw'], ['BufReadPre', 'nw'], ['BufReadPost', 'nw'], ['BufRead', 'nw'], ['FileChangedShellPost', 'nw']]  [['nw', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'fa', 'changed', '']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['changed', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'fa', 'conflict', '']]  [['fa', 1, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'fa', 'mode', '']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'fa', 'time', '']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'fa', 'deleted', ''], ['FileChangedShell', 'fa', 'deleted', '']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'changed'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'conflict'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'deleted']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'changed'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'conflict'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 dos [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'conflict'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'changed'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+E211: File "fa" no longer available
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'deleted'], ['FileChangedShellPost', 'fa']] E211: File "fa" no longer available [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShell', 'changed']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa'], ['x', 'y', 'z']]  [['fa', 0, 1, 0]]
+"---
+
+gb [''] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb']]  [['fa', 0, 1, 1], ['gb', 0, 1, 0]]
+"---
+
+gb [''] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 1], ['gb', 0, 1, 0]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+gb [''] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 1], ['gb', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+Error in {file}:
+line    7:
+E94: No matching buffer for x
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+mid ['a', 'b', 'c', 'd', 'e']
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0], ['gb', 0, 1, 1]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['FileChangedShellPost', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0], ['gb', 0, 1, 1]]
+"---
+
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0], ['gb', 0, 1, 1]]
+"---
+
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['FileChangedShellPost', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0], ['gb', 0, 1, 1]]
+"---
+
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0], ['gb', 0, 1, 1]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufUnload', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufUnload', 'gb'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0], ['gb', 0, 0, 0]]
+"---
+
+gb [''] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0], ['gb', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+ot ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['ot', 0, 1, 0], ['fa', 0, 0, 0]]
+"---
+
+ot ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['ot', 0, 1, 0], ['fa', 0, 0, 0]]
+"---
+
+
+"ot" 
+"ot" [New] 5L, 10B written
+ot ['o'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'ot'], ['BufReadPost', 'ot'], ['BufRead', 'ot'], ['FileChangedShellPost', 'ot']]  [['ot', 0, 1, 0], ['fa', 0, 0, 0]]
+"---
+
+
+"fa" 
+"fa" 5L, 16B written
+fa ['changed', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+
+"fa" 
+"fa" 5L, 16B written
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['changed', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0]]
+"---
+
+
+"fa" 
+"fa" 5L, 10B written
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+
+"ot" 
+"ot" [New] 5L, 10B written
+W11: Warning: File "fa" has changed since editing started
+See ":help W11" for more info.
+
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileChangedShellPost', 'fa']] W11: Warning: File "fa" has changed since editing started [['fa', 0, 1, 0], ['ot', 0, 0, 0]]
+"---
+
+
+"fa" 
+"fa" 2L, 4B appended
+fa ['a', 'b', 'c', 'd', 'e'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+[0, 2, 1, 0] [0, 4, 1, 0] 3 1 1
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+xyz
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['FileType', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileType', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+fa ['x', 'y', 'z'] 0 1 1 1 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0]]
+"---
+
+-1
+fa ['x', 'y', 'z'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', ''], ['BufWinEnter', ''], ['BufEnter', 'fa'], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['FileChangedShellPost', 'fa']]  [['fa', 0, 1, 0], ['', 0, 1, 0]]
+"---
+
+fa ['', 'b', 'c', 'd', 'e'] 1 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufEnter', ''], ['BufWinEnter', ''], ['BufEnter', 'fa']]  [['fa', 1, 1, 0], ['', 0, 1, 0]]
+"---
+
+['a', 'B'] 0 33
+gb ['a', 'B'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'gb'], ['BufReadPost', 'gb'], ['BufRead', 'gb'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['BufReadPre', 'gb'], ['BufReadPost', 'gb'], ['BufRead', 'gb'], ['FileChangedShellPost', 'gb']]  [['fa', 0, 1, 0], ['gb', 0, 1, 0]]
+"---
+
+['a', 'b']
+gb ['a', 'b'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'gb'], ['BufReadPost', 'gb'], ['BufRead', 'gb'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb']]  [['fa', 0, 1, 0], ['gb', 0, 1, 0]]
+"---
+
+W11: Warning: File "gb" has changed since editing started
+See ":help W11" for more info.
+
+['a', 'b']
+gb ['a', 'b'] 0 1 1 0 unix [['BufUnload', ''], ['BufReadPre', 'fa'], ['BufReadPost', 'fa'], ['BufRead', 'fa'], ['BufEnter', 'fa'], ['BufWinEnter', 'fa'], ['BufReadPre', 'gb'], ['BufReadPost', 'gb'], ['BufRead', 'gb'], ['BufEnter', 'gb'], ['BufWinEnter', 'gb'], ['FileChangedShellPost', 'gb']] W11: Warning: File "gb" has changed since editing started [['fa', 0, 1, 0], ['gb', 0, 1, 0]]

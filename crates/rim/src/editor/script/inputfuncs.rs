@@ -208,6 +208,29 @@ pub(in crate::editor) fn do_dialog(e: &mut Editor, msg: &str, buttons: &str, def
     r
 }
 
+/// `ask_yesno(str)`: `{str} (y/n)?` until `y` or `n` is typed; Esc and `Ctrl+C` are `n` (no key to read: `n`).
+pub(in crate::editor) fn ask_yesno(e: &mut Editor, q: &str) -> char {
+    let saved = std::mem::replace(&mut e.dialog, true);
+    let prompt = format!("{q} (y/n)?");
+    e.capture_msg(&prompt, false);
+    e.show_echo(prompt);
+    let r = loop {
+        let Some(ev) = dialog_key(e) else { break 'n' };
+        use crate::keys::KeyCode;
+        let ctrl = ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL);
+        match ev.code {
+            KeyCode::Char(c @ ('y' | 'n')) if !ctrl => break c,
+            KeyCode::Escape => break 'n',
+            KeyCode::Char('c') if ctrl => break 'n',
+            _ => {}
+        }
+    };
+    e.capture_msg(&r.to_string(), true);
+    e.msgs.clear();
+    e.dialog = saved;
+    r
+}
+
 fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
     // Each button has a hotkey: the char after `&`, else its first one; the default one is shown in `[]`, the others in `()`.
     let (mut hotkeys, mut shown) = (Vec::new(), String::new());

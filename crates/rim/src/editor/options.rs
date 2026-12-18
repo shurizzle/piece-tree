@@ -355,6 +355,10 @@ pub(super) struct Options {
     /// types; 'autocompletedelay' and 'autocompletetimeout' (ms), 'completetimeout' (ms, 0: none) for the sources of 'complete'.
     pub autocomplete: bool,
     pub local_autocomplete: Option<bool>,
+    /// 'autoread' (global-local as 'autocomplete'): a file changed outside the editor is read again when the buffer has no changes
+    /// (`timestamp.rs`).
+    pub autoread: bool,
+    pub local_autoread: Option<bool>,
     pub autocompletedelay: i64,
     pub autocompletetimeout: i64,
     pub completetimeout: i64,
@@ -696,6 +700,8 @@ impl Default for Options {
             showmatch: false,
             autocomplete: false,
             local_autocomplete: None,
+            autoread: true,
+            local_autoread: None,
             autocompletedelay: 0,
             autocompletetimeout: 80,
             completetimeout: 0,
@@ -992,6 +998,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("selection", Some("sel"), false),
     ("matchtime", Some("mat"), false),
     ("autocomplete", Some("ac"), true),
+    ("autoread", Some("ar"), true),
     ("autocompletedelay", Some("acl"), false),
     ("autocompletetimeout", Some("act"), false),
     ("completetimeout", Some("cto"), false),
@@ -1582,6 +1589,7 @@ impl Options {
             "showmode" => Some(&mut self.showmode),
             "showmatch" => Some(&mut self.showmatch),
             "autocomplete" => Some(&mut self.autocomplete),
+            "autoread" => Some(&mut self.autoread),
             "visualbell" => Some(&mut self.visualbell),
             "showcmd" => Some(&mut self.showcmd),
             "ruler" => Some(&mut self.ruler),
@@ -1704,6 +1712,7 @@ impl Options {
             "showmode" => on(self.showmode, name),
             "showmatch" => on(self.showmatch, name),
             "autocomplete" => on(self.autocomplete, name),
+            "autoread" => on(self.autoread, name),
             "visualbell" => on(self.visualbell, name),
             "showcmd" => on(self.showcmd, name),
             "ruler" => on(self.ruler, name),
@@ -2760,7 +2769,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }

@@ -52,4 +52,4 @@ without a UI.
 becomes the files; a window that shows the first one is gone to, else the current window edits it when its buffer may be left, else a
 new one; `:tab drop` is `:tab all` that keeps the windows and tab pages (`do_arg_all` with `keep_tabs`, an empty window is used).
 
-Not ported: see [limitations.md](limitations.md) (the timestamp check of `:drop`, swap files, `BF_READERR`).
+Not ported: see [limitations.md](limitations.md) (swap files, `BF_READERR`); the timestamp check of `:drop` is in [checktime.md](checktime.md).

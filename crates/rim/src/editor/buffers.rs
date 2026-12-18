@@ -76,6 +76,11 @@ pub(super) struct Buffer {
     pub notedited: bool,
     /// `BF_NEW`: the file did not exist when the buffer was made.
     pub new_file: bool,
+    /// `BF_NEW_W`: `W13` was given for the file that appeared.
+    pub new_warned: bool,
+    /// The file as it was read or written (`b_mtime`, `b_mtime_ns`, `b_orig_size`, `b_orig_mode`; `b_mtime_read` and
+    /// `b_mtime_read_ns` of `check_mtime`): see `timestamp.rs`.
+    pub stamp: super::timestamp::Stamp,
     /// `b_sfname`: the name as it was typed when the buffer got it (`./x`, `d/`, an absolute one); none: the full name under the
     /// current directory is shortened (`shorten_fnames`, after `:cd`).
     pub sfname: Option<String>,
@@ -243,6 +248,8 @@ impl Buffer {
             never_loaded: false,
             notedited: false,
             new_file: false,
+            new_warned: false,
+            stamp: Default::default(),
             sfname: None,
             unloaded: false,
             did_filetype: false,
@@ -610,6 +617,9 @@ impl Editor {
             self.buf.sfname = Some(new.to_string());
         }
         self.buf.notedited = true;
+        // `setfname`: `ml_timestamp`, the time of the file of the new name.
+        let id = self.buf.id;
+        self.ml_timestamp(id);
         if let Some(old) = old_path.filter(|_| !old_name.is_empty()) {
             // `buflist_new(.., lnum, 0)`: the buffer of that name (this one, when the name did not change) and the line the
             // cursor is on for this window.
@@ -701,6 +711,9 @@ impl Editor {
         match self.buf.path.clone().map(|p| if nofileread { Ok((Document::new(""), true, false)) } else { read_doc(&p) }) {
             Some(Ok((doc, endofline, had_bytes))) => {
                 self.buf.load(doc, endofline, had_bytes);
+                if !nofileread {
+                    self.buf.read_stamp();
+                }
                 // `readfile` with `BF_CHECK_RO`: a file this process may not write makes the buffer 'readonly'.
                 if !nofileread && self.buf.path.as_deref().is_some_and(|p| p.is_file() && super::script::sysfuncs::file_readonly(p)) {
                     self.buf.opts.readonly = true;
@@ -1034,6 +1047,14 @@ impl Editor {
             // `buflist_new(.., BLN_LISTED)` of a buffer that exists lists it.
             self.list_buffer(id);
             let loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
+            if loaded {
+                // `do_ecmd` of an existing memfile: `buf_check_timestamp`; autocommands that made the buffer invalid or changed the
+                // current buffer end it.
+                self.buf_check_timestamp(id);
+                if self.buffer(id).is_none() || self.buf.id != prev {
+                    return Err(String::new());
+                }
+            }
             self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
             // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
             if self.buf.id != id && self.aborting() {
@@ -1082,6 +1103,9 @@ impl Editor {
         self.buf.save_file_ff();
         if denied {
             self.denied_message();
+        }
+        if !read_cmd {
+            self.buf.read_stamp();
         }
         self.buf.new_file = !denied && !path_exists;
         self.buf.read_cmd = read_cmd;
@@ -1414,6 +1438,10 @@ impl Editor {
             super::script::autocmd::WriteAu::Done => return true,
             super::script::autocmd::WriteAu::Fail => return false,
         }
+        // `get_fileinfo`: without `!`, the file must not have changed since it was read (`check_mtime`).
+        if check_bt && !bang && let Some(p) = self.buffer(id).and_then(|b| b.path.clone()) && !self.check_mtime(id, &p) {
+            return false;
+        }
         // `BufWritePost` comes after the file is written: the thread is waited for.
         let post = self.has_write_post(&sfname, false, true);
         // What collects the messages gets the one of the write where Neovim, which writes at once, gives it (`execute('silent update')`).
@@ -1475,6 +1503,11 @@ impl Editor {
         self.waker = Some(wake);
     }
 
+    /// `b_saving` of buffer `id`: a write of it runs.
+    pub(super) fn saving_buf(&self, id: usize) -> bool {
+        self.saves.iter().any(|s| s.buf == id)
+    }
+
     #[cfg(test)]
     pub fn saving(&self) -> bool {
         !self.saves.is_empty()
@@ -1502,6 +1535,10 @@ impl Editor {
         for s in done {
             match s.handle.join().expect("the save thread does not panic") {
                 Ok(bytes) => {
+                    // If written to the current file, update the timestamp (`ml_timestamp`).
+                    if self.buffer(s.buf).and_then(|b| b.path.as_deref()).is_some_and(|p| same_file(p, &s.path)) {
+                        self.ml_timestamp(s.buf);
+                    }
                     // Success does not cover what a later command reported; a failure does.
                     // Under `:silent` the message is not shown, but a redirection gets it (`msg_silent` only hides).
                     if self.msgs.seq == s.seq {

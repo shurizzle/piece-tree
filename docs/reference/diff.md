@@ -106,7 +106,6 @@ the line above's (Neovim counts the diff filler lines in that too) take its `num
 
 ## Not yet
 
-- The timestamps of `:diffupdate!` (rim has no `buf_check_timestamp`: `:checktime`, 'autoread', `FileChangedShell`).
 - `.` and `$` in 'diffanchors' are checked as line 1 when the option is set (`check_diffanchors`); they are read in the window
   when the diffs are made, as in Neovim.
 - The external diff redirects its output with `>%s 2>&1`, the default of 'shellredir' (rim lacks the option).

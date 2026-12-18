@@ -66,6 +66,7 @@ and nesting stops at 10 (`E218`).
 | `BufReadCmd`, `FileReadCmd` | a buffer read, `:r file`: the autocommand reads instead of rim |
 | `FileChangedRO` | the first change of a 'readonly' buffer, before `W10` (another buffer may not be edited meanwhile: `E788`, also `CTRL-^`, jumps to another buffer and `:q`) |
 | `ShellCmdPost`, `ShellFilterPost` | `:!`; a filter and `:r !` |
+| `FileChangedShell`, `FileChangedShellPost` | a file changed outside rim (`:checktime`, the checks after `:!`, entering a buffer, focus gained: [checktime.md](checktime.md)); buffers may not change while the first runs (`E811`) |
 | `MarkSet` | `m`, `:mark`, `:k`, `setpos()`, `:delmarks` (line and column 0, only for a mark that was set); deferred as Neovim's (`aucmd_defer`): it runs when the main loop waits or at `:sleep`, with the buffer of the mark current and `v:event` `name`, `line`, `col` |
 | `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd`, `chdir()`, entering a window with another local directory (`changed_window` true) |
 
@@ -78,7 +79,7 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
 
 - Events of what rim does not have never fire: `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
   terminal, no jobs), `SpellFileMissing`, `SwapExists` (no swap
-  file), `DiffUpdated`, `SessionLoad*` (no `:mksession`), `FileChangedShell*` (no check of the file times, `:checktime`), `Progress`
+  file), `DiffUpdated`, `SessionLoad*` (no `:mksession`), `Progress`
   (no `nvim_echo()`), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
   queries come before the init file. `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,
   `GUIFailed`, `EncodingChanged`, `FileEncoding`, `RemoteReply` never fire in Neovim either.

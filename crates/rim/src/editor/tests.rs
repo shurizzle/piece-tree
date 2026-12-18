@@ -551,6 +551,37 @@ fn shell_and_stop_autowrite_changed_buffers() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn write_asks_when_the_file_changed_since_it_was_read() {
+    // `check_mtime` asks with `ask_yesno`, which waits for a key in headless Neovim: these are the rules of `bufwrite.c`.
+    let dir = temp_dir("checkmtime");
+    let path = dir.join("f.txt");
+    let set_time = |secs: u64| {
+        let t = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+        fs::File::options().write(true).open(&path).unwrap().set_modified(t).unwrap();
+    };
+    for (keys, written) in [("n", false), ("\\<Esc>", false), ("\\<C-C>", false), ("zy", true)] {
+        fs::write(&path, "one\n").unwrap();
+        set_time(1_600_000_000);
+        let mut e = Editor::open(path.clone()).unwrap();
+        feed(&mut e, "x");
+        fs::write(&path, "other\n").unwrap();
+        set_time(1_600_000_100);
+        feed(&mut e, &format!(":call feedkeys(\"{keys}\", 't') | w\n"));
+        e.wait_saves();
+        assert_eq!(fs::read_to_string(&path).unwrap() == "ne\n", written, "{keys:?}");
+        assert!(e.eval_text("execute('messages')").unwrap().contains("WARNING: The file has been changed since reading it!!!"), "{keys:?}");
+        // `:w!` does not ask.
+        fs::write(&path, "other\n").unwrap();
+        set_time(1_600_000_200);
+        feed(&mut e, "x:w!\n");
+        e.wait_saves();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "e\n", "{keys:?}");
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn reload_from_disk() {

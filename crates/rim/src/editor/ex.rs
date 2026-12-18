@@ -344,6 +344,7 @@ impl Editor {
     pub(super) fn opts_in(&mut self) {
         self.buf.opts.touched.clear();
         self.buf.opts.autocomplete = self.buf.opts.local_autocomplete.unwrap_or(self.global_opts.autocomplete);
+        self.buf.opts.autoread = self.buf.opts.local_autoread.unwrap_or(self.global_opts.autoread);
         for n in super::options::GLOBAL_LOCAL {
             let g = self.global_opts.clone().gl_pair(n).map(|(v, _)| v.clone()).unwrap_or_default();
             if let Some((v, l)) = self.buf.opts.gl_pair(n) {
@@ -1725,6 +1726,14 @@ impl Editor {
                 Scope::Global => {}
             }
         }
+        // 'autoread' too (`b_p_ar = -1`).
+        if set_names.contains(&"autoread") {
+            match scope {
+                Scope::Local => self.buf.opts.local_autoread = Some(self.buf.opts.autoread),
+                Scope::Both => self.buf.opts.local_autoread = None,
+                Scope::Global => {}
+            }
+        }
         // The global-local options: `:setlocal` gives the buffer its own value, `:set` clears it (`did_set_option`).
         for n in super::options::GLOBAL_LOCAL.into_iter().filter(|n| set_names.contains(n)) {
             if let Some((v, l)) = self.buf.opts.gl_pair(n) {
@@ -2898,6 +2907,8 @@ impl Editor {
         self.prevcmd = Some(cmd.clone());
         let argv = self.shell_argv(&cmd);
         let (status, out) = super::script::run_command(&argv, None);
+        // `do_shell`, `do_filter`: the command may have changed files.
+        (self.ts.did, self.ts.need) = (false, true);
         self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
         let mut text = format!(":!{cmd}\n");
         if let Some(o) = out {
@@ -2951,6 +2962,8 @@ impl Editor {
         input.push(b'\n');
         self.u_save(b + 1, b + 2);
         let (status, out) = super::script::run_command(&self.shell_argv(&cmd), Some(input));
+        // `do_filter`: the command may have changed files.
+        (self.ts.did, self.ts.need) = (false, true);
         self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
         // `os_call_shell` only looks at `:silent!` here, not `:silent`.
         if status != 0 && self.scripts.emsg_silent == 0 {
@@ -3016,6 +3029,8 @@ impl Editor {
         self.u_save(after, after + 1);
         let argv = self.shell_argv(&cmd);
         let (status, out) = super::script::run_command(&argv, None);
+        // `do_shell`, `do_filter`: the command may have changed files.
+        (self.ts.did, self.ts.need) = (false, true);
         self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
         // `os_call_shell`: a command that failed says so, unless `:silent!` (`:silent` does not hide it).
         if status != 0 && self.scripts.emsg_silent == 0 {
@@ -3078,6 +3093,9 @@ impl Editor {
     /// `changedir_func`: `-` is the directory before of the scope; false when it did not change. `scope` is `global`, `tabpage`
     /// or `window`.
     pub(super) fn changedir_func(&mut self, arg: &str, scope: &str) -> bool {
+        if self.allbuf_locked() {
+            return false;
+        }
         let target = if arg == "-" {
             match self.get_prevdir(scope) {
                 Some(p) => p,
@@ -3436,6 +3454,10 @@ impl Editor {
             super::script::autocmd::WriteAu::Done => return Ok(()),
             super::script::autocmd::WriteAu::Fail => return Err(String::new()),
         }
+        // `get_fileinfo`: without `!`, the file must not have changed since it was read (`check_mtime`).
+        if own && !*bang && !self.check_mtime(id, &path) {
+            return Err(String::new());
+        }
         let (a, b) = (a.min(self.line_count() - 1), b.min(self.line_count() - 1));
         let text = self.buf.doc.text();
         // The lines of the range without their last break: `write_atomic` ends the file with one.
@@ -3452,6 +3474,13 @@ impl Editor {
         self.filemess_busy(&name, format!("\"{name}\""));
         let res = if append { append_to(&path, &part, eol, final_eol, empty) } else { write_atomic(&path, &part, eol, final_eol, empty) };
         let bytes = res.map_err(|e| format!("Save failed: {e}"))?;
+        // If written to the current file, update the timestamp (`ml_timestamp`); an append clears `BF_NEW` only.
+        if own {
+            self.ml_timestamp(id);
+            if append {
+                self.buf.new_file = false;
+            }
+        }
         let lines = if empty { 0 } else { b - a + 1 };
         let msg = written_msg(&name, new, eol, !final_eol, lines, bytes);
         // `buf_write`: `_(" appended")` in place of `_(" written")`.

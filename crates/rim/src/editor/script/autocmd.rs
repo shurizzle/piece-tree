@@ -1023,6 +1023,8 @@ impl Editor {
         if self.exec_normal > 0 || self.replaying || !self.pending.is_empty() || !matches!(self.mode, Mode::Normal | Mode::Visual(_)) {
             return;
         }
+        // `normal_check_stuff_buffer`.
+        self.may_check_timestamps();
         let id = self.buf.id;
         if !self.finish_op && self.au.has_event(EVENT_CURSORMOVED) && self.au.last_cursormoved != Some(self.cursor_au()) {
             self.apply_autocmds(EVENT_CURSORMOVED, None, None, false, Some(id));
@@ -1042,6 +1044,10 @@ impl Editor {
 
     /// `ins_redraw(true)`: the events Insert mode fires before it waits for a key (none while keys wait: `char_avail()`).
     pub(in crate::editor) fn ins_redraw_au(&mut self) {
+        // `insert_check`: if there is no typeahead may check for timestamps (e.g., for when a menu invoked a shell command).
+        if self.mode == crate::editor::Mode::Insert {
+            self.may_check_timestamps();
+        }
         if self.char_avail() || self.mode != crate::editor::Mode::Insert {
             return;
         }
@@ -1894,6 +1900,7 @@ impl Editor {
         match std::fs::File::open(&path).and_then(|_| crate::editor::read_doc(&path)) {
             Ok((doc, endofline, had_bytes)) => {
                 self.buf.install(doc, endofline, had_bytes);
+                self.buf.read_stamp();
                 if !pre.is_empty() {
                     let len = self.buf.doc.text().len();
                     let text = if had_bytes { format!("\n{pre}") } else { pre };
@@ -1944,6 +1951,10 @@ impl Editor {
             }
             // The buffer is still changed: the autocommands did not work.
             let failed = !append && b.is_dirty() && overwriting;
+            // Assume the buffer was written, update the timestamp.
+            if overwriting {
+                self.ml_timestamp(id);
+            }
             return if failed || self.aborting() { WriteAu::Fail } else { WriteAu::Done };
         }
         if overwriting && self.buffer(id).is_some_and(|b| b.opts.bt_nofilename()) {
@@ -2050,8 +2061,14 @@ impl Editor {
             self.au_buf(EVENT_BUFENTER, id);
             return;
         }
-        if std::mem::take(&mut self.au.read) && !self.read_pre() {
-            self.read_post();
+        if std::mem::take(&mut self.au.read) {
+            if !self.read_pre() {
+                self.read_post();
+            }
+        } else {
+            // `enter_buffer` of a loaded buffer: check if file changed.
+            let id = self.buf.id;
+            self.buf_check_timestamp(id);
         }
         self.enter_after_read();
     }

@@ -4077,6 +4077,7 @@ impl Editor {
             if !e.read_pre() && e.buf.unloaded {
                 let (doc, endofline, had_bytes) = super::read_doc(&path).ok()?;
                 e.buf.load(doc, endofline, had_bytes);
+                e.buf.read_stamp();
             }
             e.buf.modelines_pending = false;
             if let Some(name) = e.buf.path_name() {

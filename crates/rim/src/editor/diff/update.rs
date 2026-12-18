@@ -56,9 +56,14 @@ impl Editor {
             Some(files)
         };
         // :diffupdate!
-        // shortcut: `:diffupdate!` does not check the timestamps of the files (rim has no `buf_check_timestamp`), port it with
-        // 'autoread'
-        let _ = force;
+        if force {
+            for idx_new in idx_orig..DB_COUNT {
+                let buf = self.diff.get_mut().bufs[idx_new];
+                if let Some(b) = buf.filter(|&b| self.buffer(b).is_some()) {
+                    self.buf_check_timestamp(b);
+                }
+            }
+        }
         // Parse and sort diff anchors if enabled
         let mut num_anchors = usize::MAX;
         let mut anchors = [[0i64; MAX_DIFF_ANCHORS]; DB_COUNT];
@@ -204,15 +209,21 @@ impl Editor {
         let event = |e: &mut Editor, ev: usize| {
             e.with_buffer(buf, |e| e.apply_autocmds_exarg(ev, None, Some(&name), false, Some(buf), (String::new(), false)));
         };
-        // Always use 'fileformat' set to "unix".
-        let save_ff = if unix { self.buffer_mut(buf).map(|b| std::mem::replace(&mut b.opts.fileformat, "unix".into())) } else { None };
+        // Always use 'fileformat' set to "unix" (it is the line ending of the document: the one the file was read with goes along, so
+        // the buffer does not look modified meanwhile).
+        let save_ff = if unix {
+            self.buffer_mut(buf).map(|b| {
+                let saved = (b.doc.eol(), b.start_eol);
+                b.doc.set_eol(LineEnding::Lf);
+                b.start_eol = LineEnding::Lf;
+                saved
+            })
+        } else {
+            None
+        };
         event(self, auevents::EVENT_FILTERWRITEPRE);
         let Some(b) = self.buffer(buf) else { return false };
-        let eol = match b.opts.fileformat.as_str() {
-            "dos" => LineEnding::CrLf,
-            "mac" => LineEnding::Cr,
-            _ => LineEnding::Lf,
-        };
+        let eol = b.doc.eol();
         let text = b.doc.text();
         // The line range specifies a completely empty file.
         let empty = end < start || b.ml_empty();
@@ -230,8 +241,9 @@ impl Editor {
         };
         let ok = crate::editor::ex::write_atomic(path, &part, eol, final_eol, empty).is_ok();
         event(self, auevents::EVENT_FILTERWRITEPOST);
-        if let (Some(ff), Some(b)) = (save_ff, self.buffer_mut(buf)) {
-            b.opts.fileformat = ff;
+        if let (Some((eol, start)), Some(b)) = (save_ff, self.buffer_mut(buf)) {
+            b.doc.set_eol(eol);
+            b.start_eol = start;
         }
         ok
     }

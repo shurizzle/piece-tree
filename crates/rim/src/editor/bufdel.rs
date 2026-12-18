@@ -47,7 +47,7 @@ impl Editor {
     }
 
     /// Numbers of the buffers in the list, in order.
-    fn buffer_ids(&self) -> Vec<usize> {
+    pub(super) fn buffer_ids(&self) -> Vec<usize> {
         self.all_buffers().iter().map(|b| b.id).collect()
     }
 

@@ -1430,6 +1430,23 @@ impl Editor {
                     self.ex_listdo(long, forceit, line1, line2, rest);
                     Ok(())
                 }
+                "checktime" if !skip => {
+                    let (mut addr_count, mut line2) = (range.addr_count, range.line2);
+                    if let Some(n) = self.scripts.ea.count {
+                        (line2, addr_count) = (n as i64, addr_count.max(1));
+                    }
+                    // `EX_BUFNAME`: the argument names a buffer (trailing blanks ignored).
+                    let arg = rest.trim_end_matches([' ', '\t']);
+                    if !arg.is_empty() && addr_count == 0 {
+                        line2 = self.buflist_findpat_shown(arg, arg, false, false);
+                        if line2 < 0 {
+                            break 'doend;
+                        }
+                        addr_count = 1;
+                    }
+                    self.ex_checktime(addr_count, line2);
+                    Ok(())
+                }
                 "bdelete" | "bwipeout" | "bunload" if !skip => {
                     if self.cmdwin.is_some() {
                         errormsg = Some(crate::editor::cmdwin::E11.into());

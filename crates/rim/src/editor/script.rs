@@ -570,6 +570,15 @@ impl Editor {
                         }
                         return Ok(None);
                     }
+                    if super::options::long(name) == Some("autoread") {
+                        let local = self.opt_local;
+                        self.buf.opts.local_autoread = local.then_some(n != 0);
+                        self.buf.opts.set_flag(name, n != 0);
+                        if !local {
+                            self.global_opts.autoread = n != 0;
+                        }
+                        return Ok(None);
+                    }
                     // `did_set_previewwindow`: there can be only one window with 'previewwindow' set.
                     if super::options::long(name) == Some("previewwindow") && n != 0 && self.buf.opts.pvw_elsewhere {
                         return Ok(Some("E590: A preview window already exists".into()));

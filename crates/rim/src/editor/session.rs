@@ -379,5 +379,12 @@ impl Editor {
         let buf = self.buf.id;
         let event = if gained { super::script::auevents::EVENT_FOCUSGAINED } else { super::script::auevents::EVENT_FOCUSLOST };
         self.apply_autocmds(event, None, None, false, Some(buf));
+        // When activated: Check if any file was modified outside of Vim. Only do this when not done within the last two seconds as:
+        // 1. Some filesystems have modification time granularity in seconds. Fat32 has a granularity of 2 seconds.
+        // 2. We could get multiple notifications in a row.
+        if gained && self.ts.focus_checked.is_none_or(|t| t.elapsed() > std::time::Duration::from_secs(2)) {
+            self.check_timestamps(true);
+            self.ts.focus_checked = Some(std::time::Instant::now());
+        }
     }
 }

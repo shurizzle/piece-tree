@@ -155,7 +155,7 @@ impl Editor {
             self.error("E788: Not allowed to edit another buffer now");
             return true;
         }
-        false
+        self.allbuf_locked()
     }
 
     /// Enter and `Ctrl+C` in the window (Normal or Insert mode, nothing pending); true when handled.
