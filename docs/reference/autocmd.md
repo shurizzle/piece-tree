@@ -85,7 +85,7 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
   `GUIFailed`, `EncodingChanged`, `FileEncoding`, `RemoteReply` never fire in Neovim either.
 - `v:char` of a Backspace or Delete that ends the command line is U+0095 (Neovim gives the lone byte 0x95: rim's strings are UTF-8);
   the text of `rim -` is read before the init file, so `StdinReadPre` sees it (`shortcut:` in `cmdline.rs`, `buffers.rs`).
-- No Lua callbacks (no Lua), so `data` of `nvim_exec_autocmds()` reaches no one. The name of a callback in a listing is not in `SpecialKey`.
+- No Lua callbacks (no Lua), so `data` of `nvim_exec_autocmds()` reaches no one.
 - The numbers `nvim_create_autocmd()` gives start at 1: Neovim's default autocommands (Lua) took the first ones there.
 - A buffer no window shows gets its autocommands (a write of `:wall`, `:doautoall`, `setbufline()`) in the autocommand window
   (`aucmd_prepbuf`, `script/bufline.rs` `with_buffer`): the options of the current window, the first line, `win_gettype()` `autocmd`,

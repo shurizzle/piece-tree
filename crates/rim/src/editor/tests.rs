@@ -10985,3 +10985,28 @@ fn registers_draws_its_title_and_special_chars_in_their_groups() {
     assert_eq!((specials(at + 1), specials(at + 2), specials(at + 3)), (vec!["^A".to_string()], vec!["^J".to_string(), "^J".to_string()], vec!["^I".to_string()]));
     assert!(row(at + 1).iter().any(|s| s.0.contains("\"a   x") && !s.1 && !s.2));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn autocmd_listing_draws_names_in_title_and_callbacks_in_specialkey() {
+    // As Neovim 0.12.7 draws it (`tools/nvim_ui.py`): title, group and event in `Title`, a callback in `SpecialKey`, its `[desc]` plain.
+    let mut e = ed("");
+    for c in ["augroup G", "au BufRead *.x echo 1", "augroup END", "call nvim_create_autocmd('BufEnter', #{pattern: '*.w', callback: 'tr', desc: 'dd'})"] {
+        e.command(c);
+        assert!(!e.msgs.text().starts_with('E'), "{c}: {}", e.msgs.text());
+    }
+    let env = e.buf.opts.env();
+    let (title, special) = (e.hl_groups.style("Title", env).unwrap(), e.hl_groups.style("SpecialKey", env).unwrap());
+    let spans = |e: &mut Editor, cmd: &str| {
+        e.command(cmd);
+        let f = e.frame(50, 12);
+        f.rows.iter().flatten().filter(|s| !s.text.trim().is_empty()).map(|s| (s.text.trim().to_string(), s.style == Style::Syntax(title), s.style == Style::Syntax(special))).collect::<Vec<_>>()
+    };
+    let r = spans(&mut e, "au BufRead");
+    assert!(r.contains(&("--- Autocommands ---".to_string(), true, false)), "{r:?}");
+    assert!(r.contains(&("G".to_string(), true, false)) && r.contains(&("BufReadPost".to_string(), true, false)), "{r:?}");
+    assert!(r.iter().any(|s| s.0.contains("echo 1") && !s.1 && !s.2), "{r:?}");
+    let r = spans(&mut e, "au BufEnter *.w");
+    let cb = r.iter().find(|s| s.2).unwrap_or_else(|| panic!("{r:?}"));
+    assert!(!cb.0.contains("[dd]") && r.iter().any(|s| s.0.contains("[dd]") && !s.2), "{r:?}");
+}

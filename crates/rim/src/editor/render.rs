@@ -2955,11 +2955,11 @@ impl Editor {
             self.msgs.text().split('\n').enumerate().flat_map(|(i, part)| {
                 let style = msg_style(self.msgs.line_level(i));
                 let runs: MsgRuns = self.msgs.marks.iter().filter(|m| m.0 == i).map(|m| (m.1.clone(), m.2)).collect();
-                // (A run is placed by the bytes of the line: one with a Tab or a carriage return, which `msg_cells` moves, has none.)
-                if runs.is_empty() || part.contains(['\t', '\r']) {
+                if runs.is_empty() {
                     wrap(&msg_cells(part), w).into_iter().map(|l| (l, style, Vec::new())).collect::<Vec<_>>()
                 } else {
-                    wrap_marked(part, w, &runs).into_iter().map(|(l, r)| (l, style, r)).collect()
+                    let (cells, runs) = msg_cells_marked(part, &runs);
+                    wrap_marked(&cells, w, &runs).into_iter().map(|(l, r)| (l, style, r)).collect()
                 }
             }).collect()
         };
@@ -3336,11 +3336,13 @@ impl Editor {
         } else {
             (msg_style(self.msgs.level()), msg_cells(self.msgs.text()), None)
         };
-        // The runs of a message of one row in their own group (none for the mode or a line with a Tab, which `msg_cells` moved).
-        let runs: MsgRuns = if self.msgs.text().is_empty() || self.msgs.text().contains(['\n', '\t', '\r']) || left != self.msgs.text() {
+        // The runs of a message of one row in their own group (none for the mode), moved as `msg_cells` moved the text.
+        let runs: MsgRuns = if self.msgs.text().is_empty() || self.msgs.text().contains('\n') || self.msgs.marks.is_empty() {
             Vec::new()
         } else {
-            self.msgs.marks.iter().filter(|m| m.0 == 0).map(|m| (m.1.clone(), m.2)).collect()
+            let line: MsgRuns = self.msgs.marks.iter().filter(|m| m.0 == 0).map(|m| (m.1.clone(), m.2)).collect();
+            let (cells, runs) = msg_cells_marked(self.msgs.text(), &line);
+            if cells == left { runs } else { Vec::new() }
         };
         // The pending keys and the ruler go where `comp_col` puts them, when the message leaves room.
         let (sc_col, _) = self.comp_col(w, has_status);
@@ -4735,18 +4737,25 @@ fn wrap_cursor(s: &str, w: usize) -> (usize, usize) {
 /// A line of a message as the screen shows it (`msg_puts_display`): a tab goes to the next multiple of 8
 /// columns, a carriage return back to column 0, where the next text overwrites.
 fn msg_cells(line: &str) -> String {
+    msg_cells_marked(line, &[]).0
+}
+
+/// `msg_cells` with `runs` over the bytes of `line`, moved to the bytes of the result: a cell keeps the group of the char written
+/// there last, the blanks of a Tab the one of the Tab (`msg_puts_display` writes them with its attribute).
+fn msg_cells_marked(line: &str, runs: &[(std::ops::Range<usize>, &'static str)]) -> (String, MsgRuns) {
     if !line.contains(['\t', '\r']) {
-        return line.to_string();
+        return (line.to_string(), runs.to_vec());
     }
-    let mut cells: Vec<char> = Vec::new();
+    let group = |b: usize| runs.iter().find(|(r, _)| r.contains(&b)).map(|&(_, g)| g);
+    let mut cells: Vec<(char, Option<&'static str>)> = Vec::new();
     let mut col = 0;
-    for c in line.chars() {
+    for (b, c) in line.char_indices() {
         match c {
             '\t' => {
                 let to = (col / 8 + 1) * 8;
                 while col < to {
                     if col >= cells.len() {
-                        cells.push(' ');
+                        cells.push((' ', group(b)));
                     }
                     col += 1;
                 }
@@ -4754,15 +4763,26 @@ fn msg_cells(line: &str) -> String {
             '\r' => col = 0,
             c => {
                 if col < cells.len() {
-                    cells[col] = c;
+                    cells[col] = (c, group(b));
                 } else {
-                    cells.push(c);
+                    cells.push((c, group(b)));
                 }
                 col += 1;
             }
         }
     }
-    cells.into_iter().collect()
+    let (mut out, mut rr): (String, MsgRuns) = (String::new(), Vec::new());
+    for (c, g) in cells {
+        let start = out.len();
+        out.push(c);
+        if let Some(g) = g {
+            match rr.last_mut() {
+                Some((r, gr)) if r.end == start && *gr == g => r.end = out.len(),
+                _ => rr.push((start..out.len(), g)),
+            }
+        }
+    }
+    (out, rr)
 }
 
 fn msg_style(level: Level) -> Style {
@@ -4833,3 +4853,17 @@ fn wrap(s: &str, w: usize) -> Vec<String> {
 
 /// See `Editor::window_shape`.
 pub(super) type WindowShape = (usize, usize, usize, usize, usize);
+
+#[cfg(test)]
+mod msg_tests {
+    #[cfg_attr(miri, ignore = "safe message layout; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[test]
+    fn runs_follow_the_cells_a_tab_and_a_carriage_return_move() {
+        // "a\tB" with B marked: the Tab fills to column 8, B lands at byte 8.
+        assert_eq!(super::msg_cells_marked("a\tB", &[(2..3, "X")]), ("a       B".to_string(), vec![(8..9, "X")]));
+        // The blanks of a marked Tab carry its group; a carriage return writes over cells and their group.
+        assert_eq!(super::msg_cells_marked("a\tb", &[(1..2, "T")]), ("a       b".to_string(), vec![(1..8, "T")]));
+        assert_eq!(super::msg_cells_marked("XY\rz", &[(0..2, "G")]), ("zY".to_string(), vec![(1..2, "G")]));
+        assert_eq!(super::msg_cells_marked("plain", &[(0..1, "G")]), ("plain".to_string(), vec![(0..1, "G")]));
+    }
+}

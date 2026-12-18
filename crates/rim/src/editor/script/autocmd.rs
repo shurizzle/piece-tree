@@ -645,7 +645,9 @@ impl Editor {
         }
         let all = events.is_empty() || events.starts_with(['*', '|']);
         if !forceit && cmd_s.is_empty() {
-            let mut rows = String::from("\n--- Autocommands ---");
+            // `msg_puts_title`.
+            let mut rows = crate::editor::messages::MsgBuf::default();
+            rows.puts_hl("\n--- Autocommands ---", "Title");
             if all {
                 for event in 0..NUM_EVENTS {
                     self.au_show_for_event(&mut rows, group, event, &pat_s);
@@ -654,7 +656,7 @@ impl Editor {
                 let (event, _) = event_name2nr(events);
                 self.au_show_for_event(&mut rows, group, event, &pat_s);
             }
-            self.info_rows(rows);
+            self.info_rows_marked(rows);
         } else if all {
             if !cmd_s.is_empty() {
                 self.error("E1155: Cannot define autocommands for ALL events");
@@ -704,7 +706,8 @@ impl Editor {
     }
 
     /// `au_show_for_event`: the autocommands of `event` (of `group`, with the patterns `pat`) added to `rows`.
-    fn au_show_for_event(&self, rows: &mut String, group: i32, event: usize, pat: &str) {
+    /// The names of the group and the event are in `Title` (a deleted group in `ErrorMsg`), a callback in `SpecialKey`.
+    fn au_show_for_event(&self, rows: &mut crate::editor::messages::MsgBuf, group: i32, event: usize, pat: &str) {
         if self.au.events[event].is_empty() {
             return;
         }
@@ -738,29 +741,29 @@ impl Editor {
                 }
                 if ap.group != last_group {
                     last_group = ap.group;
-                    rows.push('\n');
+                    rows.puts("\n");
                     if ap.group != AUGROUP_DEFAULT {
-                        rows.push_str(self.au.augroup_name(ap.group).unwrap_or("--Deleted--"));
-                        rows.push_str("  ");
+                        match self.au.augroup_name(ap.group).filter(|_| ap.group != AUGROUP_DELETED) {
+                            Some(n) => rows.puts_hl(n, "Title"),
+                            None => rows.puts_hl("--Deleted--", "ErrorMsg"),
+                        }
+                        rows.puts("  ");
                     }
-                    rows.push_str(event_nr2name(event));
+                    rows.puts_hl(event_nr2name(event), "Title");
                 }
-                let mut col = rows.len() - rows.rfind('\n').map_or(0, |i| i + 1);
+                let mut col = rows.at_end().1;
                 if !last_ap.is_some_and(|l| Rc::ptr_eq(l, ap)) {
                     last_ap = Some(ap);
-                    let shown = transstr(&ap.pat);
-                    rows.push_str("\n    ");
-                    rows.push_str(&shown);
-                    col = 4 + crate::editor::messages::cells(&shown);
+                    rows.puts("\n    ");
+                    rows.outtrans(&ap.pat);
+                    col = 4 + crate::editor::messages::cells(&transstr(&ap.pat));
                 }
                 // `msg_advance(14)`, after a new line when the pattern reached that column.
                 if col >= 14 {
-                    rows.push('\n');
+                    rows.puts("\n");
                     col = 0;
                 }
-                rows.push_str(&" ".repeat(14 - col));
-                // shortcut: the name of a callback is not in `SpecialKey` (`HLF_8`): the listing is one plain text, until rows
-                // carry highlights.
+                rows.puts(&" ".repeat(14 - col));
                 let handler = ac.handler_str();
                 match &ac.desc {
                     // `snprintf` into 100 bytes.
@@ -770,16 +773,16 @@ impl Editor {
                             m.truncate(m.floor_char_boundary(99));
                         }
                         if ac.callback.is_some() {
-                            rows.push_str(&handler);
+                            rows.puts_hl(&handler, "SpecialKey");
                         }
-                        rows.push_str(&transstr(&m));
+                        rows.outtrans(&m);
                     }
-                    None if ac.callback.is_some() => rows.push_str(&handler),
-                    None => rows.push_str(&transstr(&handler)),
+                    None if ac.callback.is_some() => rows.puts_hl(&handler, "SpecialKey"),
+                    None => rows.outtrans(&handler),
                 }
                 if verbose && ac.sid != 0 {
                     let file = names.get(&ac.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", ac.sid));
-                    rows.push_str(&format!("\n\tLast set from {file}{}", if ac.lnum > 0 { format!(" line {}", ac.lnum) } else { String::new() }));
+                    rows.puts(&format!("\n\tLast set from {file}{}", if ac.lnum > 0 { format!(" line {}", ac.lnum) } else { String::new() }));
                 }
             }
         }

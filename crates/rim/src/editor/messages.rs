@@ -24,6 +24,49 @@ pub enum Level {
 /// that line, the group.
 pub(super) type Mark = (usize, std::ops::Range<usize>, &'static str);
 
+/// A message built a piece at a time, the pieces of a group of their own as runs (`msg_puts`, `msg_puts_hl`, `msg_outtrans`).
+#[derive(Default)]
+pub(super) struct MsgBuf {
+    pub text: String,
+    /// The runs, their lines counted from the start of `text`.
+    pub marks: Vec<Mark>,
+}
+
+impl MsgBuf {
+    pub fn puts(&mut self, s: &str) {
+        self.text.push_str(s);
+    }
+
+    /// `msg_puts_hl`: `s` in `group` (a line break in it ends the run there).
+    pub fn puts_hl(&mut self, s: &str, group: &'static str) {
+        for (i, part) in s.split('\n').enumerate() {
+            if i > 0 {
+                self.text.push('\n');
+            }
+            if !part.is_empty() {
+                let (line, col) = self.at_end();
+                self.marks.push((line, col..col + part.len(), group));
+                self.text.push_str(part);
+            }
+        }
+    }
+
+    /// `msg_outtrans`: the chars `transchar` draws otherwise as it draws them, in `SpecialKey` (`HLF_8`).
+    pub fn outtrans(&mut self, s: &str) {
+        for c in s.chars() {
+            match graphemes::transchar(c) {
+                Some(t) => self.puts_hl(&t, "SpecialKey"),
+                None => self.text.push(c),
+            }
+        }
+    }
+
+    /// The line `text` ends on and the byte of that line it is at.
+    pub fn at_end(&self) -> (usize, usize) {
+        (self.text.matches('\n').count(), self.text.len() - self.text.rfind('\n').map_or(0, |i| i + 1))
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Messages {
     cur: Option<(Level, String)>,
@@ -484,19 +527,20 @@ impl Editor {
 
     /// A list whose every row starts with a line break (`msg_putchar('\n')`, `:ls`): the capture adds the first break itself.
     pub(super) fn info_rows(&mut self, rows: String) {
-        self.info_rows_marked(rows, Vec::new());
+        self.info_rows_marked(MsgBuf { text: rows, marks: Vec::new() });
     }
 
-    /// `info_rows` with runs in their own group (`marks`, their lines counted after the first line break, which goes).
-    pub(super) fn info_rows_marked(&mut self, rows: String, marks: Vec<Mark>) {
+    /// `info_rows` of a message with runs in their own group.
+    pub(super) fn info_rows_marked(&mut self, msg: MsgBuf) {
         let keep = self.buf.opts.msg_history;
-        if rows.is_empty() {
+        if msg.text.is_empty() {
             return;
         }
-        let rows = rows[1..].to_string();
+        let rows = msg.text[1..].to_string();
         self.capture_msg(&rows, false);
         if self.scripts.msg_silent == 0 {
-            self.msgs.pending = marks;
+            // (The first line break goes: the lines of the runs move up one.)
+            self.msgs.pending = msg.marks.into_iter().filter(|m| m.0 > 0).map(|(l, r, g)| (l - 1, r, g)).collect();
             self.msgs.show(Level::Info, rows, keep);
         }
     }
