@@ -99,6 +99,14 @@ CASES = [
      "call setline(1, ['abc def ghi', 'REF', 'REF2', 'REF3'])", "let @/ = 'def'", "call matchadd('M', 'ghi')", "call matchadd('Ref', 'REF\\>')",
      "call matchadd('Ref2', 'REF2')", "call matchadd('Ref3', 'REF3')", "sign place 1 line=1 name=S buffer=1",
      '"mouse left press - 0 0', '"mouse left drag - 0 12', '"mouse left release - 0 12'],
+    ["hi QuickFixLine ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi Visual ctermfg=NONE ctermbg=5 cterm=NONE guifg=NONE guibg=Purple gui=NONE",
+     "hi Ref ctermfg=4 ctermbg=5 guifg=Blue guibg=Purple", "call setline(1, ['REF'])", "call matchadd('Ref', 'REF')",
+     "cgetexpr ['x:1:a', 'x:2:b']", "copen", '"mouse left press - 12 0', '"mouse left drag - 12 4', '"mouse left release - 12 4'],
+    # 'winhighlight' gives the cursor line another group: the line attribute under a match all the same.
+    ["hi X ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi M ctermfg=2 guifg=Green", "hi Kw ctermfg=1 ctermbg=3 guifg=Red guibg=Yellow",
+     "hi Ref ctermfg=2 ctermbg=7 guifg=Green guibg=Gray", "hi Ref2 ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "call setline(1, ['abc def ghi', 'REF', 'REF2'])",
+     "call nvim_buf_set_extmark(0, nvim_create_namespace('t'), 0, 8, #{end_col: 11, hl_group: 'Kw'})", "call matchadd('M', 'abc')",
+     "call matchadd('Ref', 'REF\\>')", "call matchadd('Ref2', 'REF2')", "setlocal winhl=CursorLine:X cul"],
     ["hi LH ctermfg=4 ctermbg=7 guifg=Blue guibg=Gray", "hi M ctermfg=1 guifg=Red", "hi Ref ctermfg=1 ctermbg=7 guifg=Red guibg=Gray", "sign define S linehl=LH", "set hls",
      "call setline(1, ['abc def', 'REF'])", "let @/ = 'abc'", "hi Search ctermfg=1 guifg=Red ctermbg=NONE guibg=NONE", "call matchadd('Ref', 'REF')", "sign place 1 line=1 name=S buffer=1", "normal! 2G"],
     # 'cursorlineopt': the text, the number, sign and fold columns, the screen row of the cursor on a wrapped line.
