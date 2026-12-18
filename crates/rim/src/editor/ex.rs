@@ -1173,6 +1173,11 @@ impl Editor {
             "echon" => self.echo_cmd(script::Echo::NoNewline, a),
             _ if abbr(n, "echom", "echomsg") => self.echo_cmd(script::Echo::Msg, a),
             _ if abbr(n, "echoe", "echoerr") => self.echo_cmd(script::Echo::Err, a),
+            // `ex_echohl`: the number of the group (`syn_name2id`), 0 for none (`None` too, unless such a group was made).
+            _ if abbr(n, "echoh", "echohl") => {
+                self.scripts.echo_hl = self.hl_groups.name2id_pub(a);
+                Ok(())
+            }
             _ if abbr(n, "exe", "execute") => match self.execute_cmd(a) {
                 Ok(go) => return go,
                 Err(e) => Err(e),

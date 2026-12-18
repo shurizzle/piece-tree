@@ -22,7 +22,20 @@ pub enum Level {
 
 /// A run of a message in a highlight group of its own (`msg_puts_hl`): the line of the message (split at `\n`), the bytes of
 /// that line, the group.
-pub(super) type Mark = (usize, std::ops::Range<usize>, &'static str);
+pub(super) type Mark = (usize, std::ops::Range<usize>, MsgHl);
+
+/// The group of a run: a built-in one by name, or a number (`:echohl`, `syn_name2id`: 0 draws the message's own colors).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum MsgHl {
+    Name(&'static str),
+    Id(usize),
+}
+
+impl From<&'static str> for MsgHl {
+    fn from(n: &'static str) -> MsgHl {
+        MsgHl::Name(n)
+    }
+}
 
 /// A message built a piece at a time, the pieces of a group of their own as runs (`msg_puts`, `msg_puts_hl`, `msg_outtrans`).
 #[derive(Default)]
@@ -38,15 +51,39 @@ impl MsgBuf {
     }
 
     /// `msg_puts_hl`: `s` in `group` (a line break in it ends the run there).
-    pub fn puts_hl(&mut self, s: &str, group: &'static str) {
+    pub fn puts_hl(&mut self, s: &str, group: impl Into<MsgHl>) {
+        let group = group.into();
         for (i, part) in s.split('\n').enumerate() {
             if i > 0 {
                 self.text.push('\n');
             }
             if !part.is_empty() {
                 let (line, col) = self.at_end();
-                self.marks.push((line, col..col + part.len(), group));
+                match self.marks.last_mut() {
+                    Some((l, r, g)) if *l == line && r.end == col && *g == group => r.end += part.len(),
+                    _ => self.marks.push((line, col..col + part.len(), group)),
+                }
                 self.text.push_str(part);
+            }
+        }
+    }
+
+    /// `msg_outtrans_len` (`msg_multiline` when `multiline`) of `s` in group `hl` (0: none): what it translates is in `SpecialKey`
+    /// without one (`hl_id == 0 ? HLF_8 : hl_id`).
+    pub fn outtrans_hl(&mut self, s: &str, multiline: bool, hl: usize) {
+        let mut one = String::new();
+        for c in s.chars() {
+            one.clear();
+            trans_in(&mut one, [c], multiline);
+            if one.is_empty() {
+                continue;
+            }
+            let same = one.len() == c.len_utf8() && one.starts_with(c);
+            match hl {
+                _ if c == '\n' && same => self.puts("\n"),
+                0 if same => self.puts(&one),
+                0 => self.puts_hl(&one, "SpecialKey"),
+                id => self.puts_hl(&one, MsgHl::Id(id)),
             }
         }
     }
@@ -74,7 +111,9 @@ pub(super) struct Messages {
     pub marks: Vec<Mark>,
     /// The runs of the next message `show` gets, its lines counted from its start.
     pub pending: Vec<Mark>,
-    history: VecDeque<(Level, String)>,
+    history: VecDeque<(Level, String, usize)>,
+    /// The group (`:echohl`) of the next message `show_as` remembers (`msg_hist_add(.., hl_id)`).
+    pub hist_hl: usize,
     /// The last message of more than one row, for `g<` (`last_msgchunk`), with its runs.
     pub last_rows: Option<(Level, String, Vec<Mark>)>,
     /// Messages shown so far: a command tells whether it reported something by comparing it.
@@ -274,7 +313,7 @@ impl Messages {
         }
         self.scrolled |= joined || self.hit_enter;
         if let Some(h) = history.filter(|h| !h.is_empty()) {
-            self.history.push_back((own, h));
+            self.history.push_back((own, h, std::mem::take(&mut self.hist_hl)));
             while self.history.len() > keep {
                 self.history.pop_front();
             }
@@ -381,6 +420,11 @@ impl Messages {
     /// `:echon`: continues the message of this command line; the first one just shows.
     pub fn append(&mut self, level: Level, text: &str, keep: usize) {
         if self.scroll && self.didout {
+            // The runs of `text` go on from where the message is.
+            let before = self.text().split('\n').count() - 1;
+            let col = self.text().len() - self.text().rfind('\n').map_or(0, |i| i + 1);
+            let new = std::mem::take(&mut self.pending);
+            self.marks.extend(new.into_iter().map(|(l, r, g)| if l == 0 { (before, r.start + col..r.end + col, g) } else { (before + l, r, g) }));
             let joined = format!("{}{text}", self.text());
             self.hit_enter = joined.contains('\n');
             self.scrolled |= self.hit_enter;
@@ -416,9 +460,19 @@ impl Messages {
         self.levels.get(i).copied().unwrap_or_else(|| self.level())
     }
 
-    /// The history, oldest first, one message per entry.
-    pub fn list(&self) -> String {
-        self.history.iter().map(|(_, t)| trans(t, true)).collect::<Vec<_>>().join("\n")
+    /// The history, oldest first, one message per entry: the text, the level of each line, the runs of the entries with a group of their own
+    /// (`msg_hist_entry`: each in its `hl_id`).
+    pub fn list(&self) -> (String, Vec<Level>, Vec<Mark>) {
+        let mut out = MsgBuf::default();
+        let mut levels = Vec::new();
+        for (i, (level, t, hl)) in self.history.iter().enumerate() {
+            if i > 0 {
+                out.puts("\n");
+            }
+            levels.extend(std::iter::repeat_n(*level, t.split('\n').count()));
+            out.outtrans_hl(t, true, *hl);
+        }
+        (out.text, levels, out.marks)
     }
 
     pub fn clear_history(&mut self) {
@@ -876,11 +930,11 @@ impl Editor {
     pub(super) fn messages_cmd(&mut self, arg: &str) -> Result<(), String> {
         match arg {
             "" => {
-                let list = self.msgs.list();
+                let (list, levels, marks) = self.msgs.list();
                 self.capture_msg(&list, false);
-                // Shown, not recorded again.
-                self.msgs.levels.clear();
-                self.msgs.marks.clear();
+                // Shown, not recorded again; each entry in its own colors.
+                self.msgs.levels = levels;
+                self.msgs.marks = marks;
                 self.msgs.cur = Some((Level::Info, if list.is_empty() { "No messages".into() } else { list.clone() }));
                 self.msgs.hit_enter = list.contains('\n');
                 Ok(())
@@ -903,16 +957,16 @@ mod tests {
     fn history_is_capped_and_hint_is_not_kept() {
         let mut m = Messages::default();
         m.show_hint("hint");
-        assert!(m.hint && m.list().is_empty());
+        assert!(m.hint && m.list().0.is_empty());
         for i in 0..205 {
             m.show(Level::Info, format!("m{i}"), 200);
         }
         assert!(!m.hint);
-        assert_eq!(m.list().lines().count(), 200);
-        assert_eq!(m.list().lines().next(), Some("m5"));
+        assert_eq!(m.list().0.lines().count(), 200);
+        assert_eq!(m.list().0.lines().next(), Some("m5"));
         assert_eq!((m.text(), m.level()), ("m204", Level::Info));
         m.show(Level::Error, String::new(), 200);
-        assert_eq!(m.list().lines().count(), 200);
+        assert_eq!(m.list().0.lines().count(), 200);
         m.clear();
         assert_eq!(m.text(), "");
     }

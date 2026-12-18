@@ -195,6 +195,8 @@ pub(in crate::editor) struct State {
     /// `did_emsg`: an error was reported since the last line was read (or since the start of the
     /// innermost `do_cmdline`).
     pub did_emsg: bool,
+    /// `echo_hl_id`: the group `:echohl` set, for `:echo`, `:echon`, `:echomsg` and the prompt of `input()`.
+    pub echo_hl: usize,
     /// `did_emsg++` of `emsg_multiline`: every error counts, where the flag above is only set (and cleared by `do_cmdline`).
     pub emsg_count: u64,
     /// `starting == 0`: the init file and the files of the command line are loaded (`has('vim_starting')` is true until then).

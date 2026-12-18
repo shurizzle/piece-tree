@@ -956,6 +956,7 @@ impl Editor {
         // What is shown (and what `:redir` collects) is translated: `:echomsg` writes it with
         // `msg_outtrans` (even a newline is `^@`), the others with `msg_multiline`.
         let text = trans(&raw, kind != Echo::Msg);
+        let hl = self.scripts.echo_hl;
         match kind {
             Echo::Plain | Echo::NoNewline => unreachable!("echo_items"),
             // `msg_attr_keep`: a message `:filter` does not match is dropped.
@@ -965,7 +966,13 @@ impl Editor {
                 self.capture_msg(&text, false);
                 if self.scripts.msg_silent == 0 {
                     let keep = self.buf.opts.msg_history;
+                    // `msg(.., echo_hl_id)`: the message and its entry in the history are in the group.
+                    let mut m = super::messages::MsgBuf::default();
+                    m.outtrans_hl(&raw, false, hl);
+                    self.msgs.pending = m.marks;
+                    self.msgs.hist_hl = hl;
                     self.msgs.show_as(Level::Info, text, Some(raw), keep);
+                    self.msgs.hist_hl = 0;
                 }
             }
             Echo::Err => {
@@ -983,7 +990,17 @@ impl Editor {
     fn echo_items(&mut self, newline: bool, arg: &str) -> Res<()> {
         let mut atstart = true;
         let err = self.eval_items_with(arg, |e, v| {
-            let text = trans(&v.echo(), true);
+            let raw = v.echo();
+            let text = trans(&raw, true);
+            // `msg_multiline(.., echo_hl_id, ..)`, the blank before an item of `:echo` too (`msg_puts_hl(" ", echo_hl_id)`).
+            let hl = e.scripts.echo_hl;
+            let mut m = super::messages::MsgBuf::default();
+            if !atstart && newline {
+                m.puts_hl(" ", super::messages::MsgHl::Id(hl));
+            }
+            m.outtrans_hl(&raw, true, hl);
+            m.marks.retain(|r| r.2 != super::messages::MsgHl::Id(0));
+            e.msgs.pending = if e.scripts.msg_silent == 0 { m.marks } else { Vec::new() };
             if atstart && newline {
                 // `msg_start`: below what this command line showed before.
                 e.capture_msg(&text, false);

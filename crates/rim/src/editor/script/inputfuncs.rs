@@ -17,11 +17,13 @@ struct Ask {
     complete: Option<(&'static str, Option<String>)>,
     /// `prompt_for_input`: `no_mapping` while the line is typed.
     no_mapping: bool,
+    /// The group of the prompt (`get_echo_hl_id()` for `input()`), 0 for none.
+    hl: usize,
 }
 
 /// The arguments of `input()` and its relatives; none after an error.
 fn ask_of(e: &mut Editor, a: &[Value], dialog: bool, secret: bool) -> Option<Ask> {
-    let mut ask = Ask { prompt: String::new(), default: String::new(), cancel: None, complete: None, no_mapping: false };
+    let mut ask = Ask { prompt: String::new(), default: String::new(), cancel: None, complete: None, no_mapping: false, hl: e.scripts.echo_hl };
     if let Value::Dict(d) = &a[0] {
         if a.len() > 1 {
             e.error("E5050: {opts} must be the only argument");
@@ -77,6 +79,10 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
         Some(i) => {
             let head = &ask.prompt[..=i];
             e.capture_msg(head, false);
+            // `msg_puts_len(prompt, .., get_echo_hl_id())`.
+            let mut m = crate::editor::messages::MsgBuf::default();
+            m.puts_hl(head, crate::editor::messages::MsgHl::Id(ask.hl));
+            e.msgs.pending = if ask.hl == 0 || e.scripts.msg_silent > 0 { Vec::new() } else { m.marks };
             e.show_echo(head.to_string());
             ask.prompt[i + 1..].to_string()
         }
@@ -84,7 +90,7 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
     };
     // The line it was started from, and the `:normal` that reads keys from the terminal (`ex_normal_busy` is 0 here).
     let saved = (mem_take_mode(e), e.line_pos, e.new_cmdpos.take(), std::mem::take(&mut e.exec_normal), e.key_typed);
-    e.input_line = Some(InputLine { prompt, secret, complete: ask.complete.clone(), no_mapping: ask.no_mapping, result: None });
+    e.input_line = Some(InputLine { prompt, secret, complete: ask.complete.clone(), no_mapping: ask.no_mapping, hl: ask.hl, result: None });
     e.enter_line(Mode::Command(String::new()));
     // The default goes in as typed keys do (`stuffReadbuffSpec`): a `CmdlineChanged` for each.
     for c in ask.default.chars() {
@@ -106,7 +112,7 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
 
 /// `getcmdline_prompt` with `prompt` and no default or completion (`prompt_for_input`): the line typed, none when cancelled.
 pub(in crate::editor) fn prompt_line(e: &mut Editor, prompt: &str) -> Option<String> {
-    let ask = Ask { prompt: prompt.to_string(), default: String::new(), cancel: None, complete: None, no_mapping: true };
+    let ask = Ask { prompt: prompt.to_string(), default: String::new(), cancel: None, complete: None, no_mapping: true, hl: 0 };
     typed_line(e, &ask, false)
 }
 

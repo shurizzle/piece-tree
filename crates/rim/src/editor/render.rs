@@ -2888,6 +2888,8 @@ impl Editor {
             Mode::Command(s) | Mode::Search(s) | Mode::Expr(s) if self.line_pos < s.len() => if self.line_over { super::cursor::CR } else { super::cursor::CI },
             _ => super::cursor::C,
         };
+        // `redrawcmdprompt`: the prompt of `input()` in its group (`ccline.hl_id`): its bytes and the group.
+        let prompt_hl = self.input_line.as_ref().filter(|i| i.hl != 0 && matches!(self.mode, Mode::Command(_))).map(|i| (i.prompt.len(), i.hl));
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
             let (row, x) = wrap_cursor(&input[..upto], w);
@@ -2906,7 +2908,20 @@ impl Editor {
             let mut lines = wrap(&input, w);
             lines.resize(lines.len().max(row + 1), String::new());
             let n = lines.len();
-            let cmd_rows: Vec<Vec<Span>> = lines.into_iter().map(|text| vec![Span { style: Style::Plain, text }]).collect();
+            let mut left = prompt_hl.filter(|_| !rl).map_or(0, |p| p.0);
+            let ps = prompt_hl.map_or(Style::Plain, |(_, id)| Style::Syntax(self.hl_groups.style_of_id(id, self.buf.opts.env())));
+            let cmd_rows: Vec<Vec<Span>> = lines
+                .into_iter()
+                .map(|text| {
+                    let k = left.min(text.len());
+                    left -= k;
+                    if k == 0 {
+                        vec![Span { style: Style::Plain, text }]
+                    } else {
+                        vec![Span { style: ps, text: text[..k].into() }, Span { style: Style::Plain, text: text[k..].into() }]
+                    }
+                })
+                .collect();
             (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), line_idx)
         } else if self.buf.opts.cmdheight == 0 && self.msgs.text().is_empty() {
             // 'cmdheight' 0: no mode, ruler or pending keys, the row is the windows' until a message needs it.
@@ -3396,7 +3411,7 @@ impl Editor {
 
     /// A line of a message as spans: in the listing of `:highlight` the `xxx` after the name of a group is drawn with the group; the
     /// `runs` of the line (its bytes) in their own group, without the one of the message (`msg_puts_hl`).
-    fn msg_line_spans(&self, line: &str, style: Style, runs: &[(std::ops::Range<usize>, &'static str)]) -> Vec<Span> {
+    fn msg_line_spans(&self, line: &str, style: Style, runs: &[(std::ops::Range<usize>, MsgHl)]) -> Vec<Span> {
         if !runs.is_empty() {
             let env = self.buf.opts.env();
             let mut out: Vec<Span> = Vec::new();
@@ -3409,7 +3424,11 @@ impl Editor {
                 if s > at {
                     out.push(Span { style, text: line[at..s].into() });
                 }
-                let st = self.hl_groups.style(g, env).map_or(style, Style::Syntax);
+                let st = match *g {
+                    MsgHl::Name(n) => self.hl_groups.style(n, env).map_or(style, Style::Syntax),
+                    MsgHl::Id(0) => style,
+                    MsgHl::Id(id) => Style::Syntax(self.hl_groups.style_of_id(id, env)),
+                };
                 out.push(Span { style: st, text: line[s..e].into() });
                 at = e;
             }
@@ -4742,12 +4761,12 @@ fn msg_cells(line: &str) -> String {
 
 /// `msg_cells` with `runs` over the bytes of `line`, moved to the bytes of the result: a cell keeps the group of the char written
 /// there last, the blanks of a Tab the one of the Tab (`msg_puts_display` writes them with its attribute).
-fn msg_cells_marked(line: &str, runs: &[(std::ops::Range<usize>, &'static str)]) -> (String, MsgRuns) {
+fn msg_cells_marked(line: &str, runs: &[(std::ops::Range<usize>, MsgHl)]) -> (String, MsgRuns) {
     if !line.contains(['\t', '\r']) {
         return (line.to_string(), runs.to_vec());
     }
     let group = |b: usize| runs.iter().find(|(r, _)| r.contains(&b)).map(|&(_, g)| g);
-    let mut cells: Vec<(char, Option<&'static str>)> = Vec::new();
+    let mut cells: Vec<(char, Option<MsgHl>)> = Vec::new();
     let mut col = 0;
     for (b, c) in line.char_indices() {
         match c {
@@ -4796,11 +4815,12 @@ fn msg_style(level: Level) -> Style {
 
 /// `s` cut into rows of at most `w` columns: at every newline and when a row is full.
 /// The runs of a row of a message in their own group: bytes of the row, the group.
-type MsgRuns = Vec<(std::ops::Range<usize>, &'static str)>;
+type MsgRuns = Vec<(std::ops::Range<usize>, MsgHl)>;
+use super::messages::MsgHl;
 
 /// `wrap` of one line of a message with `runs` over its bytes: each row with the runs moved to its own bytes (a char drawn as
 /// `^X` keeps the group of the char).
-fn wrap_marked(line: &str, w: usize, runs: &[(std::ops::Range<usize>, &'static str)]) -> Vec<(String, MsgRuns)> {
+fn wrap_marked(line: &str, w: usize, runs: &[(std::ops::Range<usize>, MsgHl)]) -> Vec<(String, MsgRuns)> {
     let mut out = Vec::new();
     let (mut row, mut rr, mut x): (String, MsgRuns, usize) = (String::new(), Vec::new(), 0);
     let mut src = 0;
@@ -4856,14 +4876,16 @@ pub(super) type WindowShape = (usize, usize, usize, usize, usize);
 
 #[cfg(test)]
 mod msg_tests {
+    use super::MsgHl::Name;
+
     #[cfg_attr(miri, ignore = "safe message layout; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn runs_follow_the_cells_a_tab_and_a_carriage_return_move() {
         // "a\tB" with B marked: the Tab fills to column 8, B lands at byte 8.
-        assert_eq!(super::msg_cells_marked("a\tB", &[(2..3, "X")]), ("a       B".to_string(), vec![(8..9, "X")]));
+        assert_eq!(super::msg_cells_marked("a\tB", &[(2..3, Name("X"))]), ("a       B".to_string(), vec![(8..9, Name("X"))]));
         // The blanks of a marked Tab carry its group; a carriage return writes over cells and their group.
-        assert_eq!(super::msg_cells_marked("a\tb", &[(1..2, "T")]), ("a       b".to_string(), vec![(1..8, "T")]));
-        assert_eq!(super::msg_cells_marked("XY\rz", &[(0..2, "G")]), ("zY".to_string(), vec![(1..2, "G")]));
-        assert_eq!(super::msg_cells_marked("plain", &[(0..1, "G")]), ("plain".to_string(), vec![(0..1, "G")]));
+        assert_eq!(super::msg_cells_marked("a\tb", &[(1..2, Name("T"))]), ("a       b".to_string(), vec![(1..8, Name("T"))]));
+        assert_eq!(super::msg_cells_marked("XY\rz", &[(0..2, Name("G"))]), ("zY".to_string(), vec![(1..2, Name("G"))]));
+        assert_eq!(super::msg_cells_marked("plain", &[(0..1, Name("G"))]), ("plain".to_string(), vec![(0..1, Name("G"))]));
     }
 }

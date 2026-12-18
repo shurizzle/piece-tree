@@ -614,6 +614,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("echoe", "echoerr", EXTRA | NOTRLCOM),
 
+    c("echoh", "echohl", EXTRA | TRLBAR),
+
     c("exe", "execute", EXTRA | NOTRLCOM),
 
     c("cal", "call", RANGE | NEEDARG | EXTRA | NOTRLCOM),

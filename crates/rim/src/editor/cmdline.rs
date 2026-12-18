@@ -24,6 +24,8 @@ pub(super) struct InputLine {
     pub complete: Option<(&'static str, Option<String>)>,
     /// `prompt_for_input` (the number of `:tselect`): the keys are not mapped (`no_mapping`).
     pub no_mapping: bool,
+    /// The group the prompt is drawn in (`ccline.hl_id`, `redrawcmdprompt`), 0 for none.
+    pub hl: usize,
     pub result: Option<Option<String>>,
 }
 

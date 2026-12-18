@@ -3379,7 +3379,7 @@ fn messagesopt_sets_history_and_prompt() {
         assert_eq!(e.msg(), format!("E474: Invalid argument: mopt={bad}"));
     }
     feed(&mut e, ":foo1\n:foo2\n:foo3\n");
-    assert_eq!(e.msgs.list().lines().count(), 2);
+    assert_eq!(e.msgs.list().0.lines().count(), 2);
     // Without `hit-enter` the rows show without a prompt and any key runs.
     feed(&mut e, ":set mopt=wait:0,history:500\n:messages\n");
     let f = e.frame(40, 6);
@@ -5346,7 +5346,7 @@ fn messages_translate_control_characters() {
     assert!(e.msgs.hit_enter);
     e.msgs.clear_history();
     e.command("echomsg \"a\\nb\\tc\\x08\"");
-    assert_eq!(e.msgs.list(), "a\nb\tc^H");
+    assert_eq!(e.msgs.list().0, "a\nb\tc^H");
 }
 
 /// The messages of one typed command line go below each other and wait for a key (`msg_scroll`), the next
@@ -5357,7 +5357,7 @@ fn messages_of_a_command_line_stack_and_wait_for_a_key() {
     let mut e = ed("x");
     e.command("echom \"ciao\" | echom \"ciao\" | echom \"ciao\"");
     assert_eq!((e.msg(), e.msgs.hit_enter), ("ciao\nciao\nciao", true));
-    assert_eq!(e.msgs.list(), "ciao\nciao\nciao");
+    assert_eq!(e.msgs.list().0, "ciao\nciao\nciao");
     e.command("echo 1");
     assert_eq!((e.msg(), e.msgs.hit_enter), ("1", false));
     e.command("echo 1 | echo 2 | echon 3 | echon 4 | echo 5");
@@ -5385,12 +5385,12 @@ fn echo_execute_and_call() {
     // `:echo` stays out of `:messages`, `:echomsg` and `:echoerr` do not.
     e.msgs.clear_history();
     script(&mut e, &["echo 'plain'", "echon 'plain'"]);
-    assert_eq!(e.msgs.list(), "");
+    assert_eq!(e.msgs.list().0, "");
     script(&mut e, &["echomsg 'kept' 2"]);
-    assert_eq!((e.msgs.list(), e.msgs.level()), ("kept 2".into(), super::messages::Level::Info));
+    assert_eq!((e.msgs.list().0, e.msgs.level()), ("kept 2".into(), super::messages::Level::Info));
     script(&mut e, &["echoerr 'bad'"]);
     assert_eq!((e.msg(), e.msgs.level()), ("bad", super::messages::Level::Error));
-    assert_eq!(e.msgs.list(), "kept 2\nbad");
+    assert_eq!(e.msgs.list().0, "kept 2\nbad");
     // `:execute` runs the text of its values as a command.
     assert_eq!(script(&mut e, &["execute 'let z = ' . 5", "echo z"]), "5");
     assert_eq!(script(&mut e, &["execute 'let' 'w = 1'", "echo w"]), "1");
@@ -11009,4 +11009,49 @@ fn autocmd_listing_draws_names_in_title_and_callbacks_in_specialkey() {
     let r = spans(&mut e, "au BufEnter *.w");
     let cb = r.iter().find(|s| s.2).unwrap_or_else(|| panic!("{r:?}"));
     assert!(!cb.0.contains("[dd]") && r.iter().any(|s| s.0.contains("[dd]") && !s.2), "{r:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn echohl_colors_echo_echon_echomsg_and_the_history() {
+    // As Neovim 0.12.7 draws them (`tools/nvim_ui.py`, 40 columns): each piece of `:echo` and `:echon` (the blank between items too) in
+    // the group `:echohl` set, a char drawn as `^X` in `SpecialKey` without one; `:messages` shows each entry in its own group.
+    let mut e = ed("");
+    let env = e.buf.opts.env();
+    let st = |e: &Editor, g: &str| Style::Syntax(e.hl_groups.style(g, env).unwrap());
+    let spans = |e: &mut Editor| {
+        let f = e.frame(40, 8);
+        f.rows.iter().map(|r| r.iter().filter(|s| !s.text.trim().is_empty()).map(|s| (s.text.trim_end().to_string(), s.style)).collect::<Vec<_>>()).filter(|r| !r.is_empty()).collect::<Vec<_>>()
+    };
+    feed(&mut e, ":echohl WarningMsg | echo \"ab\" \"c\\nd\" | echon \"e\" | echohl None | echon \"f\"\n");
+    let (w, plain) = (st(&e, "WarningMsg"), Style::Plain);
+    let r = spans(&mut e);
+    let n = r.len();
+    assert_eq!((&r[n - 3], &r[n - 2]), (&vec![("ab c".to_string(), w)], &vec![("de".to_string(), w), ("f".to_string(), plain)]), "{r:?}");
+    feed(&mut e, "\n");
+    feed(&mut e, ":echo \"a\\x01b\\tc\" | echon \"\\x02\"\n");
+    let sk = st(&e, "SpecialKey");
+    let r = spans(&mut e);
+    assert_eq!(r.last().unwrap()[..4], [("a".to_string(), plain), ("^A".to_string(), sk), ("b    c".to_string(), plain), ("^B".to_string(), sk)], "{r:?}");
+    for c in [":messages clear\n", ":echoerr \"boom\"\n", "\n", ":echohl Title | echomsg \"titled\"\n", ":echohl NoSuch | echomsg \"plain\" | echohl None\n", ":messages\n"] {
+        feed(&mut e, c);
+    }
+    let r = spans(&mut e);
+    let at = r.iter().position(|l| l[0].0 == "boom").unwrap_or_else(|| panic!("{r:?}"));
+    assert_eq!(&r[at..at + 3], [vec![("boom".to_string(), Style::ErrorMsg)], vec![("titled".to_string(), st(&e, "Title"))], vec![("plain".to_string(), plain)]], "{r:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn echohl_colors_the_prompt_of_input() {
+    // Neovim (`tools/nvim_ui.py`) draws the prompt of `input()` in the group of `:echohl` (`redrawcmdprompt`), the text typed plain.
+    let mut e = ed("");
+    let hl = e.hl_groups.name2id_pub("Title");
+    e.input_line = Some(super::cmdline::InputLine { prompt: "cd> ".into(), secret: false, complete: None, no_mapping: false, hl, result: None });
+    e.mode = Mode::Command("x".into());
+    e.line_pos = 1;
+    let f = e.frame(40, 6);
+    let title = Style::Syntax(e.hl_groups.style("Title", e.buf.opts.env()).unwrap());
+    let last: Vec<_> = f.rows.last().unwrap().iter().filter(|s| !s.text.is_empty()).map(|s| (s.text.trim_end(), s.style)).collect();
+    assert_eq!(last, [("cd>", title), ("x", Style::Plain)]);
 }
