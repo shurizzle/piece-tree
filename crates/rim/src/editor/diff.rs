@@ -360,6 +360,9 @@ pub(super) struct DiffGlobals {
     /// `need_diff_redraw`, `diff_need_scrollbind`.
     pub need_redraw: bool,
     pub need_scrollbind: bool,
+    /// The change `fold_changed` follows adds or deletes lines: its `mark_adjust`, which rim runs after the folds follow, sets
+    /// `need_diff_redraw` for a diff buffer.
+    pub lines_follow: bool,
     /// `ex_diffupdate` ran from a function that only reads: `diff_redraw(true)` and `DiffUpdated` are owed, and the messages it gave.
     owed: Cell<bool>,
     msgs: RefCell<Vec<String>>,
@@ -970,9 +973,9 @@ impl Editor {
     }
 
     /// `need_diff_redraw` as `foldUpdate` sees it after a change to the current buffer: `diff_mark_adjust` sets it for a diff buffer
-    /// (rim's folds follow the change before the marks do).
+    /// when the change adds or deletes lines (rim's folds follow the change before the marks do: `lines_follow`).
     pub(super) fn diff_redraw_pending(&self) -> bool {
-        self.diffg.need_redraw || self.diff.borrow().idx(self.buf.id) != DB_COUNT
+        self.diffg.need_redraw || (self.diffg.lines_follow && self.diff.borrow().idx(self.buf.id) != DB_COUNT)
     }
 
     /// `if (curtab->tp_diff_invalid) ex_diffupdate(NULL)` where a command first asks for the diffs: they are made again with what that
@@ -1099,11 +1102,9 @@ impl Editor {
                 if dofold && e.win.opts.fold.is_diff() {
                     e.fold_update_all();
                 }
-                // shortcut: `foldUpdateAll` leaves the folds to the next `hasFolding`, which in rim does not run `checkupdate`: they are
-                // worked out now, so a window Neovim has not asked yet (its folds stay as they were when an Insert mode `checkupdate`
-                // drops the request) gets the new ones; make `has_folding` lazy to upgrade. In Insert mode `foldUpdate` does nothing and
-                // the `hasFoldingWin` of the `diff_check_fill` below drops the request: the window keeps its folds.
-                if !matches!(e.mode, super::Mode::Insert) || (!e.diff.get_mut().blocks.is_empty() && e.diff_idx(e.buf.id) != DB_COUNT) {
+                // `foldUpdateAll` leaves the folds to the next `hasFolding`: the `diff_check_fill` below asks for them (`checkupdate`)
+                // only when there are diffs for the buffer; in Insert mode `foldUpdate` does nothing and the request is dropped.
+                if e.diffg.opts.flags & DIFF_FILLER != 0 && e.diff_check_idx(e.win.top as i64 + 1).is_some() {
                     e.fold_checkupdate();
                 }
                 // A change may have made filler lines invalid, need to take care of that for other windows.
@@ -1257,18 +1258,7 @@ impl Editor {
     /// `diff_check_with_linestatus(curwin, lnum, &linestatus)`: the filler lines above line `lnum` of the current window and the status
     /// of the line: 0 nothing, -1 changed, -2 added or deleted.
     pub(super) fn diff_check_ls(&self, lnum: i64) -> (i64, i32) {
-        self.diff_valid();
-        if !self.win.opts.diff || self.diff.borrow().blocks.is_empty() {
-            return (0, 0);
-        }
-        // safety check: "lnum" must be a buffer line
-        if lnum < 1 || lnum > self.line_count() as i64 + 1 {
-            return (0, 0);
-        }
-        let idx = self.diff_idx(self.buf.id);
-        if idx == DB_COUNT {
-            return (0, 0);
-        }
+        let Some(idx) = self.diff_check_idx(lnum) else { return (0, 0) };
         // A closed fold never has filler lines.
         if self.has_folding(lnum).is_some() || self.decor_conceal_line(lnum as usize - 1, false) {
             return (0, 0);
@@ -1342,6 +1332,21 @@ impl Editor {
             return (num_fill, -2);
         }
         (num_fill, 0)
+    }
+
+    /// The checks of `diff_check_with_linestatus` before it asks `hasFolding`: the index of the buffer when there are diffs for line
+    /// `lnum` of it.
+    pub(super) fn diff_check_idx(&self, lnum: i64) -> Option<usize> {
+        self.diff_valid();
+        if !self.win.opts.diff || self.diff.borrow().blocks.is_empty() {
+            return None;
+        }
+        // safety check: "lnum" must be a buffer line
+        if lnum < 1 || lnum > self.line_count() as i64 + 1 {
+            return None;
+        }
+        let idx = self.diff_idx(self.buf.id);
+        (idx != DB_COUNT).then_some(idx)
     }
 
     /// `diff_check_fill(curwin, lnum)`: the filler lines above line `lnum`.

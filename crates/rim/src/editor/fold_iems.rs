@@ -69,10 +69,10 @@ impl Editor {
             return;
         }
         let nlines = self.line_count() as i64;
-        if self.win.fold.invalid {
+        if self.win.fold.invalid.get() {
             top = 1;
             bot = nlines;
-            self.win.fold.invalid = false;
+            self.win.fold.invalid.set(false);
             set_small_maybe(&mut self.win.fold.folds);
         }
         super::fold::FOLD_CHANGED.with(|c| c.set(false));

@@ -1097,6 +1097,8 @@ impl Editor {
             // The first line goes to the start of a closed fold, the last line to its end.
             if !skip && (argt & WHOLEFOLD != 0 || range.addr_count >= 2) && !self.scripts.global_busy && addr_t == AddrType::Lines && !(range.addr_count == 0 && cmdline::dflall(long)) {
                 let (l1, l2) = (range.line1, range.line2);
+                // (`hasFolding`: `checkupdate`.)
+                self.fold_checkupdate();
                 if let Some((first, _)) = self.has_folding(l1) {
                     range.line1 = first;
                 }

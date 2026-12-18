@@ -1945,7 +1945,9 @@ impl Editor {
                 None
             };
             let (top, bot) = range.unwrap_or((lnum as i64 + 1, lnume as i64 + xtra as i64));
+            self.diffg.lines_follow = xtra != 0;
             self.fold_changed(top, bot);
+            self.diffg.lines_follow = false;
             // `changed_lines`/`changed_bytes`: the change list follows each edit (only the first one of an undo step can start
             // a new entry), so a later edit of the same command does not take the place of an older entry.
             if !mem::take(&mut self.changes_manual) {
@@ -6916,7 +6918,7 @@ impl Editor {
                 let id = self.buf.id;
                 for w in self.windows.iter_mut().filter(|w| w.buf == id) {
                     w.fold = fold::FoldState::default();
-                    w.fold.invalid = true;
+                    w.fold.invalid.set(true);
                 }
                 self.win.fold = fold::FoldState::default();
                 self.fold_update_all();

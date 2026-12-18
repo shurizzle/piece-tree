@@ -247,6 +247,7 @@ impl Editor {
 
     /// `hasFolding(curwin, lnum, &first, &last)`: the first and last line of the closed fold that holds `lnum`.
     pub(in crate::editor) fn has_folding(&self, lnum: i64) -> Option<(i64, i64)> {
+        self.fold_check_read();
         if !self.has_any_folding() {
             return None;
         }
@@ -255,6 +256,7 @@ impl Editor {
 
     /// `has_folding` and `fold_info` of `lnum` in one descent.
     pub(super) fn fold_and_info(&self, lnum: i64) -> (Option<(i64, i64)>, FoldInfo) {
+        self.fold_check_read();
         if !self.has_any_folding() {
             return (None, FoldInfo::default());
         }
@@ -263,6 +265,7 @@ impl Editor {
 
     /// `fold_info(curwin, lnum)`.
     pub(super) fn fold_info(&self, lnum: i64) -> FoldInfo {
+        self.fold_check_read();
         if !self.has_any_folding() {
             return FoldInfo::default();
         }
@@ -273,7 +276,9 @@ impl Editor {
     pub(super) fn fold_level(&self, lnum: i64) -> i64 {
         // While the folds are updated the lines between `invalid_top` and `invalid_bot` have an undefined level (`foldLevel`).
         let f = &self.win.fold;
-        if f.invalid_top != 0 {
+        if f.invalid_top == 0 {
+            self.fold_check_read();
+        } else {
             if lnum == f.prev_lnum && f.prev_lnum_lvl >= 0 {
                 return f.prev_lnum_lvl;
             }
@@ -677,7 +682,7 @@ impl Editor {
 
     /// `foldUpdateAll`: the folds are worked out again when they are used.
     pub(super) fn fold_update_all(&mut self) {
-        self.win.fold.invalid = true;
+        self.win.fold.invalid.set(true);
         // `redraw_later(win, UPD_NOT_VALID)`: the rows drawn are not kept; the `w_valid` flags stay (`VALID_BOTLINE_AP` gates
         // `linematch` in diff mode).
         self.win.view.wl.clear();
@@ -729,7 +734,7 @@ impl Editor {
             'E' => {
                 if self.win.opts.fold.is_manual() {
                     self.win.fold.folds.clear();
-                    self.win.fold.invalid = false;
+                    self.win.fold.invalid.set(false);
                     self.changed_window_setting();
                 } else if self.win.opts.fold.is_marker() {
                     let last = self.line_count() as i64;
@@ -771,14 +776,14 @@ impl Editor {
             // `zx`: re-apply 'foldlevel' and open folds at the cursor.
             'x' => {
                 self.win.opts.fold.enable = true;
-                self.win.fold.invalid = true;
+                self.win.fold.invalid.set(true);
                 self.new_fold_level();
                 self.fold_open_cursor();
             }
             // `zX`: undo manual opens and closes, re-apply 'foldlevel'.
             'X' => {
                 self.win.opts.fold.enable = true;
-                self.win.fold.invalid = true;
+                self.win.fold.invalid.set(true);
                 old_fdl = -1;
             }
             'm' => {
@@ -822,12 +827,35 @@ impl Editor {
 }
 
 impl Editor {
+    /// `checkupdate` of a read (`hasFoldingWin`, `foldLevel`): what `foldUpdate` does when it works nothing out (Insert mode, a pending
+    /// diff redraw, manual folds), so the request is dropped as Neovim drops it. The folds of the other methods are worked out by the
+    /// `fold_checkupdate` of the callers that may read them first.
+    pub(super) fn fold_check_read(&self) {
+        let f = &self.win.fold;
+        if !f.invalid.get() {
+            return;
+        }
+        let insert = matches!(self.mode, super::Mode::Insert);
+        let o = &self.win.opts.fold;
+        if self.diffg.need_redraw || (insert && !o.is_indent()) {
+            f.invalid.set(false);
+        } else if o.is_manual() {
+            // Mark all folds as maybe-small.
+            for fold in &f.folds {
+                fold.small.set(super::fold::Small::Maybe);
+            }
+            f.invalid.set(false);
+        } else {
+            debug_assert!(false, "folds of window {} read before `fold_checkupdate` worked them out", self.win.id);
+        }
+    }
+
     /// `checkupdate`: the folds that `foldUpdateAll` marked are worked out again. Only the methods that compute their folds from the
     /// text have anything to do (4b); a manual fold tree is always right.
     pub(super) fn fold_checkupdate(&mut self) {
-        if self.win.fold.invalid {
+        if self.win.fold.invalid.get() {
             self.fold_update(1, MAXLNUM);
-            self.win.fold.invalid = false;
+            self.win.fold.invalid.set(false);
         }
     }
 }
@@ -963,7 +991,8 @@ impl Editor {
         }
         let id = self.buf.id;
         // `foldUpdate`: with `need_diff_redraw` the folds are updated later.
-        if !self.diff_redraw_pending() {
+        let pending = self.diff_redraw_pending();
+        if !pending {
             let insert = matches!(self.mode, super::Mode::Insert);
             for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id) {
                 Self::fold_update_win(w, lnum, last, insert);
@@ -973,12 +1002,20 @@ impl Editor {
         }
         // Take care of the side effects of setting the top line when folds have changed (`set_topline`).
         let ids: Vec<usize> = self.windows.iter().filter(|w| w.buf == id && w.opts.fold.enable && (!w.opts.fold.is_manual() || !w.fold.folds.is_empty())).map(|w| w.id).collect();
+        // The `checkupdate` of the `hasFolding` of `set_topline`: with `need_diff_redraw` it drops the request.
+        let check = |e: &mut Self| {
+            if pending {
+                e.win.fold.invalid.set(false);
+            }
+        };
         if self.has_any_folding() {
+            check(self);
             self.set_topline_cur();
         }
         for wid in ids {
             self.with_window(wid, |e| {
                 if e.has_any_folding() {
+                    check(e);
                     e.set_topline_cur();
                 }
             });

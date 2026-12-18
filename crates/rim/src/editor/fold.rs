@@ -55,8 +55,9 @@ pub(super) struct FoldState {
     pub folds: Vec<Fold>,
     /// Some fold was opened or closed by hand, so `'foldlevel'` does not decide for it any more.
     pub manual: bool,
-    /// The folds must be worked out again before they are used.
-    pub invalid: bool,
+    /// The folds must be worked out again before they are used (`w_foldinvalid`); a `Cell`, as the `checkupdate` of a read that has
+    /// nothing to work out (Insert mode, manual folds) clears it.
+    pub invalid: Cell<bool>,
     /// `invalid_top` and `invalid_bot` of `foldUpdateIEMS`: while the folds are updated the levels of the lines between them are
     /// undefined (0 when no update runs).
     pub invalid_top: i64,

@@ -418,7 +418,7 @@ impl Editor {
         self.update_topline();
         // Update folds unless they are defined manually.
         for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id && !w.opts.fold.is_manual()) {
-            w.fold.invalid = true;
+            w.fold.invalid.set(true);
             w.view.wl.clear();
         }
         // If the mode didn't change and 'readonly' was set, keep the old value; the user probably used the ":view" command. But

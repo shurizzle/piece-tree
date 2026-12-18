@@ -42,7 +42,8 @@ A port of `diff.c`, function by function under the C names (`diff_buf_add`, `dif
 - The changes: `mark_adjust` calls `diff_mark_adjust` (`changemarks.rs`; a join deletes its line for the diffs as `del_lines`
   does), `changed_common` and the entries of an undo call `diff_changed` (`tp_diff_update`, the inline cache of the block). The
   end of a Normal mode command does what `normal_check` does: `ex_diffupdate` when an update is due, then `check_scrollbind(0, 0)`.
-  `foldUpdate` does nothing while `need_diff_redraw` is set.
+  `foldUpdate` does nothing while `need_diff_redraw` is set (rim's folds follow an edit before its `mark_adjust`: `lines_follow`
+  stands for the `need_diff_redraw` of a change that adds or deletes lines).
 - The update (`diff/update.rs`, `diff_try_update`): with `anchor` in 'diffopt' the buffers are cut at the lines of
   'diffanchors' (`parse_diffanchors`: `get_address` in the first window of the buffer, silent, the last search pattern kept;
   `E1550` when one fails, `E1562` for a hidden buffer) and each section is diffed alone. Without `internal` the buffers are
@@ -83,9 +84,9 @@ A port of `diff.c`, function by function under the C names (`diff_buf_add`, `dif
 Tests: the corpus `diff` (`tools/diff_cases.py`, 441 cases recorded from Neovim 0.12.7; `DiffState()` echoes for every window the
 buffer, the options, `diff_filler()` of each line, `diff_hlID()` of each column, the folds, the cursor, the top line and
 `topfill`): random texts, 'diffopt' values, two and three buffers, edits, undo, `do`/`dp`, `:diffget`/`:diffput` ranges, `]c`/`[c`,
-scrolling, closing and hiding windows, 'diffanchors', the external diff and its 'shellredir', 'diffexpr', `:diffpatch` and 'patchexpr'. 450 match; the 3 in `KNOWN` are windows whose folds Neovim leaves as they were: it works
-them out at the next `hasFolding`, and an Insert mode edit can drop that request (`foldUpdate` does nothing in Insert mode), while
-rim works them out when the diffs are redrawn (see [limitations.md](limitations.md)). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`;
+scrolling, closing and hiding windows, 'diffanchors', the external diff and its 'shellredir', 'diffexpr', `:diffpatch` and 'patchexpr'. All match. `diff_redraw` leaves the folds `foldUpdateAll` marked to the next `hasFolding` as Neovim does
+(`checkupdate`: the `diff_check_fill` of a buffer that has diffs, `update_topline`, the drawing of the window, the fold commands and
+builtins); one asked in Insert mode is dropped (`foldUpdate` does nothing there). `diff/tests.rs` checks the parser of 'diffopt' and a pairing of `linematch`;
 `diff/update.rs` the parsers of the ed and unified output; `diff_mode_start_opens_a_window_for_each_file_as_nvim_d` the layout
 of `nvim -d a b c`.
 
@@ -106,4 +107,4 @@ the line above's (Neovim counts the diff filler lines in that too) take its `num
 
 ## Not yet
 
-- The folds of a diff window are worked out when the diffs are redrawn (see [limitations.md](limitations.md)).
+Nothing known.

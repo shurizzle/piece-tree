@@ -1168,6 +1168,10 @@ impl Editor {
         if self.win.opts.diff {
             self.diff_valid_mut();
         }
+        // (`win_update` asks `hasFoldingWin` for the lines it draws: `checkupdate`.)
+        if self.has_any_folding() {
+            self.fold_checkupdate();
+        }
         if active {
             // `normal_redraw`: the top line, `w_skipcol` and `w_leftcol` of the window that has the cursor, and then
             // `update_screen` works `w_botline` out.
