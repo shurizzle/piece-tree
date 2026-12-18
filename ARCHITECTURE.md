@@ -77,7 +77,7 @@ rim (TUI)  ──uses──▶  Document  ──owns──▶  undo tree of Text
 5. Public offsets are **bytes** and must be on UTF-8 char boundaries (asserted).
 6. **No version is ever observable as changed.** `Text::insert` and `Text::delete` edit `self` in place (a version kept needs `clone()` first, O(1)); `apply_edits` and the replace functions return a new `Text`. The in-place paths only change a node that `Arc::get_mut` / `Arc::make_mut` shows has a single owner and clone a shared one before touching it, so a clone, an undo state or a snapshot keeps its content (D19, D20).
 7. **Soundness**: a piece only covers published chunk bytes and newline slots, and its ends are char boundaries. `Piece::text` relies on it (`from_utf8_unchecked`); `Piece::split` asserts it.
-8. **A file's last line break is not a line of the buffer.** `read_doc` takes it out (the kind stays in `Document::eol`, `'endofline'` says whether the file had one); a write puts exactly one back unless `'fixendofline'` is off and `'endofline'` with it (`'binary'` works the same way), and a buffer that is empty and was never filled, or was emptied by an edit (`ML_EMPTY`), writes nothing.
+8. **A file's last line break is not a line of the buffer.** `read_doc` takes it out (the kind stays in `Document::eol`, `'endofline'` says whether the file had one); a write puts exactly one back unless `'fixendofline'` is off and `'endofline'` with it (`'binary'` works the same way), and a buffer without lines (`ML_EMPTY`: never filled, or its last line deleted) writes nothing.
 
 `tree::check` (test only) verifies 2–4 on every tree a test produces. Miri checks 7 (see [docs/guides/testing.md](docs/guides/testing.md)). 8 is the editor's: the tests of `rim` check it (`docs/reference/rim.md`, Tests).
 

@@ -1385,6 +1385,7 @@ impl Editor {
         }
         e.dir_message();
         (e.buf.opts.endofline, e.buf.empty_at_open, e.buf.chunks) = (endofline, !had_bytes, had_bytes);
+        e.buf.undo.empty = e.buf.doc.text().is_empty() && !had_bytes;
         e.buf.save_file_ff();
         e.buf.read_stamp();
         e.arglist.push(arglist::ArgEntry { fname: e.buf.name(), fnum: 1 });
@@ -1861,10 +1862,6 @@ impl Editor {
         let splice_as = self.splice_as.take();
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
-        // `ml_replace` of the only line of an empty buffer (`setline(1, '')`): it has a line now, `ML_EMPTY` goes.
-        if before.is_empty() && self.buf.doc.text().is_empty() {
-            self.buf.ml_filled = Some(self.buf.doc.seq());
-        }
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
         self.buf.set_modified(true);
         self.buf.changedtick += u64::from(!mem::take(&mut self.tick_skip));
@@ -4022,6 +4019,10 @@ impl Editor {
             // "--No lines in buffer--" to be shown at the next redraw, which keeps the report back
             // (`keep_msg`): it is no message of the command, a `:redir` does not get it.
             self.ml_empty = op != 'c' && kind == Kind::Linewise && (b.0 - a.0 + 1) as i64 == old_lines;
+            // `del_lines` of the last line: `ml_delete` leaves the buffer `ML_EMPTY`.
+            if self.ml_empty {
+                self.buf.undo.empty = true;
+            }
             // `deleted_lines_mark` of the only line: the edit has no line break, so `adjust_marks` saw none.
             if op == 'd' && self.ml_empty && old_lines == 1 {
                 self.mark_adjust(0, 1, None, -1);
@@ -6946,7 +6947,7 @@ impl Editor {
                 self.buf.undo.unchanged();
                 self.buf.set_modified(false);
                 self.buf.save_file_ff();
-                (self.buf.loaded, self.buf.empty_at_open) = (self.buf.doc.text().clone(), !had_bytes);
+                self.buf.empty_at_open = !had_bytes;
                 self.buf.chunks |= had_bytes;
                 self.changed = false;
                 self.buf.changedtick = tick + if was_unloaded { 0 } else { 2 };

@@ -1980,9 +1980,14 @@ impl Editor {
             0..text.len()
         };
         let emptied = range.is_empty() && a == 0 && text.is_empty();
+        let all = a == 0 && b + 1 >= text.line_count();
         self.edit_delete(range);
         if emptied {
             self.sign_empty_line_deleted();
+        }
+        // `ml_delete` of the last line leaves the buffer `ML_EMPTY`.
+        if all {
+            self.buf.undo.empty = true;
         }
     }
 
@@ -2135,7 +2140,6 @@ impl Editor {
     }
 
     /// `:p`: the cursor goes to the last line, which is shown.
-    // shortcut: an empty buffer is one without text, Neovim's is one without lines (`ML_EMPTY`)
     pub(in crate::editor) fn print(&mut self, r: Option<&LineRange>) -> Result<(), String> {
         self.scripts.ea = Default::default();
         self.print_cmd(r, Print::Plain)
@@ -2147,7 +2151,7 @@ impl Editor {
         let (a, b) = self.range0(r, false)?;
         let (a, b) = self.counted((a, b), ea.count);
         // `ex_print`: an empty buffer is an error, else every line of the range is shown.
-        if self.buf.doc.text().is_empty() {
+        if self.buf.ml_empty() {
             self.error("E749: Empty buffer");
             return Ok(());
         }

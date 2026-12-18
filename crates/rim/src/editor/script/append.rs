@@ -13,7 +13,7 @@ impl Editor {
             self.u_save(line1 - 1, line2 + 1);
         }
         let first_indent = (!forceit && line1 >= 1 && line1 <= self.line_count()).then(|| self.indent_cols(line1));
-        if !self.buffer_is_empty() {
+        if !self.buf.ml_empty() {
             // `ml_delete` until the range is gone or the buffer is empty.
             let last = line2.min(self.line_count());
             if line1 >= 1 && line1 <= last {
@@ -21,12 +21,6 @@ impl Editor {
             }
         }
         self.ex_append("change", line1, forceit, arg, next, first_indent);
-    }
-
-    /// `ML_EMPTY`: a buffer with no text.
-    // shortcut: rim does not tell a buffer without lines from one with a single empty line, both count as empty; when the buffer gets a flag for it
-    fn buffer_is_empty(&self) -> bool {
-        self.line_count() == 1 && self.buf.doc.text().is_empty()
     }
 
     /// The indent of 1-based line `lnum` in columns (`get_indent_lnum`).
@@ -85,7 +79,7 @@ impl Editor {
         if long != "append" {
             lnum = lnum.saturating_sub(1);
         }
-        let empty = self.buffer_is_empty();
+        let empty = self.buf.ml_empty();
         // When the buffer is empty the dummy line is deleted.
         if empty && lnum == 1 {
             lnum = 0;

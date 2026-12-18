@@ -393,7 +393,7 @@ impl Editor {
         // Mark the buffer as unmodified and free undo info.
         self.buf.set_modified(false);
         self.buf.save_file_ff();
-        (self.buf.loaded, self.buf.empty_at_open) = (self.buf.doc.text().clone(), !had_bytes);
+        self.buf.empty_at_open = !had_bytes;
         self.buf.chunks |= had_bytes;
         self.buf.changedtick += 1;
         self.buf.read_ticks();

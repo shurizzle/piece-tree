@@ -12,7 +12,7 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-use piece_tree::{Document, LineEnding, Text};
+use piece_tree::{Document, LineEnding};
 
 use super::{Editor, ex, undo::UndoTree, graphemes::LineIndex, filetype, options::{Options, WinOpts}, read_doc};
 
@@ -121,13 +121,8 @@ pub(super) struct Buffer {
     pub start_eol: LineEnding,
     /// `b_start_eol`: `'endofline'` at that time.
     pub start_endofline: bool,
-    /// The text version the file was read as (`ML_EMPTY`: a buffer is empty only when nothing was read
-    /// and nothing was typed, or an edit emptied it).
-    pub loaded: Text,
     /// The file had no bytes, or there was none.
     pub empty_at_open: bool,
-    /// The version of the text that an edit left with one empty line (`ml_replace` clears `ML_EMPTY`); an undo goes to another one.
-    pub ml_filled: Option<usize>,
     /// `ml_chunksize`: the sizes of the lines are kept once a line was added or deleted or changed its length (`ml_updatechunk`); before
     /// that `line2byte()` has nothing to count with.
     pub chunks: bool,
@@ -211,9 +206,7 @@ impl Buffer {
             last_changedtick_pum: 2,
             start_eol: doc.eol(),
             start_endofline: opts.endofline,
-            loaded: doc.text().clone(),
             empty_at_open: doc.text().is_empty(),
-            ml_filled: None,
             chunks: !doc.text().is_empty(),
             doc,
             path,
@@ -280,8 +273,7 @@ impl Buffer {
         self.modified = false;
         self.start_eol = self.doc.eol();
         (self.opts.endofline, self.start_endofline) = (true, true);
-        self.loaded = self.doc.text().clone();
-        (self.empty_at_open, self.chunks, self.ml_filled) = (true, false, None);
+        (self.empty_at_open, self.chunks) = (true, false);
         self.undo = UndoTree::new(true);
         (self.u_line, self.syntax, self.new_change) = (None, None, false);
         self.cols = RefCell::default();
@@ -299,11 +291,11 @@ impl Buffer {
     /// The text of a file read: what `load` sets but `b:changedtick`.
     pub fn install(&mut self, doc: Document, endofline: bool, had_bytes: bool) {
         self.start_eol = doc.eol();
-        self.loaded = doc.text().clone();
-        self.undo = UndoTree::new(doc.text().is_empty());
+        // A file of one line break has one empty line, not `ML_EMPTY`.
+        self.undo = UndoTree::new(doc.text().is_empty() && !had_bytes);
         self.doc = doc;
         self.modified = false;
-        (self.opts.endofline, self.empty_at_open, self.chunks, self.ml_filled) = (endofline, !had_bytes, had_bytes, None);
+        (self.opts.endofline, self.empty_at_open, self.chunks) = (endofline, !had_bytes, had_bytes);
         self.save_file_ff();
         self.modelines_pending = self.path.is_some();
         self.unloaded = false;
@@ -318,10 +310,10 @@ impl Buffer {
         (self.last_changedtick, self.last_changedtick_i) = (self.changedtick, self.changedtick);
     }
 
-    /// `ML_EMPTY`: a write gives nothing for this buffer. A file read into the buffer is not empty even
-    /// when it holds a single line break (`loaded` is that version); one emptied by an edit is.
+    /// `ML_EMPTY`: the buffer has no lines (a write gives nothing for it). A file read into the buffer is not empty even when
+    /// it holds a single line break; deleting the last line empties it, `ml_replace` (an edit that leaves one empty line) does not.
     pub fn ml_empty(&self) -> bool {
-        self.doc.text().is_empty() && self.ml_filled != Some(self.doc.seq()) && (self.empty_at_open || !self.doc.text().ptr_eq(&self.loaded))
+        self.doc.text().is_empty() && self.undo.empty
     }
 
     /// `save_file_ff`: the line ending and `'endofline'` as the file has them now.
@@ -1099,7 +1091,8 @@ impl Editor {
             }
             self.unload_if_unused(prev, !hide);
         }
-        (self.buf.opts.endofline, self.buf.empty_at_open, self.buf.chunks, self.buf.ml_filled) = (endofline, !had_bytes, had_bytes, None);
+        (self.buf.opts.endofline, self.buf.empty_at_open, self.buf.chunks) = (endofline, !had_bytes, had_bytes);
+        self.buf.undo.empty = self.buf.doc.text().is_empty() && !had_bytes;
         self.buf.save_file_ff();
         if denied {
             self.denied_message();

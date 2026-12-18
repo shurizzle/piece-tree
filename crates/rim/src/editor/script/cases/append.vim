@@ -752,3 +752,53 @@ append!
   
 .
 echo string(getline(1,'$'))
+"---
+call setline(1, [''])
+append
+a
+.
+echo string(getline(1,'$')) line('.')
+"---
+call setline(1, [''])
+1insert
+a
+.
+echo string(getline(1,'$')) line('.')
+"---
+call setline(1, [''])
+1change
+a
+.
+echo string(getline(1,'$')) line('.')
+"---
+let f = tempname() | call writefile([''], f) | exe 'e' f
+append
+a
+.
+echo string(getline(1,'$')) line('.')
+"---
+let f = tempname() | call writefile([''], f) | exe 'e' f
+1change
+a
+.
+echo string(getline(1,'$')) line('.')
+"---
+call setline(1, ['x']) | %d
+append
+a
+.
+echo string(getline(1,'$')) line('.')
+"---
+call setline(1, [''])
+try | p | catch | echo v:exception | endtry
+"---
+let f = tempname() | call writefile([''], f) | exe 'e' f
+try | p | catch | echo v:exception | endtry
+"---
+try | p | catch | echo v:exception | endtry
+"---
+call setline(1, ['x']) | %d
+try | 1p | catch | echo v:exception | endtry
+"---
+call setline(1, ['x']) | s/x//
+try | p | catch | echo v:exception | endtry
