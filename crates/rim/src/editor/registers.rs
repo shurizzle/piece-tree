@@ -403,7 +403,9 @@ impl super::Editor {
         let cols = self.cols;
         let redir = self.msgs.reg_redir.as_ref().map(|(r, _)| *r);
         let prev = self.regs.previous().unwrap_or('0');
+        // `msg_puts_title`: the title in `Title`; `^J` and the chars drawn as `^X` in `SpecialKey` (`HLF_8`).
         let mut out = String::from("\nType Name Content");
+        let mut marks: Vec<super::messages::Mark> = vec![(0, 0..17, "Title")];
         for (name, key, held) in self.regs.display_list() {
             if !asked(name) {
                 continue;
@@ -428,21 +430,21 @@ impl super::Editor {
                     break;
                 }
                 if j > 0 {
-                    out.push_str("^J");
+                    special(&mut out, &mut marks, "^J");
                     n -= 2;
                 }
-                if !put_cells(&mut out, line, &mut n) {
+                if !put_cells(&mut out, &mut marks, line, &mut n) {
                     continue;
                 }
             }
             if n > 1 && kind == RegKind::Line {
-                out.push_str("^J");
+                special(&mut out, &mut marks, "^J");
             }
         }
         // `dis_msg`: the text of the other registers, cut at the width less 6.
-        let dis = |out: &mut String, head: &str, text: &str| {
+        let mut dis = |out: &mut String, head: &str, text: &str| {
             out.push_str(head);
-            put_cells(out, text, &mut (cols as i64 - 6));
+            put_cells(out, &mut marks, text, &mut (cols as i64 - 6));
         };
         if let Some(t) = self.last_insert.clone().filter(|t| asked('.') && !self.message_filtered(t)) {
             // (`skip_esc`: the Esc that ends it is not shown.)
@@ -464,13 +466,25 @@ impl super::Editor {
         if let Some(t) = self.regs.expr_line.clone().filter(|t| asked('=') && !self.message_filtered(t)) {
             dis(&mut out, "\n  c  \"=   ", &t);
         }
-        self.info_rows(out);
+        self.info_rows_marked(out, marks);
     }
+}
+
+/// The line of the message `out` ends on (its first line break goes) and the byte of that line it is at.
+fn at_end(out: &str) -> (usize, usize) {
+    (out.matches('\n').count().saturating_sub(1), out.len() - out.rfind('\n').map_or(0, |i| i + 1))
+}
+
+/// `msg_puts_hl(s, HLF_8)`: `s` in `SpecialKey`.
+fn special(out: &mut String, marks: &mut Vec<super::messages::Mark>, s: &str) {
+    let (line, col) = at_end(out);
+    marks.push((line, col..col + s.len(), "SpecialKey"));
+    out.push_str(s);
 }
 
 /// The clusters of `text` as `msg_outtrans_len` writes them while `n` (the cells left, less those of each) stays at 0 or more; false when
 /// the text did not fit.
-fn put_cells(out: &mut String, text: &str, n: &mut i64) -> bool {
+fn put_cells(out: &mut String, marks: &mut Vec<super::messages::Mark>, text: &str, n: &mut i64) -> bool {
     for g in super::graphemes::iter(text) {
         let c = g.chars().next().unwrap_or(' ');
         // (`transchar` draws a Tab as it is for the text; a message shows it `^I`.)
@@ -481,7 +495,8 @@ fn put_cells(out: &mut String, text: &str, n: &mut i64) -> bool {
             return false;
         }
         match t {
-            Some(t) if g.len() == c.len_utf8() => out.push_str(&t),
+            // `msg_outtrans_len`: a char drawn as `^X` or `<xx>` is in `SpecialKey`.
+            Some(t) if g.len() == c.len_utf8() => special(out, marks, &t),
             _ => out.push_str(&super::graphemes::transstr(g)),
         }
     }

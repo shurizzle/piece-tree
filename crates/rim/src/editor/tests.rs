@@ -10963,3 +10963,25 @@ fn registers_leaves_out_the_register_a_redirection_writes() {
         "'<NL>Type Name Content<NL>  c  \"b   bb'|'<NL>Type Name Content<NL>  c  \"a   ^JType Name Content^J  c  \"b   bb<NL>  c  \"b   bb'|'bb<NL>Type Name Content<NL>  c  \"a   ^JType Name Content^J  c  \"b   bb'"
     );
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn registers_draws_its_title_and_special_chars_in_their_groups() {
+    // As Neovim 0.12.7 draws it (`tools/nvim_ui.py`, 40 x 10): the title in `Title`, `^A`, `^J` and `^I` in `SpecialKey`, the rest plain.
+    let mut e = ed("");
+    for c in ["call setreg('a', \"x\\x01y\")", "call setreg('b', ['l1', 'l2'], 'l')", "call setreg('c', \"t\\tz\")"] {
+        e.command(c);
+    }
+    e.command("reg abc");
+    let env = e.buf.opts.env();
+    let (title, special) = (e.hl_groups.style("Title", env).unwrap(), e.hl_groups.style("SpecialKey", env).unwrap());
+    let f = e.frame(40, 10);
+    let row = |y: usize| -> Vec<(String, bool, bool)> {
+        f.rows[y].iter().filter(|s| !s.text.trim().is_empty()).map(|s| (s.text.trim_end().to_string(), s.style == Style::Syntax(title), s.style == Style::Syntax(special))).collect()
+    };
+    let at = f.rows.iter().position(|r| r.iter().any(|s| s.text.starts_with("Type Name Content"))).expect("the title is drawn");
+    assert_eq!(row(at), [("Type Name Content".to_string(), true, false)]);
+    let specials = |y: usize| row(y).into_iter().filter(|s| s.2).map(|s| s.0).collect::<Vec<_>>();
+    assert_eq!((specials(at + 1), specials(at + 2), specials(at + 3)), (vec!["^A".to_string()], vec!["^J".to_string(), "^J".to_string()], vec!["^I".to_string()]));
+    assert!(row(at + 1).iter().any(|s| s.0.contains("\"a   x") && !s.1 && !s.2));
+}

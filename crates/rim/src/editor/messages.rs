@@ -20,12 +20,20 @@ pub enum Level {
     Error,
 }
 
+/// A run of a message in a highlight group of its own (`msg_puts_hl`): the line of the message (split at `\n`), the bytes of
+/// that line, the group.
+pub(super) type Mark = (usize, std::ops::Range<usize>, &'static str);
+
 #[derive(Default)]
 pub(super) struct Messages {
     cur: Option<(Level, String)>,
+    /// The runs of the current message in their own group.
+    pub marks: Vec<Mark>,
+    /// The runs of the next message `show` gets, its lines counted from its start.
+    pub pending: Vec<Mark>,
     history: VecDeque<(Level, String)>,
-    /// The last message of more than one row, for `g<` (`last_msgchunk`).
-    pub last_rows: Option<(Level, String)>,
+    /// The last message of more than one row, for `g<` (`last_msgchunk`), with its runs.
+    pub last_rows: Option<(Level, String, Vec<Mark>)>,
     /// Messages shown so far: a command tells whether it reported something by comparing it.
     pub seq: u64,
     /// The message with this `seq` is a `:highlight` listing: its `xxx` is drawn with the group.
@@ -197,6 +205,13 @@ impl Messages {
         let own = level;
         let joined = self.scroll && self.didout && !text.is_empty();
         let n = text.split('\n').count();
+        let new = std::mem::take(&mut self.pending);
+        if joined {
+            let before = self.text().split('\n').count();
+            self.marks.extend(new.into_iter().map(|(l, r, g)| (l + before, r, g)));
+        } else {
+            self.marks = new;
+        }
         let text = if joined {
             self.levels.extend(std::iter::repeat_n(own, n));
             format!("{}\n{text}", self.text())
@@ -212,7 +227,7 @@ impl Messages {
         self.pager = None;
         self.hit_enter = text.contains('\n');
         if self.hit_enter {
-            self.last_rows = Some((own, text.clone()));
+            self.last_rows = Some((own, text.clone(), self.marks.clone()));
         }
         self.scrolled |= joined || self.hit_enter;
         if let Some(h) = history.filter(|h| !h.is_empty()) {
@@ -227,6 +242,7 @@ impl Messages {
     /// The startup hint: shown, not remembered.
     pub fn show_hint(&mut self, text: &str) {
         self.levels.clear();
+        self.marks.clear();
         self.cur = Some((Level::Info, text.into()));
         self.hint = true;
     }
@@ -337,6 +353,7 @@ impl Messages {
         self.didout = false;
         self.cleared += 1;
         self.levels.clear();
+        self.marks.clear();
         self.cur = None;
         self.hit_enter = false;
         self.deadline = None;
@@ -467,6 +484,11 @@ impl Editor {
 
     /// A list whose every row starts with a line break (`msg_putchar('\n')`, `:ls`): the capture adds the first break itself.
     pub(super) fn info_rows(&mut self, rows: String) {
+        self.info_rows_marked(rows, Vec::new());
+    }
+
+    /// `info_rows` with runs in their own group (`marks`, their lines counted after the first line break, which goes).
+    pub(super) fn info_rows_marked(&mut self, rows: String, marks: Vec<Mark>) {
         let keep = self.buf.opts.msg_history;
         if rows.is_empty() {
             return;
@@ -474,6 +496,7 @@ impl Editor {
         let rows = rows[1..].to_string();
         self.capture_msg(&rows, false);
         if self.scripts.msg_silent == 0 {
+            self.msgs.pending = marks;
             self.msgs.show(Level::Info, rows, keep);
         }
     }
@@ -813,6 +836,7 @@ impl Editor {
                 self.capture_msg(&list, false);
                 // Shown, not recorded again.
                 self.msgs.levels.clear();
+                self.msgs.marks.clear();
                 self.msgs.cur = Some((Level::Info, if list.is_empty() { "No messages".into() } else { list.clone() }));
                 self.msgs.hit_enter = list.contains('\n');
                 Ok(())

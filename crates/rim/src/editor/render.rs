@@ -2949,12 +2949,18 @@ impl Editor {
         let (mut cursor, mut bar) = (cursor, bar);
         // A message of several rows (or one wider than the screen) covers the bottom of the screen
         // and waits for a key, like vim's hit-enter prompt.
-        let lines: Vec<(String, Style)> = if self.msgs.text().is_empty() {
+        let lines: Vec<(String, Style, MsgRuns)> = if self.msgs.text().is_empty() {
             Vec::new()
         } else {
             self.msgs.text().split('\n').enumerate().flat_map(|(i, part)| {
                 let style = msg_style(self.msgs.line_level(i));
-                wrap(&msg_cells(part), w).into_iter().map(move |l| (l, style))
+                let runs: MsgRuns = self.msgs.marks.iter().filter(|m| m.0 == i).map(|m| (m.1.clone(), m.2)).collect();
+                // (A run is placed by the bytes of the line: one with a Tab or a carriage return, which `msg_cells` moves, has none.)
+                if runs.is_empty() || part.contains(['\t', '\r']) {
+                    wrap(&msg_cells(part), w).into_iter().map(|l| (l, style, Vec::new())).collect::<Vec<_>>()
+                } else {
+                    wrap_marked(part, w, &runs).into_iter().map(|(l, r)| (l, style, r)).collect()
+                }
             }).collect()
         };
         if lines.len() > 1 && !self.msgs.hint && !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm) {
@@ -2967,7 +2973,7 @@ impl Editor {
                 let top = self.msgs.pager.unwrap_or(0).min(lines.len() - page);
                 (self.msgs.pager, self.msgs.page, self.msgs.total, self.msgs.prompt) = (Some(top), page, lines.len(), true);
                 rows.clear();
-                rows.extend(lines[top..top + page].iter().map(|(l, style)| self.msg_line_spans(l, *style)));
+                rows.extend(lines[top..top + page].iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)));
                 let prompt = if top + page >= lines.len() { "Press ENTER or type command to continue" } else { "-- More --" };
                 rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
                 (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), super::cursor::N);
@@ -2978,7 +2984,7 @@ impl Editor {
                 let prompt = usize::from(self.msgs.prompt);
                 let keep = (rows.len() + 1 - prompt).min(lines.len());
                 rows.truncate((rows.len() + 1).saturating_sub(keep + prompt));
-                rows.extend(lines[lines.len() - keep..].iter().map(|(l, style)| self.msg_line_spans(l, *style)));
+                rows.extend(lines[lines.len() - keep..].iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)));
                 if self.dialog {
                     // The rows stay until the answer.
                 } else if !self.msgs.prompt {
@@ -3330,6 +3336,12 @@ impl Editor {
         } else {
             (msg_style(self.msgs.level()), msg_cells(self.msgs.text()), None)
         };
+        // The runs of a message of one row in their own group (none for the mode or a line with a Tab, which `msg_cells` moved).
+        let runs: MsgRuns = if self.msgs.text().is_empty() || self.msgs.text().contains(['\n', '\t', '\r']) || left != self.msgs.text() {
+            Vec::new()
+        } else {
+            self.msgs.marks.iter().filter(|m| m.0 == 0).map(|m| (m.1.clone(), m.2)).collect()
+        };
         // The pending keys and the ruler go where `comp_col` puts them, when the message leaves room.
         let (sc_col, _) = self.comp_col(w, has_status);
         let keys = if o.showcmd && o.showcmdloc == "last" { self.showcmd_text() } else { String::new() };
@@ -3355,7 +3367,7 @@ impl Editor {
         }
         if let Some((text, st)) = sub {
             // The name of the completion mode and what follows it, in their own groups.
-            let mut row = self.msg_line_spans(&left, style);
+            let mut row = self.msg_line_spans(&left, style, &[]);
             row.push(Span { style: st, text });
             if tail.is_empty() {
                 let have = str_width(&left) + row.last().map_or(0, |s| str_width(&s.text));
@@ -3369,19 +3381,41 @@ impl Editor {
             let left = fit(&left, w);
             let text = left.trim_end_matches(' ');
             let have = str_width(text);
-            spans.extend(self.msg_line_spans(text, style));
+            spans.extend(self.msg_line_spans(text, style, &runs));
             if have < w {
                 spans.push(Span { style: Style::Plain, text: " ".repeat(w - have) });
             }
         } else {
-            spans.extend(self.msg_line_spans(&left, style));
+            spans.extend(self.msg_line_spans(&left, style, &runs));
             spans.extend(tail);
         }
         spans
     }
 
-    /// A line of a message as spans: in the listing of `:highlight` the `xxx` after the name of a group is drawn with the group.
-    fn msg_line_spans(&self, line: &str, style: Style) -> Vec<Span> {
+    /// A line of a message as spans: in the listing of `:highlight` the `xxx` after the name of a group is drawn with the group; the
+    /// `runs` of the line (its bytes) in their own group, without the one of the message (`msg_puts_hl`).
+    fn msg_line_spans(&self, line: &str, style: Style, runs: &[(std::ops::Range<usize>, &'static str)]) -> Vec<Span> {
+        if !runs.is_empty() {
+            let env = self.buf.opts.env();
+            let mut out: Vec<Span> = Vec::new();
+            let mut at = 0;
+            for (r, g) in runs {
+                let (s, e) = (r.start.min(line.len()), r.end.min(line.len()));
+                if s < at || s >= e || !line.is_char_boundary(s) || !line.is_char_boundary(e) {
+                    continue;
+                }
+                if s > at {
+                    out.push(Span { style, text: line[at..s].into() });
+                }
+                let st = self.hl_groups.style(g, env).map_or(style, Style::Syntax);
+                out.push(Span { style: st, text: line[s..e].into() });
+                at = e;
+            }
+            if at < line.len() {
+                out.push(Span { style, text: line[at..].into() });
+            }
+            return out;
+        }
         if self.msgs.hi_seq == self.msgs.seq
             && let Some(name) = line.split_whitespace().next()
             && let Some(p) = line.find("xxx").filter(|&p| p > name.len() && line[name.len()..p].bytes().all(|b| b == b' '))
@@ -4741,6 +4775,40 @@ fn msg_style(level: Level) -> Style {
 }
 
 /// `s` cut into rows of at most `w` columns: at every newline and when a row is full.
+/// The runs of a row of a message in their own group: bytes of the row, the group.
+type MsgRuns = Vec<(std::ops::Range<usize>, &'static str)>;
+
+/// `wrap` of one line of a message with `runs` over its bytes: each row with the runs moved to its own bytes (a char drawn as
+/// `^X` keeps the group of the char).
+fn wrap_marked(line: &str, w: usize, runs: &[(std::ops::Range<usize>, &'static str)]) -> Vec<(String, MsgRuns)> {
+    let mut out = Vec::new();
+    let (mut row, mut rr, mut x): (String, MsgRuns, usize) = (String::new(), Vec::new(), 0);
+    let mut src = 0;
+    for g in graphemes::iter(line) {
+        let cw = if g == "\t" { 2 } else { graphemes::width(g, 1) };
+        if x + cw > w && !row.is_empty() {
+            out.push((mem::take(&mut row), mem::take(&mut rr)));
+            x = 0;
+        }
+        x += cw;
+        let start = row.len();
+        match g.chars().next() {
+            Some('\t') => row.push_str("^I"),
+            Some(c) if graphemes::transchar(c).is_some() => row.push_str(&graphemes::transchar(c).expect("checked")),
+            _ => row.push_str(g),
+        }
+        if let Some(&(_, group)) = runs.iter().find(|(r, _)| r.contains(&src)) {
+            match rr.last_mut() {
+                Some((r, gr)) if r.end == start && *gr == group => r.end = row.len(),
+                _ => rr.push((start..row.len(), group)),
+            }
+        }
+        src += g.len();
+    }
+    out.push((row, rr));
+    out
+}
+
 fn wrap(s: &str, w: usize) -> Vec<String> {
     let mut out = Vec::new();
     for line in s.split('\n') {

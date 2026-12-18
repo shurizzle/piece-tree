@@ -3295,7 +3295,12 @@ impl Editor {
             G_LATER => self.undo_time(n as i64, false, false, false),
             // `g<`: the output of the last command that gave several rows is shown again; none is a beep (`do_more_prompt`).
             G_MESS => match self.msgs.last_rows.clone() {
-                Some((_, text)) => self.info_whole(text),
+                Some((_, text, marks)) => {
+                    self.msgs.pending = marks;
+                    self.info_whole(text);
+                    // (Not shown, under `:silent` or `:filter`: the runs are not for the next message.)
+                    self.msgs.pending.clear();
+                }
                 None => self.vim_beep("mess"),
             },
             '\x01' => self.add_number(n as i64),
