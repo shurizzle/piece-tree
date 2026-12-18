@@ -2713,13 +2713,7 @@ impl Editor {
         let mut full = format!("{shq}{cmd}{shq}");
         let sp = self.global_opts.shellpipe.clone();
         if !sp.is_empty() {
-            // `append_redir`.
-            if sp.contains("%s") {
-                full.push(' ');
-                full.push_str(&sp.replacen("%s", &fname, 1));
-            } else {
-                full.push_str(&format!(" {sp} {fname}"));
-            }
+            self.append_redir(&mut full, &sp, &fname);
         }
         // `do_shell(cmd, 0)`.
         let argv = self.shell_argv(&full);

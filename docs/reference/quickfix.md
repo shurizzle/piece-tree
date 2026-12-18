@@ -35,7 +35,7 @@ stacks (`%P`/`%Q`), multi-line messages, `'makeencoding'` (`enc_canonize` with t
 (`add_llist_tags`). `:make coffee` says `Milk and sugar?`. `QuickFixCmdPre`/`QuickFixCmdPost` fire around them; an abort before
 `:cexpr` evaluates leaves the rest of its line unrun. The jump messages (`(N of M)`, `(line deleted)`), `:clist` with `:filter`,
 'switchbuf' (`useopen`, `usetab`, `uselast`, `split`, `vsplit`, `newtab`), 'winfixbuf'. The vimgrep pattern is protected from `|` and from file name
-expansion (`skip_grep_pat`); `:make`/`:grep` build the command with 'makeprg'/'grepprg', `$*`, 'shellpipe', 'makeef' (`##`), and
+expansion (`skip_grep_pat`); `:make`/`:grep` build the command with 'makeprg'/'grepprg', `$*`, 'shellpipe' (`append_redir`: a format with `%s`, `%%` a `%`, else the name follows it), 'makeef' (`##`), and
 print `:!cmd` (`do_shell`: the redirection gets the `\r` before the line break, `:!` too). `:vimgrep` shows the name of the file it
 reads once a second, reads a file no buffer has into a dummy buffer (`load_dummy_buffer`: unlisted, in the autocommand window,
 without `FileType` and modelines; `BufReadPre`/`BufReadPost` or `BufNewFile`, `"name" [New]`, `"name" is a directory` and

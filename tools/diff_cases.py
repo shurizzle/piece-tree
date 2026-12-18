@@ -216,6 +216,10 @@ FIXED = [
      "set dip-=internal"] + setup([A, B]) + ["echo g:n"],
     ["let g:n = 0", "au FilterWritePre * let g:n += 1"] + setup([A, B]) + ["echo g:n"],
     ["set dip-=internal"] + setup([["a", "b"], ["a", "b"]]) + ["set noeol nofixeol", "diffupdate"],
+    # 'shellredir': a format with `%s` (`%%` is `%`), else the name follows it
+    ["echo &srr", "set dip-=internal srr=>%s"] + setup([A, B]),
+    ["set dip-=internal srr=>"] + setup([A, B]),
+    ["set dip-=internal srr=>%s\\ 2>&1\\ #%%"] + setup([A, B]),
     # `:diffpatch` (`ex_diffpatch`, 'patchexpr')
     PA + ["file a.txt", PATCH, "diffpatch p.diff", "echo bufname() winnr('$') &diff &l:fdm getline(1, '$')"],
     PA + [PATCH, "diffpatch p.diff", "echo bufname() =~ '^/' winnr('$')"],

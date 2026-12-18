@@ -526,7 +526,7 @@ impl Editor {
     }
 
     /// `f_printf`: the format and the arguments to a string; an error leaves it empty (after being given).
-    pub(super) fn f_printf_impl(&mut self, fmt: &Value, args: &[Value]) -> String {
+    pub(in crate::editor) fn f_printf_impl(&mut self, fmt: &Value, args: &[Value]) -> String {
         let saved_did_emsg = self.scripts.did_emsg;
         self.scripts.did_emsg = false;
         let fmt = match self.to_string(fmt) {

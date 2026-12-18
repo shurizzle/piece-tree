@@ -181,7 +181,7 @@ pub(super) struct Options {
     pub tagcase: String,
     pub local_tagcase: String,
     /// The options of the quickfix commands: 'errorformat', 'grepformat', 'grepprg', 'makeprg', 'makeencoding' are global-local as
-    /// 'path'; 'makeef', 'errorfile', 'shellpipe', 'shellquote', 'quickfixtextfunc' and 'chistory' global.
+    /// 'path'; 'makeef', 'errorfile', 'shellpipe', 'shellredir', 'shellquote', 'quickfixtextfunc' and 'chistory' global.
     pub errorformat: String,
     pub local_errorformat: String,
     pub grepformat: String,
@@ -195,6 +195,7 @@ pub(super) struct Options {
     pub makeef: String,
     pub errorfile: String,
     pub shellpipe: String,
+    pub shellredir: String,
     pub shellquote: String,
     pub quickfixtextfunc: String,
     pub chistory: i64,
@@ -624,6 +625,8 @@ impl Default for Options {
             makeef: String::new(),
             errorfile: "errors.err".into(),
             shellpipe: "2>&1| tee".into(),
+            // `set_init_2` for a known shell (`sh`, `bash`, `zsh`...).
+            shellredir: ">%s 2>&1".into(),
             shellquote: String::new(),
             quickfixtextfunc: String::new(),
             chistory: 10,
@@ -931,6 +934,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("makeef", Some("mef"), false),
     ("errorfile", Some("ef"), false),
     ("shellpipe", Some("sp"), false),
+    ("shellredir", Some("srr"), false),
     ("shellquote", Some("shq"), false),
     ("quickfixtextfunc", Some("qftf"), false),
     ("chistory", Some("chi"), false),
@@ -1156,7 +1160,7 @@ pub(super) fn check_colorcolumn(cc: &str, tw: i64) -> Option<Vec<i64>> {
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
 const STR_DIGITS: &[&str] = &[
     "vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "makeef",
-    "errorfile", "shellpipe", "shellquote", "quickfixtextfunc", "colorcolumn", "diffanchors",
+    "errorfile", "shellpipe", "shellredir", "shellquote", "quickfixtextfunc", "colorcolumn", "diffanchors",
 ];
 
 impl Options {
@@ -1212,7 +1216,7 @@ impl Options {
         to.more = self.more;
         (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
         to.jumpoptions = self.jumpoptions.clone();
-        (to.makeef, to.errorfile, to.shellpipe, to.shellquote) = (self.makeef.clone(), self.errorfile.clone(), self.shellpipe.clone(), self.shellquote.clone());
+        (to.makeef, to.errorfile, to.shellpipe, to.shellredir, to.shellquote) = (self.makeef.clone(), self.errorfile.clone(), self.shellpipe.clone(), self.shellredir.clone(), self.shellquote.clone());
         (to.quickfixtextfunc, to.chistory) = (self.quickfixtextfunc.clone(), self.chistory);
         to.switchbuf = self.switchbuf.clone();
         to.scrollopt = self.scrollopt.clone();
@@ -1686,6 +1690,7 @@ impl Options {
             "makeef" => format!("makeef={}", self.makeef),
             "errorfile" => format!("errorfile={}", self.errorfile),
             "shellpipe" => format!("shellpipe={}", self.shellpipe),
+            "shellredir" => format!("shellredir={}", self.shellredir),
             "shellquote" => format!("shellquote={}", self.shellquote),
             "quickfixtextfunc" => format!("quickfixtextfunc={}", self.quickfixtextfunc),
             "chistory" => format!("chistory={}", self.chistory),
@@ -2074,6 +2079,7 @@ impl Options {
             "makeef" => self.makeef = value.to_string(),
             "errorfile" => self.errorfile = value.to_string(),
             "shellpipe" => self.shellpipe = value.to_string(),
+            "shellredir" => self.shellredir = value.to_string(),
             "shellquote" => self.shellquote = value.to_string(),
             "quickfixtextfunc" => self.quickfixtextfunc = value.to_string(),
             "chistory" => self.chistory = value.parse().map_err(|_| invalid())?,

@@ -2738,6 +2738,17 @@ a.c 2 5 1 0
 []
 "---
 
+:!cat errs.txt >make.err #%
+
+
+(1 of 5): error: first
+a.c 2 5 1 0
+[['changedtick', 1], ['context', ''], ['id', 1], ['idx', 1], ['nr', 1], ['size', 5], ['title', ':cat errs.txt']]
+[['a.c', 2, 0, 5, 0, 0, -1, '', ' error: first', 1, '', ''], ['a.c', 4, 0, 0, 0, 0, -1, '', ' warning: second', 1, '', ''], ['a.c', 0, 0, 0, 0, 0, -1, '', 'noise line', 0, '', ''], ['b.c', 3, 0, 1, 0, 0, -1, '', ' third', 1, '', ''], ['sub/c.c', 2, 0, 0, 0, 0, -1, '', ' fourth', 1, '', '']]
+[['changedtick', 0], ['id', 0], ['idx', 0], ['nr', 0], ['size', 0], ['title', '']]
+[]
+"---
+
 :!true  2>&1| tee make.err
 
 

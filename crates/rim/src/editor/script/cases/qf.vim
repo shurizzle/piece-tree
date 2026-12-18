@@ -5767,6 +5767,26 @@ func AU()
   endfor
 endfunc
 e a.c
+set makeprg=cat makeef=make.err shellpipe=>%s\ #%%
+make errs.txt
+echo bufname() line('.') col('.') winnr('$') &modified | echo S(getqflist({'nr': 0, 'idx': 0, 'size': 0, 'title': 0, 'id': 0, 'changedtick': 0, 'context': 0})) | echo E(getqflist()) | echo S(getloclist(0, {'nr': 0, 'idx': 0, 'size': 0, 'title': 0, 'id': 0, 'changedtick': 0})) | echo E(getloclist(0))
+"---
+call mkdir('sub', 'p') | call writefile(['int a1;', 'int a2 = foo;', '  int a3;', 'int a4 = foo;', 'int a5;', '	int a6;', 'int a7 = foo;', 'int a8;', 'int a9 = bar;', 'int a10;'], 'a.c') | call writefile(['int b1 = foo;', 'int b2;', 'int b3 = bar;', 'int b4 = foo;', 'int b5;', 'int b6;'], 'b.c') | call writefile(['int c1;', 'int c2 = foo;', 'int c3;'], 'sub/c.c') | call writefile(['a.c:2:5: error: first', 'a.c:4: warning: second', 'noise line', 'b.c:3:1: third', 'sub/c.c:2: fourth'], 'errs.txt') | call writefile(['Error 12 in a.c line 3', '  more text', '  end', 'W: b.c line 2', 'x'], 'multi.txt')
+func S(v)
+  if type(a:v) == v:t_dict
+    return map(sort(items(a:v)), {_, kv -> [kv[0], S(kv[1])]})
+  endif
+  return type(a:v) == v:t_list ? map(copy(a:v), {_, x -> S(x)}) : a:v
+endfunc
+func E(l)
+  return map(copy(a:l), {_, e -> [bufname(e.bufnr), e.lnum, e.end_lnum, e.col, e.end_col, e.vcol, e.nr, e.type, e.text, e.valid, e.pattern, e.module] + (has_key(e, 'user_data') ? [e.user_data] : [])})
+endfunc
+func AU()
+  for ev in ['BufNew', 'BufAdd', 'BufNewFile', 'BufReadPre', 'BufReadPost', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'BufUnload', 'BufDelete', 'BufWipeout', 'BufHidden', 'FileType']
+    exe 'au' ev '* echo "' .. ev .. '" expand("<afile>") win_gettype() winnr("$")'
+  endfor
+endfunc
+e a.c
 set makeprg=true makeef=make.err
 make
 echo bufname() line('.') col('.') winnr('$') &modified | echo S(getqflist({'nr': 0, 'idx': 0, 'size': 0, 'title': 0, 'id': 0, 'changedtick': 0, 'context': 0})) | echo E(getqflist()) | echo S(getloclist(0, {'nr': 0, 'idx': 0, 'size': 0, 'title': 0, 'id': 0, 'changedtick': 0})) | echo E(getloclist(0))

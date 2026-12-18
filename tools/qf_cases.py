@@ -358,6 +358,7 @@ FIXED = [
     ["set makeprg=cat makeef=make.err", "make errs.txt"],
     ["set makeprg=cat makeef=make.err", "lmake errs.txt", "llist"],
     ["set makeprg=cat makeef=make.err shellpipe=>", "make errs.txt"],
+    ["set makeprg=cat makeef=make.err shellpipe=>%s\\ #%%", "make errs.txt"],
     ["set makeprg=true makeef=make.err", "make"],
     ["set makeprg=cat\\ multi.txt makeef=make.err", "set efm=%EError\\ %n\\ in\\ %f\\ line\\ %l,%C\\ \\ %m,%Z\\ \\ end", "make", "clist"],
     ["au QuickFixCmdPre * echo 'pre' expand('<amatch>')", "au QuickFixCmdPost * echo 'post' expand('<amatch>')",

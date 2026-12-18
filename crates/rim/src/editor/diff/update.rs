@@ -438,9 +438,8 @@ impl Editor {
             orig,
             new
         );
-        // `append_redir` with 'shellredir'.
-        // shortcut: 'shellredir' is its default for a POSIX shell, `>%s 2>&1` (rim has not the option), port it with 'shellcmdflag'
-        cmd.push_str(&format!(" >{out} 2>&1"));
+        let srr = self.global_opts.shellredir.clone();
+        self.append_redir(&mut cmd, &srr, &out);
         // Avoid ShellCmdPost stuff
         self.au.blocked += 1;
         let _ = crate::editor::script::run_command(&self.shell_argv(&cmd), None);

@@ -3585,6 +3585,34 @@ impl Editor {
     }
 }
 
+impl Editor {
+    /// `append_redir`: the redirection `opt` ('shellpipe', 'shellredir') to `fname` after `cmd`. An `opt` with `%s` is a format
+    /// (`vim_snprintf`, here the one of `printf()`), else it is followed by the name.
+    pub(super) fn append_redir(&mut self, cmd: &mut String, opt: &str, fname: &str) {
+        // find "%s"
+        let (b, mut p) = (opt.as_bytes(), 0);
+        let found = loop {
+            let Some(i) = memchr::memchr(b'%', &b[p..]) else { break false };
+            let at = p + i;
+            match b.get(at + 1) {
+                // found %s
+                Some(b's') => break true,
+                // skip %%
+                Some(b'%') => p = at + 2,
+                _ => p = at + 1,
+            }
+        };
+        if found {
+            // not really needed? Not with sh, ksh or bash
+            cmd.push(' ');
+            let text = self.f_printf_impl(&super::script::Value::Str(opt.into()), &[super::script::Value::Str(fname.into())]);
+            cmd.push_str(&text);
+        } else {
+            cmd.push_str(&format!(" {opt} {fname}"));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
