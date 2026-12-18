@@ -1026,8 +1026,7 @@ impl Editor {
     }
 
     /// `ex_redir`: `:redir => var` and `:redir =>> var` collect what is shown into the variable, `:redir > file` and
-    /// `>> file` write it to a file (`!` overwrites), `:redir @r`, `@r>` and `@r>>` put it in a register when it ends, `:redir END` stops.
-    // shortcut: a register gets the text when the redirection ends, Neovim writes it with every message; `:redir > file` takes the first name only
+    /// `>> file` write it to a file (`!` overwrites), `:redir @r`, `@r>` and `@r>>` append each message to a register, `:redir END` stops.
     pub(super) fn redir_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
         if arg.eq_ignore_ascii_case("END") {
             self.close_redir();
@@ -1078,7 +1077,7 @@ impl Editor {
             if !append && !reg.is_ascii_uppercase() {
                 self.write_reg_contents(reg, String::new());
             }
-            self.msgs.reg_redir = Some((reg, append || reg.is_ascii_uppercase(), String::new()));
+            self.msgs.reg_redir = Some((reg, self.regs.redir.clone()));
             return Ok(());
         }
         let Some(rest) = arg.strip_prefix("=>") else {
@@ -1120,11 +1119,8 @@ impl Editor {
         // `ex_redir`: there is one redirection at a time, also the one a test started.
         self.msgs.redir_closed = true;
         self.msgs.file_redir = None;
-        if let Some((reg, append, text)) = self.msgs.reg_redir.take() {
-            // `@A` and `@a>>` add to what the register holds.
-            let old = if append && !reg.is_ascii_uppercase() { self.reg(reg).map_or_else(String::new, |r| r.text) } else { String::new() };
-            self.write_reg_contents(reg, old + &text);
-        }
+        // (What `:redir @r` wrote is in the register already: `Registers::redir`.)
+        self.msgs.reg_redir = None;
         let Some((name, text)) = self.msgs.var_redir.take() else { return };
         let (end, lv) = self.get_lval(&name, 0, None, false, false, false, cmdline::FNE_CHECK_START, false);
         if end.is_some() && lv.name.is_some() {
@@ -1133,7 +1129,6 @@ impl Editor {
     }
 
     /// `ex_call`: `:call func(args)` for each line of the range (the cursor goes there); the value is dropped.
-    // shortcut: a name that is a variable holding a Funcref and `dict.func()` need Funcrefs
     pub(super) fn call_cmd(&mut self, r: Option<&crate::editor::ex::LineRange>, arg: &str, defer: bool) -> Res<()> {
         // `trans_function_name`: the name (`get_lval`, read only), without a leading `g:`.
         // A literal `<SID>` or `<SNR>` is part of the name, and what follows it may start with a digit (`<SNR>12_F`): `trans_function_name`.

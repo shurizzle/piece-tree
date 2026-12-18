@@ -306,6 +306,7 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | `:version` | `rim <crate version>` |
 | `:stats` | pieces, chunks, memory bytes (`Text::memory_bytes`), bytes, chars, lines and versions of the current text |
 | `:compact` | `Document::compact` into 64 KiB chunks (`N pieces -> M`); history kept, a clean buffer stays clean |
+| `:reg[isters] [{regs}]`, `:di[splay] [{regs}]` | Neovim's `ex_display` (`editor/registers.rs`): `Type Name Content`, then each register that holds something (those of `{regs}`, or all), its type (`c`, `l`, `b`) and its lines joined by `^J`, cut at the width less 11, control chars as `^X`; then `.`, `:`, `%`, `#` (also for `%`), `/`, `=`, cut at the width less 6. `:filter` leaves out what does not match; the register a `:redir @r` writes is not listed; `"` is no comment (`EX_NOTRLCOM`) |
 | `:undol[ist]` | Neovim's list: `number changes  when               saved`, one line per branch tip (`Nothing to undo` when empty); `changenr()` and `undotree({buf})` (a number or a name pattern as Neovim's `tv_get_buf`, `E158`) too |
 | `:[range]s/pat/rep/[flags]` | substitute, below |
 | `:[range]d …` `:m` `:t` `:g` `:sort` `:r` `:w file` … | line commands, below |

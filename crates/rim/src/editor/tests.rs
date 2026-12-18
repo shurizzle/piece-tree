@@ -41,7 +41,7 @@ fn pos(e: &Editor) -> Pos {
 
 /// Unnamed register as `(text, linewise)`.
 fn reg(e: &Editor) -> (String, bool) {
-    e.regs.get('"').map_or_else(Default::default, |r| (r.text.clone(), r.kind == RegKind::Line))
+    e.regs.peek('"').map_or_else(Default::default, |r| (r.text.clone(), r.kind == RegKind::Line))
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1852,7 +1852,7 @@ fn macros() {
     // (Esc, Enter, Ctrl keys) kept as their chars; `"` is left alone.
     let e = run("x", "yiwqaA!\x1bq\"ap");
     assert_eq!(text(&e), "x!A!\x1b");
-    assert_eq!(e.regs.get('"').map(|r| r.text.as_str()), Some("x"));
+    assert_eq!(e.regs.peek('"').map(|r| r.text.as_str()), Some("x"));
     assert_eq!(text(&run("1\n2\nA!\x1bj", "G\"ay$gg@a")), "1!\n2\nA!\x1bj");
     assert_eq!(text(&run("a\nb\nc", "qaA!\x1bqqAjq@a")), "a!\nb!\nc");
     assert_eq!(text(&run("ab", "qa\x01q\"ap")), "a\x01b");
@@ -1865,7 +1865,7 @@ fn visual_block_in_screen_columns() {
     // A tab (cells 1-3 at ts=4: up to the stop) and wide chars keep the block straight on screen (checked against Neovim).
     let e = run("a\tb\nabcdefgh", "ll\x16jd");
     assert_eq!(text(&e), "a\t\nabcdfgh");
-    assert_eq!(e.regs.get('"').map(|r| r.text.as_str()), Some("b\ne"));
+    assert_eq!(e.regs.peek('"').map(|r| r.text.as_str()), Some("b\ne"));
     assert_eq!(text(&run("a\tb\nabcdefgh", "jllll\x16kd")), "a\t\nabcdfgh");
     assert_eq!(text(&run("日本語\nabcdef", "l\x16jd")), "日語\nabef");
     assert_eq!(text(&run("a\tb\nabcdefgh", "j5l\x16kIX\x1b")), "a\tbX\nabcdeXfgh");
@@ -1883,7 +1883,7 @@ fn visual_block_in_screen_columns() {
 fn visual_block_delete_yank_paste() {
     let e = run("abc\ndef\nghi", "l\x16jld");
     assert_eq!((text(&e).as_str(), pos(&e)), ("a\nd\nghi", (0, 0)));
-    assert_eq!(e.regs.get('"'), Some(&Reg { text: "bc\nef".into(), kind: RegKind::Block(1) }));
+    assert_eq!(e.regs.peek('"'), Some(&Reg { text: "bc\nef".into(), kind: RegKind::Block(1) }));
     assert_eq!(text(&run("ab\ncd", "\x16jy$p")), "aba\ncdc");
     assert_eq!(text(&run("ab\ncd", "\x16jyP")), "aab\nccd");
     assert_eq!(text(&run("a\nb\nq", "\x16jyGp")), "a\nb\nqa\n b");
@@ -2593,7 +2593,7 @@ fn ex_delete_yank_move_copy() {
     let e = run(s, ":2,3d\n");
     assert_eq!((reg(&e), pos(&e)), (("b\nc\n".into(), true), (1, 0)));
     let e = run(s, ":2d x 2\n");
-    assert_eq!((text(&e).as_str(), e.regs.get('x').map(|r| r.text.as_str())), ("a\nd\ne", Some("b\nc\n")));
+    assert_eq!((text(&e).as_str(), e.regs.peek('x').map(|r| r.text.as_str())), ("a\nd\ne", Some("b\nc\n")));
     assert_eq!(run(s, ":d %\n").msg(), "E488: Trailing characters: %");
     let e = run(s, "j:3,4y\n");
     assert_eq!((text(&e).as_str(), reg(&e), pos(&e)), (s, ("c\nd\n".into(), true), (1, 0)));
@@ -2656,7 +2656,7 @@ fn ex_normal() {
     assert_eq!(run("a", ":norm\n").msg(), "E471: Argument required");
     // Not recorded by `q`.
     let e = run("a\nb", "qq:norm Ax\nq");
-    assert_eq!(e.regs.get('q').map(|r| r.text.as_str()), Some(":norm Ax\r"));
+    assert_eq!(e.regs.peek('q').map(|r| r.text.as_str()), Some(":norm Ax\r"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -5320,9 +5320,9 @@ fn let_sets_options_and_registers() {
     assert_eq!(script(&mut e, &["let &ts += 1", "echo &ts"]), "9");
     assert_eq!(script(&mut e, &["let &nosuch = 1"]), "E355: Unknown option: nosuch");
     assert_eq!(script(&mut e, &["let @a = 'hi'", "echo @a"]), "hi");
-    assert_eq!(e.regs.get('a').map(|r| r.kind), Some(super::registers::RegKind::Char));
+    assert_eq!(e.regs.peek('a').map(|r| r.kind), Some(super::registers::RegKind::Char));
     script(&mut e, &["let @b = \"x\\n\"", "let @b .= 'y'"]);
-    assert_eq!(e.regs.get('b').map(|r| (r.text.clone(), r.kind)), Some(("x\ny".into(), super::registers::RegKind::Char)));
+    assert_eq!(e.regs.peek('b').map(|r| (r.text.clone(), r.kind)), Some(("x\ny".into(), super::registers::RegKind::Char)));
     assert_eq!(script(&mut e, &["let @\u{1} = 'x'"]), "E354: Invalid register name: '^A'");
     assert_eq!(script(&mut e, &["let $RIM_LET_TEST = 'x'", "echo $RIM_LET_TEST exists('$RIM_LET_TEST')"]), "x 1");
     assert_eq!(script(&mut e, &["let $RIM_LET_TEST .= 'y'", "echo $RIM_LET_TEST"]), "xy");
@@ -10879,4 +10879,87 @@ fn a_quickfix_window_marks_the_current_entry_and_jumps_on_double_and_ctrl_click(
     let _ = e.frame(30, 20);
     at(&mut e, top, KeyModifiers::CONTROL, std::time::Instant::now());
     assert_eq!(script(&mut e, &["echo winnr() line('.') getqflist({'idx': 0}).idx"]), "1 1 1");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn redir_to_a_register_writes_it_with_each_message() {
+    // What Neovim 0.12.7 gives (`redir_write` calls `write_reg_contents(redir_reg, .., true)` for each piece), read with `writefile()`: the harness of the corpora loses its redirection to `:redir @r`.
+    let mut e = ed("a");
+    for c in [
+        "let g:seen = []",
+        "call setreg('a', 'old', 'l')",
+        "redir @a",
+        "call add(g:seen, string(getreg('a')) . getregtype('a'))",
+        "echo 'one'",
+        "call add(g:seen, string(getreg('a')) . getregtype('a'))",
+        "echon 'two'",
+        "call add(g:seen, string(getreg('a')) . getregtype('a'))",
+        "echo \"x\\ny\"",
+        "call add(g:seen, string(getreg('a')) . getregtype('a'))",
+        "redir END",
+        "call add(g:seen, string(getreg('a', 1, 1)) . getregtype('a'))",
+        "call setreg('b', 'old', 'l')",
+        "redir @B",
+        "echo 'one'",
+        "call add(g:seen, string(getreg('b')) . getregtype('b'))",
+        "redir END",
+        "call add(g:seen, string(getreg('b')) . getregtype('b'))",
+        "call setreg('c', 'old', 'c')",
+        "redir @c>>",
+        "echo 'one'",
+        "call add(g:seen, string(getreg('c')) . getregtype('c'))",
+        "echon 'two'",
+        "redir END",
+        "call add(g:seen, string(getreg('c')) . getregtype('c'))",
+        "call setreg('d', ['k'], 'b')",
+        "redir @d>",
+        "call add(g:seen, string(getreg('d')) . getregtype('d'))",
+        "echo 'one'",
+        "redir END",
+        "call add(g:seen, string(getreg('d')) . getregtype('d'))",
+        "redir @\"",
+        "echo 'q'",
+        "call add(g:seen, string(getreg('\"')) . getregtype('\"'))",
+        "redir END",
+        "call add(g:seen, string(getreg('\"')) . getregtype('\"'))",
+        "call setreg('e', 'keep', 'c')",
+        "redir @e x",
+        "call add(g:seen, string(getreg('e')) . getregtype('e'))",
+    ] {
+        e.command(c);
+    }
+    assert_eq!(script(&mut e, &["echo join(map(copy(g:seen), {_, v -> substitute(v, \"\\n\", '^J', 'g')}), '|')"]), "''v|'^Jone'v|'^Jonetwo'v|'^Jonetwo^Jx^Jy'v|['', 'onetwo', 'x', 'y']v|'old^J^Jone'v|'old^J^Jone'v|'old^Jone'v|'old^Jonetwo'v|''v|'^Jone'v|'^Jq'v|'^Jq'v|'keep'v");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn registers_leaves_out_the_register_a_redirection_writes() {
+    // What Neovim 0.12.7 gives (`ex_display`: `name == mb_tolower(redir_reg) || (redir_reg == '"' && yb == y_previous)`), read with
+    // `writefile()`: the harness of the corpora loses its redirection to `:redir @r`.
+    let mut e = ed("line");
+    for c in [
+        "let g:seen = []",
+        "call setreg('a', 'aa')",
+        "call setreg('b', 'bb')",
+        "redir @a",
+        "registers ab",
+        "redir END",
+        "call add(g:seen, string(getreg('a')))",
+        "yank",
+        "redir @\"",
+        "registers \"0ab",
+        "redir END",
+        "call add(g:seen, string(getreg('\"')))",
+        "redir @B",
+        "registers ab",
+        "redir END",
+        "call add(g:seen, string(getreg('b')))",
+    ] {
+        e.command(c);
+    }
+    assert_eq!(
+        script(&mut e, &["echo join(map(copy(g:seen), {_, v -> substitute(v, \"\\n\", '<NL>', 'g')}), '|')"]),
+        "'<NL>Type Name Content<NL>  c  \"b   bb'|'<NL>Type Name Content<NL>  c  \"a   ^JType Name Content^J  c  \"b   bb<NL>  c  \"b   bb'|'bb<NL>Type Name Content<NL>  c  \"a   ^JType Name Content^J  c  \"b   bb'"
+    );
 }

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.12.7
 
 0
 ['abc', 'v', ['abc']] ['', '']
@@ -3567,3 +3567,71 @@ E86: Buffer 9 does not exist
 line    8:
 E94: No matching buffer for nosuch
 0
+"---
+
+Type Name Content
+Type Name Content
+  c  ""   zero
+  c  "0   zero
+  c  "a   abc
+  l  "b   l1^Jl2^J
+  b  "c   x^Jyy
+  c  "d   t^Iab^Aé漢^?
+  c  "-   small
+Type Name Content
+  c  "a   abc
+  l  "b   l1^Jl2^J
+Type Name Content
+  c  ""   zero
+  c  "a   abc
+Type Name Content
+"---
+
+Type Name Content
+  c  "a   xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  l  "b   one^Jyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy^Jth
+  c  "c   漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢
+  c  "d   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa^A
+  c  "e   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  l  "f   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  l  "g   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa^J
+  l  "h   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa^J
+  l  "i   ^J^J
+  c  "j   
+"---
+
+Type Name Content
+  l  ""   foo bar^J
+  c  "0   foo
+  l  "1   foo bar^J
+  c  ".   hello
+  c  "%   another
+  c  "#   other
+  c  "/   ba.
+  c  "=   1+2
+Type Name Content
+  c  ".   hello
+Type Name Content
+  c  "%   another
+  c  "#   other
+Type Name Content
+Type Name Content
+  c  "/   ba.
+Type Name Content
+  c  "=   1+2
+Type Name Content
+"---
+
+Type Name Content
+  c  "a   alpha
+  l  "c   gamma^Jalpha2^J
+Type Name Content
+  c  "b   beta
+  l  "c   gamma^Jalpha2^J
+"---
+
+Type Name Content
+Type Name Content
+next
+Type Name Content
+  c  "x   ex

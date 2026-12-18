@@ -45,7 +45,16 @@ pub(super) struct Registers {
     pub clipboard: Option<String>,
     /// `expr_line`: the expression `setreg('=', ..)` set; reading the register evaluates it.
     pub expr_line: Option<String>,
+    /// What `:redir @r` wrote and the map does not have yet: `redir_write` appends each piece of a message to the register
+    /// (`write_reg_contents(redir_reg, s, len, true)`); the messages push here, every method of the registers takes them first.
+    pub redir: RedirQueue,
 }
+
+/// The lines of a register as `y_array` has them, and its type.
+pub(super) type Lines = (Vec<String>, RegKind);
+
+/// The pieces `:redir @r` wrote, with their register.
+pub(super) type RedirQueue = std::rc::Rc<std::cell::RefCell<Vec<(char, String)>>>;
 
 fn key(name: char) -> char {
     match name {
@@ -73,6 +82,7 @@ impl Registers {
     /// as `finish_write_reg` restores `y_previous`. `"` itself is register 0 (`get_yank_register` with `YREG_YANK` takes
     /// no `y_previous`), and then it is what the unnamed register stands for.
     pub fn write(&mut self, name: char, reg: Reg) {
+        self.sync();
         match name {
             'A'..='Z' => {
                 self.append(name, reg);
@@ -97,9 +107,27 @@ impl Registers {
         Some((body.split('\n').map(str::to_string).collect(), r.kind))
     }
 
+    /// The registers `ex_display` goes over (`get_register_name` of -1 to `NUM_REGISTERS`): the name, the key of what it shows (the
+    /// unnamed one is `y_previous`, or register 0), and its lines and type when it holds something.
+    // shortcut: `*` and `+` show what rim wrote to them, not the system clipboard (rim has no provider, it asks the terminal with OSC 52
+    // only to read one), when rim gets a clipboard provider.
+    pub fn display_list(&mut self) -> Vec<(char, char, Option<Lines>)> {
+        self.sync();
+        std::iter::once('"')
+            .chain('0'..='9')
+            .chain('a'..='z')
+            .chain(['-', '*', '+'])
+            .map(|name| {
+                let k = if name == '"' { self.prev.unwrap_or('0') } else { name };
+                (name, k, self.lines_of(k))
+            })
+            .collect()
+    }
+
     /// `op_global_reg_iter`: the registers ShaDa keeps (`0`-`9`, `a`-`z`, `-`) that hold something (`reg_empty`), with their lines,
     /// their type and whether the unnamed register stands for them.
-    pub fn saved(&self) -> Vec<(char, Vec<String>, RegKind, bool)> {
+    pub fn saved(&mut self) -> Vec<(char, Vec<String>, RegKind, bool)> {
+        self.sync();
         ('0'..='9')
             .chain('a'..='z')
             .chain(['-'])
@@ -114,6 +142,7 @@ impl Registers {
     /// `op_reg_set`: register `name` becomes `reg` (an uppercase name is the lowercase register, nothing is appended, the clipboard
     /// is not told), and the one the unnamed register stands for with `is_unnamed`; false for a name that is no register.
     pub fn set_reg(&mut self, name: char, reg: Reg, is_unnamed: bool) -> bool {
+        self.sync();
         if !(name.is_ascii_alphanumeric() || matches!(name, '-' | '*' | '+')) {
             return false;
         }
@@ -125,18 +154,36 @@ impl Registers {
     }
 
     /// `y_previous`: the register the unnamed one stands for, none before anything was written.
-    pub fn previous(&self) -> Option<char> {
+    pub fn previous(&mut self) -> Option<char> {
+        self.sync();
         self.prev
     }
 
     /// `y_previous` is register `name`: what the unnamed register stands for (`op_reg_set_previous`).
     pub fn set_previous(&mut self, name: char) {
+        self.sync();
         self.prev = Some(if name == '"' { '0' } else { key(name) });
     }
 
     /// `str_to_reg` with `write_reg_contents_ex`/`write_reg_contents_lst` around it: `src` goes into register `name`, appended
     /// when `append` or when the name is uppercase; `yt` is the motion type.
     pub fn str_to_reg(&mut self, name: char, src: RegSource, yt: YType, append: bool) {
+        self.sync();
+        self.str_to_reg_now(name, src, yt, append);
+    }
+
+    /// The pieces `:redir @r` wrote, appended in their order.
+    fn sync(&mut self) {
+        if self.redir.borrow().is_empty() {
+            return;
+        }
+        let pieces = std::mem::take(&mut *self.redir.borrow_mut());
+        for (name, text) in pieces {
+            self.str_to_reg_now(name, RegSource::Str(text), YType::Unknown, true);
+        }
+    }
+
+    fn str_to_reg_now(&mut self, name: char, src: RegSource, yt: YType, append: bool) {
         let must_append = append || name.is_ascii_uppercase();
         let target = if name == '"' { '0' } else { key(name) };
         // `init_write_reg`: a register that is not appended to is freed first.
@@ -226,12 +273,19 @@ impl Registers {
     }
 
     /// The register stored under `k` (what `store` returns), the clipboard ones included.
-    pub fn get_key(&self, k: char) -> Option<&Reg> {
+    pub fn get_key(&mut self, k: char) -> Option<&Reg> {
+        self.sync();
         self.map.get(&k)
     }
 
     /// `get_yank_register` for reading: the unnamed register is `y_previous`, or register 0 before anything was written.
-    pub fn get(&self, name: char) -> Option<&Reg> {
+    pub fn get(&mut self, name: char) -> Option<&Reg> {
+        self.sync();
+        self.peek(name)
+    }
+
+    /// `get` without the pieces of `:redir @r` that wait.
+    pub fn peek(&self, name: char) -> Option<&Reg> {
         match name {
             '"' => self.map.get(&self.prev.unwrap_or('0')),
             // Read back through an OSC 52 query (`Editor::reg`), never from here.
@@ -274,6 +328,7 @@ impl Registers {
     /// `reg_one` is `oap->use_reg_one`: the motion was `n`, `N`, `%`, `(`, `)`, `{` or `}`.
     /// The register written last (the one `TextYankPost` tells of), None for the black hole.
     pub fn store(&mut self, name: Option<char>, reg: Reg, yank: bool, reg_one: bool) -> Option<char> {
+        self.sync();
         if yank {
             return self.yank_into(name, reg);
         }
@@ -314,6 +369,7 @@ impl Registers {
     /// `q`: a recorded macro into `name` as text, appended for `A`–`Z`; `"` and the numbered
     /// registers stay as they are.
     pub fn set_macro(&mut self, name: char, text: String) {
+        self.sync();
         let e = self.map.entry(key(name)).or_insert(Reg { text: String::new(), kind: RegKind::Char });
         if name.is_ascii_lowercase() {
             *e = Reg { text, kind: RegKind::Char };
@@ -339,6 +395,99 @@ pub(super) fn osc52(text: &str) -> String {
     format!("\x1b]52;c;{}\x07", STANDARD.encode(text))
 }
 
+impl super::Editor {
+    /// `ex_display`: `:registers` and `:display` list the registers (those named in `arg`, or all), then `.`, `:`, `%`, `#`, `/` and `=`.
+    pub(super) fn ex_display(&mut self, arg: &str) {
+        let arg = Some(arg).filter(|a| !a.is_empty());
+        let asked = |c: char| arg.is_none_or(|a| a.contains(c));
+        let cols = self.cols;
+        let redir = self.msgs.reg_redir.as_ref().map(|(r, _)| *r);
+        let prev = self.regs.previous().unwrap_or('0');
+        let mut out = String::from("\nType Name Content");
+        for (name, key, held) in self.regs.display_list() {
+            if !asked(name) {
+                continue;
+            }
+            // The register being written to is not listed (`redir_reg`).
+            if redir.is_some_and(|r| name == r.to_ascii_lowercase() || (r == '"' && key == prev)) {
+                continue;
+            }
+            let Some((lines, kind)) = held else { continue };
+            if !lines.iter().any(|l| !self.message_filtered(l)) {
+                continue;
+            }
+            let ty = match kind {
+                RegKind::Line => 'l',
+                RegKind::Char => 'c',
+                RegKind::Block(_) => 'b',
+            };
+            out.push_str(&format!("\n  {ty}  \"{name}   "));
+            let mut n = cols as i64 - 11;
+            for (j, line) in lines.iter().enumerate() {
+                if n <= 1 {
+                    break;
+                }
+                if j > 0 {
+                    out.push_str("^J");
+                    n -= 2;
+                }
+                if !put_cells(&mut out, line, &mut n) {
+                    continue;
+                }
+            }
+            if n > 1 && kind == RegKind::Line {
+                out.push_str("^J");
+            }
+        }
+        // `dis_msg`: the text of the other registers, cut at the width less 6.
+        let dis = |out: &mut String, head: &str, text: &str| {
+            out.push_str(head);
+            put_cells(out, text, &mut (cols as i64 - 6));
+        };
+        if let Some(t) = self.last_insert.clone().filter(|t| asked('.') && !self.message_filtered(t)) {
+            // (`skip_esc`: the Esc that ends it is not shown.)
+            dis(&mut out, "\n  c  \".   ", t.strip_suffix('\x1b').unwrap_or(&t));
+        }
+        if let Some(t) = self.last_cmdline().map(str::to_string).filter(|t| asked(':') && !self.message_filtered(t)) {
+            dis(&mut out, "\n  c  \":   ", &t);
+        }
+        if let Some(t) = self.buf.path_name().filter(|t| asked('%') && !self.message_filtered(t)) {
+            dis(&mut out, "\n  c  \"%   ", &t);
+        }
+        // (The alternate file is listed for `%` too: `ex_display` looks for `%` there.)
+        if let Some(t) = self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path_name()).filter(|t| asked('%') && !self.message_filtered(t)) {
+            dis(&mut out, "\n  c  \"#   ", &t);
+        }
+        if let Some(t) = self.last_search.as_ref().map(|s| s.pat.clone()).filter(|t| asked('/') && !self.message_filtered(t)) {
+            dis(&mut out, "\n  c  \"/   ", &t);
+        }
+        if let Some(t) = self.regs.expr_line.clone().filter(|t| asked('=') && !self.message_filtered(t)) {
+            dis(&mut out, "\n  c  \"=   ", &t);
+        }
+        self.info_rows(out);
+    }
+}
+
+/// The clusters of `text` as `msg_outtrans_len` writes them while `n` (the cells left, less those of each) stays at 0 or more; false when
+/// the text did not fit.
+fn put_cells(out: &mut String, text: &str, n: &mut i64) -> bool {
+    for g in super::graphemes::iter(text) {
+        let c = g.chars().next().unwrap_or(' ');
+        // (`transchar` draws a Tab as it is for the text; a message shows it `^I`.)
+        let t = if c == '\t' { Some("^I".to_string()) } else { super::graphemes::transchar(c) };
+        let cells = t.as_ref().map_or_else(|| super::graphemes::count_cells(&c.to_string()), String::len);
+        *n -= cells as i64;
+        if *n < 0 {
+            return false;
+        }
+        match t {
+            Some(t) if g.len() == c.len_utf8() => out.push_str(&t),
+            _ => out.push_str(&super::graphemes::transstr(g)),
+        }
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -348,7 +497,7 @@ mod tests {
     }
 
     fn text(r: &Registers, name: char) -> Option<&str> {
-        r.get(name).map(|r| r.text.as_str())
+        r.peek(name).map(|r| r.text.as_str())
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

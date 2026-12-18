@@ -1278,6 +1278,10 @@ impl Editor {
                 Ok(())
             }
             _ if abbr(n, "mes", "messages") => self.messages_cmd(a),
+            _ if abbr(n, "di", "display") || abbr(n, "reg", "registers") => {
+                self.ex_display(a);
+                Ok(())
+            }
             _ if abbr(n, "undol", "undolist") => {
                 self.ex_undolist();
                 Ok(())

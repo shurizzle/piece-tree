@@ -2147,3 +2147,55 @@ call setreg("#", "x.y")
 echo bufname("#")
 echo setreg("#", 9)
 echo setreg("#", "nosuch")
+"---
+" `:registers` and `:display`: every register, its type and its lines joined by ^J
+registers "0123456789abcdefghijklmnopqrstuvwxyz-.:%#/=
+call setreg('a', 'abc')
+call setreg('b', "l1\nl2\n")
+call setreg('c', ['x', 'yy'], 'b3')
+call setreg('d', "t\tab\x01é漢\x7f")
+call setreg('0', 'zero')
+call setreg('-', 'small')
+registers "0123456789abcdefghijklmnopqrstuvwxyz-.:%#/=
+display a b
+reg "a
+di z
+"---
+call setreg('a', repeat('x', 100))
+call setreg('b', ['one', repeat('y', 60), 'three'], 'l')
+call setreg('c', repeat('漢', 40))
+call setreg('d', repeat('a', 67) . "\x01b")
+call setreg('e', repeat('a', 68) . "\x01b")
+call setreg('f', repeat('a', 69), 'l')
+call setreg('g', repeat('a', 67), 'l')
+call setreg('h', repeat('a', 66), 'l')
+call setreg('i', ['', ''], 'l')
+call setreg('j', '')
+reg abcdefghij
+"---
+call setline(1, ['foo bar', 'baz'])
+normal! yiwdd
+call feedkeys("ihello\<Esc>", 'tx')
+let @/ = 'ba.'
+call setreg('=', '1+2')
+file myname
+new other
+file! another
+reg "0123456789abcdefghijklmnopqrstuvwxyz-.:%#/=
+reg .
+reg %
+reg #
+reg /
+reg =
+reg :
+"---
+call setreg('a', 'alpha')
+call setreg('b', 'beta')
+call setreg('c', ['gamma', 'alpha2'])
+filter /alpha/ reg "0123456789abcdefghijklmnopqrstuvwxyz-.:%#/=
+filter! /alpha/ reg abc
+"---
+reg a"b
+reg a | echo 'next'
+call setreg('x', 'ex')
+reg x " comment?

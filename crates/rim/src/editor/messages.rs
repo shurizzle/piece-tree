@@ -80,7 +80,8 @@ pub(super) struct Messages {
     pub file_redir: Option<std::fs::File>,
     /// `'verbosefile'` (`verbose_fd`): every message goes to it too.
     pub vfile: Option<std::fs::File>,
-    pub reg_redir: Option<(char, bool, String)>,
+    /// `redir_reg`: the register and the queue of [`Registers::redir`](super::registers::Registers) each piece goes to.
+    pub reg_redir: Option<(char, super::registers::RedirQueue)>,
     /// `capture_ga`: what `execute()` collects; only the innermost one gets the text.
     pub cap: Option<String>,
 }
@@ -292,8 +293,10 @@ impl Messages {
         if let Some((_, buf)) = &mut self.var_redir {
             buf.push_str(&added);
         }
-        if let Some((_, _, buf)) = &mut self.reg_redir {
-            buf.push_str(&added);
+        if let Some((reg, queue)) = &self.reg_redir
+            && !added.is_empty()
+        {
+            queue.borrow_mut().push((*reg, added.clone()));
         }
         if let Some(f) = self.file_redir.as_mut().filter(|_| !capturing) {
             // A write that fails is not reported, as `redir_write` ignores it.

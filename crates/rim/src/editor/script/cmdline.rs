@@ -417,6 +417,9 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("undol", "undolist", TRLBAR),
 
+    c("di", "display", EXTRA | NOTRLCOM | TRLBAR),
+    c("reg", "registers", EXTRA | NOTRLCOM | TRLBAR),
+
     c("undoj", "undojoin", TRLBAR),
 
     c("go", "goto", RANGE | COUNT | TRLBAR),
@@ -1110,7 +1113,7 @@ pub(super) fn separate_nextcmd(arg: &str, argt: u32, long: &str) -> (String, Opt
             if p >= v.len() {
                 break;
             }
-        } else if (c == b'"' && argt & NOTRLCOM == 0 && !(long == "@" && p == 0)) || (c == b'|' && !matches!(long, "append" | "change" | "insert")) || c == b'\n' {
+        } else if (c == b'"' && argt & NOTRLCOM == 0 && !(long == "@" && p == 0) && !(long == "redir" && p == 1 && v[0] == b'@')) || (c == b'|' && !matches!(long, "append" | "change" | "insert")) || c == b'\n' {
             // No `b` in 'cpoptions' (the default): a backslash in front takes the char literally.
             if p > 0 && v[p - 1] == b'\\' {
                 v.remove(p - 1);
