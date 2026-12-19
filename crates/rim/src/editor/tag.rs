@@ -2220,27 +2220,7 @@ impl Editor {
     /// `fm_getname`: the text of the line of a mark in the current buffer (cut to fit `Columns - lead_len`), the name of the file of
     /// one in another buffer; none when that buffer is gone.
     fn fm_getname(&self, fm: &TagMark, lead_len: usize) -> Option<String> {
-        if fm.fnum == self.buf.id {
-            // `mark_line`.
-            if fm.lnum == 0 || fm.lnum > self.line_count() as i64 {
-                return Some("-invalid-".into());
-            }
-            let line = self.buf.doc.text().line((fm.lnum - 1) as usize).to_string();
-            let s = line.trim_start_matches([' ', '\t']);
-            let mut len = 0;
-            let mut end = s.len();
-            for (i, c) in s.char_indices() {
-                len += super::messages::cells(&super::messages::trans(&c.to_string(), false));
-                if len >= self.cols.saturating_sub(lead_len) {
-                    end = i;
-                    break;
-                }
-            }
-            return Some(s[..end].to_string());
-        }
-        let b = self.buffer(fm.fnum)?;
-        let home = std::env::var("HOME").unwrap_or_default();
-        Some(super::short_name(&b.name(), &home))
+        self.mark_name(fm.fnum, fm.lnum, lead_len)
     }
 
     /// `do_tags`: `:tags`, the tag stack.

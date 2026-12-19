@@ -12303,7 +12303,8 @@ fn function_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:function /^Z/` starts each head with `msg_start()` (the typed
     // command line scrolls away, not kept as a row), pauses at `-- More --` before the sixth head (`list_functions` tests
     // `got_int` at the top of its loop), and the redirection has the sixth head whole (`list_func_head` writes it before the
-    // loop sees `got_int`). Names picked so Neovim's hash-table order equals rim's sorted order.
+    // loop sees `got_int`). The order is the slots of `func_hashtab` (recorded from Neovim: Zaops, Zaojr, Zaoje, Zaolh, Zapij,
+    // Zaolu).
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
     let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
     let mut e = Editor::new(Document::new("x"), PathBuf::from("f1.txt"));
@@ -12331,11 +12332,11 @@ fn function_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     assert_eq!(
         snaps.borrow()[0],
         [
-            "function Zaoje()",
-            "function Zaojr()",
-            "function Zaolh()",
-            "function Zaolu()",
             "function Zaops()",
+            "function Zaojr()",
+            "function Zaoje()",
+            "function Zaolh()",
+            "function Zapij()",
             "-- More --",
         ]
     );
@@ -12343,9 +12344,419 @@ fn function_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     e.command("redir END");
     assert_eq!(
         e.eval_text("x").unwrap(),
-        "\n\nfunction Zaoje()\nfunction Zaojr()\nfunction Zaolh()\nfunction Zaolu()\nfunction Zaops()\nfunction Zapij()"
+        "\n\nfunction Zaops()\nfunction Zaojr()\nfunction Zaoje()\nfunction Zaolh()\nfunction Zapij()\nfunction Zaolu()"
     );
     assert_eq!(e.msg(), "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn function_listing_walks_the_hash_table_order_of_neovim() {
+    // Recorded from Neovim 0.12.7 (`--headless -u NONE -n --noplugin`): `:function` lists the functions in the order of the slots
+    // of `func_hashtab` (`list_functions` scans `ht_array`), which here is not the order of their names.
+    let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    for n in ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Faa", "Fbb", "Fcc", "Fdd", "Fee", "Fff", "Fgg", "Fhh"] {
+        e.command(&format!("function! {n}()\nendfunction"));
+    }
+    e.command("redir => y");
+    e.command("function");
+    e.command("redir END");
+    let order = ["Iota", "Alpha", "Fcc", "Epsilon", "Fbb", "Lambda", "Fee", "Mu", "Kappa", "Gamma", "Theta", "Fgg", "Eta", "Fhh", "Delta", "Beta", "Fdd", "Zeta", "Fff", "Faa"];
+    let want = format!("\n{}", order.iter().map(|n| format!("function {n}()")).collect::<Vec<_>>().join("\n"));
+    assert_eq!(e.eval_text("y").unwrap(), want);
+    // A deleted function leaves its slot removed and the table is resized as Neovim's is: delete one and redefine it.
+    assert!(e.command("delfunction Gamma"));
+    e.command("function! Gamma()\nendfunction");
+    e.command("redir => y");
+    e.command("function");
+    e.command("redir END");
+    assert_eq!(e.eval_text("y").unwrap(), want);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn marks_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:marks` keeps its command line as the first row, pauses at
+    // `-- More --` while writing the newline before the next mark (`show_one_mark` checks `got_int` right after
+    // `msg_putchar('\n')`), and the redirection has that newline alone; the line text of a mark of the current buffer is in
+    // `Directory`, the name of another file plain.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-marks-more-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("f1.txt"), "  hello world\nsecond line\nthird\tline\n").unwrap();
+    std::fs::write(dir.join("other.txt"), "other one\nother two\n").unwrap();
+    std::env::set_current_dir(&dir).unwrap();
+    let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set hidden ls=0 nonu nornu ru sc");
+    e.command("edit f1.txt");
+    e.command("call cursor(1,1) | normal! ma");
+    e.command("call cursor(2,3) | normal! mb");
+    e.command("call cursor(3,1) | normal! mC");
+    e.command("call cursor(2,1) | normal! mA");
+    e.command("edit other.txt");
+    e.command("call cursor(2,2) | normal! mB");
+    e.command("edit f1.txt");
+    e.command("call cursor(1,3)");
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":marks\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [
+            ":marks",
+            "mark line  col file/text",
+            " '      1    0 hello world",
+            " a      1    0 hello world",
+            " b      2    2 second line",
+            "-- More --",
+        ]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\nmark line  col file/text\n '      1    0 hello world\n a      1    0 hello world\n b      2    2 second line\n"
+    );
+    assert_eq!(e.msg(), "");
+    drop(e);
+    std::env::set_current_dir(&old).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn empty_jumps_and_changes_list_title_and_at_end_marker_as_neovim() {
+    // Recorded from Neovim 0.12.7 (`--headless`): both listings always print their title, and the `>` of an index at the end
+    // of an empty list.
+    let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    let redir = |e: &mut Editor, cmd: &str| -> String {
+        e.command("redir => y");
+        e.command(cmd);
+        e.command("redir END");
+        e.eval_text("y").unwrap_or_default()
+    };
+    assert_eq!(redir(&mut e, "jumps"), "\n jump line  col file/text\n>");
+    assert_eq!(redir(&mut e, "changes"), "\nchange line  col text\n>");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn jumps_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:jumps` cleans the jump list (`cleanup_jumplist`), keeps its
+    // command line as the first row, pauses at `-- More --` while writing the newline before the fourth entry (`ex_jumps` checks
+    // `got_int` right after `msg_putchar('\n')`), and the redirection gets that newline and then the final `>` (`msg_puts("\n>")`
+    // after the loop, even when it was interrupted).
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-jumps-more-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let text = (1..=30).map(|i| format!("line {i}\n")).collect::<String>();
+    std::fs::write(dir.join("f1.txt"), &text).unwrap();
+    std::env::set_current_dir(&dir).unwrap();
+    let mut e = Editor::new(Document::new(&text), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set hidden ls=0 nonu nornu ru sc");
+    for c in ["normal! 20G", "normal! 5G", "normal! 25G", "normal! 10G", "normal! 30G", "normal! 1G"] {
+        e.command(c);
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":jumps\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [
+            ":jumps",
+            " jump line  col file/text",
+            "   6     1    0 line 1",
+            "   5    20    0 line 20",
+            "   4     5    0 line 5",
+            "-- More --",
+        ]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\n jump line  col file/text\n   6     1    0 line 1\n   5    20    0 line 20\n   4     5    0 line 5\n\n>"
+    );
+    assert_eq!(e.msg(), "");
+    drop(e);
+    std::env::set_current_dir(&old).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn changes_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:changes` keeps its command line as the first row, pauses at
+    // `-- More --` while writing the newline before the fourth entry (`ex_changes` checks `got_int` right after
+    // `msg_putchar('\n')`), and the redirection gets that newline and the final `>` (`msg_puts("\n>")`). After `g;` the
+    // current entry is marked `>` and no final `>` follows.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-changes-more-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    // The change list Neovim recorded: one entry on lines 1, 3, 5, 7, 9, 11, 13 after the first char of each was deleted.
+    let text = (1..=30).map(|i| format!("line {i}\n")).collect::<String>();
+    std::fs::write(dir.join("f1.txt"), &text).unwrap();
+    std::env::set_current_dir(&dir).unwrap();
+    let mut e = Editor::new(Document::new(&text), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set hidden ls=0 nonu nornu ru sc");
+    // The real path: a typed `x` on each of those lines makes the entry.
+    for c in "1Gx3Gx5Gx7Gx9Gx11Gx13Gx".chars() {
+        e.key(key_of(c));
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":changes\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [
+            ":changes",
+            "change line  col text",
+            "    7     1    0 ine 1",
+            "    6     3    0 ine 3",
+            "    5     5    0 ine 5",
+            "-- More --",
+        ]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\nchange line  col text\n    7     1    0 ine 1\n    6     3    0 ine 3\n    5     5    0 ine 5\n\n>"
+    );
+    assert_eq!(e.msg(), "");
+    e.command("normal! g;");
+    e.command("redir => y");
+    e.command("changes");
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("y").unwrap(),
+        "\nchange line  col text\n    6     1    0 ine 1\n    5     3    0 ine 3\n    4     5    0 ine 5\n    3     7    0 ine 7\n    2     9    0 ine 9\n    1    11    0 ine 11\n>   0    13    0 ine 13"
+    );
+    drop(e);
+    std::env::set_current_dir(&old).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn oldfiles_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:oldfiles` starts with `msg_start()` (the typed command line
+    // is scrolled away), lists `N: path` rows with the file name translated (`outtrans`), pauses at `-- More --` after the
+    // newline of the fifth row (`ex_oldfiles` checks `got_int` at the top of its loop), and the redirection has that newline
+    // alone; `:filter` drops the rows whose path does not match, keeping the original numbers; `:oldfiles x` is `E488`;
+    // `:browse oldfiles` asks for a number and edits that file.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-oldfiles-more-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for i in 1..=8 {
+        std::fs::write(dir.join(format!("old_{i}.txt")), format!("file {i}\n")).unwrap();
+    }
+    std::env::set_current_dir(&dir).unwrap();
+    let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set ls=0 nonu nornu ru sc");
+    let names: Vec<String> = (1..=8).map(|i| format!("'old_{i}.txt'")).collect();
+    e.command(&format!("let v:oldfiles = [{}]", names.join(", ")));
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":oldfiles\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [
+            "1: old_1.txt",
+            "2: old_2.txt",
+            "3: old_3.txt",
+            "4: old_4.txt",
+            "5: old_5.txt",
+            "-- More --",
+        ]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\n1: old_1.txt\n2: old_2.txt\n3: old_3.txt\n4: old_4.txt\n5: old_5.txt\n"
+    );
+    assert_eq!(e.msg(), "");
+    // `:filter` filters on the path; the numbers are the places in the list.
+    let redir = |e: &mut Editor, cmd: &str| -> String {
+        e.command("redir => y");
+        e.command(cmd);
+        e.command("redir END");
+        e.eval_text("y").unwrap_or_default()
+    };
+    assert_eq!(redir(&mut e, "filter /old_2/ oldfiles"), "\n2: old_2.txt\n");
+    e.command("set more");
+    e.command("redir => y");
+    e.command("filter! /old_2/ oldfiles");
+    e.command("redir END");
+    assert_eq!(e.eval_text("y").unwrap(), "\n1: old_1.txt\n3: old_3.txt\n4: old_4.txt\n5: old_5.txt\n6: old_6.txt\n7: old_7.txt\n8: old_8.txt\n");
+    // Empty `v:oldfiles` still writes the `msg_start` newline.
+    e.command("let v:oldfiles = []");
+    assert_eq!(redir(&mut e, "oldfiles"), "\n");
+    // Trailing characters and the bang.
+    assert!(e.command("oldfiles x"));
+    assert_eq!(e.msg(), "E488: Trailing characters: x");
+    e.command("let v:oldfiles = ['old_1.txt', 'old_2.txt', 'old_3.txt']");
+    assert_eq!(redir(&mut e, "oldfiles!"), "\n1: old_1.txt\n2: old_2.txt\n3: old_3.txt\n");
+    drop(e);
+    // `:browse oldfiles`: the number picks the file of the list; `q` cancels and leaves the buffer as it was.
+    let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.command("let v:oldfiles = ['old_1.txt', 'old_2.txt', 'old_3.txt']");
+    let browse = |e: &mut Editor, keys: &str| {
+        let q: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new(keys.chars().collect()));
+        let prev = Rc::new(RefCell::new(e.key_reader.take()));
+        let (q, p) = (q.clone(), prev.clone());
+        e.key_reader = Some(Box::new(move |e, wait, peek| {
+            let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+            got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+        }));
+        for c in ":browse oldfiles\n".chars() {
+            e.key(key_of(c));
+        }
+        e.key_reader = prev.borrow_mut().take();
+    };
+    browse(&mut e, "2\n");
+    assert_eq!(e.buf.path.as_ref().and_then(|p| p.file_name()).and_then(|s| s.to_str()), Some("old_2.txt"));
+    browse(&mut e, "q\n");
+    assert_eq!(e.buf.path.as_ref().and_then(|p| p.file_name()).and_then(|s| s.to_str()), Some("old_2.txt"));
+    drop(e);
+    std::env::set_current_dir(&old).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn marks_filters_args_and_names_as_neovim() {
+    // Recorded from Neovim 0.12.7 (`--headless`): `:marks aB` lists only those marks, a mark past the last line is
+    // `-invalid-`, an argument that matches no mark is `E283`, and a `:filter` that drops every mark prints nothing.
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-marks-args-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("f1.txt"), "  hello world\nsecond line\nthird\tline\n").unwrap();
+    std::fs::write(dir.join("other.txt"), "other one\nother two\n").unwrap();
+    std::env::set_current_dir(&dir).unwrap();
+    let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set hidden ls=0 nonu nornu ru sc");
+    e.command("edit f1.txt");
+    e.command("call cursor(1,1) | normal! ma");
+    e.command("call cursor(2,3) | normal! mb");
+    e.command("call cursor(3,1) | normal! mC");
+    e.command("call cursor(2,1) | normal! mA");
+    e.command("edit other.txt");
+    e.command("call cursor(2,2) | normal! mB");
+    e.command("edit f1.txt");
+    e.command("call cursor(1,3)");
+    e.command("call setpos(\"'z\", [0, 9, 0, 0])");
+    let redir = |e: &mut Editor, cmd: &str| -> String {
+        e.command("redir => y");
+        e.command(cmd);
+        e.command("redir END");
+        e.eval_text("y").unwrap_or_default()
+    };
+    assert_eq!(
+        redir(&mut e, "marks aB"),
+        "\nmark line  col file/text\n a      1    0 hello world\n B      2    1 other.txt"
+    );
+    assert_eq!(redir(&mut e, "marks z"), "\nmark line  col file/text\n z      9    0 -invalid-");
+    assert!(e.command("marks qq"));
+    assert_eq!(e.msg(), "E283: No marks matching \"qq\"");
+    // `:filter` drops the `No marks set` message too (`info_whole`).
+    assert_eq!(redir(&mut e, "filter /zzz/ marks"), "");
+    // Visual marks: the pair is sorted (`<' before `>`), and a `'>` alone stands for `<' as `mark_get_visual` gives it.
+    e.command("call setpos(\"'>\", [0, 2, 1, 0])");
+    assert_eq!(redir(&mut e, "marks <>"), "\nmark line  col file/text\n <      2    0 second line");
+    e.command("call setpos(\"'<\", [0, 3, 0, 0])");
+    assert_eq!(
+        redir(&mut e, "marks <>"),
+        "\nmark line  col file/text\n <      2    0 second line\n >      3    0 third^Iline"
+    );
+    // A `:filter` matching only a line of the current buffer filters the other marks out.
+    assert_eq!(
+        redir(&mut e, "filter /hello/ marks aB"),
+        "\nmark line  col file/text\n a      1    0 hello world"
+    );
+    drop(e);
+    std::env::set_current_dir(&old).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]

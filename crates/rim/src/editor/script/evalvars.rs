@@ -214,7 +214,7 @@ pub(in crate::editor) fn strtoimax(s: &str, at: usize) -> (Option<i64>, usize) {
 }
 
 /// `expand_env_save`: `~` and `$VAR` replaced, a backslash kept.
-fn expand_env_save(s: &str) -> String {
+pub(in crate::editor) fn expand_env_save(s: &str) -> String {
     super::docmd::expand_env_opt(s, false, false, true)
 }
 

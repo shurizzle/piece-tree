@@ -531,6 +531,7 @@ impl Editor {
         let scrolloff = super::options::long(name) == Some("scrolloff");
         let sidescrolloff = super::options::long(name) == Some("sidescrolloff");
         let Some(kind) = self.buf.opts.kind(name) else { return Err(format!("E355: Unknown option: {name}")) };
+        let old_ul = self.buf.opts.undolevels;
         let op = (op != '=').then_some(op);
         if op.is_some() && ((kind != OptKind::Text && op == Some('.')) || (kind == OptKind::Text && op != Some('.'))) {
             return Err(format!("E734: Wrong variable type for {}=", op.unwrap_or('=')));
@@ -597,6 +598,9 @@ impl Editor {
                     let r = self.buf.opts.set_number(name, n).err().map(String::from);
                     self.win_out(self.opt_local, scrolloff, sidescrolloff);
                     self.share_global();
+                    if r.is_none() && super::options::long(name) == Some("undolevels") {
+                        self.did_set_undolevels(old_ul);
+                    }
                     if r.is_none() {
                         self.qf_did_set(super::options::long(name).unwrap_or(""));
                     }

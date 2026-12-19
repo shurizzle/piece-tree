@@ -904,6 +904,17 @@ impl Editor {
         }
     }
 
+    /// `did_set_undolevels`: syncs undo with the old value before 'undolevels' changes, as `u_sync(true)` does (`p_ul` and
+    /// `b_p_ul` are put back to the old value around it).
+    pub(super) fn did_set_undolevels(&mut self, old: i64) {
+        let (new, gnew) = (self.buf.opts.undolevels, self.global_opts.undolevels);
+        self.buf.opts.undolevels = old;
+        self.u_sync(true);
+        self.buf.opts.undolevels = new;
+        self.global_opts.undolevels = gnew;
+        self.buf.undo.levels = new;
+    }
+
     /// `u_sync`: the next change makes a new undo step.
     pub(super) fn u_sync(&mut self, force: bool) {
         self.buf.undo.levels = self.buf.opts.undolevels;

@@ -200,9 +200,9 @@ const CMDWIN_REFUSES: &[(&str, &str)] = &[
 
 /// Ex command names, as `Tab` completes them (`Editor::command` takes their vim abbreviations).
 pub(super) const NAMES: &[&str] = &[
-    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "clearjumps", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
-    "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "later",
-    "let", "lockvar", "ls", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
+    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "changes", "clearjumps", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
+    "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "jumps", "later",
+    "let", "lockvar", "ls", "marks", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
     "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "version", "vglobal", "vnew", "vsplit", "wall", "while", "wq", "wqall", "write", "xall", "xit", "yank",
 ];
 
@@ -1353,6 +1353,19 @@ impl Editor {
             _ if abbr(n, "pu", "put") => self.put_cmd(r, bang),
             _ if abbr(n, "ma", "mark") => self.mark_cmd(r, a),
             _ if abbr(n, "delm", "delmarks") => self.delmarks(bang, a.trim_start()),
+            "marks" => self.ex_marks(a),
+            _ if abbr(n, "ju", "jumps") => {
+                self.ex_jumps();
+                Ok(())
+            }
+            "changes" => {
+                self.ex_changes();
+                Ok(())
+            }
+            _ if abbr(n, "oldf", "oldfiles") => {
+                self.ex_oldfiles();
+                Ok(())
+            }
             // `ex_clearjumps`.
             _ if abbr(n, "cle", "clearjumps") => {
                 (self.win.jumps, self.win.jump_idx) = (Vec::new(), 0);
@@ -1735,6 +1748,7 @@ impl Editor {
         let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
         let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
         let olds = self.options_before(&args, &global, scope);
+        let old_ul = self.buf.opts.undolevels;
         let old_funcs = self.compl_funcs_save();
         let (text, mut err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
         // The options that were set: the last one named failed when there is an error.
@@ -1885,6 +1899,9 @@ impl Editor {
             });
         }
         self.share_global();
+        if set_names.contains(&"undolevels") {
+            self.did_set_undolevels(old_ul);
+        }
         // `did_set_completefunc`, `did_set_omnifunc`: the value is made a Funcref; one that cannot be keeps the old value.
         // `set_cpt_callbacks`: the functions of the items `F{func}` of 'complete'.
         if err.is_none() && set_names.contains(&"complete") {

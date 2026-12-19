@@ -167,7 +167,7 @@ fn skiptowhite(s: &str, mut p: usize) -> usize {
 
 impl Editor {
     /// `find_func`.
-    pub(super) fn find_func(&self, name: &str) -> Option<Rc<UFunc>> {
+    pub(in crate::editor) fn find_func(&self, name: &str) -> Option<Rc<UFunc>> {
         self.scripts.funcs.get(name).cloned()
     }
 
@@ -178,7 +178,7 @@ impl Editor {
 
     /// `trans_function_name`: the name of the function at `s[*p..]`, the script ones translated (`s:F` is
     /// `<SNR>1_F`); `*p` moves behind it. None for an error (given unless `skip`).
-    pub(super) fn trans_function_name(&mut self, s: &str, p: &mut usize, skip: bool, flags: u32) -> Option<RcStr> {
+    pub(in crate::editor) fn trans_function_name(&mut self, s: &str, p: &mut usize, skip: bool, flags: u32) -> Option<RcStr> {
         let mut start = *p;
         let lead = eval_fname_script(&s[start..]);
         if lead > 2 {
@@ -295,7 +295,7 @@ impl Editor {
     }
 
     /// `save_function_name`: `trans_function_name`, except that a lambda is returned as it is.
-    pub(super) fn save_function_name(&mut self, s: &str, p: &mut usize, skip: bool, flags: u32) -> Option<RcStr> {
+    pub(in crate::editor) fn save_function_name(&mut self, s: &str, p: &mut usize, skip: bool, flags: u32) -> Option<RcStr> {
         if s[*p..].starts_with("<lambda>") {
             let mut q = *p + 8;
             while at(s, q).is_ascii_digit() {
@@ -408,7 +408,7 @@ impl Editor {
 
     /// `ex_function`. `arg` is everything after the command name (up to the end of the whole line: `:function` does not stop
     /// at a `|`); what follows the command is left in `scripts.nextcmd`.
-    pub(super) fn ex_function(&mut self, skip: bool, forceit: bool, arg: &str) {
+    pub(in crate::editor) fn ex_function(&mut self, skip: bool, forceit: bool, arg: &str) {
         let s = arg;
         if ends_excmd(at(s, 0)) {
             if !skip {
@@ -895,8 +895,7 @@ impl Editor {
 
     /// `list_functions`: all of them, or the ones whose name matches `pat`.
     fn list_functions(&mut self, pat: Option<&str>) {
-        let mut names: Vec<RcStr> = self.scripts.funcs.keys().cloned().collect();
-        names.sort();
+        let names = self.scripts.funcs.in_order();
         let mut rows: Vec<String> = Vec::new();
         for n in names {
             let listed = match pat {
@@ -982,7 +981,7 @@ impl Editor {
     }
 
     /// `ex_delfunction`.
-    pub(super) fn ex_delfunction(&mut self, skip: bool, forceit: bool, arg: &str) {
+    pub(in crate::editor) fn ex_delfunction(&mut self, skip: bool, forceit: bool, arg: &str) {
         let mut p = 0;
         let name = self.trans_function_name(arg, &mut p, skip, TFN_DICT);
         let fudi = std::mem::take(&mut self.scripts.fudi);
@@ -1028,7 +1027,7 @@ impl Editor {
     }
 
     /// `:endfunction` outside a function.
-    pub(super) fn ex_endfunction(&mut self) {
+    pub(in crate::editor) fn ex_endfunction(&mut self) {
         self.error("E193: :endfunction not inside a function");
     }
 }
@@ -1040,8 +1039,199 @@ pub(in crate::editor) struct PendingFunc {
     cmdline: String,
 }
 
-/// The functions of the editor.
-pub(super) type Funcs = HashMap<RcStr, Rc<UFunc>>;
+/// `HT_INIT_SIZE`: the size of a new hashtable.
+const HT_INIT_SIZE: usize = 16;
+/// `PERTURB_SHIFT`.
+const PERTURB_SHIFT: u32 = 5;
+/// A slot of Neovim's `func_hashtab`: `hi_key` NULL, `HI_KEY_REMOVED`, or the key.
+enum Slot {
+    Empty,
+    Removed,
+    Key(RcStr),
+}
+
+/// `hash_hash` of `hashtab.c`: the bytes of the key, wrapping as a `hash_T` (`size_t`).
+fn hash_hash(key: &[u8]) -> usize {
+    let Some((&first, rest)) = key.split_first() else { return 0 };
+    let mut h = usize::from(first);
+    if h == 0 {
+        return 0;
+    }
+    for &b in rest {
+        h = h.wrapping_mul(101).wrapping_add(usize::from(b));
+    }
+    h
+}
+
+/// Neovim's `func_hashtab` (`hashtab.c`): the slots whose order `list_functions` walks, with the same growth, cleanup of
+/// removed items and probing. Keys are the function names.
+struct FuncHash {
+    slots: Vec<Slot>,
+    used: usize,
+    filled: usize,
+}
+
+impl Default for FuncHash {
+    fn default() -> Self {
+        FuncHash { slots: (0..HT_INIT_SIZE).map(|_| Slot::Empty).collect(), used: 0, filled: 0 }
+    }
+}
+
+impl FuncHash {
+    /// `hash_lookup`: the slot of `key`, or the slot it goes in (the first removed one on the way, else the empty one).
+    fn lookup(&self, key: &[u8], hash: usize) -> Result<usize, usize> {
+        let mask = self.slots.len() - 1;
+        let mut idx = hash & mask;
+        let mut free: Option<usize> = None;
+        match &self.slots[idx] {
+            Slot::Empty => return Err(idx),
+            Slot::Removed => free = Some(idx),
+            Slot::Key(k) if k.as_bytes() == key => return Ok(idx),
+            Slot::Key(_) => {}
+        }
+        let mut perturb = hash;
+        loop {
+            idx = idx.wrapping_mul(5).wrapping_add(perturb).wrapping_add(1);
+            perturb >>= PERTURB_SHIFT;
+            let i = idx & mask;
+            match &self.slots[i] {
+                Slot::Empty => return Err(free.unwrap_or(i)),
+                Slot::Removed => {
+                    if free.is_none() {
+                        free = Some(i);
+                    }
+                }
+                Slot::Key(k) if k.as_bytes() == key => return Ok(i),
+                Slot::Key(_) => {}
+            }
+        }
+    }
+
+    /// `hash_may_resize(ht, 0)`.
+    fn may_resize(&mut self) {
+        let oldsize = self.slots.len();
+        if self.filled < HT_INIT_SIZE - 1 && oldsize == HT_INIT_SIZE {
+            return;
+        }
+        if self.filled * 3 < oldsize * 2 && self.used > oldsize / 5 {
+            return;
+        }
+        let minsize = if self.used > 1000 { self.used * 2 } else { self.used * 4 };
+        let mut newsize = HT_INIT_SIZE;
+        while newsize < minsize {
+            newsize <<= 1;
+        }
+        if newsize != HT_INIT_SIZE && newsize == oldsize && self.filled * 3 < oldsize * 2 {
+            return;
+        }
+        let old = std::mem::replace(&mut self.slots, (0..newsize).map(|_| Slot::Empty).collect());
+        let mask = newsize - 1;
+        for slot in old {
+            if let Slot::Key(k) = slot {
+                let hash = hash_hash(k.as_bytes());
+                let mut idx = hash & mask;
+                if !matches!(self.slots[idx], Slot::Empty) {
+                    let mut perturb = hash;
+                    loop {
+                        idx = idx.wrapping_mul(5).wrapping_add(perturb).wrapping_add(1);
+                        perturb >>= PERTURB_SHIFT;
+                        let i = idx & mask;
+                        if matches!(self.slots[i], Slot::Empty) {
+                            idx = i;
+                            break;
+                        }
+                    }
+                }
+                self.slots[idx] = Slot::Key(k);
+            }
+        }
+        self.filled = self.used;
+    }
+
+    /// `hash_add`.
+    fn add(&mut self, key: RcStr) {
+        let hash = hash_hash(key.as_bytes());
+        let Err(i) = self.lookup(key.as_bytes(), hash) else { return };
+        if matches!(self.slots[i], Slot::Empty) {
+            self.filled += 1;
+        }
+        self.slots[i] = Slot::Key(key);
+        self.used += 1;
+        self.may_resize();
+    }
+
+    /// `hash_remove`.
+    pub(in crate::editor) fn remove(&mut self, key: &str) {
+        let hash = hash_hash(key.as_bytes());
+        if let Ok(i) = self.lookup(key.as_bytes(), hash) {
+            self.slots[i] = Slot::Removed;
+            self.used -= 1;
+            self.may_resize();
+        }
+    }
+
+    /// The keys in the order of the slots (`list_functions` scans `ht_array`).
+    pub(in crate::editor) fn in_order(&self) -> Vec<RcStr> {
+        self.slots.iter().filter_map(|s| match s {
+            Slot::Key(k) => Some(k.clone()),
+            _ => None,
+        }).collect()
+    }
+}
+
+/// The functions of the editor: a map and Neovim's `func_hashtab` order.
+#[derive(Default)]
+pub(in crate::editor) struct Funcs {
+    map: HashMap<RcStr, Rc<UFunc>>,
+    table: FuncHash,
+}
+
+impl Funcs {
+    pub(in crate::editor) fn get(&self, name: &str) -> Option<&Rc<UFunc>> {
+        self.map.get(name)
+    }
+
+    pub(in crate::editor) fn contains_key(&self, name: &str) -> bool {
+        self.map.contains_key(name)
+    }
+
+    pub(in crate::editor) fn insert(&mut self, name: RcStr, f: Rc<UFunc>) -> Option<Rc<UFunc>> {
+        let old = self.map.insert(name.clone(), f);
+        // A redefinition keeps the place of the name in Neovim's table (`hash_add` is only called for a new name).
+        if old.is_none() {
+            self.table.add(name);
+        }
+        old
+    }
+
+    fn remove(&mut self, name: &str) -> Option<Rc<UFunc>> {
+        let old = self.map.remove(name);
+        if old.is_some() {
+            self.table.remove(name);
+        }
+        old
+    }
+
+    pub(in crate::editor) fn keys(&self) -> impl Iterator<Item = &RcStr> {
+        self.map.keys()
+    }
+
+    pub(in crate::editor) fn values(&self) -> impl Iterator<Item = &Rc<UFunc>> {
+        self.map.values()
+    }
+
+    /// The names in the order of Neovim's `func_hashtab` (`list_functions` walks the slots).
+    pub(in crate::editor) fn in_order(&self) -> Vec<RcStr> {
+        self.table.in_order()
+    }
+}
+
+impl std::ops::Index<&str> for Funcs {
+    type Output = Rc<UFunc>;
+    fn index(&self, name: &str) -> &Rc<UFunc> {
+        &self.map[name]
+    }
+}
 
 /// A running call of a user function (`funccall_T`).
 pub(in crate::editor) struct FuncCall {
@@ -1067,7 +1257,7 @@ fn builtin_function(name: &str) -> bool {
 
 impl Editor {
     /// `fname_trans_sid`: `s:F` and `<SID>F` are this script's, `<SNR>1_F` as written. Err for `<SID>` outside a script.
-    pub(super) fn fname_trans_sid(&self, name: &str) -> Result<String, ()> {
+    pub(in crate::editor) fn fname_trans_sid(&self, name: &str) -> Result<String, ()> {
         let lead = eval_fname_script(name);
         if lead == 0 {
             return Ok(name.to_string());
@@ -1085,7 +1275,7 @@ impl Editor {
     }
 
     /// Does the function `spec` exist (`exists('*Name')`, `function_exists`)? Builtins are in `funcs`.
-    pub(super) fn user_function_exists(&mut self, spec: &str) -> Option<bool> {
+    pub(in crate::editor) fn user_function_exists(&mut self, spec: &str) -> Option<bool> {
         // A variable that holds a Funcref stands for the function it holds (`deref_func_name`).
         if let Some(f) = self.deref_func_var(spec) {
             let name = match &f {
@@ -1106,7 +1296,7 @@ impl Editor {
 
     /// Calls the user function `name`, if it is one: None for a builtin. `Err` is the message of an error that the caller
     /// gives (a wrong number of arguments).
-    pub(super) fn call_user(&mut self, name: &str, args: Vec<Value>, selfdict: Option<super::value::Dict>) -> Option<Result<Value, String>> {
+    pub(in crate::editor) fn call_user(&mut self, name: &str, args: Vec<Value>, selfdict: Option<super::value::Dict>) -> Option<Result<Value, String>> {
         let fname = match self.fname_trans_sid(name) {
             Ok(f) => f,
             Err(()) => return Some(Err(format!("E120: Using <SID> not in a script context: {name}"))),
@@ -1142,7 +1332,7 @@ impl Editor {
     }
 
     /// `call_user_func`.
-    pub(super) fn call_user_func(&mut self, fp: Rc<UFunc>, args: Vec<Value>, firstline: usize, lastline: usize, selfdict: Option<super::value::Dict>) -> Value {
+    pub(in crate::editor) fn call_user_func(&mut self, fp: Rc<UFunc>, args: Vec<Value>, firstline: usize, lastline: usize, selfdict: Option<super::value::Dict>) -> Value {
         // `s:` and `<SID>` in the body are those of the script the function was defined in (`current_sctx` of `call_user_func`), also when
         // it is called after that script ended.
         let saved = std::mem::replace(&mut self.scripts.cur, fp.sid);
@@ -1292,7 +1482,7 @@ impl Editor {
     }
 
     /// `get_func_line`: the next line of the body of call `c`, none after a `:return` or an error of an `abort` function.
-    pub(super) fn get_func_line(&mut self, c: usize) -> Option<String> {
+    pub(in crate::editor) fn get_func_line(&mut self, c: usize) -> Option<String> {
         let call = &self.scripts.calls[c];
         if // The `abort` flag is ignored after an error inside a try conditional (`aborted_in_try()` is `force_abort`).
         (call.func.flags & FC_ABORT != 0 && self.scripts.did_emsg && !self.scripts.force_abort) || call.returned {
@@ -1317,13 +1507,13 @@ impl Editor {
     }
 
     /// `func_has_ended`: a `:return` was done, or an `abort` function met an error.
-    pub(super) fn func_has_ended(&self, c: usize) -> bool {
+    pub(in crate::editor) fn func_has_ended(&self, c: usize) -> bool {
         let call = &self.scripts.calls[c];
         (call.func.flags & FC_ABORT != 0 && self.scripts.did_emsg) || call.returned
     }
 
     /// `ex_return`: `:return [expr]`.
-    pub(super) fn ex_return(&mut self, cs: &mut super::cstack::Cstack, skip: bool, arg: &str) {
+    pub(in crate::editor) fn ex_return(&mut self, cs: &mut super::cstack::Cstack, skip: bool, arg: &str) {
         if self.scripts.calls.is_empty() {
             self.error("E133: :return not inside a function");
             return;
@@ -1364,7 +1554,7 @@ impl Editor {
 
     /// `do_return`: the function returns, or the `:return` becomes pending for the `:endtry` of a try that is not in its
     /// finally clause. True when it is carried out.
-    pub(super) fn do_return(&mut self, cs: &mut super::cstack::Cstack, reanimate: bool, is_cmd: bool, value: Option<Value>) -> bool {
+    pub(in crate::editor) fn do_return(&mut self, cs: &mut super::cstack::Cstack, reanimate: bool, is_cmd: bool, value: Option<Value>) -> bool {
         let c = self.scripts.calls.len() - 1;
         if reanimate {
             // The return is undone.
@@ -1395,14 +1585,14 @@ impl Editor {
 
 impl super::docmd::Frame {
     /// The entry for a call of the function `name` (`estack_push_ufunc`).
-    pub(super) fn function(name: RcStr) -> Self {
+    pub(in crate::editor) fn function(name: RcStr) -> Self {
         super::docmd::Frame::new_func(name)
     }
 }
 
 impl Editor {
     /// The Funcref or partial that the variable `name` holds, for a call of `name(...)` (`deref_func_name`).
-    pub(super) fn deref_func_var(&self, name: &str) -> Option<Value> {
+    pub(in crate::editor) fn deref_func_var(&self, name: &str) -> Option<Value> {
         self.lookup_var(name).filter(|v| matches!(v, Value::Func(_) | Value::Partial(_)))
     }
 
@@ -1454,7 +1644,7 @@ impl Editor {
     }
 
     /// `function()` and `funcref()` (`common_function`).
-    pub(super) fn common_function(&mut self, a: &[Value], is_funcref: bool) -> Value {
+    pub(in crate::editor) fn common_function(&mut self, a: &[Value], is_funcref: bool) -> Value {
         let fail = Value::Int(0);
         let (mut s, use_string, arg_pt): (Option<RcStr>, bool, Option<super::value::Gc<super::value::Partial>>) = match &a[0] {
             Value::Func(n) => (Some(n.clone()), false, None),
@@ -1554,7 +1744,7 @@ impl Editor {
     }
 
     /// `get_func_arity`: (required, optional, varargs) of a builtin or a user function.
-    pub(super) fn func_arity(&mut self, name: &str) -> Option<(usize, usize, bool)> {
+    pub(in crate::editor) fn func_arity(&mut self, name: &str) -> Option<(usize, usize, bool)> {
         if let Some((min, max)) = super::funcs::arity(name) {
             return Some((min, max - min, false));
         }
@@ -1565,7 +1755,7 @@ impl Editor {
     }
 
     /// `call(func, arglist [, dict])`.
-    pub(super) fn f_call_func(&mut self, a: &[Value]) -> Value {
+    pub(in crate::editor) fn f_call_func(&mut self, a: &[Value]) -> Value {
         if !self.check_arg(matches!(a[1], Value::List(_)), "E1211: List", 1) {
             return Value::Int(0);
         }
@@ -1625,14 +1815,14 @@ pub(in crate::editor) struct Scoped {
 
 impl Editor {
     /// The scope of the running call, for a closure to keep.
-    pub(super) fn current_scope(&self) -> Option<Rc<Scoped>> {
+    pub(in crate::editor) fn current_scope(&self) -> Option<Rc<Scoped>> {
         let c = self.scripts.calls.last()?;
         Some(Rc::new(Scoped { l_vars: c.l_vars.clone(), a_vars: c.a_vars.clone(), parent: c.func.scoped.clone() }))
     }
 
     /// `check_vars`: a name that is a local variable or an argument of the running function makes the lambda being
     /// skipped over a closure.
-    pub(super) fn check_vars(&mut self, name: &str) {
+    pub(in crate::editor) fn check_vars(&mut self, name: &str) {
         if self.scripts.lavars.is_none() || self.scripts.calls.is_empty() {
             return;
         }
@@ -1741,7 +1931,7 @@ impl Editor {
     }
 
     /// `ex_defer_inner`, after the name is known: `arg[*p..]` is at the `(`. The call is checked and kept. True for a failure.
-    pub(super) fn defer_inner(&mut self, arg: &str, p: &mut usize, name: &str, partial: Option<(Vec<Value>, bool)>) -> bool {
+    pub(in crate::editor) fn defer_inner(&mut self, arg: &str, p: &mut usize, name: &str, partial: Option<(Vec<Value>, bool)>) -> bool {
         if self.scripts.calls.is_empty() {
             self.error("E193: defer not inside a function");
             return true;

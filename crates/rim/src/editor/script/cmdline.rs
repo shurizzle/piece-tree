@@ -119,6 +119,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("chd", "chdir", BANG | XFILE | NOSPC | TRLBAR),
 
+    c("changes", "changes", TRLBAR),
+
     c("lc", "lcd", BANG | XFILE | NOSPC | TRLBAR),
 
     c("lch", "lchdir", BANG | XFILE | NOSPC | TRLBAR),
@@ -441,6 +443,7 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("d", "delete", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
     c("delm", "delmarks", BANG | EXTRA | TRLBAR),
+    c("marks", "marks", EXTRA | TRLBAR),
     c("y", "yank", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
     c("m", "move", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
     c("t", "t", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
@@ -448,6 +451,8 @@ pub(super) const CMDS: &[CmdDef] = &[
     c(">", ">", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("<", "<", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("j", "join", BANG | RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c("ju", "jumps", TRLBAR),
+    c("oldf", "oldfiles", BANG | TRLBAR),
     c("fo", "fold", RANGE | WHOLEFOLD | TRLBAR),
     c("foldc", "foldclose", RANGE | BANG | WHOLEFOLD | TRLBAR),
     c("foldd", "folddoopen", RANGE | NEEDARG | EXTRA | NOTRLCOM),

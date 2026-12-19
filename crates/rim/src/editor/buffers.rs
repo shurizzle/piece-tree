@@ -1048,6 +1048,10 @@ impl Editor {
                 }
             }
             self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
+            // `do_ecmd`: `curwin->w_pcmark` goes back to line 1, column 0 on another file.
+            if self.buf.id == id {
+                self.buf.marks.insert('\'', Mark { line: 0, col: 0 });
+            }
             // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
             if self.buf.id != id && self.aborting() {
                 return Err(String::new());
@@ -1085,6 +1089,9 @@ impl Editor {
             self.au_buf_new(id, true);
             if self.buffer(id).is_some() {
                 self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
+                if self.buf.id == id {
+                    self.buf.marks.insert('\'', Mark { line: 0, col: 0 });
+                }
             }
             if self.buf.id != id && self.aborting() {
                 return Err(String::new());

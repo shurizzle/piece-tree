@@ -90,6 +90,18 @@ impl MsgBuf {
         }
     }
 
+    /// `msg_outtrans_len` with a group of its own (`hl_id != 0`): every piece, translated or not, is in `group`.
+    pub fn outtrans_group(&mut self, s: &str, group: &'static str) {
+        let mut one = String::new();
+        for c in s.chars() {
+            one.clear();
+            trans_in(&mut one, [c], false);
+            if !one.is_empty() {
+                self.puts_hl(&one, group);
+            }
+        }
+    }
+
     /// `msg_outtrans`: the chars `transchar` draws otherwise as it draws them, in `SpecialKey` (`HLF_8`).
     pub fn outtrans(&mut self, s: &str) {
         for c in s.chars() {
@@ -909,6 +921,20 @@ impl Editor {
         }
     }
 
+    /// `info_rows_each_marked_after_nl` of `ex_jumps`/`ex_changes`: the `msg_puts("\n>")` after the loop when the index is at
+    /// the end goes to the redirection even when the loop stopped at `-- More --` (`got_int`), and is shown otherwise.
+    pub(super) fn info_rows_each_marked_after_nl_tail(&mut self, rows: Vec<MsgBuf>, tail: &str) {
+        self.info_rows_each_marked_after_nl(rows);
+        if tail.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        self.capture_msg(tail, true);
+        if self.scripts.msg_silent == 0 && !self.got_int {
+            self.msgs.append(Level::Info, tail, keep);
+        }
+    }
+
     /// `info_rows_each` for a listing whose first row follows `msg_start()` (`list_functions`): the typed command line is
     /// scrolled away, not kept as a row, and the row that filled the screen stays whole in the redirection (`msg_start`
     /// writes the newline before `list_func_head` checks nothing; the loop tests `got_int` at the top of the next function).
@@ -928,6 +954,32 @@ impl Editor {
             }
             if self.scripts.msg_silent == 0 {
                 self.msgs.show(Level::Info, row, keep);
+                self.more_pause();
+            }
+        }
+    }
+
+    /// `ex_oldfiles`: `msg_start()` once, then each row followed by `msg_putchar('\n')` (the newline goes to the redirection
+    /// and the pager counts the row after it; a `q` at `-- More --` stops before the next row).
+    pub(super) fn info_rows_each_oldfiles(&mut self, rows: Vec<MsgBuf>) {
+        let keep = self.buf.opts.msg_history;
+        self.capture_msg("", false);
+        for (i, row) in rows.into_iter().enumerate() {
+            if self.got_int {
+                break;
+            }
+            self.capture_msg(&row.text, true);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.pending = row.marks;
+                if i == 0 {
+                    self.msgs.show(Level::Info, row.text, keep);
+                } else {
+                    self.msgs.append(Level::Info, &row.text, keep);
+                }
+            }
+            self.capture_msg("\n", true);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.append(Level::Info, "\n", keep);
                 self.more_pause();
             }
         }

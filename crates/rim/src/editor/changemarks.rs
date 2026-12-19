@@ -310,6 +310,223 @@ impl Editor {
         }
     }
 
+    /// `mark_line`: the text of the line at 1-based `lnum` from its first non-blank, cut to `Columns` less `lead_len` cells
+    /// (`ptr2cells`: an ASCII char is one cell, a Tab too); `-invalid-` when there is no such line.
+    pub(super) fn mark_line(&self, lnum: i64, lead_len: usize) -> String {
+        if lnum <= 0 || lnum > self.line_count() as i64 {
+            return "-invalid-".into();
+        }
+        let text = self.buf.doc.text().line((lnum - 1) as usize).to_string();
+        let s = text.trim_start_matches([' ', '\t']);
+        let mut len = 0usize;
+        let mut end = s.len();
+        for (i, c) in s.char_indices() {
+            len += if c.is_ascii() { 1 } else { super::graphemes::width(&c.to_string(), 1) };
+            if len >= self.cols.saturating_sub(lead_len) {
+                end = i;
+                break;
+            }
+        }
+        s[..end].to_string()
+    }
+
+    /// `fm_getname`: the line text of a mark in the current buffer (cut to `Columns - lead_len`), the home-replaced file
+    /// name of one in another buffer; none when that buffer is gone.
+    pub(super) fn mark_name(&self, fnum: usize, lnum: i64, lead_len: usize) -> Option<String> {
+        if fnum == self.buf.id {
+            return Some(self.mark_line(lnum, lead_len));
+        }
+        let b = self.buffer(fnum)?;
+        let home = std::env::var("HOME").unwrap_or_default();
+        Some(super::short_name(&b.path_name().unwrap_or_default(), &home))
+    }
+
+    /// `ex_marks`: `:marks [marks]` (`mark.c` `ex_marks` and `show_one_mark`): the marks set of the current buffer, the file
+    /// marks of the session, `'` and the special marks, each as a row of the listing with the line text in `Directory`.
+    pub(super) fn ex_marks(&mut self, arg: &str) -> Result<(), String> {
+        let arg = Some(arg).filter(|a| !a.is_empty());
+        let asked = |c: char| arg.is_none_or(|a| a.contains(c));
+        let mut rows: Vec<super::messages::MsgBuf> = Vec::new();
+        let mut did_title = false;
+        let lnum_of = |mk: Mark| if mk.line == GONE { 0 } else { mk.line as i64 + 1 };
+        if asked('\'') {
+            let mk = self.buf.marks.get(&'\'').copied().unwrap_or(Mark { line: 0, col: 0 });
+            self.show_local_mark(&mut rows, &mut did_title, '\'', mk);
+        }
+        for c in 'a'..='z' {
+            if asked(c)
+                && let Some(mk) = self.buf.marks.get(&c).copied()
+            {
+                self.show_local_mark(&mut rows, &mut did_title, c, mk);
+            }
+        }
+        for c in ('A'..='Z').chain('0'..='9') {
+            if !asked(c) {
+                continue;
+            }
+            let Some(&id) = self.file_mark_owner.get(&c) else { continue };
+            let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()) else { continue };
+            let current = id == self.buf.id;
+            let Some(name) = self.mark_name(id, lnum_of(mk), 15) else { continue };
+            show_one_mark(self, &mut rows, &mut did_title, c, mk, &name, current);
+        }
+        for c in ['"', '[', ']', '^', '.'] {
+            if asked(c)
+                && let Some(mk) = self.buf.marks.get(&c).copied()
+            {
+                self.show_local_mark(&mut rows, &mut did_title, c, mk);
+            }
+        }
+        // `b_visual.vi_start` and `vi_end`: rim keeps the pair sorted, and a lone `'>` is the only end set.
+        if asked('<') || asked('>') {
+            let (lo, hi) = (self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied());
+            let (start, end) = match (lo, hi) {
+                (Some(a), Some(b)) => {
+                    if (a.line, a.col) <= (b.line, b.col) {
+                        (Some(a), Some(b))
+                    } else {
+                        (Some(b), Some(a))
+                    }
+                }
+                (Some(a), None) => (Some(a), None),
+                (None, Some(b)) => (Some(b), None),
+                (None, None) => (None, None),
+            };
+            if asked('<')
+                && let Some(mk) = start
+            {
+                self.show_local_mark(&mut rows, &mut did_title, '<', mk);
+            }
+            if asked('>')
+                && let Some(mk) = end
+            {
+                self.show_local_mark(&mut rows, &mut did_title, '>', mk);
+            }
+        }
+        if rows.is_empty() {
+            return match arg {
+                None => {
+                    self.info("No marks set");
+                    Ok(())
+                }
+                Some(a) => Err(format!("E283: No marks matching \"{a}\"")),
+            };
+        }
+        self.info_rows_each_marked_after_nl(rows);
+        Ok(())
+    }
+
+    /// `ex_jumps`: the jump list of the window (`cleanup_jumplist` first), the current entry marked `>`, its distance, line
+    /// and column, the line text of an entry of this buffer in `Directory` and the file name of another plain; the final `>` when
+    /// the index is at the end.
+    pub(super) fn ex_jumps(&mut self) {
+        self.cleanup_jumplist(true);
+        let jumps = self.win.jumps.clone();
+        let idx = self.win.jump_idx;
+        let mut title = super::messages::MsgBuf::default();
+        title.puts_hl(" jump line  col file/text", "Title");
+        let mut rows = vec![title];
+        for (i, (buf, mk, _)) in jumps.iter().enumerate() {
+            if mk.line == GONE {
+                continue;
+            }
+            let lnum = mk.line as i64 + 1;
+            let mut name = self.mark_name(*buf, lnum, 16);
+            if name.is_none() && i == idx {
+                name = Some("-invalid-".into());
+            }
+            let Some(name) = name.filter(|n| !self.message_filtered(n)) else { continue };
+            let mut row = super::messages::MsgBuf::default();
+            let (marker, dist) = (if i == idx { '>' } else { ' ' }, i.abs_diff(idx));
+            row.puts(&format!("{marker} {dist:2} {lnum:5} {:4} ", mk.col));
+            if *buf == self.buf.id {
+                row.outtrans_group(&name, "Directory");
+            } else {
+                row.outtrans(&name);
+            }
+            rows.push(row);
+        }
+        let tail = if idx == jumps.len() { "\n>" } else { "" };
+        self.info_rows_each_marked_after_nl_tail(rows, tail);
+    }
+
+    /// `ex_changes`: the change list of the buffer, the current entry marked `>`, its distance, line and column, the line text
+    /// in `Directory`; the final `>` when the index is at the end. `:filter` is not applied (Neovim's `ex_changes` does not
+    /// ask it).
+    pub(super) fn ex_changes(&mut self) {
+        let changes = self.buf.changes.clone();
+        let idx = self.buf.change_idx;
+        let mut title = super::messages::MsgBuf::default();
+        title.puts_hl("change line  col text", "Title");
+        let mut rows = vec![title];
+        for (i, mk) in changes.iter().enumerate() {
+            if mk.line == GONE {
+                continue;
+            }
+            let lnum = mk.line as i64 + 1;
+            let name = self.mark_line(lnum, 17);
+            let mut row = super::messages::MsgBuf::default();
+            let (marker, dist) = (if i == idx { '>' } else { ' ' }, i.abs_diff(idx));
+            row.puts(&format!("{marker} {dist:3} {lnum:5} {:4} ", mk.col));
+            row.outtrans_group(&name, "Directory");
+            rows.push(row);
+        }
+        let tail = if idx == changes.len() { "\n>" } else { "" };
+        self.info_rows_each_marked_after_nl_tail(rows, tail);
+    }
+
+    /// `ex_oldfiles`: `v:oldfiles` as `N: path` rows (`msg_outnum`, `": "`, `msg_outtrans`), `:filter` tested on the path
+    /// (the number is the place in the list), `q` at `-- More --` stops and clears `got_int`; `:browse oldfiles` asks for a
+    /// number after the listing and edits that file.
+    pub(super) fn ex_oldfiles(&mut self) {
+        let items: Vec<super::script::Value> = match self.vim_vars.borrow().get("oldfiles") {
+            Some(super::script::Value::List(l)) => l.borrow().items.iter().map(|i| i.tv.clone()).collect(),
+            _ => Vec::new(),
+        };
+        let mut rows: Vec<super::messages::MsgBuf> = Vec::new();
+        for (i, v) in items.iter().enumerate() {
+            let fname = match self.to_string(v) {
+                Ok(s) => s,
+                Err(m) => {
+                    self.error(m);
+                    return;
+                }
+            };
+            if self.message_filtered(&fname) {
+                continue;
+            }
+            let mut row = super::messages::MsgBuf::default();
+            row.puts(&format!("{}: ", i + 1));
+            row.outtrans(&fname);
+            rows.push(row);
+        }
+        self.msgs.scroll = true;
+        self.info_rows_each_oldfiles(rows);
+        self.got_int = false;
+        if !self.scripts.cmod_browse {
+            return;
+        }
+        self.scripts.cmod_browse = false;
+        let typed = super::script::prompt_line(self, "Type number and <Enter> (q or empty cancels): ");
+        let nr = typed.as_deref().map_or(0, atoi);
+        if nr <= 0 || nr as usize > items.len() {
+            return;
+        }
+        let Ok(fname) = self.to_string(&items[nr as usize - 1]) else { return };
+        let fname = super::script::evalvars::expand_env_save(&fname);
+        if !self.check_can_set_curbuf(false) {
+            return;
+        }
+        if let Err(e) = self.edit_file(&fname, false, true) {
+            self.error(e);
+        }
+    }
+
+    fn show_local_mark(&self, rows: &mut Vec<super::messages::MsgBuf>, did_title: &mut bool, c: char, mk: Mark) {
+        let lnum = if mk.line == GONE { 0 } else { mk.line as i64 + 1 };
+        show_one_mark(self, rows, did_title, c, mk, &self.mark_line(lnum, 15), true);
+    }
+
     /// The buffer a file mark is in, when it is not this one.
     pub(super) fn file_mark_elsewhere(&self, c: char) -> Option<usize> {
         self.file_mark_owner.get(&c).copied().filter(|&id| id != self.buf.id && self.buffer(id).is_some())
@@ -582,4 +799,45 @@ impl Editor {
             }
         }
     }
+}
+
+/// `show_one_mark`: the title once, then the row ` %c %6ld %4d <name>`; the name of the current buffer (its line text) in
+/// `Directory`. A mark deleted (`GONE`, lnum 0) or filtered out by `:filter` gives no row.
+fn show_one_mark(
+    e: &Editor,
+    rows: &mut Vec<super::messages::MsgBuf>,
+    did_title: &mut bool,
+    c: char,
+    mk: Mark,
+    name: &str,
+    current: bool,
+) {
+    if mk.line == GONE || e.message_filtered(name) {
+        return;
+    }
+    if !*did_title {
+        let mut t = super::messages::MsgBuf::default();
+        t.puts_hl("mark line  col file/text", "Title");
+        rows.push(t);
+        *did_title = true;
+    }
+    let mut row = super::messages::MsgBuf::default();
+    row.puts(&format!(" {c} {:6} {:4} ", mk.line + 1, mk.col));
+    if current {
+        row.outtrans_group(name, "Directory");
+    } else {
+        row.outtrans(name);
+    }
+    rows.push(row);
+}
+
+/// `atoi`: blanks, an optional sign, the digits before anything else.
+fn atoi(s: &str) -> i64 {
+    let t = s.trim_start_matches([' ', '\t']);
+    let (neg, t) = match t.strip_prefix('-') {
+        Some(r) => (true, r),
+        None => (false, t.strip_prefix('+').unwrap_or(t)),
+    };
+    let n = t.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| a.wrapping_mul(10).wrapping_add(i64::from(d - b'0')));
+    if neg { n.wrapping_neg() } else { n }
 }
