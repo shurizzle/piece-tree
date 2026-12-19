@@ -32,6 +32,7 @@ mod exceptions;
 mod exnames;
 mod expr;
 pub(in crate::editor) mod funcs;
+mod hashtab;
 mod heredoc;
 mod keycodes;
 pub(in crate::editor) mod mapfuncs;
@@ -66,6 +67,11 @@ use super::{
 use value::RcStr;
 pub(super) use docmd::{Frame, State};
 
+/// The empty Dictionary of a scope of variables, whose keys keep Neovim's hashtable order.
+pub(super) fn new_vars() -> Vars {
+    Vars::new(std::cell::RefCell::new(value::DictData::tracked()))
+}
+
 /// The `v:` dictionary at start.
 pub(in crate::editor) fn init_vim_vars() -> Vars {
     {
@@ -88,6 +94,13 @@ pub(in crate::editor) fn init_vim_vars() -> Vars {
             x.borrow_mut().lock = value::Lock::Fixed;
         }
     }
+    let mut ht = Box::new(hashtab::HashTab::default());
+    for &(name, _, _) in vimvars::VIMVARS {
+        if d.map.contains_key(name) {
+            ht.add(name.into());
+        }
+    }
+    d.order = Some(ht);
     Vars::new(std::cell::RefCell::new(d))
 }
 }
@@ -413,29 +426,47 @@ impl Editor {
         }
     }
 
-    /// `list_hashtable_vars`: the variables of a scope, in the order of the names (the map's own is arbitrary).
+    /// `list_hashtable_vars`: the variables of a scope, in the slot order of Neovim's hashtable (`dict.order`).
     fn hashtable_lines(&self, scope: Scope, prefix: &str, out: &mut Vec<String>) {
         let dict = self.vars(scope).borrow();
-        let mut vars: Vec<(&RcStr, &Value)> = dict.iter().collect();
-        vars.sort_by_key(|&(k, _)| k);
+        let keys: Vec<RcStr> = match &dict.order {
+            Some(ht) => ht.in_order(),
+            None => {
+                let mut v: Vec<RcStr> = dict.map.keys().cloned().collect();
+                v.sort();
+                v
+            }
+        };
         // `empty` is false for `s:` and `v:`: a String that was never set (NULL) is not listed. rim has no NULL
         // String, so an empty one in `v:` stands for it.
         let skip = |v: &Value| scope == Scope::Vim && matches!(v, Value::Str(s) if s.is_empty());
         // `message_filtered` of the name with its prefix.
-        out.extend(vars.into_iter().filter(|&(k, v)| !skip(v) && !self.message_filtered(&format!("{prefix}{k}"))).map(|(k, v)| list_line(&format!("{prefix}{k}"), v)));
+        for k in keys {
+            let Some(it) = dict.map.get(&k) else { continue };
+            if skip(&it.tv) || self.message_filtered(&format!("{prefix}{k}")) {
+                continue;
+            }
+            out.push(list_line(&format!("{prefix}{k}"), &it.tv));
+        }
     }
 
-    /// `list_arg_vars`: `:let x y` shows each variable (with its subscripts), `:let g:` the variables of a scope.
+    /// `list_arg_vars`: `:let x y` shows each variable (with its subscripts), `:let g:` the variables of a scope. The rows are one
+    /// message written row by row (`list_one_var_a`); an error comes after the rows shown so far and ends the listing (`error` skips
+    /// the other arguments).
     fn list_arg_vars(&mut self, arg: &str) {
         let (mut error, mut p) = (false, 0usize);
-        while !expr::ends_excmd(arg.as_bytes().get(p).copied().unwrap_or(0)) {
+        let mut lines: Vec<String> = Vec::new();
+        while !expr::ends_excmd(arg.as_bytes().get(p).copied().unwrap_or(0)) && !self.got_int {
             let rest = &arg[p..];
             if error {
                 p += cmdline::find_name_end(rest, 3);
                 let c = arg.as_bytes().get(p).copied().unwrap_or(0);
                 if c != b' ' && c != b'\t' && !expr::ends_excmd(c) {
                     let t = self.tail(arg, p);
-                    self.error(format!("E488: Trailing characters: {t}"));
+                    self.flush_var_list(&mut lines);
+                    if !self.got_int {
+                        self.error(format!("E488: Trailing characters: {t}"));
+                    }
                     break;
                 }
             } else {
@@ -446,14 +477,25 @@ impl Editor {
                     lval::NameLen::Bad(m) => {
                         // Expanding curly braces failed: this overrules the message of the expression.
                         if let Some(m) = m {
+                            self.flush_var_list(&mut lines);
+                            if self.got_int {
+                                break;
+                            }
                             self.error(m);
                         }
                         let t = self.tail(arg, p);
-                        self.error(format!("E475: Invalid argument: {t}"));
+                        self.flush_var_list(&mut lines);
+                        if !self.got_int {
+                            self.error(format!("E475: Invalid argument: {t}"));
+                        }
                         break;
                     }
                     lval::NameLen::None(m) => {
                         if let Some(m) = m {
+                            self.flush_var_list(&mut lines);
+                            if self.got_int {
+                                break;
+                            }
                             self.error(m);
                         }
                         error = true;
@@ -462,6 +504,10 @@ impl Editor {
                         let name = alias.unwrap_or_else(|| arg[name_start..name_start + len].to_string());
                         match self.eval_variable(&name) {
                             Err(f) => {
+                                self.flush_var_list(&mut lines);
+                                if self.got_int {
+                                    break;
+                                }
                                 if let expr::Fail::Msg(m) = f {
                                     self.error(m);
                                 }
@@ -473,6 +519,10 @@ impl Editor {
                                 let mut r = q;
                                 match self.handle_subscript(arg, &mut r, v, true) {
                                     Err(f) => {
+                                        self.flush_var_list(&mut lines);
+                                        if self.got_int {
+                                            break;
+                                        }
                                         if let expr::Fail::Msg(m) = f {
                                             self.error(m);
                                         }
@@ -482,20 +532,26 @@ impl Editor {
                                     Ok(val) => {
                                         if r == q && name.len() == 2 && name.ends_with(':') {
                                             match name.as_bytes()[0] {
-                                                b'g' | b'b' | b'w' | b't' | b'v' | b's' => self.list_scope(&name),
+                                                b'g' | b'b' | b'w' | b't' | b'v' | b's' => {
+                                                    let (scope, _) = self.scope_of(&name);
+                                                    self.hashtable_lines(scope, if name == "g:" { "" } else { name.as_str() }, &mut lines);
+                                                }
                                                 // `list_func_vars`: only inside a function.
                                                 b'l' => {
                                                     if !self.scripts.calls.is_empty() {
-                                                        self.list_scope(&name);
+                                                        self.hashtable_lines(Scope::Func, name.as_str(), &mut lines);
                                                     }
                                                 }
-                                                _ => self.error(format!("E738: Can't list variables for {name}")),
+                                                _ => {
+                                                    self.flush_var_list(&mut lines);
+                                                    if !self.got_int {
+                                                        self.error(format!("E738: Can't list variables for {name}"));
+                                                    }
+                                                }
                                             }
                                         } else {
                                             let used = if r == q { name.as_str() } else { &arg[name_start..r] };
-                                            self.msgs.listing = true;
-                                            self.info_puts(list_line(used, &val));
-                                            self.msgs.listing = false;
+                                            lines.push(list_line(used, &val));
                                         }
                                         p = r;
                                     }
@@ -507,14 +563,17 @@ impl Editor {
             }
             p = expr::skipwhite(arg, p);
         }
+        self.flush_var_list(&mut lines);
     }
 
-    /// `:let g:`: the variables of a scope, by name.
-    fn list_scope(&mut self, name: &str) {
-        let mut lines = Vec::new();
-        self.hashtable_lines(self.scope_of(name).0, if name == "g:" { "" } else { name }, &mut lines);
+    /// The rows of `list_arg_vars` collected so far: one message, paged as `msg_puts_display` writes it; `q` at `-- More --`
+    /// leaves the next row's text in a redirection (`list_one_var_a` checks `got_int` at the loop top only).
+    fn flush_var_list(&mut self, lines: &mut Vec<String>) {
+        if lines.is_empty() {
+            return;
+        }
         self.msgs.listing = true;
-        self.info_rows_paged(lines.join("\n"), false, super::messages::AfterQ::RowText);
+        self.info_rows_paged(std::mem::take(lines).join("\n"), false, super::messages::AfterQ::RowText);
         self.msgs.listing = false;
     }
 

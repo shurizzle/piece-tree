@@ -10165,6 +10165,85 @@ fn input_completes_with_its_completion_argument() {
     assert_eq!(e.eval_text("g:r").unwrap(), "abcd");
 }
 
+/// Types `:let g:r = inputlist(list)` and `keys` at 50x6, returning the screen before each key and after the command, and g:r.
+fn inputlist_case(list: &str, keys: &str) -> (Vec<Vec<String>>, String) {
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    fn key_of(c: char) -> KeyEvent {
+        match c {
+            '\n' => KeyCode::Enter.into(),
+            '\x01'..='\x1a' => char_key(c),
+            c => KeyCode::Char(c).into(),
+        }
+    }
+    let text = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    e.command("set ls=0 nonu nornu ru sc more");
+    e.command("redir => g:zz");
+    e.frame(50, 6);
+    let queue: Rc<RefCell<VecDeque<KeyEvent>>> = Rc::new(RefCell::new(keys.chars().map(key_of).collect()));
+    let shots: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, sh, p) = (queue.clone(), shots.clone(), prev.clone());
+    let snap = |e: &mut Editor| screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect::<Vec<String>>();
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(snap(e));
+        }
+        got.or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in format!(":let g:r = inputlist({list})\n").chars() {
+        e.key(key_of(c));
+    }
+    shots.borrow_mut().push(snap(&mut e));
+    while let Some(k) = queue.borrow_mut().pop_front() {
+        e.key(k);
+        shots.borrow_mut().push(snap(&mut e));
+    }
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    let r = e.eval_text("g:r").unwrap_or_default();
+    let got = shots.take();
+    (got, r)
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn inputlist_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `f_inputlist` starts the list on the last row with
+    // `lines_left = Rows`; each item's line break scrolls the screen and pauses at `-- More --` when the rows are used up. Space
+    // scrolls a page, `j` one line, and `q` only ends that prompt: the rest of the list is still written (`lines_left = Rows - 1`)
+    // and the number is asked for. The question wraps at 50 columns and scrolls the list up one row. `:redir` gets the items only.
+    let list = "['Pick', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6', 'item7', 'item8']";
+    let more = ["item1", "item2", "item3", "item4", "item5", "-- More --"];
+    let prompt = ["item5", "item6", "item7", "item8", "Type number and <Enter> or click with the mouse (q", " or empty cancels):"];
+    let typed = ["item5", "item6", "item7", "item8", "Type number and <Enter> or click with the mouse (q", " or empty cancels): 3"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, r) = inputlist_case(list, " 3\n");
+    assert_eq!(r, "3");
+    assert_eq!(shots.len(), 4);
+    assert_eq!(shots[0], more);
+    assert_eq!(shots[1], prompt);
+    assert_eq!(shots[2], typed);
+    assert_eq!(shots[3], win);
+    let (shots, r) = inputlist_case(list, "q3\n");
+    assert_eq!(r, "3");
+    assert_eq!(shots.len(), 4);
+    assert_eq!(shots[0], more);
+    assert_eq!(shots[1], prompt);
+    assert_eq!(shots[2], typed);
+    assert_eq!(shots[3], win);
+    // `j` moves the page one line on and asks again.
+    let (shots, r) = inputlist_case(list, "j 3\n");
+    assert_eq!(r, "3");
+    assert_eq!(shots.len(), 5);
+    assert_eq!(shots[0], more);
+    assert_eq!(shots[1], ["item2", "item3", "item4", "item5", "item6", "-- More --"]);
+    assert_eq!(shots[2], prompt);
+    assert_eq!(shots[3], typed);
+    assert_eq!(shots[4], win);
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_click_answers_inputlist_as_in_neovim() {
@@ -10172,8 +10251,8 @@ fn a_click_answers_inputlist_as_in_neovim() {
     // depend on 'mouse'. The first line of the list is 0, the question is on the last row.
     let mut e = ed("");
     for (list, rows) in [
-        ("['Pick', '1. a', '2. b', '3. c']", [(0, -19), (10, -9), (18, -1), (19, 0), (20, 1), (21, 2), (22, 3), (23, 0)]),
-        ("['one']", [(0, -22), (10, -12), (18, -4), (19, -3), (21, -1), (22, 0), (23, 0), (20, -2)]),
+        ("['Pick', '1. a', '2. b', '3. c']", [(0, -19), (10, -9), (18, -1), (19, 0), (20, 1), (21, 2), (22, 3)]),
+        ("['one']", [(0, -22), (10, -12), (18, -4), (19, -3), (21, -1), (22, 0), (20, -2)]),
     ] {
         for (row, want) in rows {
             e.set_key_reader(Box::new(move |e, _, _| {
@@ -10184,6 +10263,66 @@ fn a_click_answers_inputlist_as_in_neovim() {
             assert_eq!(e.eval_text("g:r").unwrap(), want.to_string(), "{list} row {row}");
         }
     }
+    // A list taller than the screen, at 50x6: after Space the question wraps to two rows and scrolls the list up one; the row a
+    // click picks is `len - (cmdline_row - row)` with `cmdline_row` the first row of the question (rows 0..3 are item5..item8).
+    // A click on the question (rows 4, 5) waits for another key or click, as `getcmdline_prompt` does (`mouse_row < cmdline_row`).
+    let list = "['Pick', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6', 'item7', 'item8']";
+    for (row, want) in [(0, 5), (1, 6), (2, 7), (3, 8)] {
+        let mut e = ed("");
+        e.command("set ls=0 nonu nornu ru sc more");
+        e.frame(50, 6);
+        let mut first = true;
+        e.set_key_reader(Box::new(move |e, _, _| {
+            if std::mem::take(&mut first) {
+                return Some(KeyCode::Char(' ').into());
+            }
+            e.dialog_click = Some(row);
+            Some(KeyCode::Function(super::DIALOG_MOUSE_KEY).into())
+        }));
+        feed(&mut e, &format!(":let g:r = inputlist({list})\n"));
+        assert_eq!(e.eval_text("g:r").unwrap(), want.to_string(), "paged row {row}");
+    }
+    // A click on the question row then one on an item: the first is ignored, the second answers.
+    for (ask_row, want) in [(4, 6), (5, 8)] {
+        let mut e = ed("");
+        e.command("set ls=0 nonu nornu ru sc more");
+        e.frame(50, 6);
+        let mut step = 0;
+        e.set_key_reader(Box::new(move |e, _, _| {
+            step += 1;
+            match step {
+                1 => Some(KeyCode::Char(' ').into()),
+                2 => {
+                    e.dialog_click = Some(ask_row);
+                    Some(KeyCode::Function(super::DIALOG_MOUSE_KEY).into())
+                }
+                _ => {
+                    e.dialog_click = Some(want - 5);
+                    Some(KeyCode::Function(super::DIALOG_MOUSE_KEY).into())
+                }
+            }
+        }));
+        feed(&mut e, &format!(":let g:r = inputlist({list})\n"));
+        assert_eq!(e.eval_text("g:r").unwrap(), want.to_string(), "question row {ask_row}");
+    }
+    // A click on the question row then `q`: the click is ignored and `q` cancels with 0.
+    let mut e = ed("");
+    e.command("set ls=0 nonu nornu ru sc more");
+    e.frame(50, 6);
+    let mut step = 0;
+    e.set_key_reader(Box::new(move |e, _, _| {
+        step += 1;
+        match step {
+            1 => Some(KeyCode::Char(' ').into()),
+            2 => {
+                e.dialog_click = Some(5);
+                Some(KeyCode::Function(super::DIALOG_MOUSE_KEY).into())
+            }
+            _ => Some(KeyCode::Char('q').into()),
+        }
+    }));
+    feed(&mut e, &format!(":let g:r = inputlist({list})\n"));
+    assert_eq!(e.eval_text("g:r").unwrap(), "0");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
@@ -13164,6 +13303,31 @@ fn highlight_listing_pages_as_neovim() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
+fn let_listing_hash_order_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty, clean): `:let` walks the hashtable of global variables by
+    // its slots (`hashtab.c`), not sorted by name. These names are in hash order: iota, eta, zeta, delta, alpha, kappa, omega, zz,
+    // gamma, beta, theta. `q` at the page writes the next row's text to the redirection (`list_one_var_a` checks `got_int` at the
+    // loop top only).
+    let setup = [
+        "let g:alpha = 1", "let g:beta = 2", "let g:gamma = 3", "let g:delta = 4", "let g:omega = 5",
+        "let g:zeta = 6", "let g:kappa = 7", "let g:eta = 8", "let g:theta = 9", "let g:iota = 10",
+    ];
+    let row = |n: &str, v: &str| format!("{n:<22}{v}");
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&setup, ":let", "q");
+    assert_eq!(shots.len(), 2);
+    let first = [row("iota", "#10"), row("eta", "#8"), row("zeta", "#6"), row("delta", "#4"), row("alpha", "#1")];
+    let mut want = first.to_vec();
+    want.push("-- More --".to_string());
+    assert_eq!(shots[0], want);
+    assert_eq!(shots[1], win);
+    let mut all = first.to_vec();
+    all.push(row("kappa", "#7"));
+    assert_eq!(redir, format!("\n\n{}", all.join("\n")));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
 fn messages_listing_pages_as_neovim() {
     // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:messages` shows the history entries without the typed
     // command line; `ex_messages` does not check `got_int`, but `msg_multiline` does once per entry, so after `q` the redirection
@@ -13221,4 +13385,46 @@ fn let_listing_pages_as_neovim() {
     assert_eq!(shots[1], win);
     let prefix = ["a", "b", "c", "d", "e"].iter().enumerate().map(|(i, c)| row(c, &format!("#{}", i + 1))).collect::<Vec<_>>().join("\n");
     assert_eq!(redir, format!("\n\n{prefix}\n{}", row("zz", " ")));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn let_arg_vars_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:let g:a g:b ...` writes the rows of `list_one_var_a` as one
+    // message; `q` at `-- More --` leaves the next row's text in the redirection (no trailing newline). An unknown variable flushes
+    // the rows shown so far, then writes E121 as the next row and skips the arguments after it (`error` in `list_arg_vars`).
+    let setup = ["let g:a = 1", "let g:b = 2", "let g:c = 3", "let g:d = 4", "let g:e = 5", "let g:f = 6", "let g:g = 7", "let g:h = 8"];
+    let row = |n: &str, v: &str| format!("{n:<22}{v}");
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let cmd = ":let g:a g:b g:c g:d g:e g:f g:g g:h";
+    let first = [row("g:a", "#1"), row("g:b", "#2"), row("g:c", "#3"), row("g:d", "#4"), row("g:e", "#5")];
+    let mut more = first.to_vec();
+    more.push("-- More --".to_string());
+    let (shots, redir) = paged_case(&setup, cmd, "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], more);
+    assert_eq!(shots[1], win);
+    assert_eq!(redir, format!("\n\n{}\n{}", first.join("\n"), row("g:f", "#6")));
+    let all: Vec<String> = (0..8).map(|i| row(&format!("g:{}", (b'a' + i) as char), &format!("#{}", i + 1))).collect();
+    let (shots, redir) = paged_case(&setup, cmd, " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[0], more);
+    assert_eq!(shots[1], [row("g:d", "#4"), row("g:e", "#5"), row("g:f", "#6"), row("g:g", "#7"), row("g:h", "#8"), "Press ENTER or type command to continue".to_string()]);
+    assert_eq!(shots[2], win);
+    assert_eq!(redir, format!("\n\n{}", all.join("\n")));
+    // An E121 in the middle: the rows before it and the error, with the arguments after it skipped.
+    let (shots, redir) = paged_case(&setup, ":let g:a g:b g:c nosuch g:e g:f g:g g:h", "");
+    assert_eq!(shots.len(), 1);
+    assert_eq!(
+        shots[0],
+        [String::new(), row("g:a", "#1"), row("g:b", "#2"), row("g:c", "#3"), "E121: Undefined variable: nosuch".into(), "Press ENTER or type command to continue".into()]
+    );
+    assert_eq!(redir, format!("\n\n{}\nE121: Undefined variable: nosuch", all[..3].join("\n")));
+    // The error past the first page: Space shows the next page with the error, then the hit-enter prompt.
+    let (shots, redir) = paged_case(&setup, ":let g:a g:b g:c g:d g:e g:f nosuch g:g g:h", " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[0], more);
+    assert_eq!(shots[1], [row("g:c", "#3"), row("g:d", "#4"), row("g:e", "#5"), row("g:f", "#6"), "E121: Undefined variable: nosuch".into(), "Press ENTER or type command to continue".into()]);
+    assert_eq!(shots[2], win);
+    assert_eq!(redir, format!("\n\n{}\nE121: Undefined variable: nosuch", all[..6].join("\n")));
 }

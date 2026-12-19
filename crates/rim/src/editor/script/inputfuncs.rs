@@ -4,6 +4,7 @@
 use super::{Value, funcs::int};
 use crate::editor::cmdline::InputLine;
 use crate::editor::{Editor, Mode};
+use crate::keys::{KeyCode, KeyModifiers};
 
 fn string(s: impl AsRef<str>) -> Value {
     Value::Str(s.as_ref().into())
@@ -328,16 +329,103 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
         return int(0);
     };
     let items: Vec<Value> = l.borrow().items.iter().map(|i| i.tv.clone()).collect();
-    let mut text = String::new();
+    let mut io = String::new();
+    let mut strings = Vec::new();
     for v in &items {
-        text.push_str(&e.tv_str(v));
-        text.push('\n');
+        let s = e.tv_str(v);
+        io.push_str(&s);
+        io.push('\n');
+        strings.push(s);
     }
-    // The question is on the command line; `:redir` collects the items only.
-    e.capture_msg(&text, false);
-    text.push_str("Type number and <Enter> or click with the mouse (q or empty cancels): ");
-    e.show_echo(text);
+    // `:redir` collects the items and their line breaks, not the question (`getcmdline_prompt`).
+    e.capture_msg(&io, false);
+    let question = "Type number and <Enter> or click with the mouse (q or empty cancels): ";
+    let body = if strings.is_empty() { String::new() } else { format!("{}\n", strings.join("\n")) };
+    let base = format!("{body}{question}");
+    let keep = e.buf.opts.msg_history;
+    e.msgs.show_with(crate::editor::messages::Level::Info, base.clone(), keep, false);
+    e.msgs.pager = None;
+    e.msgs.prompt = false;
+    e.msgs.more_at = None;
+    // `f_inputlist`: `msg_row = Rows - 1`, `lines_left = Rows`, `msg_scroll = true`; each item ends in a line break that scrolls the
+    // screen, and `msg_puts_display` pauses at `-- More --` when the `Rows` lines are used up.
+    let rows = e.term_rows.max(1);
+    let page = rows.saturating_sub(1).max(1);
+    if !e.headless && e.buf.opts.more && e.key_reader.is_some() && e.scripts.msg_silent == 0 {
+        let counts: Vec<usize> = strings.iter().map(|s| e.msg_lines(s, e.cols).len().max(1)).collect();
+        let mut scroll = 0usize;
+        let mut lines_left = rows;
+        for d in counts {
+            for _ in 0..d {
+                scroll += 1;
+                lines_left = lines_left.saturating_sub(1);
+                if lines_left != 0 {
+                    continue;
+                }
+                let mut top = scroll.saturating_sub(page);
+                loop {
+                    e.msgs.pager = Some(top);
+                    e.msgs.page = page;
+                    e.msgs.total = scroll;
+                    e.msgs.prompt = true;
+                    e.msgs.more_at = None;
+                    let Some(key) = dialog_key(e) else {
+                        e.msgs.more_off = true;
+                        break;
+                    };
+                    let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+                    let back = match (key.code, ctrl) {
+                        (KeyCode::Char('b'), _) | (KeyCode::PageUp, _) => Some(page),
+                        (KeyCode::Char('u'), _) => Some((rows / 2).max(1)),
+                        (KeyCode::Char('k') | KeyCode::Up | KeyCode::Backspace, false) => Some(1),
+                        (KeyCode::Char('g'), false) => Some(usize::MAX),
+                        _ => None,
+                    };
+                    if let Some(n) = back {
+                        top = if n == usize::MAX { 0 } else { top.saturating_sub(n) };
+                        continue;
+                    }
+                    let on = match (key.code, ctrl) {
+                        (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false) | (KeyCode::Char('f'), true) => Some(page),
+                        (KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY), _) => Some(page),
+                        (KeyCode::Char('d'), _) => Some((rows / 2).max(1)),
+                        (KeyCode::Char('j') | KeyCode::Enter | KeyCode::Down, false) => Some(1),
+                        (KeyCode::Char('G'), false) => Some(999999),
+                        _ => None,
+                    };
+                    if let Some(n) = on {
+                        lines_left = n;
+                        break;
+                    }
+                    let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
+                    if stop {
+                        // `do_more_prompt`: `got_int` stops this prompt only; the rest of the list still prints (`lines_left = Rows - 1`).
+                        e.got_int = true;
+                        lines_left = page;
+                        break;
+                    }
+                }
+                if e.msgs.more_off {
+                    break;
+                }
+            }
+            if e.msgs.more_off {
+                break;
+            }
+        }
+        // `getcmdline_prompt` -> `command_line_enter` clears `got_int`.
+        e.got_int = false;
+    }
+    e.msgs.pager = None;
+    e.msgs.page = 0;
+    e.msgs.total = 0;
+    e.msgs.prompt = false;
+    e.msgs.more_at = Some(usize::MAX);
     let (mut n, mut neg, mut typed) = (0i64, false, 0);
+    let mut shown = String::new();
+    let update = |e: &mut Editor, shown: &str| {
+        e.msgs.replace_text(format!("{base}{shown}"));
+    };
     loop {
         let Some(ev) = dialog_key(e) else { return int(0) };
         use crate::keys::{KeyCode, KeyModifiers};
@@ -346,23 +434,40 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
             KeyCode::Char(c @ '0'..='9') if !ctrl => {
                 n = n.wrapping_mul(10).wrapping_add(i64::from(c as u8 - b'0'));
                 typed += 1;
+                shown.push(c);
+                update(e, &shown);
             }
-            KeyCode::Char('-') if !ctrl && typed == 0 && !neg => neg = true,
+            KeyCode::Char('-') if !ctrl && typed == 0 && !neg => {
+                neg = true;
+                shown.push('-');
+                update(e, &shown);
+            }
             KeyCode::Backspace | KeyCode::Delete => {
                 typed = i32::max(typed - 1, 0);
                 n /= 10;
+                shown.pop();
+                update(e, &shown);
             }
             KeyCode::Char('h') if ctrl => {
                 typed = i32::max(typed - 1, 0);
                 n /= 10;
+                shown.pop();
+                update(e, &shown);
             }
-            // A click on an item: its number (the first line of the list is 0), as `prompt_for_number` gives it; one on the question is 0.
+            // A click on an item: its number, as `prompt_for_number` gives it (`tv_list_len(l) - (cmdline_row - mouse_row)`);
+            // `cmdline_row` is the top row of the question, which scrolls up as it wraps. A click on the question or below it
+            // is not an answer: `getcmdline_prompt` treats it as a command-line click and keeps reading (`mouse_row < cmdline_row`).
             KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY) => {
                 let row = e.dialog_click.take().unwrap_or(0);
-                let first = i64::try_from(e.term_rows).unwrap_or(0) - 1 - i64::try_from(items.len()).unwrap_or(0);
-                let n = i64::try_from(row).unwrap_or(0) - first;
+                let p = e.msg_lines(&format!("{question}{shown}"), e.cols).len().max(1);
+                let cmdline_row = i64::try_from(e.term_rows.saturating_sub(p)).unwrap_or(0);
+                if i64::try_from(row).unwrap_or(0) >= cmdline_row {
+                    continue;
+                }
+                let len = i64::try_from(items.len()).unwrap_or(0);
+                let n = len - (cmdline_row - i64::try_from(row).unwrap_or(0));
                 e.msgs.clear();
-                return int(if n >= i64::try_from(items.len()).unwrap_or(0) { 0 } else { n });
+                return int(if n >= len { 0 } else { n });
             }
             KeyCode::Escape | KeyCode::Char('q') => {
                 e.msgs.clear();

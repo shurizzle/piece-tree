@@ -230,7 +230,7 @@ impl Buffer {
             last_visual: None,
             visual_eval: None,
             syntax: None,
-            vars: Default::default(),
+            vars: super::script::new_vars(),
             wininfo: Vec::new(),
             has_qf_entry: 0,
             qf_stack_buf: false,

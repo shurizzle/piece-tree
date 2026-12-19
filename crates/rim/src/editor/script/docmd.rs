@@ -354,7 +354,7 @@ pub(in crate::editor) struct State {
 
 impl State {
     pub fn new() -> Self {
-        Self { vars: vec![Vars::default()], maxfuncdepth: 100, ..Self::default() }
+        Self { vars: vec![super::new_vars()], maxfuncdepth: 100, ..Self::default() }
     }
 
     /// `reset_last_sourcing`: the next error names its file and line again.
@@ -1837,7 +1837,7 @@ impl Editor {
         let next = self.scripts.vars.len();
         let id = *self.scripts.ids.entry(PathBuf::from(&name)).or_insert(next);
         if id == next {
-            self.scripts.vars.push(Vars::default());
+            self.scripts.vars.push(super::new_vars());
         }
         let before = std::mem::replace(&mut self.scripts.cur, id);
         self.scripts.last_seq += 1;

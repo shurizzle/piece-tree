@@ -555,6 +555,13 @@ impl Messages {
     }
 
     /// `s` (no line break) written on the row of the message, after it: the key typed at a prompt.
+    /// Replaces the text of the message shown (`redrawcmd` of a prompt when keys are typed).
+    pub fn replace_text(&mut self, text: String) {
+        let Some((level, _)) = self.cur.clone() else { return };
+        self.cur = Some((level, text));
+        self.seq += 1;
+    }
+
     pub fn put_after(&mut self, s: &str) {
         let Some((level, text)) = self.cur.take() else { return };
         self.cur = Some((level, text + s));

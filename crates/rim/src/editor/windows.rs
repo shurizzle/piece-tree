@@ -173,7 +173,7 @@ impl Window {
             llist_ref: None,
             opts: WinOpts::default(),
             all_opts: WinOpts::default(),
-            vars: Default::default(),
+            vars: super::script::new_vars(),
             localdir: None,
             prevdir: None,
             wcol: 0,

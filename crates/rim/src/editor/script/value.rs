@@ -7,6 +7,8 @@ use dumpster::Trace;
 
 use crate::string_builder::StringBuilder;
 
+use super::hashtab::HashTab;
+
 
 /// Lists and Dictionaries are shared by reference, like vim's: `let b = a` makes two names of one
 /// list. The cycle-collecting `Gc` frees the ones that point to themselves.
@@ -195,11 +197,18 @@ impl DictItem {
 pub(in crate::editor) struct DictData {
     pub lock: Lock,
     pub map: HashMap<RcStr, DictItem>,
+    /// Neovim's hashtable order, for the tables of variables (`:let`, `:let g:`...); None for other Dictionaries.
+    pub order: Option<Box<HashTab>>,
 }
 
 impl DictData {
     pub fn new(items: DictMap) -> DictData {
-        DictData { lock: Lock::Unlocked, map: items.into_iter().map(|(k, v)| (k, DictItem::new(v))).collect() }
+        DictData { lock: Lock::Unlocked, map: items.into_iter().map(|(k, v)| (k, DictItem::new(v))).collect(), order: None }
+    }
+
+    /// An empty Dictionary whose keys keep Neovim's hashtable order (a scope of variables).
+    pub fn tracked() -> DictData {
+        DictData { lock: Lock::Unlocked, map: HashMap::new(), order: Some(Box::default()) }
     }
 
     pub fn len(&self) -> usize {
@@ -223,14 +232,23 @@ impl DictData {
         match self.map.get_mut(&k) {
             Some(i) => Some(std::mem::replace(&mut i.tv, v)),
             None => {
-                self.map.insert(k, DictItem::new(v));
+                self.map.insert(k.clone(), DictItem::new(v));
+                if let Some(ht) = &mut self.order {
+                    ht.add(k);
+                }
                 None
             }
         }
     }
 
     pub fn remove(&mut self, k: &str) -> Option<Value> {
-        self.map.remove(k).map(|i| i.tv)
+        let old = self.map.remove(k);
+        if old.is_some()
+            && let Some(ht) = &mut self.order
+        {
+            ht.remove(k);
+        }
+        old.map(|i| i.tv)
     }
 
     pub fn keys(&self) -> impl Iterator<Item = &RcStr> {
@@ -247,7 +265,12 @@ impl DictData {
 
     /// `DI_FLAGS_RO | DI_FLAGS_FIX` item with the lock `lock`: what `a:` variables, `l:self` and `v:` ones are.
     pub fn insert_fixed(&mut self, k: RcStr, v: Value, lock: Lock) {
-        self.map.insert(k, DictItem { tv: v, lock, flags: DI_RO | DI_FIX });
+        let old = self.map.insert(k.clone(), DictItem { tv: v, lock, flags: DI_RO | DI_FIX });
+        if old.is_none()
+            && let Some(ht) = &mut self.order
+        {
+            ht.add(k);
+        }
     }
 
     /// The values by key, unlocked.

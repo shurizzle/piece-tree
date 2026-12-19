@@ -49,7 +49,7 @@ impl TabPage {
             top_h: 0,
             dh: Default::default(),
             qf_snapshot: None,
-            vars: Default::default(),
+            vars: super::script::new_vars(),
             localdir: None,
             prevdir: None,
             floats: Vec::new(),

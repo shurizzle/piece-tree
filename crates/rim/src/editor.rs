@@ -1054,9 +1054,9 @@ impl Editor {
             global_opts: Options::start(),
             // `win_alloc_first`: the first window is zeroed, `w_set_curswant` is false (`enter_buffer` sets it only for later buffers).
             win: Window { want_set: false, ..Window::new(FIRST_WIN_ID, 1) },
-            vars: Default::default(),
-            tab_vars: Default::default(),
-            func_vars: Default::default(),
+            vars: script::new_vars(),
+            tab_vars: script::new_vars(),
+            func_vars: script::new_vars(),
             vim_vars: script::init_vim_vars(),
             scripts: script::State::new(),
             buffers: Vec::new(),

@@ -1,6 +1,7 @@
 //! User functions, first part: defining, listing and deleting them (`:function`, `:endfunction`, `:delfunction` of
 //! `eval/userfunc.c`). Calling them comes next.
 
+use super::hashtab::HashTab;
 use super::value::RcStr;
 use std::{collections::HashMap, rc::Rc};
 
@@ -1039,151 +1040,11 @@ pub(in crate::editor) struct PendingFunc {
     cmdline: String,
 }
 
-/// `HT_INIT_SIZE`: the size of a new hashtable.
-const HT_INIT_SIZE: usize = 16;
-/// `PERTURB_SHIFT`.
-const PERTURB_SHIFT: u32 = 5;
-/// A slot of Neovim's `func_hashtab`: `hi_key` NULL, `HI_KEY_REMOVED`, or the key.
-enum Slot {
-    Empty,
-    Removed,
-    Key(RcStr),
-}
-
-/// `hash_hash` of `hashtab.c`: the bytes of the key, wrapping as a `hash_T` (`size_t`).
-fn hash_hash(key: &[u8]) -> usize {
-    let Some((&first, rest)) = key.split_first() else { return 0 };
-    let mut h = usize::from(first);
-    if h == 0 {
-        return 0;
-    }
-    for &b in rest {
-        h = h.wrapping_mul(101).wrapping_add(usize::from(b));
-    }
-    h
-}
-
-/// Neovim's `func_hashtab` (`hashtab.c`): the slots whose order `list_functions` walks, with the same growth, cleanup of
-/// removed items and probing. Keys are the function names.
-struct FuncHash {
-    slots: Vec<Slot>,
-    used: usize,
-    filled: usize,
-}
-
-impl Default for FuncHash {
-    fn default() -> Self {
-        FuncHash { slots: (0..HT_INIT_SIZE).map(|_| Slot::Empty).collect(), used: 0, filled: 0 }
-    }
-}
-
-impl FuncHash {
-    /// `hash_lookup`: the slot of `key`, or the slot it goes in (the first removed one on the way, else the empty one).
-    fn lookup(&self, key: &[u8], hash: usize) -> Result<usize, usize> {
-        let mask = self.slots.len() - 1;
-        let mut idx = hash & mask;
-        let mut free: Option<usize> = None;
-        match &self.slots[idx] {
-            Slot::Empty => return Err(idx),
-            Slot::Removed => free = Some(idx),
-            Slot::Key(k) if k.as_bytes() == key => return Ok(idx),
-            Slot::Key(_) => {}
-        }
-        let mut perturb = hash;
-        loop {
-            idx = idx.wrapping_mul(5).wrapping_add(perturb).wrapping_add(1);
-            perturb >>= PERTURB_SHIFT;
-            let i = idx & mask;
-            match &self.slots[i] {
-                Slot::Empty => return Err(free.unwrap_or(i)),
-                Slot::Removed => {
-                    if free.is_none() {
-                        free = Some(i);
-                    }
-                }
-                Slot::Key(k) if k.as_bytes() == key => return Ok(i),
-                Slot::Key(_) => {}
-            }
-        }
-    }
-
-    /// `hash_may_resize(ht, 0)`.
-    fn may_resize(&mut self) {
-        let oldsize = self.slots.len();
-        if self.filled < HT_INIT_SIZE - 1 && oldsize == HT_INIT_SIZE {
-            return;
-        }
-        if self.filled * 3 < oldsize * 2 && self.used > oldsize / 5 {
-            return;
-        }
-        let minsize = if self.used > 1000 { self.used * 2 } else { self.used * 4 };
-        let mut newsize = HT_INIT_SIZE;
-        while newsize < minsize {
-            newsize <<= 1;
-        }
-        if newsize != HT_INIT_SIZE && newsize == oldsize && self.filled * 3 < oldsize * 2 {
-            return;
-        }
-        let old = std::mem::replace(&mut self.slots, (0..newsize).map(|_| Slot::Empty).collect());
-        let mask = newsize - 1;
-        for slot in old {
-            if let Slot::Key(k) = slot {
-                let hash = hash_hash(k.as_bytes());
-                let mut idx = hash & mask;
-                if !matches!(self.slots[idx], Slot::Empty) {
-                    let mut perturb = hash;
-                    loop {
-                        idx = idx.wrapping_mul(5).wrapping_add(perturb).wrapping_add(1);
-                        perturb >>= PERTURB_SHIFT;
-                        let i = idx & mask;
-                        if matches!(self.slots[i], Slot::Empty) {
-                            idx = i;
-                            break;
-                        }
-                    }
-                }
-                self.slots[idx] = Slot::Key(k);
-            }
-        }
-        self.filled = self.used;
-    }
-
-    /// `hash_add`.
-    fn add(&mut self, key: RcStr) {
-        let hash = hash_hash(key.as_bytes());
-        let Err(i) = self.lookup(key.as_bytes(), hash) else { return };
-        if matches!(self.slots[i], Slot::Empty) {
-            self.filled += 1;
-        }
-        self.slots[i] = Slot::Key(key);
-        self.used += 1;
-        self.may_resize();
-    }
-
-    /// `hash_remove`.
-    pub(in crate::editor) fn remove(&mut self, key: &str) {
-        let hash = hash_hash(key.as_bytes());
-        if let Ok(i) = self.lookup(key.as_bytes(), hash) {
-            self.slots[i] = Slot::Removed;
-            self.used -= 1;
-            self.may_resize();
-        }
-    }
-
-    /// The keys in the order of the slots (`list_functions` scans `ht_array`).
-    pub(in crate::editor) fn in_order(&self) -> Vec<RcStr> {
-        self.slots.iter().filter_map(|s| match s {
-            Slot::Key(k) => Some(k.clone()),
-            _ => None,
-        }).collect()
-    }
-}
-
 /// The functions of the editor: a map and Neovim's `func_hashtab` order.
 #[derive(Default)]
 pub(in crate::editor) struct Funcs {
     map: HashMap<RcStr, Rc<UFunc>>,
-    table: FuncHash,
+    table: HashTab,
 }
 
 impl Funcs {
@@ -1350,7 +1211,7 @@ impl Editor {
             return Value::Int(-1);
         }
         fp.calls.set(fp.calls.get() + 1);
-        let (l_vars, a_vars) = (super::Vars::default(), super::Vars::default());
+        let (l_vars, a_vars) = (super::new_vars(), super::new_vars());
         if let Some(d) = selfdict {
             // `l:self`
             l_vars.borrow_mut().insert_fixed("self".into(), Value::Dict(d), Lock::Unlocked);
